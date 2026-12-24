@@ -13,7 +13,7 @@
     "format:check": "prettier --check apps packages docs work scripts .claude \"*.md\" \"*.json\" \"*.mjs\" lefthook.yml pnpm-workspace.yaml",
     "lint": "pnpm -r --if-present run lint",
     "typecheck": "pnpm -r --if-present run typecheck",
-    "test": "pnpm -r --if-present run test",
+    "test": "node --test \"scripts/test/*.test.mjs\" && pnpm -r --if-present run test",
     "build": "pnpm -r --if-present run build",
     "contract:check": "pnpm --filter @ziwishop/api run openapi:check && pnpm --filter @ziwishop/api-client run generate:check",
     "secrets": "secretlint \"**/*\"",

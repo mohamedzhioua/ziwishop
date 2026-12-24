@@ -1,0 +1,77 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(!.env.example)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/scripts/guard.mjs)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git *--no-verify*)",
+      "Bash(git tag *)",
+      "Bash(pnpm release *)",
+      "Bash(pnpm run release *)",
+      "Bash(gh release *)",
+      "PowerShell(git push --force *)",
+      "PowerShell(git push -f *)",
+      "PowerShell(git push * --force)",
+      "PowerShell(git push * --force *)",
+      "PowerShell(git push * -f)",
+      "PowerShell(git push * -f *)",
+      "PowerShell(git *--no-verify*)",
+      "PowerShell(git tag *)",
+      "PowerShell(pnpm release *)",
+      "PowerShell(pnpm run release *)",
+      "PowerShell(gh release *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm remove *)",
+      "Bash(pnpm update *)",
+      "Bash(pnpm up *)",
+      "PowerShell(git push *)",
+      "PowerShell(pnpm add *)",
+      "PowerShell(pnpm remove *)",
+      "PowerShell(pnpm update *)",
+      "PowerShell(pnpm up *)",
+      "Edit(/scripts/**)",
+      "Edit(/.github/**)",
+      "Edit(/lefthook.yml)",
+      "Edit(/pnpm-workspace.yaml)",
+      "Edit(/knip.json)",
+      "Edit(/commitlint.config.mjs)",
+      "Edit(/.markdownlint-cli2.yaml)",
+      "Edit(/.prettierrc.json)",
+      "Edit(/.prettierignore)",
+      "Edit(/.secretlintrc.json)",
+      "Edit(/.secretlintignore)",
+      "Edit(eslint.config.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Monitor|Read|Edit|Write|MultiEdit|NotebookEdit|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/guard.mjs"],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
