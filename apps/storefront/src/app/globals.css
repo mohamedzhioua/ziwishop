@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /*
  * The Atelier look. Every value comes from docs/design/atelier.md and lives only here.
@@ -55,7 +55,7 @@
 /* The typefaces are loaded by next/font in layout.tsx, which sets the two inner variables. */
 @theme inline {
   --font-title: var(--font-libre-caslon), Georgia, serif;
-  --font-text: var(--font-instrument-sans), "Segoe UI", Arial, sans-serif;
+  --font-text: var(--font-instrument-sans), 'Segoe UI', Arial, sans-serif;
 }
 
 @layer base {

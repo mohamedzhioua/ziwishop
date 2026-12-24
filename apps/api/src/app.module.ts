@@ -1,7 +1,7 @@
-import { Module } from "@nestjs/common";
-import { APP_FILTER } from "@nestjs/core";
-import { HealthController } from "./health/health.controller.js";
-import { ProblemDetailsFilter } from "./problem-details.js";
+import { Module } from '@nestjs/common'
+import { APP_FILTER } from '@nestjs/core'
+import { HealthController } from './health/health.controller.js'
+import { ProblemDetailsFilter } from './problem-details.js'
 
 @Module({
   controllers: [HealthController],

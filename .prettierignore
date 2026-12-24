@@ -1,0 +1,8 @@
+# What a tool writes in its own style, and what is kept exactly as its maker wrote it. Everything else is checked.
+pnpm-lock.yaml
+CHANGELOG.md
+apps/admin/src/routeTree.gen.ts
+docs/CODEBASE_MAP.md
+work/INDEX.md
+apps/*/.claude/skills/
+apps/*/.agents/skills/

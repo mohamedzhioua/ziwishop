@@ -8,31 +8,18 @@
         "responses": {
           "200": {
             "description": "The API is running.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HealthLive" }
-              }
-            }
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HealthLive" } } }
           },
           "default": {
             "description": "Any error.",
-            "content": {
-              "application/problem+json": {
-                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
-              }
-            }
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
           }
         },
         "tags": ["Health"]
       }
     }
   },
-  "info": {
-    "title": "ZiwiShop API",
-    "description": "",
-    "version": "0.0.0",
-    "contact": {}
-  },
+  "info": { "title": "ZiwiShop API", "description": "", "version": "0.0.0", "contact": {} },
   "tags": [],
   "servers": [],
   "components": {
@@ -41,10 +28,7 @@
         "type": "object",
         "properties": {
           "status": { "type": "string", "enum": ["ok"] },
-          "version": {
-            "type": "string",
-            "description": "The version of the API package."
-          }
+          "version": { "type": "string", "description": "The version of the API package." }
         },
         "required": ["status", "version"]
       },

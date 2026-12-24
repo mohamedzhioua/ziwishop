@@ -8,190 +8,190 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as ContentRouteImport } from "./routes/content";
-import { Route as CustomersRouteImport } from "./routes/customers";
-import { Route as DiscountsRouteImport } from "./routes/discounts";
-import { Route as OrdersRouteImport } from "./routes/orders";
-import { Route as ProductsRouteImport } from "./routes/products";
-import { Route as ReportsRouteImport } from "./routes/reports";
-import { Route as SettingsRouteImport } from "./routes/settings";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContentRouteImport } from './routes/content'
+import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as DiscountsRouteImport } from './routes/discounts'
+import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as ProductsRouteImport } from './routes/products'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SettingsRouteImport } from './routes/settings'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ContentRoute = ContentRouteImport.update({
-  id: "/content",
-  path: "/content",
+  id: '/content',
+  path: '/content',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const CustomersRoute = CustomersRouteImport.update({
-  id: "/customers",
-  path: "/customers",
+  id: '/customers',
+  path: '/customers',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const DiscountsRoute = DiscountsRouteImport.update({
-  id: "/discounts",
-  path: "/discounts",
+  id: '/discounts',
+  path: '/discounts',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const OrdersRoute = OrdersRouteImport.update({
-  id: "/orders",
-  path: "/orders",
+  id: '/orders',
+  path: '/orders',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ProductsRoute = ProductsRouteImport.update({
-  id: "/products",
-  path: "/products",
+  id: '/products',
+  path: '/products',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ReportsRoute = ReportsRouteImport.update({
-  id: "/reports",
-  path: "/reports",
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
-  id: "/settings",
-  path: "/settings",
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/content": typeof ContentRoute;
-  "/customers": typeof CustomersRoute;
-  "/discounts": typeof DiscountsRoute;
-  "/orders": typeof OrdersRoute;
-  "/products": typeof ProductsRoute;
-  "/reports": typeof ReportsRoute;
-  "/settings": typeof SettingsRoute;
+  '/': typeof IndexRoute
+  '/content': typeof ContentRoute
+  '/customers': typeof CustomersRoute
+  '/discounts': typeof DiscountsRoute
+  '/orders': typeof OrdersRoute
+  '/products': typeof ProductsRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/content": typeof ContentRoute;
-  "/customers": typeof CustomersRoute;
-  "/discounts": typeof DiscountsRoute;
-  "/orders": typeof OrdersRoute;
-  "/products": typeof ProductsRoute;
-  "/reports": typeof ReportsRoute;
-  "/settings": typeof SettingsRoute;
+  '/': typeof IndexRoute
+  '/content': typeof ContentRoute
+  '/customers': typeof CustomersRoute
+  '/discounts': typeof DiscountsRoute
+  '/orders': typeof OrdersRoute
+  '/products': typeof ProductsRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/content": typeof ContentRoute;
-  "/customers": typeof CustomersRoute;
-  "/discounts": typeof DiscountsRoute;
-  "/orders": typeof OrdersRoute;
-  "/products": typeof ProductsRoute;
-  "/reports": typeof ReportsRoute;
-  "/settings": typeof SettingsRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/content': typeof ContentRoute
+  '/customers': typeof CustomersRoute
+  '/discounts': typeof DiscountsRoute
+  '/orders': typeof OrdersRoute
+  '/products': typeof ProductsRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | "/"
-    | "/content"
-    | "/customers"
-    | "/discounts"
-    | "/orders"
-    | "/products"
-    | "/reports"
-    | "/settings";
-  fileRoutesByTo: FileRoutesByTo;
+    | '/'
+    | '/content'
+    | '/customers'
+    | '/discounts'
+    | '/orders'
+    | '/products'
+    | '/reports'
+    | '/settings'
+  fileRoutesByTo: FileRoutesByTo
   to:
-    | "/"
-    | "/content"
-    | "/customers"
-    | "/discounts"
-    | "/orders"
-    | "/products"
-    | "/reports"
-    | "/settings";
+    | '/'
+    | '/content'
+    | '/customers'
+    | '/discounts'
+    | '/orders'
+    | '/products'
+    | '/reports'
+    | '/settings'
   id:
-    | "__root__"
-    | "/"
-    | "/content"
-    | "/customers"
-    | "/discounts"
-    | "/orders"
-    | "/products"
-    | "/reports"
-    | "/settings";
-  fileRoutesById: FileRoutesById;
+    | '__root__'
+    | '/'
+    | '/content'
+    | '/customers'
+    | '/discounts'
+    | '/orders'
+    | '/products'
+    | '/reports'
+    | '/settings'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  ContentRoute: typeof ContentRoute;
-  CustomersRoute: typeof CustomersRoute;
-  DiscountsRoute: typeof DiscountsRoute;
-  OrdersRoute: typeof OrdersRoute;
-  ProductsRoute: typeof ProductsRoute;
-  ReportsRoute: typeof ReportsRoute;
-  SettingsRoute: typeof SettingsRoute;
+  IndexRoute: typeof IndexRoute
+  ContentRoute: typeof ContentRoute
+  CustomersRoute: typeof CustomersRoute
+  DiscountsRoute: typeof DiscountsRoute
+  OrdersRoute: typeof OrdersRoute
+  ProductsRoute: typeof ProductsRoute
+  ReportsRoute: typeof ReportsRoute
+  SettingsRoute: typeof SettingsRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/content": {
-      id: "/content";
-      path: "/content";
-      fullPath: "/content";
-      preLoaderRoute: typeof ContentRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/customers": {
-      id: "/customers";
-      path: "/customers";
-      fullPath: "/customers";
-      preLoaderRoute: typeof CustomersRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/discounts": {
-      id: "/discounts";
-      path: "/discounts";
-      fullPath: "/discounts";
-      preLoaderRoute: typeof DiscountsRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/orders": {
-      id: "/orders";
-      path: "/orders";
-      fullPath: "/orders";
-      preLoaderRoute: typeof OrdersRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/products": {
-      id: "/products";
-      path: "/products";
-      fullPath: "/products";
-      preLoaderRoute: typeof ProductsRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/reports": {
-      id: "/reports";
-      path: "/reports";
-      fullPath: "/reports";
-      preLoaderRoute: typeof ReportsRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/settings": {
-      id: "/settings";
-      path: "/settings";
-      fullPath: "/settings";
-      preLoaderRoute: typeof SettingsRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/content': {
+      id: '/content'
+      path: '/content'
+      fullPath: '/content'
+      preLoaderRoute: typeof ContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customers': {
+      id: '/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discounts': {
+      id: '/discounts'
+      path: '/discounts'
+      fullPath: '/discounts'
+      preLoaderRoute: typeof DiscountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products': {
+      id: '/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,7 +204,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()

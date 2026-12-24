@@ -19,51 +19,48 @@ of the guard's rule. It was left as written. Please read it and keep or replace 
 ### 1. `apps/api/eslint.config.js` (never run: lint may still find things in the code)
 
 ```js
-import js from "@eslint/js";
-import { defineConfig, globalIgnores } from "eslint/config";
-import globals from "globals";
-import tseslint from "typescript-eslint";
+import js from '@eslint/js'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
 
 export default defineConfig(
-  globalIgnores(["dist"]),
+  globalIgnores(['dist']),
   js.configs.recommended,
   { languageOptions: { globals: globals.node } },
   {
-    files: ["**/*.ts"],
+    files: ['**/*.ts'],
     extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },
   },
-);
+)
 ```
 
 ### 2. `apps/storefront/eslint.config.mjs` (never run: lint may still find things in the code)
 
 ```js
-import js from "@eslint/js";
-import next from "@next/eslint-plugin-next";
-import reactHooks from "eslint-plugin-react-hooks";
-import { defineConfig, globalIgnores } from "eslint/config";
-import globals from "globals";
-import tseslint from "typescript-eslint";
+import js from '@eslint/js'
+import next from '@next/eslint-plugin-next'
+import reactHooks from 'eslint-plugin-react-hooks'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores([".next/", "next-env.d.ts"]),
+  globalIgnores(['.next/', 'next-env.d.ts']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ["src/**/*.{ts,tsx}"],
-    extends: [
-      reactHooks.configs.flat.recommended,
-      next.configs["core-web-vitals"],
-    ],
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended, next.configs['core-web-vitals']],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     settings: { next: { rootDir: import.meta.dirname } },
   },
   {
-    files: ["*.{mjs,ts}", "test/**/*.mjs"],
+    files: ['*.{mjs,ts}', 'test/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
-]);
+])
 ```
 
 ### 3. `.claude/settings.json` (rules for Claude Code in this repository)

@@ -1,6 +1,6 @@
-import Image from "next/image";
+import Image from 'next/image'
 
-import { hero, intro } from "@/content/sample";
+import { hero, intro } from '@/content/sample'
 
 export default function HomePage() {
   return (
@@ -27,5 +27,5 @@ export default function HomePage() {
         <p className="max-w-[60ch] text-lead text-muted">{intro.text}</p>
       </section>
     </>
-  );
+  )
 }

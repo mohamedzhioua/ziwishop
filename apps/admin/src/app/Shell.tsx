@@ -1,20 +1,20 @@
-import { Link } from "@tanstack/react-router";
-import { useRef, useState, type ReactNode } from "react";
-import { menu } from "./menu";
+import { Link } from '@tanstack/react-router'
+import { useRef, useState, type ReactNode } from 'react'
+import { menu } from './menu'
 
 /** The frame around every page: the top bar, the side menu and the page itself. */
 export function Shell({ children }: { children: ReactNode }) {
   // Only matters on a phone: from the `md` width up the menu is always shown.
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
 
   return (
     <div
       className="flex min-h-dvh flex-col"
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || !menuOpen) return;
-        setMenuOpen(false);
-        menuButton.current?.focus();
+        if (event.key !== 'Escape' || !menuOpen) return
+        setMenuOpen(false)
+        menuButton.current?.focus()
       }}
     >
       <a
@@ -45,7 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav
           id="menu"
           aria-label="Main"
-          className={`${menuOpen ? "block" : "hidden"} border-b border-line bg-panel p-2 md:block md:w-52 md:shrink-0 md:border-e md:border-b-0`}
+          className={`${menuOpen ? 'block' : 'hidden'} border-b border-line bg-panel p-2 md:block md:w-52 md:shrink-0 md:border-e md:border-b-0`}
         >
           <ul>
             {menu.map((item) => (
@@ -67,5 +67,5 @@ export function Shell({ children }: { children: ReactNode }) {
         </main>
       </div>
     </div>
-  );
+  )
 }

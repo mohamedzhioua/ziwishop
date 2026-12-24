@@ -4,5 +4,5 @@ export function SiteFooter() {
       <p>© ZIWI</p>
       <p>The pictures and texts on this site are sample content.</p>
     </footer>
-  );
+  )
 }

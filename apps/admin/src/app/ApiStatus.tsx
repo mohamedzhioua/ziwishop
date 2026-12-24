@@ -1,34 +1,28 @@
-import { useQuery } from "@tanstack/react-query";
-import { healthLive } from "@ziwishop/api-client";
-import { api } from "../lib/api";
+import { useQuery } from '@tanstack/react-query'
+import { healthLive } from '@ziwishop/api-client'
+import { api } from '../lib/api'
 
-const ANSWER_WITHIN_MS = 5_000;
+const ANSWER_WITHIN_MS = 5_000
 
 export function ApiStatus() {
   const health = useQuery({
-    queryKey: ["health", "live"],
+    queryKey: ['health', 'live'],
     queryFn: async ({ signal }) => {
       const { data } = await healthLive({
         client: api,
-        signal: AbortSignal.any([
-          signal,
-          AbortSignal.timeout(ANSWER_WITHIN_MS),
-        ]),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(ANSWER_WITHIN_MS)]),
         throwOnError: true,
-      });
-      return data;
+      })
+      return data
     },
     // Say at once what is true now; the person can try again.
     retry: false,
     // The API may run on this machine, so ask even when the browser is offline.
-    networkMode: "always",
-  });
+    networkMode: 'always',
+  })
 
   return (
-    <section
-      aria-labelledby="api-status"
-      className="mt-6 max-w-md rounded border border-line bg-panel p-4"
-    >
+    <section aria-labelledby="api-status" className="mt-6 max-w-md rounded border border-line bg-panel p-4">
       <h2 id="api-status" className="text-sm font-semibold">
         API
       </h2>
@@ -38,9 +32,7 @@ export function ApiStatus() {
         ) : health.isError ? (
           <span className="text-problem">Not reachable</span>
         ) : (
-          <span className="text-ok">
-            Running, version {health.data.version}
-          </span>
+          <span className="text-ok">Running, version {health.data.version}</span>
         )}
       </p>
       {health.isError && (
@@ -53,5 +45,5 @@ export function ApiStatus() {
         </button>
       )}
     </section>
-  );
+  )
 }
