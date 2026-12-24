@@ -16,15 +16,18 @@ Where the work stands. Rewrite this file at the end of every session.
 
 ## The owner's latest request (2026-12-24), not done yet
 
-> write a handoff for a new master to continue and it must give me in a artifact the structure of repo how will be and the c4 model
+> it will build it's starters of needed repos but before it will provide me the artifact of how the architechture eah repo how will be it's starter and what dependency we going to use and all of that
 
-So the next session's first task is one artifact page for the owner with two parts:
+So before anything else is built, the next session makes one artifact page for the owner:
 
-1. **The structure of the repository as it will be**: today's folders, and the folders each roadmap step adds (API modules, the database folder, shared packages), each with one plain line on its job. Mark clearly what exists today and what is planned.
-2. **The C4 model** of the system: context (buyers, staff, the payment company, the courier, the e-mail service), containers (shop front, admin, API, PostgreSQL, background work), and the components inside the API (the modules of decision 0001). Mark what exists today and what is planned.
+1. The architecture as a C4 model: context, containers, the components inside the API. Each box marked "exists today" or "planned in step N".
+2. The repositories: one repository with three apps (as built here, decision 0002) beside one repository per app, with what each costs and a recommendation. The owner chooses.
+3. For each repository or app: how its starter will be (the folder tree, one plain line per folder).
+4. The dependencies, each with its version read on that day and one clause on why.
+5. The set-up for agents and people, and what "done" means for each starter.
+6. What already exists here, and what would be kept, reshaped or redone under each choice.
 
-Sources: `docs/CODEBASE_MAP.md`, `docs/decisions/`, `work/roadmap.md` and the plans. Nothing invented: a box that
-no decision or plan names is not drawn. The page is brief, in plain words, like the concept page.
+Nothing is built or changed before the owner's yes on that page.
 
 ## Waiting for the owner
 
@@ -35,7 +38,7 @@ no decision or plan names is not drawn. The page is brief, in plain words, like 
 ## Next session starts with
 
 1. Read `AGENTS.md`, this file, `docs/README.md`.
-2. Make the artifact above.
+2. Make the artifact above and wait for the owner's yes.
 3. If ticket 001 is closed: run `pnpm run lint`, fix what it finds in the code, run `pnpm verify` on a fresh clone, tick the last lines of plan 00 and move it to `plans/done/`.
 4. Plan 01, slice 1 (the database), only once its `Approved:` line is filled.
 
