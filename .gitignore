@@ -1,0 +1,41 @@
+# dependencies
+node_modules
+
+# build output
+dist
+build
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# logs
+logs
+*.log
+pnpm-debug.log*
+
+# tests
+coverage
+playwright-report
+test-results
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# environment files: secrets never enter the repository
+.env
+.env.*
+!.env.example
+
+# local agent files
+.claude/settings.local.json
+CLAUDE.local.md
+
+# temp
+.temp
+.tmp

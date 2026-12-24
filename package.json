@@ -1,0 +1,31 @@
+{
+  "name": "ziwishop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "format": "prettier --write apps packages docs work scripts .claude \"*.md\" \"*.json\" \"*.mjs\" lefthook.yml pnpm-workspace.yaml",
+    "format:check": "prettier --check apps packages docs work scripts .claude \"*.md\" \"*.json\" \"*.mjs\" lefthook.yml pnpm-workspace.yaml",
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "build": "pnpm -r --if-present run build",
+    "contract:check": "pnpm --filter @ziwishop/api run openapi:check && pnpm --filter @ziwishop/api-client run generate:check",
+    "secrets": "secretlint \"**/*\"",
+    "staged": "node scripts/staged.mjs",
+    "hooks": "lefthook install"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "lefthook": "2.3.3",
+    "prettier": "3.10.3",
+    "secretlint": "15.1.0",
+    "typescript": "6.0.3"
+  }
+}

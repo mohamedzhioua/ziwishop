@@ -1,0 +1,9 @@
+# `pnpm run hooks` installs these git hooks. Every command runs through pnpm.
+pre-commit:
+  commands:
+    staged:
+      run: pnpm run staged
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}

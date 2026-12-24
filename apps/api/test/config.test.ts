@@ -1,0 +1,56 @@
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
+import { describe, expect, it } from "vitest";
+import { envSchema, loadConfig } from "../src/config.js";
+
+describe("loadConfig", () => {
+  it("has a default for every variable", () => {
+    expect(loadConfig({})).toEqual({
+      NODE_ENV: "production",
+      HOST: "127.0.0.1",
+      PORT: 3001,
+      CORS_ORIGINS: [],
+    });
+  });
+
+  it("reads CORS_ORIGINS as a comma list", () => {
+    const config = loadConfig({
+      CORS_ORIGINS: "https://shop.example, http://localhost:3000",
+    });
+
+    expect(config.CORS_ORIGINS).toEqual([
+      "https://shop.example",
+      "http://localhost:3000",
+    ]);
+  });
+
+  it.each(["abc", "0", "65536", "30.5", ""])("refuses PORT=%j", (PORT) => {
+    expect(() => loadConfig({ PORT })).toThrow(/\bPORT\b/);
+  });
+
+  it.each([
+    "*",
+    "https://shop.example,*",
+    "https://*.shop.example",
+    "https://shop.example/",
+    "shop.example",
+  ])("refuses CORS_ORIGINS=%j", (CORS_ORIGINS) => {
+    expect(() => loadConfig({ CORS_ORIGINS })).toThrow(/\bCORS_ORIGINS\b/);
+  });
+});
+
+describe(".env.example", () => {
+  const example = parseEnv(
+    readFileSync(new URL("../.env.example", import.meta.url), "utf8"),
+  );
+
+  it("lists exactly the variables of the schema", () => {
+    expect(Object.keys(example).sort()).toEqual(
+      Object.keys(envSchema.shape).sort(),
+    );
+  });
+
+  it("holds values the API accepts", () => {
+    expect(() => loadConfig(example)).not.toThrow();
+  });
+});

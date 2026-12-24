@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #f3f4f5;
+  --color-panel: #ffffff;
+  --color-line: #dcdee1;
+  --color-ink: #17191c;
+  --color-ink-soft: #565b63;
+
+  /* Colour is only for states. */
+  --color-ok: #1a7440;
+  --color-waiting: #8a5300;
+  --color-problem: #b3261e;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}

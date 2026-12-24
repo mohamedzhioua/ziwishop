@@ -1,0 +1,55 @@
+# The look: Atelier
+
+Accepted by the owner on 2026-12-24. The concept page shows it live: <https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD>.
+
+## Where it comes from
+
+Real shops, seen as pictures on 2026-12-24: **Les Deux**, **NN07** and **Buck Mason**. Colours were measured from
+their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, Buck Mason bar `#F3F1EF`.
+
+## The rules
+
+1. The page has almost no colour. The photographs bring the colour.
+2. Two typefaces and one green. No other colour in the page.
+3. Small text, large pictures from edge to edge, hairline gaps. No cards, no shadows, no rounded boxes.
+4. Under each photo: the name on the left, the price on the right.
+5. Nothing covers the page when someone arrives: no country question, no newsletter window.
+6. Quiet motion. Every action works with the keyboard. Motion stops for people who ask for less motion.
+7. Design for the phone first.
+
+## The values
+
+| Name              | Value                                    | Used for                                |
+| ----------------- | ---------------------------------------- | --------------------------------------- |
+| page              | `#faf6ef`                                | Page background                         |
+| ink               | `#211d18`                                | Text                                    |
+| muted             | `#6a6156`                                | Second-level text                       |
+| line              | `#ddd5c7`                                | Hairlines                               |
+| tile              | `#f0ebdf`                                | Behind product photographs              |
+| accent            | `#2f4a35`                                | Buttons, links in focus, the sale price |
+| on accent         | `#faf6ef`                                | Text on the green                       |
+| bar               | `#efe9dd`                                | The bar on top                          |
+| title typeface    | Libre Caslon Text, then Georgia          | Titles and the logo, weight 400         |
+| text typeface     | Instrument Sans, then Segoe UI, Arial    | Everything else, weights 400 to 600     |
+| title sizes       | h1 31 to 54 px, h2 25 to 37 px, h3 18 px | Fluid between phone and wide screen     |
+| title line height | 1.16, letter spacing -0.015em            |                                         |
+| gutter            | 16 to 36 px                              | Space at the page edges                 |
+
+The values live in one place in the code: `apps/storefront/src/app/globals.css`.
+
+## Photographs
+
+- One wall, one light. At least five pictures per colour (the shops we saw show five to eight).
+- The sample pictures in `apps/storefront/public/sample/` are from Unsplash. Their makers are named in
+  `apps/storefront/public/sample/credits.md`. They are stand-ins until the owner's own photographs exist.
+
+## The admin
+
+The admin does not use this look. It follows the five admin systems we studied (Medusa, Shopify, WooCommerce,
+Vendure, Saleor): white on light grey, colour kept for states.
+
+## The ten recommendations
+
+They are on the concept page under "What we recommend". The ones that are rules for the code: phone first, nothing
+on top of the page, size at the centre of the product page, every cost shown before the checkout, never force an
+account, a short checkout, an honest "few left" sign and no countdown clocks.

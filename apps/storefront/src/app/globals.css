@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/*
+ * The Atelier look. Every value comes from docs/design/atelier.md and lives only here.
+ * The defaults of Tailwind are cleared first, so no other colour, typeface, text size,
+ * shadow or rounded corner can be used by accident.
+ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+
+  --color-page: #faf6ef;
+  --color-ink: #211d18;
+  --color-muted: #6a6156;
+  --color-line: #ddd5c7;
+  --color-tile: #f0ebdf;
+  --color-accent: #2f4a35;
+  --color-on-accent: #faf6ef;
+  --color-bar: #efe9dd;
+
+  --text-h1: clamp(1.9375rem, 1.4rem + 2.2vw, 3.375rem);
+  --text-h1--line-height: 1.16;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: clamp(1.5625rem, 1.3rem + 1.1vw, 2.3125rem);
+  --text-h2--line-height: 1.16;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.16;
+  --text-h3--letter-spacing: -0.015em;
+  --text-logo: 1.6875rem;
+  --text-logo--line-height: 1;
+  --text-logo--letter-spacing: 0.04em;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.55;
+  --text-body: 0.96875rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.84375rem;
+  --text-small--line-height: 1.55;
+
+  --spacing-gutter: clamp(1rem, 2.4vw, 2.25rem);
+  --spacing-section: clamp(3.25rem, 7vw, 6.5rem);
+
+  --animate-settle: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes settle {
+    from {
+      transform: scale(1.045);
+    }
+  }
+}
+
+/* The typefaces are loaded by next/font in layout.tsx, which sets the two inner variables. */
+@theme inline {
+  --font-title: var(--font-libre-caslon), Georgia, serif;
+  --font-text: var(--font-instrument-sans), "Segoe UI", Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: --theme(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: --theme(--font-title);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}

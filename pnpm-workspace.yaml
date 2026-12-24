@@ -1,0 +1,23 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# A release must be a day old (1440 minutes) before an install takes it.
+minimumReleaseAge: 1440
+
+# Every version in a package.json is exact: no ^ and no ~.
+savePrefix: ""
+
+# An install fails when a package's peer range or Node range is not met.
+strictPeerDependencies: true
+engineStrict: true
+
+# pnpm stops an install on a build script it was not told about. Each such package is listed
+# here with a "# reason:" line. A true entry needs a reviewed reason.
+allowBuilds:
+  # reason: the binary comes as its platform package; `pnpm run hooks` installs the git hooks.
+  lefthook: false
+  # reason: install analytics that phone home (through swagger-ui-dist); the app needs nothing from it.
+  "@scarf/scarf": false
+  # reason: the native binding comes as its platform package; the script is only a fallback.
+  "@swc/core": false

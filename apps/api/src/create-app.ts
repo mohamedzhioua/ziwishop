@@ -1,0 +1,33 @@
+import "reflect-metadata";
+import { NestFactory } from "@nestjs/core";
+import {
+  FastifyAdapter,
+  type NestFastifyApplication,
+} from "@nestjs/platform-fastify";
+import { AppModule } from "./app.module.js";
+import type { Config } from "./config.js";
+import {
+  answerRefusedUrl,
+  answerUnreadableRequest,
+} from "./problem-details.js";
+
+/** Builds the API. `main.ts`, the tests and the OpenAPI script all start here. */
+export async function createApp(
+  config: Config,
+): Promise<NestFastifyApplication> {
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule,
+    new FastifyAdapter({
+      clientErrorHandler: answerUnreadableRequest,
+      frameworkErrors: answerRefusedUrl,
+    }),
+  );
+  app.setGlobalPrefix("api");
+  app.enableCors({
+    origin: config.CORS_ORIGINS,
+    credentials: false,
+    // Strict mode answers an incomplete preflight with a plain-text 400.
+    strictPreflight: false,
+  });
+  return app;
+}

@@ -1,0 +1,20 @@
+# 0002. One repository, a pnpm workspace
+
+- **State:** Accepted
+- **Date:** 2026-12-24
+- **Rests on:** the owner's words "so i can create a repo" (one repository); one builder works on all parts
+
+## Decision
+
+One repository with `apps/api`, `apps/storefront`, `apps/admin` and `packages/api-client`, as a pnpm workspace
+with one lockfile and one `pnpm verify`.
+
+## Other options, and why not
+
+- **One repository per app:** right when different people never pull each other's code. Here one person and his agents work on all three, and a change often touches the API and a front together.
+- **A build orchestrator (Turborepo, Nx):** not needed for three apps. `pnpm -r` is enough. Add one when `verify` gets slow.
+
+## What follows
+
+A change to the contract and its users lands in one commit. The cost: every check runs for every change, until
+that gets slow.
