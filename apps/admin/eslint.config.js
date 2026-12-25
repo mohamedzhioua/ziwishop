@@ -28,4 +28,18 @@ export default defineConfig(
     files: ['src/routes/**'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
+  {
+    // A sentence belongs in the three message files. Only the name ZIWI, numbers and signs may stand in a page.
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXText[value=/\\p{L}/u]:not([value=/^\\P{L}*ZIWI\\P{L}*$/u])',
+          message:
+            'A sentence stands straight in the page: write it in the three message files and ask for it by its key (docs/conventions/languages.md).',
+        },
+      ],
+    },
+  },
 )

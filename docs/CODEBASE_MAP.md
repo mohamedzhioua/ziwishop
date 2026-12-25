@@ -9,4 +9,4 @@ Written by `scripts/map.mjs` from the code and from each part's `README.md`. Do 
 | [apps/storefront/](../apps/storefront/README.md) | Shows the shop to buyers. | none | 30 |
 | [packages/api-client/](../packages/api-client/README.md) | Gives the shop front and the admin one typed function for each route of the API. | none | 21 |
 
-Other folders: `scripts/` 17 files.
+Other folders: `scripts/` 18 files.
