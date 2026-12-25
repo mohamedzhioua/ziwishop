@@ -1,0 +1,41 @@
+# The one check, on GitHub's own machines: the same commands that run before a push on a laptop.
+# It holds no secret and may only read. Every ready-made step is pinned to one commit; the number after it says which
+# release that was. The owner's server never runs this: the repository is public (docs/decisions/0019-our-own-server.md).
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The work check compares with main, so it needs the whole history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The exact pnpm of package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # The exact Node of .nvmrc.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - run: pnpm run unused
+      - run: pnpm run audit:prod

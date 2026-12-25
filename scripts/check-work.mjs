@@ -1,0 +1,384 @@
+#!/usr/bin/env node
+// `pnpm run work:check` keeps work/ true and the judges unchanged: the approval line of a plan, the folder that says how
+// far a work is, the proof of finished work, the branch of started work, a test for each need that is done, tests that
+// somebody switched off, the link in the handoff, and the numbers of tickets and plans. A test of a need, or a setting
+// that decides what "passing" means, may differ from main only when the approved plan of this branch says that it
+// changes, and a need only when a new owner decision changes it. It writes nothing. Each problem is one line that says
+// what is wrong, where, and what to do; a note never fails. It comes from the zhioua-os starter base.
+//
+// "Main" is the commit this branch shares with origin/HEAD, else origin/main, else main. When that commit does not hold
+// the finished foundation yet, or git cannot find it (a new repository, a shallow clone), a note says that nothing was
+// compared. It cannot guard itself.
+import { posix } from 'node:path'
+import { linksOf, leadsTo } from './check-docs.mjs'
+import {
+  ACCEPTANCE,
+  CODE,
+  FORM,
+  codeSpans,
+  fields,
+  grep,
+  isApproved,
+  isDropped,
+  nameProblems,
+  plural,
+  prose,
+  requirements,
+  runCheck,
+  section,
+  testedNeeds,
+  undecidedNeeds,
+  workFiles,
+  written,
+} from './map.mjs'
+import { pathMatcher } from './verify.mjs'
+
+export const USAGE = 'usage: pnpm run work:check'
+const HANDOFF = 'work/HANDOFF.md'
+const PLAN_FORM = `work/plans/${FORM}`
+const CHANGES = 'Tests and settings that change'
+const FOUNDATION = /^work\/plans\/done\/(?:.+\/)?00-[^/]*\.md$/
+
+// What decides what "passing" means, in the repository's own folder and in the folder of each app; `judges` in
+// package.json adds more. The tests of needs (S1-...) are told by their names (ACCEPTANCE).
+const JUDGES = [
+  '.github/workflows/verify.yml',
+  'eslint.config.js',
+  'eslint.config.mjs',
+  'tsconfig*.json',
+  'vitest.config.ts',
+  'knip.json',
+  'commitlint.config.mjs',
+  'lefthook.yml',
+  '.markdownlint-cli2.yaml',
+  '.prettierrc.json',
+  '.prettierignore',
+  '.secretlintrc.json',
+  '.secretlintignore',
+  '.release-it.json',
+  '.claude/settings.json',
+  'scripts/agents-sync.mjs',
+  'scripts/audit-prod.mjs',
+  'scripts/check-docs.mjs',
+  'scripts/check-work.mjs',
+  'scripts/guard.mjs',
+  'scripts/map.mjs',
+  'scripts/staged.mjs',
+  'scripts/verify.mjs',
+  'scripts/test/',
+]
+
+// A new file that a tool of the checks reads in place of a setting that is there, or beside it.
+const RIVAL =
+  /(?:^|\/)(?:\.(?:eslint|prettier|secretlint|markdownlint|commitlint|lefthook|knip|release-it|editorconfig)[^/]*|(?:eslint|prettier|commitlint|release-it|knip)\.config\.\w+|(?:lefthook(?:-local)?|knip|release-it)\.(?:jsonc?|ya?ml|toml))$/
+
+const listOf = (output) => output.split('\0').filter((name) => name !== '')
+
+// ---- against main --------------------------------------------------------------------
+
+// What git prints for a question it may have no answer to: '' then.
+const ask = (git, args) =>
+  git(args).then(
+    (output) => output.trim(),
+    () => '',
+  )
+
+// The commit this branch shares with main, or null when git finds none.
+export async function baseOf(git) {
+  for (const ref of ['refs/remotes/origin/HEAD', 'refs/remotes/origin/main', 'refs/heads/main']) {
+    const tip = await ask(git, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])
+    if (tip) return (await ask(git, ['merge-base', tip, 'HEAD'])) || null
+  }
+  return null
+}
+
+// The files git tracks that differ from `base`, in the working copy or in what is staged: a Map from a file to A, M, D
+// or T.
+async function differences(git, base) {
+  const out = new Map()
+  const kind = ['--name-status', '--no-renames', '-z']
+  const against = (where) => git(['--no-optional-locks', 'diff', ...where, ...kind, base, '--'])
+  for (const output of await Promise.all([against([]), against(['--cached'])])) {
+    const cells = listOf(output)
+    for (let i = 0; i + 1 < cells.length; i += 2) if (out.get(cells[i + 1]) !== 'M') out.set(cells[i + 1], cells[i])
+  }
+  return out
+}
+
+// Every file that differs from `base`: committed, staged, changed and new.
+export async function changedPaths(git, base) {
+  const added = listOf(await git(['ls-files', '--others', '--exclude-standard', '-z']))
+  return [...new Set([...(await differences(git, base)).keys(), ...added])].sort()
+}
+
+// The lines of `text` that say what changes: an item that begins with "Changed:" and what stands below it, up to one
+// that begins with "New:". "Changed: none" says nothing. scripts/guard.mjs reads them in the same way.
+const KIND =
+  /^[ \t]*(?:[-*+][ \t]+)?(?:\*\*|__)?(new|changed)(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(?:(none|nothing)\b)?/i
+export function changedLines(text) {
+  let open = false
+  const lines = text.split('\n').filter((line) => {
+    const kind = KIND.exec(line)
+    if (kind) open = kind[1].toLowerCase() === 'changed' && !kind[2]
+    return open
+  })
+  return lines.join('\n')
+}
+
+// True when `plan` says that `file`, or a folder above it, changes; with `key` also that word, for one value of a file.
+function names(plan, file, key) {
+  const text = changedLines(section(plan.text, CHANGES) ?? '')
+  const said = [...text.split(/[\s`,;()[\]"'*]+/), ...codeSpans(prose(text)).map((span) => span.text)]
+  const words = said.map((word) => word.replace(/^\.\//, '').replace(/[.:]+$/, ''))
+  if (key && !words.includes(key)) return false
+  return words.some((word) => word === file || (word.includes('/') && file.startsWith(word.replace(/\/?$/, '/'))))
+}
+
+const strings = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string' && item !== '') : [])
+
+// What decides "passing" and is not what `base` has: [what to call it, its file, the name of the value in it]. A setting
+// counts in the project's own folder and in the folder of each package.
+function changedJudges(changes, before, now, files) {
+  const judges = [...JUDGES, ...strings(before?.judges), ...strings(now?.judges)].map(pathMatcher)
+  const own = [...files, ...changes.keys()].filter((file) => file.endsWith('/package.json'))
+  const packages = new Set(own.map((file) => posix.dirname(file)))
+  const isJudge = (file) => {
+    const local = packages.has(posix.dirname(file)) ? posix.basename(file) : file
+    return ACCEPTANCE.test(file) || judges.some((is) => is(file) || is(local))
+  }
+  const out = []
+  for (const [file, status] of changes) {
+    if (status === 'A' ? RIVAL.test(file) : isJudge(file)) out.push([file, file])
+  }
+  if (!before || !now) return out
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  if (before.stages !== undefined && !same(before.stages, now.stages)) {
+    out.push(['package.json: the list "stages"', 'package.json', 'stages'])
+  }
+  const stages = strings(before.stages)
+  const scripts = new Set(['verify', 'staged', ...stages, 'unused', 'audit:prod'])
+  for (const name of scripts) {
+    const old = before.scripts?.[name]
+    if (old !== undefined && !same(old, now.scripts?.[name]))
+      out.push([`package.json: the script "${name}"`, 'package.json', name])
+  }
+  return out
+}
+
+function parsed(text) {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
+// The needs that say something else than on main, where `there` were the files, though no new owner decision changes
+// them.
+async function checkChangedNeeds({ git, files, read }, { base, there, changes }, fail) {
+  const pages = there.filter((file) => /^docs\/requirements[^/]*\.md$/.test(file))
+  if (!pages.some((page) => changes.has(page))) return
+  const old = new Map()
+  for (const page of pages) old.set(page, await ask(git, ['show', `${base}:${page}`]))
+  const before = requirements(pages, (page) => old.get(page))
+  const now = requirements(files, read)
+  const known = new Set(there)
+  const decisions = files.filter((file) => /^docs\/owner-decisions\/.+\.md$/.test(file) && !known.has(file))
+  const texts = decisions.map((file) => read(file) ?? '')
+  for (const need of undecidedNeeds(before, now, texts)) {
+    const what = now.has(need) ? 'does not say what it says on main' : 'is gone'
+    const fix = 'put it back, or record what the owner said, with its number at the start of a line under "Changes"'
+    fail('need-changed', `${need} ${what}, and no new file in docs/owner-decisions/ changes it: ${fix}`)
+  }
+}
+
+// The rules that need main: changed judges, changed needs and newly approved plans. Resolves the files that were in
+// done/ there, or null when this clone does not hold the history of main.
+async function againstMain(project, works, { fail, note }) {
+  const { git, pkg, files } = project
+  const base = await baseOf(git)
+  if (!base) {
+    const shallow = (await ask(git, ['rev-parse', '--is-shallow-repository'])) === 'true'
+    const why = shallow
+      ? 'this clone does not hold the history of main'
+      : 'main does not hold the finished foundation yet'
+    note(`${why}: changed tests and settings were not compared`)
+    return shallow ? null : new Set()
+  }
+  const folders = ['docs', 'work/plans', 'work/tickets']
+  const there = listOf(await git(['ls-tree', '-r', '--name-only', '-z', base, '--', ...folders]))
+  const at = new Map(there.map((file) => [posix.basename(file), file]))
+  const changes = await differences(git, base)
+  const plans = works.filter((work) => work.kind === 'plan' && isApproved(work))
+  for (const plan of plans) {
+    const old = at.get(posix.basename(plan.file))
+    if (old === plan.file && !changes.has(old)) continue
+    const line = old ? fields(await ask(git, ['show', `${base}:${old}`]), 'Approved').join('\n') : ''
+    if (line !== plan.approved[0]) note(`approved since main: ${plan.file}`)
+  }
+  const done = new Set(there.filter((file) => /^work\/.*\/done\//.test(file)).map((file) => posix.basename(file)))
+  if (!there.some((file) => FOUNDATION.test(file))) {
+    note('main does not hold the finished foundation yet: changed tests and settings were not compared')
+    return new Set()
+  }
+  await checkChangedNeeds(project, { base, there, changes }, fail)
+  const before = changes.has('package.json') ? parsed(await ask(git, ['show', `${base}:package.json`])) : null
+  // An approval belongs to one branch. On a server often none is open: then every approved plan counts.
+  const branch = await ask(git, ['symbolic-ref', '--quiet', '--short', 'HEAD'])
+  const approving = plans.filter(
+    (plan) =>
+      (plan.state === 'active' || !done.has(posix.basename(plan.file))) &&
+      (branch === '' || fields(plan.text, 'Branch').join() === branch),
+  )
+  for (const [what, file, key] of changedJudges(changes, before, pkg, files)) {
+    if (approving.some((plan) => names(plan, file, key))) continue
+    const line = `write it in a line "- Changed: ..." under "${CHANGES}" in the plan of this branch`
+    fail(
+      'needs-approval',
+      `${what} decides what passing means and is not what main has: put it back, or ${line}, with its whole path from the project's folder, and ask the owner to approve that plan`,
+    )
+  }
+  return done
+}
+
+// ---- tickets, plans and the handoff --------------------------------------------------
+
+function checkForms({ files, read }, works, fail) {
+  for (const { file, kind, approved } of works) {
+    if (kind !== 'plan' || approved.length === 1) continue
+    const rule = 'a plan has exactly one line that starts with "Approved:"'
+    fail('approved-line', `${file}: ${rule}, and this one has ${approved.length}`)
+  }
+  if (files.includes(PLAN_FORM) && fields(read(PLAN_FORM) ?? '', 'Approved').some((value) => value !== '')) {
+    fail('approved-line', `${PLAN_FORM}: the form's "Approved:" line stays empty`)
+  }
+}
+
+// A ticket or a plan beside its folders, or in a folder of another name, has no state, so no other rule and no line of the index would see it.
+const FOLDERS = { plans: ['active', 'done'], tickets: ['backlog', 'in-progress', 'done'] }
+
+function checkPlaces(files, fail) {
+  for (const file of files) {
+    const [, kind, folder, name] = /^work\/(plans|tickets)\/(?:([^/]+)\/(?:.+\/)?)?([^/]+\.md)$/.exec(file) ?? []
+    if (!kind || FOLDERS[kind].includes(folder) || name === FORM || name === 'README.md') continue
+    const places = FOLDERS[kind].map((state) => `work/${kind}/${state}/`)
+    const last = places.pop()
+    fail('misplaced', `${file} is in no folder that says its state: move it to ${places.join(', ')} or ${last}`)
+  }
+}
+
+function checkDone(works, fail) {
+  for (const work of works.filter(({ state }) => state === 'done')) {
+    if (written(section(work.text, 'Proof') ?? '') === '') {
+      const fix = 'write the command and the line it printed, or move the file back'
+      fail('not-done', `${work.file}: "## Proof" is empty: ${fix}`)
+    }
+    const open = prose(work.text).match(/^[ \t]*[-*+][ \t]+\[ \]/gm)?.length ?? 0
+    if (open > 0) fail('not-done', `${work.file}: ${open} item${open === 1 ? ' is' : 's are'} not ticked`)
+    if (work.kind === 'plan' && work.approved.length === 1 && !isApproved(work)) {
+      fail('not-done', `${work.file}: its "Approved:" line is empty`)
+    }
+  }
+}
+
+function checkBranches(works, fail) {
+  for (const work of works) {
+    if (work.state !== 'in-progress' && !(work.state === 'active' && isApproved(work))) continue
+    if (!fields(work.text, 'Branch')[0]) fail('no-branch', `${work.file}: fill its "Branch:" line`)
+  }
+}
+
+// Which needs a started, approved or finished work serves. Without the history of main (`wasDone` is null) nobody can
+// tell what was finished long ago, so finished work is left out. The foundation serves them all.
+function checkNeeds({ files, read }, works, wasDone, fail) {
+  const tested = testedNeeds(files)
+  const known = requirements(files, read)
+  for (const work of works) {
+    const { file, state, needs, number } = work
+    if (state === 'done' && (wasDone === null || wasDone.has(posix.basename(file)))) continue
+    if (state === 'backlog' || (state === 'active' && !isApproved(work))) continue
+    const missing = needs.filter((need) => !known.has(need))
+    if (needs.length === 0 && number !== '00' && !/\bnone\b/i.test(fields(work.text, 'Needs', true).join(' '))) {
+      const fix = 'write the numbers of docs/requirements.md that it serves, or "none"'
+      fail('needs-line', `${file}: its "Needs:" line names no need: ${fix}`)
+    }
+    if (missing.length > 0 && known.size > 0) {
+      const lack = 'and no docs/requirements*.md holds that: correct the number'
+      fail('needs-line', `${file} names ${missing.join(', ')}, ${lack}`)
+    }
+    if (state !== 'done') continue
+    for (const need of needs) {
+      if (tested.has(need) || (known.has(need) && isDropped(known.get(need)))) continue
+      const lack = `no file in an acceptance/ folder starts with "${need}-"`
+      fail('need-untested', `${file} is done and serves ${need}, and ${lack}`)
+    }
+  }
+}
+
+function checkHandoff({ files, read }, fail) {
+  if (!files.some((file) => file.startsWith('work/'))) return
+  const leads = linksOf(HANDOFF, read(HANDOFF) ?? '').map(({ target }) => leadsTo(HANDOFF, target) ?? '')
+  if (leads.some((path) => path === 'work/ROADMAP.md' || /^work\/(?:plans|tickets)\/./.test(path))) return
+  fail('handoff-no-link', `${HANDOFF} links no ticket, plan or roadmap: say where to start`)
+}
+
+// ---- tests and rules that somebody switched off --------------------------------------
+
+const SWITCH_LINE = String.raw`[.{,][[:space:]]*(only|skip|todo|runIf|fail|fixme)|eslint-disable|@ts-(ignore|expect-error|nocheck)`
+const CALLED = String.raw`(?<![\w.$])(?:describe|it|test|suite|bench)`
+const TEST_SWITCH = new RegExp(
+  String.raw`${CALLED}(?:\.\w+)*\.(only|skipIf|skip|runIf|todo|fails|failing|fixme)\s*[(.\`<]|${CALLED}(?:\.\w+)*\(.*,\s*\{(?:[^{}]*,)?\s*(only|skip|todo)\s*:(?!\s*(?:false\b|\d))`,
+)
+const RULE_SWITCH = /(?:\/\/|\/\*+|<!--|^)\s*(?:eslint-disable\b[\w-]*|@ts-(?:ignore|expect-error|nocheck)\b)/
+
+async function checkSwitches({ git, files }, fail) {
+  const known = new Set(files)
+  for (const { file, line, text } of await grep(git, SWITCH_LINE)) {
+    if (
+      !known.has(file) ||
+      !CODE.test(file) ||
+      file.startsWith('scripts/') ||
+      /(?:^|[/.])gen(?:erated)?[/.]/.test(file)
+    )
+      continue
+    const test = /^\s*(?:\/\/|\*|\/\*)/.test(text) ? null : TEST_SWITCH.exec(text)
+    if ((test?.[1] ?? test?.[2]) === 'only') {
+      fail('switched-off', `${file}:${line}: ".only" leaves the other tests out: remove it`)
+      continue
+    }
+    const found = test ?? RULE_SWITCH.exec(text)
+    if (!found || /(?:--|\/\/)\s*[^\s*/>-]/.test(text.slice(found.index + found[0].length))) continue
+    fail('switched-off', `${file}:${line}: say why on the same line, after "--" or "//"`)
+  }
+}
+
+// ---- the whole check -----------------------------------------------------------------
+
+async function check(project, say) {
+  const { files, read } = project
+  const works = workFiles(files, read)
+  checkForms(project, works, say.fail)
+  checkPlaces(files, say.fail)
+  checkDone(works, say.fail)
+  checkBranches(works, say.fail)
+  const wasDone = await againstMain(project, works, say)
+  checkNeeds(project, works, wasDone, say.fail)
+  await checkSwitches(project, say.fail)
+  checkHandoff(project, say.fail)
+  for (const [folder, digits] of [
+    ['work/plans/', 2],
+    ['work/tickets/', 3],
+  ]) {
+    for (const text of nameProblems(
+      files.filter((file) => file.startsWith(folder)),
+      digits,
+    ))
+      say.fail('name', text)
+  }
+  const plans = works.filter(({ kind }) => kind === 'plan').length
+  return `${plural(plans, 'plan')}, ${plural(works.length - plans, 'ticket')}`
+}
+
+export const main = (options = {}) => runCheck('work', USAGE, check, options)
+
+if (import.meta.main) process.exitCode = await main()

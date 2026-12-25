@@ -1,36 +1,69 @@
-# What the makers offer to AI agents
+# The makers' skills
 
-Looked up on the makers' own pages on **2026-12-24**. Nothing here was installed by that look-up. A maker's
-skill is read before it is added, like a package, and is added when the step that uses the tool starts.
+A skill is a folder of instructions that an agent opens when the work calls for it. These come from the makers of our
+tools. They are copied unchanged, each was read whole before it went in, and our own rules win where they differ
+([decision 0021](../decisions/0021-makers-skills.md)): the "Here:" lines in the `AGENTS.md` of the app say where.
 
-## In use today
+Each app has them twice: `.agents/skills/` for Codex, and a copy in `.claude/skills/` for Claude Code, written by
+`pnpm run agents:sync`.
 
-| Tool            | What the maker offers                                                       | How to reach it                                                                                                    | State here                                                               |
-| --------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| Next.js 16.5    | Its docs inside the package; skills; a DevTools MCP server; llms.txt        | `apps/storefront/node_modules/next/dist/docs/`; <https://nextjs.org/docs/app/guides/ai-agents>                     | Docs in the package: named in `AGENTS.md`. Skills and MCP: not installed |
-| NestJS 12       | Six official skills written for Nest 12; llms.txt                           | `npx @nestjs/skills add --agent all`; <https://docs.nestjs.com/llms.txt>; <https://github.com/nestjs/agent-skills> | Not installed. Suggested with plan 01                                    |
-| TanStack Router | Skills inside `@tanstack/react-router`; llms.txt                            | `apps/admin/node_modules/@tanstack/react-router/skills/`; <https://tanstack.com/router/latest/llms.txt>            | In the package already                                                   |
-| TanStack Query  | llms.txt                                                                    | <https://tanstack.com/query/latest/llms.txt>                                                                       | Pointer only                                                             |
-| Vite 8          | llms.txt; browser errors are sent to the terminal when an agent runs it     | <https://vite.dev/llms.txt>                                                                                        | Pointer only                                                             |
-| React 19        | llms.txt; an experimental DevTools library for agents                       | <https://react.dev/llms.txt>                                                                                       | Pointer only                                                             |
-| Fastify 5       | llms.txt                                                                    | <https://fastify.dev/llms.txt>                                                                                     | Pointer only                                                             |
-| Zod 4           | llms.txt; a docs-search MCP server                                          | <https://zod.dev/llms.txt>                                                                                         | Pointer only                                                             |
-| Vitest 5        | A short reporter that turns on by itself inside an agent; llms.txt          | <https://vitest.dev/llms.txt>                                                                                      | Works with no set-up                                                     |
-| hey-api         | llms.txt                                                                    | <https://heyapi.dev/llms.txt>                                                                                      | Pointer only                                                             |
-| pnpm 12         | Links skills shipped by approved direct dependencies into the agent folders | <https://pnpm.io/agent-skills>                                                                                     | Not set up                                                               |
-| Tailwind CSS 4  | Nothing found                                                               | <https://tailwindcss.com/docs>                                                                                     | Docs only                                                                |
+## In use
 
-## For later steps
+| App        | Skill                          | Maker and source                                                                        | Commit or version                                              | Licence                 |
+| ---------- | ------------------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------- |
+| API        | `nestjs`                       | NestJS, <https://github.com/nestjs/agent-skills>                                        | `5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9`                     | MIT                     |
+| API        | `nestjs-feature`               | the same                                                                                | the same                                                       | MIT                     |
+| API        | `nestjs-testing`               | the same                                                                                | the same                                                       | MIT                     |
+| API        | `postgres-best-practices`      | Neon, <https://github.com/neondatabase/postgres-skills>                                 | `63c9c429b5363ab9328bf881b37012fa6ca833b1`                     | Apache-2.0              |
+| Shop front | `vercel-react-best-practices`  | Vercel, <https://github.com/vercel-labs/agent-skills>                                   | `18e8440f8e9eebe072fe1617bf19af957e942a97`                     | MIT, said in its README |
+| Shop front | `web-design-guidelines`        | the same; its rules come from <https://github.com/vercel-labs/web-interface-guidelines> | the same; the rules `434b7f91364665f2f733b310ec54809bf8f37937` | MIT                     |
+| Shop front | two blocks in `AGENTS.md`      | Next.js, written by `next dev`                                                          | 16.5.3                                                         | MIT                     |
+| Admin      | `react-router`, `router-query` | TanStack, inside `@tanstack/react-router`                                               | 1.172.1                                                        | MIT                     |
+| Admin      | `router-plugin`                | TanStack, inside `@tanstack/router-plugin`                                              | 1.170.3                                                        | MIT                     |
+| Admin      | `router-core`                  | TanStack, inside `@tanstack/router-core`                                                | 1.173.1                                                        | MIT                     |
 
-| Tool          | What the maker offers                                                                     | How to reach it                                                                 | Needed from                                     |
-| ------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Prisma 8 or 7 | Skills (8: inside its packages; 7: a registry); a hosted MCP server; llms.txt             | 7: `npx skills add prisma/skills`; <https://www.prisma.io/docs/ai/tools/skills> | Plan 01                                         |
-| PostgreSQL    | Nothing from the PostgreSQL project itself. Vendors publish skills (Supabase, Tiger Data) | <https://github.com/supabase/agent-skills>                                      | Plan 01, if wanted                              |
-| shadcn/ui     | A skill, an MCP server, llms.txt                                                          | <https://ui.shadcn.com/docs/skills>                                             | The first admin screen that takes a shadcn part |
-| Better Auth   | llms.txt, a docs MCP server, skills                                                       | <https://www.better-auth.com/docs/ai-resources>                                 | Plan 03 or 07                                   |
-| pg-boss       | Nothing found                                                                             | <https://github.com/timgit/pg-boss>                                             | Plan 03                                         |
+The contract client has none: hey-api publishes no skill. Zod, Fastify, Vite, Vitest, React and Tailwind have none either,
+or we found none: their guides are in [versions.md](versions.md).
 
-## Not verified
+## Links that lead nowhere
 
-The NestJS first-steps docs page answered with an error that day; its text was read in the docs repository. The
-lists of the Better Auth skills and the Zod MCP instructions were not opened. No install command was run.
+The three NestJS skills are cut out of a larger set. `nestjs` and `nestjs-feature` still name three that we did not take:
+`nestjs-auth`, `nestjs-data` and `nestjs-production`. Use Nest's own docs there: <https://docs.nestjs.com/llms.txt>.
+
+## Later, with the step that needs them
+
+Each one is read whole on that day, from the newest commit.
+
+| When                                                             | Skill                                                                                           | Why then                                                                             |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Plan 01, slice 2                                                 | Prisma: `prisma-orm-setup` for version 8, or `prisma-cli` and `prisma-client-api` for version 7 | The version is chosen there                                                          |
+| Plan 02 or 03                                                    | Vercel: `composition-patterns`                                                                  | The first screens with parts that are used twice                                     |
+| The first slow page                                              | Next.js: `next-performance`; after plan 03 `next-bundle-optimizer`                              | There is nothing to measure yet                                                      |
+| Plan 01, slice 5, if the caching decision takes Cache Components | Next.js: `next-cache-components-adoption` and `next-cache-components-optimizer`                 | Only then                                                                            |
+| The first admin screen that takes a shadcn part                  | shadcn/ui: `shadcn`                                                                             | It runs a program of the day as soon as it loads. That line must be dealt with first |
+| Plan 03 or 07                                                    | Better Auth: its skills                                                                         | The sign-in library is not chosen yet (decision 0010). Not read yet                  |
+
+## Read and not taken
+
+| Skill                                   | Why not                                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| NestJS: `nestjs-production`             | Sends the project's data to a service of the maker and wants an account and a tool server |
+| NestJS: `nestjs-data`                   | Only for Drizzle and TypeORM. We use Prisma                                               |
+| NestJS: `nestjs-auth`                   | Built on other sign-in packages than ours                                                 |
+| Next.js: `next-dev-loop`                | Needs a program installed on the whole machine. The owner's word first                    |
+| Next.js: the two on partial prefetching | For a part of Next we do not use                                                          |
+| TanStack: `migrate-from-react-router`   | We never used React Router                                                                |
+
+Skills about PostgreSQL also come from Supabase, and about Fastify and Vite from single authors. They were not read, so
+they are not judged here.
+
+## Bring one up to date
+
+1. The package of the app moves to a new release, or a year has passed.
+2. Take the newest commit of the maker into an empty folder outside this repository. Run nothing from it.
+3. Read what changed since the commit above. Look for a line that runs a program, opens an account, installs something or
+   sends data away.
+4. Copy the files as they are into `.agents/skills/` of the app, then run `pnpm run agents:sync`. A file that the maker
+   dropped is deleted by hand, in both folders.
+5. Go through the "Here:" lines of the app: is each still needed, and is one missing?
+6. Change the row above. All of it is one commit, and it is ask first.

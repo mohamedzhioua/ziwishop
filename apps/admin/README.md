@@ -1,0 +1,39 @@
+# Admin
+
+## Purpose
+
+Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
+TanStack Query.
+
+Today it is a frame with eight pages. Home shows whether the API runs; the other seven say which step builds them.
+
+| Path                                   | Job                                                  |
+| -------------------------------------- | ---------------------------------------------------- |
+| `src/main.tsx`                         | Starts the app                                       |
+| `src/app/router.tsx`                   | The router and the cache of the API's answers        |
+| `src/app/Shell.tsx`, `src/app/menu.ts` | The top bar, the side menu, and its entries          |
+| `src/app/ApiStatus.tsx`                | The panel on Home                                    |
+| `src/lib/api.ts`                       | The one connection to the API                        |
+| `src/routes/`                          | One file per page                                    |
+| `src/routeTree.gen.ts`                 | Written by the router's plugin. Never edited by hand |
+
+## What others may use
+
+- Nothing.
+
+## Rules for this part
+
+- **It has no sign-in until plan 07. It is never put online before that.**
+- Plain look: white on light grey. Colour is only for states, and never the only sign of one.
+- Every call to the API passes `client: api` from `src/lib/api.ts`.
+- [AGENTS.md](AGENTS.md) says what an agent must know before it follows the makers' skills in this folder.
+
+## Check
+
+`pnpm --filter @ziwishop/admin run test`
+
+## What can fail
+
+- **Home says "Not reachable"**: the API does not run, runs on another address (`VITE_API_URL`), or does not allow this one
+  (`CORS_ORIGINS` of the API).
+- **A new page is not in the menu**: the menu is a list of its own, `src/app/menu.ts`.

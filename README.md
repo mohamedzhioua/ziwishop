@@ -2,15 +2,15 @@
 
 The online clothes shop **ZIWI** and its admin. It replaces the old practice project `ZiwiShop-ecommerce`.
 
-| Part                  | What it is                                       | Built with                             |
-| --------------------- | ------------------------------------------------ | -------------------------------------- |
-| `apps/api`            | The rules: prices, stock, orders                 | NestJS on Fastify                      |
-| `apps/storefront`     | The shop buyers see                              | Next.js, Tailwind CSS                  |
-| `apps/admin`          | Where staff run the shop                         | Vite, React, TanStack Router and Query |
-| `packages/api-client` | The typed client both fronts use to call the API | Generated from `apps/api/openapi.json` |
+| Part                                                 | What it is                                       | Built with                             |
+| ---------------------------------------------------- | ------------------------------------------------ | -------------------------------------- |
+| [apps/api](apps/api/README.md)                       | The rules: prices, stock, orders                 | NestJS on Fastify                      |
+| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                              | Next.js, Tailwind CSS                  |
+| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                         | Vite, React, TanStack Router and Query |
+| [packages/api-client](packages/api-client/README.md) | The typed client both fronts use to call the API | Generated from `apps/api/openapi.json` |
 
-Today this is the **foundation**: the three apps start, are checked and talk through one contract. There is no
-database, no product and no sign-in yet. What comes next is in [work/roadmap.md](work/roadmap.md).
+Today this is the **starter**: the three apps start, are checked and talk through one contract. There is no database, no
+product and no sign-in yet. What comes next is on [the roadmap](work/ROADMAP.md).
 
 ## Start
 
@@ -32,11 +32,25 @@ pnpm --filter @ziwishop/admin run dev        # http://localhost:5173
 
 The admin has no sign-in yet. Do not put it on the internet.
 
+## Asking for work
+
+Say what you want in your own words. Small work becomes a ticket. Big work becomes a plan in `work/plans/active/`, and it
+waits until the owner has written his name and a date after its `Approved:` line. [How work moves](work/README.md) has the
+rest.
+
 ## Where to read
 
-- [docs/](docs/README.md): what the shop is, what it must do, each decision and its reasons, the look.
-- [work/](work/README.md): the roadmap, the plans waiting for approval, tickets, the handoff.
-- [AGENTS.md](AGENTS.md): how AI agents work in this repository.
+- [docs/](docs/README.md): one table, from a question to the page that answers it.
+- [work/](work/README.md): what is asked, planned and done.
+- [AGENTS.md](AGENTS.md): how AI agents work here. Codex reads it, and Claude Code reads it through `CLAUDE.md`.
+
+## What the git hooks do
+
+| When            | What runs                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| Before a commit | The two generated pages are written; then style, docs' text, secrets, docs and work are checked |
+| On the message  | Its form, such as `feat(api): ...`                                                              |
+| Before a push   | `pnpm verify`, then a look for unused code, then a look for known holes in the packages         |
 
 ## Sample photographs
 

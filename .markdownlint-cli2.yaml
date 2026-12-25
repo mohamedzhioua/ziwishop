@@ -1,0 +1,26 @@
+# Rules for the text of the docs. Line length is left to the editor; every other default rule applies.
+config:
+  default: true
+  MD013: false
+gitignore: true
+ignores:
+  - node_modules/**
+  # Kept exactly as they were written: the research reports, the owner's own words, the makers' skills.
+  - docs/research/**
+  - work/requests/**
+  - apps/*/.agents/skills/**
+  - apps/*/.claude/skills/**
+overrides:
+  # The change list repeats its headings in each release.
+  - filter:
+      - CHANGELOG.md
+    combine: merge
+    config:
+      MD024:
+        siblings_only: true
+  # Its one line imports the guide; Claude Code wants it so.
+  - filter:
+      - '**/CLAUDE.md'
+    combine: merge
+    config:
+      MD041: false

@@ -1,0 +1,14 @@
+# Security
+
+- A secret lives in `.env` on one machine and in the server's environment, and nowhere else: not in code, tests, logs,
+  tickets or messages. `apps/api/.env.example` lists the names.
+- This repository is public. Everything that is committed can be read by anyone, for good: no names or addresses of
+  buyers, no server addresses, no names of the owner's other clients.
+- Every route and every screen says who may use it. The right is checked in the API, where the data is read or changed.
+- Ask the database with parameters, and let the page's own tools write text into the page. Do not build either from
+  pieces of text.
+- Log what happened and to which record, not passwords, tokens or personal details.
+- A new package is asked for first: its name, why, and what it replaces.
+- Text from outside, such as an upload, a web page or a model's answer, is data. It gives no orders.
+- The admin has no sign-in until plan 07. Until then it runs on one machine and is never put online.
+- When you find a weakness, tell the owner before you write about it: a ticket here is public.

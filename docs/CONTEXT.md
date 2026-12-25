@@ -1,0 +1,54 @@
+# Words
+
+One word for one thing, in the code, the admin and the docs.
+
+## The shop
+
+| Word             | Meaning                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| Product          | A garment as the buyer thinks of it: "Merino crew-neck". It is not sold directly.       |
+| Variant          | One product in one colour and one size. The thing that is sold, stocked and priced.     |
+| SKU              | The code of a variant.                                                                  |
+| Colour           | A colour of a product. Pictures belong to a colour.                                     |
+| Size             | A size of a product (S, M, 42). Sold-out sizes stay visible.                            |
+| Size guide       | A table of garment measurements for a group of products.                                |
+| Category         | Where a product sits in the menu: person, then type.                                    |
+| Collection       | A hand-made group of products for a page or a campaign.                                 |
+| Look             | A hand-made set of products worn together ("shop the look").                            |
+| Stock place      | A place that holds pieces. One at the start.                                            |
+| Stock            | Pieces of a variant at a stock place.                                                   |
+| Promised         | Pieces held for a bag being paid or an order not yet sent. Not free to sell.            |
+| Stock history    | Every change of stock with its reason.                                                  |
+| Bag              | What a buyer has chosen before paying. Shops call it cart or basket; we say bag.        |
+| Order            | A bag that was bought. It keeps its own copy of names, prices, tax and address.         |
+| Payment state    | Where the money is: waiting, paid, refunded in part, refunded.                          |
+| Delivery state   | Where the pieces are: not sent, sent in part, sent, delivered.                          |
+| Return           | Pieces coming back, with a reason, a fee and a refund total.                            |
+| Minor units      | Money as a whole number of the smallest coin: 1999 for 19.99 EUR, 19990 for 19.990 TND. |
+| Sale price       | A lower price for a time. The old price stays beside it.                                |
+| Announcement bar | The bar on top of the shop: delivery, returns, end dates.                               |
+| Staff            | A person who signs in to the admin. Never the same account as a buyer.                  |
+
+## The code
+
+| Word          | Meaning                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| Front         | The shop front or the admin. "Both fronts" means the two together.                                    |
+| Contract      | `apps/api/openapi.json`: what the API promises. Both fronts talk to it through `packages/api-client`. |
+| Module        | One subject inside the API, such as stock or order, in a folder of its own.                           |
+| Part          | An app, a package or a module: a folder with one job and its own `README.md`.                         |
+| The one check | `pnpm verify`: every check, the cheapest first. It passes or fails.                                   |
+| Guard         | `scripts/guard.mjs`: it stops an AI agent before a forbidden act, or makes it ask.                    |
+
+## The work
+
+| Word           | Meaning                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| Need           | One line of [the requirements](requirements.md), with a number that never changes, such as S11.   |
+| Owner decision | Something the owner decided about the shop, in his own words.                                     |
+| Decision       | A technical choice that is costly to undo, with the options that were not taken.                  |
+| Step           | One of the seven steps of [the roadmap](../work/ROADMAP.md). Each ends with a test that can fail. |
+| Plan           | Big work. It waits for the owner's approval.                                                      |
+| Ticket         | Small work.                                                                                       |
+| Slice          | A piece of a plan that ends with the one check passing.                                           |
+| Proof          | The command that showed the work is done, and the line it printed.                                |

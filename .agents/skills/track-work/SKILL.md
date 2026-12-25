@@ -1,0 +1,45 @@
+---
+name: track-work
+description: Keep the work folder true. Use when a request arrives, when work starts, pauses or ends, and at the end of every session, so that tickets, plans, the roadmap and the handoff say what is really going on.
+---
+
+# Track work
+
+`work/README.md` says how work moves. These are the steps.
+
+## A request arrives
+
+1. Write the owner's words into the file of the day in `work/requests/`, exactly as he wrote them, and one line under them
+   for what came of it.
+2. If it changes what the shop must do, use the `record-decision` skill first.
+3. Look in `work/INDEX.md` for work that already covers it. If there is some, add the new words to that file and go on
+   there.
+4. Decide: nothing, a ticket or a plan. The rule is in `work/README.md`.
+5. Copy the form, give it the number after the highest one in the index, and paste the request word for word. Do not
+   correct or shorten it.
+6. Write what "done" means so that it can fail. What you do not know is a question for the owner. A word that an outsider
+   would misread goes into `docs/CONTEXT.md`.
+7. A plan stops here. Show it, say in two sentences what it will do, and wait for the owner's `Approved:` line.
+
+## Work starts
+
+1. Make a branch with the name of the file and write it after `Branch:`. Move a ticket to `work/tickets/in-progress/`.
+2. When the file names a need, write the test of that need first, in the `acceptance` folder of the app that serves it, and
+   see it fail.
+
+## Work pauses or ends
+
+1. Run `pnpm verify`.
+2. Not finished: write under "Where it stands" what is done and what is red. In a plan, tick the finished lines and add a
+   line to the log.
+3. Finished: write under "Proof" the command and the line it printed, then move the file to `done/`.
+4. Write `work/HANDOFF.md` again from the top, at most 60 lines: where to start, what was done, what waits for the owner,
+   what to be careful about. Link the files; do not copy them.
+
+## Several sessions at once
+
+Each has its own branch and its own ticket or plan, and writes only in that file. Whoever merges writes the handoff.
+
+## Check
+
+`pnpm run work:check` names what is missing.

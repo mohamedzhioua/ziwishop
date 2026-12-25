@@ -1,4 +1,9 @@
-# Environment variables of the API
+# Settings
+
+Every setting that an app reads from its environment. The names are also in the `.env.example` beside each app. The files
+with the values are never committed, and no agent opens them.
+
+## API
 
 The API reads its environment once, at the start, through one schema: `apps/api/src/config.ts`. A bad value stops
 the start, and the message names the variable.
@@ -12,3 +17,13 @@ the start, and the message names the variable.
 
 `apps/api/.env.example` lists the same variables. `pnpm --filter @ziwishop/api run dev` also reads `apps/api/.env`
 when that file exists. `start` does not: there, the variables come from the machine that runs the API.
+
+## Admin
+
+| Variable       | Default                 | Accepted values                        | What it does                                                                                                                                                                           |
+| -------------- | ----------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL` | `http://127.0.0.1:3001` | The address of the API, without `/api` | Where the pages ask. It is written into the files when the admin is built, so a change needs a new build. Everyone can read it: never put a secret in a name that starts with `VITE_`. |
+
+## Shop front
+
+None yet. The address of the API comes with plan 01.

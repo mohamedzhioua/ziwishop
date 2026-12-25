@@ -1,17 +1,23 @@
-# NNN. Title
+# 000: what changes, in a few words
 
-- **Found:** YYYY-MM-DD, by whom, while doing what
-- **Kind:** bug | gap | follow-up
-- **State:** Open | Closed YYYY-MM-DD
+Asked: _who, and the date_
 
-## What
+Needs: _S0, or none_
 
-What is wrong or missing, with the exact message or file.
+Branch:
 
-## Suggested fix
+## The request, word for word
 
-The smallest change that settles it.
+> Paste the message here, unchanged. When nobody asked and you found it yourself, say so and describe it.
 
-## Closed with
+## Done when
 
-The commit and the check that proves it.
+- _What can be seen or run when it is done._
+
+## Where it stands
+
+_For whoever goes on: what is done, what is not, what is red. Write it again each time; do not add to it._
+
+## Proof
+
+_The command that shows it works, and the line it printed._

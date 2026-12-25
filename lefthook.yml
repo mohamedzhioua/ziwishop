@@ -1,4 +1,8 @@
 # `pnpm run hooks` installs these git hooks. Every command runs through pnpm.
+# While node_modules is missing, the hook asks pnpm, which installs it again. Where it can reach neither lefthook nor
+# pnpm, the commit or the push is refused; without this line it would go through unchecked.
+assert_lefthook_installed: true
+# The two generated pages are written, then: style, the docs' text, secrets, the makers' skills, docs and work.
 pre-commit:
   commands:
     staged:
@@ -7,3 +11,13 @@ commit-msg:
   commands:
     commitlint:
       run: pnpm exec commitlint --edit {1}
+# One after the other, on the files as they are on this machine. The first that fails stops the push.
+pre-push:
+  piped: true
+  commands:
+    1-verify:
+      run: pnpm verify
+    2-unused:
+      run: pnpm run unused
+    3-audit:
+      run: pnpm run audit:prod

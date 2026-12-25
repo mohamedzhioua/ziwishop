@@ -1,82 +1,101 @@
-# Versions
+# Versions and guides
 
-Read from the npm registry on **2026-12-24**. The rule (decision 0015): the newest stable release that is at
-least one day old, pinned exactly. "Age" is the age of the release on that day.
+The releases here are newer than what an AI remembers. Before you use a package you have not used in this project, open
+its guide.
+
+The rule ([decision 0015](../decisions/0015-versions.md)): the newest stable release that is at least one day old, written
+as an exact number. Adding or updating a package is ask first, and changes its row here in the same commit: a check refuses
+one without the other. All rows were read from the npm
+registry on 2026-12-24, where nothing else is said.
 
 ## Tools
 
-| Tool       | Version | Note                                                                                                              |
-| ---------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| Node.js    | 24.15.0 | As installed on the builder's machine. Node 26.15.1 is the newest long-term line; every package here accepts both |
-| pnpm       | 12.8.1  | As installed on the builder's machine. 12.30.1 exists                                                             |
-| TypeScript | 6.0.3   | 7.1.2 exists (7 days old). Not taken: typescript-eslint accepts only below 6.1                                    |
-| PostgreSQL | not yet | 18, at its newest release, when plan 01 starts                                                                    |
+| Tool       | Version | Note                                                                                                                                                                  |
+| ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js    | 24.15.0 | As installed on the builder's machine. 26.15.1 is the newest long-term line; every package here accepts both                                                          |
+| pnpm       | 12.30.1 | Read on 2026-12-25. The builder's machine has 12.8.1, which has a known critical hole (GHSA-jg5c-8mvg-5wph). It fetches the version named in `package.json` by itself |
+| PostgreSQL | not yet | 18, at its newest release, when plan 01 starts                                                                                                                        |
 
-## Whole workspace
+## The whole repository
 
-| Package                              | Version | Age                                                                                             |
-| ------------------------------------ | ------- | ----------------------------------------------------------------------------------------------- |
-| prettier                             | 3.10.3  | 11 days                                                                                         |
-| lefthook                             | 2.3.3   | 10 days                                                                                         |
-| secretlint                           | 15.1.0  | 4 days. A new major line; 14.1.0 is the one before. Its recommended rules are built in since 14 |
-| @commitlint/cli, config-conventional | 21.3.0  | 26 days                                                                                         |
-| eslint                               | 10.17.0 | 13 days                                                                                         |
-| @eslint/js                           | 10.0.1  | 321 days                                                                                        |
-| typescript-eslint                    | 8.77.0  | 3 days                                                                                          |
-| globals                              | 17.15.1 | 3 days                                                                                          |
-| vitest                               | 5.1.2   | 29 days                                                                                         |
-| @types/node                          | 24.19.5 | 14 days. The newest for Node 24                                                                 |
+| Package                            | Version | What for                                       | Its guide                                              | Note                                                              |
+| ---------------------------------- | ------- | ---------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| typescript                         | 6.0.3   | The language of all three apps, in strict mode | <https://www.typescriptlang.org/docs/>                 | Held back: 7.1.2 exists, and the lint tool accepts only below 6.1 |
+| prettier                           | 3.10.3  | One code style                                 | <https://prettier.io/docs/>                            |                                                                   |
+| markdownlint-cli2                  | 0.25.0  | The text of the docs                           | <https://github.com/DavidAnson/markdownlint-cli2>      |                                                                   |
+| secretlint                         | 15.1.0  | Refuses a password or a key                    | <https://github.com/secretlint/secretlint>             |                                                                   |
+| lefthook                           | 2.3.3   | Runs the git hooks                             | <https://lefthook.dev>                                 |                                                                   |
+| @commitlint/cli                    | 21.3.0  | Checks the commit message                      | <https://commitlint.js.org>                            |                                                                   |
+| @commitlint/config-conventional    | 21.3.0  | The form of that message                       | <https://commitlint.js.org>                            |                                                                   |
+| knip                               | 6.58.0  | Finds code and packages nobody uses            | <https://knip.dev>                                     |                                                                   |
+| release-it                         | 21.3.0  | Writes the change list at a release            | <https://github.com/release-it/release-it>             |                                                                   |
+| @release-it/conventional-changelog | 12.0.2  | The change list from the commit messages       | <https://github.com/release-it/conventional-changelog> |                                                                   |
+
+## More than one app
+
+| Package                   | Version | What for                                    | Its guide                                               | Note                                                                 |
+| ------------------------- | ------- | ------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| eslint                    | 10.17.0 | Finds mistakes in the code                  | <https://eslint.org/docs/latest/>                       |                                                                      |
+| @eslint/js                | 10.0.1  | Its recommended rules                       | <https://eslint.org/docs/latest/>                       |                                                                      |
+| typescript-eslint         | 8.77.0  | Lets the lint read TypeScript               | <https://typescript-eslint.io>                          |                                                                      |
+| globals                   | 17.15.1 | The names Node and the browser already have | <https://github.com/sindresorhus/globals>               |                                                                      |
+| vitest                    | 5.1.2   | Runs the tests of the API and the admin     | <https://vitest.dev/llms.txt>                           |                                                                      |
+| @types/node               | 24.19.5 | Lets TypeScript know Node                   | <https://nodejs.org/docs/latest-v24.x/api/>             | Held back: 26 is for Node 26. Kept on the line of the installed Node |
+| react                     | 19.3.1  | The interface library of both fronts        | <https://react.dev/llms.txt>                            |                                                                      |
+| react-dom                 | 19.3.1  | React in the browser                        | <https://react.dev/llms.txt>                            |                                                                      |
+| @types/react              | 19.3.4  | Lets TypeScript know React                  | <https://react.dev/llms.txt>                            |                                                                      |
+| @types/react-dom          | 19.3.0  | The same for the browser part               | <https://react.dev/llms.txt>                            |                                                                      |
+| tailwindcss               | 4.3.5   | Styling                                     | <https://tailwindcss.com/docs>                          |                                                                      |
+| eslint-plugin-react-hooks | 7.1.1   | Lint rules for React                        | <https://react.dev/reference/eslint-plugin-react-hooks> |                                                                      |
 
 ## API (`apps/api`)
 
-| Package                                         | Version | Age                     |
-| ----------------------------------------------- | ------- | ----------------------- |
-| @nestjs/core, common, platform-fastify, testing | 12.7.6  | 2 days                  |
-| @nestjs/swagger                                 | 12.2.0  | 2 days                  |
-| reflect-metadata                                | 0.2.2   | old, still the newest   |
-| rxjs                                            | 7.8.2   | old, still the newest 7 |
-| zod                                             | 4.6.7   | 73 days                 |
-| @swc/core                                       | 1.16.32 | 4 days                  |
-| unplugin-swc                                    | 2.0.0   | 94 days                 |
+| Package                  | Version | What for                          | Its guide                                  | Note |
+| ------------------------ | ------- | --------------------------------- | ------------------------------------------ | ---- |
+| @nestjs/common           | 12.7.6  | The framework                     | <https://docs.nestjs.com/llms.txt>         |      |
+| @nestjs/core             | 12.7.6  | The framework                     | <https://docs.nestjs.com/llms.txt>         |      |
+| @nestjs/platform-fastify | 12.7.6  | NestJS on the Fastify server      | <https://fastify.dev/llms.txt>             |      |
+| @nestjs/swagger          | 12.2.0  | Writes the contract from the code | <https://docs.nestjs.com/llms.txt>         |      |
+| zod                      | 4.6.7   | Checks the settings at the start  | <https://zod.dev/llms.txt>                 |      |
+| reflect-metadata         | 0.2.2   | NestJS needs it                   | <https://docs.nestjs.com/llms.txt>         |      |
+| rxjs                     | 7.8.2   | NestJS needs it                   | <https://rxjs.dev>                         |      |
+| @swc/core                | 1.16.32 | Lets the tests run NestJS code    | <https://swc.rs/docs/getting-started>      |      |
+| unplugin-swc             | 2.0.0   | Joins SWC to Vitest               | <https://github.com/unplugin/unplugin-swc> |      |
 
 ## Contract client (`packages/api-client`)
 
-| Package             | Version | Age      | Note                                                                         |
-| ------------------- | ------- | -------- | ---------------------------------------------------------------------------- |
-| @hey-api/openapi-ts | 0.99.0  | 186 days | Taken in place of openapi-typescript 7.13.0, which accepts only TypeScript 5 |
+| Package             | Version | What for                               | Its guide                     | Note                                                                                                                  |
+| ------------------- | ------- | -------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| @hey-api/openapi-ts | 0.99.0  | Generates the client from the contract | <https://heyapi.dev/llms.txt> | Taken in place of openapi-typescript, which accepts only TypeScript 5. A 0.x package: an update is reviewed like code |
 
 ## Shop front (`apps/storefront`)
 
-| Package                           | Version | Age      | Note                                                        |
-| --------------------------------- | ------- | -------- | ----------------------------------------------------------- |
-| next                              | 16.5.3  | 8 days   |                                                             |
-| react, react-dom                  | 19.3.1  | 71 days  |                                                             |
-| tailwindcss, @tailwindcss/postcss | 4.3.5   | 48 days  |                                                             |
-| @next/eslint-plugin-next          | 16.5.3  | 8 days   | Used alone. eslint-config-next is not taken (decision 0006) |
-| eslint-plugin-react-hooks         | 7.1.1   | 251 days |                                                             |
-| @types/react                      | 19.3.4  | 10 days  |                                                             |
-| @types/react-dom                  | 19.3.0  | 106 days |                                                             |
+| Package                  | Version | What for                | Its guide                                                 | Note                                                                                            |
+| ------------------------ | ------- | ----------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| next                     | 16.5.3  | The shop front          | `apps/storefront/node_modules/next/dist/docs/`            |                                                                                                 |
+| @tailwindcss/postcss     | 4.3.5   | Tailwind inside Next.js | <https://tailwindcss.com/docs>                            |                                                                                                 |
+| @next/eslint-plugin-next | 16.5.3  | Next's own lint rules   | <https://nextjs.org/docs/app/api-reference/config/eslint> | Used alone: eslint-config-next brings plugins that stop at ESLint 9 (decision 0006, ticket 002) |
 
 ## Admin (`apps/admin`)
 
-| Package                        | Version | Age     | Note                                 |
-| ------------------------------ | ------- | ------- | ------------------------------------ |
-| vite                           | 8.4.5   | 3 days  | 8.4.6 was 13 hours old, so not taken |
-| @vitejs/plugin-react           | 6.4.0   | 2 days  |                                      |
-| @tanstack/react-router         | 1.172.1 | 1 day   |                                      |
-| @tanstack/router-plugin        | 1.170.3 | 1 day   |                                      |
-| @tanstack/react-query          | 5.108.9 | 6 days  |                                      |
-| tailwindcss, @tailwindcss/vite | 4.3.5   | 48 days |                                      |
-| eslint-plugin-react-refresh    | 0.5.8   | 39 days |                                      |
-
-Packages a builder added on top of this list are named in `work/plans/active/00-foundation.md`.
+| Package                     | Version | What for                                        | Its guide                                                       | Note                                         |
+| --------------------------- | ------- | ----------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------- |
+| vite                        | 8.4.5   | Builds and serves the admin                     | <https://vite.dev/llms.txt>                                     | 8.4.6 was less than a day old on 24 December |
+| @vitejs/plugin-react        | 6.4.0   | React inside Vite                               | <https://vite.dev/llms.txt>                                     |                                              |
+| @tanstack/react-router      | 1.172.1 | One file per page, links that TypeScript checks | <https://tanstack.com/router/latest/llms.txt>                   |                                              |
+| @tanstack/router-plugin     | 1.170.3 | Writes the route tree                           | <https://tanstack.com/router/latest/llms.txt>                   |                                              |
+| @tanstack/react-query       | 5.108.9 | Fetches the API's data and keeps it fresh       | <https://tanstack.com/query/latest/llms.txt>                    |                                              |
+| @tailwindcss/vite           | 4.3.5   | Tailwind inside Vite                            | <https://tailwindcss.com/docs>                                  |                                              |
+| eslint-plugin-react-refresh | 0.5.8   | A lint rule for React in Vite                   | <https://github.com/ArnaudBarre/eslint-plugin-react-refresh>    |                                              |
+| jsdom                       | 31.3.0  | The pretend browser of the tests                | <https://github.com/jsdom/jsdom>                                |                                              |
+| @testing-library/react      | 16.3.3  | Opens the real app in a test                    | <https://testing-library.com/docs/react-testing-library/intro/> |                                              |
 
 ## Decided, not installed yet
 
-Read on the same day, for the plans that will need them: prisma 8.0.1 (2 days old) and 7.10.1, pg 8.23.1,
-better-auth 1.7.32, pg-boss 12.43.0, shadcn CLI 4.24.1. Each is read again on the day it is added.
+Read on the same day, for the plans that will need them: prisma 8.0.1 (two days old) and 7.10.1, pg 8.23.1, better-auth
+1.7.32, pg-boss 12.43.0, shadcn CLI 4.24.1. Each is read again on the day it is added.
 
-## Build scripts
+## Install scripts
 
-pnpm runs no package's install script unless it is named. Named and denied in `pnpm-workspace.yaml`, each with
-its reason: `lefthook`, `@scarf/scarf`, `@swc/core`.
+pnpm runs no package's install script unless `pnpm-workspace.yaml` names it with a reason. Named and refused there:
+`lefthook`, `@scarf/scarf`, `@swc/core`.

@@ -22,6 +22,11 @@ recomended"); records that still wait for a test or an answer say **Proposed**.
 | 0014 | [The name: ZIWI, project ZiwiShop](0014-name.md)                                     | Accepted |
 | 0015 | [Versions: newest stable, a day old, exact](0015-versions.md)                        | Accepted |
 | 0016 | [Set-up for agents and people](0016-agent-set-up.md)                                 | Accepted |
-| 0017 | [Hosting and the server check](0017-hosting.md)                                      | Proposed |
+| 0017 | [Hosting and the server check](0017-hosting.md)                                      | Replaced |
+| 0018 | [Three languages, right to left for Arabic](0018-three-languages.md)                 | Accepted |
+| 0019 | [Our own server, deployed from main](0019-our-own-server.md)                         | Accepted |
+| 0020 | [The shape of docs and work, kept true by scripts](0020-docs-and-work.md)            | Accepted |
+| 0021 | [The makers' skills, in each app](0021-makers-skills.md)                             | Accepted |
 
-New records: copy [\_template.md](_template.md), take the next number, add the row here.
+A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
+[owner decisions](../owner-decisions/).

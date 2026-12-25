@@ -1,6 +1,6 @@
 # 0016. Set-up for agents and people
 
-- **State:** Accepted
+- **State:** Accepted; its lines on `docs/`, `work/` and the makers' material are replaced by 0020 and 0021
 - **Date:** 2026-12-24
 - **Rests on:** the owner's way of starting projects; Anthropic's Claude Code guidance of December 2026 (a short instruction file, one check that passes or fails, rules without exceptions held by tools)
 

@@ -1,35 +1,39 @@
 # Requirements
 
-What the shop must do. Every line comes from the concept page the owner accepted on 2026-12-24, and behind it
-from `research/04-features-seen-on-real-shops.md` (Part C and the feature table). The count after a line says in
-how many real shops we saw it. Nothing here is invented: an idea that was not seen is marked **idea**.
+What the shop must do. Every need keeps its number for good. The lists come from the concept page the owner accepted
+on 2026-12-24, and behind it from `docs/research/04-features-seen-on-real-shops.md` (Part C and the feature table).
+"Seen in" says in how many real shops we saw it. Nothing here is invented: an idea that was not seen is marked
+**idea**. The last column is the step of [the roadmap](../work/ROADMAP.md) that builds it.
 
-The step in brackets is the roadmap step that builds it (`work/roadmap.md`).
+A need changes only when the owner decides it. Record his words in [owner decisions](owner-decisions/), write the new
+text here, and name the record in the same line, as "owner decision" with its number. A need that is dropped keeps its
+line, which then begins with "Dropped". A new need takes the number after the highest of its letter.
 
 ## Shop front, Version 1
 
-| #   | Need                                                                        | Seen in  | Step |
-| --- | --------------------------------------------------------------------------- | -------- | ---- |
-| S1  | Menu by person, then type, with New and Sale                                | 6 shops  | 2    |
-| S2  | Search                                                                      | 11 of 11 | 6    |
-| S3  | Bar on top: delivery, returns, end dates                                    | 6 of 10  | 2    |
-| S4  | Filters: size, colour, fit, price, fabric                                   | 11 of 11 | 6    |
-| S5  | Sort: recommended, newest, price                                            | 7 of 8   | 6    |
-| S6  | Number of products shown                                                    | 7 of 9   | 6    |
-| S7  | Links to smaller groups above the products                                  | 8 of 9   | 2    |
-| S8  | Colours and a label on each card                                            | 7 of 9   | 2    |
-| S9  | Choose the size from the card                                               | 7 of 8   | 3    |
-| S10 | Old price beside the sale price. In the EU, add the lowest price in 30 days | 5 of 5   | 6    |
-| S11 | Size buttons. Sold-out sizes stay visible                                   | 9 of 10  | 2    |
-| S12 | Size guide with garment measurements                                        | 9 of 9   | 2    |
-| S13 | Height of the model and size worn                                           | 8 of 10  | 2    |
-| S14 | Fit in words: slim, regular, relaxed                                        | 9 of 9   | 2    |
-| S15 | Fabric, care and origin                                                     | 9 of 9   | 2    |
-| S16 | Delivery cost and return rule on the product page                           | 10 of 11 | 3    |
-| S17 | Shop the look, chosen by hand                                               | 6 of 8   | 6    |
-| S18 | Similar products                                                            | 8 of 9   | 6    |
-| S19 | "Few left" sign, only when it is true                                       | 3 of 5   | 3    |
-| S20 | Wishlist                                                                    | 7 of 11  | 6    |
+| #   | Need                                                                                                                               | Seen in   | Step |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ---- |
+| S1  | Menu by person, then type, with New and Sale                                                                                       | 6 shops   | 2    |
+| S2  | Search                                                                                                                             | 11 of 11  | 6    |
+| S3  | Bar on top: delivery, returns, end dates                                                                                           | 6 of 10   | 2    |
+| S4  | Filters: size, colour, fit, price, fabric                                                                                          | 11 of 11  | 6    |
+| S5  | Sort: recommended, newest, price                                                                                                   | 7 of 8    | 6    |
+| S6  | Number of products shown                                                                                                           | 7 of 9    | 6    |
+| S7  | Links to smaller groups above the products                                                                                         | 8 of 9    | 2    |
+| S8  | Colours and a label on each card                                                                                                   | 7 of 9    | 2    |
+| S9  | Choose the size from the card                                                                                                      | 7 of 8    | 3    |
+| S10 | Old price beside the sale price. In the EU, add the lowest price in 30 days                                                        | 5 of 5    | 6    |
+| S11 | Size buttons. Sold-out sizes stay visible                                                                                          | 9 of 10   | 2    |
+| S12 | Size guide with garment measurements                                                                                               | 9 of 9    | 2    |
+| S13 | Height of the model and size worn                                                                                                  | 8 of 10   | 2    |
+| S14 | Fit in words: slim, regular, relaxed                                                                                               | 9 of 9    | 2    |
+| S15 | Fabric, care and origin                                                                                                            | 9 of 9    | 2    |
+| S16 | Delivery cost and return rule on the product page                                                                                  | 10 of 11  | 3    |
+| S17 | Shop the look, chosen by hand                                                                                                      | 6 of 8    | 6    |
+| S18 | Similar products                                                                                                                   | 8 of 9    | 6    |
+| S19 | "Few left" sign, only when it is true                                                                                              | 3 of 5    | 3    |
+| S20 | Wishlist                                                                                                                           | 7 of 11   | 6    |
+| S21 | The whole shop front in Arabic, French and English, each at its own address; Arabic reads from right to left (owner decision 0003) | the owner | 0    |
 
 ## Buying and paying, Version 1
 
@@ -45,7 +49,7 @@ The step in brackets is the roadmap step that builds it (`work/roadmap.md`).
 | B8  | Empty bag that offers a next step                                                                                         | Represent, Colorful Standard | 3    |
 | B9  | Cash on delivery, with orders to confirm by phone. **Idea**: in Version 1 only if the first country is Tunisia or Morocco | not seen                     | 3    |
 
-Which online payment methods are possible depends on the country: see `open-questions.md`, question 1.
+Which online payment methods are possible depends on the country: question Q1 in [the open questions](open-questions.md).
 
 ## After the sale, Version 1
 
@@ -86,10 +90,12 @@ Menu: Search (Ctrl+K), Home, Orders, Products, Customers, Discounts, Content, Re
 | D19 | Staff accounts with roles                                                                           | Medusa, Shopify                     | 7    |
 | D20 | Search everywhere, Ctrl+K                                                                           | Medusa, Shopify, Saleor             | 6    |
 | D21 | Staff sign-in with a second code, and a history of what staff changed. **Idea**, advised for safety | not seen                            | 7    |
+| D22 | The admin in the same three languages, changed from its top bar (owner decision 0003)               | the owner                           | 0    |
+| D23 | Names and texts of products, categories and pages, written once per language (owner decision 0003)  | the owner                           | 2, 6 |
 
 ## Rules that hold everywhere
 
-From `research/03-architecture-and-build.md` (C2, C4) and the old project's weak points:
+From `docs/research/03-architecture-and-build.md` (parts C2 and C4) and the old project's weak points:
 
 - R1. The thing that is sold is a **variant**: one product in one size and one colour.
 - R2. Stock is kept per variant and per place, with a history. A piece in a bag being paid is promised, not free.
@@ -107,7 +113,7 @@ Shop front: "tell me when it is back" by size (4 of 5), expected delivery date (
 recently viewed (3 of 9). Buying: line "how much is left until free delivery" (Everlane), express delivery
 (5 of 5), pay in parts (8 of 8), gift card (9 of 12), offer for buying several (3 of 3). After the sale: free
 exchange for another size (5 of 7). Admin: quick look at an order, draft orders, change an order after purchase,
-customer groups, buy some get some, gift cards, saved views, translations.
+customer groups, buy some get some, gift cards, saved views.
 
 ## Later: when size or demand asks for it
 

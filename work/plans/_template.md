@@ -1,30 +1,56 @@
-# NN. Title
+# 00: name of the work
 
-- **Step:** N of the roadmap
-- **Approved:** <!-- the owner writes his name and the date here. An agent never fills this line. -->
-- **Needs first:** which plan or answer must be there before this starts
-- **Covers:** requirement numbers from `docs/requirements.md`
+Approved:
+
+Needs: S0, D0
+
+Branch:
+
+Only the owner fills `Approved:`, with a name and a date. Until then nothing here is built. It stays one line, at the
+start of a line, once in the file. Replace every line in italics. When each item is ticked and the proof is written,
+move this file to `work/plans/done/`.
+
+- **Step:** _the step of the roadmap_
+- **Needs first:** _which plan or answer must be there before this starts_
+
+## The request, word for word
+
+> Paste the message here, unchanged.
 
 ## Goal
 
-One or two sentences: what the shop can do after this plan that it could not do before.
+_One or two sentences: what the shop can do after this plan that it could not do before._
 
 ## Done means
 
-Tests that can fail. They are written before the code.
+Tests that can fail, written before the code. Each names the need it serves.
 
-- [ ] ...
+- [ ] _What can be seen or run when it is done._ (S0)
 
 ## Slices
 
-Small pieces, each ending with `pnpm verify` green. Shop front, API and admin parts of the same thing go in the same slice.
+Small pieces, each ending with `pnpm verify` green. The shop front, the API and the admin parts of one thing go together.
 
-1. ...
+1. _The first piece._
 
 ## Not in this plan
 
-What a reader might expect here and will not find, and where it is instead.
+- _What a reader might expect here, and where it is instead._
 
 ## Open points
 
-Questions for the owner that change this plan, each with a suggested answer.
+1. _A question for the owner that changes this plan, with a suggested answer._
+
+## Tests and settings that change
+
+- New: _for each need, the name of its test and the sentence it proves._
+- Changed: _each test of a need and each setting of the checks that exists and will change: its path, from what, to
+  what. Or: none._
+
+## Log
+
+- _A date and one line: a decision, a surprise, a try that failed._
+
+## Proof
+
+_The command that shows it works, and the line it printed._

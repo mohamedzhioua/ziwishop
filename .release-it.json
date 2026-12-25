@@ -1,0 +1,30 @@
+{
+  "git": {
+    "requireBranch": "main",
+    "requireCleanWorkingDir": true,
+    "requireUpstream": false,
+    "commitMessage": "chore: release v${version}",
+    "tag": true,
+    "tagName": "v${version}",
+    "tagAnnotation": "Release v${version}",
+    "push": false
+  },
+  "github": { "release": false },
+  "gitlab": { "release": false },
+  "npm": false,
+  "hooks": {
+    "before:init": "pnpm verify",
+    "after:bump": [
+      "pnpm version ${version} --no-git-tag-version --no-git-checks",
+      "pnpm --filter @ziwishop/api exec pnpm version ${version} --no-git-tag-version --no-git-checks",
+      "pnpm --filter @ziwishop/api run openapi:emit"
+    ]
+  },
+  "plugins": {
+    "@release-it/conventional-changelog": {
+      "preset": { "name": "conventionalcommits" },
+      "infile": "CHANGELOG.md",
+      "header": "# Changelog"
+    }
+  }
+}

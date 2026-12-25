@@ -3,28 +3,58 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=24.11.0"
   },
   "scripts": {
     "verify": "node scripts/verify.mjs",
-    "format": "prettier --write apps packages docs work scripts .claude \"*.md\" \"*.json\" \"*.mjs\" lefthook.yml pnpm-workspace.yaml",
-    "format:check": "prettier --check apps packages docs work scripts .claude \"*.md\" \"*.json\" \"*.mjs\" lefthook.yml pnpm-workspace.yaml",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "md:lint": "markdownlint-cli2 \"**/*.md\"",
+    "secrets": "node scripts/staged.mjs --tracked",
+    "docs:check": "node scripts/agents-sync.mjs --check && node scripts/check-docs.mjs",
+    "work:check": "node scripts/check-work.mjs",
     "lint": "pnpm -r --if-present run lint",
     "typecheck": "pnpm -r --if-present run typecheck",
-    "test": "node --test \"scripts/test/*.test.mjs\" && pnpm -r --if-present run test",
     "build": "pnpm -r --if-present run build",
+    "test": "node --test \"scripts/test/*.test.mjs\" && pnpm -r --if-present run test",
     "contract:check": "pnpm --filter @ziwishop/api run openapi:check && pnpm --filter @ziwishop/api-client run generate:check",
-    "secrets": "secretlint \"**/*\"",
-    "staged": "node scripts/staged.mjs",
-    "hooks": "lefthook install"
+    "unused": "knip",
+    "audit:prod": "node scripts/audit-prod.mjs",
+    "map": "node scripts/map.mjs",
+    "agents:sync": "node scripts/agents-sync.mjs",
+    "staged": "node scripts/map.mjs --stage && node scripts/staged.mjs && node scripts/agents-sync.mjs --check && node scripts/check-docs.mjs && node scripts/check-work.mjs",
+    "hooks": "lefthook install",
+    "release:dry": "release-it --ci --dry-run",
+    "release": "release-it --ci"
   },
+  "stages": [
+    "format:check",
+    "md:lint",
+    "secrets",
+    "docs:check",
+    "work:check",
+    "lint",
+    "typecheck",
+    "build",
+    "test",
+    "contract:check"
+  ],
+  "parts": [
+    "apps/*",
+    "apps/api/src/modules/*",
+    "packages/*"
+  ],
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@release-it/conventional-changelog": "12.0.2",
+    "knip": "6.58.0",
     "lefthook": "2.3.3",
+    "markdownlint-cli2": "0.25.0",
     "prettier": "3.10.3",
+    "release-it": "21.3.0",
     "secretlint": "15.1.0",
     "typescript": "6.0.3"
   }

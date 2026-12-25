@@ -1,6 +1,6 @@
 # 0017. Hosting and the server check
 
-- **State:** Proposed (waits for question Q8)
+- **State:** Replaced by 0019
 - **Date:** 2026-12-24
 - **Rests on:** `research/03`, C12 and Recommendation
 
@@ -11,7 +11,7 @@ nothing in the code tied to one host. The code keeps to that: configuration only
 host-specific library.
 
 No CI file is in the repository. `pnpm verify` is the one job a server should run on every push; the note for
-whoever sets it up is [../devops-note.md](../devops-note.md). The owner's GitHub plan has a limited number of
+whoever sets it up is [the deployment page](../deployment/README.md). The owner's GitHub plan has a limited number of
 build minutes, so adding a workflow is his call.
 
 ## Other options, and why not

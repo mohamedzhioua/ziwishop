@@ -1,21 +1,41 @@
 # Docs
 
-Why the project is the way it is. What to build next is in `../work/`.
+One table, from a question to the one page that answers it. What is asked, planned and done is in
+[work](../work/README.md).
 
-| Read this                                                  | To learn                                                             |
-| ---------------------------------------------------------- | -------------------------------------------------------------------- |
-| [product-brief.md](product-brief.md)                       | What ZIWI is, for whom, and what Version 1 leaves out                |
-| [requirements.md](requirements.md)                         | Every need of Version 1, where it was seen, and which step builds it |
-| [open-questions.md](open-questions.md)                     | What only the owner can answer, and the assumption until he does     |
-| [decisions/](decisions/README.md)                          | Each costly choice, the other options and why not                    |
-| [design/atelier.md](design/atelier.md)                     | The look: rules, colours, typefaces, photographs                     |
-| [glossary.md](glossary.md)                                 | One word for one thing                                               |
-| [conventions.md](conventions.md)                           | Habits the tools do not enforce                                      |
-| [CODEBASE_MAP.md](CODEBASE_MAP.md)                         | Where things are in the code                                         |
-| [devops-note.md](devops-note.md)                           | What a server must run                                               |
-| [reference/versions.md](reference/versions.md)             | The versions of 2026-12-24 and every "newest not taken"              |
-| [reference/agent-material.md](reference/agent-material.md) | What each maker offers to AI agents                                  |
-| [reference/env.md](reference/env.md)                       | The API's environment variables                                      |
-| [research/](research/)                                     | The four research reports of 2026-12-24, as they were written        |
+| Your question                                                     | The page                                                       |
+| ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| **The shop**                                                      |                                                                |
+| What is ZIWI, for whom, and what does Version 1 leave out?        | [product-brief.md](product-brief.md)                           |
+| What must it do, who asked for it, and which step builds it?      | [requirements.md](requirements.md)                             |
+| What can only the owner answer, and what do we assume until then? | [open-questions.md](open-questions.md)                         |
+| What did the owner decide, in his own words?                      | [owner-decisions/](owner-decisions/)                           |
+| What does this word mean here?                                    | [CONTEXT.md](CONTEXT.md)                                       |
+| **How it is built**                                               |                                                                |
+| What happens between a click and the answer?                      | [architecture/overview.md](architecture/overview.md)           |
+| Who uses it, what are its parts, and where will it run?           | [architecture/c4-model.md](architecture/c4-model.md)           |
+| Where is the code for this, and who uses it?                      | [CODEBASE_MAP.md](CODEBASE_MAP.md)                             |
+| Why was it built this way, and what was not taken?                | [decisions/](decisions/README.md)                              |
+| How should it look?                                               | [design/atelier.md](design/atelier.md)                         |
+| **How we write**                                                  |                                                                |
+| How is code written here?                                         | [conventions/code.md](conventions/code.md)                     |
+| What gets a test, and where?                                      | [conventions/testing.md](conventions/testing.md)               |
+| What must stay secret or safe?                                    | [conventions/security.md](conventions/security.md)             |
+| Which colours, sizes and directions may I use?                    | [conventions/styling.md](conventions/styling.md)               |
+| Can everyone use this screen?                                     | [conventions/accessibility.md](conventions/accessibility.md)   |
+| **How do I**                                                      |                                                                |
+| add a module, a page or a package?                                | [how-to/add-a-part.md](how-to/add-a-part.md)                   |
+| change what the API answers?                                      | [how-to/change-the-contract.md](how-to/change-the-contract.md) |
+| know that it is time for more structure?                          | [how-to/grow.md](how-to/grow.md)                               |
+| write the page of a new part?                                     | [templates/part-readme.md](templates/part-readme.md)           |
+| **Look it up**                                                    |                                                                |
+| Which version of a package, and where is its guide?               | [reference/versions.md](reference/versions.md)                 |
+| Which skills of the makers do the agents have, and from where?    | [reference/agent-material.md](reference/agent-material.md)     |
+| Which settings does an app read?                                  | [reference/env.md](reference/env.md)                           |
+| What does this error of the API mean?                             | [reference/problem-codes.md](reference/problem-codes.md)       |
+| What runs where, and what must the server still prove?            | [deployment/README.md](deployment/README.md)                   |
+| What did the research find?                                       | [research/](research/)                                         |
 
-The concept page the owner accepted: <https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD>.
+Two pages the owner saw and accepted:
+[the concept](https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD) (what the shop is and how it looks) and
+[the architecture](https://claude.ai/artifact/ACCyYrciGaYgpFghhbcAzj) (how it is built).

@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+/* Only `src` is read for class names: the docs and the makers' skills beside it name many that we do not use. */
+@import 'tailwindcss' source('.');
 
 @theme {
   --color-page: #f3f4f5;
