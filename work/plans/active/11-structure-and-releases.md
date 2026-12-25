@@ -51,7 +51,7 @@ Each ends with `pnpm verify` green and one commit.
 4. **Records.** The form gains "Context", and the 21 records get theirs. Nothing that was decided changes. Five new records: ids and rules for every table; texts and addresses in three languages; the rules of the contract; modules and the tables they own; releases and tags.
 5. **Pages.** `c4-model.md`: people and outside systems, the programs, one request in motion, where it runs. `backend-design.md`: each module, what it owns and may use, the path of a request, the rules of the contract, what is not known yet. `data-model.md`: the rules for every table, the catalogue and the prices in full, the other areas by name. Then the contradictions. Plans 01 to 07 say which pages they need and which they change. New questions for the owner go to `docs/open-questions.md`, each with a suggestion.
 6. **Releases.** One command gives all five packages the number, and it stops when `main` lacks something that GitHub has. The number is always given by hand and comes from the roadmap: a finished step raises the middle number, a repair the last one. GitHub will accept nothing on `main` that it has not checked, and a release makes a new commit. So the commit first goes to a branch `release`, where GitHub checks it, then to `main` together with the tag. `docs/how-to/release.md` says this in the owner's own lines, and the way back too.
-7. **Checks and repairs.** The rules under "New" below, the new limits (`AGENTS.md` 120 lines, 60 in an app, a record 40), and the plan form with "Docs that change" and "Risks". `docs/README.md` lists the pages still to come, each with its reason. `AGENTS.md` gets two lines: finished plans and the research are history, never rules; and the glossary is `GLOSSARY.md`, because some skills still say `CONTEXT.md`.
+7. **Checks and repairs.** The rules under "New" below, the new limits (`AGENTS.md` 120 lines, 60 in an app, a record 40), and the plan form with "Docs that change" and "Risks". `docs/README.md` lists the pages still to come, each with its reason. `AGENTS.md` gets two lines: finished plans and the research are history, never rules; and the glossary is `GLOSSARY.md`, because some skills still say `CONTEXT.md`. Its rule 6 names promising a piece as well as lowering the stock (answer 1).
 8. **A fresh reader** goes through everything. Corrections, the handoff, and the report to the owner, who then looks.
 
 ## One answer for each contradiction
@@ -76,6 +76,7 @@ The review found these. A need keeps its row as it is: what was wrong is correct
 | 14  | The first country stops steps 3, 4 and 7 (roadmap), and plans 05 and 06 depend on it too                                          | It stops 3 to 7                                                                                                                                                                                   |
 | 15  | Detail is decided in the slice (`work/README.md`), and the shape of data needs a record before the code (skill `record-decision`) | What is costly to change is decided on the architecture pages before the plan that needs it is approved: tables, states, borders, the contract, who may do what. The rest is decided in the slice |
 | 16  | An address unknown at the build answers "not found", and staff add products after the build                                       | The language is checked in the layout, not by closing every address under it. Slice 7                                                                                                             |
+| 17  | The server takes `main` (record 0019, the server page, plan 07), and owner decision 0006 says that it runs only a tag             | It runs only a tag, from its first day on. Record 0019 keeps its words until record 0026 is accepted                                                                                              |
 
 ## Ten questions the three pages must answer
 
@@ -101,10 +102,11 @@ The review found these. A need keeps its row as it is: what was wrong is correct
 
 1. **The five new records.** The owner gets them in five lines after slice 8. Suggested: accept them, because plan 01 builds on them.
 2. **The new questions, Q11 to Q17.** None stops plan 01. Each has a suggestion beside it.
+3. **A hole in a package that nobody has repaired yet** stops every push and every release, also an urgent repair of our own: `audit:prod` counts it whatever pnpm is told to pass over (tried). Suggested: leave it so until the shop is open, and decide the way out in plan 07.
 
 ## Docs that change
 
-- `AGENTS.md`, `README.md`, `GLOSSARY.md`
+- `AGENTS.md`, `README.md`, `GLOSSARY.md`, `apps/api/AGENTS.md`, `packages/api-client/README.md`
 - `docs/README.md`, `docs/requirements.md`, `docs/open-questions.md`, `docs/devops-ci-note.md`
 - `docs/adr/README.md`, `docs/adr/_template.md` and the records in `docs/adr/`
 - `docs/architecture/c4-model.md`, `docs/architecture/backend-design.md`, `docs/architecture/data-model.md`
@@ -147,6 +149,7 @@ Each of them finds more than before. None is taken out.
 ## Log
 
 - 2026-12-25: planned from three reviews and one decision, and approved.
+- 2026-12-25: two fresh readers tried the plan before anything was built. Corrected: answer 17, which owner decision 0006 had given already; rule 6 of `AGENTS.md`, which answer 1 touches; two more pages under "Docs that change"; open point 3. The list of tests and settings is as it was approved.
 
 ## Proof
 
