@@ -17,14 +17,17 @@ One table, from a question to the one page that answers it. What is asked, plann
 | Where is the code for this, and who uses it?                      | [CODEBASE_MAP.md](CODEBASE_MAP.md)                             |
 | Why was it built this way, and what was not taken?                | [decisions/](decisions/README.md)                              |
 | How should it look?                                               | [design/atelier.md](design/atelier.md)                         |
+| Which screens exist, and how do they look?                        | [design/screens.md](design/screens.md)                         |
 | **How we write**                                                  |                                                                |
 | How is code written here?                                         | [conventions/code.md](conventions/code.md)                     |
 | What gets a test, and where?                                      | [conventions/testing.md](conventions/testing.md)               |
 | What must stay secret or safe?                                    | [conventions/security.md](conventions/security.md)             |
 | Which colours, sizes and directions may I use?                    | [conventions/styling.md](conventions/styling.md)               |
+| How are texts written in Arabic, French and English?              | [conventions/languages.md](conventions/languages.md)           |
 | Can everyone use this screen?                                     | [conventions/accessibility.md](conventions/accessibility.md)   |
 | **How do I**                                                      |                                                                |
 | add a module, a page or a package?                                | [how-to/add-a-part.md](how-to/add-a-part.md)                   |
+| add a text in the three languages?                                | [how-to/add-a-text.md](how-to/add-a-text.md)                   |
 | change what the API answers?                                      | [how-to/change-the-contract.md](how-to/change-the-contract.md) |
 | know that it is time for more structure?                          | [how-to/grow.md](how-to/grow.md)                               |
 | write the page of a new part?                                     | [templates/part-readme.md](templates/part-readme.md)           |

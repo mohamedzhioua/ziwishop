@@ -33,13 +33,17 @@ their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, 
 | text typeface     | Instrument Sans, then Segoe UI, Arial      | Everything else, weights 400 to 600                      |
 | Arabic typeface   | not chosen: the one of the reader's device | Both typefaces above have no Arabic letters. Question Q9 |
 | title sizes       | h1 31 to 54 px, h2 25 to 37 px, h3 18 px   | Fluid between phone and wide screen                      |
-| title line height | 1.16, letter spacing -0.015em              |                                                          |
+| title line height | 1.16, letter spacing -0.015em              | In Arabic 1.4 and none: its letters are joined           |
 | gutter            | 16 to 36 px                                | Space at the page edges                                  |
 
 The values live in one place in the code: `apps/storefront/src/app/globals.css`.
 
+When the Arabic typeface is chosen, it goes in front of the others for Arabic pages. Behind each typeface Next.js puts a
+stand-in from the reader's device that has Arabic letters too, and would win (seen on 2026-12-25).
+
 ## Photographs
 
+- Words on a photograph stand where it has room. A photograph is never turned around for Arabic: clothes button on one side.
 - One wall, one light. At least five pictures per colour (the shops we saw show five to eight).
 - The sample pictures in `apps/storefront/public/sample/` are from Unsplash. Their makers are named in
   `apps/storefront/public/sample/credits.md`. They are stand-ins until the owner's own photographs exist.

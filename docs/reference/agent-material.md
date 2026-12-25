@@ -23,7 +23,8 @@ Each app has them twice: `.agents/skills/` for Codex, and a copy in `.claude/ski
 | Admin      | `router-core`                  | TanStack, inside `@tanstack/router-core`                                                | 1.173.1                                                        | MIT                     |
 
 The contract client has none: hey-api publishes no skill. Zod, Fastify, Vite, Vitest, React and Tailwind have none either,
-or we found none: their guides are in [versions.md](versions.md).
+or we found none: their guides are in [versions.md](versions.md). next-intl publishes no skill, but its docs give advice
+for agents: what holds for us is in [three languages](../conventions/languages.md).
 
 ## Links that lead nowhere
 

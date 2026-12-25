@@ -1,5 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { Shell } from '../app/Shell'
+import { UnknownPage } from '../app/UnknownPage'
 
 export const Route = createRootRoute({
   component: () => (
@@ -7,5 +8,5 @@ export const Route = createRootRoute({
       <Outlet />
     </Shell>
   ),
-  notFoundComponent: () => <h1 className="text-xl font-semibold">Page not found</h1>,
+  notFoundComponent: UnknownPage,
 })

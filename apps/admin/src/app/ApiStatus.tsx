@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { healthLive } from '@ziwishop/api-client'
+import { useTranslations } from 'use-intl'
 import { api } from '../lib/api'
 
 const ANSWER_WITHIN_MS = 5_000
 
 export function ApiStatus() {
+  const t = useTranslations('ApiStatus')
   const health = useQuery({
     queryKey: ['health', 'live'],
     queryFn: async ({ signal }) => {
@@ -24,15 +26,15 @@ export function ApiStatus() {
   return (
     <section aria-labelledby="api-status" className="mt-6 max-w-md rounded border border-line bg-panel p-4">
       <h2 id="api-status" className="text-sm font-semibold">
-        API
+        {t('title')}
       </h2>
       <p role="status" className="mt-2">
         {health.isPending || (health.isError && health.isFetching) ? (
-          <span className="text-ink-soft">Checking…</span>
+          <span className="text-ink-soft">{t('checking')}</span>
         ) : health.isError ? (
-          <span className="text-problem">Not reachable</span>
+          <span className="text-problem">{t('notReachable')}</span>
         ) : (
-          <span className="text-ok">Running, version {health.data.version}</span>
+          <span className="text-ok">{t('running', { version: health.data.version })}</span>
         )}
       </p>
       {health.isError && (
@@ -41,7 +43,7 @@ export function ApiStatus() {
           onClick={() => void health.refetch()}
           className="mt-3 min-h-11 rounded border border-line px-4 text-sm font-medium hover:bg-page"
         >
-          Try again
+          {t('tryAgain')}
         </button>
       )}
     </section>

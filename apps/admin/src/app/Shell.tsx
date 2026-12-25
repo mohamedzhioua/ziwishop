@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
+import { useTranslations } from 'use-intl'
+import { LanguageSwitch } from './LanguageSwitch'
 import { menu } from './menu'
 
 /** The frame around every page: the top bar, the side menu and the page itself. */
@@ -7,6 +9,7 @@ export function Shell({ children }: { children: ReactNode }) {
   // Only matters on a phone: from the `md` width up the menu is always shown.
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
+  const t = useTranslations()
 
   return (
     <div
@@ -21,7 +24,7 @@ export function Shell({ children }: { children: ReactNode }) {
         href="#content"
         className="sr-only bg-panel focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-10 focus:px-3 focus:py-2"
       >
-        Skip to the page
+        {t('Shell.skip')}
       </a>
 
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-panel px-4 py-3">
@@ -33,18 +36,17 @@ export function Shell({ children }: { children: ReactNode }) {
           onClick={() => setMenuOpen(!menuOpen)}
           className="min-h-11 rounded border border-line px-3 text-sm font-medium md:hidden"
         >
-          Menu
+          {t('Shell.openMenu')}
         </button>
-        <span className="font-semibold">ZIWI admin</span>
-        <p className="w-full text-sm text-waiting md:ms-auto md:w-auto">
-          No sign-in yet. Do not put this admin on the internet.
-        </p>
+        <span className="me-auto font-semibold">{t('Shell.title')}</span>
+        <p className="order-last w-full text-sm text-waiting md:order-none md:w-auto">{t('Shell.warning')}</p>
+        <LanguageSwitch />
       </header>
 
       <div className="flex flex-1 flex-col md:flex-row">
         <nav
           id="menu"
-          aria-label="Main"
+          aria-label={t('Shell.menu')}
           className={`${menuOpen ? 'block' : 'hidden'} border-b border-line bg-panel p-2 md:block md:w-52 md:shrink-0 md:border-e md:border-b-0`}
         >
           <ul>
@@ -55,7 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   onClick={() => setMenuOpen(false)}
                   className="flex min-h-11 items-center rounded px-3 text-sm hover:bg-page aria-[current=page]:bg-page aria-[current=page]:font-semibold md:min-h-9"
                 >
-                  {item.label}
+                  {t(`Menu.${item.name}`)}
                 </Link>
               </li>
             ))}

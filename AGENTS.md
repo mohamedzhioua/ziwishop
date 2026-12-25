@@ -26,7 +26,7 @@ Run from the root of the repository.
 | After a clone                                             | `pnpm install`, then `pnpm run hooks` once                                                                                        |
 | Before you say a change is done                           | `pnpm verify`                                                                                                                     |
 | One stage                                                 | `pnpm run format:check`, `md:lint`, `secrets`, `docs:check`, `work:check`, `lint`, `typecheck`, `build`, `test`, `contract:check` |
-| One app                                                   | `pnpm --filter @ziwishop/api run test` (also `storefront`, `admin`, `api-client`)                                                 |
+| One app                                                   | `pnpm --filter @ziwishop/api run test` (also `storefront`, `admin`). The contract client: `pnpm run contract:check`               |
 | Format                                                    | `pnpm run format`                                                                                                                 |
 | After an API change                                       | `pnpm --filter @ziwishop/api run openapi:emit`, then `pnpm --filter @ziwishop/api-client run generate`                            |
 | After a change in a folder `.agents/skills/`              | `pnpm run agents:sync`                                                                                                            |
@@ -60,7 +60,8 @@ before `test`: the shop front's test starts the built app. A failing check is fi
 9. **The look comes from real shops.** Change it only from pictures of real shops, named (`docs/design/atelier.md`). Why: the owner rejected an invented look.
 10. **CSS uses start and end, never left and right.** Why: Arabic turns the page around.
 11. **Nothing on a page may look clickable and do nothing.** Why: a skeleton must stay honest.
-12. **A part uses another part only through what its `README.md` lists** under "What others may use". Why: a check refuses any other import.
+12. **Every text a person sees exists in Arabic, French and English**, in the same commit (`docs/conventions/languages.md`). Why: a page that is half translated is broken for that buyer.
+13. **A part uses another part only through what its `README.md` lists** under "What others may use". Why: a check refuses any other import.
 
 ## Limits
 

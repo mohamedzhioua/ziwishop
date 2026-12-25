@@ -1,0 +1,38 @@
+{
+  "Site": {
+    "description": "ZIWI, an online clothes shop.",
+    "skip": "Skip to content",
+    "languages": "Language"
+  },
+  "Header": {
+    "menu": "Main menu",
+    "search": "Search",
+    "bag": "Bag ({count})"
+  },
+  "Footer": {
+    "sample": "The pictures and texts on this site are sample content."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "heading": "We cannot find this page",
+    "text": "The address may be wrong, or the page may have moved.",
+    "home": "Go to the home page"
+  },
+  "Sample": {
+    "announcement": "Delivery in 2 to 4 working days. 30 days to return.",
+    "menu": {
+      "new": "New",
+      "collection": "Collection",
+      "sale": "Sale"
+    },
+    "hero": {
+      "title": "Winter coats",
+      "line": "Long wool shapes for cold, open days.",
+      "photo": "A woman in a long grey wool coat standing among tall dry reeds under a cloudy sky"
+    },
+    "intro": {
+      "title": "The shop is being built",
+      "text": "Every piece will be shown in large photographs, with its size, fit, fabric and delivery cost in plain words."
+    }
+  }
+}

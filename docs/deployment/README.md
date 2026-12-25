@@ -24,17 +24,19 @@ pnpm run audit:prod
 
 ## What will run
 
-| Part       | Start                                          | Port | Needs                                                                       |
-| ---------- | ---------------------------------------------- | ---- | --------------------------------------------------------------------------- |
-| API        | `pnpm --filter @ziwishop/api run start`        | 3001 | Its settings: [env.md](../reference/env.md). From plan 01 on, PostgreSQL 18 |
-| Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build                                                                   |
-| Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                        |
+| Part       | Start                                          | Port | Needs                                                                                  |
+| ---------- | ---------------------------------------------- | ---- | -------------------------------------------------------------------------------------- |
+| API        | `pnpm --filter @ziwishop/api run start`        | 3001 | The build. Its settings: [env.md](../reference/env.md). From plan 01 on, PostgreSQL 18 |
+| Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build                                                                              |
+| Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                                   |
 
 ## Rules
 
 - The admin has no sign-in until plan 07. It is not put online before that.
 - Secrets come from the server's environment. No `.env` file is ever committed.
 - The API listens on `127.0.0.1` unless `HOST` says otherwise. nginx stands in front and speaks HTTPS.
+- nginx writes `Host`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself, over whatever a visitor sent: the shop front
+  builds the addresses that it names to search engines from them.
 - The server never runs code from a pull request. It takes the `main` branch, after the check is green.
 - An agent prepares each command for the server. The owner runs it.
 

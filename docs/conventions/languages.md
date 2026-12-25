@@ -1,0 +1,56 @@
+# Three languages
+
+Both fronts speak Arabic, French and English ([decision 0018](../decisions/0018-three-languages.md)). This page says how
+their texts are written. The steps for one text are in [add a text](../how-to/add-a-text.md).
+
+## Where things are
+
+|                                  | Shop front                            | Admin                                                         |
+| -------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| The texts, one file per language | `apps/storefront/messages/`           | `apps/admin/src/messages/`                                    |
+| The languages and their reading  | `apps/storefront/src/i18n/routing.ts` | `apps/admin/src/app/languages.ts`                             |
+| Which language a person gets     | The first word of the address         | The one chosen in this browser before, else the browser's own |
+| When a browser asks for no known | English                               | English                                                       |
+
+## Rules
+
+- No text that a person sees is written in a component. It comes from the files above, through `useTranslations`.
+- A text comes in all three languages in the same commit. `scripts/test/texts.test.mjs` fails when one is missing, is
+  empty or has another argument.
+- A key is English and says where the text stands and what it is: `NotFound.heading`.
+- A whole sentence is one text. Never join pieces of a sentence: each language has its own order of words. What changes
+  inside it is an argument, such as `{count}`.
+- A word that follows a number uses the plural form of the message format: `{count, plural, one {# piece} other {# pieces}}`.
+  French has three such forms and Arabic six: [the list](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html).
+- Dates, numbers and money are written by `useFormatter` of the same package, never put together by hand. All three
+  languages show the digits 0 to 9.
+- An error of the API is said in our own words, chosen by its `status` and `type`
+  ([problem codes](../reference/problem-codes.md)).
+- The names and texts of products are not in these files. They come from the database, once per language (D23).
+
+## The signs of each language
+
+| Language | Its signs                                                                                             |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| French   | A non-breaking space before `:` `;` `?` `!` and inside `«` `»`                                        |
+| Arabic   | `،` `؛` `؟`. No space between letters, no italics, more room between lines: the look sets it once     |
+| All      | The apostrophe is `’`. The straight one means something in the message format and can swallow a brace |
+
+## Words we chose
+
+| English | French     | Arabic    | Why                                                                                                      |
+| ------- | ---------- | --------- | -------------------------------------------------------------------------------------------------------- |
+| Bag     | Panier     | الحقيبة   | Ounass and Mango say it in Arabic (seen on 2026-12-25)                                                   |
+| Sale    | Promotions | التخفيضات | Level Shoes says it in Arabic. In France "Soldes" is kept by law for set weeks (Code de commerce L310-3) |
+| New     | Nouveautés | وصل حديثًا | Close to what Etoile La Boutique says                                                                    |
+
+## Direction
+
+- Arabic turns the page around. Only `start` and `end` turn with it: [styling](styling.md).
+- Words on a photograph stand where the photograph has room, on the same side in all three languages.
+- The name of a language is written in that language and carries its `lang`.
+
+## Who checks
+
+The agents write drafts. Before the shop opens, a person who reads Arabic and one who reads French read every text
+([plan 07](../../work/plans/active/07-safe-to-open.md)).

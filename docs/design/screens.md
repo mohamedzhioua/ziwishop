@@ -1,0 +1,26 @@
+# The screens
+
+Every screen that exists, with the picture it was looked at. A screen is done when somebody has opened it in a browser, in
+all three languages, on a phone (390 px) and at 1440 px. A screen that changes gets a new picture in the same commit.
+
+| Screen                                | Its addresses                 | Looked at  | Picture                                          |
+| ------------------------------------- | ----------------------------- | ---------- | ------------------------------------------------ |
+| Shop front: home (sample content)     | `/ar`, `/fr`, `/en`           | 2026-12-25 | [shop-home.jpg](screens/shop-home.jpg)           |
+| Shop front: an address without a page | any other, such as `/fr/none` | 2026-12-25 | [shop-not-found.jpg](screens/shop-not-found.jpg) |
+| Admin: the frame and Home             | `/`                           | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)         |
+
+The other seven pages of the admin have the same frame and one sentence that says which step builds them.
+
+## What to look for
+
+- Nothing is cut off, runs over a face or a hand, or makes a phone scroll sideways.
+- In Arabic the menu starts on the right, and the bag and the search stand on the left. So do Mango and Etoile La Boutique
+  (seen on 2026-12-25).
+- Arabic letters are joined, and their marks do not touch the line above.
+- The Tab key goes through the page in the order it is read, and its mark is always visible.
+- The browser's console shows no error of ours.
+
+## The pictures
+
+One sheet per screen: the three languages side by side, wide on top and phone below. JPEG, under 100 KB, in `screens/`.
+They show the shape of a page. They are not compared by a check.

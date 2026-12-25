@@ -1,8 +1,10 @@
 import type { NextConfig } from 'next'
+import createNextIntlPlugin from 'next-intl/plugin'
 
 const nextConfig: NextConfig = {
-  // A link to a page that does not exist fails the type check.
-  typedRoutes: true,
+  // Lets `src/app/global-not-found.tsx` answer for every address that no page has.
+  experimental: { globalNotFound: true },
 }
 
-export default nextConfig
+/** Adds the three languages: it leads next-intl to `src/i18n/request.ts`. */
+export default createNextIntlPlugin()(nextConfig)

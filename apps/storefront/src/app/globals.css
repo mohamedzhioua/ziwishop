@@ -60,6 +60,16 @@
 }
 
 @layer base {
+  /* Arabic letters are joined and carry marks above and below them: no space between letters, more between lines. */
+  html:lang(ar) {
+    --text-h1--letter-spacing: 0;
+    --text-h1--line-height: 1.4;
+    --text-h2--letter-spacing: 0;
+    --text-h2--line-height: 1.4;
+    --text-h3--letter-spacing: 0;
+    --text-h3--line-height: 1.4;
+  }
+
   body {
     background-color: var(--color-page);
     color: var(--color-ink);

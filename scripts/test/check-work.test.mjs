@@ -113,6 +113,24 @@ const RED = [
     (r) => r.put(CODE, "it.skip('a', () => {})\n"),
   ],
   [
+    'a test that is skipped by an option on a line of its own',
+    'switched-off',
+    `${CODE}:4: say why`,
+    (r) => r.put(CODE, "test(\n  'a',\n  {\n    skip: true,\n  },\n  () => {},\n)\n"),
+  ],
+  [
+    'a test that leaves the others out by an option on a line of its own',
+    'switched-off',
+    `${CODE}:4: ".only"`,
+    (r) => r.put(CODE, "test(\n  'a',\n  {\n    only: true,\n  },\n  () => {},\n)\n"),
+  ],
+  [
+    'a test that skips itself',
+    'switched-off',
+    `${CODE}:2: say why`,
+    (r) => r.put(CODE, "test('a', (t) => {\n  t.skip()\n})\n"),
+  ],
+  [
     'a lint rule that is off without a reason',
     'switched-off',
     `${CODE}:1: say why`,
@@ -147,6 +165,36 @@ const RED = [
     (r) => {
       r.put('apps/web/.prettierrc.yaml', 'semi: true\n')
       r.git('add', '-A')
+    },
+  ],
+  [
+    'the settings of Vite, which hold those of its tests, that changed',
+    'needs-approval',
+    'apps/web/vite.config.ts',
+    (r) => {
+      r.put('apps/web/vite.config.ts', 'export default {}\n')
+      r.commit()
+      r.add('apps/web/vite.config.ts', '// less\n')
+    },
+  ],
+  [
+    'settings of the tests beside those that Vite holds',
+    'needs-approval',
+    'apps/web/vitest.config.ts',
+    (r) => {
+      r.put('apps/web/vitest.config.ts', 'export default {}\n')
+      r.git('add', '-A')
+    },
+  ],
+  [
+    'a script of an app that a stage runs, and that does something else',
+    'needs-approval',
+    'apps/web/package.json: the script "test"',
+    (r) => {
+      r.edit('package.json', '"lint": "node -e 0"', '"lint": "pnpm -r run test"')
+      r.put('apps/web/package.json', '{ "name": "@small/web", "scripts": { "test": "vitest run", "dev": "vite" } }\n')
+      r.commit()
+      r.put('apps/web/package.json', '{ "name": "@small/web", "scripts": { "test": "node -e 0", "dev": "vite -d" } }\n')
     },
   ],
   [
@@ -233,6 +281,11 @@ describe('work:check', { concurrency: 4 }, () => {
       CODE,
       "it.skip('a', () => {}) // waits for plan 01\n// eslint-disable-next-line no-console -- a script\nlog(1)\n",
     )
+    work.put(
+      'apps/web/src/page.test.ts',
+      "test(\n  'a',\n  {\n    skip: true, // waits for plan 01\n  },\n  () => {},\n)\n",
+    )
+    work.put('apps/api/src/rows.ts', 'export const rows = {\n  skip: page * 20,\n}\nstream.skip(2)\n')
     work.put('apps/web/src/routes.gen.ts', '/* eslint-disable */\n// @ts-nocheck\n')
     work.put('packages/client/src/generated/a.ts', '/* eslint-disable */\n')
     assert.deepEqual((await work.work()).fails, [])

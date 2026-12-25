@@ -28,6 +28,7 @@ everyone can use it, and a failure can be recovered from.
 - [ ] A history says who changed what, and when. (D21)
 - [ ] Everything on [the deployment page](../../../docs/deployment/README.md) under "What step 7 must still prove" is ticked.
 - [ ] The pages for terms, privacy and returns exist in three languages. If the first country is in the EU: a "withdraw from purchase" link that works without an account. (A3)
+- [ ] A person who reads Arabic and one who reads French have read every text of both fronts. Their names and the date are written here.
 - [ ] Cookies can be refused on the first screen, and nothing that needs consent loads before it is given. (A7)
 - [ ] A page about access for people with disabilities. (A6) Every step of buying works with the keyboard and a screen reader, in all three languages, and an automatic check of the main pages reports no serious problem. (R8)
 - [ ] The main pages meet a speed target on a middle-class phone. The target is written here when the server is measured.

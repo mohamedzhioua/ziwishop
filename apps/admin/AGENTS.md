@@ -26,6 +26,8 @@ In Claude Code they load by themselves. In Codex, start in this folder, or open 
 - Here: the router is made by `createAppRouter()` in `src/app/router.tsx`, and the tests use the same function.
 - Here: data comes through `@ziwishop/api-client` with `client: api` from `src/lib/api.ts`. No `fetch('/api/...')`.
 - Here: a loader is used from the first page that shows data (plan 01). Then set `defaultPreloadStaleTime: 0` in `src/app/router.tsx`, so that Query alone decides how fresh data is.
+- Here: every text is in `src/messages/`, in three languages in the same commit, and comes through `useTranslations` of `use-intl`. [Three languages](../../docs/conventions/languages.md) has the rules, [add a text](../../docs/how-to/add-a-text.md) the steps.
+- Here: start and end, never left and right. Arabic turns the page around.
 - Here: colours are the names in `src/styles.css`, and only for states.
 - Here: a component and a function that is not one stay in separate files: a lint rule asks for it.
 - Here: shadcn/ui is not added yet. Its maker's skill runs a program of the day as soon as it loads, so it waits for the first screen that takes a shadcn part, and that line is dealt with first.

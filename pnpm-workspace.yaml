@@ -21,6 +21,8 @@ allowBuilds:
   '@scarf/scarf': false
   # reason: the native binding comes as its platform package; the script is only a fallback.
   '@swc/core': false
+  # reason: comes with next-intl; the ready program is its platform package, the script only builds it from source.
+  '@parcel/watcher': false
 
 # pnpm can link the skills that a package brings into the root folder. Here each skill is read first and copied into the
 # app that uses it (docs/decisions/0021-makers-skills.md), so this stays off.

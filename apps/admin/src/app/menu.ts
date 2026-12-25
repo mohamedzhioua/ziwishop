@@ -1,13 +1,13 @@
-/** The admin's menu, in order. `step` is the roadmap step that builds the page. */
+/** The admin's menu, in order. `name` is its text under `Menu` in `src/messages/`, `step` the roadmap step that builds the page. */
 export const menu = [
-  { label: 'Home', path: '/', step: 3 },
-  { label: 'Orders', path: '/orders', step: 3 },
-  { label: 'Products', path: '/products', step: 2 },
-  { label: 'Customers', path: '/customers', step: 3 },
-  { label: 'Discounts', path: '/discounts', step: 6 },
-  { label: 'Content', path: '/content', step: 6 },
-  { label: 'Reports', path: '/reports', step: 6 },
-  { label: 'Settings', path: '/settings', step: 7 },
+  { name: 'home', path: '/', step: 3 },
+  { name: 'orders', path: '/orders', step: 3 },
+  { name: 'products', path: '/products', step: 2 },
+  { name: 'customers', path: '/customers', step: 3 },
+  { name: 'discounts', path: '/discounts', step: 6 },
+  { name: 'content', path: '/content', step: 6 },
+  { name: 'reports', path: '/reports', step: 6 },
+  { name: 'settings', path: '/settings', step: 7 },
 ] as const
 
 export type MenuItem = (typeof menu)[number]

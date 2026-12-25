@@ -70,11 +70,12 @@ registry on 2026-12-24, where nothing else is said.
 
 ## Shop front (`apps/storefront`)
 
-| Package                  | Version | What for                | Its guide                                                 | Note                                                                                            |
-| ------------------------ | ------- | ----------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| next                     | 16.5.3  | The shop front          | `apps/storefront/node_modules/next/dist/docs/`            |                                                                                                 |
-| @tailwindcss/postcss     | 4.3.5   | Tailwind inside Next.js | <https://tailwindcss.com/docs>                            |                                                                                                 |
-| @next/eslint-plugin-next | 16.5.3  | Next's own lint rules   | <https://nextjs.org/docs/app/api-reference/config/eslint> | Used alone: eslint-config-next brings plugins that stop at ESLint 9 (decision 0006, ticket 002) |
+| Package                  | Version | What for                                         | Its guide                                                 | Note                                                                                                                                           |
+| ------------------------ | ------- | ------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| next                     | 16.5.3  | The shop front                                   | `apps/storefront/node_modules/next/dist/docs/`            | One experimental setting is on, `globalNotFound`: its docs name it for a site whose addresses start with a language. Look at it at each update |
+| next-intl                | 4.17.5  | The three languages: addresses, texts, direction | <https://next-intl.dev/docs/getting-started/app-router>   | Read again on 2026-12-25                                                                                                                       |
+| @tailwindcss/postcss     | 4.3.5   | Tailwind inside Next.js                          | <https://tailwindcss.com/docs>                            |                                                                                                                                                |
+| @next/eslint-plugin-next | 16.5.3  | Next's own lint rules                            | <https://nextjs.org/docs/app/api-reference/config/eslint> | Used alone: eslint-config-next brings plugins that stop at ESLint 9 (decision 0006, ticket 002)                                                |
 
 ## Admin (`apps/admin`)
 
@@ -85,6 +86,7 @@ registry on 2026-12-24, where nothing else is said.
 | @tanstack/react-router      | 1.172.1 | One file per page, links that TypeScript checks | <https://tanstack.com/router/latest/llms.txt>                   |                                              |
 | @tanstack/router-plugin     | 1.170.3 | Writes the route tree                           | <https://tanstack.com/router/latest/llms.txt>                   |                                              |
 | @tanstack/react-query       | 5.108.9 | Fetches the API's data and keeps it fresh       | <https://tanstack.com/query/latest/llms.txt>                    |                                              |
+| use-intl                    | 4.16.2  | The three languages: the core of next-intl      | <https://next-intl.dev/docs/environments/core-library>          | Read again on 2026-12-25                     |
 | @tailwindcss/vite           | 4.3.5   | Tailwind inside Vite                            | <https://tailwindcss.com/docs>                                  |                                              |
 | eslint-plugin-react-refresh | 0.5.8   | A lint rule for React in Vite                   | <https://github.com/ArnaudBarre/eslint-plugin-react-refresh>    |                                              |
 | jsdom                       | 31.3.0  | The pretend browser of the tests                | <https://github.com/jsdom/jsdom>                                |                                              |
@@ -98,4 +100,4 @@ Read on the same day, for the plans that will need them: prisma 8.0.1 (two days 
 ## Install scripts
 
 pnpm runs no package's install script unless `pnpm-workspace.yaml` names it with a reason. Named and refused there:
-`lefthook`, `@scarf/scarf`, `@swc/core`.
+`lefthook`, `@scarf/scarf`, `@swc/core`, `@parcel/watcher`.

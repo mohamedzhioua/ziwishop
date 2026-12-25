@@ -46,6 +46,7 @@ const JUDGES = [
   'eslint.config.js',
   'eslint.config.mjs',
   'tsconfig*.json',
+  'vite.config.ts',
   'vitest.config.ts',
   'knip.json',
   'commitlint.config.mjs',
@@ -70,7 +71,7 @@ const JUDGES = [
 
 // A new file that a tool of the checks reads in place of a setting that is there, or beside it.
 const RIVAL =
-  /(?:^|\/)(?:\.(?:eslint|prettier|secretlint|markdownlint|commitlint|lefthook|knip|release-it|editorconfig)[^/]*|(?:eslint|prettier|commitlint|release-it|knip)\.config\.\w+|(?:lefthook(?:-local)?|knip|release-it)\.(?:jsonc?|ya?ml|toml))$/
+  /(?:^|\/)(?:\.(?:eslint|prettier|secretlint|markdownlint|commitlint|lefthook|knip|release-it|editorconfig)[^/]*|(?:eslint|prettier|commitlint|release-it|knip|vitest)\.config\.\w+|(?:lefthook(?:-local)?|knip|release-it)\.(?:jsonc?|ya?ml|toml))$/
 
 const listOf = (output) => output.split('\0').filter((name) => name !== '')
 
@@ -136,15 +137,29 @@ function names(plan, file, key) {
 
 const strings = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string' && item !== '') : [])
 
+// The scripts among `names` that one package.json had, and that do something else now or are gone.
+const changedScripts = (file, names, before, now) =>
+  [...names]
+    .filter((name) => before.scripts?.[name] !== undefined && before.scripts[name] !== now.scripts?.[name])
+    .map((name) => [`${file}: the script "${name}"`, file, name])
+
+// The scripts of the packages that these scripts of the project run, such as `pnpm -r run lint`.
+const runs = (names, scripts) =>
+  new Set(
+    [...names].flatMap((name) => [...(scripts?.[name] ?? '').matchAll(/\brun ([\w:.-]+)/g)].map(([, run]) => run)),
+  )
+
 // What decides "passing" and is not what `base` has: [what to call it, its file, the name of the value in it]. A setting
-// counts in the project's own folder and in the folder of each package.
-function changedJudges(changes, before, now, files) {
+// counts in the project's own folder and in the folder of each package. `was` reads a package.json on main, `is` reads
+// it here.
+async function changedJudges(changes, files, was, is) {
+  const [before, now] = [await was('package.json'), is('package.json')]
   const judges = [...JUDGES, ...strings(before?.judges), ...strings(now?.judges)].map(pathMatcher)
   const own = [...files, ...changes.keys()].filter((file) => file.endsWith('/package.json'))
   const packages = new Set(own.map((file) => posix.dirname(file)))
   const isJudge = (file) => {
     const local = packages.has(posix.dirname(file)) ? posix.basename(file) : file
-    return ACCEPTANCE.test(file) || judges.some((is) => is(file) || is(local))
+    return ACCEPTANCE.test(file) || judges.some((matches) => matches(file) || matches(local))
   }
   const out = []
   for (const [file, status] of changes) {
@@ -155,12 +170,13 @@ function changedJudges(changes, before, now, files) {
   if (before.stages !== undefined && !same(before.stages, now.stages)) {
     out.push(['package.json: the list "stages"', 'package.json', 'stages'])
   }
-  const stages = strings(before.stages)
-  const scripts = new Set(['verify', 'staged', ...stages, 'unused', 'audit:prod'])
-  for (const name of scripts) {
-    const old = before.scripts?.[name]
-    if (old !== undefined && !same(old, now.scripts?.[name]))
-      out.push([`package.json: the script "${name}"`, 'package.json', name])
+  const names = new Set(['verify', 'staged', ...strings(before.stages), 'unused', 'audit:prod'])
+  out.push(...changedScripts('package.json', names, before, now))
+  const inPackages = runs(names, before.scripts)
+  for (const [file, status] of changes) {
+    if (status === 'A' || !file.endsWith('/package.json')) continue
+    const [then, today] = [await was(file), is(file)]
+    out.push(...(then && today ? changedScripts(file, inPackages, then, today) : [[file, file]]))
   }
   return out
 }
@@ -195,7 +211,7 @@ async function checkChangedNeeds({ git, files, read }, { base, there, changes },
 // The rules that need main: changed judges, changed needs and newly approved plans. Resolves the files that were in
 // done/ there, or null when this clone does not hold the history of main.
 async function againstMain(project, works, { fail, note }) {
-  const { git, pkg, files } = project
+  const { git, files, read } = project
   const base = await baseOf(git)
   if (!base) {
     const shallow = (await ask(git, ['rev-parse', '--is-shallow-repository'])) === 'true'
@@ -222,7 +238,7 @@ async function againstMain(project, works, { fail, note }) {
     return new Set()
   }
   await checkChangedNeeds(project, { base, there, changes }, fail)
-  const before = changes.has('package.json') ? parsed(await ask(git, ['show', `${base}:package.json`])) : null
+  const was = async (file) => parsed(await ask(git, ['show', `${base}:${file}`]))
   // An approval belongs to one branch. On a server often none is open: then every approved plan counts.
   const branch = await ask(git, ['symbolic-ref', '--quiet', '--short', 'HEAD'])
   const approving = plans.filter(
@@ -230,7 +246,7 @@ async function againstMain(project, works, { fail, note }) {
       (plan.state === 'active' || !done.has(posix.basename(plan.file))) &&
       (branch === '' || fields(plan.text, 'Branch').join() === branch),
   )
-  for (const [what, file, key] of changedJudges(changes, before, pkg, files)) {
+  for (const [what, file, key] of await changedJudges(changes, files, was, (file) => parsed(read(file)))) {
     if (approving.some((plan) => names(plan, file, key))) continue
     const line = `write it in a line "- Changed: ..." under "${CHANGES}" in the plan of this branch`
     fail(
@@ -324,11 +340,14 @@ function checkHandoff({ files, read }, fail) {
 
 // ---- tests and rules that somebody switched off --------------------------------------
 
-const SWITCH_LINE = String.raw`[.{,][[:space:]]*(only|skip|todo|runIf|fail|fixme)|eslint-disable|@ts-(ignore|expect-error|nocheck)`
+const SWITCH_LINE = String.raw`(^|[.{,(>])[[:space:]]*(only|skip|todo|runIf|fail|fixme)|eslint-disable|@ts-(ignore|expect-error|nocheck)`
 const CALLED = String.raw`(?<![\w.$])(?:describe|it|test|suite|bench)`
 const TEST_SWITCH = new RegExp(
   String.raw`${CALLED}(?:\.\w+)*\.(only|skipIf|skip|runIf|todo|fails|failing|fixme)\s*[(.\`<]|${CALLED}(?:\.\w+)*\(.*,\s*\{(?:[^{}]*,)?\s*(only|skip|todo)\s*:(?!\s*(?:false\b|\d))`,
 )
+// In a test file also the option on a line of its own, and a test that skips itself.
+const TEST_FILE = /\.(?:test|spec)\.\w+$|(?:^|\/)(?:tests?|acceptance|e2e)\//
+const SWITCH_INSIDE = /^\s*(only|skip|todo)\s*:(?!\s*(?:false\b|\d))|(?<![\w$])(skip|todo)\s*\(/
 const RULE_SWITCH = /(?:\/\/|\/\*+|<!--|^)\s*(?:eslint-disable\b[\w-]*|@ts-(?:ignore|expect-error|nocheck)\b)/
 
 async function checkSwitches({ git, files }, fail) {
@@ -341,7 +360,8 @@ async function checkSwitches({ git, files }, fail) {
       /(?:^|[/.])gen(?:erated)?[/.]/.test(file)
     )
       continue
-    const test = /^\s*(?:\/\/|\*|\/\*)/.test(text) ? null : TEST_SWITCH.exec(text)
+    const comment = /^\s*(?:\/\/|\*|\/\*)/.test(text)
+    const test = comment ? null : (TEST_SWITCH.exec(text) ?? (TEST_FILE.test(file) ? SWITCH_INSIDE.exec(text) : null))
     if ((test?.[1] ?? test?.[2]) === 'only') {
       fail('switched-off', `${file}:${line}: ".only" leaves the other tests out: remove it`)
       continue

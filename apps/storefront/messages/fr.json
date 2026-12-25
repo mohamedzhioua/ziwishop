@@ -1,0 +1,38 @@
+{
+  "Site": {
+    "description": "ZIWI, une boutique de vêtements en ligne.",
+    "skip": "Aller au contenu",
+    "languages": "Langue"
+  },
+  "Header": {
+    "menu": "Menu principal",
+    "search": "Rechercher",
+    "bag": "Panier ({count})"
+  },
+  "Footer": {
+    "sample": "Les photos et les textes de ce site sont des exemples."
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "heading": "Cette page est introuvable",
+    "text": "L’adresse est peut-être erronée, ou la page a changé de place.",
+    "home": "Aller à la page d’accueil"
+  },
+  "Sample": {
+    "announcement": "Livraison en 2 à 4 jours ouvrés. 30 jours pour les retours.",
+    "menu": {
+      "new": "Nouveautés",
+      "collection": "Collection",
+      "sale": "Promotions"
+    },
+    "hero": {
+      "title": "Manteaux d’hiver",
+      "line": "De longues lignes de laine pour les jours froids, au grand air.",
+      "photo": "Une femme en long manteau de laine gris, debout parmi de hauts roseaux secs, sous un ciel nuageux"
+    },
+    "intro": {
+      "title": "La boutique est en construction",
+      "text": "Chaque pièce sera montrée en grandes photos, avec sa taille, sa coupe, sa matière et ses frais de livraison, en mots simples."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "Shell": {
+    "title": "ZIWI admin",
+    "skip": "Skip to the page",
+    "openMenu": "Menu",
+    "menu": "Main",
+    "language": "Language",
+    "warning": "No sign-in yet. Do not put this admin on the internet."
+  },
+  "Menu": {
+    "home": "Home",
+    "orders": "Orders",
+    "products": "Products",
+    "customers": "Customers",
+    "discounts": "Discounts",
+    "content": "Content",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "Page": {
+    "planned": "This page is built in step {step}.",
+    "notFound": "Page not found"
+  },
+  "ApiStatus": {
+    "title": "API",
+    "checking": "Checking…",
+    "running": "Running, version {version}",
+    "notReachable": "Not reachable",
+    "tryAgain": "Try again"
+  }
+}

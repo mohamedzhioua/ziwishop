@@ -1,6 +1,8 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { createTranslator } from 'use-intl/core'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { languages, rememberLanguage, type Language } from './languages'
 import { createAppRouter } from './router'
 
 const fetchStub = vi.fn<typeof fetch>()
@@ -13,6 +15,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   fetchStub.mockReset()
   vi.unstubAllGlobals()
 })
@@ -21,85 +24,97 @@ function healthAnswers(version: string) {
   fetchStub.mockImplementation(() => Promise.resolve(Response.json({ status: 'ok', version })))
 }
 
-function openAdmin(path = '/') {
-  const history = createMemoryHistory({ initialEntries: [path] })
-  render(<RouterProvider router={createAppRouter(history)} />)
-}
+describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
+  const t = createTranslator({ locale: language, messages: languages[language].texts })
 
-test('the menu shows the eight entries in order', async () => {
-  healthAnswers('1.2.3')
-  openAdmin()
+  function openAdmin(path = '/') {
+    rememberLanguage(language)
+    const history = createMemoryHistory({ initialEntries: [path] })
+    render(<RouterProvider router={createAppRouter(history)} />)
+  }
 
-  const nav = await screen.findByRole('navigation', { name: 'Main' })
-  const labels = within(nav)
-    .getAllByRole('link')
-    .map((link) => link.textContent)
+  test('the menu shows the eight entries in order', async () => {
+    healthAnswers('1.2.3')
+    openAdmin()
 
-  expect(labels).toEqual(['Home', 'Orders', 'Products', 'Customers', 'Discounts', 'Content', 'Reports', 'Settings'])
-})
+    const nav = await screen.findByRole('navigation', { name: t('Shell.menu') })
+    const labels = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.textContent)
 
-test('choosing Products shows the Products page and its step', async () => {
-  healthAnswers('1.2.3')
-  openAdmin()
+    const { home, orders, products, customers, discounts, content, reports, settings } = languages[language].texts.Menu
+    expect(labels).toEqual([home, orders, products, customers, discounts, content, reports, settings])
+  })
 
-  fireEvent.click(await screen.findByRole('link', { name: 'Products' }))
+  test('choosing Products shows the Products page and its step', async () => {
+    healthAnswers('1.2.3')
+    openAdmin()
 
-  expect(await screen.findByRole('heading', { level: 1, name: 'Products' })).toBeDefined()
-  expect(screen.getByText('This page is built in step 2.')).toBeDefined()
-})
+    fireEvent.click(await screen.findByRole('link', { name: t('Menu.products') }))
 
-test('on a phone one button opens the menu; Escape or a choice closes it', async () => {
-  healthAnswers('1.2.3')
-  openAdmin()
-  const button = await screen.findByRole('button', { name: 'Menu' })
-  const expanded = () => button.getAttribute('aria-expanded')
-  expect(expanded()).toBe('false')
+    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.products') })).toBeDefined()
+    expect(screen.getByText(t('Page.planned', { step: 2 }))).toBeDefined()
+  })
 
-  fireEvent.click(button)
-  expect(expanded()).toBe('true')
-  fireEvent.keyDown(button, { key: 'Escape' })
-  expect(expanded()).toBe('false')
+  test('on a phone one button opens the menu; Escape or a choice closes it', async () => {
+    healthAnswers('1.2.3')
+    openAdmin()
+    const button = await screen.findByRole('button', { name: t('Shell.openMenu') })
+    const expanded = () => button.getAttribute('aria-expanded')
+    expect(expanded()).toBe('false')
 
-  fireEvent.click(button)
-  fireEvent.click(screen.getByRole('link', { name: 'Orders' }))
-  await screen.findByRole('heading', { level: 1, name: 'Orders' })
-  expect(expanded()).toBe('false')
-})
+    fireEvent.click(button)
+    expect(expanded()).toBe('true')
+    fireEvent.keyDown(button, { key: 'Escape' })
+    expect(expanded()).toBe('false')
 
-test('Home shows the version when the API answers', async () => {
-  healthAnswers('1.2.3')
-  openAdmin()
+    fireEvent.click(button)
+    fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
+    await screen.findByRole('heading', { level: 1, name: t('Menu.orders') })
+    expect(expanded()).toBe('false')
+  })
 
-  expect(await screen.findByText('Running, version 1.2.3')).toBeDefined()
-  const [input, init] = fetchStub.mock.calls[0] ?? []
-  const request = new Request(input ?? '', init)
-  expect(request.method).toBe('GET')
-  expect(new URL(request.url).pathname).toBe('/api/health/live')
-})
+  test('Home shows the version when the API answers', async () => {
+    healthAnswers('1.2.3')
+    openAdmin()
 
-test('Home shows a loading state until the API answers', async () => {
-  fetchStub.mockImplementation(() => new Promise(() => {}))
-  openAdmin()
+    expect(await screen.findByText(t('ApiStatus.running', { version: '1.2.3' }))).toBeDefined()
+    const [input, init] = fetchStub.mock.calls[0] ?? []
+    const request = new Request(input ?? '', init)
+    expect(request.method).toBe('GET')
+    expect(new URL(request.url).pathname).toBe('/api/health/live')
+  })
 
-  expect(await screen.findByText('Checking…')).toBeDefined()
-})
+  test('Home shows a loading state until the API answers', async () => {
+    fetchStub.mockImplementation(() => new Promise(() => {}))
+    openAdmin()
 
-test('Home says when the API is not reachable, and Try again asks again', async () => {
-  fetchStub.mockRejectedValue(new TypeError('Failed to fetch'))
-  openAdmin()
+    expect(await screen.findByText(t('ApiStatus.checking'))).toBeDefined()
+  })
 
-  expect(await screen.findByText('Not reachable')).toBeDefined()
+  test('Home says when the API is not reachable, and Try again asks again', async () => {
+    fetchStub.mockRejectedValue(new TypeError('Failed to fetch'))
+    openAdmin()
 
-  healthAnswers('1.2.3')
-  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText(t('ApiStatus.notReachable'))).toBeDefined()
 
-  expect(await screen.findByText('Running, version 1.2.3')).toBeDefined()
-  expect(screen.queryByText('Not reachable')).toBeNull()
-})
+    healthAnswers('1.2.3')
+    fireEvent.click(screen.getByRole('button', { name: t('ApiStatus.tryAgain') }))
 
-test('Home says not reachable when the API answers with an error', async () => {
-  fetchStub.mockImplementation(() => Promise.resolve(Response.json({ message: 'down' }, { status: 503 })))
-  openAdmin()
+    expect(await screen.findByText(t('ApiStatus.running', { version: '1.2.3' }))).toBeDefined()
+    expect(screen.queryByText(t('ApiStatus.notReachable'))).toBeNull()
+  })
 
-  expect(await screen.findByText('Not reachable')).toBeDefined()
+  test('Home says not reachable when the API answers with an error', async () => {
+    fetchStub.mockImplementation(() => Promise.resolve(Response.json({ message: 'down' }, { status: 503 })))
+    openAdmin()
+
+    expect(await screen.findByText(t('ApiStatus.notReachable'))).toBeDefined()
+  })
+
+  test('an unknown address says that there is no such page', async () => {
+    openAdmin('/no-such-page')
+
+    expect(await screen.findByRole('heading', { level: 1, name: t('Page.notFound') })).toBeDefined()
+  })
 })

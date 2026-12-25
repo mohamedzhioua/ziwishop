@@ -22,6 +22,9 @@ pnpm run hooks      # once: installs the git hooks
 pnpm verify         # the one check: it passes or fails
 ```
 
+Copy `apps/api/.env.example` to `apps/api/.env` once. Without it the API answers no web page, and the admin says "Not
+reachable".
+
 Run the parts, each in its own terminal:
 
 ```sh

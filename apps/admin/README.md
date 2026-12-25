@@ -5,17 +5,19 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it is a frame with eight pages. Home shows whether the API runs; the other seven say which step builds them.
+Today it is a frame with eight pages, in Arabic, French and English. Home shows whether the API runs; the other seven say which step builds them.
 
-| Path                                   | Job                                                  |
-| -------------------------------------- | ---------------------------------------------------- |
-| `src/main.tsx`                         | Starts the app                                       |
-| `src/app/router.tsx`                   | The router and the cache of the API's answers        |
-| `src/app/Shell.tsx`, `src/app/menu.ts` | The top bar, the side menu, and its entries          |
-| `src/app/ApiStatus.tsx`                | The panel on Home                                    |
-| `src/lib/api.ts`                       | The one connection to the API                        |
-| `src/routes/`                          | One file per page                                    |
-| `src/routeTree.gen.ts`                 | Written by the router's plugin. Never edited by hand |
+| Path                                                   | Job                                                            |
+| ------------------------------------------------------ | -------------------------------------------------------------- |
+| `src/main.tsx`                                         | Starts the app                                                 |
+| `src/messages/`                                        | The texts, one file per language                               |
+| `src/app/languages.ts`, `src/app/LanguageProvider.tsx` | The three languages, which one opens, and the page's direction |
+| `src/app/router.tsx`                                   | The router, the languages and the cache of the API's answers   |
+| `src/app/Shell.tsx`, `src/app/menu.ts`                 | The top bar, the side menu, and its entries                    |
+| `src/app/ApiStatus.tsx`                                | The panel on Home                                              |
+| `src/lib/api.ts`                                       | The one connection to the API                                  |
+| `src/routes/`                                          | One file per page                                              |
+| `src/routeTree.gen.ts`                                 | Written by the router's plugin. Never edited by hand           |
 
 ## What others may use
 
@@ -24,6 +26,7 @@ Today it is a frame with eight pages. Home shows whether the API runs; the other
 ## Rules for this part
 
 - **It has no sign-in until plan 07. It is never put online before that.**
+- Every text is in `src/messages/` in three languages: [the rules](../../docs/conventions/languages.md).
 - Plain look: white on light grey. Colour is only for states, and never the only sign of one.
 - Every call to the API passes `client: api` from `src/lib/api.ts`.
 - [AGENTS.md](AGENTS.md) says what an agent must know before it follows the makers' skills in this folder.

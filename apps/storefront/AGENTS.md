@@ -25,6 +25,10 @@ Next's own docs are in `node_modules/next/dist/docs/`, in the version that is in
 - Here: `next.config.ts` and the tools change only after asking.
 - Here: an upgrade reminder of Next.js is reported to the owner, not followed: updating a package is ask first.
 - Here: only the names of the Atelier look (`src/app/globals.css`). The colours, sizes and shadows that Tailwind brings are switched off.
+- Here: every text is in `messages/`, in three languages in the same commit, and comes through `useTranslations`. [Three languages](../../docs/conventions/languages.md) has the rules, [add a text](../../docs/how-to/add-a-text.md) the steps.
+- Here: links come from `src/i18n/navigation.ts`, never from `next/link`: they keep the reader's language. A new page gets its address in `src/i18n/routing.ts`.
+- Here: `src/app/global-not-found.tsx` is only for an address that no page has. A page that calls `notFound()`, such as a product that is gone, needs a `not-found.tsx` under `src/app/[locale]/`: none is there yet.
+- Here: the language comes from the address, through `next/root-params` in `src/i18n/request.ts`. No page asks for `params.locale`, and `setRequestLocale` is the old way.
 - Here: start and end, never left and right. Arabic turns the page around.
 - Here: sentence case in titles and buttons, "and" written out, and the punctuation of the language. The guidelines ask for Title Case and "&": not here.
 - Here: a list of products stays in the page that the server sends, so that search engines and slow phones have it.

@@ -9,7 +9,7 @@ Branch:
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 2 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 01. The answer to question Q3 (men, women or both) helps
+- **Needs first:** plan 01, and the answers to questions Q3 (men, women or both) and Q4 (a physical shop)
 - **Rests on:** decisions 0009 and 0018
 
 ## The request, word for word

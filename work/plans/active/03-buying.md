@@ -57,7 +57,7 @@ it. A piece is never sold twice.
 
 1. **Q1, the first country.** It decides the first way to pay. Suggested: Tunisia or Morocco, cash on delivery with a list of orders to confirm by phone. A country of the EU: plan 04 is built together with this one, because cash on delivery is rare there (France: 4%). If B9 falls away, its number leaves the `Needs:` line before the owner approves.
 2. **Q2, a real shop or a showcase?** Suggested: real. A showcase uses a test way to pay and says so on every page.
-3. **Pick-up points (B4).** Suggested: home delivery first. Pick-up points come from the list of the courier, so they wait until one is chosen.
+3. **Pick-up points (B4).** Suggested: home delivery first. Pick-up points come from the list of the courier, so they wait until one is chosen. If they wait, the owner's yes to that is recorded as an owner decision that changes B4, before he approves.
 4. **Who sends the e-mails?** Suggested: chosen in slice 5 among the services that deliver to the first country, as a decision record.
 
 ## Tests and settings that change

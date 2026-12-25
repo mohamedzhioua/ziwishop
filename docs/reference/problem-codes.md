@@ -20,6 +20,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | 400    | The address or the request itself cannot be read | yes    |
 | 404    | No route has this address                        | yes    |
 | 408    | The request did not arrive in time               | no     |
+| 413    | The request carries more than 1 MB               | no     |
 | 431    | The head of the request is too large             | no     |
 | 500    | Something failed inside                          | yes    |
 
