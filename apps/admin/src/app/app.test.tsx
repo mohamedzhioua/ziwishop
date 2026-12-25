@@ -53,7 +53,7 @@ describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
     fireEvent.click(await screen.findByRole('link', { name: t('Menu.products') }))
 
     expect(await screen.findByRole('heading', { level: 1, name: t('Menu.products') })).toBeDefined()
-    expect(screen.getByText(t('Page.planned', { step: 2 }))).toBeDefined()
+    expect(screen.getByText(t('Page.planned', { step: 1 }))).toBeDefined()
   })
 
   test('on a phone one button opens the menu; Escape or a choice closes it', async () => {

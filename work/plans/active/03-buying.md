@@ -9,8 +9,8 @@ Branch:
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 3 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 02, and the answers to Q1 (country) and Q2 (a real shop or a showcase)
-- **Rests on:** decisions 0009, 0010, 0011 and 0012
+- **Needs first:** plan 02, two pages to come in `docs/architecture/` (the rest of the one on orders and stock, and one on sign-in and rights), and the answers to Q1 (country), Q2 (a real shop or a showcase) and Q14 (who may cancel). Slice 8 alone waits for Q15
+- **Rests on:** decisions 0001, 0009, 0010, 0011 and 0012, and 0022, 0024 and 0025 once they are accepted
 
 ## The request, word for word
 
@@ -23,13 +23,15 @@ it. A piece is never sold twice.
 
 ## Done means
 
-- [ ] **The step's test:** 50 buyers try to buy 5 pieces at the same moment. Exactly 5 orders exist, the stock is 0, and nothing is promised twice. It runs on a real PostgreSQL. (R3)
+- [ ] **The step's test:** 50 buyers try to buy 5 pieces at the same moment. Exactly 5 orders exist, no free piece is left, and nothing is promised twice. It runs on a real PostgreSQL. (R3)
 - [ ] The bag shows size, colour, quantity and the full cost (pieces, delivery, total) before the checkout. (B1) An empty bag offers a next step. (B8)
 - [ ] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order number. (B2, B4)
 - [ ] The size can be chosen on the card. (S9) The cost of delivery and the return rule are on the product page. (S16)
+- [ ] The days and the fee for sending something back are set in the admin, and the product page reads them there. (S16)
 - [ ] Delivery is free above an amount that is set in the admin. (B5)
 - [ ] Pieces in a checkout are promised for a set time, and are free again when the checkout is left. (R2, D5)
-- [ ] The order keeps its own copy of names, prices, tax and address. Changing the product later does not change it. (R5)
+- [ ] The order keeps its own copy of names, prices, tax and address. Changing the product later does not change it. (R5) Each line also has a discount, which is zero until plan 06.
+- [ ] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that nobody confirms by phone is cancelled too. (As suggested in question Q14)
 - [ ] Payment state and delivery state are separate, and each change is in the order's history. (R6, D6)
 - [ ] The buyer gets an e-mail in the language of the purchase. The job that sends it is made in the same transaction as the order.
 - [ ] The "few left" sign shows only when the stock is under the low level. (S19)
@@ -39,13 +41,13 @@ it. A piece is never sold twice.
 ## Slices
 
 1. The bag: add, change, remove, and its page.
-2. Promised pieces and the one SQL statement that lowers stock, with the 50-buyers test first.
-3. The checkout without an account; the ways to deliver and what they cost.
-4. The first way to pay, behind the payment interface.
-5. The order: its copy of the facts, its states, its history, and the e-mail as background work.
+2. Promised pieces: the one SQL statement that promises them only when they are free, with the 50-buyers test first. The stock itself goes down when a parcel is sent, in plan 05.
+3. The checkout without an account; the ways to deliver and what they cost; the days and the fee of a return. The module returns starts here with these two settings only (suggested).
+4. The first way to pay, behind the payment interface. Payment uses Order, never the other way round.
+5. The order: its copy of the facts, its states, its history, and the e-mail as background work. The jobs run inside the program of the API, behind one small interface, so that they can move out later (decision 0011).
 6. Admin: the order list and the order page.
 7. Admin: customers and Home.
-8. A buyer's account, for those who want one, after the fit test of decision 0010.
+8. **Waits for Q15, and is built only if the owner says yes:** a buyer's account, for those who want one, after the fit test of decision 0010.
 
 ## Not in this plan
 
@@ -59,12 +61,31 @@ it. A piece is never sold twice.
 2. **Q2, a real shop or a showcase?** Suggested: real. A showcase uses a test way to pay and says so on every page.
 3. **Pick-up points (B4).** Suggested: home delivery first. Pick-up points come from the list of the courier, so they wait until one is chosen. If they wait, the owner's yes to that is recorded as an owner decision that changes B4, before he approves.
 4. **Who sends the e-mails?** Suggested: chosen in slice 5 among the services that deliver to the first country, as a decision record.
+5. **Q14, who may cancel an order, and until when?** Suggested: staff, as long as the parcel is not sent. An order in cash that nobody confirms by phone is cancelled too.
+6. **Q15, do buyers get an account in Version 1?** Suggested: no. No need asks for one, and slice 8 falls away.
+7. **A fee for returns?** Suggested: the owner sets it in the admin. Four of the seven shops we saw charge something.
+8. **How many days to send something back?** Suggested: 30. In the EU the law gives at least 14. The longer time at Christmas comes with plan 05.
+
+## Docs that change
+
+- `docs/architecture/backend-design.md`, `docs/architecture/data-model.md` and `docs/architecture/c4-model.md`: what stands there as step 3 becomes today.
+- `docs/adr/0011-background-work.md`: the first job runs. `docs/adr/0012-payments.md`: the country is known. `docs/adr/`: a new record says who sends the e-mails.
+- `docs/reference/env.md`, `docs/reference/problem-codes.md` and `docs/reference/docs-sources.md`: the new settings, errors and packages.
+- `docs/design/screens.md`: each new screen, with its picture.
+- `apps/api/README.md`, `apps/api/AGENTS.md`, `apps/storefront/README.md` and `apps/admin/README.md`: what each can do today.
+
+## Risks
+
+- **This step cannot pass its test.** Decision 0001 says what happens then: we stop, and the core moves to a ready engine, Vendure. The shop front and the admin stay, because they know only the contract. How long we try before that, no page says: the owner names it when this plan is approved.
+- **A double click buys twice.** A request that buys carries a key, and the same key again changes nothing (decision 0024). The test of the checkout sends one twice.
+- **Somebody starts many checkouts and pays none,** so that nothing is free for others. The promise ends after the set time. Whether one visitor also gets a limit is decided in slice 3; the research asks for one (`docs/research/03-architecture-and-build.md`, C9).
+- **Names and addresses of real people come in for the first time.** No log and no test holds one. How long they are kept is part of question Q1.
 
 ## Tests and settings that change
 
-- Packages: pg-boss, the sender of e-mails, and the sign-in library for slice 8. Each is read again on the day it is added.
+- Packages: pg-boss and the sender of e-mails. Each is read again on the day it is added. The sign-in library comes with plan 07, or with slice 8 if the answer to Q15 is yes.
 - New, in the API:
-  - `R3-fifty-buyers-five-pieces`: "50 at once want 5 pieces: 5 orders, stock 0".
+  - `R3-fifty-buyers-five-pieces`: "50 at once want 5 pieces: 5 orders, and no free piece is left".
   - `D5-R2-promised-pieces`: "a piece in a checkout is not free, and is free again after the set time".
   - `R5-order-keeps-its-copy`: "a changed product does not change an old order".
   - `D6-R6-states-apart`: "a payment does not move the delivery, and a delivery does not move the payment".
@@ -81,6 +102,7 @@ it. A piece is never sold twice.
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form.
+- 2026-12-26, from the review in plan 11: an order promises pieces and sending lowers the stock; the discount of a line; the days and the fee of a return, moved here from plan 05; staff cancel an order (Q14); accounts for buyers wait for Q15; and the risks.
 
 ## Proof
 

@@ -21,8 +21,8 @@ the goal, a ready engine (Shopify or Medusa) is the better road: see [decision 0
 
 **The look** is Atelier, taken from real shops (Les Deux, NN07, Buck Mason): [design/README.md](design/README.md).
 
-**Still open** are four answers of the owner that change what we build: the first country, a real shop or a showcase,
-men or women, a physical shop. [The open questions](open-questions.md) say what we work with until then.
+**Still open** are answers of the owner that change what we build, above all the first country, a real shop or a showcase,
+men or women, and a physical shop. [The open questions](open-questions.md) say what we work with until then.
 
 ## How to read the lists
 
@@ -60,6 +60,8 @@ line, which then begins with "Dropped". A new need takes the number after the hi
 | S19 | "Few left" sign, only when it is true                                                                                              | 3 of 5    | 3    |
 | S20 | Wishlist                                                                                                                           | 7 of 11   | 6    |
 | S21 | The whole shop front in Arabic, French and English, each at its own address; Arabic reads from right to left (owner decision 0003) | the owner | 0    |
+
+S1 comes in two parts: New with step 2, and Sale with the sale prices of step 6.
 
 ## Buying and paying, Version 1
 

@@ -14,14 +14,16 @@ goes with the newest Prisma was one of the things we could not check (same repor
 
 Work that happens after a request (e-mails, freeing promised stock when a checkout is left, payment follow-ups)
 runs as pg-boss jobs stored in PostgreSQL. A job is created in the same transaction as the order it belongs to,
-so there is never an order without its e-mail job or a job without its order.
+so there is never an order without its e-mail job or a job without its order. The jobs run inside the program of the API
+until they get in the way there.
 
 ## Other options, and why not
 
 - **BullMQ with Redis:** a second system to run, and a job cannot share the order's transaction.
 - **No queue, do it in the request:** a slow mail server would slow or fail a purchase.
+- **A program of its own from the first day:** one more to run and to watch, on a server that already carries live sites (0019).
 
 ## What follows
 
-Nothing is installed yet; the first job arrives in step 3. If traffic outgrows it, the jobs sit behind one small
-interface and can move.
+Nothing is installed yet; the first job arrives in step 3. The jobs sit behind one small interface, which plan 03 builds in
+its slice 5. So they can move into a program of their own, or to another tool, when traffic asks for it.

@@ -13,8 +13,9 @@ sign the message that says an order is paid, and one sends only a number, so tha
 
 ## Decision
 
-The order code talks to one payment interface. Behind it sit the ways to pay. The first way to pay is built in
-step 3, an online payment company in step 4:
+The ways to pay sit behind one interface, inside the module Payment. **Payment uses Order, never the other way round:**
+it asks Order what is to be paid, and tells it when the money has come. Order knows no way to pay. The first way to pay is
+built in step 3, an online payment company in step 4:
 
 - First country in the EU: card and wallets through a company such as Stripe or Adyen.
 - First country Tunisia or Morocco: cash on delivery first, with a list of orders to confirm by phone, then a local company (in Tunisia: Konnect or Flouci). Stripe and Shopify Payments do not serve these countries.
@@ -22,6 +23,7 @@ step 3, an online payment company in step 4:
 ## Other options, and why not
 
 - **Write straight against one company's library:** the country is not known, and a shop often adds a second way to pay later.
+- **Order calls Payment:** the message of the company changes the state of the order. With both ways the two modules form a circle, which the check refuses (0025).
 
 ## What follows
 

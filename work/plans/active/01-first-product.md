@@ -9,8 +9,8 @@ Branch:
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 1 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 10, and a running PostgreSQL on the builder's machine (open point 1)
-- **Rests on:** decisions 0004, 0005, 0006, 0009 and 0018
+- **Needs first:** plans 10 and 11, the owner's word on decisions 0022 to 0026, and a running PostgreSQL on the builder's machine (open point 1). It builds from two pages: [how the API is built](../../../docs/architecture/backend-design.md), and [what the database keeps](../../../docs/architecture/data-model.md), parts 1 and 2
+- **Rests on:** decisions 0004, 0005, 0006, 0009 and 0018, and 0022 to 0025 once they are accepted
 
 ## The request, word for word
 
@@ -28,19 +28,20 @@ shop page and in the admin, in three languages.
 - [ ] The three tests of [decision 0005](../../../docs/adr/0005-prisma-version-by-test.md) ran on Prisma 8. Their result is written there: 8 is taken, or 7 with the failing test named.
 - [ ] A command fills in one product with two colours and three sizes: six variants, each with its own code. (R1)
 - [ ] Each variant has its price as a whole number of the smallest coin, with its currency. The same test runs with a currency of two decimals and one of three. (R4)
-- [ ] The product's name and description are kept once per language, so that D23 needs no new table in plan 02.
-- [ ] The shop shows the product on its own page in all three languages, made on the server: name, colours, sizes, price. The test fetches the built pages and finds them.
+- [ ] A price is a row with the day from which it holds. A new price is a new row, and the old one is still there.
+- [ ] The product's name and description, and the name of each colour, are kept once per language, so that D23 needs no new table for them in plan 02.
+- [ ] The shop shows the product on its own page in all three languages, made on the server: name, colours, sizes, price. The test fetches the pages of the built shop and finds them, also that of a product which was added after the build.
 - [ ] The Products page of the admin lists the product with its six variants.
-- [ ] A wrong parameter gets a 400 that names it, in the one error shape, and an unknown product a 404. Each front says it in the reader's language.
-- [ ] The database tests run on a real PostgreSQL. GitHub always runs them. On a machine without a database `pnpm verify` says in one line that they did not run, and does not count them as passed.
+- [ ] A wrong parameter gets a 400 in the one error shape, with a list of fields: the name of the parameter and a code. An unknown product gets a 404. Each front turns the codes into words, in the reader's language.
+- [ ] The database tests run on a real PostgreSQL. GitHub always runs them: with `CI` set, a missing database fails. On a machine without a database `pnpm verify` says in one line that they did not run, and does not count them as passed.
 
 ## Slices
 
 1. **Database up.** The file that starts PostgreSQL, its address among the API's settings, the ready route, and the same database beside the check on GitHub.
 2. **The Prisma choice.** The three tests, in a scratch folder. Record the result. Read and add the makers' skills of the chosen version: [the list](../../../docs/reference/agent-skills.md) names them.
-3. **First tables.** Product, its texts per language, colour, size, variant with its price. The first migration, and the command that fills in the product.
-4. **API.** The product list and one product, in the module catalogue. The contract and the client in the same commit.
-5. **Shop front.** The product page in the Atelier look, with the sample photographs.
+3. **First tables.** Product and colour with their texts per language, size, variant, and the price as a row with a start date. The first migration, and the command that fills in the product.
+4. **API.** The product list and one product, in the modules catalogue and pricing, with one group of routes for the shop and one for the admin. The contract and the client in the same commit.
+5. **Shop front.** The product page in the Atelier look, with the sample photographs. How long it is kept, and what a buyer sees when the API is down. Its test adds a product after the build.
 6. **Admin.** The Products list.
 
 ## Not in this plan
@@ -52,7 +53,24 @@ shop page and in the admin, in three languages.
 
 1. **Which PostgreSQL does the builder use?** Suggested: Docker Desktop, already on the owner's laptop. The owner starts it before the session.
 2. **The currency of the first product.** Suggested: EUR until question Q1 is answered. The tables accept any currency.
-3. **How long may a shop page be kept before it asks the API again?** Decision 0006 leaves this to the first real data. Suggested: decided in slice 5 from Next's own docs of that day, as a decision record. A price in the bag is always asked again.
+3. **How long is a shop page kept before the API is asked again?** A short time, and no refresh when staff save: the shop front has no route that could take such a message. The bag and the checkout ask each time. The time itself is decided in slice 5 from Next's own docs of that day, as a decision record: decision 0006 leaves it to the first real data.
+
+## Docs that change
+
+- `docs/architecture/c4-model.md`, `docs/architecture/backend-design.md` and `docs/architecture/data-model.md`: what stands there as step 1 becomes today.
+- `docs/architecture/`: two new pages. One on the design of the shop front: its addresses, how long a page is kept, what a buyer sees when the API is down. One on the design of the admin: one form for every list, one for every detail page. `docs/README.md` leads to both.
+- `docs/adr/0004-postgresql.md`: the database is there. `docs/adr/0005-prisma-version-by-test.md` and `docs/adr/0011-background-work.md`: the result of the three tests. `docs/adr/`: a new record says how long a page is kept.
+- `docs/reference/env.md`, `docs/reference/problem-codes.md`, `docs/reference/docs-sources.md` and `docs/reference/agent-skills.md`: the new settings, errors, packages and skills.
+- `docs/devops-ci-note.md`: the database beside the one job.
+- `docs/design/screens.md`: the product page and the list of products, with their pictures.
+- `README.md`, `AGENTS.md`, `apps/api/README.md`, `apps/api/AGENTS.md`, `apps/storefront/README.md`, `apps/storefront/AGENTS.md` and `apps/admin/README.md`: each describes the starter of today, without a database, without a rule, and without a page for a product or for one that is gone.
+
+## Risks
+
+- **The API is down while a page is made.** A page that is kept still opens. For one that was never made the shop front has nothing to show: it has no error page today. The buyer then gets a page in their language that says so, with a button to try again. Its test stops the API.
+- **The contract can no longer be written.** Its script starts the API without any setting (`apps/api/scripts/openapi.mjs`), and a test wants a default for each one (`apps/api/test/config.test.ts`). The address of a database breaks both, and `pnpm run contract:check` turns red in slice 1. So the API starts without reaching the database, and the ready route says that it is missing.
+- **Prisma 8 is new.** The three tests come before anything is built on it. When one fails, version 7 is taken (decision 0005).
+- **The check is green although no database test ran.** On GitHub a missing database is a failure. On a laptop the one line says it.
 
 ## Tests and settings that change
 
@@ -62,10 +80,15 @@ shop page and in the admin, in three languages.
   - `R4-whole-coins` in the API: "a price is a whole number and a currency, for two and for three decimals".
 - Changed:
   - `.github/workflows/verify.yml`: from no database to a PostgreSQL 18 beside the one job.
+  - `apps/api/package.json`, its scripts `build`, `typecheck` and `test`: from no database to one. Prisma writes its client before each of them, and the tests need PostgreSQL.
+  - `apps/api/tsconfig.json` and `apps/api/eslint.config.js`: from today's folders to the settings file of Prisma as well. The lint refuses that file today (tried).
+  - `apps/api/vitest.config.ts`: from tests without a database to tests that find clean tables.
+  - `knip.json`: from the API's entries of today to the settings file of Prisma as well.
 
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
+- 2026-12-26, from the review in plan 11: the pages it builds from, dated prices, the names of colours, two groups of routes, the list of fields in an error, a product added after the build, the risks, and every setting that changes.
 
 ## Proof
 

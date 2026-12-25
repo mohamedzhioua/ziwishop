@@ -29,5 +29,6 @@ All three pass: we start on 8. One fails: we use 7.10.1, which is supported for 
 
 ## What follows
 
-Nothing of Prisma is installed yet. Prisma 8 ships its own agent skills inside its packages; Prisma 7's are added
-with `npx skills add prisma/skills` (`reference/agent-skills.md`).
+Nothing of Prisma is installed yet. Its makers write skills for agents. Those of the chosen version are read whole and
+copied in, never fetched by a command of theirs ([decision 0021](0021-makers-skills.md));
+[the list](../reference/agent-skills.md) names them.

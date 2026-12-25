@@ -18,6 +18,7 @@ One word for one thing, in the code, the admin and the docs.
 | Stock place      | A place that holds pieces. One at the start.                                            |
 | Stock            | Pieces of a variant at a stock place.                                                   |
 | Promised         | Pieces held for a bag being paid or an order not yet sent. Not free to sell.            |
+| Free             | Stock minus promised: the pieces that can still be bought.                              |
 | Stock history    | Every change of stock with its reason.                                                  |
 | Bag              | What a buyer has chosen before paying. Shops call it cart or basket; we say bag.        |
 | Order            | A bag that was bought. It keeps its own copy of names, prices, tax and address.         |
@@ -27,6 +28,8 @@ One word for one thing, in the code, the admin and the docs.
 | Minor units      | Money as a whole number of the smallest coin: 1999 for 19.99 EUR, 19990 for 19.990 TND. |
 | Sale price       | A lower price for a time. The old price stays beside it.                                |
 | Announcement bar | The bar on top of the shop: delivery, returns, end dates.                               |
+| Buyer            | Whoever uses the shop front, with or without an order.                                  |
+| Customer         | A buyer with an order, as staff see them in the admin.                                  |
 | Staff            | A person who signs in to the admin. Never the same account as a buyer.                  |
 
 ## The code

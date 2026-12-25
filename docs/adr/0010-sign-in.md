@@ -14,11 +14,14 @@ ZiwiShop admin"). The link between Better Auth, a ready library for sign-in, and
 
 ## Decision
 
-Buyers never need an account to buy. A buyer account is optional. Staff are a separate kind of account with
+Buyers never need an account to buy. Whether they may have one is question Q15 of
+[the open questions](../open-questions.md); until it is answered, none is built. Staff are a separate kind of account with
 roles and a second code at sign-in, never the same table or session as buyers.
 
 The recommended library is Better Auth. Before it is installed, a short test checks that it fits NestJS on
-Fastify and the chosen Prisma version. On 2026-12-23, Better Auth 1.7.31 accepted Prisma only up to 7.
+Fastify and the chosen Prisma version. On 2026-12-23, Better Auth 1.7.31 accepted Prisma only up to 7: its
+`peerDependencies` on the npm registry name `^5.0.0 || ^6.0.0 || ^7.0.0`, and 1.7.32 of that day names the same (read on
+2026-12-25).
 
 ## Other options, and why not
 
@@ -27,5 +30,6 @@ Fastify and the chosen Prisma version. On 2026-12-23, Better Auth 1.7.31 accepte
 
 ## What follows
 
-Nothing is installed yet. Buyer accounts come with step 3, staff roles and the second code with step 7. Until
-step 7 the admin has no sign-in and stays off the internet.
+Nothing is installed yet. The library, its test, staff roles and the second code come with step 7. Only if the owner says
+yes to Q15 do the library and its test come earlier, with accounts for buyers in step 3. Until step 7 the admin has no
+sign-in and stays off the internet.

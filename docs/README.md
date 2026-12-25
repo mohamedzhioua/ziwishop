@@ -12,6 +12,8 @@ One table, from a question to the one page that answers it. What is asked, plann
 | What does this word mean here?                                                      | [GLOSSARY.md](../GLOSSARY.md)                                  |
 | **How it is built**                                                                 |                                                                |
 | Who uses it, what are its parts, what happens after a click, and where will it run? | [architecture/c4-model.md](architecture/c4-model.md)           |
+| How is the API built: its modules, the path of a request, the contract?             | [backend-design.md](architecture/backend-design.md)            |
+| What does the database keep about a product, a price or an order?                   | [data-model.md](architecture/data-model.md)                    |
 | Where is the code for this, and who uses it?                                        | [CODEBASE_MAP.md](CODEBASE_MAP.md)                             |
 | Why was it built this way, and what was not taken?                                  | [adr/](adr/README.md)                                          |
 | How should it look?                                                                 | [design/README.md](design/README.md)                           |

@@ -1,0 +1,197 @@
+# How the API is built
+
+The API is the program behind both fronts of ZIWI, an online shop for clothes: the shop front for buyers, the admin for staff.
+[ZIWI in four views](c4-model.md) shows where it stands. This page shows its inside, and
+[what the database keeps](data-model.md) shows its data.
+
+**Today** exists and works. **Step 1 to step 7** are planned: plan 01 builds step 1, and so on
+([the roadmap](../../work/ROADMAP.md)). **(proposed)** stands behind a decision that the owner has not accepted yet.
+
+## 1. What the API does and does not
+
+It does:
+
+- **It holds every rule** about prices, stock and orders ([decision 0001](../adr/0001-own-code-one-core.md)). The fronts show
+  and ask.
+- **It alone opens the database.** No front ever does.
+- **It believes no browser.** It works out each price, each stock number and each right itself.
+- **It does the work that nobody waits for,** such as sending an e-mail, from step 3 on.
+
+It does not:
+
+- **It makes no pages.** It answers with facts, and the fronts make pages from them.
+- **It has no words for buyers.** An error is a code. Each front has the words for it, in three languages.
+- **It never sees a card number** (step 4). The payment company takes it.
+- **It is not split up.** It is one program with one database.
+
+**Today** it has one route, `GET /api/health/live`, which says that it runs and in which version. There is no rule, no module
+and no database yet.
+
+## 2. Modules: what each owns and may use
+
+A **module** is one subject inside the API, in a folder of its own. There will be ten. Each is made when its step starts, not
+before. An arrow means "may use":
+
+```mermaid
+flowchart TB
+  returns --> payment & order & stock
+  payment --> order
+  delivery --> order & stock
+  order --> bag & catalogue & pricing & stock
+  bag --> catalogue & pricing & stock
+  content --> catalogue
+  catalogue --> pricing & stock
+  identity
+```
+
+| Module      | What it owns                                                                      | May use                                | Step       |
+| ----------- | --------------------------------------------------------------------------------- | -------------------------------------- | ---------- |
+| `catalogue` | Products, colours, sizes, variants, pictures, categories, size guides; search     | `pricing`, `stock`                     | 1, 2, 6    |
+| `pricing`   | Prices, sale prices, discounts, the cost of delivery                              | nobody                                 | 1, 2, 3, 6 |
+| `stock`     | Pieces of each variant at each place, promised pieces, the history of each change | nobody                                 | 2, 3, 5    |
+| `bag`       | What a buyer has chosen before paying                                             | `catalogue`, `pricing`, `stock`        | 3          |
+| `order`     | The order with its own copy of the facts, its history and its notes               | `bag`, `catalogue`, `pricing`, `stock` | 3, 5       |
+| `payment`   | The ways to pay, each payment, the payment company's messages, money back         | `order`                                | 3, 4       |
+| `delivery`  | Parcels: a whole order or a part of it, with a tracking number                    | `order`, `stock`                       | 5          |
+| `returns`   | The rules for sending back; each return with its reason and its fee               | `order`, `payment`, `stock`            | 3, 5       |
+| `identity`  | Staff, their roles, sign-in, what they changed. Accounts of buyers, if Q15 is yes | nobody                                 | 7          |
+| `content`   | The bar on top, the home page, menus and simple pages                             | `catalogue`                            | 2, 6       |
+
+The ten come from decision 0001, the owners and the arrows from [decision 0025](../adr/0025-modules-and-their-tables.md)
+(proposed):
+
+- **Each table of the database has one owner.** Only that module reads or writes it, and every other one asks the owner. So a
+  price has one owner, `pricing`, and nobody else may write one.
+- **No circle.** `payment` uses `order`, never the other way round: when the money has come, `payment` tells `order`. The cost of
+  delivery is in `pricing`, because `order` asks for it and `delivery` already asks `order`.
+- **`pricing` and `stock` know a variant only by its id.** They never look into the catalogue.
+- **A setting belongs to the module that uses it.** The amount from which delivery is free is in `pricing`, the days and the fee
+  of a return in `returns`. So `returns` starts in step 3 with these two only (a suggestion for plan 03).
+- **No module at all:** the settings of the program, the form of an error, the sending of e-mails. All modules share them.
+- **Without a home yet:** the reports of the admin. Nobody has said what they show (question Q17).
+
+A check holds the borders: a module may import only what another one lists in its `README.md`, and never in a circle. The check
+sees imports only. It cannot see one module reading the table of another, so whoever reads a change looks for that.
+
+## 3. Inside a module
+
+Three layers, always the same (decision 0025, proposed). They keep a rule apart from the web and from the database.
+
+| Layer      | Its job                                                     | What it never does                   |
+| ---------- | ----------------------------------------------------------- | ------------------------------------ |
+| Controller | Takes a question, has it checked, asks one service, answers | Decide something                     |
+| Service    | Holds the rules. It is the door for the other modules       | Know about addresses or status codes |
+| Repository | Reads and writes the tables of this module                  | Serve another module                 |
+
+A module lives in a folder under `apps/api/src/modules/`. [Add a part](../how-to/add-a-part.md) has the steps.
+
+## 4. The path of a request
+
+A question passes these stations, in this order:
+
+| Station            | What happens there                                                      | When it says no                    | Step  |
+| ------------------ | ----------------------------------------------------------------------- | ---------------------------------- | ----- |
+| 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer | It stops nobody                    | today |
+| 2. How big         | More than 1 MB is not read                                              | 413                                | today |
+| 3. Who may         | A route for staff is open only to a role that may use it                | "forbidden"                        | 7     |
+| 4. Well formed     | zod, one tool for all routes, checks each value                         | 400, and it names the fields       | 1     |
+| 5. The rule        | The service decides: is there such a product, is a piece free?          | 404, or an error with its own code | 1     |
+| 6. One transaction | All changes are made together, or none                                  | Nothing was changed                | 1     |
+| 7. The answer      | The facts, or an error. Every error leaves in one form                  | A fault of the server itself: 500  | today |
+
+**The first station is no lock.** It only tells a browser whether another page may read the answer. The question is carried out
+for everybody. Until step 7 nothing protects the routes of staff, and so the admin is never online before.
+
+## 5. Rules of the contract
+
+The contract is the file `apps/api/openapi.json`: every question the API answers, and the form of each answer. The API writes it
+from its own code, and the client of both fronts is generated from it ([decision 0008](../adr/0008-contract-and-client.md)).
+That works today. These rules hold from plan 01 on ([decision 0024](../adr/0024-rules-of-the-contract.md), proposed):
+
+- **Two groups of routes:** `/api/shop/` for buyers, `/api/admin/` for staff. Step 7 then closes one group, not route by route.
+- **No address of its own.** The API answers under `/api` of the shop and of the admin.
+- **The language is in the question.** The shop names one of the three and gets its texts. The admin gets all three. When a text
+  is missing, the shop gets the English one, and the admin marks what is missing
+  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md), proposed).
+- **A list** has a page, a size and a total. **zod** is the only checker of what comes in.
+- **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
+- **A request that buys or pays carries a key.** The same key again changes nothing, so a double click cannot buy twice.
+- **No version number** while only our own two fronts ask.
+
+**An error** always has the same form (RFC 9457). An example from plan 01 on; its names are still to be fixed there:
+
+```json
+{
+  "type": "/problems/wrong-value",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "price must be a whole number of the smallest coin",
+  "fields": [{ "field": "price", "code": "not-a-whole-number" }]
+}
+```
+
+- **`type` and `status` say what happened.** A page chooses its words from them, in the language of its reader.
+- **`fields` says which values are wrong and why,** each with a code. So a page can put the right words beside the right field.
+  Today an error has no such list.
+- **`title` and `detail` are English, for a developer.** No buyer sees them. Every error is on
+  [one page](../reference/problem-codes.md).
+
+## 6. One transaction, and work after the answer
+
+A **transaction** is a group of changes that the database makes together or not at all.
+
+- **A purchase is one transaction** (step 3). The order with its lines is written, its pieces are promised, and its e-mail goes
+  onto the list of work. If one of the three fails, none has happened.
+- **It goes across modules.** `order` asks `stock` to promise the pieces, and `stock` does it inside the same transaction.
+- **A number and its line in the history** change in one transaction ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md),
+  proposed).
+- **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who want
+  five pieces get five ([stock](data-model.md) has the rule in full).
+
+**Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
+keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md), proposed). It runs inside the program of
+the API, behind one small interface, so that it can move out when it gets in the way. Its jobs: send the e-mail of an order and
+free the pieces of a checkout that somebody left (step 3), ask about payments that hang and compare our list with the one of the
+payment company once a day (step 4), send the e-mail that a parcel is on its way (step 5).
+
+## 7. Settings and logs
+
+- **Settings, today:** the API reads its four settings once, at the start, in `apps/api/src/config.ts`. A wrong one stops the
+  start, and the message names it. [The list](../reference/env.md) has them all.
+- **A secret** comes from the environment of the machine. It stands in no file of this repository, which is public.
+- **Logs, today:** a fault of the server goes into the log as it is, and the caller gets one fixed sentence. A log never holds a
+  password, a key or anything about a person ([security](../conventions/security.md)).
+- **Is it well?** `/api/health/live` says that the program runs (today). `/api/health/ready` will say that the database answers
+  (step 1). A fault reaches a person from step 7 on.
+
+## 8. Left out on purpose
+
+- **Several services** in place of one program: more parts to run, and no need for them (0001).
+- **Redis, or another store for the list of work:** a second system, and it cannot join the transaction (0011).
+- **A search engine:** PostgreSQL can search. One comes only if that proves too weak in step 6
+  ([decision 0004](../adr/0004-postgresql.md)).
+- **A version number in the addresses:** our own fronts change in the same commit. The first caller that is not ours brings one
+  (0024).
+
+## 9. Not known yet, and what is built meanwhile
+
+"Q" is a question to the owner in [the open questions](../open-questions.md). A suggestion there is not an answer. This
+table has only what changes the API. What is open about the tables of the database is in
+[part 2 of the data page](data-model.md).
+
+| Not known yet                                               | Built meanwhile                                          | Settled by                |
+| ----------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
+| Does the owner accept decisions 0022 to 0026?               | Nothing: plan 01 waits for that word                     | The owner, before plan 01 |
+| Prisma 7 or 8, the tool between code and database           | Nothing of it is installed                               | Three tests in plan 01    |
+| How long a page of the shop is kept                         | A short time. The bag and the checkout always ask        | Plan 01, slice 5          |
+| Where pictures are kept                                     | Suggested: a folder on the server, in the backup         | Plan 02, slice 2          |
+| May staff prepare a product that buyers do not see (Q12)?   | Plan 01 shows its one product. Hiding is one column more | The owner, before plan 02 |
+| The first country (Q1): ways to pay, tax, rules for returns | Money works in every currency. Plans 03 to 07 wait       | The owner, before plan 03 |
+| Who may cancel an order (Q14)?                              | Plan 03 is written as if only staff could                | The owner, before plan 03 |
+| Accounts for buyers (Q15)?                                  | None. Nobody needs one to buy                            | The owner, before plan 03 |
+| Who sends the e-mails                                       | One small interface in front of the sender               | Plan 03, slice 5          |
+| What Reports shows (Q17)                                    | The page says that it is not built                       | The owner, before plan 06 |
+| May a filter read tables of several modules in one query?   | No. Each module asks the owner of the table              | Plan 06, slice 2          |
+| The tool for sign-in ([0010](../adr/0010-sign-in.md))       | Two groups of routes, so that one can be closed          | A test in plan 07         |
+| Who may do what in the admin (Q13)?                         | No roles, and the admin is not online                    | The owner, before plan 07 |
+| How many visitors at once (Q11)?                            | One server, and no protection against a rush             | The owner, before plan 07 |

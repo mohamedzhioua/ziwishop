@@ -2,15 +2,15 @@
 
 Approved:
 
-Needs: S2, S4, S5, S6, S10, S17, S18, S20, B6, B7, D12, D13, D15, D16, D20, D23
+Needs: S1, S2, S4, S5, S6, S10, S17, S18, S20, B6, B7, D12, D13, D15, D16, D20, D23
 
 Branch:
 
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 6 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 03
-- **Rests on:** decisions 0009 and 0018
+- **Needs first:** plan 03, and the answer to Q1 (country)
+- **Rests on:** decisions 0004, 0009 and 0018, and 0022, 0023 and 0025 once they are accepted
 
 ## The request, word for word
 
@@ -26,7 +26,8 @@ page that staff edit.
 - [ ] **The step's test:** with the size filter on M, the list shows only products that have an M in stock in at least one colour. A product whose last M is sold leaves the list. (S4)
 - [ ] Search finds a product by name, type, colour and fabric, in the language of the page. It forgives a small typing mistake and offers a next step when it finds nothing. (S2)
 - [ ] Filters for size, colour, fit, price and fabric. (S4) Sort by recommended, newest and price. (S5) The number of products is shown. (S6)
-- [ ] A sale price stands beside the old price. If the first country is in the EU, the lowest price of the last 30 days is shown too, taken from the history of prices. (S10, D13)
+- [ ] A sale price stands beside the old price. If the first country is in the EU, the lowest price of the last 30 days is shown too, taken from the prices that are kept since plan 01. (S10, D13)
+- [ ] The menu has the entry Sale beside New, and it leads to the products with a sale price. (S1)
 - [ ] Discount codes in the admin: percent, amount, free delivery, with dates and limits. A code cannot be used past its limit, also when two buyers use the last one at the same moment. (B6, D12)
 - [ ] 10% for the first e-mail sign-up, as one code per address. (B7)
 - [ ] Looks are made by hand in the admin and shown on the product page, with similar products under them. (S17, S18, D16)
@@ -37,9 +38,9 @@ page that staff edit.
 ## Slices
 
 1. Search in PostgreSQL, behind one small interface, in three languages.
-2. Filters, sort and the number of products, with the in-stock test first.
-3. Sale prices, lists of prices, and their history.
-4. Discount codes, and the code of the first sign-up.
+2. Filters, sort and the number of products, with the in-stock test first. A record says whether a filter may read the tables of several modules in one query (decision 0025).
+3. Sale prices and lists of them, and Sale in the menu. The history of prices is there since plan 01, and this slice only reads it.
+4. Discount codes, and the code of the first sign-up. A code fills in the discount that each line of an order has since plan 03.
 5. Looks and similar products.
 6. The wishlist.
 7. Content: home page, menus, pages.
@@ -49,11 +50,27 @@ page that staff edit.
 
 - Buyer reviews, a tool that recommends a size, recently viewed, gift cards: the "Next" and "Later" lists.
 - A separate search engine: only when PostgreSQL proves too weak, as a decision of its own.
+- The page Reports of the admin: nobody has said what it shows. Question Q17; until then the page says that it is not built.
 
 ## Open points
 
 1. **How are "similar products" chosen?** Suggested: same category and fit, in stock, newest first. No learning system.
 2. **Does the first sign-up need a newsletter tool?** Suggested: no. The address is kept with its consent, and the tool is chosen when the first newsletter is planned.
+
+## Docs that change
+
+- `docs/architecture/backend-design.md` and `docs/architecture/data-model.md`: what stands there as step 6 becomes today.
+- `docs/adr/`: a new record on filters that read several tables.
+- `docs/reference/problem-codes.md`: the new errors.
+- `docs/design/screens.md`: each new screen, with its picture.
+- `apps/api/README.md`, `apps/storefront/README.md` and `apps/admin/README.md`: what each can do today.
+
+## Risks
+
+- **A filter is slow.** It needs the size from one module, the free pieces from another and the price from a third. Slice 2 measures it with a few thousand products before it decides (decision 0025).
+- **The search of PostgreSQL is too weak,** above all in Arabic. The test of S2 searches in each language, with a wrong letter. When it cannot pass, a search engine behind the same interface is a decision of its own (decision 0004).
+- **Two buyers use the last code at the same moment.** One statement with a condition, as for the last piece. `B6-D12-discount-code` proves it.
+- **The old price beside a sale price is not the true one.** It is read from the prices, which are never overwritten (decision 0022).
 
 ## Tests and settings that change
 
@@ -64,6 +81,7 @@ page that staff edit.
   - `B6-D12-discount-code`: "two buyers and one last code: one of them gets it".
   - `B7-first-sign-up`: "one address gets one code".
 - New, in the shop front:
+  - `S1-sale-in-the-menu`: "the menu has Sale beside New, and it leads to the products with a sale price".
   - `S17-S18-looks`: "the page shows the look made by hand, then similar products".
   - `S20-wishlist`: "a piece stays on the list after the page is opened again".
 - New, in the admin:
@@ -75,6 +93,7 @@ page that staff edit.
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
+- 2026-12-26, from the review in plan 11: Sale in the menu (S1) comes here; the history of prices is kept since plan 01; it waits for Q1; Reports waits for Q17; and the risks.
 
 ## Proof
 

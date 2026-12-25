@@ -6,7 +6,8 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 { "type": "about:blank", "title": "Not Found", "status": 404, "detail": "Cannot GET /api/unknown" }
 ```
 
-- **`status` and `type` are the code.** The fronts choose their words from these two, in the reader's language.
+- **`status` and `type` are the code.** The fronts choose their words from these two, in the reader's language. From plan 01
+  on they also read the list of fields, below.
 - `title` and `detail` are English, for a developer. A front never shows them to a buyer.
 - `type` is `about:blank` while the status says everything. An error with a meaning of its own gets its own `type`, such as
   `/problems/out-of-stock`, and a row in the second table, in the same commit.
@@ -27,3 +28,24 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 ## With a type of their own
 
 None yet. The first ones come with the first module, in plan 01.
+
+## Which field is wrong: from plan 01
+
+Today an error does not say which value was wrong. From plan 01 on it carries a list of fields
+([decision 0024](../adr/0024-rules-of-the-contract.md), proposed). An example; plan 01 fixes the names:
+
+```json
+{
+  "type": "/problems/wrong-value",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "price must be a whole number of the smallest coin",
+  "fields": [{ "field": "price", "code": "not-a-whole-number" }]
+}
+```
+
+- Each entry has the name of the field, as the contract writes it, and a **code**. The list names every wrong value, not only
+  the first.
+- The code says why, in one or two English words that never change. A front turns it into a sentence in the reader's language,
+  beside the field.
+- Each code gets a row here, in the same commit.

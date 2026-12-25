@@ -35,8 +35,9 @@ One piece of work has one file. A ticket that turns out to be big becomes a plan
    proof, or a need without its test.
 7. At the end of every session the handoff is written again.
 
-A plan is written at the level of what the shop must do. Technical detail is decided when the slice is built, from the
-makers' docs of that day.
+A plan is written at the level of what the shop must do. **What is costly to change is decided first,** on the pages in
+`docs/architecture/`, before the owner approves the plan that needs it: tables, states, the borders between modules, the
+contract, and who may do what. The rest is decided when the slice is built, from the makers' docs of that day.
 
 ## Find old work
 

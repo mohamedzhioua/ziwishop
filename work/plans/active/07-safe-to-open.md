@@ -9,8 +9,8 @@ Branch:
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 7 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plans 01 to 06, and the answers to Q1 (country), Q6 (the name) and Q10 (the two addresses)
-- **Rests on:** decisions 0010 and 0019
+- **Needs first:** plans 01 to 06, and the answers to Q1 (country), Q6 (the name), Q10 (the two addresses), Q11 (how many visitors) and Q13 (who works in the admin)
+- **Rests on:** decisions 0010 and 0019, and 0024 and 0026 once they are accepted
 
 ## The request, word for word
 
@@ -32,14 +32,15 @@ everyone can use it, and a failure can be recovered from.
 - [ ] Cookies can be refused on the first screen, and nothing that needs consent loads before it is given. (A7)
 - [ ] A page about access for people with disabilities. (A6) Every step of buying works with the keyboard and a screen reader, in all three languages, and an automatic check of the main pages reports no serious problem. (R8)
 - [ ] The main pages meet a speed target on a middle-class phone. The target is written here when the server is measured.
-- [ ] Under the agreed number of buyers the shop stays up and sells no piece twice.
+- [ ] Under the agreed number of buyers (question Q11) the shop stays up and sells no piece twice.
 - [ ] An error reaches a person.
+- [ ] The number of the version is visible in the shop and in the admin.
 - [ ] The admin has a checklist for a new shop: products, payment, delivery, look, launch. (D18)
 
 ## Slices
 
 1. Staff accounts, roles, the second code, the history of changes. The admin goes online only after this slice.
-2. The server: free memory and disk first, then containers, nginx, the way from `main` to the server, and back again.
+2. The server: free memory and disk first, then containers, nginx, the way from a `v` tag to the server, and back to the tag before. Who brings the updates of the server itself, and when.
 3. Backups, and the restore.
 4. The legal pages and, for the EU, the withdrawal link.
 5. Consent for cookies.
@@ -58,6 +59,27 @@ everyone can use it, and a failure can be recovered from.
 2. **Q6, the name.** Suggested: a trademark check for clothing in the first country before anything is printed or a domain is bought.
 3. **Who writes the legal texts?** Suggested: a lawyer of the first country. We build the pages; we do not write law.
 4. **Who types on the server?** The owner. An agent prepares each command and says what it does.
+5. **Q11, how many people at once?** It gives the number for the test of slice 7. Suggested: steady visits, no launches at a set hour.
+6. **Q13, who works in the admin, and what may each of them do?** Suggested: three roles: the owner with everything, one for orders, one for products.
+7. **What do we do when a package has a hole and nobody has repaired it yet?** The check then stops every push, also an urgent repair of our own (open point 3 of plan 11). Suggested: it stays so until the shop is open, and the way out is decided here, before that day.
+
+## Docs that change
+
+- `docs/devops-ci-note.md`: each line to prove is ticked. The commands for the server get a page of their own, and `docs/README.md` leads to it.
+- `docs/architecture/c4-model.md`, `docs/architecture/backend-design.md` and `docs/architecture/data-model.md`: what stands there as step 7 becomes today.
+- `docs/adr/0010-sign-in.md`: which library, and what its test showed. `docs/reference/agent-skills.md`: the skills of its makers.
+- `README.md`, `AGENTS.md`, `apps/api/AGENTS.md`, `apps/admin/README.md`, `apps/admin/AGENTS.md` and `docs/conventions/security.md`: each says today that there is no sign-in.
+- `docs/conventions/languages.md` and `docs/conventions/accessibility.md`: people have read the texts, and a check looks at the pages.
+- `docs/how-to/release.md`: how the tag before is started again.
+- `docs/reference/env.md`, `docs/reference/problem-codes.md` and `docs/reference/docs-sources.md`: the new settings, errors and packages.
+- `docs/design/screens.md`: each new screen, with its picture.
+
+## Risks
+
+- **The server already carries live sites.** Three programs more can take the memory away from them. It is measured first. When there is too little, nothing is added and the owner decides.
+- **One route for staff stays open.** The whole group of these routes is closed at once (decision 0024), and the test of D19 asks every one of them with each role and without a sign-in.
+- **A day of orders gets lost.** A backup every night does not hold what came after it. The owner hears that before the shop opens.
+- **The real messages of the payment company come for the first time here.** They are tried with the company's test cards before the shop opens (open point 3 of plan 04).
 
 ## Tests and settings that change
 
@@ -72,13 +94,14 @@ everyone can use it, and a failure can be recovered from.
   - `R8-keyboard-and-contrast`: "the main pages have no serious fault, in three languages".
 - New, in the admin:
   - `D18-new-shop-checklist`: "a step is ticked when it is really done".
-- New: a deploy job on GitHub for the `main` branch only, after its own security review.
+- New: a deploy job on GitHub that starts on a `v` tag only, after its own security review.
 - Changed: none.
 
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with the owner's own server in place of a rented host.
 - 2026-12-25, from the review of plan 09. **Cookies:** the shop sets none today; the admin keeps the chosen language in the browser's own storage. **Speed:** the change of language brings 16.5 KB (zipped) of `next-intl` to every page of the shop, and nothing there writes a text in the browser yet. **Icon:** there is none for the browser's tab, so each first visit asks for one and gets the page "not found".
+- 2026-12-26, from the review in plan 11: the server runs only a tag; the number of the version is visible; the updates of the server; it waits for Q11 and Q13 too; the library for sign-in is chosen here; and the risks.
 
 ## Proof
 

@@ -9,8 +9,8 @@ Branch:
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 2 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 01, and the answers to questions Q3 (men, women or both) and Q4 (a physical shop)
-- **Rests on:** decisions 0009 and 0018
+- **Needs first:** plan 01, the part on stock of a page on orders and stock (to come, in `docs/architecture/`), and the answers to questions Q3 (men, women or both), Q4 (a physical shop) and Q12 (products that buyers do not see yet)
+- **Rests on:** decisions 0009 and 0018, and 0022, 0023 and 0025 once they are accepted
 
 ## The request, word for word
 
@@ -26,9 +26,10 @@ categories and size guides, each text in three languages. The shop shows them th
 - [ ] **The step's test:** a person who is not a developer adds a real product in the admin (texts, fabric, care, origin, fit, two colours with pictures, sizes, prices, stock) and sees it in the shop, with no help and no database tool. A browser test does the same.
 - [ ] Sizes and colours are edited in one table with price and code per variant. Two variants cannot share a code. (D1)
 - [ ] Each colour has its own pictures, and the shop shows those of the chosen colour. (D2)
-- [ ] Every change of stock is in the history with its reason, per variant and place. The stock shown is the sum of the history. (D5, R2)
+- [ ] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it, empty until plan 07. The stock shown is the sum of the history. (D5, R2)
 - [ ] A variant has a low level, and the admin lists the variants under it. (D5)
-- [ ] The menu and the links to smaller groups come from categories kept in the admin. (S1, S7, D4)
+- [ ] The menu, with its entry New, and the links to smaller groups come from categories kept in the admin. (S1, S7, D4) The entry Sale comes with the sale prices, in plan 06.
+- [ ] A new product is hidden until somebody presses "Show in the shop". (As suggested in question Q12)
 - [ ] Each card shows its colours and a label. (S8)
 - [ ] The product page shows the size buttons with sold-out sizes still visible, the size guide with garment measurements, the height of the model and the size worn, the fit in words, fabric, care and origin. (S11, S12, S13, S14, S15, D16)
 - [ ] The bar on top is edited in the admin. (S3)
@@ -51,13 +52,32 @@ categories and size guides, each text in three languages. The shop shows them th
 - Promised pieces: they need the bag, plan 03.
 - Search, filters, sale prices, looks: plan 06.
 - Sign-in. The admin stays on one machine until plan 07.
+- Who made a garment, with an address: a duty in the EU only, so it waits for question Q1.
 
 ## Open points
 
 1. **Q3, men, women or both?** Suggested: both, as two entries of the menu. The menu is data either way.
-2. **What does the shop show when a text is missing in one language?** Suggested: the English text, and the admin marks the product as "Arabic missing" until somebody writes it.
+2. **What does the shop show when a text is missing in one language?** Suggested here and in decision 0023 (proposed): the English text, and the admin marks the product as "Arabic missing" until somebody writes it.
 3. **Where do pictures live?** Suggested: on the owner's server, in a folder that is part of the nightly backup, behind one small interface, so that they can move to a storage service later.
 4. **Who writes the Arabic and the French of real products?** The owner names a person. Agents only draft.
+5. **Q12, may staff prepare a product that buyers do not see yet?** Suggested: yes, hidden until somebody presses "Show in the shop".
+
+## Docs that change
+
+- `docs/architecture/backend-design.md`, `docs/architecture/data-model.md` and `docs/architecture/c4-model.md`: what stands there as step 2 becomes today, and the place of the pictures is no longer a suggestion.
+- `docs/adr/`: a new record says where pictures are kept.
+- `docs/conventions/testing.md`: the browser test tool.
+- `docs/reference/env.md`, `docs/reference/problem-codes.md` and `docs/reference/docs-sources.md`: the new settings, errors and packages.
+- `docs/devops-ci-note.md`: the browser on GitHub, and the pictures in the backup.
+- `docs/design/screens.md`: each new screen, with its picture.
+- `apps/api/README.md`, `apps/storefront/README.md` and `apps/admin/README.md`: what each can do today.
+
+## Risks
+
+- **A photograph is bigger than the API takes.** Today it refuses everything over 1 MB, with a 413. The one route for pictures gets a higher limit, all others keep theirs.
+- **A file from outside is not what it says it is.** What the package for pictures cannot read is refused, and an import with one bad row changes nothing.
+- **The stock and its history drift apart.** Both change in one transaction (decision 0022), and the test of D5 and R2 compares them.
+- **S1 looks finished too early.** Its row says step 2, so the index calls it built after this plan, although Sale is missing until plan 06. The sentence under the list of needs says so.
 
 ## Tests and settings that change
 
@@ -69,7 +89,7 @@ categories and size guides, each text in three languages. The shop shows them th
   - `D5-R2-stock-history`: "the stock of a variant at a place is the sum of its history, and each line has a reason".
   - `D23-texts-per-language`: "a product and a category answer with the texts of the language asked for".
 - New, in the shop front:
-  - `S1-S7-menu-from-categories`: "the menu shows person, then type, with New and Sale, and a list page links to its smaller groups".
+  - `S1-S7-menu-from-categories`: "the menu shows person, then type, with New, and a list page links to its smaller groups".
   - `S3-bar-on-top`: "the bar shows the text set in the admin".
   - `S8-product-card`: "a card shows the colours and the label of its product".
   - `S11-sizes`: "a sold-out size is shown and cannot be chosen".
@@ -77,11 +97,14 @@ categories and size guides, each text in three languages. The shop shows them th
   - `S13-S14-S15-product-facts`: "the page shows the model, the fit, the fabric, the care and the origin".
 - New, in the admin:
   - `D2-pictures-per-colour`: "a picture added to one colour does not show under another".
-- Changed: none.
+- Changed:
+  - `.github/workflows/verify.yml`: from no browser to the browser of the test tool.
+  - `scripts/map.mjs` and `scripts/test/map.test.mjs`: from the test commands of today to the browser test tool as well. The rule "a test counts only when the test command of its app runs it" does not know that tool yet.
 
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
+- 2026-12-26, from the review in plan 11: the menu has New here and gets Sale in plan 06; a product can be hidden (Q12); room for a name in the history of stock; the risks; and the settings that a browser test changes.
 
 ## Proof
 

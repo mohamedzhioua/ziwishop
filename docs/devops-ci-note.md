@@ -6,8 +6,8 @@ for the server get a page of their own then, once they were tried.
 
 ## The one job
 
-On every pull request and on `main`, GitHub runs [one workflow](../.github/workflows/verify.yml) on the exact Node and
-pnpm of this repository:
+On every pull request, on `main` and on the branch `release`, GitHub runs
+[one workflow](../.github/workflows/verify.yml) on the exact Node and pnpm of this repository:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -22,6 +22,18 @@ pnpm run audit:prod
 - `audit:prod` prints `CLEAN`, `ADVISORIES` (exit 3) or `UNVERIFIED` (exit 2: it got no answer). Both others fail the job.
 - When it says `stale`, a merge left a generated page old: run `pnpm run map` and commit.
 
+### When a package has a hole
+
+`audit:prod` asks whether a package that we ship has a known hole. The hook before a push asks it as well. So a new hole also
+stops an urgent repair of our own:
+
+1. **There is a repaired version:** update the package.
+2. **Another package brings the bad one along:** `pnpm audit --fix` forces the repaired version, by a line in
+   `pnpm-workspace.yaml`. Both of these are ask first, like every change of a package.
+3. **There is no repaired version yet:** nothing gets past the check, neither the push from the laptop nor GitHub.
+   `pnpm audit --ignore` does not help, because the check counts every hole (tried). The way out is for the owner to decide:
+   open point 3 of plan 11. Suggested: it stays so until the shop is open, and plan 07 decides.
+
 ## What will run
 
 | Part       | Start                                          | Port | Needs                                                                               |
@@ -30,6 +42,9 @@ pnpm run audit:prod
 | Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build                                                                           |
 | Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                                |
 
+On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work in
+the background (from plan 03 on) runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom.
+
 ## Rules
 
 - The admin has no sign-in until plan 07. It is not put online before that.
@@ -37,17 +52,22 @@ pnpm run audit:prod
 - The API listens on `127.0.0.1` unless `HOST` says otherwise. nginx stands in front and speaks HTTPS.
 - nginx writes `Host`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself, over whatever a visitor sent: the shop front
   builds the addresses that it names to search engines from them.
-- The server never runs code from a pull request. It takes the `main` branch, after the check is green.
+- nginx sends `/api` of both addresses to the API. The API has no address of its own, so no cookie has to cross from one address
+  to another ([decision 0024](adr/0024-rules-of-the-contract.md), proposed).
+- The server never runs code from a pull request. It runs only a version with a `v` tag, from its first day on
+  ([owner decision 0006](client-decisions/0006-one-structure.md)). While plan 07 is built that is `v0.7.0` and its repairs
+  ([decision 0026](adr/0026-releases-and-tags.md), proposed). The way back is the tag before: [make a release](how-to/release.md).
 - An agent prepares each command for the server. The owner runs it.
 
 ## What step 7 must still prove
 
-- [ ] The server has the free memory and disk for four more programs. It already carries live sites.
+- [ ] The server has the free memory and disk for three more programs. It already carries live sites.
 - [ ] The container recipes build, and the containers start with nothing but their settings.
-- [ ] nginx sends each address to its part, with HTTPS, and the certificates renew by themselves.
-- [ ] A change on `main` reaches the server, and one step takes it back when it is bad.
+- [ ] nginx sends each address to its part and `/api` of both to the API, with HTTPS, and the certificates renew by themselves.
+- [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
 - [ ] A backup is made every night, leaves the server, and **was really restored** on another machine.
+- [ ] Somebody brings the updates of the server itself, at set times, and the shop comes back by itself after a restart.
 - [ ] Someone is told when the shop is down.
 - [ ] A security review of the workflow and of the server's set-up. The repository is public.
 - [ ] The two addresses are chosen (question Q10 of [the open questions](open-questions.md)).
