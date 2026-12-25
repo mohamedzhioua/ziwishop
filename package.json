@@ -41,6 +41,10 @@
     "test",
     "contract:check"
   ],
+  "judges": [
+    "apps/api/scripts/openapi.mjs",
+    "packages/api-client/scripts/generate.mjs"
+  ],
   "parts": [
     "apps/*",
     "apps/api/src/modules/*",

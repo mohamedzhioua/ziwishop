@@ -13,6 +13,8 @@ at `README.md`.
    says where our rules win over the makers' skills beside it. Claude Code loads both by itself when it opens a file
    there. **In Codex**, start in the folder of the app, or open the skill's file yourself: from the root it sees only the
    three skills of the root.
+5. `work/plans/done/` and `docs/research/` are history, never rules.
+6. The glossary is `GLOSSARY.md`, although some skills say `CONTEXT.md`.
 
 If a page and the code disagree, the code is what is true now: say so in your report and correct the page in the same
 change.
@@ -54,7 +56,7 @@ before `test`: the shop front's test starts the built app. A failing check is fi
 3. **The fronts call the API only through `@ziwishop/api-client`.** Why: the contract check then catches a drift.
 4. **Money is a whole number of the smallest coin plus a currency.** Never a float. Why: decision 0009.
 5. **The variant is what is sold and stocked.** Never put a stock number or a price on a product. Why: decision 0009.
-6. **Lower stock with one SQL statement that has a condition.** Never read, compute, write. Why: two buyers at the same moment.
+6. **Promise or lower stock with one SQL statement that has a condition.** Never read, compute, write. Why: two buyers at the same moment.
 7. **Use the words of `GLOSSARY.md`.** "Bag", not cart. Why: the owner, the admin and the code must mean the same thing.
 8. **Plain English in docs and messages to the owner.** Short sentences, no jargon. Why: everyone must be able to read them fast.
 9. **The look comes from real shops.** Change it only from pictures of real shops, named (`docs/design/README.md`). Why: the owner rejected an invented look.

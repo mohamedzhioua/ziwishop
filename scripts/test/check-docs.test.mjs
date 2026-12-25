@@ -10,6 +10,18 @@ import { repository } from './repository.mjs'
 const lines = (n) => 'A line.\n'.repeat(n)
 const ORDER = 'apps/api/src/modules/order/order.ts'
 const STOCK = 'apps/api/src/modules/stock/stock.ts'
+const C4 = 'docs/architecture/c4-model.md'
+const API_PAGE = 'docs/architecture/backend-design.md'
+const DATA_PAGE = 'docs/architecture/data-model.md'
+// The pages that every project has from its first day, beside at least one in docs/conventions/.
+const FIRST_DAY = [
+  ...['README.md', 'AGENTS.md', 'CLAUDE.md', 'GLOSSARY.md'],
+  ...['docs/README.md', 'docs/requirements.md', 'docs/open-questions.md', 'docs/devops-ci-note.md'],
+  ...['docs/adr/README.md', 'docs/adr/_template.md', C4, API_PAGE],
+  ...['docs/how-to/release.md', 'docs/how-to/grow.md'],
+  ...['docs/reference/docs-sources.md', 'docs/templates/part-readme.md'],
+  ...['work/README.md', 'work/HANDOFF.md', 'work/ROADMAP.md', 'work/plans/_template.md', 'work/tickets/_template.md'],
+]
 
 const RED = [
   [
@@ -57,8 +69,8 @@ const RED = [
   [
     'a folder that the index does not name',
     'not-in-index',
-    'docs/how-to/',
-    (r) => r.put('docs/how-to/a.md', '# New\n\nText.\n'),
+    'docs/design/',
+    (r) => r.put('docs/design/a.md', '# New\n\nText.\n'),
   ],
   ['a page that says nothing', 'empty-page', 'GLOSSARY.md', (r) => r.put('GLOSSARY.md', '# Words\n\n*Write here.*\n')],
   ['a part without a page', 'part-readme', 'apps/web/: no README.md', (r) => r.drop('apps/web/README.md')],
@@ -86,7 +98,7 @@ const RED = [
     '->',
     (r) => r.add(STOCK, "import { order } from '../order/order.js'\n\nexport const back = () => order\n"),
   ],
-  ['a guide over 200 lines', 'too-long', 'AGENTS.md: 203 lines, limit 200', (r) => r.add('AGENTS.md', lines(200))],
+  ['a guide over 120 lines', 'too-long', 'AGENTS.md: 123 lines, limit 120', (r) => r.add('AGENTS.md', lines(120))],
   [
     'a handoff over 60 lines',
     'too-long',
@@ -142,7 +154,7 @@ const RED = [
 describe('docs:check', { concurrency: 4 }, () => {
   test('a true repository passes, and says how much was read', async (t) => {
     const result = await (await repository(t)).docs()
-    assert.deepEqual(result.lines, ['docs: ok (17 pages, 5 parts)'])
+    assert.deepEqual(result.lines, ['docs: ok (24 pages, 5 parts)'])
     assert.equal(result.code, 0)
   })
 
@@ -203,12 +215,103 @@ describe('docs:check', { concurrency: 4 }, () => {
 
   test('a note, not a stop: a page near its limit, and code that no part covers', async (t) => {
     const work = await repository(t)
-    work.add('AGENTS.md', lines(180))
+    work.add('AGENTS.md', lines(110))
     for (const name of ['a', 'b', 'c']) work.put(`tools/${name}.ts`, 'export {}\n')
     const { fails, notes } = await work.docs()
     assert.deepEqual(fails, [])
-    assert.ok(notes.includes('AGENTS.md has 183 of 200 lines'))
+    assert.ok(notes.includes('AGENTS.md has 113 of 120 lines'))
     assert.match(notes.join(), /no part covers the code in tools\/ \(3 files\)/)
+  })
+
+  test('a page of the first day may not be missing', async (t) => {
+    const work = await repository(t)
+    work.drop('docs/adr/_template.md')
+    const one = (await work.docs()).fails
+    assert.equal(one.length, 1, one.join('\n') || 'nothing is missed')
+    assert.match(one[0], /^page-missing: docs\/adr\/_template\.md is not there/)
+
+    for (const page of FIRST_DAY) if (page !== 'docs/adr/_template.md') work.drop(page)
+    work.drop('docs/conventions/code.md')
+    const missed = (await work.docs()).fails.filter((line) => line.startsWith('page-missing: '))
+    assert.deepEqual(missed.map((line) => line.split(' ')[1]).sort(), [...FIRST_DAY, 'docs/conventions/'].sort())
+  })
+
+  test('a program, a package or a module that its page leaves out is refused', async (t) => {
+    const work = await repository(t)
+    for (const [page, from, to, dir] of [
+      [C4, '`apps/web`', 'The shop', 'apps/web/'],
+      // The address of a file in it is not its name, and neither is the name of another one that begins with it.
+      [C4, '`apps/web`', '`apps/web/src/page.ts` and [the shop](../../apps/web/README.md)', 'apps/web/'],
+      [C4, '`packages/client`', '`packages/client-tests`', 'packages/client/'],
+      [API_PAGE, '`order`', '`Order`', 'apps/api/src/modules/order/'],
+      [API_PAGE, '`order`', 'order', 'apps/api/src/modules/order/'],
+    ]) {
+      const before = work.read(page)
+      work.edit(page, from, to)
+      // `packages/client-tests` is no folder here: the line about that name is another rule's.
+      const fails = (await work.docs()).fails.filter((line) => !line.startsWith('dead-name: '))
+      assert.equal(fails.length, 1, `${dir} is not on ${page}, and the check says: ${fails.join('\n') || 'nothing'}`)
+      assert.ok(fails[0].startsWith(`left-out: ${dir} is not named in ${page}: `), fails[0])
+      work.put(page, before)
+    }
+    // Each of the forms that a page has for it: the words of a link, a folder with its slash, a picture.
+    for (const form of [
+      '[apps/web](../../apps/web/README.md)',
+      '`apps/web/`',
+      '\n```mermaid\nweb[Shop<br/>apps/web]\n```\n',
+    ]) {
+      const before = work.read(C4)
+      work.edit(C4, '`apps/web`', form)
+      assert.deepEqual((await work.docs()).fails, [], form)
+      work.put(C4, before)
+    }
+  })
+
+  test('a table that the data page leaves out is refused', async (t) => {
+    const work = await repository(t)
+    const schema = 'apps/api/prisma/schema.prisma'
+    work.put(
+      schema,
+      'model Product {\n  id String @id\n}\n\nmodel ProductText {\n  id String @id\n}\n\nenum State {\n  OPEN\n}\n',
+    )
+    const said = async () => (await work.docs()).fails
+    const line = (table) => `left-out: the table ${table} of ${schema} is not named in ${DATA_PAGE}: `
+    const none = await said()
+    assert.equal(none.length, 2, `without the page: ${none.join('\n') || 'nothing'}`)
+    assert.ok(none[0].startsWith(line('Product')) && none[1].startsWith(line('ProductText')), none.join('\n'))
+
+    work.put(DATA_PAGE, '# Data\n\n- `Product`: what is sold. A ProductText holds its words.\n')
+    const one = await said()
+    assert.equal(one.length, 1, one.join('\n'))
+    assert.ok(one[0].startsWith(line('ProductText')), one[0])
+
+    work.add(DATA_PAGE, '- `ProductText`: its words in one language.\n')
+    assert.deepEqual(await said(), [])
+  })
+
+  test('a guide over 120 lines, a guide of an app over 60 and a record over 40 are refused', async (t) => {
+    const work = await repository(t)
+    for (const [page, most] of [
+      ['AGENTS.md', 120],
+      ['apps/web/AGENTS.md', 60],
+      ['docs/adr/0001-one-repository.md', 40],
+    ]) {
+      work.put(page, `# Text\n${lines(most - 1)}`)
+      assert.deepEqual((await work.docs()).fails, [], `${page} with ${most} lines`)
+      work.add(page, 'One more.\n')
+      const { fails } = await work.docs()
+      assert.equal(fails.length, 1, `${page} with ${most + 1} lines: ${fails.join('\n') || 'nothing is refused'}`)
+      assert.ok(fails[0].startsWith(`too-long: ${page}: ${most + 1} lines, limit ${most}: `), fails[0])
+      work.put(page, '# Text\n')
+    }
+    // What a maker's tool writes into the guide of an app does not count, and the list of the records is no record. No note
+    // either on a record that is full: nobody writes it again.
+    work.put('apps/web/AGENTS.md', `# Text\n\n<!-- BEGIN:tool -->\n${lines(80)}<!-- END:tool -->\n`)
+    work.put('docs/adr/README.md', `# Records\n${lines(80)}`)
+    work.put('docs/adr/0001-one-repository.md', `# Text\n${lines(39)}`)
+    const { fails, notes } = await work.docs()
+    assert.deepEqual(fails, [])
+    assert.deepEqual(notes, [])
   })
 
   test('an argument is refused, and a folder without git is red', async (t) => {

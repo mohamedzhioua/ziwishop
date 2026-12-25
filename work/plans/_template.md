@@ -41,6 +41,15 @@ Small pieces, each ending with `pnpm verify` green. The shop front, the API and 
 
 1. _A question for the owner that changes this plan, with a suggested answer._
 
+## Docs that change
+
+- _Each page that this work makes untrue: its whole path in backticks, a folder with a slash at its end. Or: none. The
+  plan cannot be closed while one of them is as it was._
+
+## Risks
+
+- _What can go wrong, how we would see it, and what we do then. Or: none._
+
 ## Tests and settings that change
 
 - New: _for each need, the name of its test and the sentence it proves._

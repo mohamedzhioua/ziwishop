@@ -39,7 +39,13 @@ One table, from a question to the one page that answers it. What is asked, plann
 | What does this error of the API mean?                                               | [reference/problem-codes.md](reference/problem-codes.md)       |
 | What runs where, and what must the server still prove?                              | [devops-ci-note.md](devops-ci-note.md)                         |
 | What did the research find?                                                         | [research/](research/)                                         |
+| **Still to come**                                                                   |                                                                |
+| How is a piece promised and sold, and how does an order move on?                    | `architecture/order-and-stock.md`, before plans 02 and 03      |
+| How does a person sign in, and who may do what?                                     | `architecture/auth-flows.md`, before plan 03                   |
+| How is the shop front built inside?                                                 | `architecture/storefront-design.md`, with plan 01              |
+| How is the admin built inside?                                                      | `architecture/admin-design.md`, with plan 01                   |
 
-Two pages the owner saw and accepted. Only he can open them; what was decided there is written in these docs:
-[the concept](https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD) (what the shop is and how it looks) and
-[the architecture](https://claude.ai/artifact/ACCyYrciGaYgpFghhbcAzj) (how it is built).
+Three pages the owner saw and accepted. Only the owner can open them; what was decided there is written in these docs:
+[the concept](https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD) (what the shop is and how it looks),
+[the architecture](https://claude.ai/artifact/ACCyYrciGaYgpFghhbcAzj) (how it is built) and
+[the structure](https://claude.ai/artifact/4gYDie6SiHXhA5Q1Atwd5s) (what stands where in this repository).

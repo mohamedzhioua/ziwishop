@@ -44,6 +44,14 @@ test('the list of addresses names each page, and no page that is gone', () => {
   assert.deepEqual(Object.keys(routing.pathnames).sort(), pages.sort(), 'change the list in src/i18n/routing.ts')
 })
 
+test('no layout closes the addresses under it', () => {
+  const folder = path.resolve(import.meta.dirname, '..', 'src', 'app')
+  const closed = globSync('**/layout.tsx', { cwd: folder }).filter((file) =>
+    /\bdynamicParams\b/.test(readFileSync(path.join(folder, file), 'utf8')),
+  )
+  assert.deepEqual(closed, [], 'a page added after the build would answer 404: set dynamicParams in the page it is for')
+})
+
 test('every link keeps the reader’s language', () => {
   const src = path.resolve(import.meta.dirname, '..', 'src')
   const strangers = readdirSync(src, { recursive: true })

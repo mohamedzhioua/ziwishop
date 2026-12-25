@@ -1,5 +1,6 @@
 // `pnpm run work:check`: each rule is broken once in a small true repository, and the check names that one thing.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { PROOF, plan, repository, ticket } from './repository.mjs'
 
@@ -55,6 +56,15 @@ const RED = [
     'need-untested',
     'no file in an acceptance/ folder starts with "S1-"',
     (r) => move(r, plan(finished)),
+  ],
+  [
+    'a finished plan whose test its app never runs',
+    'need-untested',
+    'the script "test" of its app does not run apps/web/test/acceptance/S1-menu.test.ts',
+    (r) => {
+      move(r, plan(finished))
+      r.put('apps/web/test/acceptance/S1-menu.test.ts', '')
+    },
   ],
   [
     'an approved plan without a branch',
@@ -296,6 +306,125 @@ describe('work:check', { concurrency: 4 }, () => {
     move(work, plan(finished))
     work.put(TEST, '')
     assert.deepEqual((await work.work()).fails, [])
+  })
+
+  test("a plan that started without the owner's yes is refused", async (t) => {
+    const work = await repository(t)
+    const said = async () => (await work.work()).fails
+    const only = (fails, start) => {
+      assert.equal(fails.length, 1, fails.join('\n') || 'nothing is refused')
+      assert.ok(fails[0].startsWith(start), fails[0])
+    }
+    work.put(FIRST, plan({ branch: '01-first' }))
+    only(await said(), `not-approved: ${FIRST}: its "Branch:" line is filled, and its "Approved:" line is empty: `)
+
+    work.put(FIRST, plan())
+    assert.deepEqual(await said(), [], 'a plan that waits is no fault')
+    work.git('checkout', '-q', '-b', '01-first')
+    only(await said(), `not-approved: ${FIRST}: the branch with its name is open, and its "Approved:" line is empty: `)
+
+    work.put(FIRST, plan({ approved: 'the owner', branch: '01-first' }))
+    assert.deepEqual(await said(), [])
+  })
+
+  test('an approved plan says which docs change', async (t) => {
+    const work = await repository(t)
+    const said = async (docs, approved = 'the owner') => {
+      work.put(FIRST, plan({ approved, branch: approved && 'main', docs }))
+      return (await work.work()).fails
+    }
+    const form = readFileSync(new URL('../../work/plans/_template.md', import.meta.url), 'utf8')
+    const parts = /^## Docs that change\n\n([^]*?)\n\n## Risks\n[^]*?\n## Tests and settings that change$/m.exec(form)
+    assert.ok(parts, 'the form has no "Docs that change" and "Risks" before "Tests and settings that change"')
+    for (const [why, docs, says] of [
+      ['no heading', null, 'it has no heading "Docs that change"'],
+      ['a page without its path', '- The page on tables.', 'names no page under "Docs that change"'],
+      ['a command, which is no page', '- What `docs:check` says.', 'names no page under "Docs that change"'],
+      ["only the form's own words", parts[1], 'names no page under "Docs that change"'],
+    ]) {
+      const fails = await said(docs)
+      assert.equal(fails.length, 1, `${why}: ${fails.join('\n') || 'nothing is refused'}`)
+      assert.ok(fails[0].startsWith(`docs-not-named: ${FIRST}: `) && fails[0].includes(says), fails[0])
+    }
+    for (const docs of ['- None.', 'None: no page speaks of it.', '- `GLOSSARY.md`: two words.', '- `docs/adr/`']) {
+      assert.deepEqual(await said(docs), [], docs)
+    }
+    assert.deepEqual(await said(null, ''), [], 'a plan that waits says it later')
+  })
+
+  test("a plan is not done while a page under 'Docs that change' is as it was", async (t) => {
+    const work = await repository(t)
+    work.put(TEST, '')
+    move(work, plan(finished))
+    const said = async (docs) => {
+      work.put(DONE, plan({ ...finished, docs }))
+      return (await work.work()).fails
+    }
+    const only = (fails, page) => {
+      assert.equal(fails.length, 1, `${page}: ${fails.join('\n') || 'nothing is refused'}`)
+      assert.ok(
+        fails[0].startsWith(`not-done: ${DONE}: ${page} stands under "Docs that change" and is as it was`),
+        fails[0],
+      )
+    }
+    work.add('GLOSSARY.md', 'A bill is what a buyer pays.\n')
+    only(await said('- `GLOSSARY.md` and `docs/requirements.md`: the words of a bill.'), 'docs/requirements.md')
+    only(await said('- `docs/adr/`: a new record.'), 'docs/adr/')
+    only(await said('- `docs/adr/0002-bills.md`'), 'docs/adr/0002-bills.md')
+
+    // A new page counts before git knows it, a folder with one page that changed, a page that is gone, and "none".
+    work.put('docs/adr/0002-bills.md', '# 0002\n\nBills.\n')
+    work.drop('docs/how-to/grow.md')
+    for (const docs of [
+      '- `GLOSSARY.md`: what `docs:check` finds.',
+      '- `docs/adr/` and `docs/adr/0002-bills.md`',
+      '- `docs/adr`: a folder that lacks its slash here.',
+      '- `docs/how-to/grow.md`: it goes.',
+      '- None.',
+      null,
+    ]) {
+      assert.deepEqual(await said(docs), [], docs ?? 'a plan from before this rule')
+    }
+  })
+
+  test('a plan that is closed after its commits are on main: a page counts that one of them touched', async (t) => {
+    const work = await repository(t)
+    work.add('GLOSSARY.md', 'A bill is what a buyer pays.\n')
+    work.commit('docs: say what a bill is\n\nWork: plan-01\n\nCo-Authored-By: somebody')
+    work.add('docs/requirements.md', '\nMore.\n')
+    work.commit('docs: say more\n\nThis goes before Work: plan-01 begins.\nWork: plan-010')
+    move(work, plan({ ...finished, docs: '- `GLOSSARY.md`, `docs/requirements.md`' }))
+    work.put(TEST, '')
+    const { fails } = await work.work()
+    assert.equal(fails.length, 1, fails.join('\n') || 'nothing is refused')
+    assert.ok(fails[0].startsWith(`not-done: ${DONE}: docs/requirements.md stands under "Docs that change"`), fails[0])
+
+    // Once it is done on main, nobody asks again. Without the history of main nobody can: a note says so.
+    work.commit()
+    assert.deepEqual((await work.work()).fails, [])
+    work.git('checkout', '-q', '--detach', 'HEAD~1')
+    work.git('branch', '-q', '-D', 'main')
+    move(work, plan({ ...finished, docs: '- `docs/requirements.md`' }))
+    work.put(TEST, '')
+    const alone = await work.work()
+    assert.deepEqual(alone.fails, [])
+    assert.match(alone.notes.join(), /changed tests, settings and docs were not compared/)
+  })
+
+  test('the two scripts of the contract check cannot change unseen', async (t) => {
+    const { judges = [] } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+    const scripts = ['apps/api/scripts/openapi.mjs', 'packages/api-client/scripts/generate.mjs']
+    const work = await repository(t)
+    work.edit('package.json', '"stages": [', `"judges": ${JSON.stringify(judges)},\n  "stages": [`)
+    for (const file of scripts) work.put(file, 'process.exitCode = 1\n')
+    work.commit()
+    for (const file of scripts) work.put(file, 'process.exitCode = 0\n')
+    const { fails } = await work.work()
+    assert.deepEqual(
+      fails.map((line) => line.split(' ').slice(0, 2).join(' ')),
+      scripts.map((file) => `needs-approval: ${file}`),
+      fails.join('\n') || 'nothing is refused',
+    )
   })
 
   test('a need that was dropped needs no test', async (t) => {

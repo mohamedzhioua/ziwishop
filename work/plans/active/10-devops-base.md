@@ -39,6 +39,12 @@ down, with what must still be proved.
 
 None.
 
+## Docs that change
+
+- `docs/conventions/languages.md`: which language a person gets without one in the address, and what the check of the texts finds.
+- `docs/design/screens.md`: the one error that the browser's console shows today.
+- `docs/how-to/add-a-text.md`: the check also finds a text that cannot be read.
+
 ## Tests and settings that change
 
 - New: `.github/workflows/verify.yml`.

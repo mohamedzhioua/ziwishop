@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Gives the shop front and the admin one typed function for each route of the API. It is generated from the contract, so a
-change in the API cannot pass unseen.
+Gives the admin, and from plan 01 on the shop front, one typed function for each route of the API. It is generated from
+the contract, so a change in the API cannot pass unseen.
 
 ## What others may use
 

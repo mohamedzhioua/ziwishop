@@ -2,19 +2,20 @@
 
 The online clothes shop **ZIWI** and its admin. It replaces the old practice project `ZiwiShop-ecommerce`.
 
-| Part                                                 | What it is                                       | Built with                             |
-| ---------------------------------------------------- | ------------------------------------------------ | -------------------------------------- |
-| [apps/api](apps/api/README.md)                       | The rules: prices, stock, orders                 | NestJS on Fastify                      |
-| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                              | Next.js, Tailwind CSS                  |
-| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                         | Vite, React, TanStack Router and Query |
-| [packages/api-client](packages/api-client/README.md) | The typed client both fronts use to call the API | Generated from `apps/api/openapi.json` |
+| Part                                                 | What it is                                                                         | Built with                             |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| [apps/api](apps/api/README.md)                       | The rules: prices, stock, orders                                                   | NestJS on Fastify                      |
+| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                                                                | Next.js, Tailwind CSS                  |
+| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                                                           | Vite, React, TanStack Router and Query |
+| [packages/api-client](packages/api-client/README.md) | The typed client for the API: the admin uses it today, the shop front from plan 01 | Generated from `apps/api/openapi.json` |
 
-Today this is the **starter**: the three apps start, are checked and talk through one contract. There is no database, no
-product and no sign-in yet. What comes next is on [the roadmap](work/ROADMAP.md).
+Today this is the **starter**: the three apps start and are checked. The admin talks to the API through one contract, and
+the shop front does so from plan 01. There is no database, no product and no sign-in yet. What comes next is on
+[the roadmap](work/ROADMAP.md).
 
 ## Start
 
-Needs Node 24 and pnpm 12.
+Needs Node 24.15 (or a later 24) and pnpm 12.
 
 ```sh
 pnpm install

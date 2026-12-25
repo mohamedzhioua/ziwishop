@@ -60,6 +60,45 @@ describe('map', { concurrency: 4 }, () => {
     ])
   })
 
+  test('a test of a need counts only when the test command of its app runs it', async (t) => {
+    const work = await repository(t)
+    const vitest = (settings) =>
+      `import { defineConfig } from 'vitest/config'\n\nexport default defineConfig(${settings})\n`
+    const inSource = "{\n  test: {\n    environment: 'jsdom',\n    include: ['src/**/*.test.{ts,tsx}'],\n  },\n}"
+    // Two lists here are not that of the tests: what Vite bundles, and what the coverage counts.
+    const covered =
+      "{\n  optimizeDeps: { include: ['test/**/*.ts'] },\n  test: {\n    coverage: { include: ['test/**/*.ts'] },\n    include: ['src/**/*.test.ts'],\n  },\n}"
+    const file = (name) => `apps/api/${name}`
+    for (const [counts, test, name, settings] of [
+      [true, 'node --test "test/**/*.test.mjs"', 'test/acceptance/R1-coins.test.mjs'],
+      [true, "node --import ./env.mjs --test './test/**/*.test.mjs' && node -e 0", 'test/acceptance/R1-coins.test.mjs'],
+      [false, 'node --test "test/**/*.test.mjs"', 'test/acceptance/R1-coins.test.ts'],
+      [false, 'node --test "test/**/*.test.mjs"', 'test/acceptance/R1-coins.md'],
+      [false, 'node --test "test/*.test.mjs"', 'test/acceptance/R1-coins.test.mjs'],
+      [false, 'node -e 0', 'test/acceptance/R1-coins.test.mjs'],
+      [false, undefined, 'test/acceptance/R1-coins.test.mjs'],
+      [
+        true,
+        'vitest run',
+        'test/acceptance/R1-coins.test.ts',
+        ['vitest.config.ts', "{ test: { include: ['test/**/*.test.ts'] } }"],
+      ],
+      [true, 'vitest run', 'src/acceptance/R1-coins.test.tsx', ['vite.config.ts', inSource]],
+      [false, 'vitest run', 'test/acceptance/R1-coins.test.tsx', ['vite.config.ts', inSource]],
+      [false, 'vitest run', 'test/acceptance/R1-coins.test.ts', ['vitest.config.ts', covered]],
+      [false, 'node --test "test/**/*.test.mjs"', 'src/acceptance/R1-coins.test.tsx', ['vite.config.ts', inSource]],
+    ]) {
+      work.put(file('package.json'), JSON.stringify({ name: '@small/api', scripts: { test } }))
+      work.put(file(name), '')
+      if (settings) work.put(file(settings[0]), vitest(settings[1]))
+      work.git('add', '-A')
+      await work.map()
+      const built = /^- Built, with a test: (.*)\.$/m.exec(work.read(INDEX))[1]
+      assert.equal(built, counts ? 'R1' : 'none', `"${test}" and ${name}`)
+      for (const gone of [name, settings?.[0]].filter(Boolean)) work.drop(file(gone))
+    }
+  })
+
   test('it writes only what changed, and --stage adds both pages to the commit', async (t) => {
     const work = await repository(t)
     assert.deepEqual((await work.map()).lines, ['map: ok (5 parts, 3 work files)'])

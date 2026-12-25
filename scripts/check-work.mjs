@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// `pnpm run work:check` keeps work/ true and the judges unchanged: the approval line of a plan, the folder that says how
-// far a work is, the proof of finished work, the branch of started work, a test for each need that is done, tests that
-// somebody switched off, the link in the handoff, and the numbers of tickets and plans. A test of a need, or a setting
-// that decides what "passing" means, may differ from main only when the approved plan of this branch says that it
-// changes, and a need only when a new owner decision changes it. It writes nothing. Each problem is one line that says
-// what is wrong, where, and what to do; a note never fails. It comes from the zhioua-os starter base.
+// `pnpm run work:check` keeps work/ true and the judges unchanged: the approval line of a plan, also of one that has
+// started, the folder that says how far a work is, the proof of finished work, the branch of started work, the pages that
+// a plan changes, a test for each need that is done, tests that somebody switched off, the link in the handoff, and the
+// numbers of tickets and plans. A test of a need, or a setting that decides what "passing" means, may differ from main
+// only when the approved plan of this branch says that it changes, and a need only when a new owner decision changes it.
+// It writes nothing. Each problem is one line that says what is wrong, where, and what to do; a note never fails. It comes
+// from the zhioua-os starter base.
 //
 // "Main" is the commit this branch shares with origin/HEAD, else origin/main, else main. When that commit does not hold
 // the finished foundation yet, or git cannot find it (a new repository, a shallow clone), a note says that nothing was
@@ -21,6 +22,7 @@ import {
   isApproved,
   isDropped,
   nameProblems,
+  needTests,
   plural,
   prose,
   requirements,
@@ -37,6 +39,8 @@ export const USAGE = 'usage: pnpm run work:check'
 const HANDOFF = 'work/HANDOFF.md'
 const PLAN_FORM = `work/plans/${FORM}`
 const CHANGES = 'Tests and settings that change'
+const DOCS = 'Docs that change'
+const NOT_COMPARED = 'changed tests, settings and docs were not compared'
 const FOUNDATION = /^work\/plans\/done\/(?:.+\/)?00-[^/]*\.md$/
 
 // What decides what "passing" means, in the repository's own folder and in the folder of each app; `judges` in
@@ -208,9 +212,43 @@ async function checkChangedNeeds({ git, files, read }, { base, there, changes },
   }
 }
 
-// The rules that need main: changed judges, changed needs and newly approved plans. Resolves the files that were in
-// done/ there, or null when this clone does not hold the history of main.
-async function againstMain(project, works, { fail, note }) {
+// The pages that a plan names under "Docs that change": each path in backticks there, which ends in .md or leads into a
+// folder of this project. A command such as `docs:check` is none. Null when the plan has no such heading.
+function changingDocs(plan, files) {
+  const text = section(plan.text, DOCS)
+  if (text === null) return null
+  const tops = new Set(files.map((file) => file.split('/')[0]))
+  const isPage = (path) => path.endsWith('.md') || (path.includes('/') && tops.has(path.split('/')[0]))
+  return codeSpans(prose(text))
+    .map((span) => span.text.replace(/[?#:].*$/, '').replace(/^\.\//, ''))
+    .filter((path) => !/\s/.test(path) && isPage(path))
+}
+
+// The pages under "Docs that change" that are as they were, though the plan is done here and not on main, where `done`
+// lists the finished work. A page has changed when main has another one, or none, and also when a commit of that plan
+// touched it: a plan can go to main in pieces.
+async function checkChangedDocs({ git, files, tracked }, works, { done, changes }, fail) {
+  const known = new Set(tracked)
+  const changed = [...changes.keys(), ...files.filter((file) => !known.has(file))]
+  for (const plan of works) {
+    const pages = plan.kind === 'plan' && plan.state === 'done' ? changingDocs(plan, files) : null
+    if (!pages || done.has(posix.basename(plan.file))) continue
+    const line = `Work: plan-${plan.number}`
+    const log = ['-c', 'core.quotePath=false', 'log', '--format=', '--name-only', '--grep', `^${line}$`]
+    const touched = [...changed, ...(await ask(git, log)).split('\n')]
+    // A folder counts with its slash and without.
+    const isAsItWas = (page) => ![page, page.replace(/\/?$/, '/')].map(pathMatcher).some((is) => touched.some(is))
+    for (const page of pages.filter(isAsItWas)) {
+      const what = `${page} stands under "${DOCS}" and is as it was: main has the same, and no commit with "${line}" touched it`
+      fail('not-done', `${plan.file}: ${what}: change it, or take it off that list and say why in the log`)
+    }
+  }
+}
+
+// The rules that need main: changed judges, changed needs, the docs of a plan that is done and newly approved plans.
+// `branch` is the open one, or ''. Resolves the files that were in done/ there, or null when this clone does not hold the
+// history of main.
+async function againstMain(project, works, branch, { fail, note }) {
   const { git, files, read } = project
   const base = await baseOf(git)
   if (!base) {
@@ -218,7 +256,7 @@ async function againstMain(project, works, { fail, note }) {
     const why = shallow
       ? 'this clone does not hold the history of main'
       : 'main does not hold the finished foundation yet'
-    note(`${why}: changed tests and settings were not compared`)
+    note(`${why}: ${NOT_COMPARED}`)
     return shallow ? null : new Set()
   }
   const folders = ['docs', 'work/plans', 'work/tickets']
@@ -234,13 +272,13 @@ async function againstMain(project, works, { fail, note }) {
   }
   const done = new Set(there.filter((file) => /^work\/.*\/done\//.test(file)).map((file) => posix.basename(file)))
   if (!there.some((file) => FOUNDATION.test(file))) {
-    note('main does not hold the finished foundation yet: changed tests and settings were not compared')
+    note(`main does not hold the finished foundation yet: ${NOT_COMPARED}`)
     return new Set()
   }
   await checkChangedNeeds(project, { base, there, changes }, fail)
+  await checkChangedDocs(project, works, { done, changes }, fail)
   const was = async (file) => parsed(await ask(git, ['show', `${base}:${file}`]))
   // An approval belongs to one branch. On a server often none is open: then every approved plan counts.
-  const branch = await ask(git, ['symbolic-ref', '--quiet', '--short', 'HEAD'])
   const approving = plans.filter(
     (plan) =>
       (plan.state === 'active' || !done.has(posix.basename(plan.file))) &&
@@ -297,17 +335,39 @@ function checkDone(works, fail) {
   }
 }
 
-function checkBranches(works, fail) {
+// Started work names its branch. A plan has started when it does so, and when the branch with the name of its file is
+// open: then it needs the owner's yes. checkForms tells a plan with no "Approved:" line, or with two.
+function checkBranches(works, branch, fail) {
   for (const work of works) {
-    if (work.state !== 'in-progress' && !(work.state === 'active' && isApproved(work))) continue
-    if (!fields(work.text, 'Branch')[0]) fail('no-branch', `${work.file}: fill its "Branch:" line`)
+    const { file, state, approved } = work
+    const named = fields(work.text, 'Branch')[0]
+    if (state === 'in-progress' || (state === 'active' && isApproved(work))) {
+      if (!named) fail('no-branch', `${file}: fill its "Branch:" line`)
+    } else if (state === 'active' && approved.length === 1 && (named || branch === posix.basename(file, '.md'))) {
+      const started = named ? 'its "Branch:" line is filled' : 'the branch with its name is open'
+      const fix = `ask the owner before anything of it is built, and until then ${named ? 'empty that line' : 'leave that branch'}`
+      fail('not-approved', `${file}: ${started}, and its "Approved:" line is empty: ${fix}`)
+    }
+  }
+}
+
+// An approved plan says which pages it makes untrue. The form's own words name none.
+function checkDocsNamed(works, files, fail) {
+  for (const plan of works) {
+    if (plan.kind !== 'plan' || plan.state !== 'active' || !isApproved(plan)) continue
+    const pages = changingDocs(plan, files)
+    if (pages?.length > 0 || /^[ \t]*(?:[-*+][ \t]+)?none\b/im.test(section(plan.text, DOCS) ?? '')) continue
+    const lack = pages ? `it names no page under "${DOCS}"` : `it has no heading "${DOCS}"`
+    const fix = 'write there each page that it makes untrue, with its whole path in backticks, or "None"'
+    fail('docs-not-named', `${plan.file}: ${lack}: ${fix}`)
   }
 }
 
 // Which needs a started, approved or finished work serves. Without the history of main (`wasDone` is null) nobody can
 // tell what was finished long ago, so finished work is left out. The foundation serves them all.
 function checkNeeds({ files, read }, works, wasDone, fail) {
-  const tested = testedNeeds(files)
+  const tests = needTests(files, read)
+  const tested = testedNeeds(tests)
   const known = requirements(files, read)
   for (const work of works) {
     const { file, state, needs, number } = work
@@ -325,7 +385,11 @@ function checkNeeds({ files, read }, works, wasDone, fail) {
     if (state !== 'done') continue
     for (const need of needs) {
       if (tested.has(need) || (known.has(need) && isDropped(known.get(need)))) continue
-      const lack = `no file in an acceptance/ folder starts with "${need}-"`
+      const idle = tests.filter((test) => test.needs.includes(need)).map((test) => test.file)
+      const lack =
+        idle.length > 0
+          ? `the script "test" of its app does not run ${idle.join(', ')}: give it a name that a pattern there catches`
+          : `no file in an acceptance/ folder starts with "${need}-"`
       fail('need-untested', `${file} is done and serves ${need}, and ${lack}`)
     }
   }
@@ -388,11 +452,13 @@ async function checkSwitches({ git, files }, fail) {
 async function check(project, say) {
   const { files, read } = project
   const works = workFiles(files, read)
+  const branch = await ask(project.git, ['symbolic-ref', '--quiet', '--short', 'HEAD'])
   checkForms(project, works, say.fail)
   checkPlaces(files, say.fail)
   checkDone(works, say.fail)
-  checkBranches(works, say.fail)
-  const wasDone = await againstMain(project, works, say)
+  const wasDone = await againstMain(project, works, branch, say)
+  checkBranches(works, branch, say.fail)
+  checkDocsNamed(works, files, say.fail)
   checkNeeds(project, works, wasDone, say.fail)
   await checkSwitches(project, say.fail)
   checkHandoff(project, say.fail)

@@ -48,12 +48,14 @@ const partPage = (purpose, ...offers) =>
   )
 
 export const PROOF = '`pnpm verify` printed `verify: PASS all 1 stages (1.0s)`.'
+// `docs: null` leaves the heading "Docs that change" out, as a plan from before that rule does.
 export const plan = ({
   title = 'A plan',
   approved = '',
   needs = 'S1',
   branch = '',
   items = '- [ ] It works. (S1)',
+  docs = '- None.',
   changes = '- New: none.',
   proof = '',
 } = {}) =>
@@ -70,6 +72,7 @@ export const plan = ({
     '',
     items,
     '',
+    ...(docs === null ? [] : ['## Docs that change', '', docs, '']),
     '## Tests and settings that change',
     '',
     changes,
@@ -119,6 +122,12 @@ const FILES = {
     '| Why? | [records](adr/) |',
     '| What did the owner say? | [his words](client-decisions/) |',
     '| Which version? | [versions](reference/docs-sources.md) |',
+    '| What can only the owner answer? | [questions](open-questions.md) |',
+    '| How is it built? | [the parts](architecture/c4-model.md), [the API](architecture/backend-design.md) |',
+    '| How is code written? | [code](conventions/code.md) |',
+    '| How is it released, and when does it grow? | [release](how-to/release.md), [grow](how-to/grow.md) |',
+    '| Where is the form of a part? | [the form](templates/part-readme.md) |',
+    '| What runs where? | [the server](devops-ci-note.md) |',
   ),
   'GLOSSARY.md': page('# Words', '', 'A bag is what a buyer chose.'),
   'docs/requirements.md': page(
@@ -132,7 +141,23 @@ const FILES = {
     '',
     '- R1. A price is a whole number.',
   ),
+  'docs/open-questions.md': page('# Questions', '', 'Which country is the first?'),
+  'docs/devops-ci-note.md': page('# The server', '', 'Nothing runs there yet.'),
+  'docs/adr/README.md': page('# Records', '', 'One row for each.'),
+  'docs/adr/_template.md': page('# NNNN', '', '*What was decided.*'),
   'docs/adr/0001-one-repository.md': page('# 0001', '', 'One repository, for S1.'),
+  'docs/architecture/c4-model.md': page(
+    '# The parts',
+    '',
+    '- `apps/api`: the rules.',
+    '- `apps/web`: the shop.',
+    '- `packages/client`: asks the API.',
+  ),
+  'docs/architecture/backend-design.md': page('# The API', '', '- `stock`: the pieces.', '- `order`: the orders.'),
+  'docs/conventions/code.md': page('# Code', '', 'Plain words.'),
+  'docs/how-to/release.md': page('# Release', '', 'The owner makes it.'),
+  'docs/how-to/grow.md': page('# Grow', '', 'Cut a long page in two.'),
+  'docs/templates/part-readme.md': partPage('*One sentence.*'),
   'docs/client-decisions/0001-languages.md': page(
     '# 0001',
     '',
@@ -167,7 +192,11 @@ const FILES = {
   }),
   'work/plans/active/01-first.md': plan({ title: '01: First' }),
   'work/tickets/backlog/001-small.md': ticket({ title: '001: Small' }),
-  'apps/api/package.json': json({ name: '@small/api', scripts: { emit: 'node -e 0' }, dependencies: { zod: '4.6.7' } }),
+  'apps/api/package.json': json({
+    name: '@small/api',
+    scripts: { emit: 'node -e 0', test: 'node --test "test/**/*.test.ts"' },
+    dependencies: { zod: '4.6.7' },
+  }),
   'apps/api/README.md': partPage('Holds the rules. It has more to say.', './openapi.json'),
   'apps/api/openapi.json': '{}\n',
   'apps/api/src/main.ts':
@@ -181,7 +210,11 @@ const FILES = {
   'packages/client/package.json': json({ name: '@small/client', exports: './src/index.ts' }),
   'packages/client/README.md': partPage('Asks the API.', './src/index.ts'),
   'packages/client/src/index.ts': 'export const client = 1\n',
-  'apps/web/package.json': json({ name: '@small/web', dependencies: { '@small/client': 'workspace:*' } }),
+  'apps/web/package.json': json({
+    name: '@small/web',
+    scripts: { test: 'node --test "test/**/*.test.mjs"' },
+    dependencies: { '@small/client': 'workspace:*' },
+  }),
   'apps/web/README.md': partPage('Shows the shop.'),
   'apps/web/src/page.ts': "import { client } from '@small/client'\n\nexport const page = client\n",
 }

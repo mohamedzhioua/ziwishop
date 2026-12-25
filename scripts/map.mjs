@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // `pnpm run map [--stage]` writes the two pages nobody types: docs/CODEBASE_MAP.md (each part of the code, what it
 // does, what it uses) and work/INDEX.md (every ticket and plan with its state, and where each need stands). It reads the
-// files git tracks, `parts` in package.json, each part's README.md, import lines, and the files in docs/ and work/. A page
-// is written only when its text differs, whole or not at all; `--stage` also adds the two pages to the commit. The commit
-// hook runs it, so nobody has to. It comes from the zhioua-os starter base.
+// files git tracks, `parts` in package.json, each part's README.md, import lines, the test command of each app, and the
+// files in docs/ and work/. A page is written only when its text differs, whole or not at all; `--stage` also adds the two
+// pages to the commit. The commit hook runs it, so nobody has to. It comes from the zhioua-os starter base.
 //
 // It reads the working copy: a README.md that changed and was not added can put its new sentence in the map one commit
 // early. An import path it cannot follow (somebody else's package, an alias of another form) is not counted.
@@ -496,7 +496,65 @@ export function undecidedNeeds(before, now, texts) {
 // A test of a need: a file in an `acceptance` folder of any app, whose name starts with the number of the need, or with
 // several of them, such as S12-S13-size-guide.test.ts.
 export const ACCEPTANCE = /(?:^|\/)acceptance\/(?:.+\/)?((?:[SBADR]\d+-)+)[^/]*$/
-export const testedNeeds = (files) => new Set(files.flatMap((file) => needsIn(ACCEPTANCE.exec(file)?.[1] ?? '')))
+
+const quoted = (text) => [...text.matchAll(/'([^'\n]*)'|"([^"\n]*)"/g)].map((match) => match[1] ?? match[2])
+
+// What stands in `test: { ... }` of a settings file, without the objects inside it: an `include` in one of them, such as
+// that of `coverage`, is not the list of the tests.
+function testSettings(text) {
+  const start = /\btest:\s*(?=\{)/.exec(text)
+  if (!start) return ''
+  let depth = 0
+  let out = ''
+  const rest = text.slice(start.index + start[0].length)
+  for (const [token] of rest.matchAll(/'[^'\n]*'|"[^"\n]*"|\/\/.*|\/\*[^]*?\*\/|[^]/g)) {
+    if (token === '}') depth -= 1
+    if (depth === 1 && !/^\/[/*]/.test(token)) out += token
+    if (token === '{') depth += 1
+    if (depth === 0) break
+  }
+  return out
+}
+
+// The patterns of the tests that the script `test` of the app in `dir` runs, as they are written from that folder: what
+// follows `node --test`, and for Vitest the list `include` of the settings it reads.
+function testPatterns(dir, read) {
+  const at = (name) => read(posix.join(dir, name))
+  let script
+  try {
+    script = JSON.parse(at('package.json')).scripts.test
+  } catch {
+    // no such file, no JSON or no scripts: it runs nothing
+  }
+  if (typeof script !== 'string') return []
+  const words = String.raw`(?:"[^"]*"|'[^']*'|[^&|;"'])*`
+  const asked = [...script.matchAll(new RegExp(String.raw`\bnode\s${words}?--test\s(${words})`, 'g'))]
+    .flatMap(([, rest]) => rest.match(/"[^"]*"|'[^']*'|\S+/g) ?? [])
+    .map((word) => word.replace(/^["']|["']$/g, ''))
+    .filter((word) => !word.startsWith('-'))
+  if (/\bvitest\b/.test(script)) {
+    const settings = testSettings(at('vitest.config.ts') ?? at('vite.config.ts') ?? '')
+    asked.push(...quoted(/\binclude:\s*\[((?:'[^'\n]*'|"[^"\n]*"|[^\]'"])*)\]/.exec(settings)?.[1] ?? ''))
+  }
+  return asked.map((pattern) => pattern.replace(/^\.\//, ''))
+}
+
+// The tests of needs among `files`: { file, needs, runs }. A test that no command runs proves nothing: `runs` is true when
+// a pattern of its app catches it. Its app is the closest folder above it with a package.json.
+export function needTests(files, read) {
+  const known = new Set(files)
+  const patterns = new Map()
+  return files.flatMap((file) => {
+    const needs = needsIn(ACCEPTANCE.exec(file)?.[1] ?? '')
+    if (needs.length === 0) return []
+    let dir = posix.dirname(file)
+    while (dir !== '.' && !known.has(`${dir}/package.json`)) dir = posix.dirname(dir)
+    if (!patterns.has(dir)) patterns.set(dir, testPatterns(dir, read))
+    const own = dir === '.' ? file : file.slice(dir.length + 1)
+    return [{ file, needs, runs: patterns.get(dir).some((pattern) => posix.matchesGlob(own, pattern)) }]
+  })
+}
+export const testedNeeds = (tests) => new Set(tests.filter(({ runs }) => runs).flatMap(({ needs }) => needs))
 
 // ---- the two pages -------------------------------------------------------------------
 
@@ -614,7 +672,7 @@ function workIndex({ tracked, read }) {
   if (done.length > MAX_DONE) lines.push('', `And ${done.length - MAX_DONE} more: \`git ls-files "work/*/done/*.md"\``)
 
   const naming = (items) => new Set(items.flatMap((item) => item.needs))
-  const tested = testedNeeds(tracked)
+  const tested = testedNeeds(needTests(tracked, read))
   const finished = naming(done)
   const open = naming(work.filter((item) => item.state !== 'done'))
   const roadmap = new Set(needsIn(prose(read('work/ROADMAP.md') ?? '')))

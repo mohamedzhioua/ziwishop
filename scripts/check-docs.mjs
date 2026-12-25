@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// `pnpm run docs:check` keeps the pages true: the two generated pages, links, the names of files and commands, empty
-// pages, the index in docs/README.md, each part's README.md, the borders between parts, sizes, the numbers of decisions
-// and needs, needs that an owner decision changed, and the version of each package. It writes nothing. Each problem is one
-// line that says what is wrong, where, and what to do; a note never fails. It comes from the zhioua-os starter base.
+// `pnpm run docs:check` keeps the pages true: the two generated pages, the pages of the first day, links, the names of
+// files and commands, empty pages, the index in docs/README.md, each part's README.md, the programs, packages, modules
+// and tables that a page must name, the borders between parts, sizes, the numbers of decisions and needs, needs that an
+// owner decision changed, and the version of each package. It writes nothing. Each problem is one line that says what is
+// wrong, where, and what to do; a note never fails. It comes from the zhioua-os starter base.
 //
 // It reads the living pages: AGENTS.md and CLAUDE.md of the repository and of each app, README.md, GLOSSARY.md, docs/,
 // work/ and each part's page. Forms, decisions, research, done/ and the generated pages are left out: nobody rewrites
@@ -38,6 +39,34 @@ import { pathMatcher } from './verify.mjs'
 export const USAGE = 'usage: pnpm run docs:check'
 const DOCS_INDEX = 'docs/README.md'
 const VERSIONS = 'docs/reference/docs-sources.md'
+const C4 = 'docs/architecture/c4-model.md'
+const API_DESIGN = 'docs/architecture/backend-design.md'
+const DATA_MODEL = 'docs/architecture/data-model.md'
+// The pages that every project has from its first day, beside at least one in docs/conventions/. The two generated pages
+// have a check of their own.
+const FIRST_DAY = [
+  'README.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+  'GLOSSARY.md',
+  DOCS_INDEX,
+  'docs/requirements.md',
+  'docs/open-questions.md',
+  'docs/devops-ci-note.md',
+  'docs/adr/README.md',
+  `docs/adr/${FORM}`,
+  C4,
+  API_DESIGN,
+  'docs/how-to/release.md',
+  'docs/how-to/grow.md',
+  VERSIONS,
+  'docs/templates/part-readme.md',
+  'work/README.md',
+  'work/HANDOFF.md',
+  'work/ROADMAP.md',
+  `work/plans/${FORM}`,
+  `work/tickets/${FORM}`,
+]
 const HEADINGS = ['Purpose', 'What others may use', 'Rules for this part', 'Check', 'What can fail']
 const LEFT_OUT = [
   'docs/adr/',
@@ -47,12 +76,14 @@ const LEFT_OUT = [
   'work/plans/done/',
   'work/tickets/done/',
 ]
+const MODULES = 'apps/api/src/modules'
 // The pages name this folder before it is there: the first module of the API makes it.
-const MAY_BE_ABSENT = ['apps/api/src/modules']
+const MAY_BE_ABSENT = [MODULES]
 const MANY_FILES = 100
 
 const isWork = (page) => /^work\/(?:plans|tickets)\//.test(page)
 const isGuide = (page) => /(?:^|\/)(?:AGENTS|CLAUDE)\.md$/.test(page)
+const isRecord = (page) => /^docs\/adr\/(?:.+\/)?\d{4}-[^/]*\.md$/.test(page)
 const isLiving = (file) =>
   /^(?:(?:apps|packages)\/[^/]+\/)?(?:AGENTS|CLAUDE)\.md$/.test(file) ||
   ['README.md', 'GLOSSARY.md'].includes(file) ||
@@ -62,9 +93,11 @@ const isLiving = (file) =>
     !file.endsWith(`/${FORM}`) &&
     !LEFT_OUT.some((folder) => file.startsWith(folder)))
 
-// [lines, KiB, what to do at the limit] of a living page, or null when it has none.
+// [lines, KiB, what to do at the limit] of a living page or a record, or null when it has none.
 function limitOf(page, isPartPage) {
-  if (page === 'AGENTS.md') return [200, 16, "move one part's rule to its README.md, one subject to docs/conventions/"]
+  if (page === 'AGENTS.md') return [120, 16, "move one part's rule to its README.md, one subject to docs/conventions/"]
+  if (/^apps\/[^/]+\/AGENTS\.md$/.test(page)) return [60, 24, 'move what is no rule of this app to its README.md']
+  if (isRecord(page)) return [40, 24, 'keep the choice and its reasons, and move the detail to the page it is about']
   if (page === 'work/HANDOFF.md') return [60, 8, 'keep what the following session needs']
   if (page === 'work/ROADMAP.md') return [300, 32, 'join lines']
   if (page.startsWith('work/tickets/')) return [100, 12, 'cut the ticket in two, or write a plan']
@@ -322,6 +355,46 @@ function checkEmpty(pages, read, fail) {
   }
 }
 
+// ---- the pages that must be there, and what they must name ---------------------------
+
+function checkFirstDay(files, fail) {
+  const there = new Set(files)
+  const rule = 'every project has it from its first day: write it, or put it back'
+  for (const page of FIRST_DAY) if (!there.has(page)) fail('page-missing', `${page} is not there, and ${rule}`)
+  if (files.some((file) => /^docs\/conventions\/.+\.md$/.test(file))) return
+  fail('page-missing', 'docs/conventions/ holds no page, and every project has one from its first day: write it')
+}
+
+// True when `text` names the folder `dir` itself, with or without a slash at its end. A path into it or a longer name does
+// not.
+function namesFolder(text, dir) {
+  const name = dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![\\w/.-])${name}/?(?![\\w/-]|\\.\\w)`).test(text)
+}
+
+// Each program and package stands on the C4 page by its folder, in the text or in a picture. Each module of the API stands
+// on the page of its design, and each table on the data page, by its name in backticks. All letter for letter.
+function checkNamed({ files, read }, parts, fail) {
+  const inBackticks = (page) => new Set(codeSpans(prose(read(page) ?? '')).map((span) => span.text))
+  const [modules, tables] = [inBackticks(API_DESIGN), inBackticks(DATA_MODEL)]
+  const c4 = written(read(C4) ?? '')
+  const leftOut = (what, page, name) => {
+    // A page of the first day that is missing as a whole is told by checkFirstDay.
+    if (FIRST_DAY.includes(page) && !files.includes(page)) return
+    fail('left-out', `${what} is not named in ${page}: say there what it is, and write it as \`${name}\``)
+  }
+  for (const { dir } of parts.values()) {
+    const [name, holder] = [posix.basename(dir), posix.dirname(dir)]
+    if (holder === MODULES && !modules.has(name)) leftOut(`${dir}/`, API_DESIGN, name)
+    if (['apps', 'packages'].includes(holder) && !namesFolder(c4, dir)) leftOut(`${dir}/`, C4, dir)
+  }
+  for (const file of files.filter((name) => /^apps\/api\/.*\.prisma$/.test(name))) {
+    for (const [, table] of (read(file) ?? '').matchAll(/^[ \t]*model[ \t]+(\w+)[ \t]*\{/gm)) {
+      if (!tables.has(table)) leftOut(`the table ${table} of ${file}`, DATA_MODEL, table)
+    }
+  }
+}
+
 // ---- the whole check -----------------------------------------------------------------
 
 function checkSizes(pages, partPages, read, { fail, note }) {
@@ -451,12 +524,16 @@ async function check(project, { fail, note }) {
   const parts = partsIn(files, pkg)
   const partPages = new Set([...parts.values()].map((part) => part.page).filter(Boolean))
   const pages = files.filter((file) => isLiving(file) || partPages.has(file))
+  checkFirstDay(files, fail)
   await checkLeads(project, pages, fail)
   checkIndex(files, read, fail)
   checkEmpty(pages, read, fail)
   checkParts(parts, read, fail)
+  checkNamed(project, parts, fail)
   await checkBorders(project, parts, fail)
   checkSizes(pages, partPages, read, { fail, note })
+  // Nobody writes a record again, so one that is nearly full gets no note.
+  checkSizes(files.filter(isRecord), partPages, read, { fail, note: () => {} })
   for (const folder of ['docs/adr/', 'docs/client-decisions/']) {
     for (const text of nameProblems(
       files.filter((file) => file.startsWith(folder)),
