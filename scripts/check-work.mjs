@@ -353,7 +353,7 @@ const TEST_SWITCH = new RegExp(
 // condition: with a number or a name the same word belongs to other code, such as a page of rows.
 const TEST_FILE = /\.(?:test|spec)\.\w+$|(?:^|\/)(?:tests?|acceptance|e2e)\//
 const SWITCH_INSIDE = new RegExp(
-  String.raw`^\s*(?:${OPTIONS})?${OPTION}(?=\s*(?:true\b|!|[^,]*(?:[!=]==|&&|\|\|)))|(?<![\w$.])(?:(?:t|ctx|context|this)\.)?(skip|todo)\s*\((?!\s*'\w)`,
+  String.raw`^\s*(?:${OPTIONS})?${OPTION}(?=\s*(?:true\b|!|process\.|[^,]*(?:[!=]==|&&|\|\|)))|(?<![\w$.])(?:(?:t|ctx|context|this)\.)?(skip|todo)\s*\((?!(?:[^)]*,)?\s*'\w)|\.(skip|todo)\s*\(\s*\)`,
 )
 // Texts are emptied before the line is read: the name of a test may hold "//". One with words in it becomes 'text'.
 const TEXT = /(['"`])(?:\\.|(?!\1).)*\1/g

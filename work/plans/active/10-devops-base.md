@@ -42,11 +42,12 @@ None.
 ## Tests and settings that change
 
 - New: `.github/workflows/verify.yml`.
-- Changed: in this plan and in plan 09, which says "none" by mistake.
-  - `scripts/check-work.mjs` with its test, and `scripts/test/texts.test.mjs`: they find more, and leave ordinary code alone.
+- Changed: in this plan and in plan 09, which says "none" by mistake. The owner is asked on 2026-12-25; his answer comes here.
+  - `scripts/check-work.mjs`, `scripts/test/check-work.test.mjs`, `scripts/test/texts.test.mjs`: they find more, and leave ordinary code alone.
   - `.secretlintignore`: the research folder is searched too.
-  - The script `test` of the shop front: it also runs the tests in folders.
-  - `typedRoutes` in the `next.config.ts` of the shop front is gone. The list `pathnames` and a test do its work.
+  - The script `test` of `apps/storefront/package.json`: it also runs the tests in folders.
+  - `apps/storefront/test/acceptance/S21-three-languages.test.mjs` and `apps/admin/src/acceptance/D22-three-languages.test.tsx`: more cases, none taken out.
+  - `typedRoutes` in `apps/storefront/next.config.ts` is gone. The list `pathnames` and a test do its work.
 
 ## Log
 
@@ -62,6 +63,8 @@ None.
   - Work check: it finds a test that is switched off by options on one line, and a second setting of Vite. A page of rows is no false alarm any more, and the text of `skip` counts as the reason.
   - Check of the texts: it reads each text the way a page does, in every plural form.
   - Two French phrases that could be misread, and four lines in the docs.
+- 2026-12-25: the same reader looked at the corrections. No request that worked before fails now. Four more things were corrected: the check of the texts refused a sentence with a link in it, two forms of a switched-off test had slipped through, a wrong sign in a rare form of a text was no longer seen, and the list of changed checks above had no whole paths.
+- 2026-12-25: `package.json` asks for Node 24.15 or later, because `release-it` and `jsdom` do.
 - 2026-12-25: two points stay as they are and are written in [plan 07](07-safe-to-open.md): the missing icon, and the size of the script for the change of language.
 
 ## Proof

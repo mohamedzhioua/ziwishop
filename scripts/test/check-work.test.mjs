@@ -143,6 +143,18 @@ const RED = [
     (r) => r.put(CODE, "test(\n  'a',\n  {\n    skip: process.platform === 'win32',\n  },\n  () => {},\n)\n"),
   ],
   [
+    'a test that is skipped by a variable of the computer, without a reason',
+    'switched-off',
+    `${CODE}:3: say why`,
+    (r) => r.put(CODE, "test(\n  'a',\n  { skip: process.env.CI },\n  () => {},\n)\n"),
+  ],
+  [
+    'a test that skips itself under another name',
+    'switched-off',
+    `${CODE}:2: say why`,
+    (r) => r.put(CODE, "test('a', (testContext) => {\n  testContext.skip()\n})\n"),
+  ],
+  [
     'a skipped test with the address of a page in its name',
     'switched-off',
     `${CODE}:1: say why`,
@@ -327,7 +339,8 @@ describe('work:check', { concurrency: 4 }, () => {
     work.put(
       'apps/api/src/said.test.ts',
       "test('a', { skip: 'waits for plan 01' }, () => {})\ntest('b', (t) => {\n  t.skip('waits for plan 01')\n})\n" +
-        "test(\n  'c',\n  { skip: process.platform === 'win32' && 'needs Linux' },\n  () => {},\n)\n",
+        "test(\n  'c',\n  { skip: process.platform === 'win32' && 'needs Linux' },\n  () => {},\n)\n" +
+        "test('d', (t) => {\n  t.skip(process.platform === 'win32', 'needs Linux')\n})\n",
     )
     // The same words in ordinary code, also inside a test: a page of rows, a stream, a fixture.
     const rows =

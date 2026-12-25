@@ -16,7 +16,7 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
 
 - No text that a person sees is written in a component. It comes from the files above, through `useTranslations`.
 - A text comes in all three languages in the same commit. `scripts/test/texts.test.mjs` fails when one is missing
-  or empty, cannot be read, or has another argument or a sign of another language.
+  or empty, cannot be read, has another argument, or breaks the signs of Arabic or French below.
 - A key is English and says where the text stands and what it is: `NotFound.heading`.
 - A whole sentence is one text. Never join pieces of a sentence: each language has its own order of words. What changes
   inside it is an argument, such as `{count}`.

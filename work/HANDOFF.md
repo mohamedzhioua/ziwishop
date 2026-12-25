@@ -16,6 +16,8 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 ## Waiting for the owner
 
 - A push: his word only.
+- His yes to the checks that changed after his yes to plans 09 and 10: the line "Changed" in
+  [plan 10](plans/active/10-devops-base.md) names them. They are built, and each finds more than before.
 - The `Approved:` lines of plans 01 to 07.
 - The Arabic typeface: question Q9 of [the open questions](../docs/open-questions.md) names the three to choose from.
 

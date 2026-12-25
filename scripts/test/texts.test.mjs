@@ -16,11 +16,14 @@ const { createTranslator } = createRequire(resolve(root, 'apps/admin/package.jso
 const COUNTS = [0, 1, 2, 3, 11, 100, 1_000_000]
 
 const STRAIGHT = 'has a straight apostrophe, which the message format reads as a sign of its own: write ’'
+// For each language a pattern for the text on the page, what to say, and a pattern for the text in the file. The last one
+// also looks into a form that none of the numbers above leads to, such as "=5 {" or the branch of a select.
 const SIGNS = {
-  ar: [/,(?!\d)|[;?]/, 'has a Latin sign: write ، ؛ ؟'],
+  ar: [/,(?!\d)|[;?]/, 'has a Latin sign: write ، ؛ ؟', /[\u0600-\u06ff]\s*[,;?]/],
   fr: [
     /(?<![\u00a0\u202f?!])[?!]|(?<![\u00a0\u202f])(?:[;»]|:(?=\s|$))|«(?![\u00a0\u202f])/,
     'needs a non-breaking space beside : ; ? ! « »',
+    / [:;?!»]|« /,
   ],
 }
 
@@ -58,10 +61,13 @@ function problems(texts) {
         continue
       }
       const names = argumentsOf(text)
+      const tags = [...text.matchAll(/<(\w+)/g)].map(([, tag]) => [tag, (inside) => inside])
       const errors = []
       const onError = ({ code }) => errors.push(code)
       const write = createTranslator({ locale: language, messages: texts[language], onError })
-      const lines = COUNTS.map((count) => write(key, Object.fromEntries(names.map((name) => [name, count]))))
+      const lines = COUNTS.map((count) =>
+        write.markup(key, Object.fromEntries([...tags, ...names.map((name) => [name, count])])),
+      )
       if (errors.length > 0) {
         say(`cannot be read: ${errors[0]}`)
         continue
@@ -69,8 +75,8 @@ function problems(texts) {
       const given = names.join(', ')
       if (rows.en.has(key) && given !== wanted) say(`has the arguments "${given}", English has "${wanted}"`)
       if (text.includes("'")) say(STRAIGHT)
-      const [sign, what] = SIGNS[language] ?? []
-      if (sign && lines.some((line) => sign.test(line))) say(what)
+      const [onPage, what, inFile] = SIGNS[language] ?? []
+      if (what && (inFile.test(text) || lines.some((line) => onPage.test(line)))) say(what)
     }
   }
   return found
@@ -114,6 +120,14 @@ describe('the check of the texts', () => {
     assert.deepEqual(problems(texts), [])
   })
 
+  test('green: a link inside a sentence', () => {
+    const texts = front()
+    texts.ar.Bag.pieces = 'اقرأ <link>الشروط</link>، {count} من {all}'
+    texts.en.Bag.pieces = 'Read the <link>terms</link>: {count} of {all}'
+    texts.fr.Bag.pieces = 'Lire les <link>conditions</link>, {count} sur {all}'
+    assert.deepEqual(problems(texts), [])
+  })
+
   test('red: a key holds a dot', () => {
     const texts = Object.fromEntries(LANGUAGES.map((language) => [language, { 'Bag.pieces': 'ZIWI' }]))
     assert.deepEqual(
@@ -138,6 +152,16 @@ describe('the check of the texts', () => {
       'French has a plain space before a sign',
       (t) => (t.fr.Bag.pieces = '{count} sur {all} ?'),
       [`fr: Bag.pieces ${SIGNS.fr[1]}`],
+    ],
+    [
+      'French has a plain space in a form that no number of ours leads to',
+      (t) => (t.fr.Bag.pieces = '{count, plural, =5 {Cinq sur {all} !} other {# sur {all}}}'),
+      [`fr: Bag.pieces ${SIGNS.fr[1]}`],
+    ],
+    [
+      'a link is not closed',
+      (t) => (t.fr.Bag.pieces = '<link>{count} sur {all}'),
+      ['fr: Bag.pieces cannot be read: INVALID_MESSAGE'],
     ],
     [
       'French has no space before a sign',
