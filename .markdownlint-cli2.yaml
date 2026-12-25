@@ -5,9 +5,8 @@ config:
 gitignore: true
 ignores:
   - node_modules/**
-  # Kept exactly as they were written: the research reports, the owner's own words, the makers' skills.
+  # Kept exactly as they were written: the research reports, the makers' skills.
   - docs/research/**
-  - work/requests/**
   - apps/*/.agents/skills/**
   - apps/*/.claude/skills/**
 overrides:

@@ -9,8 +9,8 @@ description: Keep the work folder true. Use when a request arrives, when work st
 
 ## A request arrives
 
-1. Write the owner's words into the file of the day in `work/requests/`, exactly as he wrote them, and one line under them
-   for what came of it.
+1. Keep the owner's words, unchanged: on top of the ticket or plan that comes of them, or in an owner decision when they
+   decide something about the shop.
 2. If it changes what the shop must do, use the `record-decision` skill first.
 3. Look in `work/INDEX.md` for work that already covers it. If there is some, add the new words to that file and go on
    there.

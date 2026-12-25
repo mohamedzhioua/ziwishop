@@ -4,8 +4,9 @@
 // and needs, needs that an owner decision changed, and the version of each package. It writes nothing. Each problem is one
 // line that says what is wrong, where, and what to do; a note never fails. It comes from the zhioua-os starter base.
 //
-// It reads the living pages: AGENTS.md and CLAUDE.md of the repository and of each app, README.md, GLOSSARY.md, docs/, work/ and each
-// part's page. Forms, decisions, research, requests, done/ and the generated pages are left out: nobody rewrites them.
+// It reads the living pages: AGENTS.md and CLAUDE.md of the repository and of each app, README.md, GLOSSARY.md, docs/,
+// work/ and each part's page. Forms, decisions, research, done/ and the generated pages are left out: nobody rewrites
+// them.
 // When a rule here refuses right work twice, docs/how-to/grow.md says what to do.
 import { Buffer } from 'node:buffer'
 import { posix } from 'node:path'
@@ -44,11 +45,10 @@ const LEFT_OUT = [
   'docs/research/',
   'docs/templates/',
   'work/plans/done/',
-  'work/requests/',
   'work/tickets/done/',
 ]
-// The pages name these folders before they are there: the first module of the API and the first screen ticket make them.
-const MAY_BE_ABSENT = ['apps/api/src/modules', 'work/evidence']
+// The pages name this folder before it is there: the first module of the API makes it.
+const MAY_BE_ABSENT = ['apps/api/src/modules']
 const MANY_FILES = 100
 
 const isWork = (page) => /^work\/(?:plans|tickets)\//.test(page)

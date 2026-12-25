@@ -1,7 +1,33 @@
 # Requirements
 
-What the shop must do. Every need keeps its number for good. The lists come from the concept page the owner accepted
-on 2026-12-24, and behind it from `docs/research/04-features-seen-on-real-shops.md` (Part C and the feature table).
+What ZIWI is, for whom, and what it must do.
+
+## What it is
+
+ZIWI is an online clothes shop with its own admin. It replaces the old practice project `ZiwiShop-ecommerce`
+(React, Express, MongoDB). The brand on the pages is **ZIWI**. The code project is **ZiwiShop**.
+
+**The goal** is a shop of the same class as the fashion shops we studied (Mango, Les Deux, NN07, Buck Mason, Zara and
+others), built as our own code, that the owner can own and show. It is not a goal to sell within weeks. If that becomes
+the goal, a ready engine (Shopify or Medusa) is the better road: see [decision 0001](adr/0001-own-code-one-core.md).
+
+**Who uses it:**
+
+- **Buyers**, mostly on a phone. About 8 in 10 visits to fashion sites come from a phone (Contentsquare, a vendor's
+  figure; `docs/research/01-storefront-offer.md`).
+- **Shop staff**, in the admin: products, stock, orders, returns, discounts, content.
+
+**Version 1 leaves out** what stands under "Next" and "Later" below, and also several warehouses and a marketplace.
+
+**The look** is Atelier, taken from real shops (Les Deux, NN07, Buck Mason): [design/README.md](design/README.md).
+
+**Still open** are four answers of the owner that change what we build: the first country, a real shop or a showcase,
+men or women, a physical shop. [The open questions](open-questions.md) say what we work with until then.
+
+## How to read the lists
+
+Every need keeps its number for good. The lists come from
+[the concept page](https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD) the owner accepted on 2026-12-24, and behind it from `docs/research/04-features-seen-on-real-shops.md` (Part C and the feature table).
 "Seen in" says in how many real shops we saw it. Nothing here is invented: an idea that was not seen is marked
 **idea**. The last column is the step of [the roadmap](../work/ROADMAP.md) that builds it.
 

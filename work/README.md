@@ -10,7 +10,6 @@ stopped. `docs/` says why; this folder says what next. **The folder a file is in
 | [ROADMAP.md](ROADMAP.md) | The seven steps, each with the test that ends it                                    |
 | [plans/](plans/)         | Big work: `active/`, `done/`                                                        |
 | [tickets/](tickets/)     | Small work: `backlog/`, `in-progress/`, `done/`                                     |
-| [requests/](requests/)   | The owner's words, by date, exactly as he wrote them                                |
 
 ## Nothing, a ticket or a plan
 
