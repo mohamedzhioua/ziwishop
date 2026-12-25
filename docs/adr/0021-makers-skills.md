@@ -4,6 +4,13 @@
 - **Date:** 2026-12-24
 - **Rests on:** the owner's words "make sure to add to each repo or repo the skills that are needed and their library or framework provide" ([owner decision 0005](../client-decisions/0005-build-the-starter.md))
 
+## Context
+
+The releases used here are newer than what an AI agent remembers ([versions and guides](../reference/docs-sources.md)).
+Some makers of our tools write instructions for agents, and others have none
+([the makers' skills](../reference/agent-skills.md)). On the first day these instructions were only written down in a
+list, and none had been added (0016).
+
 ## Decision
 
 A skill is a folder of instructions that an agent opens when the work calls for it. Each app holds the skills that the

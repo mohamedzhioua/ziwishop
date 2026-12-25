@@ -41,4 +41,5 @@ In Claude Code they load by themselves. In Codex, start in this folder, or open 
 - Here: stock goes down with one SQL statement that has a condition. No `SELECT ... FOR UPDATE`, no read and then write.
 - Here: a migration is a step of its own, never at the start of the API. Ask first before SQL that deletes or rewrites data.
 - Here: only the API opens the database. The fronts never do.
+- Here: a module never reads or writes another module's table. It asks that module's service (decision 0025).
 - Here: on Windows, stop only the process you started, by its id.

@@ -1,8 +1,15 @@
 # 0016. Set-up for agents and people
 
-- **State:** Accepted; its lines on `docs/`, `work/` and the makers' material are replaced by 0020 and 0021
+- **State:** Accepted; its lines on `docs/`, `work/` and the makers' material are replaced by 0020 and 0021; its limit of 200 lines is 120 since plan 11
 - **Date:** 2026-12-24
 - **Rests on:** the owner's way of starting projects; Anthropic's Claude Code guidance of December 2026 (a short instruction file, one check that passes or fails, rules without exceptions held by tools)
+
+## Context
+
+One person owns this shop, and AI agents write it: on the first day three of them worked side by side
+([plan 00](../../work/plans/done/00-foundation.md)). What an agent learned is gone with its session, unless a file or
+the history of the code carries it on. Without a check that can fail, it has only "looks done" to go by
+(`research/03-architecture-and-build.md`, "What Anthropic published on large builds with agents").
 
 ## Decision
 

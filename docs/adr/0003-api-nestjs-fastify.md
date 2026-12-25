@@ -4,6 +4,12 @@
 - **Date:** 2026-12-24
 - **Rests on:** the concept page ("The engine: NestJS. One set of rules for prices, stock and orders. The shop and the admin both use it."); `research/03-architecture-and-build.md`, Recommendation
 
+## Context
+
+Many of the fashion shops we studied keep their pages apart from the program that owns prices, stock and orders
+(`research/03-architecture-and-build.md`, "Finding first", point 2). ZIWI has two kinds of pages that work by the same
+rules: the shop for buyers and the admin for staff (same report, Recommendation).
+
 ## Decision
 
 One NestJS 12 application on the Fastify adapter. It is the only place where a rule about prices, stock or orders

@@ -4,6 +4,14 @@
 - **Date:** 2026-12-24
 - **Rests on:** the owner's standing rule for every new project: the newest stable versions, checked on the day
 
+## Context
+
+Some of the packages for the first install, on 2026-12-24, were very new: NestJS 12.7.6 was two days old, and a release
+of Vite came out on that very day ([plan 00](../../work/plans/done/00-foundation.md);
+`research/03-architecture-and-build.md`, "Version table"). Others did not fit together yet: TypeScript 7.1 was out, and
+the tools around NestJS still needed 6 (same report, "The TypeScript decision"). Faults that come in with somebody
+else's package stand third on OWASP's list of the ten biggest risks for web programs (same report, C9).
+
 ## Decision
 
 Every package is the newest stable release that is at least one day old on the day it is added, written as an

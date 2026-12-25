@@ -4,6 +4,13 @@
 - **Date:** 2026-12-24
 - **Rests on:** the concept page ("Payments: easy to change"); requirements B3 and B9; `research/03`, "Payment reach decides more than features"
 
+## Context
+
+How people pay depends on the country: in France 89% of online buyers use a card and 4% pay cash on delivery, in Morocco
+84% pay cash on delivery (`research/02-admin-and-operations.md`, section 8). The payment companies differ as well: some
+sign the message that says an order is paid, and one sends only a number, so that the shop has to ask again itself
+(`research/03-architecture-and-build.md`, C4). Which country comes first was not known yet (question Q1).
+
 ## Decision
 
 The order code talks to one payment interface. Behind it sit the ways to pay. The first way to pay is built in

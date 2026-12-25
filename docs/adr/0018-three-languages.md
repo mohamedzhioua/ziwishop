@@ -4,6 +4,13 @@
 - **Date:** 2026-12-24
 - **Rests on:** [owner decision 0003](../client-decisions/0003-three-languages.md); needs S21, D22 and D23; the architecture page he approved, part 4
 
+## Context
+
+Both fronts had just been started in English only (commit `32aafd7`), and whether Arabic would come was an open question
+(Q5 of [the open questions](../open-questions.md)). The owner answered it the same day with three languages, Arabic
+among them ([owner decision 0003](../client-decisions/0003-three-languages.md)). Arabic is read from right to left, so
+it changes how a page is laid out and not only its words (`research/03-architecture-and-build.md`, C11).
+
 ## Decision
 
 The shop front and the admin speak Arabic, French and English from the first day.

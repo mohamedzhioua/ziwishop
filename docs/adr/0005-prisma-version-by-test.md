@@ -4,6 +4,13 @@
 - **Date:** 2026-12-24
 - **Rests on:** `research/03-architecture-and-build.md`, "The Prisma decision"
 
+## Context
+
+Prisma is the tool between our code and the database, and its makers had just published a new major version, 8. The
+reports on its speed disagree, and we could not find out whether the tool for background work goes with it
+(`research/03-architecture-and-build.md`, "Could not verify"). Nothing was stored yet: the database comes with step 1
+(`work/ROADMAP.md`).
+
 ## Decision
 
 Prisma for everyday reads and writes, with hand-written SQL for the stock update. Which major version is decided

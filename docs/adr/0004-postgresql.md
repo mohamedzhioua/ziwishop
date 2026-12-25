@@ -4,6 +4,13 @@
 - **Date:** 2026-12-24
 - **Rests on:** the concept page ("The memory: PostgreSQL. Strict about stock and money."); rules R2 and R3 in `requirements.md`
 
+## Context
+
+Stock has to be counted for each size, colour and place, and when fifty buyers want the same five pieces at once, five
+are sold and no more (R2, R3). Medusa, Vendure and Saleor, three ready shop engines, all keep their data in an SQL
+database, that is in tables (`research/03-architecture-and-build.md`, "Finding first", point 7). In tests of clothing
+sites nine people in ten never used the search (`research/01-storefront-offer.md`, section 2).
+
 ## Decision
 
 PostgreSQL 18 (the newest 18 release on the day the database is set up). Version 19 came out on 2026-11-19; we

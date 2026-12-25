@@ -4,6 +4,12 @@
 - **Date:** 2026-12-24
 - **Rests on:** `research/03`, C12 and Recommendation
 
+## Context
+
+Nothing was hosted yet. Who would host the shop, and where, was a question that only the owner could answer (Q8 of
+[the open questions](../open-questions.md)). The research had estimated what three ways to run a small shop would cost:
+from about €6 to about $75 a month (`research/03-architecture-and-build.md`, C12).
+
 ## Decision
 
 Not decided. The recommendation is one server with Coolify, or Railway, with a CDN in front: low cost, and

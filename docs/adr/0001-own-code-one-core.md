@@ -4,6 +4,13 @@
 - **Date:** 2026-12-24
 - **Rests on:** the concept page ("How it is built: our own code"), accepted by the owner; `research/03-architecture-and-build.md`, parts B and Recommendation
 
+## Context
+
+The owner asked for an online clothes shop with its own admin, to replace an old practice project
+([owner decision 0001](../client-decisions/0001-the-recommended-design.md)). Big fashion companies build such a system
+themselves, and most of the smaller ones rent one (`research/03-architecture-and-build.md`, "Finding first"). Selling
+within weeks was not the goal (`requirements.md`, "What it is").
+
 ## Decision
 
 We write the shop ourselves, with a deliberately small first version. One API holds every rule about prices,

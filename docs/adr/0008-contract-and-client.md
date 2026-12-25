@@ -4,6 +4,12 @@
 - **Date:** 2026-12-24
 - **Rests on:** two fronts and one API in one repository (0002); `research/03`, "what would overturn this" (the fronts survive a change of core if they talk to a clean API)
 
+## Context
+
+Two fronts, the shop and the admin, ask the same API. On the first day three builders worked on the three parts side by
+side ([plan 00](../../work/plans/done/00-foundation.md)). The core may also be replaced: if ours cannot pass its test of
+stock and money, a ready engine takes its place, and both fronts have to live on (0001).
+
 ## Decision
 
 The API writes its own OpenAPI document to `apps/api/openapi.json`, and that file is committed.

@@ -4,6 +4,13 @@
 - **Date:** 2026-12-24
 - **Rests on:** the owner's words of 2026-12-24: "im with everything recomended"; the concept page recommended Atelier
 
+## Context
+
+The owner asked for a second round on the look: "u must consult real websites and modern exemple e commerce website".
+Thirteen clothing shops were then looked at, twelve of them as pictures (`research/04-features-seen-on-real-shops.md`,
+"Finding first"). Three looks came of it ([owner decision 0001](../client-decisions/0001-the-recommended-design.md),
+"What was asked before").
+
 ## Decision
 
 The shop front uses the Atelier look: warm off-white page, near-black text, one bottle green, Libre Caslon Text

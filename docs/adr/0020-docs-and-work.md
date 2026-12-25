@@ -4,6 +4,13 @@
 - **Date:** 2026-12-24
 - **Rests on:** [owner decision 0005](../client-decisions/0005-build-the-starter.md); the folders of his other projects; the starter base of the zhioua-os plugin; the architecture page he approved, part 3
 
+## Context
+
+After the first day the repository held 17 decisions and seven plans, and all seven steps of the roadmap were still to
+be built ([plan 00](../../work/plans/done/00-foundation.md)). The owner saw its folders on the architecture page and
+answered: "recheck the structure especially the docs and work they must be advanced"
+([owner decision 0005](../client-decisions/0005-build-the-starter.md)).
+
 ## Decision
 
 - `docs/` answers one question per page, and `docs/README.md` is the table from question to page. A page has a kind (a decision, a rule, steps to follow, a value to look up) and a limit on its length.

@@ -4,6 +4,12 @@
 - **Date:** 2026-12-24
 - **Rests on:** [owner decision 0004](../client-decisions/0004-our-own-server.md); the architecture page he approved, part 5
 
+## Context
+
+Record 0017 had left open who would host the shop, and where. The owner answered the same day that we look after the
+server ourselves: "we are going to be the devops" ([owner decision 0004](../client-decisions/0004-our-own-server.md)).
+Nothing was hosted yet, and the one check of the project ran on the builder's laptop only (0017, plan 10).
+
 ## Decision
 
 ZIWI runs on the owner's own server, under the domain of his portfolio, when everything else is built (step 7). It takes

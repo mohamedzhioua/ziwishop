@@ -4,6 +4,14 @@
 - **Date:** 2026-12-24
 - **Rests on:** requirements B2 (buy without an account), D19 and D21; `research/03`, C5
 
+## Context
+
+Of the shoppers who give up at the checkout, 18% say that they had to create an account
+(`research/01-storefront-offer.md`, section 6). In the old practice shop that ZIWI replaces, the only roles were admin
+and user, and everybody in the admin could do everything (`research/02-admin-and-operations.md`, "Gaps of the old
+ZiwiShop admin"). The link between Better Auth, a ready library for sign-in, and an API like ours was still a beta
+(`research/03-architecture-and-build.md`, C5).
+
 ## Decision
 
 Buyers never need an account to buy. A buyer account is optional. Staff are a separate kind of account with

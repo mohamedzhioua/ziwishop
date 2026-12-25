@@ -4,6 +4,14 @@
 - **Date:** 2026-12-24
 - **Rests on:** the owner's words "so i can create a repo" (one repository), confirmed on the architecture page the same day ([owner decision 0002](../client-decisions/0002-one-repository.md)); one builder works on all parts
 
+## Context
+
+The design has three programs that work together: an API that holds the rules, a shop front and an admin
+(`research/03-architecture-and-build.md`, Recommendation). The owner had first asked for "a repo"
+([owner decision 0001](../client-decisions/0001-the-recommended-design.md)) and later the same day for "starters of
+needed repos" ([owner decision 0002](../client-decisions/0002-one-repository.md)). So it was open whether the three
+would live together or apart.
+
 ## Decision
 
 One repository with `apps/api`, `apps/storefront`, `apps/admin` and `packages/api-client`, as a pnpm workspace

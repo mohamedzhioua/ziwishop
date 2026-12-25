@@ -4,6 +4,12 @@
 - **Date:** 2026-12-24
 - **Rests on:** the concept page ("The shop window: Next.js 16. Pages are ready before anyone asks for them."); `research/03`, C1
 
+## Context
+
+About eight in ten visits to fashion sites come from a phone (`requirements.md`, "What it is"). Two online shops report
+that they sold more when their pages opened faster (`research/03-architecture-and-build.md`, C1). Zalando, Gymshark and
+the smaller brands of H&M make their shop pages with React (same report, part A).
+
 ## Decision
 
 Next.js 16 with the App Router. Catalogue pages are rendered on the server and cached, so they open fast on a
