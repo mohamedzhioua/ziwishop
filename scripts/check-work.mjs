@@ -71,7 +71,7 @@ const JUDGES = [
 
 // A new file that a tool of the checks reads in place of a setting that is there, or beside it.
 const RIVAL =
-  /(?:^|\/)(?:\.(?:eslint|prettier|secretlint|markdownlint|commitlint|lefthook|knip|release-it|editorconfig)[^/]*|(?:eslint|prettier|commitlint|release-it|knip|vitest)\.config\.\w+|(?:lefthook(?:-local)?|knip|release-it)\.(?:jsonc?|ya?ml|toml))$/
+  /(?:^|\/)(?:\.(?:eslint|prettier|secretlint|markdownlint|commitlint|lefthook|knip|release-it|editorconfig)[^/]*|(?:eslint|prettier|commitlint|release-it|knip|vite|vitest)\.config\.\w+|(?:lefthook(?:-local)?|knip|release-it)\.(?:jsonc?|ya?ml|toml))$/
 
 const listOf = (output) => output.split('\0').filter((name) => name !== '')
 
@@ -342,17 +342,27 @@ function checkHandoff({ files, read }, fail) {
 
 const SWITCH_LINE = String.raw`(^|[.{,(>])[[:space:]]*(only|skip|todo|runIf|fail|fixme)|eslint-disable|@ts-(ignore|expect-error|nocheck)`
 const CALLED = String.raw`(?<![\w.$])(?:describe|it|test|suite|bench)`
+// The start of the options of a test, and then the one that is looked for. With a text, alone or after a condition, it
+// says why by itself: the test runner prints that text.
+const OPTIONS = String.raw`\{(?:[^{}]*,)?\s*`
+const OPTION = String.raw`(only|skip|todo)\s*:(?!(?:[^,]*(?:&&|\?))?\s*'\w)`
 const TEST_SWITCH = new RegExp(
-  String.raw`${CALLED}(?:\.\w+)*\.(only|skipIf|skip|runIf|todo|fails|failing|fixme)\s*[(.\`<]|${CALLED}(?:\.\w+)*\(.*,\s*\{(?:[^{}]*,)?\s*(only|skip|todo)\s*:(?!\s*(?:false\b|\d))`,
+  String.raw`${CALLED}(?:\.\w+)*\.(only|skipIf|skip|runIf|todo|fails|failing|fixme)\s*[(.\`<]|${CALLED}(?:\.\w+)*\(.*,\s*${OPTIONS}${OPTION}(?!\s*(?:false\b|\d))`,
 )
-// In a test file also the option on a line of its own, and a test that skips itself.
+// In a test file also the options on a line of their own, and a test that skips itself. There the value must be true or a
+// condition: with a number or a name the same word belongs to other code, such as a page of rows.
 const TEST_FILE = /\.(?:test|spec)\.\w+$|(?:^|\/)(?:tests?|acceptance|e2e)\//
-const SWITCH_INSIDE = /^\s*(only|skip|todo)\s*:(?!\s*(?:false\b|\d))|(?<![\w$])(skip|todo)\s*\(/
+const SWITCH_INSIDE = new RegExp(
+  String.raw`^\s*(?:${OPTIONS})?${OPTION}(?=\s*(?:true\b|!|[^,]*(?:[!=]==|&&|\|\|)))|(?<![\w$.])(?:(?:t|ctx|context|this)\.)?(skip|todo)\s*\((?!\s*'\w)`,
+)
+// Texts are emptied before the line is read: the name of a test may hold "//". One with words in it becomes 'text'.
+const TEXT = /(['"`])(?:\\.|(?!\1).)*\1/g
+const withoutTexts = (line) => line.replace(TEXT, (text) => (/[\p{L}\d]/u.test(text) ? "'text'" : "''"))
 const RULE_SWITCH = /(?:\/\/|\/\*+|<!--|^)\s*(?:eslint-disable\b[\w-]*|@ts-(?:ignore|expect-error|nocheck)\b)/
 
 async function checkSwitches({ git, files }, fail) {
   const known = new Set(files)
-  for (const { file, line, text } of await grep(git, SWITCH_LINE)) {
+  for (const { file, line, text: written } of await grep(git, SWITCH_LINE)) {
     if (
       !known.has(file) ||
       !CODE.test(file) ||
@@ -360,6 +370,7 @@ async function checkSwitches({ git, files }, fail) {
       /(?:^|[/.])gen(?:erated)?[/.]/.test(file)
     )
       continue
+    const text = withoutTexts(written)
     const comment = /^\s*(?:\/\/|\*|\/\*)/.test(text)
     const test = comment ? null : (TEST_SWITCH.exec(text) ?? (TEST_FILE.test(file) ? SWITCH_INSIDE.exec(text) : null))
     if ((test?.[1] ?? test?.[2]) === 'only') {
@@ -368,7 +379,7 @@ async function checkSwitches({ git, files }, fail) {
     }
     const found = test ?? RULE_SWITCH.exec(text)
     if (!found || /(?:--|\/\/)\s*[^\s*/>-]/.test(text.slice(found.index + found[0].length))) continue
-    fail('switched-off', `${file}:${line}: say why on the same line, after "--" or "//"`)
+    fail('switched-off', `${file}:${line}: say why on the same line, after "--" or "//", or as the text of skip`)
   }
 }
 

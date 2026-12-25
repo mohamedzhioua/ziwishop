@@ -42,6 +42,7 @@ for an unknown address. It asks the API for nothing yet; the first product page 
 - **The test says "No build found"**: it starts the built app, so build first.
 - **The type check refuses a link**: its address is not in the list `pathnames` of `src/i18n/routing.ts`.
 - **A page shows braces such as `{count}`**: the text got no value for that argument.
-- **An address without a language, with a dot in it, is not led to a language**: it counts as a file.
+- **An address without a language, with a dot in it, is not led to a language**: it counts as a file. If it is also cut
+  off in the middle of a letter, Next.js answers 500. Every other cut-off address leads to the page "not found".
 - **The build cannot fetch a typeface**: the first build asks Google for the two typefaces and needs the internet. The
   pages then serve them from our own address.

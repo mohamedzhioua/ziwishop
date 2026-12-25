@@ -5,18 +5,18 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
 
 ## Where things are
 
-|                                  | Shop front                            | Admin                                                         |
-| -------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
-| The texts, one file per language | `apps/storefront/messages/`           | `apps/admin/src/messages/`                                    |
-| The languages and their reading  | `apps/storefront/src/i18n/routing.ts` | `apps/admin/src/app/languages.ts`                             |
-| Which language a person gets     | The first word of the address         | The one chosen in this browser before, else the browser's own |
-| When a browser asks for no known | English                               | English                                                       |
+|                                  | Shop front                                                    | Admin                                                         |
+| -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| The texts, one file per language | `apps/storefront/messages/`                                   | `apps/admin/src/messages/`                                    |
+| The languages and their reading  | `apps/storefront/src/i18n/routing.ts`                         | `apps/admin/src/app/languages.ts`                             |
+| Which language a person gets     | The first word of the address; without one, the browser's own | The one chosen in this browser before, else the browser's own |
+| When a browser asks for no known | English                                                       | English                                                       |
 
 ## Rules
 
 - No text that a person sees is written in a component. It comes from the files above, through `useTranslations`.
-- A text comes in all three languages in the same commit. `scripts/test/texts.test.mjs` fails when one is missing, is
-  empty or has another argument.
+- A text comes in all three languages in the same commit. `scripts/test/texts.test.mjs` fails when one is missing
+  or empty, cannot be read, or has another argument or a sign of another language.
 - A key is English and says where the text stands and what it is: `NotFound.heading`.
 - A whole sentence is one text. Never join pieces of a sentence: each language has its own order of words. What changes
   inside it is an argument, such as `{count}`.
@@ -47,7 +47,8 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
 ## Direction
 
 - Arabic turns the page around. Only `start` and `end` turn with it: [styling](styling.md).
-- Words on a photograph stand where the photograph has room, on the same side in all three languages.
+- Words on a photograph stand where the photograph has room, on the same side in all three languages. Only there does a
+  page say left or right.
 - The name of a language is written in that language and carries its `lang`.
 
 ## Who checks

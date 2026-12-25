@@ -20,12 +20,25 @@ const KEPT_UNDER = 'ziwishop-admin-language'
 
 /** What was chosen in this browser before; else the first of the browser's own languages that we have; else English. */
 export function firstLanguage(): Language {
-  const asked = [localStorage.getItem(KEPT_UNDER), ...navigator.languages.map((tag) => tag.split('-')[0])]
+  const asked = [keptLanguage(), ...navigator.languages.map((tag) => tag.split('-')[0])]
   return asked.find((language) => language != null && isLanguage(language)) ?? 'en'
 }
 
+// A browser that blocks cookies answers both of these with an error. The admin works there too, without a memory.
+function keptLanguage() {
+  try {
+    return localStorage.getItem(KEPT_UNDER)
+  } catch {
+    return null
+  }
+}
+
 export function rememberLanguage(language: Language) {
-  localStorage.setItem(KEPT_UNDER, language)
+  try {
+    localStorage.setItem(KEPT_UNDER, language)
+  } catch {
+    // The choice then holds until the page is closed.
+  }
 }
 
 /** Changes the language of the whole admin. */

@@ -11,8 +11,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
-  localStorage.clear()
   vi.restoreAllMocks()
+  localStorage.clear()
   vi.unstubAllGlobals()
 })
 
@@ -43,6 +43,17 @@ test('the top bar changes the language and the admin remembers it', async () => 
   fireEvent.change(screen.getByRole('combobox', { name: 'اللغة' }), { target: { value: 'fr' } })
   await title('Accueil')
   expect(page()).toEqual({ lang: 'fr', dir: 'ltr', title: 'Admin ZIWI' })
+})
+
+test('a browser that refuses to remember still opens the admin and changes its language', async () => {
+  vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
+    throw new DOMException('Access is denied for this document.', 'SecurityError')
+  })
+  openAdmin('en')
+  await title('Home')
+
+  fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'fr' } })
+  await title('Accueil')
 })
 
 test('at first it opens in the language of the browser, and in English when that is none of the three', async () => {

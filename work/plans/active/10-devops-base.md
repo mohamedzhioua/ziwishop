@@ -20,10 +20,10 @@ down, with what must still be proved.
 
 ## Done means
 
-- [ ] The workflow file runs the one check on the exact Node and pnpm of this repository. It holds no secret and can only read.
+- [x] The workflow file runs the one check on the exact Node and pnpm of this repository. It holds no secret and can only read.
 - [ ] It is seen green on GitHub. **This needs a push, so it waits for the owner's word.**
-- [ ] The decisions are written: languages, our own server, the shape of docs and work.
-- [ ] The deployment page exists and names what step 7 must still prove.
+- [x] The decisions are written: languages (0018), our own server (0019), the shape of docs and work (0020).
+- [x] The deployment page exists and names what step 7 must still prove.
 
 ## Slices
 
@@ -42,11 +42,27 @@ None.
 ## Tests and settings that change
 
 - New: `.github/workflows/verify.yml`.
-- Changed: none.
+- Changed: in this plan and in plan 09, which says "none" by mistake.
+  - `scripts/check-work.mjs` with its test, and `scripts/test/texts.test.mjs`: they find more, and leave ordinary code alone.
+  - `.secretlintignore`: the research folder is searched too.
+  - The script `test` of the shop front: it also runs the tests in folders.
+  - `typedRoutes` in the `next.config.ts` of the shop front is gone. The list `pathnames` and a test do its work.
 
 ## Log
 
 - 2026-12-24: planned.
+- 2026-12-25: the workflow file, the three decisions and [the deployment page](../../../docs/deployment/README.md) went in together with plan 08, because its pages lead to them. The three ready-made steps are pinned to the commits of their releases, read again from the makers' repositories.
+- 2026-12-25: on a fresh copy the four commands of the job passed on Windows 11: install, `pnpm verify` (all 10 stages, 190.5 s with other work beside it), `pnpm run unused`, `pnpm run audit:prod`. No Linux was at hand that runs Node 24, so the first run on GitHub is also the first on Linux.
+- 2026-12-25: Vite 8.4.6 was a day old, holds nine corrections and no new rule, and went into the admin.
+- 2026-12-25: a fresh reader went through the work of plan 09. Nothing blocks. Five points were to be corrected and eleven were small. Corrected:
+  - Shop front: an address under a language with a dot in it, or cut off in the middle of a letter, now says "not found" in that language. Before, it did so in English, or gave an error 500.
+  - Shop front: it sets no cookie any more. The one of `next-intl` could lead "/" to another language than the reader's own.
+  - Shop front: a test compares the list of addresses with the pages that exist.
+  - Admin: it also opens, and changes its language, in a browser that refuses to remember.
+  - Work check: it finds a test that is switched off by options on one line, and a second setting of Vite. A page of rows is no false alarm any more, and the text of `skip` counts as the reason.
+  - Check of the texts: it reads each text the way a page does, in every plural form.
+  - Two French phrases that could be misread, and four lines in the docs.
+- 2026-12-25: two points stay as they are and are written in [plan 07](07-safe-to-open.md): the missing icon, and the size of the script for the change of language.
 
 ## Proof
 

@@ -18,7 +18,8 @@ The other seven pages of the admin have the same frame and one sentence that say
   (seen on 2026-12-25).
 - Arabic letters are joined, and their marks do not touch the line above.
 - The Tab key goes through the page in the order it is read, and its mark is always visible.
-- The browser's console shows no error of ours.
+- The browser's console shows no error of ours. One is known: neither front has an icon yet, so a first visit asks for
+  `/favicon.ico` and gets a 404.
 
 ## The pictures
 

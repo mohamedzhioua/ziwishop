@@ -1,12 +1,28 @@
-// The texts of both fronts stand in all three languages: the same keys, the same arguments, nothing empty, and the signs
-// of each language. The first half reads the real files. The second half breaks each rule once.
+// The texts of both fronts stand in all three languages: the same keys, the same arguments, nothing that is empty or
+// cannot be read, and the signs of each language. The first half reads the real files. The second half breaks each rule.
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { basename, dirname, resolve } from 'node:path'
 import { describe, test } from 'node:test'
 
 const root = resolve(import.meta.dirname, '../..')
 const LANGUAGES = ['ar', 'en', 'fr']
+
+// What puts a text on a page of the admin. The shop front's next-intl does it with the same package.
+const { createTranslator } = createRequire(resolve(root, 'apps/admin/package.json'))('use-intl/core')
+
+// Together they use each plural form: Arabic has six, French three, English two.
+const COUNTS = [0, 1, 2, 3, 11, 100, 1_000_000]
+
+const STRAIGHT = 'has a straight apostrophe, which the message format reads as a sign of its own: write ’'
+const SIGNS = {
+  ar: [/,(?!\d)|[;?]/, 'has a Latin sign: write ، ؛ ؟'],
+  fr: [
+    /(?<![\u00a0\u202f?!])[?!]|(?<![\u00a0\u202f])(?:[;»]|:(?=\s|$))|«(?![\u00a0\u202f])/,
+    'needs a non-breaking space beside : ; ? ! « »',
+  ],
+}
 
 // { Bag: { pieces: 'text' } } becomes [['Bag.pieces', 'text']].
 const flat = (texts, path = '') =>
@@ -14,24 +30,17 @@ const flat = (texts, path = '') =>
     typeof value === 'object' ? flat(value, `${path}${key}.`) : [[path + key, value]],
   )
 
-// The names of the arguments of a text, or null when a brace is not closed. In "{n, plural, one {# of {all}}}" the
-// second brace opens a text and not an argument, so only every other depth holds names.
+// The names of the arguments of a text. In "{n, plural, one {# of {all}}}" the second brace opens a text and not an
+// argument, so only every other depth holds names.
 function argumentsOf(text) {
   const names = new Set()
   let depth = 0
   for (const [sign, name] of text.matchAll(/\{\s*(\w*)|\}/g)) {
     depth += sign === '}' ? -1 : 1
-    if (depth < 0) return null
     if (sign !== '}' && depth % 2 === 1) names.add(name)
   }
-  return depth === 0 ? [...names].sort().join(', ') : null
+  return [...names].sort()
 }
-
-const SIGNS = [
-  [/'/, 'has a straight apostrophe, which the message format reads as a sign of its own: write ’'],
-  [/ [:;?!»]|« /, 'needs a non-breaking space beside : ; ? ! « »', 'fr'],
-  [/[\u0600-\u06ff]\s*[,;?]/, 'has a Latin sign after an Arabic letter: write ، ؛ ؟', 'ar'],
-]
 
 /** What is wrong with the texts of one front, given as { ar, en, fr }. */
 function problems(texts) {
@@ -40,7 +49,7 @@ function problems(texts) {
 
   const rows = Object.fromEntries(LANGUAGES.map((language) => [language, new Map(flat(texts[language]))]))
   for (const key of new Set(LANGUAGES.flatMap((language) => [...rows[language].keys()]))) {
-    const wanted = argumentsOf(rows.en.get(key) ?? '')
+    const wanted = argumentsOf(rows.en.get(key) ?? '').join(', ')
     for (const language of LANGUAGES) {
       const text = rows[language].get(key)
       const say = (what) => found.push(`${language}: ${key} ${what}`)
@@ -48,11 +57,20 @@ function problems(texts) {
         say('has no text')
         continue
       }
-      const given = argumentsOf(text)
-      if (given === null) say('has a brace that is not closed')
-      else if (rows.en.has(key) && wanted !== null && given !== wanted)
-        say(`has the arguments "${given}", English has "${wanted}"`)
-      for (const [sign, what, only] of SIGNS) if ((!only || only === language) && sign.test(text)) say(what)
+      const names = argumentsOf(text)
+      const errors = []
+      const onError = ({ code }) => errors.push(code)
+      const write = createTranslator({ locale: language, messages: texts[language], onError })
+      const lines = COUNTS.map((count) => write(key, Object.fromEntries(names.map((name) => [name, count]))))
+      if (errors.length > 0) {
+        say(`cannot be read: ${errors[0]}`)
+        continue
+      }
+      const given = names.join(', ')
+      if (rows.en.has(key) && given !== wanted) say(`has the arguments "${given}", English has "${wanted}"`)
+      if (text.includes("'")) say(STRAIGHT)
+      const [sign, what] = SIGNS[language] ?? []
+      if (sign && lines.some((line) => sign.test(line))) say(what)
     }
   }
   return found
@@ -88,6 +106,22 @@ describe('the check of the texts', () => {
     assert.deepEqual(problems(front()), [])
   })
 
+  test('green: the signs of each language, a number with its own comma, a clock and an address', () => {
+    const texts = front()
+    texts.ar.Bag.pieces = '{count, plural, other {#؛ {all}؟}}، 10:30'
+    texts.en.Bag.pieces = '{count}, "{all}"? https://shop.example'
+    texts.fr.Bag.pieces = '« {count} » : {all} ?! 10:30 https://shop.example'
+    assert.deepEqual(problems(texts), [])
+  })
+
+  test('red: a key holds a dot', () => {
+    const texts = Object.fromEntries(LANGUAGES.map((language) => [language, { 'Bag.pieces': 'ZIWI' }]))
+    assert.deepEqual(
+      problems(texts),
+      LANGUAGES.map((language) => `${language}: Bag.pieces cannot be read: MISSING_MESSAGE`),
+    )
+  })
+
   for (const [what, change, says] of [
     ['a language is missing', (t) => delete t.ar, ['ar is missing']],
     ['a text is missing', (t) => delete t.fr.Bag.pieces, ['fr: Bag.pieces has no text']],
@@ -98,14 +132,44 @@ describe('the check of the texts', () => {
       (t) => (t.fr.Bag.pieces = '{nombre} sur {all}'),
       ['fr: Bag.pieces has the arguments "all, nombre", English has "all, count"'],
     ],
-    ['a brace is open', (t) => (t.ar.Bag.pieces = '{count'), ['ar: Bag.pieces has a brace that is not closed']],
-    ['an apostrophe is straight', (t) => (t.fr.Bag.pieces = "{count} d'{all}"), [`fr: Bag.pieces ${SIGNS[0][1]}`]],
+    ['a brace is open', (t) => (t.ar.Bag.pieces = '{count'), ['ar: Bag.pieces cannot be read: INVALID_MESSAGE']],
+    ['an apostrophe is straight', (t) => (t.fr.Bag.pieces = "{count} d'{all}"), [`fr: Bag.pieces ${STRAIGHT}`]],
     [
       'French has a plain space before a sign',
       (t) => (t.fr.Bag.pieces = '{count} sur {all} ?'),
-      [`fr: Bag.pieces ${SIGNS[1][1]}`],
+      [`fr: Bag.pieces ${SIGNS.fr[1]}`],
     ],
-    ['Arabic has a Latin sign', (t) => (t.ar.Bag.pieces = '{count} قطعة, {all}'), [`ar: Bag.pieces ${SIGNS[2][1]}`]],
+    [
+      'French has no space before a sign',
+      (t) => (t.fr.Bag.pieces = '{count} sur {all}!'),
+      [`fr: Bag.pieces ${SIGNS.fr[1]}`],
+    ],
+    [
+      'French has no space inside its quotation marks',
+      (t) => (t.fr.Bag.pieces = '«{count}» sur {all}'),
+      [`fr: Bag.pieces ${SIGNS.fr[1]}`],
+    ],
+    ['Arabic has a Latin sign', (t) => (t.ar.Bag.pieces = '{count} قطعة, {all}'), [`ar: Bag.pieces ${SIGNS.ar[1]}`]],
+    [
+      'Arabic has a Latin sign after an argument',
+      (t) => (t.ar.Bag.pieces = '{count} من {all}?'),
+      [`ar: Bag.pieces ${SIGNS.ar[1]}`],
+    ],
+    [
+      'Arabic has a Latin sign in one plural form',
+      (t) => (t.ar.Bag.pieces = '{count, plural, few {# قطع; {all}} other {# قطعة {all}}}'),
+      [`ar: Bag.pieces ${SIGNS.ar[1]}`],
+    ],
+    [
+      'a plural has no "other"',
+      (t) => (t.en.Bag.pieces = '{count, plural, one {# of {all}}}'),
+      ['en: Bag.pieces cannot be read: INVALID_MESSAGE'],
+    ],
+    [
+      'the word "plural" is misspelt',
+      (t) => (t.fr.Bag.pieces = '{count, plurral, other {# sur {all}}}'),
+      ['fr: Bag.pieces cannot be read: INVALID_MESSAGE'],
+    ],
   ]) {
     test(`red: ${what}`, () => {
       const texts = front()

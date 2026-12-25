@@ -5,7 +5,7 @@
     "openMenu": "Menu",
     "menu": "Principal",
     "language": "Langue",
-    "warning": "Pas encore d’écran de connexion. Ne mettez pas cet admin sur Internet."
+    "warning": "Pas encore d’écran de connexion. Ne mettez pas cette interface d’administration sur Internet."
   },
   "Menu": {
     "home": "Accueil",

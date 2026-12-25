@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { globSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 
+import { routing } from '../src/i18n/routing.ts'
 import { startShop } from './shop.mjs'
 
 let shop
@@ -32,6 +33,15 @@ test('a file that does not exist answers 404 with the page that says so', async 
 
   assert.equal(response.status, 404)
   assert.match(await response.text(), /<h1[^>]*>We cannot find this page<\/h1>/)
+})
+
+test('the list of addresses names each page, and no page that is gone', () => {
+  const folder = path.resolve(import.meta.dirname, '..', 'src', 'app', '[locale]')
+  const pages = globSync('**/page.tsx', { cwd: folder }).map((file) => {
+    const parts = file.split(path.sep).slice(0, -1)
+    return `/${parts.filter((part) => !part.startsWith('(')).join('/')}`
+  })
+  assert.deepEqual(Object.keys(routing.pathnames).sort(), pages.sort(), 'change the list in src/i18n/routing.ts')
 })
 
 test('every link keeps the reader’s language', () => {

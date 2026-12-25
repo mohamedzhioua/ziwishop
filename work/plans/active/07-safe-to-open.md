@@ -78,6 +78,7 @@ everyone can use it, and a failure can be recovered from.
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with the owner's own server in place of a rented host.
+- 2026-12-25, from the review of plan 09. **Cookies:** the shop sets none today; the admin keeps the chosen language in the browser's own storage. **Speed:** the change of language brings 16.5 KB (zipped) of `next-intl` to every page of the shop, and nothing there writes a text in the browser yet. **Icon:** there is none for the browser's tab, so each first visit asks for one and gets the page "not found".
 
 ## Proof
 

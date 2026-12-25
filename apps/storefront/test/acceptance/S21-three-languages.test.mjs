@@ -16,7 +16,7 @@ before(async () => {
 })
 after(() => shop?.stop())
 
-const open = (address, headers = {}) => fetch(`${shop.origin}${address}`, { headers, redirect: 'manual' })
+const open = (address, headers = {}, redirect = 'manual') => fetch(`${shop.origin}${address}`, { headers, redirect })
 function hasFrame(html, { language, dir }) {
   assert.match(html, new RegExp(`<html[^>]* lang="${language}" dir="${dir}"`))
   assert.equal(html.match(/<html/g).length, 1, 'the page has more than one <html>')
@@ -38,14 +38,22 @@ for (const each of LANGUAGES) {
     }
   })
 
-  test(`/${language}: an unknown address answers 404 in its language`, async () => {
-    const response = await open(`/${language}/no-such-page`)
-    const html = await response.text()
+  // The third one was cut off in the middle of a letter, as happens to an Arabic address in a chat.
+  for (const address of ['no-such-page', 'no-such-file.txt', '%D9%8']) {
+    test(`/${language}/${address}: an unknown address answers 404 in its language`, async () => {
+      const response = await open(`/${language}/${address}`, {}, 'follow')
+      const html = await response.text()
 
-    assert.equal(response.status, 404)
-    hasFrame(html, each)
-    assert.match(html, new RegExp(`<h1[^>]*>${each.notFound}</h1>`))
-  })
+      assert.equal(response.status, 404)
+      hasFrame(html, each)
+      assert.match(html, new RegExp(`<h1[^>]*>${each.notFound}</h1>`))
+      const switches = html.match(/<a [^>]*>/g).filter((tag) => / lang="/.test(tag))
+      assert.deepEqual(
+        switches.map((tag) => tag.match(/ href="\/([^/"]+)\/(?!ar\/|fr\/|en\/)/)?.[1]),
+        LANGUAGES.map((other) => other.language),
+      )
+    })
+  }
 }
 
 test('every page names the three languages to search engines', async () => {
@@ -53,6 +61,11 @@ test('every page names the three languages to search engines', async () => {
   for (const { language } of LANGUAGES) {
     assert.ok(link.includes(`<${shop.origin}/${language}>; rel="alternate"; hreflang="${language}"`), link)
   }
+})
+
+test('a page in another language than the reader’s own one leaves no cookie', async () => {
+  const response = await open('/fr', { 'accept-language': 'ar' })
+  assert.equal(response.headers.get('set-cookie'), null)
 })
 
 test('an address without a language leads to the reader’s own one, and to English when it is none of the three', async () => {

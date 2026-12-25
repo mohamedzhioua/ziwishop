@@ -79,18 +79,18 @@ registry on 2026-12-24, where nothing else is said.
 
 ## Admin (`apps/admin`)
 
-| Package                     | Version | What for                                        | Its guide                                                       | Note                                         |
-| --------------------------- | ------- | ----------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------- |
-| vite                        | 8.4.5   | Builds and serves the admin                     | <https://vite.dev/llms.txt>                                     | 8.4.6 was less than a day old on 24 December |
-| @vitejs/plugin-react        | 6.4.0   | React inside Vite                               | <https://vite.dev/llms.txt>                                     |                                              |
-| @tanstack/react-router      | 1.172.1 | One file per page, links that TypeScript checks | <https://tanstack.com/router/latest/llms.txt>                   |                                              |
-| @tanstack/router-plugin     | 1.170.3 | Writes the route tree                           | <https://tanstack.com/router/latest/llms.txt>                   |                                              |
-| @tanstack/react-query       | 5.108.9 | Fetches the API's data and keeps it fresh       | <https://tanstack.com/query/latest/llms.txt>                    |                                              |
-| use-intl                    | 4.16.2  | The three languages: the core of next-intl      | <https://next-intl.dev/docs/environments/core-library>          | Read again on 2026-12-25                     |
-| @tailwindcss/vite           | 4.3.5   | Tailwind inside Vite                            | <https://tailwindcss.com/docs>                                  |                                              |
-| eslint-plugin-react-refresh | 0.5.8   | A lint rule for React in Vite                   | <https://github.com/ArnaudBarre/eslint-plugin-react-refresh>    |                                              |
-| jsdom                       | 31.3.0  | The pretend browser of the tests                | <https://github.com/jsdom/jsdom>                                |                                              |
-| @testing-library/react      | 16.3.3  | Opens the real app in a test                    | <https://testing-library.com/docs/react-testing-library/intro/> |                                              |
+| Package                     | Version | What for                                        | Its guide                                                       | Note                     |
+| --------------------------- | ------- | ----------------------------------------------- | --------------------------------------------------------------- | ------------------------ |
+| vite                        | 8.4.6   | Builds and serves the admin                     | <https://vite.dev/llms.txt>                                     |                          |
+| @vitejs/plugin-react        | 6.4.0   | React inside Vite                               | <https://vite.dev/llms.txt>                                     |                          |
+| @tanstack/react-router      | 1.172.1 | One file per page, links that TypeScript checks | <https://tanstack.com/router/latest/llms.txt>                   |                          |
+| @tanstack/router-plugin     | 1.170.3 | Writes the route tree                           | <https://tanstack.com/router/latest/llms.txt>                   |                          |
+| @tanstack/react-query       | 5.108.9 | Fetches the API's data and keeps it fresh       | <https://tanstack.com/query/latest/llms.txt>                    |                          |
+| use-intl                    | 4.16.2  | The three languages: the core of next-intl      | <https://next-intl.dev/docs/environments/core-library>          | Read again on 2026-12-25 |
+| @tailwindcss/vite           | 4.3.5   | Tailwind inside Vite                            | <https://tailwindcss.com/docs>                                  |                          |
+| eslint-plugin-react-refresh | 0.5.8   | A lint rule for React in Vite                   | <https://github.com/ArnaudBarre/eslint-plugin-react-refresh>    |                          |
+| jsdom                       | 31.3.0  | The pretend browser of the tests                | <https://github.com/jsdom/jsdom>                                |                          |
+| @testing-library/react      | 16.3.3  | Opens the real app in a test                    | <https://testing-library.com/docs/react-testing-library/intro/> |                          |
 
 ## Decided, not installed yet
 

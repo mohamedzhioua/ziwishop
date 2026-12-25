@@ -125,6 +125,36 @@ const RED = [
     (r) => r.put(CODE, "test(\n  'a',\n  {\n    only: true,\n  },\n  () => {},\n)\n"),
   ],
   [
+    'a test that is skipped by options on one line of their own',
+    'switched-off',
+    `${CODE}:3: say why`,
+    (r) => r.put(CODE, "test(\n  'a',\n  { timeout: 5000, skip: true },\n  () => {},\n)\n"),
+  ],
+  [
+    'a test that leaves the others out by options on one line of their own',
+    'switched-off',
+    `${CODE}:3: ".only"`,
+    (r) => r.put(CODE, "test(\n  'a',\n  { only: true, timeout: 5000 },\n  () => {},\n)\n"),
+  ],
+  [
+    'a test that is skipped on one kind of computer, without a reason',
+    'switched-off',
+    `${CODE}:4: say why`,
+    (r) => r.put(CODE, "test(\n  'a',\n  {\n    skip: process.platform === 'win32',\n  },\n  () => {},\n)\n"),
+  ],
+  [
+    'a skipped test with the address of a page in its name',
+    'switched-off',
+    `${CODE}:1: say why`,
+    (r) => r.put(CODE, "it.skip('https://shop.example answers', () => {})\n"),
+  ],
+  [
+    'a test that skips itself with an empty reason',
+    'switched-off',
+    `${CODE}:2: say why`,
+    (r) => r.put(CODE, "test('a', (t) => {\n  t.skip('')\n})\n"),
+  ],
+  [
     'a test that skips itself',
     'switched-off',
     `${CODE}:2: say why`,
@@ -175,6 +205,15 @@ const RED = [
       r.put('apps/web/vite.config.ts', 'export default {}\n')
       r.commit()
       r.add('apps/web/vite.config.ts', '// less\n')
+    },
+  ],
+  [
+    'a second setting of Vite, which it would read in place of the first',
+    'needs-approval',
+    'apps/web/vite.config.mjs',
+    (r) => {
+      r.put('apps/web/vite.config.mjs', 'export default {}\n')
+      r.git('add', '-A')
     },
   ],
   [
@@ -285,7 +324,16 @@ describe('work:check', { concurrency: 4 }, () => {
       'apps/web/src/page.test.ts',
       "test(\n  'a',\n  {\n    skip: true, // waits for plan 01\n  },\n  () => {},\n)\n",
     )
-    work.put('apps/api/src/rows.ts', 'export const rows = {\n  skip: page * 20,\n}\nstream.skip(2)\n')
+    work.put(
+      'apps/api/src/said.test.ts',
+      "test('a', { skip: 'waits for plan 01' }, () => {})\ntest('b', (t) => {\n  t.skip('waits for plan 01')\n})\n" +
+        "test(\n  'c',\n  { skip: process.platform === 'win32' && 'needs Linux' },\n  () => {},\n)\n",
+    )
+    // The same words in ordinary code, also inside a test: a page of rows, a stream, a fixture.
+    const rows =
+      "const rows = await list({\n  skip: pageSize,\n  only: 'fr',\n})\nawait list(\n  { where, skip: offset, take: 10 },\n)\nstream.skip(2)\n"
+    work.put('apps/api/src/rows.ts', rows)
+    work.put('apps/api/src/rows.test.ts', rows)
     work.put('apps/web/src/routes.gen.ts', '/* eslint-disable */\n// @ts-nocheck\n')
     work.put('packages/client/src/generated/a.ts', '/* eslint-disable */\n')
     assert.deepEqual((await work.work()).fails, [])

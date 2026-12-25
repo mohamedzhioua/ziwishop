@@ -16,7 +16,7 @@ The rules behind these steps are in [three languages](../conventions/languages.m
    In the shop front the import is `next-intl`, in the admin `use-intl`.
 
 4. Run `node --test "scripts/test/texts.test.mjs"` and the type check. The first finds a text that is missing in one
-   language, the second a key that does not exist.
+   language or cannot be read, the second a key that does not exist.
 5. Look at the page in all three languages, on a phone and at 1440 px. No check sees a forgotten argument: then the page
    shows its braces, such as `{count}`.
 

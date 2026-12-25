@@ -6,7 +6,8 @@
 - **Admin:** plain, white on light grey, colour only for states. Its names are in `apps/admin/src/styles.css`.
 - A value that is missing is added to that one file, with its reason in the look. It is not written into a page.
 - **Start and end, never left and right:** `ms-4`, `ps-gutter`, `text-start`, `start-0`. Arabic turns the page around, and
-  only these turn with it. An arrow or another picture that points somewhere turns too.
+  only these turn with it. An arrow or another picture that points somewhere turns too. The one exception:
+  [words on a photograph](languages.md#direction).
 - Design for the phone first, then look at 1440 px.
 - Quiet motion, only with `motion-safe:`, so that it stops for people who ask for less motion.
 - The look changes only from pictures of real shops, named. An invented look was rejected once.

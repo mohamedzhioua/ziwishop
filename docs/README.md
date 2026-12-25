@@ -39,6 +39,6 @@ One table, from a question to the one page that answers it. What is asked, plann
 | What runs where, and what must the server still prove?            | [deployment/README.md](deployment/README.md)                   |
 | What did the research find?                                       | [research/](research/)                                         |
 
-Two pages the owner saw and accepted:
+Two pages the owner saw and accepted. Only he can open them; what was decided there is written in these docs:
 [the concept](https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD) (what the shop is and how it looks) and
 [the architecture](https://claude.ai/artifact/ACCyYrciGaYgpFghhbcAzj) (how it is built).
