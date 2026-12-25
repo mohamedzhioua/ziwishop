@@ -13,10 +13,9 @@
   "gitlab": { "release": false },
   "npm": false,
   "hooks": {
-    "before:init": "pnpm verify",
+    "before:init": ["git fetch origin main", "git merge-base --is-ancestor origin/main HEAD", "pnpm verify"],
     "after:bump": [
-      "pnpm version ${version} --no-git-tag-version --no-git-checks",
-      "pnpm --filter @ziwishop/api exec pnpm version ${version} --no-git-tag-version --no-git-checks",
+      "pnpm -r --include-workspace-root exec pnpm version ${version} --no-git-tag-version --no-git-checks",
       "pnpm --filter @ziwishop/api run openapi:emit"
     ]
   },

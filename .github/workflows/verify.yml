@@ -6,7 +6,9 @@ name: verify
 on:
   pull_request:
   push:
-    branches: [main]
+    # `release`: main accepts only a commit that was checked, so the commit of a release is checked there first
+    # (docs/how-to/release.md).
+    branches: [main, release]
 
 permissions:
   contents: read
