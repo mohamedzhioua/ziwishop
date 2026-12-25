@@ -18,7 +18,7 @@ description: Keep the work folder true. Use when a request arrives, when work st
 5. Copy the form, give it the number after the highest one in the index, and paste the request word for word. Do not
    correct or shorten it.
 6. Write what "done" means so that it can fail. What you do not know is a question for the owner. A word that an outsider
-   would misread goes into `docs/CONTEXT.md`.
+   would misread goes into `GLOSSARY.md`.
 7. A plan stops here. Show it, say in two sentences what it will do, and wait for the owner's `Approved:` line.
 
 ## Work starts

@@ -12,7 +12,7 @@
 - `docs/` holds the why (brief, requirements, decisions, look, glossary). `work/` holds the what next (roadmap, plans with an approval line, tickets, the owner's requests, the handoff).
 - Nothing is built from a plan whose `Approved:` line is empty. Only the owner fills it.
 - No team of role agents. One is added only when the same kind of worker keeps being started with the same instructions.
-- The makers' own material for agents is listed in [../reference/agent-material.md](../reference/agent-material.md) and installed when the step that uses the tool starts, after a read of what it contains.
+- The makers' own material for agents is listed in [reference/agent-skills.md](../reference/agent-skills.md) and installed when the step that uses the tool starts, after a read of what it contains.
 
 ## Other options, and why not
 

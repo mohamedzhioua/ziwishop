@@ -2,7 +2,7 @@
 
 - **State:** Accepted
 - **Date:** 2026-12-24
-- **Rests on:** the owner's words "make sure to add to each repo or repo the skills that are needed and their library or framework provide" ([owner decision 0005](../owner-decisions/0005-build-the-starter.md))
+- **Rests on:** the owner's words "make sure to add to each repo or repo the skills that are needed and their library or framework provide" ([owner decision 0005](../client-decisions/0005-build-the-starter.md))
 
 ## Decision
 
@@ -10,7 +10,7 @@ A skill is a folder of instructions that an agent opens when the work calls for 
 makers of its tools publish and that its next steps need.
 
 - They are **copied unchanged**, with the maker's licence beside them, into `.agents/skills/` of the app (Codex) and `.claude/skills/` (Claude Code).
-- Each one was **read whole before it went in**, like a package. [The list](../reference/agent-material.md) names its source, its commit, its licence, and what was left out and why.
+- Each one was **read whole before it went in**, like a package. [The list](../reference/agent-skills.md) names its source, its commit, its licence, and what was left out and why.
 - A maker writes for everyone. Where his advice differs from our rules, **our rules win**, and the `AGENTS.md` of the app says so in lines that begin with "Here:".
 - A skill that runs a program, opens an account or installs something when it loads does not go in.
 

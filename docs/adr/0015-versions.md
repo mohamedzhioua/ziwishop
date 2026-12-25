@@ -12,7 +12,7 @@ whose peer or Node ranges are not met, and runs no package's build script unless
 (`pnpm-workspace.yaml`). Adding or updating a package is "ask first".
 
 The numbers of 2026-12-24 and every case where the newest was not taken are in
-[../reference/versions.md](../reference/versions.md).
+[reference/docs-sources.md](../reference/docs-sources.md).
 
 ## Other options, and why not
 

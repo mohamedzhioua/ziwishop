@@ -5,7 +5,7 @@ and where things are.
 
 ## The makers' skills in this folder
 
-They are copied unchanged from the makers ([the list](../../docs/reference/agent-material.md)). They write for every
+They are copied unchanged from the makers ([the list](../../docs/reference/agent-skills.md)). They write for every
 project; **where they differ from the lines below, the lines below win.**
 
 | Skill                     | From            | Open it when you                                        |

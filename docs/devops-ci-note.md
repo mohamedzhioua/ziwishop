@@ -1,12 +1,12 @@
 # Deployment
 
 Nothing is hosted yet. This page is the plan for the owner's own server
-([decision 0019](../decisions/0019-our-own-server.md)). Plan 07 carries it out, when everything else is built. The commands
+([decision 0019](adr/0019-our-own-server.md)). Plan 07 carries it out, when everything else is built. The commands
 for the server get a page of their own then, once they were tried.
 
 ## The one job
 
-On every pull request and on `main`, GitHub runs [one workflow](../../.github/workflows/verify.yml) on the exact Node and
+On every pull request and on `main`, GitHub runs [one workflow](../.github/workflows/verify.yml) on the exact Node and
 pnpm of this repository:
 
 ```sh
@@ -24,11 +24,11 @@ pnpm run audit:prod
 
 ## What will run
 
-| Part       | Start                                          | Port | Needs                                                                                  |
-| ---------- | ---------------------------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| API        | `pnpm --filter @ziwishop/api run start`        | 3001 | The build. Its settings: [env.md](../reference/env.md). From plan 01 on, PostgreSQL 18 |
-| Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build                                                                              |
-| Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                                   |
+| Part       | Start                                          | Port | Needs                                                                               |
+| ---------- | ---------------------------------------------- | ---- | ----------------------------------------------------------------------------------- |
+| API        | `pnpm --filter @ziwishop/api run start`        | 3001 | The build. Its settings: [env.md](reference/env.md). From plan 01 on, PostgreSQL 18 |
+| Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build                                                                           |
+| Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                                |
 
 ## Rules
 
@@ -50,4 +50,4 @@ pnpm run audit:prod
 - [ ] A backup is made every night, leaves the server, and **was really restored** on another machine.
 - [ ] Someone is told when the shop is down.
 - [ ] A security review of the workflow and of the server's set-up. The repository is public.
-- [ ] The two addresses are chosen (question Q10 of [the open questions](../open-questions.md)).
+- [ ] The two addresses are chosen (question Q10 of [the open questions](open-questions.md)).

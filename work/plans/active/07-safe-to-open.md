@@ -26,7 +26,7 @@ everyone can use it, and a failure can be recovered from.
 - [ ] **The step's test:** a backup of the running database is restored on another machine, and the orders of the day before are in it. Done for real, with the date written here.
 - [ ] Staff sign in with a password and a second code. Roles limit what each can see and do: a route that is called by a role that may not use it answers "forbidden", proved for every route by a test. (D19, D21)
 - [ ] A history says who changed what, and when. (D21)
-- [ ] Everything on [the deployment page](../../../docs/deployment/README.md) under "What step 7 must still prove" is ticked.
+- [ ] Everything on [the deployment page](../../../docs/devops-ci-note.md) under "What step 7 must still prove" is ticked.
 - [ ] The pages for terms, privacy and returns exist in three languages. If the first country is in the EU: a "withdraw from purchase" link that works without an account. (A3)
 - [ ] A person who reads Arabic and one who reads French have read every text of both fronts. Their names and the date are written here.
 - [ ] Cookies can be refused on the first screen, and nothing that needs consent loads before it is given. (A7)

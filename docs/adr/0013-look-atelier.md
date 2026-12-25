@@ -8,7 +8,7 @@
 
 The shop front uses the Atelier look: warm off-white page, near-black text, one bottle green, Libre Caslon Text
 for titles, Instrument Sans for text, large photographs. The values and rules are in
-[../design/atelier.md](../design/atelier.md). It was taken from real shops: Les Deux, NN07 and Buck Mason.
+[design/README.md](../design/README.md). It was taken from real shops: Les Deux, NN07 and Buck Mason.
 
 ## Other options, and why not
 

@@ -47,7 +47,7 @@ flowchart LR
 ## 3. Inside the API
 
 Today: a health route, the check of the settings, the one error format, and the writer of the contract. Ten modules
-follow, each created when its step starts ([decision 0001](../decisions/0001-own-code-one-core.md)):
+follow, each created when its step starts ([decision 0001](../adr/0001-own-code-one-core.md)):
 
 | Module    | What it holds                                          | Step    |
 | --------- | ------------------------------------------------------ | ------- |
@@ -68,7 +68,7 @@ module lists in its own `README.md`. A check refuses any other import.
 ## 4. Where it will run
 
 Nothing is hosted today. The plan for step 7, on the owner's own server
-([decision 0019](../decisions/0019-our-own-server.md)):
+([decision 0019](../adr/0019-our-own-server.md)):
 
 ```mermaid
 flowchart LR
@@ -82,4 +82,4 @@ flowchart LR
   github[GitHub<br/>runs the one check] -.->|main branch only| server
 ```
 
-What must still be proved there is on [the deployment page](../deployment/README.md).
+What must still be proved there is on [the deployment page](../devops-ci-note.md).

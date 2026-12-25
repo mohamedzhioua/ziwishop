@@ -29,4 +29,4 @@ recomended"); records that still wait for a test or an answer say **Proposed**.
 | 0021 | [The makers' skills, in each app](0021-makers-skills.md)                             | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
-[owner decisions](../owner-decisions/).
+[owner decisions](../client-decisions/).

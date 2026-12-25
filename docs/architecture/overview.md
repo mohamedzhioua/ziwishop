@@ -1,7 +1,7 @@
 # How ZIWI fits together
 
 The programs, the data, and how they talk. The four zooms, from the people to the server, are in
-[the C4 model](c4-model.md). The reasons are in [the decisions](../decisions/README.md). Which part of the code uses which
+[the C4 model](c4-model.md). The reasons are in [the decisions](../adr/README.md). Which part of the code uses which
 is in [the code map](../CODEBASE_MAP.md).
 
 ## What it is made of

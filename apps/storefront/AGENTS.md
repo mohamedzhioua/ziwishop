@@ -6,7 +6,7 @@ and where things are.
 ## The makers' material in this folder
 
 The two blocks at the end of this page are written by Next.js itself, at each `next dev`. The skills are copied unchanged
-from their makers ([the list](../../docs/reference/agent-material.md)). They write for every project; **where they differ
+from their makers ([the list](../../docs/reference/agent-skills.md)). They write for every project; **where they differ
 from the lines below, the lines below win.**
 
 | Skill                         | From                          | Open it when you                           |

@@ -52,7 +52,7 @@ None.
 ## Log
 
 - 2026-12-24: planned.
-- 2026-12-25: the workflow file, the three decisions and [the deployment page](../../../docs/deployment/README.md) went in together with plan 08, because its pages lead to them. The three ready-made steps are pinned to the commits of their releases, read again from the makers' repositories.
+- 2026-12-25: the workflow file, the three decisions and [the deployment page](../../../docs/devops-ci-note.md) went in together with plan 08, because its pages lead to them. The three ready-made steps are pinned to the commits of their releases, read again from the makers' repositories.
 - 2026-12-25: on a fresh copy the four commands of the job passed on Windows 11: install, `pnpm verify` (all 10 stages, 190.5 s with other work beside it), `pnpm run unused`, `pnpm run audit:prod`. No Linux was at hand that runs Node 24, so the first run on GitHub is also the first on Linux.
 - 2026-12-25: Vite 8.4.6 was a day old, holds nine corrections and no new rule, and went into the admin.
 - 2026-12-25: a fresh reader went through the work of plan 09. Nothing blocks. Five points were to be corrected and eleven were small. Corrected:

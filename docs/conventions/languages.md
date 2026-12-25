@@ -1,6 +1,6 @@
 # Three languages
 
-Both fronts speak Arabic, French and English ([decision 0018](../decisions/0018-three-languages.md)). This page says how
+Both fronts speak Arabic, French and English ([decision 0018](../adr/0018-three-languages.md)). This page says how
 their texts are written. The steps for one text are in [add a text](../how-to/add-a-text.md).
 
 ## Where things are

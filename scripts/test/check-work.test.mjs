@@ -301,7 +301,7 @@ describe('work:check', { concurrency: 4 }, () => {
   test('a need that was dropped needs no test', async (t) => {
     const work = await repository(t)
     work.edit('docs/requirements.md', '| S1 | A menu |', '| S1 | Dropped (owner decision 0002). A menu |')
-    work.put('docs/owner-decisions/0002-no-menu.md', '# 0002\n\n## Changes\n\n- S1: dropped.\n')
+    work.put('docs/client-decisions/0002-no-menu.md', '# 0002\n\n## Changes\n\n- S1: dropped.\n')
     move(work, plan(finished))
     assert.deepEqual((await work.work()).fails, [])
   })

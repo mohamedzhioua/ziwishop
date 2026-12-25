@@ -1,6 +1,6 @@
 # The one check, on GitHub's own machines: the same commands that run before a push on a laptop.
 # It holds no secret and may only read. Every ready-made step is pinned to one commit; the number after it says which
-# release that was. The owner's server never runs this: the repository is public (docs/decisions/0019-our-own-server.md).
+# release that was. The owner's server never runs this: the repository is public (docs/adr/0019-our-own-server.md).
 name: verify
 
 on:

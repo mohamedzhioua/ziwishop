@@ -114,13 +114,13 @@ const FILES = {
     '| Question | Page |',
     '| --- | --- |',
     '| What must it do? | [requirements](requirements.md) |',
-    '| What does a word mean? | [words](CONTEXT.md) |',
+    '| What does a word mean? | [words](../GLOSSARY.md) |',
     '| Where is the code? | [map](CODEBASE_MAP.md) |',
-    '| Why? | [decisions](decisions/) |',
-    '| What did the owner say? | [his words](owner-decisions/) |',
-    '| Which version? | [versions](reference/versions.md) |',
+    '| Why? | [records](adr/) |',
+    '| What did the owner say? | [his words](client-decisions/) |',
+    '| Which version? | [versions](reference/docs-sources.md) |',
   ),
-  'docs/CONTEXT.md': page('# Words', '', 'A bag is what a buyer chose.'),
+  'GLOSSARY.md': page('# Words', '', 'A bag is what a buyer chose.'),
   'docs/requirements.md': page(
     '# Needs',
     '',
@@ -132,8 +132,8 @@ const FILES = {
     '',
     '- R1. A price is a whole number.',
   ),
-  'docs/decisions/0001-one-repository.md': page('# 0001', '', 'One repository, for S1.'),
-  'docs/owner-decisions/0001-languages.md': page(
+  'docs/adr/0001-one-repository.md': page('# 0001', '', 'One repository, for S1.'),
+  'docs/client-decisions/0001-languages.md': page(
     '# 0001',
     '',
     '## In his words',
@@ -144,7 +144,7 @@ const FILES = {
     '',
     '- S2: new.',
   ),
-  'docs/reference/versions.md': page(
+  'docs/reference/docs-sources.md': page(
     '# Versions',
     '',
     '| Package | Version |',

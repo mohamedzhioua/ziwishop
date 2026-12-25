@@ -42,13 +42,13 @@ One word for one thing, in the code, the admin and the docs.
 
 ## The work
 
-| Word           | Meaning                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------- |
-| Need           | One line of [the requirements](requirements.md), with a number that never changes, such as S11.   |
-| Owner decision | Something the owner decided about the shop, in his own words.                                     |
-| Decision       | A technical choice that is costly to undo, with the options that were not taken.                  |
-| Step           | One of the seven steps of [the roadmap](../work/ROADMAP.md). Each ends with a test that can fail. |
-| Plan           | Big work. It waits for the owner's approval.                                                      |
-| Ticket         | Small work.                                                                                       |
-| Slice          | A piece of a plan that ends with the one check passing.                                           |
-| Proof          | The command that showed the work is done, and the line it printed.                                |
+| Word           | Meaning                                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| Need           | One line of [the requirements](docs/requirements.md), with a number that never changes, such as S11. |
+| Owner decision | Something the owner decided about the shop, in his own words.                                        |
+| Decision       | A technical choice that is costly to undo, with the options that were not taken.                     |
+| Step           | One of the seven steps of [the roadmap](work/ROADMAP.md). Each ends with a test that can fail.       |
+| Plan           | Big work. It waits for the owner's approval.                                                         |
+| Ticket         | Small work.                                                                                          |
+| Slice          | A piece of a plan that ends with the one check passing.                                              |
+| Proof          | The command that showed the work is done, and the line it printed.                                   |

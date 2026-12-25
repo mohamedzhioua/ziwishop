@@ -25,6 +25,6 @@ allowBuilds:
   '@parcel/watcher': false
 
 # pnpm can link the skills that a package brings into the root folder. Here each skill is read first and copied into the
-# app that uses it (docs/decisions/0021-makers-skills.md), so this stays off.
+# app that uses it (docs/adr/0021-makers-skills.md), so this stays off.
 skills:
   dirs: []

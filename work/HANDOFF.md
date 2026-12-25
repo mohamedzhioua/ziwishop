@@ -16,7 +16,7 @@ After it comes the push, which waits for the owner's word. The first green run o
 
 - The owner looked at the repository on GitHub and missed the records, the architecture pages and a release. The review
   says the same.
-- [What the owner decided](../docs/owner-decisions/0006-one-structure.md), and plan 11 with it. No code changed.
+- [What the owner decided](../docs/client-decisions/0006-one-structure.md), and plan 11 with it. No code changed.
 
 ## Waiting for the owner
 

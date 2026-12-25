@@ -27,7 +27,7 @@ for an unknown address. It asks the API for nothing yet; the first product page 
 ## Rules for this part
 
 - It decides nothing about prices or stock: it asks the API, through `@ziwishop/api-client`.
-- Only the names of [the look](../../docs/design/atelier.md) are used for colours, typefaces and sizes.
+- Only the names of [the look](../../docs/design/README.md) are used for colours, typefaces and sizes.
 - Every text is in `messages/` in three languages, and every link comes from `src/i18n/navigation.ts`:
   [the rules](../../docs/conventions/languages.md).
 - What is not built yet is plain text: nothing looks clickable and does nothing.

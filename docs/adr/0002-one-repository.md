@@ -2,7 +2,7 @@
 
 - **State:** Accepted
 - **Date:** 2026-12-24
-- **Rests on:** the owner's words "so i can create a repo" (one repository), confirmed on the architecture page the same day ([owner decision 0002](../owner-decisions/0002-one-repository.md)); one builder works on all parts
+- **Rests on:** the owner's words "so i can create a repo" (one repository), confirmed on the architecture page the same day ([owner decision 0002](../client-decisions/0002-one-repository.md)); one builder works on all parts
 
 ## Decision
 

@@ -2,7 +2,7 @@
 @import 'tailwindcss' source('..');
 
 /*
- * The Atelier look. Every value comes from docs/design/atelier.md and lives only here.
+ * The Atelier look. Every value comes from docs/design/README.md and lives only here.
  * The defaults of Tailwind are cleared first, so no other colour, typeface, text size,
  * shadow or rounded corner can be used by accident.
  */

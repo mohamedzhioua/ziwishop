@@ -5,7 +5,7 @@ on 2026-12-24, and behind it from `docs/research/04-features-seen-on-real-shops.
 "Seen in" says in how many real shops we saw it. Nothing here is invented: an idea that was not seen is marked
 **idea**. The last column is the step of [the roadmap](../work/ROADMAP.md) that builds it.
 
-A need changes only when the owner decides it. Record his words in [owner decisions](owner-decisions/), write the new
+A need changes only when the owner decides it. Record his words in [owner decisions](client-decisions/), write the new
 text here, and name the record in the same line, as "owner decision" with its number. A need that is dropped keeps its
 line, which then begins with "Dropped". A new need takes the number after the highest of its letter.
 

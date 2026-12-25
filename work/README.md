@@ -42,5 +42,5 @@ makers' docs of that day.
 ## Find old work
 
 - What was done: [the index](INDEX.md), then the file.
-- Every file about a subject: `git grep -il "a word" -- work docs/decisions docs/owner-decisions`
+- Every file about a subject: `git grep -il "a word" -- work docs/adr docs/client-decisions`
 - The code of one piece of work: `git log --oneline --grep "Work: plan-08"`

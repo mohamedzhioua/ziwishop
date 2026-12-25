@@ -25,7 +25,7 @@ shop page and in the admin, in three languages.
 
 - [ ] **The step's test:** one product shows in the shop and in the admin, and both get it from the database.
 - [ ] One command starts PostgreSQL 18, open to this machine only. `GET /api/health/ready` says that the database answers, and says that it does not when it is stopped. Both are tested.
-- [ ] The three tests of [decision 0005](../../../docs/decisions/0005-prisma-version-by-test.md) ran on Prisma 8. Their result is written there: 8 is taken, or 7 with the failing test named.
+- [ ] The three tests of [decision 0005](../../../docs/adr/0005-prisma-version-by-test.md) ran on Prisma 8. Their result is written there: 8 is taken, or 7 with the failing test named.
 - [ ] A command fills in one product with two colours and three sizes: six variants, each with its own code. (R1)
 - [ ] Each variant has its price as a whole number of the smallest coin, with its currency. The same test runs with a currency of two decimals and one of three. (R4)
 - [ ] The product's name and description are kept once per language, so that D23 needs no new table in plan 02.
@@ -37,7 +37,7 @@ shop page and in the admin, in three languages.
 ## Slices
 
 1. **Database up.** The file that starts PostgreSQL, its address among the API's settings, the ready route, and the same database beside the check on GitHub.
-2. **The Prisma choice.** The three tests, in a scratch folder. Record the result. Read and add the makers' skills of the chosen version: [the list](../../../docs/reference/agent-material.md) names them.
+2. **The Prisma choice.** The three tests, in a scratch folder. Record the result. Read and add the makers' skills of the chosen version: [the list](../../../docs/reference/agent-skills.md) names them.
 3. **First tables.** Product, its texts per language, colour, size, variant with its price. The first migration, and the command that fills in the product.
 4. **API.** The product list and one product, in the module catalogue. The contract and the client in the same commit.
 5. **Shop front.** The product page in the Atelier look, with the sample photographs.

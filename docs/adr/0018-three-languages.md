@@ -2,7 +2,7 @@
 
 - **State:** Accepted
 - **Date:** 2026-12-24
-- **Rests on:** [owner decision 0003](../owner-decisions/0003-three-languages.md); needs S21, D22 and D23; the architecture page he approved, part 4
+- **Rests on:** [owner decision 0003](../client-decisions/0003-three-languages.md); needs S21, D22 and D23; the architecture page he approved, part 4
 
 ## Decision
 

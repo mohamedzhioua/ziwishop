@@ -199,12 +199,12 @@ async function checkChangedNeeds({ git, files, read }, { base, there, changes },
   const before = requirements(pages, (page) => old.get(page))
   const now = requirements(files, read)
   const known = new Set(there)
-  const decisions = files.filter((file) => /^docs\/owner-decisions\/.+\.md$/.test(file) && !known.has(file))
+  const decisions = files.filter((file) => /^docs\/client-decisions\/.+\.md$/.test(file) && !known.has(file))
   const texts = decisions.map((file) => read(file) ?? '')
   for (const need of undecidedNeeds(before, now, texts)) {
     const what = now.has(need) ? 'does not say what it says on main' : 'is gone'
     const fix = 'put it back, or record what the owner said, with its number at the start of a line under "Changes"'
-    fail('need-changed', `${need} ${what}, and no new file in docs/owner-decisions/ changes it: ${fix}`)
+    fail('need-changed', `${need} ${what}, and no new file in docs/client-decisions/ changes it: ${fix}`)
   }
 }
 

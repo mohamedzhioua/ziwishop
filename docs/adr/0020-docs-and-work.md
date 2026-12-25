@@ -2,7 +2,7 @@
 
 - **State:** Accepted
 - **Date:** 2026-12-24
-- **Rests on:** [owner decision 0005](../owner-decisions/0005-build-the-starter.md); the folders of his other projects; the starter base of the zhioua-os plugin; the architecture page he approved, part 3
+- **Rests on:** [owner decision 0005](../client-decisions/0005-build-the-starter.md); the folders of his other projects; the starter base of the zhioua-os plugin; the architecture page he approved, part 3
 
 ## Decision
 

@@ -1,7 +1,7 @@
 # Styling
 
 - **Shop front:** only the names of the Atelier look, such as `bg-page`, `text-muted`, `text-h1`. They are set once, in
-  `apps/storefront/src/app/globals.css`, from [the look](../design/atelier.md). The colours and sizes that Tailwind brings
+  `apps/storefront/src/app/globals.css`, from [the look](../design/README.md). The colours and sizes that Tailwind brings
   are switched off there, so another one cannot be used by accident.
 - **Admin:** plain, white on light grey, colour only for states. Its names are in `apps/admin/src/styles.css`.
 - A value that is missing is added to that one file, with its reason in the look. It is not written into a page.

@@ -15,8 +15,8 @@ const RED = [
   [
     'a link that leads nowhere',
     'dead-link',
-    'docs/CONTEXT.md:4 leads to gone.md',
-    (r) => r.add('docs/CONTEXT.md', '[x](gone.md)\n'),
+    'GLOSSARY.md:4 leads to gone.md',
+    (r) => r.add('GLOSSARY.md', '[x](gone.md)\n'),
   ],
   [
     'a dead link in a plan that waits',
@@ -60,12 +60,7 @@ const RED = [
     'docs/how-to/',
     (r) => r.put('docs/how-to/a.md', '# New\n\nText.\n'),
   ],
-  [
-    'a page that says nothing',
-    'empty-page',
-    'docs/CONTEXT.md',
-    (r) => r.put('docs/CONTEXT.md', '# Words\n\n*Write here.*\n'),
-  ],
+  ['a page that says nothing', 'empty-page', 'GLOSSARY.md', (r) => r.put('GLOSSARY.md', '# Words\n\n*Write here.*\n')],
   ['a part without a page', 'part-readme', 'apps/web/: no README.md', (r) => r.drop('apps/web/README.md')],
   [
     'a page of a part without one of its headings',
@@ -101,8 +96,8 @@ const RED = [
   [
     'the words over 300 lines',
     'too-long',
-    'docs/CONTEXT.md: 303 lines, limit 300',
-    (r) => r.add('docs/CONTEXT.md', lines(300)),
+    'GLOSSARY.md: 303 lines, limit 300',
+    (r) => r.add('GLOSSARY.md', lines(300)),
   ],
   [
     'a ticket over 100 lines',
@@ -116,18 +111,8 @@ const RED = [
     'KiB, limit 24 KiB',
     (r) => r.add('work/README.md', `${'word '.repeat(6000)}\n`),
   ],
-  [
-    'a decision without a number',
-    'name',
-    'docs/decisions/new.md: call it NNNN-',
-    (r) => r.put('docs/decisions/new.md', '# New\n'),
-  ],
-  [
-    'two decisions with one number',
-    'name',
-    'share a number',
-    (r) => r.put('docs/decisions/0001-another.md', '# 0001\n'),
-  ],
+  ['a decision without a number', 'name', 'docs/adr/new.md: call it NNNN-', (r) => r.put('docs/adr/new.md', '# New\n')],
+  ['two decisions with one number', 'name', 'share a number', (r) => r.put('docs/adr/0001-another.md', '# 0001\n')],
   [
     'two needs with one number',
     'need-twice',
@@ -143,14 +128,14 @@ const RED = [
   [
     'a package without a row',
     'version-row',
-    'apps/api/package.json has zod at 4.6.7, and in docs/reference/versions.md it has no row',
-    (r) => r.edit('docs/reference/versions.md', '| zod | 4.6.7 |\n', ''),
+    'apps/api/package.json has zod at 4.6.7, and in docs/reference/docs-sources.md it has no row',
+    (r) => r.edit('docs/reference/docs-sources.md', '| zod | 4.6.7 |\n', ''),
   ],
   [
     'a package whose row has another version',
     'version-row',
     'its row says 4.6.0',
-    (r) => r.edit('docs/reference/versions.md', '4.6.7', '4.6.0'),
+    (r) => r.edit('docs/reference/docs-sources.md', '4.6.7', '4.6.0'),
   ],
 ]
 
@@ -194,7 +179,7 @@ describe('docs:check', { concurrency: 4 }, () => {
     work.add('AGENTS.md', '\n<!-- BEGIN:tool -->\nRead `docs/gone.md` and [x](gone.md).\n<!-- END:tool -->\n')
     work.add(
       'AGENTS.md',
-      '\n- Never write `docs/secret.md`,\n  nor `docs/other.md`.\n- Copy `docs/decisions/NNNN-words.md`.\n',
+      '\n- Never write `docs/secret.md`,\n  nor `docs/other.md`.\n- Copy `docs/adr/NNNN-words.md`.\n',
     )
     work.add('work/plans/active/01-first.md', '\n> See [this](gone.md).\n')
     assert.deepEqual((await work.docs()).fails, [])

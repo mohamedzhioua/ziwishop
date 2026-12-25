@@ -2,7 +2,7 @@ import { defineRouting } from 'next-intl/routing'
 
 export const routing = defineRouting({
   locales: ['ar', 'fr', 'en'],
-  // For a browser that asks for none of the three (docs/decisions/0018-three-languages.md).
+  // For a browser that asks for none of the three (docs/adr/0018-three-languages.md).
   defaultLocale: 'en',
   // The address says the language, and "/" follows the reader's browser: nothing has to be kept in a cookie.
   localeCookie: false,

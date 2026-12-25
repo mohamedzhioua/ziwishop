@@ -13,6 +13,6 @@ And after the architecture page:
 ## Changes
 
 - Nothing in the needs.
-- The repository is `ziwishop`, and it is public. It holds the three apps ([decision 0002](../decisions/0002-one-repository.md)).
+- The repository is `ziwishop`, and it is public. It holds the three apps ([decision 0002](../adr/0002-one-repository.md)).
 - The page also recommended his usual code style (no semicolons, single quotes, 120 columns) and to keep the lint file of
   the admin as it was: both are done.

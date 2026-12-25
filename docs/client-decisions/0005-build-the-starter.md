@@ -16,7 +16,7 @@ The words in square brackets stand for the names he wrote: this repository is pu
 
 - Nothing in the needs.
 - The starter is built as the page showed it: plans 08, 09 and 10. The shape of `docs/` and `work/` is
-  [decision 0020](../decisions/0020-docs-and-work.md).
-- Each app holds the skills its makers publish: [decision 0021](../decisions/0021-makers-skills.md).
+  [decision 0020](../adr/0020-docs-and-work.md).
+- Each app holds the skills its makers publish: [decision 0021](../adr/0021-makers-skills.md).
 - "Do what was recommended" takes the four suggested answers of the page: the admin in three languages too, English when
   a browser asks for none of the three, `use-intl` for the admin, and the check on GitHub from now on.

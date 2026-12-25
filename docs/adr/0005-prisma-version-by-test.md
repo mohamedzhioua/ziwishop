@@ -23,4 +23,4 @@ All three pass: we start on 8. One fails: we use 7.10.1, which is supported for 
 ## What follows
 
 Nothing of Prisma is installed yet. Prisma 8 ships its own agent skills inside its packages; Prisma 7's are added
-with `npx skills add prisma/skills` (`reference/agent-material.md`).
+with `npx skills add prisma/skills` (`reference/agent-skills.md`).

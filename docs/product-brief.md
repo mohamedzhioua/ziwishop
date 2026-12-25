@@ -9,7 +9,7 @@ ZIWI is an online clothes shop with its own admin. It replaces the old practice 
 
 A shop of the same class as the fashion shops we studied (Mango, Les Deux, NN07, Buck Mason, Zara and others),
 built as our own code, that the owner can own and show. It is not a goal to sell within weeks. If that becomes the
-goal, a ready engine (Shopify or Medusa) is the better road: see [decision 0001](decisions/0001-own-code-one-core.md).
+goal, a ready engine (Shopify or Medusa) is the better road: see [decision 0001](adr/0001-own-code-one-core.md).
 
 ## Who uses it
 
@@ -36,7 +36,7 @@ several warehouses, a marketplace. They are listed as Next or Later in [requirem
 ## The look
 
 **Atelier**: a warm off-white page, near-black text, one bottle green, a serif for titles, large photographs.
-It comes from real shops (Les Deux, NN07, Buck Mason). See [design/atelier.md](design/atelier.md).
+It comes from real shops (Les Deux, NN07, Buck Mason). See [design/README.md](design/README.md).
 
 ## What is still open
 
@@ -45,7 +45,7 @@ women, a physical shop. Each has an assumption we work with until he answers: [o
 
 ## Where this comes from
 
-- The owner's words: [his requests](../work/requests/2026-12-24-owner-requests.md) and [his decisions](owner-decisions/).
+- The owner's words: [his requests](../work/requests/2026-12-24-owner-requests.md) and [his decisions](client-decisions/).
 - The research of 2026-12-24: `docs/research/` (four reports).
 - The concept page he accepted: <https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD>. On 2026-12-24 he wrote
   "im with everything recomended".

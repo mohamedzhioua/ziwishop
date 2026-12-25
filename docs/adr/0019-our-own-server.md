@@ -2,7 +2,7 @@
 
 - **State:** Accepted. Replaces 0017
 - **Date:** 2026-12-24
-- **Rests on:** [owner decision 0004](../owner-decisions/0004-our-own-server.md); the architecture page he approved, part 5
+- **Rests on:** [owner decision 0004](../client-decisions/0004-our-own-server.md); the architecture page he approved, part 5
 
 ## Decision
 
@@ -25,5 +25,5 @@ the shape his portfolio already has there: containers behind nginx, deployed fro
 ## What follows
 
 We carry what a host would carry: updates of the server, certificates, backups, and a restore that was really tried.
-[The deployment page](../deployment/README.md) lists what step 7 must still prove. The server already carries live sites,
+[The deployment page](../devops-ci-note.md) lists what step 7 must still prove. The server already carries live sites,
 so its free memory and disk are checked before anything is added.

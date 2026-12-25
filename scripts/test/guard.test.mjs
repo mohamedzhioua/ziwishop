@@ -131,7 +131,7 @@ const TABLE = [
     '.claude/worktrees/x/.github/workflows/verify.yml',
   ]),
   ...files('T6', WRITERS, null, [
-    'docs/deployment/README.md',
+    'docs/devops-ci-note.md',
     'infra/docker/compose.yaml',
     'apps/api/Dockerfile',
     '.dockerignore',

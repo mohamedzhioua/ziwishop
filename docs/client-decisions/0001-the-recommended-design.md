@@ -9,7 +9,7 @@ Who and when: the owner, 2026-12-24, in the chat, after the concept page
 ## Changes
 
 - Nothing in the needs: it accepts the lists of [the requirements](../requirements.md) as they were shown.
-- It accepts the look ([decision 0013](../decisions/0013-look-atelier.md)), our own code with NestJS, Next.js and React
-  ([0001](../decisions/0001-own-code-one-core.md), [0003](../decisions/0003-api-nestjs-fastify.md),
-  [0006](../decisions/0006-storefront-nextjs.md), [0007](../decisions/0007-admin-vite-react.md)), and the name ZIWI
-  ([0014](../decisions/0014-name.md)).
+- It accepts the look ([decision 0013](../adr/0013-look-atelier.md)), our own code with NestJS, Next.js and React
+  ([0001](../adr/0001-own-code-one-core.md), [0003](../adr/0003-api-nestjs-fastify.md),
+  [0006](../adr/0006-storefront-nextjs.md), [0007](../adr/0007-admin-vite-react.md)), and the name ZIWI
+  ([0014](../adr/0014-name.md)).

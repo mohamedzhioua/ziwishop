@@ -2,7 +2,7 @@
 
 A skill is a folder of instructions that an agent opens when the work calls for it. These come from the makers of our
 tools. They are copied unchanged, each was read whole before it went in, and our own rules win where they differ
-([decision 0021](../decisions/0021-makers-skills.md)): the "Here:" lines in the `AGENTS.md` of the app say where.
+([decision 0021](../adr/0021-makers-skills.md)): the "Here:" lines in the `AGENTS.md` of the app say where.
 
 Each app has them twice: `.agents/skills/` for Codex, and a copy in `.claude/skills/` for Claude Code, written by
 `pnpm run agents:sync`.
@@ -23,7 +23,7 @@ Each app has them twice: `.agents/skills/` for Codex, and a copy in `.claude/ski
 | Admin      | `router-core`                  | TanStack, inside `@tanstack/router-core`                                                | 1.173.1                                                        | MIT                     |
 
 The contract client has none: hey-api publishes no skill. Zod, Fastify, Vite, Vitest, React and Tailwind have none either,
-or we found none: their guides are in [versions.md](versions.md). next-intl publishes no skill, but its docs give advice
+or we found none: their guides are in [docs-sources.md](docs-sources.md). next-intl publishes no skill, but its docs give advice
 for agents: what holds for us is in [three languages](../conventions/languages.md).
 
 ## Links that lead nowhere

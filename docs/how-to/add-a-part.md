@@ -6,7 +6,7 @@ A part is one folder with one job: an app, a package, or a module of the API. `p
 ## A module in the API
 
 1. A plan the owner approved must ask for it. The ten modules are listed in [the C4 model](../architecture/c4-model.md).
-2. Make the folder under `apps/api/src/modules/`, with the module's name from [the glossary](../CONTEXT.md). Copy
+2. Make the folder under `apps/api/src/modules/`, with the module's name from [the glossary](../../GLOSSARY.md). Copy
    [the form](../templates/part-readme.md) into it as `README.md` and write the purpose first, in one sentence: the map
    copies it.
 3. Write the test that shows what the module must do, see it fail, then write the code.

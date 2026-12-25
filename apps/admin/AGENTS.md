@@ -5,7 +5,7 @@ and where things are.
 
 ## The makers' skills in this folder
 
-They are copied unchanged from the installed packages of TanStack ([the list](../../docs/reference/agent-material.md)).
+They are copied unchanged from the installed packages of TanStack ([the list](../../docs/reference/agent-skills.md)).
 They write for every project; **where they differ from the lines below, the lines below win.**
 
 | Skill           | Open it when you                                                                                            |

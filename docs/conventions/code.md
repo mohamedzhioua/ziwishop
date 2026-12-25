@@ -3,7 +3,7 @@
 What a tool can check is checked by the tool. This page holds the rest. When a rule here can become a lint rule, move it
 there and take it out here.
 
-- Names use the words of [the glossary](../CONTEXT.md), so that the code and the owner say the same thing. "Bag", not
+- Names use the words of [the glossary](../../GLOSSARY.md), so that the code and the owner say the same thing. "Bag", not
   cart. "Variant", not item.
 - TypeScript everywhere, strict. No `any` without a comment that says why.
 - Each part has one job. A part that needs "and" to say its purpose is two parts.

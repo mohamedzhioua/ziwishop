@@ -618,7 +618,7 @@ function workIndex({ tracked, read }) {
   const finished = naming(done)
   const open = naming(work.filter((item) => item.state !== 'done'))
   const roadmap = new Set(needsIn(prose(read('work/ROADMAP.md') ?? '')))
-  const records = tracked.filter((file) => /^docs\/decisions\/.+\.md$/.test(file) && !file.endsWith(`/${FORM}`))
+  const records = tracked.filter((file) => /^docs\/adr\/.+\.md$/.test(file) && !file.endsWith(`/${FORM}`))
   const decided = new Set(records.flatMap((file) => needsIn(read(file) ?? '')))
   const places = [
     ['Built, with a test', (need) => tested.has(need) && (finished.has(need) || !open.has(need))],

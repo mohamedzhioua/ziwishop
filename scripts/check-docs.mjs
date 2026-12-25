@@ -4,7 +4,7 @@
 // and needs, needs that an owner decision changed, and the version of each package. It writes nothing. Each problem is one
 // line that says what is wrong, where, and what to do; a note never fails. It comes from the zhioua-os starter base.
 //
-// It reads the living pages: AGENTS.md and CLAUDE.md of the repository and of each app, README.md, docs/, work/ and each
+// It reads the living pages: AGENTS.md and CLAUDE.md of the repository and of each app, README.md, GLOSSARY.md, docs/, work/ and each
 // part's page. Forms, decisions, research, requests, done/ and the generated pages are left out: nobody rewrites them.
 // When a rule here refuses right work twice, docs/how-to/grow.md says what to do.
 import { Buffer } from 'node:buffer'
@@ -36,11 +36,11 @@ import { pathMatcher } from './verify.mjs'
 
 export const USAGE = 'usage: pnpm run docs:check'
 const DOCS_INDEX = 'docs/README.md'
-const VERSIONS = 'docs/reference/versions.md'
+const VERSIONS = 'docs/reference/docs-sources.md'
 const HEADINGS = ['Purpose', 'What others may use', 'Rules for this part', 'Check', 'What can fail']
 const LEFT_OUT = [
-  'docs/decisions/',
-  'docs/owner-decisions/',
+  'docs/adr/',
+  'docs/client-decisions/',
   'docs/research/',
   'docs/templates/',
   'work/plans/done/',
@@ -55,7 +55,7 @@ const isWork = (page) => /^work\/(?:plans|tickets)\//.test(page)
 const isGuide = (page) => /(?:^|\/)(?:AGENTS|CLAUDE)\.md$/.test(page)
 const isLiving = (file) =>
   /^(?:(?:apps|packages)\/[^/]+\/)?(?:AGENTS|CLAUDE)\.md$/.test(file) ||
-  file === 'README.md' ||
+  ['README.md', 'GLOSSARY.md'].includes(file) ||
   (/^(?:docs|work)\/.*\.md$/.test(file) &&
     ![MAP, INDEX].includes(file) &&
     !/(?:^|\/)CHANGELOG\.md$/.test(file) &&
@@ -69,7 +69,7 @@ function limitOf(page, isPartPage) {
   if (page === 'work/ROADMAP.md') return [300, 32, 'join lines']
   if (page.startsWith('work/tickets/')) return [100, 12, 'cut the ticket in two, or write a plan']
   if (page.startsWith('work/plans/')) return [300, 32, 'cut it into two plans']
-  if (/^docs\/(?:requirements|CONTEXT)[^/]*\.md$|^docs\/open-questions\.md$/.test(page)) {
+  if (/^docs\/requirements[^/]*\.md$|^docs\/open-questions\.md$|^GLOSSARY\.md$/.test(page)) {
     return [300, 32, 'cut it by area, such as docs/requirements-billing.md']
   }
   if (page.startsWith('docs/reference/')) return null
@@ -274,7 +274,7 @@ function checkNeeds({ files, read }, fail) {
     }
   }
   for (const file of files) {
-    const number = /^docs\/owner-decisions\/(?:.+\/)?(\d{4})-[^/]*\.md$/.exec(file)?.[1]
+    const number = /^docs\/client-decisions\/(?:.+\/)?(\d{4})-[^/]*\.md$/.exec(file)?.[1]
     if (!number) continue
     for (const need of changedNeeds(read(file) ?? '')) {
       const { file: page, text } = needs.get(need) ?? { file: 'docs/requirements.md', text: '' }
@@ -287,7 +287,7 @@ function checkNeeds({ files, read }, fail) {
   }
 }
 
-// Every package of every package.json has a row in docs/reference/versions.md, and the row says the version in use.
+// Every package of every package.json has a row in docs/reference/docs-sources.md, and the row says the version in use.
 function checkVersions({ files, read }, fail) {
   const rows = new Map()
   for (const line of prose(read(VERSIONS) ?? '').split('\n')) {
@@ -457,7 +457,7 @@ async function check(project, { fail, note }) {
   checkParts(parts, read, fail)
   await checkBorders(project, parts, fail)
   checkSizes(pages, partPages, read, { fail, note })
-  for (const folder of ['docs/decisions/', 'docs/owner-decisions/']) {
+  for (const folder of ['docs/adr/', 'docs/client-decisions/']) {
     for (const text of nameProblems(
       files.filter((file) => file.startsWith(folder)),
       4,

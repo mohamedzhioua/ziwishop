@@ -3,7 +3,7 @@
 The releases here are newer than what an AI remembers. Before you use a package you have not used in this project, open
 its guide.
 
-The rule ([decision 0015](../decisions/0015-versions.md)): the newest stable release that is at least one day old, written
+The rule ([decision 0015](../adr/0015-versions.md)): the newest stable release that is at least one day old, written
 as an exact number. Adding or updating a package is ask first, and changes its row here in the same commit: a check refuses
 one without the other. All rows were read from the npm
 registry on 2026-12-24, where nothing else is said.
