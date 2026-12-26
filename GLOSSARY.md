@@ -10,7 +10,8 @@ One word for one thing, in the code, the admin and the docs.
 | Variant          | One product in one colour and one size. The thing that is sold, stocked and priced.     |
 | SKU              | The code of a variant.                                                                  |
 | Colour           | A colour of a product. Pictures belong to a colour.                                     |
-| Size             | A size of a product (S, M, 42). Sold-out sizes stay visible.                            |
+| Address          | The last part of the link to a colour in the shop: `merino-crew-neck-navy`.             |
+| Size             | S, M, 42: one list for all products, from small to large. Sold-out sizes stay visible.  |
 | Size guide       | A table of garment measurements for a group of products.                                |
 | Category         | Where a product sits in the menu: person, then type.                                    |
 | Collection       | A hand-made group of products for a page or a campaign.                                 |

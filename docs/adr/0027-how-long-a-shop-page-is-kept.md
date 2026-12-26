@@ -32,6 +32,8 @@ staff save.
 
 ## What follows
 
-A "not found" is kept as well: an address that somebody asked for too early needs a minute and one more visit. A page that
-nobody opened for a day shows its old price to one visitor. Kept pages lie on the disk of the server until the next build,
+A "not found" is kept as well: an address that somebody asked for too early needs a minute, and then one visit that makes it new.
+A page that nobody opened for a day shows its old price to one visitor. A browser keeps a page that it opened or loaded ahead for
+5 more minutes (`staleTimes`, a default of Next.js), so a change can reach a buyer 6 minutes late. The list for search engines
+asks for all products each time, which is too slow with 2,000 of them (plan 02). Kept pages lie on the disk of the server until the next build,
 those of unknown addresses too, so nginx has to limit how often one visitor may ask (plan 07).

@@ -1,7 +1,7 @@
 // use prisma-8
 //
 // The tables of the shop. After a change here: write the two files beside this one again, plan the migration, apply it,
-// and commit all of it (`AGENTS.md` of this app has the steps). What each table is for: docs/architecture/data-model.md.
+// and commit all of it (docs/how-to/change-a-table.md has the steps). What each table is for: docs/architecture/data-model.md.
 
 // `index: false` stands where a key or an index below already begins with the same column.
 

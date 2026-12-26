@@ -4,18 +4,17 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 ## Start here
 
-[Plan 01](plans/active/01-first-product.md), the first product, is built on the branch `01-first-product`. Next:
+[Plan 01](plans/done/01-first-product.md), the first product, is done and on `main`. Next:
 
-1. A fresh reader goes through the whole difference to `main`. What is true of the findings is repaired.
-2. The proof, the pull request, and the merge with a merge commit when the check on GitHub is green.
-3. The release `v0.2.0`: [the three lines](../docs/how-to/release.md).
-4. [Plan 02](plans/active/02-products-and-stock.md): read by a fresh reader against the code of today, corrected, approved, built.
+1. The release `v0.2.0`, when `git tag` does not show it yet: [the three lines](../docs/how-to/release.md).
+2. [Plan 02](plans/active/02-products-and-stock.md), products and stock. First a new page about orders and stock in docs/architecture,
+   its part on stock. Then a fresh reader compares the plan with the code of today, it is corrected and approved, and built.
 
 ## Done in the last session
 
-- `v0.1.0` is released. On GitHub nothing comes to `main` without a green check, and a tag never moves.
 - One product goes the whole way: the database, the API, its page in the shop, the list in the admin, in three languages.
 - The list of pages for search engines, and the Arabic typefaces.
+- Four fresh readers went through the change. What was true is repaired; the rest stands in the log of plan 01.
 
 ## Waiting for the owner
 
@@ -29,7 +28,7 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 - The tests of the two fronts start the built API. Build it first; `pnpm verify` does.
 - The Arabic and French texts are drafts. Nobody who reads them every day has checked them.
 - Each page of the shop's list reads the prices of all products: 0.9 seconds on a laptop with 2,000 products. The list for
-  search engines asks for all pages, one after the other. Plan 02 builds its list pages on it, so look at it there.
+  search engines asks for all pages, one after the other, and then takes 30 to 48 seconds or fails. Plan 02 repairs it.
 - `scripts/guard.mjs` has its own copy of the rule on unfilled forms, and it still knows only `*`. Only the owner opens that
   file.
 
@@ -47,3 +46,5 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 - Ask before the rarer forms as well: `pnpm dedupe`, `pnpm audit --fix`, `npm ci`, a merge through `gh api`.
 - The lint also refuses a bare sentence in `aria-label`, `alt` and `placeholder`.
 - A note when somebody takes an entry off the list `judges` in `package.json`.
+- A run of the tests drops the test databases that a stopped run left behind.
+- The tests of the two fronts copy the built database as those of the API do, and do not run the tool of Prisma each time.

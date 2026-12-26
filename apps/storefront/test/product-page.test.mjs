@@ -21,6 +21,7 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
   let shop
   before(async () => {
     shop = await startShop({ API_URL: api.origin })
+    await api.fill('first', word)
   })
   after(async () => {
     shop?.stop()
@@ -34,7 +35,6 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
   }
 
   test('shows name, text, colours, sizes and price in the language of the address, also of a product added after the build', async () => {
-    await api.fill('first', word)
     for (const { language, name, line, colour, other, from, large } of [
       {
         language: 'ar',
@@ -99,6 +99,7 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
   })
 
   test('is kept for a minute', async () => {
+    await open(`/en${navy}`)
     const { response } = await open(`/en${navy}`)
 
     assert.equal(response.headers.get('x-nextjs-cache'), 'HIT')
@@ -120,6 +121,7 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
   })
 
   test('opens from what was kept while the API is down; any other page fails, is not kept, and opens when the API is back', async () => {
+    await open(`/en${navy}`)
     await api.stop()
     assert.equal((await open(`/en${navy}`)).response.status, 200)
 

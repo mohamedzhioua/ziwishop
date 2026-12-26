@@ -60,8 +60,9 @@ open points.
 | Its size guide, of its category or its own (step 2) | Height of the model and the size worn (step 2)       | Its stock at each place (step 2)     |
 
 **An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
-lower case, accents taken off, the letters and digits of any alphabet kept as they are, each run of other signs one `-`, and
-`-2`, `-3` at its end when it is taken. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
+lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each
+run of other signs one `-`, and `-2`, `-3` at its end when it is taken. A long name is cut between two words: the product's after
+at most 60 letters, the colour's after at most 30. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
 a link that somebody saved still works (0023).
 
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.

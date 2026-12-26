@@ -14,6 +14,8 @@ describe('the address of a colour', () => {
     { names: ['!!!', 'Navy'], address: 'navy' },
     { names: ['long '.repeat(13), 'Navy'], address: `${'long-'.repeat(12)}navy` },
     { names: ['x'.repeat(70), 'y'.repeat(40)], address: `${'x'.repeat(60)}-${'y'.repeat(30)}` },
+    { names: ['𝐚'.repeat(70), 'Navy'], address: `${'𝐚'.repeat(30)}-navy` },
+    { names: [`x${'𝐚'.repeat(70)}`, 'Navy'], address: `x${'𝐚'.repeat(29)}-navy` },
   ])('made from $names is "$address"', ({ names: [product, colour], address }) => {
     expect(addressFrom(product!, colour!)).toBe(address)
   })

@@ -7,6 +7,9 @@ Accepted by the owner on 2026-12-24. The concept page shows it live: <https://cl
 Real shops, seen as pictures on 2026-12-24: **Les Deux**, **NN07** and **Buck Mason**. Colours were measured from
 their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, Buck Mason bar `#F3F1EF`.
 
+The page of a product follows the concept page. From **ASKET**, seen on 2026-12-26, it takes that each colour has a page of its
+own with the colour in its title.
+
 ## The rules
 
 1. The page has almost no colour. The photographs bring the colour.

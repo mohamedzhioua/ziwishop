@@ -2,8 +2,9 @@
  * The address of a colour, from the names of the product and the colour: lower case, accents taken off, the letters and
  * digits of every alphabet kept, each run of other signs one "-" (decision 0023).
  *
- * With a number at its end it stays under 100 letters: Fastify refuses a longer one. The shop front keeps a page in a file
- * with this name, and Linux takes 255 bytes: enough for Arabic with two bytes a letter, not for Chinese with three.
+ * With a number at its end its `length` stays under 100: Fastify refuses a longer one, and counts as `length` does. A rare
+ * letter, such as a bold one from social media, counts as two. The shop front keeps a page in a file with this name, and
+ * Linux takes 255 bytes: enough for Arabic with two bytes a letter, not for Chinese with three.
  */
 export function addressFrom(product: string, colour: string): string {
   return [part(product, 60), part(colour, 30)].filter((name) => name !== '').join('-')
@@ -18,9 +19,8 @@ function part(name: string, longest: number): string {
     .normalize('NFC')
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
     .replace(/^-|-$/g, '')
-  const letters = [...words]
-  if (letters.length <= longest) return words
-  // Cut between two words. The first word alone may be too long: then inside it.
-  const whole = letters.slice(0, longest + 1).join('')
-  return whole.includes('-') ? whole.slice(0, whole.lastIndexOf('-')) : letters.slice(0, longest).join('')
+  if (words.length <= longest) return words
+  // Cut between two words. The first word alone may be too long: then inside it, but never through a letter that counts as two.
+  const end = words.slice(0, longest + 1).lastIndexOf('-')
+  return end > 0 ? words.slice(0, end) : words.slice(0, longest).replace(/[\ud800-\udbff]$/, '')
 }

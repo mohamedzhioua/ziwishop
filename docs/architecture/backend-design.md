@@ -97,7 +97,7 @@ A question passes these stations, in this order:
 | 3. Who may         | A route for staff is open only to a role that may use it                | "forbidden"                          | 7     |
 | 4. Well formed     | zod, one tool for all routes, checks each value                         | 400, and it names the fields         | today |
 | 5. The rule        | The service decides: is there such a product, is a piece free?          | 404, or an error with its own `type` | today |
-| 6. One transaction | All changes are made together, or none                                  | Nothing was changed                  | today |
+| 6. One transaction | All changes are made together, or none (no route writes before step 2)  | Nothing was changed                  | today |
 | 7. The answer      | The facts, or an error. Every error leaves in one form                  | A fault of the server itself: 500    | today |
 
 **The first station is no lock.** It only tells a browser whether another page may read the answer. The question is carried out
