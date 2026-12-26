@@ -15,7 +15,8 @@
     "openapi:emit": "pnpm run build && node scripts/openapi.mjs emit",
     "openapi:check": "pnpm run build && node scripts/openapi.mjs check",
     "schema:write": "node scripts/prisma.mjs contract emit",
-    "database:migrate": "node scripts/prisma.mjs db migrate"
+    "database:migrate": "node scripts/prisma.mjs db migrate",
+    "database:fill": "pnpm run build && node --env-file-if-exists=.env dist/fill.js"
   },
   "dependencies": {
     "@nestjs/common": "12.7.6",

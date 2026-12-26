@@ -15,10 +15,14 @@ const connectTo = (url: string) =>
     poolOptions: { connectionTimeoutMillis: PATIENCE },
   })
 
+type Client = ReturnType<typeof connectTo>
+/** What `client.transaction()` hands out. Who gets one sends every query through it. */
+export type Transaction = Parameters<Parameters<Client['transaction']>[0]>[0]
+
 /** The one way to the database. It connects at the first query, so the API starts without a database. */
 @Injectable()
 export class Database implements OnApplicationShutdown {
-  readonly client: ReturnType<typeof connectTo>
+  readonly client: Client
 
   constructor(url: string) {
     this.client = connectTo(url)

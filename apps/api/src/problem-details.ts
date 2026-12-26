@@ -1,10 +1,36 @@
 import { STATUS_CODES, type ServerResponse } from 'node:http'
 import type { Socket } from 'node:net'
-import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common'
+import {
+  BadRequestException,
+  Catch,
+  HttpException,
+  Logger,
+  type ArgumentsHost,
+  type ExceptionFilter,
+} from '@nestjs/common'
 import { HttpAdapterHost } from '@nestjs/core'
 import { ApiProperty } from '@nestjs/swagger'
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json'
+
+/**
+ * Why a value is wrong. A closed list, so that a front without words for one of them fails its type check. A schema gives
+ * its code as the text of its error: `z.int({ error: 'not-a-whole-number' satisfies FieldCode })`.
+ */
+export const FIELD_CODES = ['missing', 'unknown', 'not-a-whole-number', 'too-small', 'too-large', 'not-valid'] as const
+export type FieldCode = (typeof FIELD_CODES)[number]
+
+export class WrongField {
+  @ApiProperty({
+    type: String,
+    example: 'language',
+    description: 'The name of a parameter, or the path to a value in the body, such as `/variants/3/price`.',
+  })
+  field!: string
+
+  @ApiProperty({ enum: FIELD_CODES, enumName: 'FieldCode' })
+  code!: FieldCode
+}
 
 /** The body of every error answer (RFC 9457). */
 export class ProblemDetails {
@@ -19,6 +45,20 @@ export class ProblemDetails {
 
   @ApiProperty({ type: String, example: 'Cannot GET /api/unknown' })
   detail!: string
+
+  @ApiProperty({
+    type: [WrongField],
+    required: false,
+    description: 'Only with `/problems/wrong-value`: each wrong value.',
+  })
+  fields?: WrongField[]
+}
+
+/** A 400 that names every wrong value. */
+export class WrongValueException extends BadRequestException {
+  constructor(readonly fields: WrongField[]) {
+    super(fields.map(({ field, code }) => `${field}: ${code}`).join(', '))
+  }
 }
 
 /** The one place that decides what a caller may read: the message of a 5xx stays inside. */
@@ -40,6 +80,10 @@ export class ProblemDetailsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const problem =
       exception instanceof HttpException ? toProblem(exception.getStatus(), exception.message) : toProblem(500, '')
+    if (exception instanceof WrongValueException) {
+      problem.type = '/problems/wrong-value'
+      problem.fields = exception.fields
+    }
     if (problem.status >= 500) this.logger.error(exception)
 
     const { httpAdapter } = this.adapterHost

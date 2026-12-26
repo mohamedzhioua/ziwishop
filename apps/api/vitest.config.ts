@@ -27,6 +27,7 @@ const databaseLine: Reporter = {
 export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
+    globalSetup: there ? ['test/support/built-database.ts'] : [],
     tags: [{ name: 'database', description: 'Needs the PostgreSQL of compose.yaml.', skip: !there, timeout: 20_000 }],
     reporters: ['default', databaseLine],
   },

@@ -16,11 +16,191 @@ export type HealthReady = {
   status: 'ok'
 }
 
+/**
+ * The language whose text must always be there.
+ */
+export type Language = 'ar' | 'fr' | 'en'
+
+export type Money = {
+  /**
+   * In the smallest coin: 1999 with EUR is 19.99 euros.
+   */
+  amount: number
+  /**
+   * Three letters, as in ISO 4217.
+   */
+  currency: string
+}
+
+export type PricedColour = {
+  address: string
+  name: string
+  /**
+   * The lowest price among the variants of this colour.
+   */
+  lowestPrice: Money
+  /**
+   * False: the variants differ in price, so a page writes "from".
+   */
+  samePrice: boolean
+}
+
+export type ShopListedProduct = {
+  name: string
+  colours: Array<PricedColour>
+}
+
+export type ShopProductList = {
+  page: number
+  /**
+   * The most products on a page.
+   */
+  size: number
+  /**
+   * The products on all pages together.
+   */
+  total: number
+  /**
+   * The language whose text must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The newest first.
+   */
+  products: Array<ShopListedProduct>
+  /**
+   * The paths of the texts that are missing in the language asked for. They came from the main language.
+   */
+  inMainLanguage: Array<string>
+}
+
+export type ShopVariant = {
+  size: string
+  code: string
+  price: Money
+}
+
+export type ShopColour = {
+  address: string
+  name: string
+  /**
+   * The lowest price among the variants of this colour.
+   */
+  lowestPrice: Money
+  /**
+   * False: the variants differ in price, so a page writes "from".
+   */
+  samePrice: boolean
+  /**
+   * From the smallest size to the largest.
+   */
+  variants: Array<ShopVariant>
+}
+
+export type ColourLink = {
+  address: string
+  name: string
+}
+
+export type ShopProduct = {
+  name: string
+  description: string | null
+  /**
+   * The colour at the address asked for.
+   */
+  colour: ShopColour
+  otherColours: Array<ColourLink>
+  /**
+   * The language whose text must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The paths of the texts that are missing in the language asked for. They came from the main language.
+   */
+  inMainLanguage: Array<string>
+}
+
+export type ProductText = {
+  language: Language
+  name: string | null
+  description: string | null
+}
+
+export type ColourText = {
+  language: Language
+  name: string | null
+}
+
+export type AdminVariant = {
+  id: string
+  size: string
+  code: string
+  /**
+   * Null: no price holds today, so the shop does not show it.
+   */
+  price: Money | null
+}
+
+export type AdminColour = {
+  address: string
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<ColourText>
+  /**
+   * From the smallest size to the largest.
+   */
+  variants: Array<AdminVariant>
+}
+
+export type AdminProduct = {
+  id: string
+  /**
+   * One for each language, also where a text is missing.
+   */
+  texts: Array<ProductText>
+  colours: Array<AdminColour>
+}
+
+export type AdminProductList = {
+  page: number
+  /**
+   * The most products on a page.
+   */
+  size: number
+  /**
+   * The products on all pages together.
+   */
+  total: number
+  /**
+   * The language whose text must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The newest first.
+   */
+  products: Array<AdminProduct>
+}
+
+export type FieldCode = 'missing' | 'unknown' | 'not-a-whole-number' | 'too-small' | 'too-large' | 'not-valid'
+
+export type WrongField = {
+  /**
+   * The name of a parameter, or the path to a value in the body, such as `/variants/3/price`.
+   */
+  field: string
+  code: FieldCode
+}
+
 export type ProblemDetails = {
   type: string
   title: string
   status: number
   detail: string
+  /**
+   * Only with `/problems/wrong-value`: each wrong value.
+   */
+  fields?: Array<WrongField>
 }
 
 export type HealthLiveData = {
@@ -72,3 +252,89 @@ export type HealthReadyResponses = {
 }
 
 export type HealthReadyResponse = HealthReadyResponses[keyof HealthReadyResponses]
+
+export type ShopProductsListData = {
+  body?: never
+  path?: never
+  query: {
+    language: 'ar' | 'fr' | 'en'
+    page?: number
+    size?: number
+  }
+  url: '/api/shop/products'
+}
+
+export type ShopProductsListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopProductsListError = ShopProductsListErrors[keyof ShopProductsListErrors]
+
+export type ShopProductsListResponses = {
+  /**
+   * The products that have a price today.
+   */
+  200: ShopProductList
+}
+
+export type ShopProductsListResponse = ShopProductsListResponses[keyof ShopProductsListResponses]
+
+export type ShopProductsOneData = {
+  body?: never
+  path: {
+    address: string
+  }
+  query: {
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/products/{address}'
+}
+
+export type ShopProductsOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopProductsOneError = ShopProductsOneErrors[keyof ShopProductsOneErrors]
+
+export type ShopProductsOneResponses = {
+  /**
+   * The product, in the colour that has this address.
+   */
+  200: ShopProduct
+}
+
+export type ShopProductsOneResponse = ShopProductsOneResponses[keyof ShopProductsOneResponses]
+
+export type AdminProductsListData = {
+  body?: never
+  path?: never
+  query?: {
+    page?: number
+    size?: number
+  }
+  url: '/api/admin/products'
+}
+
+export type AdminProductsListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsListError = AdminProductsListErrors[keyof AdminProductsListErrors]
+
+export type AdminProductsListResponses = {
+  /**
+   * Every product, also one without a price.
+   */
+  200: AdminProductList
+}
+
+export type AdminProductsListResponse = AdminProductsListResponses[keyof AdminProductsListResponses]

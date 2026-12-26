@@ -1,0 +1,70 @@
+import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { fillIn, firstProduct, secondProduct } from '../src/fill-in.js'
+import { plainProduct, startApp } from './support/app.js'
+import { useDatabase } from './support/database.js'
+
+describe('filling in a product', { tags: ['database'] }, () => {
+  const database = useDatabase()
+  let app: NestFastifyApplication
+
+  beforeAll(async () => {
+    app = await startApp({ DATABASE_URL: database.url })
+  })
+  afterAll(() => app.close())
+
+  const rows = async () => {
+    const counts = ['product', 'product_text', 'colour', 'colour_text', 'variant', 'price', 'size'].map(
+      (table) => `(SELECT count(*)::int FROM ${table}) AS ${table}`,
+    )
+    return (await database.pool.query<Record<string, number>>(`SELECT ${counts.join(', ')}`)).rows[0]
+  }
+  const variant = (code: string, amount: number, size = 'M') => ({ size, code, amount })
+  const texts = { en: { name: 'Navy' } }
+
+  it('keeps nothing of a product when the database refuses one of its rows', async () => {
+    const before = await rows()
+    const twice = [variant('TWICE', 100, 'S'), variant('TWICE', 100, 'M')]
+
+    await expect(fillIn(app, plainProduct('Twice', { colours: [{ texts, variants: twice }] }))).rejects.toThrow()
+    expect(await rows()).toEqual(before)
+  })
+
+  it('keeps nothing of a product when pricing refuses its last price', async () => {
+    const before = await rows()
+    const variants = [variant('GOOD', 100, 'S'), { ...variant('BAD', 100), currency: 'USD' }]
+
+    await expect(fillIn(app, plainProduct('Dollars', { colours: [{ texts, variants }] }))).rejects.toThrow(/EUR/)
+    expect(await rows()).toEqual(before)
+  })
+
+  it('refuses a product or a colour without a name in the main language', async () => {
+    const noName = plainProduct('Nameless', { texts: { fr: { name: 'Sans nom' } } })
+    const noColour = plainProduct('Colourless', { colours: [{ texts: { fr: { name: 'Bleu' } }, variants: [] }] })
+
+    await expect(fillIn(app, noName)).rejects.toThrow(/main language/)
+    await expect(fillIn(app, noColour)).rejects.toThrow(/main language/)
+  })
+
+  it('gives a taken address a number', async () => {
+    const twin = (code: string) => plainProduct('Twin', { colours: [{ texts, variants: [variant(code, 100)] }] })
+    for (const code of ['TWIN-1', 'TWIN-2', 'TWIN-3']) await fillIn(app, twin(code))
+
+    const { rows: found } = await database.pool.query(
+      "SELECT address FROM colour WHERE address LIKE 'twin%' ORDER BY id",
+    )
+    expect(found).toEqual([{ address: 'twin-navy' }, { address: 'twin-navy-2' }, { address: 'twin-navy-3' }])
+  })
+
+  it('knows two products: one with a price per size, one with one price and an address in Arabic letters', async () => {
+    await fillIn(app, firstProduct)
+    await fillIn(app, secondProduct)
+    const answer = await app.inject('/api/shop/products?language=en&size=2')
+    const { products } = answer.json<{ products: { colours: { address: string; samePrice: boolean }[] }[] }>()
+
+    expect(products[0]!.colours.every(({ samePrice }) => samePrice)).toBe(true)
+    expect(products[0]!.colours[0]!.address).toMatch(/\p{Script=Arabic}/u)
+    expect(products[1]!.colours).toHaveLength(2)
+    expect(products[1]!.colours.some(({ samePrice }) => !samePrice)).toBe(true)
+  })
+})

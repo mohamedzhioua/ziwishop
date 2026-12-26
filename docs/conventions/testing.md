@@ -12,8 +12,8 @@
 - A fault gets a test that fails because of it, before it is corrected.
 - Tests share no state and do not depend on their order, the clock or the network.
 - A test that needs a database runs on a real PostgreSQL, never on a stand-in: the rules about stock are the database's. It finds
-  the one of `compose.yaml` at its fixed address, with no setting. Each test file makes a database of its own there, by the
-  migrations and by nothing else, and drops it at its end. So no test touches what a person filled in, and two files never
+  the one of `compose.yaml` at its fixed address, with no setting. Once per run the
+  migrations, and nothing else, build a database there. Each test file gets a copy of it and drops the copy at its end. So no test touches what a person filled in, and two files never
   meet. In the API: a `describe` with the tag `database` that calls `useDatabase()`.
 - Without a database those tests do not run, and the last line says so: `database tests: NOT RUN`. That is not a pass. On GitHub
   it is a failure.

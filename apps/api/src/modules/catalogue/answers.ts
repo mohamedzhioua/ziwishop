@@ -1,0 +1,156 @@
+import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
+import { LANGUAGES, type Language } from '../../languages.js'
+import { Money } from '../pricing/money.js'
+
+const nullable = { type: String, nullable: true } as const
+const language = { enum: LANGUAGES, enumName: 'Language' } as const
+
+class List {
+  @ApiProperty({ type: 'integer', example: 1 })
+  page!: number
+
+  @ApiProperty({ type: 'integer', example: 24, description: 'The most products on a page.' })
+  size!: number
+
+  @ApiProperty({ type: 'integer', example: 60, description: 'The products on all pages together.' })
+  total!: number
+
+  @ApiProperty({ ...language, description: 'The language whose text must always be there.' })
+  mainLanguage!: Language
+}
+
+// ---- The shop: one language ----
+
+const inMainLanguage: ApiPropertyOptions = {
+  type: [String],
+  example: ['/description'],
+  description: 'The paths of the texts that are missing in the language asked for. They came from the main language.',
+}
+
+export class ColourLink {
+  @ApiProperty({ type: String, example: 'merino-crew-neck-navy' })
+  address!: string
+
+  @ApiProperty({ type: String, example: 'Navy' })
+  name!: string
+}
+
+export class PricedColour extends ColourLink {
+  @ApiProperty({ type: Money, description: 'The lowest price among the variants of this colour.' })
+  lowestPrice!: Money
+
+  @ApiProperty({ type: Boolean, description: 'False: the variants differ in price, so a page writes "from".' })
+  samePrice!: boolean
+}
+
+export class ShopVariant {
+  @ApiProperty({ type: String, example: 'M' })
+  size!: string
+
+  @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
+  code!: string
+
+  @ApiProperty({ type: Money })
+  price!: Money
+}
+
+export class ShopColour extends PricedColour {
+  @ApiProperty({ type: [ShopVariant], description: 'From the smallest size to the largest.' })
+  variants!: ShopVariant[]
+}
+
+export class ShopProduct {
+  @ApiProperty({ type: String, example: 'Merino crew-neck' })
+  name!: string
+
+  @ApiProperty(nullable)
+  description!: string | null
+
+  @ApiProperty({ type: ShopColour, description: 'The colour at the address asked for.' })
+  colour!: ShopColour
+
+  @ApiProperty({ type: [ColourLink] })
+  otherColours!: ColourLink[]
+
+  @ApiProperty({ ...language, description: 'The language whose text must always be there.' })
+  mainLanguage!: Language
+
+  @ApiProperty(inMainLanguage)
+  inMainLanguage!: string[]
+}
+
+export class ShopListedProduct {
+  @ApiProperty({ type: String, example: 'Merino crew-neck' })
+  name!: string
+
+  @ApiProperty({ type: [PricedColour] })
+  colours!: PricedColour[]
+}
+
+export class ShopProductList extends List {
+  @ApiProperty({ type: [ShopListedProduct], description: 'The newest first.' })
+  products!: ShopListedProduct[]
+
+  @ApiProperty(inMainLanguage)
+  inMainLanguage!: string[]
+}
+
+// ---- The admin: all three languages ----
+
+export class ColourText {
+  @ApiProperty(language)
+  language!: Language
+
+  @ApiProperty(nullable)
+  name!: string | null
+}
+
+export class ProductText extends ColourText {
+  @ApiProperty(nullable)
+  description!: string | null
+}
+
+export class AdminVariant {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({ type: String, example: 'M' })
+  size!: string
+
+  @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
+  code!: string
+
+  @ApiProperty({
+    type: Money,
+    nullable: true,
+    description: 'Null: no price holds today, so the shop does not show it.',
+  })
+  price!: Money | null
+}
+
+export class AdminColour {
+  @ApiProperty({ type: String, example: 'merino-crew-neck-navy' })
+  address!: string
+
+  @ApiProperty({ type: [ColourText], description: 'One for each language, also where the text is missing.' })
+  texts!: ColourText[]
+
+  @ApiProperty({ type: [AdminVariant], description: 'From the smallest size to the largest.' })
+  variants!: AdminVariant[]
+}
+
+export class AdminProduct {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({ type: [ProductText], description: 'One for each language, also where a text is missing.' })
+  texts!: ProductText[]
+
+  @ApiProperty({ type: [AdminColour] })
+  colours!: AdminColour[]
+}
+
+export class AdminProductList extends List {
+  @ApiProperty({ type: [AdminProduct], description: 'The newest first.' })
+  products!: AdminProduct[]
+}

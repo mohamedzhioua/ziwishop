@@ -1,0 +1,215 @@
+import { Injectable } from '@nestjs/common'
+import type { Transaction } from '../../database/database.js'
+import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
+import type { Money } from '../pricing/money.js'
+import { PricingService } from '../pricing/pricing.service.js'
+import { addressFrom } from './address.js'
+import type { AdminProductList, PricedColour, ShopColour, ShopProduct, ShopProductList } from './answers.js'
+import { CatalogueRepository, type WholeProduct } from './catalogue.repository.js'
+
+type Texts<Fields extends string> = Partial<Record<Language, Partial<Record<Fields, string>>>>
+export type ProductTexts = Texts<'name' | 'description'>
+export type ColourTexts = Texts<'name'>
+
+export interface NewColour {
+  texts: ColourTexts
+  /** `size` is the name of a size in the shared list. */
+  variants: { size: string; code: string }[]
+}
+
+type WholeColour = WholeProduct['colours'][number]
+type Prices = Map<string, Money>
+
+@Injectable()
+export class CatalogueService {
+  constructor(
+    private readonly catalogue: CatalogueRepository,
+    private readonly pricing: PricingService,
+  ) {}
+
+  // ---- What the shop and the admin are shown ----
+
+  /** The products that have a price at `moment`, in one language. */
+  async shopList(language: Language, page: number, size: number, moment: Date): Promise<ShopProductList> {
+    const prices = await this.pricing.pricesAt(moment)
+    const shown = (await this.catalogue.outline()).filter(({ colours }) =>
+      colours.some(({ variants }) => variants.some(({ id }) => prices.has(id))),
+    )
+    const ids = shown.slice((page - 1) * size, page * size).map(({ id }) => id)
+    const text = new TextsIn(language)
+    const products = (ids.length === 0 ? [] : await this.catalogue.products(ids)).map((product, at) => ({
+      name: text.required(product.texts, 'name', `/products/${at}/name`),
+      colours: pricedColours(product, prices).map((colour, place) => ({
+        address: colour.address,
+        name: text.required(colour.texts, 'name', `/products/${at}/colours/${place}/name`),
+        ...priceOf(colour, prices),
+      })),
+    }))
+    return { page, size, total: shown.length, products, mainLanguage: MAIN_LANGUAGE, inMainLanguage: text.missing }
+  }
+
+  /** The product with the colour at `address`, in one language. Null: no colour with a price at `moment` has it. */
+  async shopProduct(address: string, language: Language, moment: Date): Promise<ShopProduct | null> {
+    const product = await this.catalogue.productAt(address)
+    if (!product) return null
+    const prices = await this.pricing.pricesAt(moment, variantIds([product]))
+    const colours = pricedColours(product, prices)
+    const asked = colours.find((colour) => colour.address === address)
+    if (!asked) return null
+
+    const text = new TextsIn(language)
+    return {
+      name: text.required(product.texts, 'name', '/name'),
+      description: text.optional(product.texts, 'description', '/description'),
+      colour: {
+        address,
+        name: text.required(asked.texts, 'name', '/colour/name'),
+        ...priceOf(asked, prices),
+        variants: pricedVariants(asked, prices),
+      },
+      otherColours: colours
+        .filter((colour) => colour !== asked)
+        .map((colour, at) => ({
+          address: colour.address,
+          name: text.required(colour.texts, 'name', `/otherColours/${at}/name`),
+        })),
+      mainLanguage: MAIN_LANGUAGE,
+      inMainLanguage: text.missing,
+    }
+  }
+
+  /** Every product, also without a price, with its texts in all languages. */
+  async adminList(page: number, size: number, moment: Date): Promise<AdminProductList> {
+    const all = await this.catalogue.outline()
+    const ids = all.slice((page - 1) * size, page * size).map(({ id }) => id)
+    const whole = ids.length === 0 ? [] : await this.catalogue.products(ids)
+    const prices = await this.pricing.pricesAt(moment, variantIds(whole))
+    const products = whole.map((product) => ({
+      id: product.id,
+      texts: LANGUAGES.map((language) => ({
+        language,
+        name: textIn(product.texts, language, 'name'),
+        description: textIn(product.texts, language, 'description'),
+      })),
+      colours: product.colours.map((colour) => ({
+        address: colour.address,
+        texts: LANGUAGES.map((language) => ({ language, name: textIn(colour.texts, language, 'name') })),
+        variants: colour.variants.map(({ id, code, size }) => ({
+          id,
+          size: sizeName(size),
+          code,
+          price: prices.get(id) ?? null,
+        })),
+      })),
+    }))
+    return { page, size, total: all.length, products, mainLanguage: MAIN_LANGUAGE }
+  }
+
+  // ---- What is written ----
+
+  /** Puts the sizes into the shared list that are not there yet. `place` sorts them from small to large. */
+  async addSizes(sizes: { name: string; place: number }[], tx: Transaction): Promise<void> {
+    const known = new Set((await this.catalogue.sizes(tx)).map(({ name }) => name))
+    const added = sizes.filter(({ name }) => !known.has(name))
+    if (added.length > 0) await this.catalogue.addSizes(added, tx)
+  }
+
+  /** Writes a product with its colours and variants, without prices. Gives back the id of each variant by its code. */
+  async addProduct(texts: ProductTexts, colours: NewColour[], tx: Transaction): Promise<Map<string, string>> {
+    const name = nameIn(texts, 'a product')
+    const sizes = new Map((await this.catalogue.sizes(tx)).map((size) => [size.name, size.id]))
+    const productId = await this.catalogue.addProduct(
+      rowsOf(texts).map(([language, text]) => ({
+        language,
+        name: text.name || null,
+        description: text.description || null,
+      })),
+      tx,
+    )
+    const ids = new Map<string, string>()
+    for (const colour of colours) {
+      const address = await this.freeAddress(addressFrom(name, nameIn(colour.texts, 'a colour')), tx)
+      const colourTexts = rowsOf(colour.texts).map(([language, text]) => ({ language, name: text.name || null }))
+      const colourId = await this.catalogue.addColour(productId, address, colourTexts, tx)
+      const variants = colour.variants.map(({ size, code }) => {
+        const sizeId = sizes.get(size)
+        if (!sizeId) throw new Error(`no size "${size}" in the list of sizes`)
+        return { colourId, sizeId, code }
+      })
+      for (const { id, code } of await this.catalogue.addVariants(variants, tx)) ids.set(code, id)
+    }
+    return ids
+  }
+
+  /** The address itself, or with "-2", "-3" at its end when it is taken. */
+  private async freeAddress(address: string, tx: Transaction): Promise<string> {
+    if (address === '') throw new Error('a name needs a letter or a digit: the address is made from it')
+    let free = address
+    for (let number = 2; await this.catalogue.isTaken(free, tx); number += 1) free = `${address}-${number}`
+    return free
+  }
+}
+
+// ---- Texts ----
+
+type TextRow<Field extends string> = { language: string } & Record<Field, string | null>
+
+/** A text that is empty is missing, exactly like one that has no row. */
+const textIn = <Field extends string>(rows: TextRow<Field>[], language: Language, field: Field): string | null =>
+  rows.find((row) => row.language === language)?.[field] || null
+
+/** Reads texts in one language, takes a missing one from the main language and remembers where that happened. */
+class TextsIn {
+  readonly missing: string[] = []
+
+  constructor(private readonly language: Language) {}
+
+  optional<Field extends string>(rows: TextRow<Field>[], field: Field, path: string): string | null {
+    const asked = textIn(rows, this.language, field)
+    if (asked !== null) return asked
+    const main = textIn(rows, MAIN_LANGUAGE, field)
+    if (main !== null) this.missing.push(path)
+    return main
+  }
+
+  required<Field extends string>(rows: TextRow<Field>[], field: Field, path: string): string {
+    const text = this.optional(rows, field, path)
+    if (text === null) throw new Error(`${path}: the text in the main language is missing`)
+    return text
+  }
+}
+
+const rowsOf = <Text>(texts: Partial<Record<Language, Text>>) =>
+  LANGUAGES.flatMap((language) => {
+    const text = texts[language]
+    return text ? [[language, text] as const] : []
+  })
+
+function nameIn(texts: ColourTexts, what: string): string {
+  const name = texts[MAIN_LANGUAGE]?.name?.trim()
+  if (!name) throw new Error(`${what} needs a name in the main language, ${MAIN_LANGUAGE}`)
+  return name
+}
+
+// ---- Sizes and prices ----
+
+/** Prisma's types allow for no size. The table does not: each variant must have one. */
+const sizeName = (size: WholeColour['variants'][number]['size']) => size!.name
+
+const variantIds = (products: WholeProduct[]) =>
+  products.flatMap(({ colours }) => colours.flatMap(({ variants }) => variants.map(({ id }) => id)))
+
+const pricedVariants = (colour: WholeColour, prices: Prices): ShopColour['variants'] =>
+  colour.variants.flatMap(({ id, code, size }) => {
+    const price = prices.get(id)
+    return price ? [{ size: sizeName(size), code, price }] : []
+  })
+
+const pricedColours = (product: WholeProduct, prices: Prices): WholeColour[] =>
+  product.colours.filter(({ variants }) => variants.some(({ id }) => prices.has(id)))
+
+function priceOf(colour: WholeColour, prices: Prices): Pick<PricedColour, 'lowestPrice' | 'samePrice'> {
+  const all = pricedVariants(colour, prices).map(({ price }) => price)
+  const lowestPrice = all.reduce((lowest, price) => (price.amount < lowest.amount ? price : lowest))
+  return { lowestPrice, samePrice: all.every(({ amount }) => amount === lowestPrice.amount) }
+}

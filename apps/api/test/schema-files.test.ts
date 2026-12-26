@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { prisma } from './support/database.js'
+import { prisma } from './support/prisma.js'
 
 // The only test here that asks no route and no table: Prisma writes these files, and they are committed.
 describe('what Prisma writes', { timeout: 60_000 }, () => {

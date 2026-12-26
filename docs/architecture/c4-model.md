@@ -47,12 +47,12 @@ flowchart LR
     admin["Admin<br/>apps/admin<br/>today"]
   end
   api["API<br/>apps/api<br/>today"]
-  db[("PostgreSQL<br/>step 1")]
+  db[("PostgreSQL<br/>today")]
   buyer -->|asks for a page| storefront
   storefront -.->|the facts for a page, step 1| api
   buyer -.->|bag and checkout, step 3| api
   admin -->|one question today, the rest from step 1| api
-  api -.->|reads and writes, step 1| db
+  api -->|reads and writes| db
 ```
 
 | Part            | Folder                                                     | What it does                                                               | How it runs                       |
@@ -61,7 +61,7 @@ flowchart LR
 | Admin           | [apps/admin](../../apps/admin/README.md)                   | The pages where staff work. Built with Vite and React                      | Plain files. A browser runs them  |
 | API             | [apps/api](../../apps/api/README.md)                       | The place for every rule about prices, stock and orders. Built with NestJS | A program on the server           |
 | Contract client | [packages/api-client](../../packages/api-client/README.md) | One function for each question to the API                                  | No program: code inside the front |
-| PostgreSQL      | none: a ready program                                      | The database, from step 1 on                                               | A program on the server           |
+| PostgreSQL      | none: a ready program                                      | The database                                                               | A program on the server           |
 
 **Who talks to whom:**
 

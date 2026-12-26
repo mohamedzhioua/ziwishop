@@ -1,0 +1,29 @@
+# Pricing
+
+## Purpose
+
+Owns the prices: what each variant costs at a given moment, in the one currency of the shop.
+
+## What others may use
+
+- `./pricing.module.ts`: the module, for `imports`.
+- `./pricing.service.ts`: `setPrices` writes new prices, `pricesAt` says what variants cost at a moment, and `currency` is the
+  currency of the shop.
+- `./money.ts`: `Money`, an amount with its currency, as the contract shows it.
+
+## Rules for this part
+
+- A price is never changed and never deleted. A new one is a new row, with the moment from which it holds.
+- The row with the latest start that has begun counts. Of two with the same start, the one written last.
+- The moment is a value that the caller gives. No code here asks the clock.
+- It knows a variant by its id only, and never looks into the catalogue.
+
+## Check
+
+`pnpm --filter @ziwishop/api exec vitest run test/pricing.test.ts test/acceptance/R4-whole-coins.test.ts`
+
+## What can fail
+
+- **"a price must be in EUR"**: the price has another currency than the setting `CURRENCY`. Nothing is written.
+- **A variant is not in the shop**: no price of it has begun. The admin shows it without a price.
+- **`CURRENCY` is changed while there are prices**: the old rows keep their currency, and the shop shows them so.

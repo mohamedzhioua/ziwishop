@@ -2,6 +2,7 @@ import 'reflect-metadata'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
 import { AppModule } from './app.module.js'
+import { checkWithZod } from './check-values.js'
 import type { Config } from './config.js'
 import { answerRefusedUrl, answerUnreadableRequest } from './problem-details.js'
 
@@ -15,6 +16,7 @@ export async function createApp(config: Config): Promise<NestFastifyApplication>
     }),
   )
   app.setGlobalPrefix('api')
+  app.useGlobalPipes(checkWithZod)
   app.enableCors({
     origin: config.CORS_ORIGINS,
     credentials: false,

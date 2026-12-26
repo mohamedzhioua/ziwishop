@@ -1,22 +1,26 @@
 import { Global, Module, type DynamicModule } from '@nestjs/common'
 import { APP_FILTER } from '@nestjs/core'
-import type { Config } from './config.js'
+import { CONFIG, type Config } from './config.js'
 import { Database } from './database/database.js'
 import { HealthController } from './health/health.controller.js'
+import { CatalogueModule } from './modules/catalogue/catalogue.module.js'
 import { ProblemDetailsFilter } from './problem-details.js'
 
+/** Every module can ask for the settings and for the database without importing this one. */
 @Global()
 @Module({})
 export class AppModule {
   static with(config: Config): DynamicModule {
     return {
       module: AppModule,
+      imports: [CatalogueModule],
       controllers: [HealthController],
       providers: [
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
+        { provide: CONFIG, useValue: config },
         { provide: Database, useFactory: () => new Database(config.DATABASE_URL) },
       ],
-      exports: [Database],
+      exports: [CONFIG, Database],
     }
   }
 }
