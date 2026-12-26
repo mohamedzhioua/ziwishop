@@ -1,6 +1,6 @@
 # 0023. Texts and addresses in three languages
 
-- **State:** Proposed (the owner accepts it before plan 01)
+- **State:** Accepted ([owner decision 0007](../client-decisions/0007-what-was-recommended.md))
 - **Date:** 2026-12-25
 - **Rests on:** needs D23 and S21; [owner decision 0003](../client-decisions/0003-three-languages.md); decision 0018; `research/03-architecture-and-build.md`, C2, C10 and C11
 

@@ -48,7 +48,7 @@ None.
 ## Tests and settings that change
 
 - New: `.github/workflows/verify.yml`.
-- Changed: in this plan and in plan 09, which says "none" by mistake. The owner is asked on 2026-12-25; his answer comes here.
+- Changed: in this plan and in plan 09, which says "none" by mistake. The owner was asked on 2026-12-25, and on 2026-12-26 the answer was that they stay (owner decision 0007).
   - `scripts/check-work.mjs`, `scripts/test/check-work.test.mjs`, `scripts/test/texts.test.mjs`: they find more, and leave ordinary code alone.
   - `.secretlintignore`: the research folder is searched too.
   - The script `test` of `apps/storefront/package.json`: it also runs the tests in folders.

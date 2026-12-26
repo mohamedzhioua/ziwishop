@@ -1,6 +1,6 @@
 # 0024. Rules of the contract
 
-- **State:** Proposed (the owner accepts it before plan 01)
+- **State:** Accepted ([owner decision 0007](../client-decisions/0007-what-was-recommended.md))
 - **Date:** 2026-12-25
 - **Rests on:** needs S6, D7 and B2; decisions 0003, 0008, 0010 and 0018; `research/03-architecture-and-build.md`, C4 and C9
 

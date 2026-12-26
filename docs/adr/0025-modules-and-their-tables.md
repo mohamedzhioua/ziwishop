@@ -1,6 +1,6 @@
 # 0025. Modules, and the tables they own
 
-- **State:** Proposed (the owner accepts it before plan 01)
+- **State:** Accepted ([owner decision 0007](../client-decisions/0007-what-was-recommended.md))
 - **Date:** 2026-12-25
 - **Rests on:** needs R2, R3 and D5; decisions 0001, 0009, 0011 and 0012; the review of 2026-12-25
 

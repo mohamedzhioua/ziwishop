@@ -10,7 +10,7 @@ Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 6 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plan 03, and the answer to Q1 (country)
-- **Rests on:** decisions 0004, 0009 and 0018, and 0022, 0023 and 0025 once they are accepted
+- **Rests on:** decisions 0004, 0009 and 0018, and 0022, 0023 and 0025
 
 ## The request, word for word
 
@@ -43,14 +43,14 @@ page that staff edit.
 4. Discount codes, and the code of the first sign-up. A code fills in the discount that each line of an order has since plan 03.
 5. Looks and similar products.
 6. The wishlist.
-7. Content: home page, menus, pages.
+7. Content: home page, menus, pages. If nobody has named the numbers of Reports by then, its entry leaves the menu of the admin.
 8. The search of the admin.
 
 ## Not in this plan
 
 - Buyer reviews, a tool that recommends a size, recently viewed, gift cards: the "Next" and "Later" lists.
 - A separate search engine: only when PostgreSQL proves too weak, as a decision of its own.
-- The page Reports of the admin: nobody has said what it shows. Question Q17; until then the page says that it is not built.
+- The page Reports of the admin: nobody has said what it shows (question Q17). Slice 7 takes it out of the menu.
 
 ## Open points
 
@@ -96,6 +96,7 @@ page that staff edit.
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
 - 2026-12-26, from the review in plan 11: Sale in the menu (S1) comes here; the history of prices is kept since plan 01; it waits for Q1; Reports waits for Q17; and the risks. After two readers: open points 3 and 4.
+- 2026-12-26, owner decision 0007: Reports leaves the menu when nobody has named its numbers.
 
 ## Proof
 

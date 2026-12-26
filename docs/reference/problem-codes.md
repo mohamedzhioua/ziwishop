@@ -32,7 +32,7 @@ None yet. The first ones come with the first module, in plan 01.
 ## Which field is wrong: from plan 01
 
 Today an error does not say which value was wrong. From plan 01 on it carries a list of fields
-([decision 0024](../adr/0024-rules-of-the-contract.md), proposed). An example; plan 01 fixes the names:
+([decision 0024](../adr/0024-rules-of-the-contract.md)). An example; plan 01 fixes the names:
 
 ```json
 {

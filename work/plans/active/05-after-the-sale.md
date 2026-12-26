@@ -10,7 +10,7 @@ Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 5 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plan 03, plan 04 for refunds to a card, and the answer to Q1 (country)
-- **Rests on:** decision 0009, and 0022 and 0025 once they are accepted
+- **Rests on:** decision 0009, and 0022 and 0025
 
 ## The request, word for word
 

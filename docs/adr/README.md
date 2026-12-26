@@ -2,7 +2,7 @@
 
 One short record per choice that is costly to change. Each says what was chosen, what else was possible and why
 not, and what it rests on. The owner accepted the recommended design on 2026-12-24 ("im with everything
-recomended"); records that still wait for a test or an answer say **Proposed**.
+recomended"), and 0022 to 0026 on 2026-12-26 ([owner decision 0007](../client-decisions/0007-what-was-recommended.md)). Records that still wait for a test or an answer say **Proposed**.
 
 | #    | Decision                                                                                 | State    |
 | ---- | ---------------------------------------------------------------------------------------- | -------- |
@@ -27,11 +27,11 @@ recomended"); records that still wait for a test or an answer say **Proposed**.
 | 0019 | [Our own server, deployed from main](0019-our-own-server.md)                             | Accepted |
 | 0020 | [The shape of docs and work, kept true by scripts](0020-docs-and-work.md)                | Accepted |
 | 0021 | [The makers' skills, in each app](0021-makers-skills.md)                                 | Accepted |
-| 0022 | [Ids and rules for every table](0022-ids-and-rules-for-every-table.md)                   | Proposed |
-| 0023 | [Texts and addresses in three languages](0023-texts-and-addresses-in-three-languages.md) | Proposed |
-| 0024 | [Rules of the contract](0024-rules-of-the-contract.md)                                   | Proposed |
-| 0025 | [Modules, and the tables they own](0025-modules-and-their-tables.md)                     | Proposed |
-| 0026 | [Releases and tags](0026-releases-and-tags.md)                                           | Proposed |
+| 0022 | [Ids and rules for every table](0022-ids-and-rules-for-every-table.md)                   | Accepted |
+| 0023 | [Texts and addresses in three languages](0023-texts-and-addresses-in-three-languages.md) | Accepted |
+| 0024 | [Rules of the contract](0024-rules-of-the-contract.md)                                   | Accepted |
+| 0025 | [Modules, and the tables they own](0025-modules-and-their-tables.md)                     | Accepted |
+| 0026 | [Releases and tags](0026-releases-and-tags.md)                                           | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
 [owner decisions](../client-decisions/).

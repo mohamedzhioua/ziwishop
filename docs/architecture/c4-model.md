@@ -162,15 +162,14 @@ flowchart LR
   two, is question Q10. A **container** is a closed box with one program and all it needs.
 - **The API has no address of its own.** It answers under `/api/shop/` at the shop and under `/api/admin/` at the admin, so
   the cookie of a sign-in never has to cross from one address to another
-  ([decision 0024](../adr/0024-rules-of-the-contract.md), proposed).
+  ([decision 0024](../adr/0024-rules-of-the-contract.md)).
 - **Three programs are new on the server:** the shop front, the API and PostgreSQL. The admin is only files, and the work that
   nobody waits for runs inside the API.
 - **The folder with the pictures** is a suggestion. Plan 02 decides where they are kept.
 
 **How a version gets there.** The server runs only a version that has a name, never whatever is newest. The owner decided that
-([owner decision 0006](../client-decisions/0006-one-structure.md)). The record with the details,
-[0026](../adr/0026-releases-and-tags.md), is still proposed. Until it is accepted, the older record 0019 names `main`, the
-branch with the newest code.
+([owner decision 0006](../client-decisions/0006-one-structure.md)). The details are in
+[decision 0026](../adr/0026-releases-and-tags.md).
 
 1. A step is finished, and GitHub has run every check on it.
 2. An agent prepares the release and the owner makes it. The version gets a tag: a name such as `v0.7.1` that never moves.
@@ -178,7 +177,7 @@ branch with the newest code.
 3. The tag starts a job on GitHub that brings exactly this version to the server. Plan 07 builds that job.
 4. The change of the database runs first, by itself. Then the new programs start.
 5. **The way back** is to start the tag before. That works because a change of the database takes nothing away that the
-   version before uses ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md), proposed).
+   version before uses ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 
 The lines to type are in [make a release](../how-to/release.md). What must still be proved on the server is on
 [the deployment page](../devops-ci-note.md).

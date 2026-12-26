@@ -37,29 +37,30 @@ line, which then begins with "Dropped". A new need takes the number after the hi
 
 ## Shop front, Version 1
 
-| #   | Need                                                                                                                               | Seen in   | Step |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ---- |
-| S1  | Menu by person, then type, with New and Sale                                                                                       | 6 shops   | 2    |
-| S2  | Search                                                                                                                             | 11 of 11  | 6    |
-| S3  | Bar on top: delivery, returns, end dates                                                                                           | 6 of 10   | 2    |
-| S4  | Filters: size, colour, fit, price, fabric                                                                                          | 11 of 11  | 6    |
-| S5  | Sort: recommended, newest, price                                                                                                   | 7 of 8    | 6    |
-| S6  | Number of products shown                                                                                                           | 7 of 9    | 6    |
-| S7  | Links to smaller groups above the products                                                                                         | 8 of 9    | 2    |
-| S8  | Colours and a label on each card                                                                                                   | 7 of 9    | 2    |
-| S9  | Choose the size from the card                                                                                                      | 7 of 8    | 3    |
-| S10 | Old price beside the sale price. In the EU, add the lowest price in 30 days                                                        | 5 of 5    | 6    |
-| S11 | Size buttons. Sold-out sizes stay visible                                                                                          | 9 of 10   | 2    |
-| S12 | Size guide with garment measurements                                                                                               | 9 of 9    | 2    |
-| S13 | Height of the model and size worn                                                                                                  | 8 of 10   | 2    |
-| S14 | Fit in words: slim, regular, relaxed                                                                                               | 9 of 9    | 2    |
-| S15 | Fabric, care and origin                                                                                                            | 9 of 9    | 2    |
-| S16 | Delivery cost and return rule on the product page                                                                                  | 10 of 11  | 3    |
-| S17 | Shop the look, chosen by hand                                                                                                      | 6 of 8    | 6    |
-| S18 | Similar products                                                                                                                   | 8 of 9    | 6    |
-| S19 | "Few left" sign, only when it is true                                                                                              | 3 of 5    | 3    |
-| S20 | Wishlist                                                                                                                           | 7 of 11   | 6    |
-| S21 | The whole shop front in Arabic, French and English, each at its own address; Arabic reads from right to left (owner decision 0003) | the owner | 0    |
+| #   | Need                                                                                                                                       | Seen in   | Step    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- |
+| S1  | Menu by person, then type, with New and Sale (owner decision 0007)                                                                         | 6 shops   | 2, 6    |
+| S2  | Search                                                                                                                                     | 11 of 11  | 6       |
+| S3  | Bar on top: delivery, returns, end dates                                                                                                   | 6 of 10   | 2       |
+| S4  | Filters: size, colour, fit, price, fabric                                                                                                  | 11 of 11  | 6       |
+| S5  | Sort: recommended, newest, price                                                                                                           | 7 of 8    | 6       |
+| S6  | Number of products shown                                                                                                                   | 7 of 9    | 6       |
+| S7  | Links to smaller groups above the products                                                                                                 | 8 of 9    | 2       |
+| S8  | Colours and a label on each card                                                                                                           | 7 of 9    | 2       |
+| S9  | Choose the size from the card                                                                                                              | 7 of 8    | 3       |
+| S10 | Old price beside the sale price. In the EU, add the lowest price in 30 days                                                                | 5 of 5    | 6       |
+| S11 | Size buttons. Sold-out sizes stay visible                                                                                                  | 9 of 10   | 2       |
+| S12 | Size guide with garment measurements                                                                                                       | 9 of 9    | 2       |
+| S13 | Height of the model and size worn                                                                                                          | 8 of 10   | 2       |
+| S14 | Fit in words: slim, regular, relaxed                                                                                                       | 9 of 9    | 2       |
+| S15 | Fabric, care and origin                                                                                                                    | 9 of 9    | 2       |
+| S16 | Delivery cost and return rule on the product page                                                                                          | 10 of 11  | 3       |
+| S17 | Shop the look, chosen by hand                                                                                                              | 6 of 8    | 6       |
+| S18 | Similar products                                                                                                                           | 8 of 9    | 6       |
+| S19 | "Few left" sign, only when it is true                                                                                                      | 3 of 5    | 3       |
+| S20 | Wishlist                                                                                                                                   | 7 of 11   | 6       |
+| S21 | The whole shop front in Arabic, French and English, each at its own address; Arabic reads from right to left (owner decision 0003)         | the owner | 0       |
+| S22 | Search engines get a list of the pages and the facts of each product; price and "in stock" only once orders are real (owner decision 0007) | the owner | 1, 2, 3 |
 
 S1 comes in two parts: New with step 2, and Sale with the sale prices of step 6.
 

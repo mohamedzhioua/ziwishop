@@ -2,15 +2,15 @@
 
 Approved:
 
-Needs: S1, S3, S7, S8, S11, S12, S13, S14, S15, D1, D2, D3, D4, D5, D16, D23, R2
+Needs: S1, S3, S7, S8, S11, S12, S13, S14, S15, S22, D1, D2, D3, D4, D5, D16, D23, R2
 
 Branch:
 
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 2 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 01, the part on stock of a page on orders and stock (to come, in `docs/architecture/`), and the answers to questions Q3 (men, women or both), Q4 (a physical shop) and Q12 (products that buyers do not see yet)
-- **Rests on:** decisions 0009 and 0018, and 0022, 0023 and 0025 once they are accepted
+- **Needs first:** plan 01, and the part on stock of a page on orders and stock (to come, in `docs/architecture/`)
+- **Rests on:** decisions 0009 and 0018, and 0022, 0023 and 0025
 
 ## The request, word for word
 
@@ -29,9 +29,10 @@ categories and size guides, each text in three languages. The shop shows them th
 - [ ] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it, empty until plan 07. The stock shown is the sum of the history. (D5, R2)
 - [ ] A variant has a low level, and the admin lists the variants under it. (D5)
 - [ ] The menu, with its entry New, and the links to smaller groups come from categories kept in the admin. (S1, S7, D4) The entry Sale comes with the sale prices, in plan 06.
-- [ ] A new product is hidden until somebody presses "Show in the shop". (As suggested in question Q12)
+- [ ] A new product is hidden until somebody presses "Show in the shop". (owner decision 0007)
 - [ ] Each card shows its colours and a label. (S8)
 - [ ] The product page shows the size buttons with sold-out sizes still visible, the size guide with garment measurements, the height of the model and the size worn, the fit in words, fabric, care and origin. (S11, S12, S13, S14, S15, D16)
+- [ ] The product page carries the facts of the product for search engines: name, pictures, colours, sizes. Price and "in stock" come in plan 03. A hidden product is neither there nor in the list of pages. (S22, second part)
 - [ ] The bar on top is edited in the admin. (S3)
 - [ ] Names and texts are written once per language, and the admin shows which ones are missing. (D23)
 - [ ] Products go out to a file and come in from one. A file with a bad row changes nothing and names the row. (D3)
@@ -56,11 +57,11 @@ categories and size guides, each text in three languages. The shop shows them th
 
 ## Open points
 
-1. **Q3, men, women or both?** Suggested: both, as two entries of the menu. The menu is data either way.
-2. **What does the shop show when a text is missing in one language?** Suggested here and in decision 0023 (proposed): the text in the main language, today English, and the admin marks the product as "Arabic missing" until somebody writes it.
+1. **Q3, men, women or both? And Q4, a physical shop?** Built as both, as two entries of the menu, and with one place that holds all pieces (owner decision 0007). Both are data, so another answer changes no code.
+2. **What does the shop show when a text is missing in one language?** Settled by decision 0023: the text in the main language, today English, and the admin marks the product as "Arabic missing" until somebody writes it.
 3. **Where do pictures live?** Suggested: on the owner's server, in a folder that is part of the nightly backup, behind one small interface, so that they can move to a storage service later.
 4. **Who writes the Arabic and the French of real products?** The owner names a person. Agents only draft.
-5. **Q12, may staff prepare a product that buyers do not see yet?** Suggested: yes, hidden until somebody presses "Show in the shop". The button asks for a name in the main language, an address and a price.
+5. **What does the button "Show in the shop" ask for?** Suggested: a name in the main language, an address and a price.
 6. **How are fit, fabric, care and origin kept?** Suggested: fit from a short list, fabric as a material and its share, because the filter reads it, care as a text in three languages, origin as a country.
 7. **Where does a size guide hang?** Suggested: on a category, and a product may name another one. The height of the model and the size worn stand with the pictures of a colour.
 8. **A price from a day on: midnight of which country?** Suggested: that of the first country. It is decided with the form in which staff type the day.
@@ -108,6 +109,7 @@ categories and size guides, each text in three languages. The shop shows them th
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
 - 2026-12-26, from the review in plan 11: the menu has New here and gets Sale in plan 06; a product can be hidden (Q12); room for a name in the history of stock; the risks; and the settings that a browser test changes. After two readers: open points 6 to 8.
+- 2026-12-26, owner decision 0007: Q12 is answered, Q3 and Q4 are built as suggested, and the facts for search engines (S22) come here.
 
 ## Proof
 

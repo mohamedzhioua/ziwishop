@@ -54,10 +54,10 @@ the background (from plan 03 on) runs inside the API. [The picture](architecture
   builds the addresses that it names to search engines from them.
 - nginx sends `/api/shop/` of the shop's address and `/api/admin/` of the admin's address to the API, and nothing else. The
   API has no address of its own, so no cookie has to cross from one address to another
-  ([decision 0024](adr/0024-rules-of-the-contract.md), proposed).
+  ([decision 0024](adr/0024-rules-of-the-contract.md)).
 - The server never runs code from a pull request. It runs only a version with a `v` tag, from its first day on
   ([owner decision 0006](client-decisions/0006-one-structure.md)). The first tag there already holds the sign-in of staff
-  ([decision 0026](adr/0026-releases-and-tags.md), proposed). The way back is the tag before:
+  ([decision 0026](adr/0026-releases-and-tags.md)). The way back is the tag before:
   [make a release](how-to/release.md).
 - An agent prepares each command for the server. The owner runs it.
 

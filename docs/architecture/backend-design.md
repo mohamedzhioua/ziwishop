@@ -55,11 +55,10 @@ flowchart TB
 | `payment`   | The ways to pay, each payment, the payment company's messages, money back         | `order`                                | 3, 4       |
 | `delivery`  | Parcels: a whole order or a part of it, with a tracking number                    | `order`, `stock`                       | 5          |
 | `returns`   | The rules for sending back; each return with its reason and its fee               | `order`, `payment`, `stock`            | 3, 5       |
-| `identity`  | Staff, their roles, sign-in, what they changed. Accounts of buyers, if Q15 is yes | nobody                                 | 7          |
+| `identity`  | Staff, their roles, sign-in, what they changed                                    | nobody                                 | 7          |
 | `content`   | The bar on top, the home page, menus and simple pages                             | `catalogue`                            | 2, 6       |
 
-The ten come from decision 0001, the owners and the arrows from [decision 0025](../adr/0025-modules-and-their-tables.md)
-(proposed):
+The ten come from decision 0001, the owners and the arrows from [decision 0025](../adr/0025-modules-and-their-tables.md):
 
 - **Each table of the database has one owner.** Only that module reads or writes it, and every other one asks the owner. So a
   price has one owner, `pricing`, and nobody else may write one.
@@ -77,7 +76,7 @@ looks for that.
 
 ## 3. Inside a module
 
-Three layers, always the same (decision 0025, proposed). They keep a rule apart from the web and from the database.
+Three layers, always the same (decision 0025). They keep a rule apart from the web and from the database.
 
 | Layer      | Its job                                                     | What it never does                   |
 | ---------- | ----------------------------------------------------------- | ------------------------------------ |
@@ -109,7 +108,7 @@ for everybody. Until step 7 nothing protects the routes of staff, and so the adm
 The contract is the file `apps/api/openapi.json`: every question the API answers, and the form of each answer. The API
 writes it from its own code, and the client of both fronts is generated from it
 ([decision 0008](../adr/0008-contract-and-client.md)). That works today; the admin uses the client now, the shop front from
-plan 01 on. These rules hold from plan 01 on ([decision 0024](../adr/0024-rules-of-the-contract.md), proposed):
+plan 01 on. These rules hold from plan 01 on ([decision 0024](../adr/0024-rules-of-the-contract.md)):
 
 - **Two groups of routes:** `/api/shop/` for buyers, `/api/admin/` for staff. Step 7 closes everything outside the first
   group, except the health routes, which only the server itself can ask.
@@ -118,7 +117,7 @@ plan 01 on. These rules hold from plan 01 on ([decision 0024](../adr/0024-rules-
   the path, the language is the parameter `language` (`ar`, `fr` or `en`), and a missing or unknown one is a 400 that names
   it. The shop gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one
   in the main language, today English, and the admin marks what is missing
-  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md), proposed).
+  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
 - **A list** has a page, a size and a total. **zod** is the only checker of what comes in.
 - **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
@@ -156,7 +155,7 @@ A **transaction** is a group of changes that the database makes together or not 
   inside it, takes the open transaction as its last argument and gives it to its own repository, and so does the small interface
   for the list of work. Nothing is kept in a hidden place, and no package is added for it.
 - **A number and its line in the history** change in one transaction
-  ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md), proposed).
+  ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who want
   five pieces get five ([stock](data-model.md) has the rule in full).
 
@@ -174,15 +173,11 @@ makes them, under "Open points".
 
 | Not known yet                                               | Built meanwhile                                          | Settled by                |
 | ----------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
-| Does the owner accept decisions 0022 to 0026?               | Nothing: plan 01 waits for that word                     | The owner, before plan 01 |
 | Prisma 7 or 8, the tool between code and database           | Nothing of it is installed                               | Four tests in plan 01     |
 | The list of work after the answer, pg-boss (0011)           | Nothing of it is installed                               | Test 3 of the four        |
 | How long a page of the shop is kept                         | A short time. The bag and the checkout always ask        | Plan 01, slice 5          |
 | Where pictures are kept                                     | Suggested: a folder on the server, in the backup         | Plan 02, slice 2          |
-| May staff prepare a product that buyers do not see (Q12)?   | Plan 01 shows its one product. Hiding is one column more | The owner, before plan 02 |
 | The first country (Q1): ways to pay, tax, rules for returns | Money works in every currency. Plans 03 to 07 wait       | The owner, before plan 03 |
-| Who may cancel an order (Q14)?                              | Plan 03 is written as if only staff could                | The owner, before plan 03 |
-| Accounts for buyers (Q15)?                                  | None. Nobody needs one to buy                            | The owner, before plan 03 |
 | Who sends the e-mails                                       | One small interface in front of the sender               | Plan 03, slice 5          |
 | What Reports shows (Q17)                                    | The page says that it is not built                       | The owner, before plan 06 |
 | May a filter read tables of several modules in one query?   | No. Each module asks the owner of the table              | Plan 06, slice 2          |

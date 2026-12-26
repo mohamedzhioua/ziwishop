@@ -12,22 +12,21 @@ here as well. The columns are not listed: the schema will have them.
 ## 1. Rules for every table
 
 - **Each row has an id** that the database makes with `uuidv7()`. Two are never the same, and nobody can read from one how much
-  we sell. An order also has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md),
-  proposed).
+  we sell. An order also has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
-  dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022, proposed).
+  dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022).
 - **Texts have a table of their own,** one row for each language: `Product` has `ProductText`. The shop asks for one
   language and gets that one. The admin gets all three. **When a text is missing, the shop shows the one in the main
   language,** today English, and the admin marks what is missing. So that one must always be there
-  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md), proposed). This is about the texts that staff
+  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). This is about the texts that staff
   write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
-- **What was sold or has a stock history is never deleted.** It is taken off sale (0022, proposed).
+- **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
-  (step 7). A number and its line change together or not at all (0022, proposed).
+  (step 7). A number and its line change together or not at all (0022).
 - **Each table belongs to one module.** Only that module reads and writes it
-  ([decision 0025](../adr/0025-modules-and-their-tables.md), proposed).
+  ([decision 0025](../adr/0025-modules-and-their-tables.md)).
 - **Once the server runs, a change of the tables takes nothing away that the version before still uses.** That goes one release
-  later, so that the version before still runs (0022, proposed).
+  later, so that the version before still runs (0022).
 
 ## 2. Catalogue and prices
 
@@ -63,7 +62,7 @@ open points.
 **An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
 lower case, accents taken off, the letters and digits of any alphabet kept as they are, each run of other signs one `-`, and
 `-2`, `-3` at its end when it is taken. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
-a link that somebody saved still works (0023, proposed).
+a link that somebody saved still works (0023).
 
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones
 (suggested, plan 01 settles it).
@@ -71,7 +70,7 @@ a link that somebody saved still works (0023, proposed).
 ### How a price is kept
 
 **A price is a row: this variant costs this much, from this day on.** A new price is a new row, and no price is ever
-overwritten. Only the module `pricing` writes one (0022 and 0025, proposed).
+overwritten. Only the module `pricing` writes one (0022 and 0025).
 
 **Which row counts:** the price of a moment is the row with the latest start that is not after that moment; of two rows with the
 same start, the one written last. A start is a moment: left out it means now, a given one must lie in the future, and a variant
@@ -162,7 +161,7 @@ Names only, all from step 3 on. The page on orders and stock will say how they w
 - **`Staff`, `Role` and `StaffHistory`** (step 7, module `identity`): who works in the admin, what they may do (question
   Q13), and what they changed. Staff and buyers never share a table ([decision 0010](../adr/0010-sign-in.md), proposed).
 - **A customer** is a buyer with an order, as staff see them (step 3). Plan 03 says whether that is a table or is read from the
-  orders. **Accounts for buyers** are question Q15.
+  orders. Version 1 has **no accounts for buyers**.
 - **How long names and addresses are kept** depends on the first country, question Q1.
 - **The bar on top** (step 2), the home page, menus and simple pages (step 6) belong to the module `content`. Their plans name
   the tables.

@@ -10,7 +10,7 @@ Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 4 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plan 03, the answer to Q1 (country), and an account at the chosen payment company, which the owner opens
-- **Rests on:** decisions 0011 and 0012, and 0024 and 0025 once they are accepted
+- **Rests on:** decisions 0011 and 0012, and 0024 and 0025
 
 ## The request, word for word
 

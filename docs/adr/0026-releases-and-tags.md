@@ -1,6 +1,6 @@
 # 0026. Releases and tags
 
-- **State:** Proposed (the owner accepts it before plan 01). It changes one line of 0019: the server runs a tag, not `main`
+- **State:** Accepted ([owner decision 0007](../client-decisions/0007-what-was-recommended.md)). It changes one line of 0019: the server runs a tag, not `main`
 - **Date:** 2026-12-25
 - **Rests on:** [owner decision 0006](../client-decisions/0006-one-structure.md), point 3; plan 11; decision 0019
 

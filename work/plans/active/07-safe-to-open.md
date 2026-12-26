@@ -9,8 +9,8 @@ Branch:
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 7 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plans 01 to 06, and the answers to Q1 (country), Q6 (the name), Q10 (the two addresses), Q11 (how many visitors) and Q13 (who works in the admin)
-- **Rests on:** decisions 0010 and 0019, and 0024 and 0026 once they are accepted
+- **Needs first:** plans 01 to 06, the answer to Q1 (country), and three facts from the owner: that the name is free (Q6), the two addresses (Q10), and how many visitors to test with (Q11)
+- **Rests on:** decisions 0010 and 0019, and 0024 and 0026
 
 ## The request, word for word
 
@@ -55,13 +55,13 @@ everyone can use it, and a failure can be recovered from.
 
 ## Open points
 
-1. **Q10, the two addresses.** Suggested: two names under the domain of the owner's portfolio, one for the shop and one for the admin.
-2. **Q6, the name.** Suggested: a trademark check for clothing in the first country before anything is printed or a domain is bought.
+1. **Q10, the two addresses.** Planned as recommended (owner decision 0007), the names are still to come: two names under the domain of the owner's portfolio, one for the shop and one for the admin.
+2. **Q6, the name.** ZIWI stays (owner decision 0007), with a trademark check for clothing in the first country before anything is printed or a domain is bought.
 3. **Who writes the legal texts?** Suggested: a lawyer of the first country. We build the pages; we do not write law.
 4. **Who types on the server?** The owner. An agent prepares each command and says what it does.
-5. **Q11, how many people at once?** It gives the number for the test of slice 7. Suggested: steady visits, no launches at a set hour.
-6. **Q13, who works in the admin, and what may each of them do?** Suggested: three roles: the owner with everything, one for orders, one for products.
-7. **What do we do when a package has a hole and nobody has repaired it yet?** The check then stops every push, also an urgent repair of our own (open point 3 of plan 11). It does the same when the registry gives no answer. Suggested: it stays so until the shop is open, and the way out is decided here, before that day.
+5. **Q11, how many people at once?** It gives the number for the test of slice 7. Planned for steady visits, with no launches at a set hour (owner decision 0007).
+6. **Q13, who works in the admin, and what may each of them do?** Built as three fixed roles, each a list of modules (owner decision 0007): the owner with everything, one for orders, one for products.
+7. **What do we do when a package has a hole and nobody has repaired it yet?** The check then stops every push, also an urgent repair of our own (open point 3 of plan 11). It does the same when the registry gives no answer. It stays so until the shop is open (owner decision 0007), and the way out is decided here, before that day.
 
 ## Docs that change
 
@@ -102,6 +102,7 @@ everyone can use it, and a failure can be recovered from.
 - 2026-12-24: written with the foundation. The same day put into the new form, with the owner's own server in place of a rented host.
 - 2026-12-25, from the review of plan 09. **Cookies:** the shop sets none today; the admin keeps the chosen language in the browser's own storage. **Speed:** the change of language brings 16.5 KB (zipped) of `next-intl` to every page of the shop, and nothing there writes a text in the browser yet. **Icon:** there is none for the browser's tab, so each first visit asks for one and gets the page "not found".
 - 2026-12-26, from the review in plan 11: the server runs only a tag; the number of the version is visible; the updates of the server; it waits for Q11 and Q13 too; the library for sign-in is chosen here; the first tag on the server holds the sign-in; the health routes; a registry that gives no answer; and the risks.
+- 2026-12-26, owner decision 0007: the roles (Q13) are built as suggested; the trademark check, the two addresses and the number of visitors are still to come.
 
 ## Proof
 

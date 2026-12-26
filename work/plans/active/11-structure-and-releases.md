@@ -153,6 +153,8 @@ Each of them finds more than before. None is taken out.
 - 2026-12-25: slices 1 to 7 built, one commit each. The owner opened the three guarded files for slice 1.
 - 2026-12-26: a reader who saw only the three architecture pages answered the ten questions, and named where the pages disagreed. Fable read the whole change and the five new records. Corrected: one address for a product in all three languages, a server that starts only with the sign-in of staff, who may ask the health routes, and which price row counts. Decision 0005 has a fourth test.
 - 2026-12-26: two checks find more, and the list above does not name them. `written()` in `scripts/map.mjs` took a form's own line for a proof, because the forms are written with `_` and it knew only `*`. The shop front tests the link home on the page "not found" again, in each language; that line was lost in plan 09.
+- 2026-12-26, the owner accepted decisions 0022 to 0026 and the changed checks (owner decision 0007). The push is still to come.
+- 2026-12-26: under load the tests of the scripts were red now and then: `scripts/map.mjs` gave its error back while a second git still ran in the folder, and Windows then refuses to delete it. It waits for both now, with a test that was red first.
 
 ## Proof
 

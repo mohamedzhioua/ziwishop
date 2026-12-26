@@ -2,15 +2,15 @@
 
 Approved:
 
-Needs: S9, S16, S19, B1, B2, B4, B5, B8, B9, D5, D6, D7, D8, D9, D14, D17, R2, R3, R5, R6
+Needs: S9, S16, S19, S22, B1, B2, B4, B5, B8, B9, D5, D6, D7, D8, D9, D14, D17, R2, R3, R5, R6
 
 Branch:
 
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 3 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 02, two pages to come in `docs/architecture/` (the rest of the one on orders and stock, and one on sign-in and rights), and the answers to Q1 (country), Q2 (a real shop or a showcase) and Q14 (who may cancel). Slice 8 alone waits for Q15
-- **Rests on:** decisions 0001, 0009, 0010, 0011 and 0012, and 0022, 0024 and 0025 once they are accepted
+- **Needs first:** plan 02, two pages to come in `docs/architecture/` (the rest of the one on orders and stock, and one on sign-in and rights), and the answer to Q1 (country)
+- **Rests on:** decisions 0001, 0009, 0010, 0011 and 0012, and 0022, 0024 and 0025
 
 ## The request, word for word
 
@@ -31,9 +31,11 @@ it. A piece is never sold twice.
 - [ ] Delivery is free above an amount that is set in the admin. (B5)
 - [ ] Pieces in a checkout are promised for a set time, and are free again when the checkout is left. (R2, D5)
 - [ ] The order keeps its own copy of names, prices, tax and address. Changing the product later does not change it. (R5) Each line also has a discount, which is zero until plan 06.
-- [ ] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that nobody confirms by phone is cancelled too. (As suggested in question Q14)
+- [ ] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that nobody confirms by phone is cancelled too. (owner decision 0007)
 - [ ] Payment state and delivery state are separate, and each change is in the order's history. (R6, D6)
 - [ ] The buyer gets an e-mail in the language of the purchase. The job that sends it is made in the same transaction as the order.
+- [ ] A buyer without an account follows an order with their e-mail address and the order number. The API limits wrong tries. (owner decision 0007)
+- [ ] The facts for search engines hold price and "in stock", the same as the page shows. (S22, last part)
 - [ ] The "few left" sign shows only when the stock is under the low level. (S19)
 - [ ] Admin: the order list with tabs and counts and actions on many orders (D7), the order page with one next action and the history (D8), private and customer notes (D9), a customer page with past orders (D14), Home with tasks and four numbers (D17).
 - [ ] If the first country is Tunisia or Morocco: cash on delivery, with a list of orders to confirm by phone. (B9)
@@ -47,24 +49,22 @@ it. A piece is never sold twice.
 5. The order: its copy of the facts, its states, its history, and the e-mail as background work. The jobs run inside the program of the API, behind one small interface, so that they can move out later (decision 0011).
 6. Admin: the order list and the order page.
 7. Admin: customers and Home.
-8. **Waits for Q15, and is built only if the owner says yes:** a buyer's account, for those who want one, after the fit test of decision 0010.
 
 ## Not in this plan
 
 - Paying online through a payment company: plan 04.
 - Sending and returns: plan 05.
 - Discount codes: plan 06.
+- Accounts for buyers: not in version 1 (owner decision 0007).
 
 ## Open points
 
 1. **Q1, the first country.** It decides the first way to pay. Suggested: Tunisia or Morocco, cash on delivery with a list of orders to confirm by phone. A country of the EU: plan 04 is built together with this one, because cash on delivery is rare there (France: 4%). If B9 falls away, its number leaves the `Needs:` line before the owner approves.
-2. **Q2, a real shop or a showcase?** Suggested: real. A showcase uses a test way to pay and says so on every page.
+2. **Q2, a real shop or a showcase?** Built as a real one (owner decision 0007). A showcase uses a test way to pay and says so on every page.
 3. **Pick-up points (B4).** Suggested: home delivery first. Pick-up points come from the list of the courier, so they wait until one is chosen. If they wait, the owner's yes to that is recorded as an owner decision that changes B4, before he approves.
 4. **Who sends the e-mails?** Suggested: chosen in slice 5 among the services that deliver to the first country, as a decision record.
-5. **Q14, who may cancel an order, and until when?** Suggested: staff, as long as the parcel is not sent. An order in cash that nobody confirms by phone is cancelled too.
-6. **Q15, do buyers get an account in Version 1?** Suggested: no. No need asks for one, and slice 8 falls away.
-7. **A fee for returns?** Suggested: the owner sets it in the admin. Four of the seven shops we saw charge something.
-8. **How many days to send something back?** Suggested: 30. In the EU the law gives at least 14. The longer time at Christmas comes with plan 05.
+5. **A fee for returns?** Suggested: the owner sets it in the admin. Four of the seven shops we saw charge something.
+6. **How many days to send something back?** Suggested: 30. In the EU the law gives at least 14. The longer time at Christmas comes with plan 05.
 
 ## Docs that change
 
@@ -83,7 +83,7 @@ it. A piece is never sold twice.
 
 ## Tests and settings that change
 
-- Packages: pg-boss and the sender of e-mails. Each is read again on the day it is added. The sign-in library comes with plan 07, or with slice 8 if the answer to Q15 is yes.
+- Packages: pg-boss and the sender of e-mails. Each is read again on the day it is added. The sign-in library comes with plan 07.
 - New, in the API:
   - `R3-fifty-buyers-five-pieces`: "50 at once want 5 pieces: 5 orders, and no free piece is left".
   - `D5-R2-promised-pieces`: "a piece in a checkout is not free, and is free again after the set time".
@@ -94,7 +94,7 @@ it. A piece is never sold twice.
 - New, in the shop front:
   - `B1-B8-bag`: "the bag shows every cost, and an empty bag leads on".
   - `B2-B4-buy-without-account`: "a buyer without an account gets an order number".
-  - `S9-size-on-card`, `S16-delivery-and-return-rule`, `S19-few-left`: "each shows only what the API says".
+  - `S9-size-on-card`, `S16-delivery-and-return-rule`, `S19-few-left`, `S22-price-and-stock`: "each shows only what the API says".
 - New, in the admin:
   - `D7-order-list`, `D8-order-page`, `D9-notes`, `D14-customer`, `D17-home`: "each shows and does what its need says".
 - Changed: none.
@@ -103,6 +103,7 @@ it. A piece is never sold twice.
 
 - 2026-12-24: written with the foundation. The same day put into the new form.
 - 2026-12-26, from the review in plan 11: an order promises pieces and sending lowers the stock; the discount of a line; the days and the fee of a return, moved here from plan 05; staff cancel an order (Q14); accounts for buyers wait for Q15; and the risks.
+- 2026-12-26, owner decision 0007: Q14 and Q15 are answered, so staff cancel and slice 8 is gone; Q2 is built as a real shop; price and stock for search engines (S22) come here.
 
 ## Proof
 
