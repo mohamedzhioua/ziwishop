@@ -28,6 +28,7 @@ One table, from a question to the one page that answers it. What is asked, plann
 | **How do I**                                                                        |                                                                |
 | add a module, a page or a package?                                                  | [how-to/add-a-part.md](how-to/add-a-part.md)                   |
 | add a text in the three languages?                                                  | [how-to/add-a-text.md](how-to/add-a-text.md)                   |
+| change a table of the database?                                                     | [how-to/change-a-table.md](how-to/change-a-table.md)           |
 | change what the API answers?                                                        | [how-to/change-the-contract.md](how-to/change-the-contract.md) |
 | make a release, or take one back?                                                   | [how-to/release.md](how-to/release.md)                         |
 | know that it is time for more structure?                                            | [how-to/grow.md](how-to/grow.md)                               |

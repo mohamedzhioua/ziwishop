@@ -8,14 +8,16 @@ and where things are.
 They are copied unchanged from the makers ([the list](../../docs/reference/agent-skills.md)). They write for every
 project; **where they differ from the lines below, the lines below win.**
 
-| Skill                     | From            | Open it when you                                        |
-| ------------------------- | --------------- | ------------------------------------------------------- |
-| `nestjs`                  | The NestJS team | Start a module, or meet an error of the framework       |
-| `nestjs-feature`          | The NestJS team | Add or change a route                                   |
-| `nestjs-testing`          | The NestJS team | Write a test of the API                                 |
-| `postgres-best-practices` | Neon            | Design a table, write SQL or a migration (from plan 01) |
+| Skill                     | From            | Open it when you                                     |
+| ------------------------- | --------------- | ---------------------------------------------------- |
+| `nestjs`                  | The NestJS team | Start a module, or meet an error of the framework    |
+| `nestjs-feature`          | The NestJS team | Add or change a route                                |
+| `nestjs-testing`          | The NestJS team | Write a test of the API                              |
+| `postgres-best-practices` | Neon            | Design a table, write SQL or a migration             |
+| `prisma-8`                | Prisma          | Change the schema file, write a query or a migration |
 
 In Claude Code they load by themselves. In Codex, start in this folder, or open `.agents/skills/<name>/SKILL.md`.
+What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/llms.txt> lists every page. Read the page before you write.
 
 ## Here
 
@@ -27,20 +29,26 @@ In Claude Code they load by themselves. In Codex, start in this folder, or open 
 - Here: a list has a page, a size and a total, not a cursor: the shop and the admin show counts (decision 0024).
 - Here: pipes, guards and filters are bound in `src/create-app.ts` or in the module, not in `src/main.ts`: the tests and the contract writer never run `main.ts`.
 - Here: settings come from `src/config.ts` only. No `@nestjs/config`, no `process.env` anywhere else.
-- Here: the health routes are under `/api/health/`: `live` today, `ready` with plan 01.
+- Here: the health routes are under `/api/health/`: `live` says that the API runs, `ready` that its database answers.
 - Here: the tests start the real app with `createApp()` and ask it with `app.inject()`. `@nestjs/testing` and Supertest are not installed.
 - Here: after a route changes, write the contract, then the client: [how](../../docs/how-to/change-the-contract.md). No Swagger page is served.
 - Here: background work will be pg-boss (decision 0011). No Redis, no BullMQ, no event emitter.
 - Here: sign-in is not chosen yet (decision 0010). No `@nestjs/authentication`, no `@nestjs/authorization`, no Passport.
 
-## Here, for the database (from plan 01)
+## Here, for the database
 
-- Here: Prisma's version is chosen by the four tests of decision 0005. Until then no example of a data library counts.
+- Here: Prisma is version 8 (decision 0005). What its skill calls the contract is our **schema file**, `src/database/contract.prisma`. "The contract" here is `openapi.json`.
+- Here: a table changes through a migration only: [change a table](../../docs/how-to/change-a-table.md). Never `db init`, `db update` or `db sign`.
+- Here: the skill `prisma-8` was copied in part. A file it names that is not there was left out on purpose. Never `prisma skills sync`, `prisma init` or `prisma orm init`, also when Prisma says so.
+- Here: start Prisma's tool only with `node scripts/prisma.mjs`, or a script of `package.json` that does. By itself the tool sends a report on each run. No issue and no message goes to its makers.
+- Here: the client is made in `src/database/database.ts` only. `prisma.config.ts` reads no setting; every database but the local one gets `--db`. No `.env`, no `dotenv`.
+- Here: the database makes each id: ``@default(sql`uuidv7()`)``, never `@onCreate`.
+- Here: who begins the work opens the one `transaction` and hands `tx` on as the last argument. Who was handed a `tx` uses only that one, one query after the other, each with `await`. No `Promise.all`.
 - Here: PostgreSQL 18 on this machine. No account at a database company, no branch of one, and no step of the skill that needs one.
-- Here: a test runs on a real PostgreSQL. Not SQLite, not PGlite.
+- Here: a test runs on a real PostgreSQL: a `describe` with the tag `database` that calls `useDatabase()`. Not SQLite, not PGlite.
 - Here: money is a whole number of the smallest coin plus a currency, and only a variant has a price.
 - Here: pieces are promised, and stock goes down, with one SQL statement that has a condition. No `SELECT ... FOR UPDATE`, no read and then write.
 - Here: a migration is a step of its own, never at the start of the API. Ask first before SQL that deletes or rewrites data.
 - Here: only the API opens the database. The fronts never do.
-- Here: a module never reads or writes another module's table. It asks that module's service (decision 0025).
+- Here: a module never reads or writes another module's table, also not with `include`. It asks that module's service (decision 0025).
 - Here: on Windows, stop only the process you started, by its id.

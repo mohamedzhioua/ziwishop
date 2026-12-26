@@ -4,8 +4,8 @@
 
 Holds every rule about prices, stock and orders, and answers the shop front and the admin. Built with NestJS on Fastify.
 
-Today it holds no rule yet: a health route, the check of the settings, the one error format, and the writer of the
-contract.
+Today it holds no rule yet: two health routes, the first tables, the check of the settings, the one error format, and the
+writer of the contract.
 
 | Path                                    | Job                                                                      |
 | --------------------------------------- | ------------------------------------------------------------------------ |
@@ -13,9 +13,12 @@ contract.
 | `src/create-app.ts`                     | Builds the app. `main`, the tests and the contract writer all start here |
 | `src/config.ts`                         | The one place that reads the environment, through one Zod schema         |
 | `src/problem-details.ts`                | Every error as `application/problem+json`                                |
-| `src/health/`                           | `GET /api/health/live`                                                   |
+| `src/health/`                           | `GET /api/health/live` and `GET /api/health/ready`                       |
+| `src/database/`                         | The schema file, what Prisma writes from it, and the one client          |
+| `migrations/`, `prisma.config.ts`       | Each change of the tables, and the settings of Prisma's tool             |
+| `scripts/prisma.mjs`                    | Starts Prisma's tool without its usage report                            |
 | `src/openapi.ts`, `scripts/openapi.mjs` | Write or check the contract                                              |
-| `test/`                                 | The app through HTTP, and the settings                                   |
+| `test/`                                 | The app through HTTP, the settings, the tables, and the files of Prisma  |
 
 A module such as catalogue or order gets a folder of its own when its plan starts:
 [add a part](../../docs/how-to/add-a-part.md).
@@ -29,6 +32,7 @@ A module such as catalogue or order gets a folder of its own when its plan start
 - Nothing else reads the environment: a new setting goes into `src/config.ts`, `.env.example` and
   [env.md](../../docs/reference/env.md).
 - Nothing else shapes an error. A new one gets a row in [problem-codes.md](../../docs/reference/problem-codes.md).
+- A table changes through a migration: [change a table](../../docs/how-to/change-a-table.md).
 - A changed route is written into the contract in the same commit:
   [change the contract](../../docs/how-to/change-the-contract.md).
 - [AGENTS.md](AGENTS.md) says what an agent must know before it follows the makers' skills in this folder.
@@ -41,4 +45,6 @@ A module such as catalogue or order gets a folder of its own when its plan start
 
 - **It does not start and prints "Bad environment"**: a setting is wrong. The message names it.
 - **The admin says "Not reachable" while the API runs**: `CORS_ORIGINS` does not name the address of the admin.
+- **`/api/health/ready` answers 503**: no database answers at `DATABASE_URL`. Start it: `docker compose up --detach --wait`.
+- **The log says `CONTRACT.SIGNATURE_MISSING`**: this database has no tables yet. Run `pnpm --filter @ziwishop/api run database:migrate`.
 - **The contract check fails**: the route changed and the contract was not written again. The message has the command.

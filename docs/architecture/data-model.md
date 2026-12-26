@@ -3,11 +3,11 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today there is no database and no table.** Plan 01 makes the first ones. **Step 1 to step 7** are those of
+**Today the tables of step 1 are there,** and nothing is in them yet. **Step 1 to step 7** are those of
 [the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
-here as well. The columns are not listed: the schema will have them.
+here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
 
 ## 1. Rules for every table
 
@@ -64,8 +64,7 @@ lower case, accents taken off, the letters and digits of any alphabet kept as th
 `-2`, `-3` at its end when it is taken. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
 a link that somebody saved still works (0023).
 
-**Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones
-(suggested, plan 01 settles it).
+**Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 
 ### How a price is kept
 

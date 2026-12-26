@@ -10,7 +10,7 @@ The online clothes shop **ZIWI** and its admin. It replaces the old practice pro
 | [packages/api-client](packages/api-client/README.md) | The typed client for the API: the admin uses it today, the shop front from plan 01 | Generated from `apps/api/openapi.json` |
 
 Today this is the **starter**: the three apps start and are checked. The admin talks to the API through one contract, and
-the shop front does so from plan 01. The database starts with one command, and the API does not use it yet. There is no product and no
+the shop front does so from plan 01. The database starts with one command, and its first tables are there. There is no product and no
 sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
 
 ## Start

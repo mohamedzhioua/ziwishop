@@ -10,11 +10,11 @@ registry on 2026-12-24, where nothing else is said.
 
 ## Tools
 
-| Tool       | Version | Note                                                                                                                                                                  |
-| ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node.js    | 24.15.0 | As installed on the builder's machine. 26.15.1 is the newest long-term line; every package here accepts both                                                          |
-| pnpm       | 12.30.1 | Read on 2026-12-25. The builder's machine has 12.8.1, which has a known critical hole (GHSA-jg5c-8mvg-5wph). It fetches the version named in `package.json` by itself |
-| PostgreSQL | not yet | 18, at its newest release, when plan 01 starts                                                                                                                        |
+| Tool       | Version | Note                                                                                                                                                                                      |
+| ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js    | 24.15.0 | As installed on the builder's machine. 26.15.1 is the newest long-term line; every package here accepts both                                                                              |
+| pnpm       | 12.30.1 | Read on 2026-12-25. The builder's machine has 12.8.1, which has a known critical hole (GHSA-jg5c-8mvg-5wph). It fetches the version named in `package.json` by itself                     |
+| PostgreSQL | 18.7    | Read on 2026-12-26. The image `postgres:18.7-trixie`, in `compose.yaml` and beside the check on GitHub. Not 19: it has no repair release yet ([decision 0004](../adr/0004-postgresql.md)) |
 
 ## The whole repository
 
@@ -50,17 +50,26 @@ registry on 2026-12-24, where nothing else is said.
 
 ## API (`apps/api`)
 
-| Package                  | Version | What for                          | Its guide                                  | Note |
-| ------------------------ | ------- | --------------------------------- | ------------------------------------------ | ---- |
-| @nestjs/common           | 12.7.6  | The framework                     | <https://docs.nestjs.com/llms.txt>         |      |
-| @nestjs/core             | 12.7.6  | The framework                     | <https://docs.nestjs.com/llms.txt>         |      |
-| @nestjs/platform-fastify | 12.7.6  | NestJS on the Fastify server      | <https://fastify.dev/llms.txt>             |      |
-| @nestjs/swagger          | 12.2.0  | Writes the contract from the code | <https://docs.nestjs.com/llms.txt>         |      |
-| zod                      | 4.6.7   | Checks the settings at the start  | <https://zod.dev/llms.txt>                 |      |
-| reflect-metadata         | 0.2.2   | NestJS needs it                   | <https://docs.nestjs.com/llms.txt>         |      |
-| rxjs                     | 7.8.2   | NestJS needs it                   | <https://rxjs.dev>                         |      |
-| @swc/core                | 1.16.32 | Lets the tests run NestJS code    | <https://swc.rs/docs/getting-started>      |      |
-| unplugin-swc             | 2.0.0   | Joins SWC to Vitest               | <https://github.com/unplugin/unplugin-swc> |      |
+| Package                     | Version | What for                                                                                | Its guide                                           | Note                                                                                                      |
+| --------------------------- | ------- | --------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| @nestjs/common              | 12.7.6  | The framework                                                                           | <https://docs.nestjs.com/llms.txt>                  |                                                                                                           |
+| @nestjs/core                | 12.7.6  | The framework                                                                           | <https://docs.nestjs.com/llms.txt>                  |                                                                                                           |
+| @nestjs/platform-fastify    | 12.7.6  | NestJS on the Fastify server                                                            | <https://fastify.dev/llms.txt>                      |                                                                                                           |
+| @nestjs/swagger             | 12.2.0  | Writes the contract from the code                                                       | <https://docs.nestjs.com/llms.txt>                  |                                                                                                           |
+| zod                         | 4.6.7   | Checks the settings at the start                                                        | <https://zod.dev/llms.txt>                          |                                                                                                           |
+| reflect-metadata            | 0.2.2   | NestJS needs it                                                                         | <https://docs.nestjs.com/llms.txt>                  |                                                                                                           |
+| rxjs                        | 7.8.2   | NestJS needs it                                                                         | <https://rxjs.dev>                                  |                                                                                                           |
+| @swc/core                   | 1.16.32 | Lets the tests run NestJS code                                                          | <https://swc.rs/docs/getting-started>               |                                                                                                           |
+| unplugin-swc                | 2.0.0   | Joins SWC to Vitest                                                                     | <https://github.com/unplugin/unplugin-swc>          |                                                                                                           |
+| @prisma/orm-postgres        | 8.0.1   | Reads and writes the database                                                           | <https://www.prisma.io/docs/llms/orm.txt>           | All nine rows from here on were read on 2026-12-26. The five `@prisma/orm-*` are always of one release    |
+| @prisma/orm-framework       | 8.0.1   | A part that `@prisma/orm-postgres` asks for                                             | <https://www.prisma.io/docs/llms/orm.txt>           |                                                                                                           |
+| @prisma/orm-family-sql      | 8.0.1   | The same                                                                                | <https://www.prisma.io/docs/llms/orm.txt>           |                                                                                                           |
+| @prisma/orm-target-postgres | 8.0.1   | The same                                                                                | <https://www.prisma.io/docs/llms/orm.txt>           |                                                                                                           |
+| @prisma/orm-toolchain       | 8.0.1   | The same                                                                                | <https://www.prisma.io/docs/llms/orm.txt>           |                                                                                                           |
+| prisma                      | 8.0.1   | Its command-line tool: writes the two files of the schema, plans and applies migrations | <https://www.prisma.io/docs/llms/cli.txt>           | Sends a usage report on each run unless `PRISMA_DISABLE_TELEMETRY=1` is set. Our scripts and tests set it |
+| pg                          | 8.23.1  | The driver of PostgreSQL that Prisma uses                                               | <https://node-postgres.com>                         |                                                                                                           |
+| @types/pg                   | 8.23.1  | Lets TypeScript know pg                                                                 | <https://node-postgres.com>                         |                                                                                                           |
+| temporal-polyfill           | 1.0.9   | Dates for Prisma: Node 24 has no `Temporal` of its own                                  | <https://github.com/fullcalendar/temporal-polyfill> |                                                                                                           |
 
 ## Contract client (`packages/api-client`)
 

@@ -12,6 +12,10 @@ export type HealthLive = {
   version: string
 }
 
+export type HealthReady = {
+  status: 'ok'
+}
+
 export type ProblemDetails = {
   type: string
   title: string
@@ -43,3 +47,28 @@ export type HealthLiveResponses = {
 }
 
 export type HealthLiveResponse = HealthLiveResponses[keyof HealthLiveResponses]
+
+export type HealthReadyData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/health/ready'
+}
+
+export type HealthReadyErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type HealthReadyError = HealthReadyErrors[keyof HealthReadyErrors]
+
+export type HealthReadyResponses = {
+  /**
+   * The database answers. When it does not, the status is 503.
+   */
+  200: HealthReady
+}
+
+export type HealthReadyResponse = HealthReadyResponses[keyof HealthReadyResponses]

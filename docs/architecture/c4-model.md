@@ -78,7 +78,7 @@ flowchart LR
 [The page on the API](backend-design.md) says what each one owns and may use.
 
 **Work that nobody waits for,** such as sending an e-mail, starts with step 3. It runs inside the program of the API until it
-gets in the way there ([decision 0011](../adr/0011-background-work.md), proposed).
+gets in the way there ([decision 0011](../adr/0011-background-work.md)).
 
 **What holds the parts together.** The API writes down what it promises in one file, the contract: `apps/api/openapi.json`.
 The contract client is generated from it. Only the admin uses the client today; the shop front does so from plan 01 on.
@@ -126,7 +126,7 @@ sequenceDiagram
 ## 4. Where it runs
 
 **Today** everything runs on the machine of whoever builds it, and nothing is online: the shop front on port 3000, the API on
-3001, the admin on 5173. PostgreSQL joins them with plan 01.
+3001, the admin on 5173. PostgreSQL answers on 5435.
 
 **From step 7 on** it runs on the owner's own server ([decision 0019](../adr/0019-our-own-server.md)):
 

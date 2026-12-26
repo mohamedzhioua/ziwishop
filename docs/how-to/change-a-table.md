@@ -1,0 +1,36 @@
+# Change a table
+
+The tables stand in the schema file, `apps/api/src/database/contract.prisma`. Prisma writes two files beside it, and each
+change goes to a database as a migration in `apps/api/migrations/`. All of it is committed, and nobody edits what Prisma wrote.
+
+The database must run: `docker compose up --detach --wait`.
+
+1. Read what [the data page](../architecture/data-model.md) says about the table, and which module owns it.
+2. Change the schema file. Names in the database are lower case with `_`: `@map("product_id")`, `@@map("product_text")`.
+3. Write the two files again:
+
+   ```sh
+   pnpm --filter @ziwishop/api run schema:write
+   ```
+
+4. Plan the migration, in the folder `apps/api`. `--from` is the folder of the newest migration. Without it Prisma starts from an
+   empty database, or refuses:
+
+   ```sh
+   node scripts/prisma.mjs migration plan --name add_pictures --from 20261226T1633_first_tables
+   ```
+
+5. **Read the SQL it prints.** From the first version that the server runs, it may only add
+   ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)). A new column may be empty or has a default: into a required one
+   without a default Prisma writes `''`, `0` or `false` and does not ask. SQL that deletes or rewrites data is ask first.
+6. Apply it to the database of this laptop: `pnpm --filter @ziwishop/api run database:migrate`.
+7. Write the tests, run `pnpm verify`, and commit the schema file, its two files and the migration together.
+
+## What the check says
+
+| The test prints                  | It means                                   | Do                                              |
+| -------------------------------- | ------------------------------------------ | ----------------------------------------------- |
+| `contract.json is old`           | The schema file changed, its files did not | Step 3                                          |
+| `Stored hash ... does not match` | Somebody changed a migration by hand       | Take the file back from git, or plan it again   |
+| `MIGRATION.PATH_UNREACHABLE`     | The schema file has no migration yet       | Step 4                                          |
+| `database tests: NOT RUN`        | No PostgreSQL answers                      | Start it, line above. On GitHub this is a fault |

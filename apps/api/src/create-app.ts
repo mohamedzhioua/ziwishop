@@ -8,7 +8,7 @@ import { answerRefusedUrl, answerUnreadableRequest } from './problem-details.js'
 /** Builds the API. `main.ts`, the tests and the OpenAPI script all start here. */
 export async function createApp(config: Config): Promise<NestFastifyApplication> {
   const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
+    AppModule.with(config),
     new FastifyAdapter({
       clientErrorHandler: answerUnreadableRequest,
       frameworkErrors: answerRefusedUrl,

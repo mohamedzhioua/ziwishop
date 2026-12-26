@@ -15,6 +15,7 @@ Each app has them twice: `.agents/skills/` for Codex, and a copy in `.claude/ski
 | API        | `nestjs-feature`               | the same                                                                                | the same                                                       | MIT                     |
 | API        | `nestjs-testing`               | the same                                                                                | the same                                                       | MIT                     |
 | API        | `postgres-best-practices`      | Neon, <https://github.com/neondatabase/postgres-skills>                                 | `63c9c429b5363ab9328bf881b37012fa6ca833b1`                     | Apache-2.0              |
+| API        | `prisma-8`                     | Prisma, inside `@prisma/orm-postgres`; nine files of it, see below                      | 8.0.1                                                          | Apache-2.0              |
 | Shop front | `vercel-react-best-practices`  | Vercel, <https://github.com/vercel-labs/agent-skills>                                   | `18e8440f8e9eebe072fe1617bf19af957e942a97`                     | MIT, said in its README |
 | Shop front | `web-design-guidelines`        | the same; its rules come from <https://github.com/vercel-labs/web-interface-guidelines> | the same; the rules `434b7f91364665f2f733b310ec54809bf8f37937` | MIT                     |
 | Shop front | two blocks in `AGENTS.md`      | Next.js, written by `next dev`                                                          | 16.5.3                                                         | MIT                     |
@@ -31,18 +32,23 @@ for agents: what holds for us is in [three languages](../conventions/languages.m
 The three NestJS skills are cut out of a larger set. `nestjs` and `nestjs-feature` still name three that we did not take:
 `nestjs-auth`, `nestjs-data` and `nestjs-production`. Use Nest's own docs there: <https://docs.nestjs.com/llms.txt>.
 
+Of `prisma-8` we took `SKILL.md` and eight of its pages: contract, migrations, migration-model, migration-review, queries,
+queries-postgres, runtime and debug. Left out, although its pages name them: quickstart and database-connection (they install
+packages, write settings or open an account), build (scripts that our check would not see), feedback (sends messages to the
+makers), the pages on other databases and on extensions, and those on upgrades (they download a release and run its scripts).
+The way to a new version is the last part of this page.
+
 ## Later, with the step that needs them
 
 Each one is read whole on that day, from the newest commit.
 
-| When                                                             | Skill                                                                                                                                          | Why then                                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Plan 01, slice 2                                                 | Prisma: for version 8 the skills that lie inside its installed packages, copied by hand; or `prisma-cli` and `prisma-client-api` for version 7 | The version is chosen there                                                          |
-| Plan 02 or 03                                                    | Vercel: `composition-patterns`                                                                                                                 | The first screens with parts that are used twice                                     |
-| The first slow page                                              | Next.js: `next-performance`; after plan 03 `next-bundle-optimizer`                                                                             | There is nothing to measure yet                                                      |
-| Plan 01, slice 5, if the caching decision takes Cache Components | Next.js: `next-cache-components-adoption` and `next-cache-components-optimizer`                                                                | Only then                                                                            |
-| The first admin screen that takes a shadcn part                  | shadcn/ui: `shadcn`                                                                                                                            | It runs a program of the day as soon as it loads. That line must be dealt with first |
-| Plan 03 or 07                                                    | Better Auth: its skills                                                                                                                        | The sign-in library is not chosen yet (decision 0010). Not read yet                  |
+| When                                                             | Skill                                                                           | Why then                                                                             |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Plan 02 or 03                                                    | Vercel: `composition-patterns`                                                  | The first screens with parts that are used twice                                     |
+| The first slow page                                              | Next.js: `next-performance`; after plan 03 `next-bundle-optimizer`              | There is nothing to measure yet                                                      |
+| Plan 01, slice 5, if the caching decision takes Cache Components | Next.js: `next-cache-components-adoption` and `next-cache-components-optimizer` | Only then                                                                            |
+| The first admin screen that takes a shadcn part                  | shadcn/ui: `shadcn`                                                             | It runs a program of the day as soon as it loads. That line must be dealt with first |
+| Plan 03 or 07                                                    | Better Auth: its skills                                                         | The sign-in library is not chosen yet (decision 0010). Not read yet                  |
 
 ## Read and not taken
 
@@ -51,6 +57,7 @@ Each one is read whole on that day, from the newest commit.
 | NestJS: `nestjs-production`             | Sends the project's data to a service of the maker and wants an account and a tool server |
 | NestJS: `nestjs-data`                   | Only for Drizzle and TypeORM. We use Prisma                                               |
 | NestJS: `nestjs-auth`                   | Built on other sign-in packages than ours                                                 |
+| Prisma: `prisma-platform-core-concepts` | About its hosting and its accounts. We have a database of our own                         |
 | Next.js: `next-dev-loop`                | Needs a program installed on the whole machine. The owner's word first                    |
 | Next.js: the two on partial prefetching | For a part of Next we do not use                                                          |
 | TanStack: `migrate-from-react-router`   | We never used React Router                                                                |

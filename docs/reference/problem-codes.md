@@ -16,14 +16,15 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 
 ## By status, today
 
-| Status | When the API sends it                            | Tested |
-| ------ | ------------------------------------------------ | ------ |
-| 400    | The address or the request itself cannot be read | yes    |
-| 404    | No route has this address                        | yes    |
-| 408    | The request did not arrive in time               | no     |
-| 413    | The request carries more than 1 MB               | no     |
-| 431    | The head of the request is too large             | no     |
-| 500    | Something failed inside                          | yes    |
+| Status | When the API sends it                                  | Tested |
+| ------ | ------------------------------------------------------ | ------ |
+| 400    | The address or the request itself cannot be read       | yes    |
+| 404    | No route has this address                              | yes    |
+| 408    | The request did not arrive in time                     | no     |
+| 413    | The request carries more than 1 MB                     | no     |
+| 431    | The head of the request is too large                   | no     |
+| 500    | Something failed inside                                | yes    |
+| 503    | `/api/health/ready` only: the database does not answer | yes    |
 
 ## With a type of their own
 

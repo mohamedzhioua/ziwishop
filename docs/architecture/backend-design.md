@@ -24,8 +24,8 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has one **route**, which is one thing to ask for, with its address: `GET /api/health/live` says that it runs and in
-which version. From step 1 on `/api/health/ready` says that the database answers. There is no rule, no module and no database
+**Today** it has two **routes**. A route is one thing to ask for, with its address: `GET /api/health/live` says that it runs and in
+which version. `GET /api/health/ready` says that the database answers. The first tables are there; there is no rule and no module
 yet.
 
 ## 2. Modules: what each owns and may use
@@ -160,7 +160,7 @@ A **transaction** is a group of changes that the database makes together or not 
   five pieces get five ([stock](data-model.md) has the rule in full).
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
-keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md), proposed). It runs inside the program of
+keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of
 the API, behind one small interface, so that it can move out when it gets in the way. Its jobs: send the e-mail of an order and
 free the pieces of a checkout that somebody left (step 3), ask about payments that hang and compare our list with the one of the
 payment company once a day (step 4), send the e-mail that a parcel is on its way (step 5).
@@ -173,8 +173,6 @@ makes them, under "Open points".
 
 | Not known yet                                               | Built meanwhile                                          | Settled by                |
 | ----------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
-| Prisma 7 or 8, the tool between code and database           | Nothing of it is installed                               | Four tests in plan 01     |
-| The list of work after the answer, pg-boss (0011)           | Nothing of it is installed                               | Test 3 of the four        |
 | How long a page of the shop is kept                         | A short time. The bag and the checkout always ask        | Plan 01, slice 5          |
 | Where pictures are kept                                     | Suggested: a folder on the server, in the backup         | Plan 02, slice 2          |
 | The first country (Q1): ways to pay, tax, rules for returns | Money works in every currency. Plans 03 to 07 wait       | The owner, before plan 03 |

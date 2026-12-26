@@ -17,6 +17,23 @@
         },
         "tags": ["Health"]
       }
+    },
+    "/api/health/ready": {
+      "get": {
+        "operationId": "Health_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The database answers. When it does not, the status is 503.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HealthReady" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["Health"]
+      }
     }
   },
   "info": { "title": "ZiwiShop API", "description": "", "version": "0.0.0", "contact": {} },
@@ -31,6 +48,11 @@
           "version": { "type": "string", "description": "The version of the API package." }
         },
         "required": ["status", "version"]
+      },
+      "HealthReady": {
+        "type": "object",
+        "properties": { "status": { "type": "string", "enum": ["ok"] } },
+        "required": ["status"]
       },
       "ProblemDetails": {
         "type": "object",

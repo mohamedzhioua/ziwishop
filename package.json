@@ -43,6 +43,7 @@
   ],
   "judges": [
     "apps/api/scripts/openapi.mjs",
+    "apps/api/test/schema-files.test.ts",
     "packages/api-client/scripts/generate.mjs"
   ],
   "parts": [

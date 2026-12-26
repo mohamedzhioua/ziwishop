@@ -2,7 +2,14 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client'
 import { client } from './client.gen'
-import type { HealthLiveData, HealthLiveErrors, HealthLiveResponses } from './types.gen'
+import type {
+  HealthLiveData,
+  HealthLiveErrors,
+  HealthLiveResponses,
+  HealthReadyData,
+  HealthReadyErrors,
+  HealthReadyResponses,
+} from './types.gen'
 
 export type Options<
   TData extends TDataShape = TDataShape,
@@ -27,5 +34,13 @@ export const healthLive = <ThrowOnError extends boolean = false>(
 ): RequestResult<HealthLiveResponses, HealthLiveErrors, ThrowOnError> =>
   (options?.client ?? client).get<HealthLiveResponses, HealthLiveErrors, ThrowOnError>({
     url: '/api/health/live',
+    ...options,
+  })
+
+export const healthReady = <ThrowOnError extends boolean = false>(
+  options?: Options<HealthReadyData, ThrowOnError>,
+): RequestResult<HealthReadyResponses, HealthReadyErrors, ThrowOnError> =>
+  (options?.client ?? client).get<HealthReadyResponses, HealthReadyErrors, ThrowOnError>({
+    url: '/api/health/ready',
     ...options,
   })
