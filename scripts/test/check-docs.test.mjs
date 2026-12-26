@@ -1,6 +1,6 @@
 // `pnpm run docs:check`: each rule is broken once in a small true repository, and the check names that one thing.
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, test } from 'node:test'
@@ -234,6 +234,22 @@ describe('docs:check', { concurrency: 4 }, () => {
     work.drop('docs/conventions/code.md')
     const missed = (await work.docs()).fails.filter((line) => line.startsWith('page-missing: '))
     assert.deepEqual(missed.map((line) => line.split(' ')[1]).sort(), [...FIRST_DAY, 'docs/conventions/'].sort())
+  })
+
+  test('a name behind a link that git ignores is fine, and so are the names asked with it', async (t) => {
+    const work = await repository(t)
+    // As pnpm does it: the package lies in one place, and the app has a link to it. On Linux git gives no answer about a
+    // path that leads through a link, and none about the others in the same question.
+    mkdirSync(join(work.root, 'node_modules/.pnpm/next/docs'), { recursive: true })
+    mkdirSync(join(work.root, 'apps/web/node_modules'), { recursive: true })
+    symlinkSync(join(work.root, 'node_modules/.pnpm/next'), join(work.root, 'apps/web/node_modules/next'), 'junction')
+    work.add('AGENTS.md', '\nRead `apps/web/node_modules/next/docs/`. The build is in `apps/web/dist`.\n')
+    assert.deepEqual((await work.docs()).fails, [])
+
+    work.add('AGENTS.md', '\nSee `apps/web/gone.ts`.\n')
+    const { fails } = await work.docs()
+    assert.equal(fails.length, 1, fails.join('\n'))
+    assert.match(fails[0], /^dead-name: .* names apps\/web\/gone\.ts/)
   })
 
   test('a program, a package or a module that its page leaves out is refused', async (t) => {

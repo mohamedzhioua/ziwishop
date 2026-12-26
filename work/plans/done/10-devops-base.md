@@ -21,7 +21,7 @@ down, with what must still be proved.
 ## Done means
 
 - [x] The workflow file runs the one check on the exact Node and pnpm of this repository. It holds no secret and can only read.
-- [ ] It is seen green on GitHub. **This needs a push, so it waits for the owner's word.**
+- [x] It is seen green on GitHub. **This needs a push, so it waits for the owner's word.**
 - [x] The decisions are written: languages (0018), our own server (0019), the shape of docs and work (0020).
 - [x] The deployment page exists and names what step 7 must still prove.
 
@@ -71,8 +71,14 @@ None.
   - Two French phrases that could be misread, and four lines in the docs.
 - 2026-12-25: the same reader looked at the corrections. No request that worked before fails now. Four more things were corrected: the check of the texts refused a sentence with a link in it, two forms of a switched-off test had slipped through, a wrong sign in a rare form of a text was no longer seen, and the list of changed checks above had no whole paths.
 - 2026-12-25: `package.json` asks for Node 24.15 or later, because `release-it` and `jsdom` do.
-- 2026-12-25: two points stay as they are and are written in [plan 07](07-safe-to-open.md): the missing icon, and the size of the script for the change of language.
+- 2026-12-25: two points stay as they are and are written in [plan 07](../active/07-safe-to-open.md): the missing icon, and the size of the script for the change of language.
 
 ## Proof
 
-_The command that shows it works, and the line it printed._
+On 2026-12-26, after the owner's word, on GitHub's own machine with Linux, for commit `8e9afa4`: [run 51971101444](https://github.com/mohamedzhioua/ziwishop/actions/runs/51971101444), green in 76 seconds.
+
+- `pnpm verify` printed `verify: PASS all 10 stages (45.2s)`.
+- `pnpm run unused` ended without a finding.
+- `pnpm run audit:prod` printed `audit:prod CLEAN (info 0, low 0, moderate 0, high 0, critical 0)`.
+
+The first run, for `1510470`, was red. What it found stands in the log of [plan 11](11-structure-and-releases.md).

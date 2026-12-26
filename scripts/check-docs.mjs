@@ -10,7 +10,8 @@
 // them.
 // When a rule here refuses right work twice, docs/how-to/grow.md says what to do.
 import { Buffer } from 'node:buffer'
-import { posix } from 'node:path'
+import { lstatSync } from 'node:fs'
+import { join, posix } from 'node:path'
 import {
   CODE,
   FORM,
@@ -217,20 +218,39 @@ function namesOf(page, text, tops) {
   return out
 }
 
+// The first link on the way to a path, or null. pnpm links each package into the node_modules of the app that uses it.
+function linkOn(root, path) {
+  const steps = path.split('/')
+  for (let n = 1; n <= steps.length; n += 1) {
+    const place = steps.slice(0, n).join('/')
+    const what = lstatSync(join(root, place), { throwIfNoEntry: false })
+    if (what?.isSymbolicLink()) return place
+    if (!what?.isDirectory()) return null
+  }
+  return null
+}
+
 // Those of `paths` that git ignores: they are made on each machine, so their absence is no fault. Each is asked as a file
 // and as a folder that holds one; a path that ends in `/` would match an empty line in a .gitignore with Windows line ends.
-async function ignoredBy(git, paths) {
-  const out = new Set()
-  for (let i = 0; i < paths.length; i += 50) {
+// Of a path that leads through a link only the link is asked: on Linux git refuses the whole question for one such path.
+async function ignoredBy({ git, root }, paths) {
+  const questions = new Map(
+    paths.map((path) => {
+      const link = linkOn(root, path)
+      return [path, link ? [link] : [path, `${path}/-`]]
+    }),
+  )
+  const asked = [...new Set([...questions.values()].flat())]
+  const yes = new Set()
+  for (let i = 0; i < asked.length; i += 100) {
     try {
-      const asked = paths.slice(i, i + 50).flatMap((path) => [path, `${path}/-`])
-      const answer = await git(['-c', 'core.quotePath=false', 'check-ignore', '--', ...asked])
-      for (const path of answer.split('\n')) out.add(path.replace(/\/-$/, ''))
+      const answer = await git(['-c', 'core.quotePath=false', 'check-ignore', '--', ...asked.slice(i, i + 100)])
+      for (const path of answer.split('\n')) yes.add(path)
     } catch {
       // exit 1: none of them. Any other failure leaves them named, for a person to look at.
     }
   }
-  return out
+  return new Set(paths.filter((path) => questions.get(path).some((one) => yes.has(one))))
 }
 
 // ---- the borders between parts -------------------------------------------------------
@@ -444,7 +464,7 @@ function checkParts(parts, read, fail) {
 }
 
 async function checkLeads(project, pages, fail) {
-  const { files, read, pkg, git } = project
+  const { files, read, pkg } = project
   const there = new Set(['.', MAP, INDEX, ...MAY_BE_ABSENT, ...files])
   for (const file of files) {
     for (let dir = posix.dirname(file); !there.has(dir); dir = posix.dirname(dir)) there.add(dir)
@@ -487,7 +507,7 @@ async function checkLeads(project, pages, fail) {
     }
   }
   const asked = [...new Set(missing.flatMap(({ paths }) => paths))]
-  const ignored = asked.length > 0 ? await ignoredBy(git, asked) : new Set()
+  const ignored = asked.length > 0 ? await ignoredBy(project, asked) : new Set()
   for (const code of ['dead-link', 'dead-name']) {
     for (const item of missing) {
       if (item.code === code && !item.paths.some((path) => ignored.has(path))) fail(code, item.text)

@@ -155,6 +155,7 @@ Each of them finds more than before. None is taken out.
 - 2026-12-26: two checks find more, and the list above does not name them. `written()` in `scripts/map.mjs` took a form's own line for a proof, because the forms are written with `_` and it knew only `*`. The shop front tests the link home on the page "not found" again, in each language; that line was lost in plan 09.
 - 2026-12-26, the owner accepted decisions 0022 to 0026 and the changed checks (owner decision 0007). The push is still to come.
 - 2026-12-26: under load the tests of the scripts were red now and then: `scripts/map.mjs` gave its error back while a second git still ran in the folder, and Windows then refuses to delete it. It waits for both now, with a test that was red first.
+- 2026-12-26: the owner gave the word to push. The first run on GitHub was red, in `docs:check` only: four names that git ignores counted as missing. On Linux pnpm links each package into `node_modules`, and git gives no answer about a path behind a link, nor about the others in the same question. `scripts/check-docs.mjs` now asks for the link itself. The new test was red on Linux before that, and all other stages were green there.
 
 ## Proof
 
@@ -164,4 +165,6 @@ On 2026-12-26, on a fresh copy of commit `8277812` on the owner's laptop, after 
 - `pnpm run audit:prod` printed `audit:prod CLEAN (info 0, low 0, moderate 0, high 0, critical 0)`.
 - `pnpm run release:dry 0.1.0`, tried on a copy at slice 6, gave 0.1.0 and left no tag.
 
-Not shown yet: a run on GitHub and Linux, and a real release. The plan stays in `active/` until GitHub was green once.
+The same day on GitHub and Linux, for commit `8e9afa4`: `verify: PASS all 10 stages (45.2s)`, [run 51971101444](https://github.com/mohamedzhioua/ziwishop/actions/runs/51971101444).
+
+Not shown by this plan: a real release. It comes next, and `docs/how-to/release.md` is corrected with what happens.
