@@ -30,18 +30,19 @@ One word for one thing, in the code, the admin and the docs.
 | Announcement bar | The bar on top of the shop: delivery, returns, end dates.                               |
 | Buyer            | Whoever uses the shop front, with or without an order.                                  |
 | Customer         | A buyer with an order, as staff see them in the admin.                                  |
+| Main language    | The one whose text must always be there. English until the first country is known.      |
 | Staff            | A person who signs in to the admin. Never the same account as a buyer.                  |
 
 ## The code
 
-| Word          | Meaning                                                                                               |
-| ------------- | ----------------------------------------------------------------------------------------------------- |
-| Front         | The shop front or the admin. "Both fronts" means the two together.                                    |
-| Contract      | `apps/api/openapi.json`: what the API promises. Both fronts talk to it through `packages/api-client`. |
-| Module        | One subject inside the API, such as stock or order, in a folder of its own.                           |
-| Part          | An app, a package or a module: a folder with one job and its own `README.md`.                         |
-| The one check | `pnpm verify`: every check, the cheapest first. It passes or fails.                                   |
-| Guard         | `scripts/guard.mjs`: it stops an AI agent before a forbidden act, or makes it ask.                    |
+| Word          | Meaning                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Front         | The shop front or the admin. "Both fronts" means the two together.                                                                   |
+| Contract      | `apps/api/openapi.json`: what the API promises. The admin talks to it through `packages/api-client`, the shop front from plan 01 on. |
+| Module        | One subject inside the API, such as stock or order, in a folder of its own.                                                          |
+| Part          | An app, a package or a module: a folder with one job and its own `README.md`.                                                        |
+| The one check | `pnpm verify`: every check, the cheapest first. It passes or fails.                                                                  |
+| Guard         | `scripts/guard.mjs`: it stops an AI agent before a forbidden act, or makes it ask.                                                   |
 
 ## The work
 

@@ -3,11 +3,11 @@
 ZIWI is an online shop for clothes, with an admin of its own: the pages where staff run the shop. This page shows it four
 times: from far away, its programs, one request in motion, and where it runs. That way of drawing is called the C4 model.
 
-- **Today** exists and works.
-- **Step 1 to step 7** are planned. They are the steps of [the roadmap](../../work/ROADMAP.md): plan 01 builds step 1, plan
-  02 builds step 2, and so on.
+- **Today** exists and works, on the machine of whoever builds it. Nothing is online: the shop opens at the end of step 7.
+- **Step 1 to step 7** are planned: 1 the first product, 2 products and stock, 3 buying, 4 paying online, 5 after the sale, 6
+  find and sell, 7 safe to open. Plan 01 builds step 1, and so on ([the roadmap](../../work/ROADMAP.md)).
 - **(proposed)** stands behind a decision that the owner has not accepted yet.
-- **In the pictures of parts 1 and 2** a full line works today, and a dotted one is planned.
+- **In the drawings of parts 1 and 2** a full line works today, and a dotted one is planned.
 
 Two pages go further in: [how the API is built](backend-design.md) and [what the database keeps](data-model.md). The reasons
 are in [the decisions](../adr/README.md), and the code that exists is in [the code map](../CODEBASE_MAP.md).
@@ -22,11 +22,12 @@ flowchart LR
   mail["E-mail service<br/>step 3"]
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
-  buyer -->|look, and buy from step 3 on| ziwi
+  buyer -->|look today, buy from step 3 on| ziwi
   staff -.->|run the shop, from step 1 on| ziwi
   ziwi -.->|sends messages| mail
   ziwi <-.->|asks for money, hears that it came| pay
   staff -.->|hand over parcels| courier
+  buyer -.->|types in the card| pay
 ```
 
 - **Buyers** come mostly on a phone. They read Arabic, French or English.
@@ -34,7 +35,7 @@ flowchart LR
 - **No outside company is connected today, and none is chosen.** The choice depends on the first country the shop sells in,
   question Q1 of [the open questions](../open-questions.md).
 - **A card number never reaches us** (step 4). The buyer types it in at the payment company.
-- **The courier's system is not connected in Version 1.** Staff type in the tracking number of a parcel.
+- **The courier's system is not connected in Version 1,** which is step 1 to 7. Staff type in the tracking number of a parcel.
 
 ## 2. The programs
 
@@ -54,7 +55,7 @@ flowchart LR
   api -.->|reads and writes, step 1| db
 ```
 
-| Part            | Folder                                                     | What it does                                                               | When it runs                      |
+| Part            | Folder                                                     | What it does                                                               | How it runs                       |
 | --------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------- |
 | Shop front      | [apps/storefront](../../apps/storefront/README.md)         | Makes the pages that buyers see. Built with Next.js                        | A program on the server           |
 | Admin           | [apps/admin](../../apps/admin/README.md)                   | The pages where staff work. Built with Vite and React                      | Plain files. A browser runs them  |
@@ -67,10 +68,11 @@ flowchart LR
 - **The shop front asks the API** while it makes a page, from step 1 on. Today it asks nobody: its home page shows a sample.
 - **The browser of a buyer asks the API itself** for the bag and the checkout, from step 3 on. They belong to one person, so
   they are never kept with a page.
-- **The admin asks the API** from the browser of staff. Today that is one question, on its Home page only: do you run?
+- **The admin asks the API** from the browser of staff. Today it asks one thing, on its Home page only: do you run?
+  [How that goes](../../apps/admin/README.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
-  the API, which holds no such rule yet.
+  the API, from step 1 on.
 
 **Inside the API** there will be ten modules, one for each subject, such as `pricing` or `stock`.
 [The page on the API](backend-design.md) says what each one owns and may use.
@@ -85,7 +87,7 @@ that use it lands in one commit: [how to change the contract](../how-to/change-t
 
 ## 3. One request in motion
 
-### From plan 01 on: a product comes onto the page of a buyer
+From plan 01 on: a product comes onto the page of a buyer.
 
 ```mermaid
 sequenceDiagram
@@ -108,7 +110,8 @@ sequenceDiagram
 1. A buyer opens the address of a product in one colour. The first word of the address is the language, such as `/fr`.
 2. The shop front looks whether it has kept this page. A page is kept for a short time, so that it opens fast. Plan 01 decides
    how long.
-3. If there is none, the shop front asks the API through the contract client, and names the language.
+3. If there is none, the shop front asks the API through the contract client. It names the language and the address of the
+   product, and by that address the API finds it.
 4. Inside the API, the module `catalogue` reads the product, its colours and its sizes. It asks the module `pricing` for the
    price, and from step 2 on `stock` whether a piece is free ([the path of a request](backend-design.md)).
 5. The API answers with facts, not with a page: names, sizes, and money as a whole number with its currency.
@@ -119,16 +122,6 @@ sequenceDiagram
   what a buyer pays never comes from a kept page.
 - **When the API is down,** a kept page still opens. For a page that was never made, plan 01 says what the buyer sees: the shop
   front has no error page today.
-
-### Today: the admin asks whether the API runs
-
-1. Somebody opens Home in the admin, comes back to its tab, or presses "Try again" there.
-2. `apps/admin/src/app/ApiStatus.tsx` calls `healthLive()` of the contract client, which sends `GET /api/health/live`. After
-   five seconds without an answer it gives up. It does not try again by itself.
-3. The API compares the address of the asking page with its list `CORS_ORIGINS`. Only a page on the list may read the answer.
-   This is no lock: the route runs for everybody.
-4. The API answers `{ status, version }`. An error leaves in the one form that every error has.
-5. Home shows "Running" with the version, or "Not reachable" with the button.
 
 ## 4. Where it runs
 
@@ -155,32 +148,37 @@ flowchart LR
   staff --> nginx
   nginx --> front
   nginx --> files
-  nginx -->|"/api of both"| api
+  nginx -->|"/api/shop, /api/admin"| api
   front --> api
   api --> db
   api --> pictures
-  api <--> out
+  api --> out
+  out -->|messages| nginx
   db --> backup
   pictures --> backup
 ```
 
-- **nginx** receives every visit and passes it on. The shop has one address and the admin another (question Q10).
-- **The API has no address of its own.** It answers under `/api` of both, so the cookie of a sign-in never has to cross from one
-  address to another ([decision 0024](../adr/0024-rules-of-the-contract.md), proposed).
+- **nginx** receives every visit and passes it on. The shop has one address and the admin another. Which
+  two, is question Q10. A **container** is a closed box with one program and all it needs.
+- **The API has no address of its own.** It answers under `/api/shop/` at the shop and under `/api/admin/` at the admin, so
+  the cookie of a sign-in never has to cross from one address to another
+  ([decision 0024](../adr/0024-rules-of-the-contract.md), proposed).
 - **Three programs are new on the server:** the shop front, the API and PostgreSQL. The admin is only files, and the work that
   nobody waits for runs inside the API.
 - **The folder with the pictures** is a suggestion. Plan 02 decides where they are kept.
 
 **How a version gets there.** The server runs only a version that has a name, never whatever is newest. The owner decided that
-([owner decision 0006](../client-decisions/0006-one-structure.md)). Decision 0019 still says `main`, until
-[decision 0026](../adr/0026-releases-and-tags.md) (proposed) is accepted.
+([owner decision 0006](../client-decisions/0006-one-structure.md)). The record with the details,
+[0026](../adr/0026-releases-and-tags.md), is still proposed. Until it is accepted, the older record 0019 names `main`, the
+branch with the newest code.
 
 1. A step is finished, and GitHub has run every check on it.
-2. An agent prepares the release and the owner makes it. The version gets a tag: a name such as `v0.7.0` that never moves.
+2. An agent prepares the release and the owner makes it. The version gets a tag: a name such as `v0.7.1` that never moves.
+   The first one on the server already holds the sign-in of staff.
 3. The tag starts a job on GitHub that brings exactly this version to the server. Plan 07 builds that job.
-4. The change of the database runs first, as a step of its own. Then the new programs start.
-5. **The way back** is to start the tag before. That works because a change of the database only adds
-   ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md), proposed).
+4. The change of the database runs first, by itself. Then the new programs start.
+5. **The way back** is to start the tag before. That works because a change of the database takes nothing away that the
+   version before uses ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md), proposed).
 
 The lines to type are in [make a release](../how-to/release.md). What must still be proved on the server is on
 [the deployment page](../devops-ci-note.md).

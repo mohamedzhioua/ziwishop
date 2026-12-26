@@ -7,8 +7,8 @@ tag. An agent prepares it and stops. **The lines below are the owner's.** The re
 ## When, and which number
 
 At the end of a step, or for a repair. [The roadmap](../../work/ROADMAP.md) names the number of each step; a repair raises
-the last number by one. Always type the number, and type it without a `v`: `v0.2.0` would give the tag `vv0.2.0`, and
-without a number the tool picks one by itself.
+the last number by one, and so does a slice of step 7 that the server needs. Always type the number, and type it without a
+`v`: `v0.2.0` would give the tag `vv0.2.0`, and without a number the tool picks one by itself.
 
 ## Before
 
@@ -18,8 +18,8 @@ without a number the tool picks one by itself.
    would ride along to the branch `release`. If it changes a check, GitHub refuses it there, because no plan belongs to
    that branch.
 4. The agent has rehearsed with `pnpm run release:dry 0.2.0` and shown the list of changes.
-5. From plan 01 on, the agent has also shown that the version before still works on the new database: the tests of the tag
-   before pass on it.
+5. From the first version that the server runs, the agent has also shown that the version before still works on the new
+   database: the tests of the tag before pass on it.
 
 ## The three lines
 
@@ -43,8 +43,10 @@ Then make the page of the release on GitHub: "Releases", "Draft a new release", 
 
 ## The way back
 
-- **The first line failed.** The tool has gone back by itself. Look with `git log -1 --oneline` and `git status`. Changed
-  files that are left go with `git restore .`. Type nothing else.
+- **The first line failed.** Once it has begun its commit, the tool goes back by itself; before that it can leave the new
+  number in the files. Look with `git log -1 --oneline` and `git status`. Changed files that are left go with `git restore .`.
+  If it stopped at once and said only `ERROR Error`, `main` lacks a commit that GitHub has: `git pull`, then the first line
+  again. Type nothing else.
 - **The first line worked, but you do not want this version, or the check on `release` is red.** Look first:
   `git log -1 --oneline` must show `chore: release v0.2.0`. On any other commit the second line below would delete real
   work. The third line is needed only when the commit was sent.
@@ -57,7 +59,7 @@ Then make the page of the release on GitHub: "Releases", "Draft a new release", 
 
 - **The tag was sent.** It never moves. Repair the fault and release the next small number.
 - **The version runs on the server and is bad** (from step 7 on). Start the tag before it again. That works because a change
-  of the database only adds ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
+  of the database then only adds ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 
 ## What GitHub holds
 

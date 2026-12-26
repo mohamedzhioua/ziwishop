@@ -10,7 +10,7 @@ recomended"); records that still wait for a test or an answer say **Proposed**.
 | 0002 | [One repository, a pnpm workspace](0002-one-repository.md)                               | Accepted |
 | 0003 | [The API: NestJS on Fastify](0003-api-nestjs-fastify.md)                                 | Accepted |
 | 0004 | [The database: PostgreSQL](0004-postgresql.md)                                           | Accepted |
-| 0005 | [Data access: Prisma, version chosen by three tests](0005-prisma-version-by-test.md)     | Proposed |
+| 0005 | [Data access: Prisma, version chosen by four tests](0005-prisma-version-by-test.md)      | Proposed |
 | 0006 | [The shop front: Next.js](0006-storefront-nextjs.md)                                     | Accepted |
 | 0007 | [The admin: its own Vite and React app](0007-admin-vite-react.md)                        | Accepted |
 | 0008 | [One contract between API and fronts](0008-contract-and-client.md)                       | Accepted |

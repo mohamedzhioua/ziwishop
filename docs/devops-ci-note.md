@@ -52,18 +52,21 @@ the background (from plan 03 on) runs inside the API. [The picture](architecture
 - The API listens on `127.0.0.1` unless `HOST` says otherwise. nginx stands in front and speaks HTTPS.
 - nginx writes `Host`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself, over whatever a visitor sent: the shop front
   builds the addresses that it names to search engines from them.
-- nginx sends `/api` of both addresses to the API. The API has no address of its own, so no cookie has to cross from one address
-  to another ([decision 0024](adr/0024-rules-of-the-contract.md), proposed).
+- nginx sends `/api/shop/` of the shop's address and `/api/admin/` of the admin's address to the API, and nothing else. The
+  API has no address of its own, so no cookie has to cross from one address to another
+  ([decision 0024](adr/0024-rules-of-the-contract.md), proposed).
 - The server never runs code from a pull request. It runs only a version with a `v` tag, from its first day on
-  ([owner decision 0006](client-decisions/0006-one-structure.md)). While plan 07 is built that is `v0.7.0` and its repairs
-  ([decision 0026](adr/0026-releases-and-tags.md), proposed). The way back is the tag before: [make a release](how-to/release.md).
+  ([owner decision 0006](client-decisions/0006-one-structure.md)). The first tag there already holds the sign-in of staff
+  ([decision 0026](adr/0026-releases-and-tags.md), proposed). The way back is the tag before:
+  [make a release](how-to/release.md).
 - An agent prepares each command for the server. The owner runs it.
 
 ## What step 7 must still prove
 
 - [ ] The server has the free memory and disk for three more programs. It already carries live sites.
 - [ ] The container recipes build, and the containers start with nothing but their settings.
-- [ ] nginx sends each address to its part and `/api` of both to the API, with HTTPS, and the certificates renew by themselves.
+- [ ] nginx sends each address to its part and the two groups of routes to the API, with HTTPS, and the certificates renew
+      by themselves.
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
 - [ ] A backup is made every night, leaves the server, and **was really restored** on another machine.

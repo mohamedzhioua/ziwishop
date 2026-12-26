@@ -16,19 +16,24 @@ This is about texts from the database. A text of the interface that is missing s
 
 - **One table of texts for each thing** (product, colour, category). Its key is the thing and the language.
 - **The shop names the language** in its question and gets that one. **The admin gets all three**, to edit them.
-- **A missing text shows the English one**, and the admin marks what is missing.
-- **One address for each product and colour, in each language.** It is made once, from the name, and stays when the name
-  changes, so that a link that somebody saved still works.
+- **A missing text shows the one in the main language**, and the admin marks what is missing. The main language is the one
+  setting of decision 0018: English until question Q1 is answered. A text is one field in one language. It is missing when
+  there is no row for that language or the field in it is empty, and each field falls back by itself.
+- **One address for each product and colour, the same in all three languages.** The language stands in front of it (0018).
+  It is made once, from the names of the product and the colour in the main language, and stays when a name changes, so that
+  a link that somebody saved still works.
 
 ## Other options, and why not
 
 - **Three columns for each text:** a fourth language would change every table.
 - **One table for all texts of the shop:** the database could not check that the thing behind a text exists.
 - **One copy of the product for each language:** three stocks and three prices for one shirt.
+- **An address of its own in each language:** the language library and our language switch put each language in front of the same address, so the link to the other language would lead to "not found".
 - **The address follows the name:** each correction of a name breaks links and loses the place in search engines.
 
 ## What follows
 
-English is the one text that must always be there. A product is found in a language by its address, so an address is unique
-within its language. A name that was badly wrong leaves its trace in the address; if that hurts, a second address that
+The text in the main language must always be there. A product is found by its address, so an address is unique in the shop.
+An address in each language can come later, as a second address that leads to this one; the other way round would break
+saved links. A name that was badly wrong leaves its trace in the address; if that hurts, a second address that
 leads to the first is added, in a new record.

@@ -114,11 +114,11 @@ export function section(text, heading) {
   return start >= 0 ? text.slice(start) : null
 }
 
-// What somebody wrote in place of a form's own words: lines in italics and comments are the form's.
+// What somebody wrote in place of a form's own words: lines in italics, with `*` or `_`, and comments are the form's.
 export const written = (text) =>
   text
     .replace(/<!--[^]*?-->/g, '')
-    .replace(/^[ \t]*(?:[-*+][ \t]+)?\*(?![\s*])[^*]*\*[ \t]*$/gm, '')
+    .replace(/^[ \t]*(?:[-*+][ \t]+)?(?:\*(?![\s*])[^*]*\*|_(?![\s_])[^_]*_)[ \t]*$/gm, '')
     .trim()
 
 // What each line `<name>: ...` outside a fenced block says; `wrap`: with the lines that carry it on.

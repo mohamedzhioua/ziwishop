@@ -35,6 +35,16 @@ test('a file that does not exist answers 404 with the page that says so', async 
   assert.match(await response.text(), /<h1[^>]*>We cannot find this page<\/h1>/)
 })
 
+test('the page that says "not found" has a link home, in each language', async () => {
+  for (const language of routing.locales) {
+    const { NotFound } = JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
+    const html = await (await fetch(`${shop.origin}/${language}/no-such-page`)).text()
+    const links = html.match(/<a[^>]*>[^<]*<\/a>/g) ?? []
+    const home = links.find((tag) => tag.includes(`>${NotFound.home}<`))
+    assert.ok(home?.includes(` href="/${language}"`), `${language}: no link home`)
+  }
+})
+
 test('the list of addresses names each page, and no page that is gone', () => {
   const folder = path.resolve(import.meta.dirname, '..', 'src', 'app', '[locale]')
   const pages = globSync('**/page.tsx', { cwd: folder }).map((file) => {

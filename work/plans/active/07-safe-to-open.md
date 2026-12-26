@@ -40,7 +40,7 @@ everyone can use it, and a failure can be recovered from.
 ## Slices
 
 1. Staff accounts, roles, the second code, the history of changes. The admin goes online only after this slice.
-2. The server: free memory and disk first, then containers, nginx, the way from a `v` tag to the server, and back to the tag before. Who brings the updates of the server itself, and when.
+2. The server: free memory and disk first, then containers, nginx, the way from a `v` tag to the server, and back to the tag before. Who brings the updates of the server itself, and when. The first tag there already holds slice 1. Home of the admin gets another way to ask whether the API runs, because nginx does not pass the health routes on.
 3. Backups, and the restore.
 4. The legal pages and, for the EU, the withdrawal link.
 5. Consent for cookies.
@@ -61,7 +61,7 @@ everyone can use it, and a failure can be recovered from.
 4. **Who types on the server?** The owner. An agent prepares each command and says what it does.
 5. **Q11, how many people at once?** It gives the number for the test of slice 7. Suggested: steady visits, no launches at a set hour.
 6. **Q13, who works in the admin, and what may each of them do?** Suggested: three roles: the owner with everything, one for orders, one for products.
-7. **What do we do when a package has a hole and nobody has repaired it yet?** The check then stops every push, also an urgent repair of our own (open point 3 of plan 11). Suggested: it stays so until the shop is open, and the way out is decided here, before that day.
+7. **What do we do when a package has a hole and nobody has repaired it yet?** The check then stops every push, also an urgent repair of our own (open point 3 of plan 11). It does the same when the registry gives no answer. Suggested: it stays so until the shop is open, and the way out is decided here, before that day.
 
 ## Docs that change
 
@@ -77,7 +77,7 @@ everyone can use it, and a failure can be recovered from.
 ## Risks
 
 - **The server already carries live sites.** Three programs more can take the memory away from them. It is measured first. When there is too little, nothing is added and the owner decides.
-- **One route for staff stays open.** The whole group of these routes is closed at once (decision 0024), and the test of D19 asks every one of them with each role and without a sign-in.
+- **One route for staff stays open.** Everything outside the group of the shop is closed at once, except the health routes, which nginx does not pass on (decision 0024), and the test of D19 asks every one of them with each role and without a sign-in.
 - **A day of orders gets lost.** A backup every night does not hold what came after it. The owner hears that before the shop opens.
 - **The real messages of the payment company come for the first time here.** They are tried with the company's test cards before the shop opens (open point 3 of plan 04).
 
@@ -101,7 +101,7 @@ everyone can use it, and a failure can be recovered from.
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with the owner's own server in place of a rented host.
 - 2026-12-25, from the review of plan 09. **Cookies:** the shop sets none today; the admin keeps the chosen language in the browser's own storage. **Speed:** the change of language brings 16.5 KB (zipped) of `next-intl` to every page of the shop, and nothing there writes a text in the browser yet. **Icon:** there is none for the browser's tab, so each first visit asks for one and gets the page "not found".
-- 2026-12-26, from the review in plan 11: the server runs only a tag; the number of the version is visible; the updates of the server; it waits for Q11 and Q13 too; the library for sign-in is chosen here; and the risks.
+- 2026-12-26, from the review in plan 11: the server runs only a tag; the number of the version is visible; the updates of the server; it waits for Q11 and Q13 too; the library for sign-in is chosen here; the first tag on the server holds the sign-in; the health routes; a registry that gives no answer; and the risks.
 
 ## Proof
 

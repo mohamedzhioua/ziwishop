@@ -1,7 +1,8 @@
 // `pnpm run map`: what the two generated pages say, and when they are written.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { MAP, INDEX } from '../map.mjs'
+import { INDEX, MAP, section, written } from '../map.mjs'
 import { PROOF, plan, repository, ticket } from './repository.mjs'
 
 describe('map', { concurrency: 4 }, () => {
@@ -58,6 +59,24 @@ describe('map', { concurrency: 4 }, () => {
       '- Only in a decision, nothing built or planned: none.',
       '- Named nowhere: S2.',
     ])
+  })
+
+  test("a form's own words are not what somebody wrote", () => {
+    const form = (name) => readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8')
+    for (const [name, heading] of [
+      ['work/plans/_template.md', 'Proof'],
+      ['work/plans/_template.md', 'Risks'],
+      ['work/tickets/_template.md', 'Proof'],
+      ['docs/templates/part-readme.md', 'Purpose'],
+    ]) {
+      const words = section(form(name), heading)
+      assert.ok(words?.trim(), `${name} has no "${heading}"`)
+      assert.equal(written(words), '', `${name}, "${heading}"`)
+    }
+    assert.equal(written('*The form as somebody else formats it.*'), '')
+    for (const text of ['`pnpm verify` printed _PASS_.', '_One_ and _two_', '- _Both_ are green.', '__Bold__']) {
+      assert.equal(written(text), text)
+    }
   })
 
   test('a test of a need counts only when the test command of its app runs it', async (t) => {

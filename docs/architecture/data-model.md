@@ -16,18 +16,18 @@ here as well. The columns are not listed: the schema will have them.
   proposed).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
   dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022, proposed).
-- **Texts have a table of their own,** one row for each language: `Product` has `ProductText`. The shop asks for one language and
-  gets that one. The admin gets all three. **When a text is missing, the shop shows the English one,** and the admin marks what
-  is missing. So the English one must always be there
-  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md), proposed). This is about the texts that staff write.
-  The words on buttons stand in the code of the fronts, and a missing one fails a test.
+- **Texts have a table of their own,** one row for each language: `Product` has `ProductText`. The shop asks for one
+  language and gets that one. The admin gets all three. **When a text is missing, the shop shows the one in the main
+  language,** today English, and the admin marks what is missing. So that one must always be there
+  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md), proposed). This is about the texts that staff
+  write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022, proposed).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022, proposed).
 - **Each table belongs to one module.** Only that module reads and writes it
   ([decision 0025](../adr/0025-modules-and-their-tables.md), proposed).
-- **A change of the tables only adds.** What nobody uses any more goes one release later, so that the version before still runs
-  (0022, proposed).
+- **Once the server runs, a change of the tables takes nothing away that the version before still uses.** That goes one release
+  later, so that the version before still runs (0022, proposed).
 
 ## 2. Catalogue and prices
 
@@ -50,22 +50,32 @@ A line that ends in three toes means "many". A ring means "perhaps none".
 ### What belongs to what
 
 A shirt in two colours and three sizes is one product, two colours and six variants. The **variant** is what is sold. Only a
-variant has a price and a stock number, never a product.
+variant has a price and a stock number, never a product. What stands at step 2 is suggested: plan 02 has it among its
+open points.
 
-| To the product                                   | To one of its colours                                | To a variant: one colour in one size |
-| ------------------------------------------------ | ---------------------------------------------------- | ------------------------------------ |
-| Name and description, in three languages         | Its name, in three languages                         | Its code (SKU)                       |
-| Fit, fabric, care and origin (step 2)            | Its address in the shop, one for each language       | Its size                             |
-| The categories and collections it is in (step 2) | Its pictures, in an order, each with a text (step 2) | Its price                            |
-| Its size guide, by way of its category (step 2)  | Height of the model and the size worn (step 2)       | Its stock at each place (step 2)     |
+| To the product                                      | To one of its colours                                | To a variant: one colour in one size |
+| --------------------------------------------------- | ---------------------------------------------------- | ------------------------------------ |
+| Name and description, in three languages            | Its name, in three languages                         | Its code (SKU)                       |
+| Fit, fabric, care and origin (step 2)               | Its address in the shop, the same in every language  | Its size                             |
+| The categories and collections it is in (step 2)    | Its pictures, in an order, each with a text (step 2) | Its price                            |
+| Its size guide, of its category or its own (step 2) | Height of the model and the size worn (step 2)       | Its stock at each place (step 2)     |
 
-**An address** is made once, from the name, and stays when the name changes. So a link that somebody saved still works (0023,
-proposed).
+**An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
+lower case, accents taken off, the letters and digits of any alphabet kept as they are, each run of other signs one `-`, and
+`-2`, `-3` at its end when it is taken. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
+a link that somebody saved still works (0023, proposed).
+
+**Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones
+(suggested, plan 01 settles it).
 
 ### How a price is kept
 
-**A price is a row: this variant costs this much, from this day on.** A new price is a new row, and no price is ever overwritten.
-The price of now is the newest row that has started (0022, proposed). Only the module `pricing` writes one.
+**A price is a row: this variant costs this much, from this day on.** A new price is a new row, and no price is ever
+overwritten. Only the module `pricing` writes one (0022 and 0025, proposed).
+
+**Which row counts:** the price of a moment is the row with the latest start that is not after that moment; of two rows with the
+same start, the one written last. A start is a moment: left out it means now, a given one must lie in the future, and a variant
+with no such row is not shown in the shop. From step 6 on, a sale price that runs goes before it.
 
 An example. A blue sweater in M costs 59.00 euros from January on, and in March staff raise it to 69.00. Now there are two rows:
 5900 from January, 6900 from March. In April a customer asks about the one they bought in February. The old price is still
@@ -76,7 +86,7 @@ there, and the order has its own copy as well. A wrong price is corrected in the
 | Table                          | One row is                                                        | Module      | Step |
 | ------------------------------ | ----------------------------------------------------------------- | ----------- | ---- |
 | `Product`, `ProductText`       | A garment, such as "Merino crew-neck"; its texts                  | `catalogue` | 1    |
-| `Colour`, `ColourText`         | One colour of one product; its name and its address               | `catalogue` | 1    |
+| `Colour`, `ColourText`         | One colour of one product, with its address; its name             | `catalogue` | 1    |
 | `Size`                         | One size, such as S, M or 42                                      | `catalogue` | 1    |
 | `Variant`                      | One product in one colour and one size                            | `catalogue` | 1    |
 | `Price`                        | What a variant costs from a day on                                | `pricing`   | 1    |
@@ -90,34 +100,15 @@ there, and the order has its own copy as well. A wrong price is corrected in the
 | `Discount`                     | A discount code: percent, amount or free delivery                 | `pricing`   | 6    |
 | `Look`                         | A set of products worn together, made by hand                     | `catalogue` | 6    |
 
-### Suggested, not decided
-
-Our sources leave these open. Each is a suggestion, and the plan behind it settles it.
-
-- **Sizes** come from one shared list with an order, because the filter and the size guide need the same ones (plan 01).
-- **An address** always opens a product in one colour. There is none without a colour (plan 01).
-- **Fit** comes from a short list. **Fabric** is a material and its share, because the filter reads it. **Care** is a text in three
-  languages. **Origin** is a country (plan 02).
-- **The size guide** hangs on a category, and a product may name another one. The height of the model and the size worn stand with
-  the pictures of a colour (plan 02).
-- **The file of a picture** lies in a folder on the server, not in the database. `Picture` says which file it is (plan 02).
-- **A product that buyers do not see yet** is question Q12 of [the open questions](../open-questions.md). It takes one column
-  more, in plan 02.
-- **The maker's name and address** are a duty when we sell in the EU, and no need asks for them. They are part of question Q1.
-- **A colour for the filter:** each colour of a product also names one of a short shared list, so that "navy" is found under
-  "blue" (plan 06).
-- **A sale price** is a row of its own with a start and an end. The price of a moment is the sale price that runs, otherwise the
-  newest normal one. Nothing is overwritten, so the lowest price of the last 30 days can be read (plan 06).
-
 ## 3. Stock
 
 Three numbers for each variant at each place:
 
 - **Stock:** the pieces that lie there (step 2).
-- **Promised:** those of them that are held for a checkout, or for an order that is not sent yet (step 3).
+- **Promised:** those of them that are held for a checkout that has begun, or for an order that is not sent yet (step 3).
 - **Free:** stock minus promised. Only a free piece can be bought.
 
-**An order promises pieces. Sending lowers the stock.** With five pieces at the start:
+**A checkout promises pieces, and its order takes them over. Sending lowers the stock.** With five pieces at the start:
 
 | What happens                                        | Stock | Promised | Free |
 | --------------------------------------------------- | ----- | -------- | ---- |
@@ -126,17 +117,17 @@ Three numbers for each variant at each place:
 | Then the piece comes back, fit for sale             | 5     | 0        | 5    |
 | Or, before sending, the order is given up           | 5     | 0        | 5    |
 
-**One statement, with a condition.** Promising says to the database in one sentence: hold this piece, if one is free. The database
-takes such sentences one after the other, so two buyers never get the same piece. If none is free, nothing changes, and the
-checkout says so. Need R3 says that stock is "lowered" by one such statement, and means the free number: promising lowers what
-is free, sending lowers what is there, each with one statement and a condition.
+**One statement, with a condition.** Promising says to the database in one sentence: hold this piece, if one is free. The
+database takes such sentences one after the other, so two buyers never get the same piece. If none is free, nothing changes,
+and the checkout says so. Promising lowers the free pieces, sending the pieces that lie there. Need R3 of
+[the requirements](../requirements.md) says "stock" and means the free ones.
 
-| Table            | One row is                                                                   | Step |
-| ---------------- | ---------------------------------------------------------------------------- | ---- |
-| `StockPlace`     | A place that holds pieces. One at the start (question Q4)                    | 2    |
-| `Stock`          | One variant at one place, with the numbers above                             | 2    |
-| `StockHistory`   | One change of the stock, with its reason. All lines together give the number | 2    |
-| `PromisedPieces` | Pieces held for one checkout or order, and until when                        | 3    |
+| Table            | One row is                                                                        | Step |
+| ---------------- | --------------------------------------------------------------------------------- | ---- |
+| `StockPlace`     | A place that holds pieces. One at the start; question Q4 asks for a physical shop | 2    |
+| `Stock`          | One variant at one place, with the numbers above                                  | 2    |
+| `StockHistory`   | One change of the stock, with its reason. All lines together give the number      | 2    |
+| `PromisedPieces` | Pieces held for one checkout or order, and until when                             | 3    |
 
 All four belong to the module `stock`. What each step of an order does in every case gets a page of its own: its part on stock
 before plan 02, the rest before plan 03.
@@ -168,8 +159,8 @@ Names only, all from step 3 on. The page on orders and stock will say how they w
 
 ## 6. People, and what staff write
 
-- **`Staff`, `Role` and `StaffHistory`** (step 7, module `identity`): who works in the admin, what they may do (question Q13), and
-  what they changed. Staff and buyers never share a table ([decision 0010](../adr/0010-sign-in.md), proposed).
+- **`Staff`, `Role` and `StaffHistory`** (step 7, module `identity`): who works in the admin, what they may do (question
+  Q13), and what they changed. Staff and buyers never share a table ([decision 0010](../adr/0010-sign-in.md), proposed).
 - **A customer** is a buyer with an order, as staff see them (step 3). Plan 03 says whether that is a table or is read from the
   orders. **Accounts for buyers** are question Q15.
 - **How long names and addresses are kept** depends on the first country, question Q1.
@@ -184,10 +175,10 @@ A rule in the program can be forgotten. These stand in the tables, so nothing ge
 | ---------------------------------------------------------------------------------- | ---- |
 | Two variants with the same code, or the same colour of a product twice in one size | 1    |
 | Two texts of one thing in the same language                                        | 1    |
-| Two colours at the same address in one language                                    | 1    |
+| Two colours at the same address                                                    | 1    |
 | An amount that is not a whole number, or that has no currency                      | 1    |
 | A stock below zero, and more promised pieces than there are                        | 2, 3 |
 | Deleting what a history or an order still points to                                | 2, 3 |
 | The same message of the payment company a second time                              | 4    |
 
-The API and its tests hold the rest: the English text is there, and no price is overwritten.
+The API and its tests hold the rest: the text in the main language is there, and no price is overwritten.

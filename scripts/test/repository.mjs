@@ -79,7 +79,7 @@ export const plan = ({
     '',
     '## Proof',
     '',
-    proof || '*The command that shows it works, and the line it printed.*',
+    proof || '_The command that shows it works, and the line it printed._',
   )
 export const ticket = ({ title = 'A ticket', needs = 'none', branch = '', proof = '' } = {}) =>
   page(
@@ -93,7 +93,7 @@ export const ticket = ({ title = 'A ticket', needs = 'none', branch = '', proof 
     '',
     '## Proof',
     '',
-    proof || '*The command that shows it works, and the line it printed.*',
+    proof || '_The command that shows it works, and the line it printed._',
   )
 
 const FILES = {
@@ -144,7 +144,7 @@ const FILES = {
   'docs/open-questions.md': page('# Questions', '', 'Which country is the first?'),
   'docs/devops-ci-note.md': page('# The server', '', 'Nothing runs there yet.'),
   'docs/adr/README.md': page('# Records', '', 'One row for each.'),
-  'docs/adr/_template.md': page('# NNNN', '', '*What was decided.*'),
+  'docs/adr/_template.md': page('# NNNN', '', '_What was decided._'),
   'docs/adr/0001-one-repository.md': page('# 0001', '', 'One repository, for S1.'),
   'docs/architecture/c4-model.md': page(
     '# The parts',
@@ -157,7 +157,7 @@ const FILES = {
   'docs/conventions/code.md': page('# Code', '', 'Plain words.'),
   'docs/how-to/release.md': page('# Release', '', 'The owner makes it.'),
   'docs/how-to/grow.md': page('# Grow', '', 'Cut a long page in two.'),
-  'docs/templates/part-readme.md': partPage('*One sentence.*'),
+  'docs/templates/part-readme.md': partPage('_One sentence._'),
   'docs/client-decisions/0001-languages.md': page(
     '# 0001',
     '',

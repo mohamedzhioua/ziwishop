@@ -56,6 +56,8 @@ page that staff edit.
 
 1. **How are "similar products" chosen?** Suggested: same category and fit, in stock, newest first. No learning system.
 2. **Does the first sign-up need a newsletter tool?** Suggested: no. The address is kept with its consent, and the tool is chosen when the first newsletter is planned.
+3. **How does the filter know that "navy" is blue?** Suggested: each colour of a product also names one of a short shared list.
+4. **How is a sale price kept?** Suggested: as a row of its own with a start and an end. The price of a moment is the sale price that runs, otherwise the normal one. Nothing is overwritten, so the lowest price of the last 30 days can be read.
 
 ## Docs that change
 
@@ -93,7 +95,7 @@ page that staff edit.
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
-- 2026-12-26, from the review in plan 11: Sale in the menu (S1) comes here; the history of prices is kept since plan 01; it waits for Q1; Reports waits for Q17; and the risks.
+- 2026-12-26, from the review in plan 11: Sale in the menu (S1) comes here; the history of prices is kept since plan 01; it waits for Q1; Reports waits for Q17; and the risks. After two readers: open points 3 and 4.
 
 ## Proof
 

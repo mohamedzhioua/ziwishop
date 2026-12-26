@@ -12,12 +12,15 @@ page said how a row is numbered, how a price is kept, or what may be deleted. Th
 ## Decision
 
 - **An id** is made by the database with `uuidv7()` of PostgreSQL 18. An order also has a short number for people (A1).
+  It is drawn at random and does not count up.
 - **A price** is a row with a start date. A new price is a new row, and no price is overwritten.
 - **Tax:** a price includes it. The rate and the amount are copied to each order line (R5). The rate waits for question Q1.
 - **Taken off sale, never deleted:** everything that was sold or has a stock history.
 - **A history** has a line for each change, with a "who" that stays empty until staff can sign in (plan 07). A number and
   its line in the history change in one transaction.
-- **A migration only adds.** What is no longer used goes one release later, so that the version before still runs.
+- **A migration only adds, from the first version that the server runs.** What it adds, the version before can leave empty.
+  What is no longer used goes one release later, so that the version before still runs. Before that version no database
+  holds anything we keep, so a migration may also change or remove.
 
 ## Other options, and why not
 
@@ -28,6 +31,6 @@ page said how a row is numbered, how a price is kept, or what may be deleted. Th
 
 ## What follows
 
-To ask for "the price now" is to ask for the newest row that has started, not to read a column. A wrong price is corrected
-by a new row. Taking something out of a table needs two releases. We change this record if PostgreSQL is replaced, or if
-the law of the first country asks for prices without tax.
+To ask for "the price now" is to ask for the row with the latest start that has begun, not to read a column. A wrong price
+is corrected by a new row. Once the server runs, taking something out of a table needs two releases. We change this record
+if PostgreSQL is replaced, or if the law of the first country asks for prices without tax.

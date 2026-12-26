@@ -5,7 +5,8 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it is a frame with eight pages, in Arabic, French and English. Home shows whether the API runs; the other seven say which step builds them.
+Today it is a frame with eight pages, in Arabic, French and English. Home shows whether the API runs; the other seven say
+which step builds them.
 
 | Path                                                   | Job                                                            |
 | ------------------------------------------------------ | -------------------------------------------------------------- |
@@ -18,6 +19,10 @@ Today it is a frame with eight pages, in Arabic, French and English. Home shows 
 | `src/lib/api.ts`                                       | The one connection to the API                                  |
 | `src/routes/`                                          | One file per page                                              |
 | `src/routeTree.gen.ts`                                 | Written by the router's plugin. Never edited by hand           |
+
+**How Home asks the API:** when somebody opens Home, comes back to its tab or presses "Try again", `ApiStatus.tsx` calls
+`healthLive()` of the contract client, which sends `GET /api/health/live`. After five seconds without an answer it gives up, and
+it does not try again by itself. The panel then says "Running" with the version, or "Not reachable" with the button.
 
 ## What others may use
 

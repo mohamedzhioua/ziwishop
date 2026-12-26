@@ -72,7 +72,7 @@ const RED = [
     'docs/design/',
     (r) => r.put('docs/design/a.md', '# New\n\nText.\n'),
   ],
-  ['a page that says nothing', 'empty-page', 'GLOSSARY.md', (r) => r.put('GLOSSARY.md', '# Words\n\n*Write here.*\n')],
+  ['a page that says nothing', 'empty-page', 'GLOSSARY.md', (r) => r.put('GLOSSARY.md', '# Words\n\n_Write here._\n')],
   ['a part without a page', 'part-readme', 'apps/web/: no README.md', (r) => r.drop('apps/web/README.md')],
   [
     'a page of a part without one of its headings',

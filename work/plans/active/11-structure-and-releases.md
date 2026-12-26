@@ -150,6 +150,9 @@ Each of them finds more than before. None is taken out.
 
 - 2026-12-25: planned from three reviews and one decision, and approved.
 - 2026-12-25: two fresh readers tried the plan before anything was built. Corrected: answer 17, which owner decision 0006 had given already; rule 6 of `AGENTS.md`, which answer 1 touches; two more pages under "Docs that change"; open point 3. The list of tests and settings is as it was approved.
+- 2026-12-25: slices 1 to 7 built, one commit each. The owner opened the three guarded files for slice 1.
+- 2026-12-26: a reader who saw only the three architecture pages answered the ten questions, and named where the pages disagreed. Fable read the whole change and the five new records. Corrected: one address for a product in all three languages, a server that starts only with the sign-in of staff, who may ask the health routes, and which price row counts. Decision 0005 has a fourth test.
+- 2026-12-26: two checks find more, and the list above does not name them. `written()` in `scripts/map.mjs` took a form's own line for a proof, because the forms are written with `_` and it knew only `*`. The shop front tests the link home on the page "not found" again, in each language; that line was lost in plan 09.
 
 ## Proof
 

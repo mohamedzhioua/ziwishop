@@ -57,10 +57,13 @@ categories and size guides, each text in three languages. The shop shows them th
 ## Open points
 
 1. **Q3, men, women or both?** Suggested: both, as two entries of the menu. The menu is data either way.
-2. **What does the shop show when a text is missing in one language?** Suggested here and in decision 0023 (proposed): the English text, and the admin marks the product as "Arabic missing" until somebody writes it.
+2. **What does the shop show when a text is missing in one language?** Suggested here and in decision 0023 (proposed): the text in the main language, today English, and the admin marks the product as "Arabic missing" until somebody writes it.
 3. **Where do pictures live?** Suggested: on the owner's server, in a folder that is part of the nightly backup, behind one small interface, so that they can move to a storage service later.
 4. **Who writes the Arabic and the French of real products?** The owner names a person. Agents only draft.
-5. **Q12, may staff prepare a product that buyers do not see yet?** Suggested: yes, hidden until somebody presses "Show in the shop".
+5. **Q12, may staff prepare a product that buyers do not see yet?** Suggested: yes, hidden until somebody presses "Show in the shop". The button asks for a name in the main language, an address and a price.
+6. **How are fit, fabric, care and origin kept?** Suggested: fit from a short list, fabric as a material and its share, because the filter reads it, care as a text in three languages, origin as a country.
+7. **Where does a size guide hang?** Suggested: on a category, and a product may name another one. The height of the model and the size worn stand with the pictures of a colour.
+8. **A price from a day on: midnight of which country?** Suggested: that of the first country. It is decided with the form in which staff type the day.
 
 ## Docs that change
 
@@ -104,7 +107,7 @@ categories and size guides, each text in three languages. The shop shows them th
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
-- 2026-12-26, from the review in plan 11: the menu has New here and gets Sale in plan 06; a product can be hidden (Q12); room for a name in the history of stock; the risks; and the settings that a browser test changes.
+- 2026-12-26, from the review in plan 11: the menu has New here and gets Sale in plan 06; a product can be hidden (Q12); room for a name in the history of stock; the risks; and the settings that a browser test changes. After two readers: open points 6 to 8.
 
 ## Proof
 

@@ -16,7 +16,8 @@ without a tag. The release tool was there from the start, but it gave its number
   a repair the last one.
 - **0.x until the last step**, then `v1.0.0`.
 - **A tag never moves.** A mistake gets the next small number.
-- **The server runs only a tag**, from its first day on. While plan 07 is built that is `v0.7.0` and its repairs.
+- **The server runs only a tag**, from its first day on. Its first tag already holds the sign-in of staff. While plan 07 is
+  built, a slice that the server needs gets the next small number after `v0.7.0`, like a repair.
 - **An agent prepares a release, the owner makes it.**
 
 ## Other options, and why not

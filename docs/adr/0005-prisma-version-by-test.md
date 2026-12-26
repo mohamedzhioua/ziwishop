@@ -1,4 +1,4 @@
-# 0005. Data access: Prisma, version chosen by three tests
+# 0005. Data access: Prisma, version chosen by four tests
 
 - **State:** Proposed (decided in step 1)
 - **Date:** 2026-12-24
@@ -14,13 +14,14 @@ reports on its speed disagree, and we could not find out whether the tool for ba
 ## Decision
 
 Prisma for everyday reads and writes, with hand-written SQL for the stock update. Which major version is decided
-in step 1 by three tests on Prisma 8.0.1 (on npm since 2026-12-22):
+in step 1 by four tests on Prisma 8.0.1 (on npm since 2026-12-22):
 
 1. the conditional stock update inside a transaction;
 2. a migration that carries data;
-3. a pg-boss job created in the same transaction as an order.
+3. a pg-boss job created in the same transaction as an order;
+4. an id that the database makes with `uuidv7()` (0022), for one row and for a row written together with its children.
 
-All three pass: we start on 8. One fails: we use 7.10.1, which is supported for 18 more months.
+All four pass: we start on 8. One fails: we use 7.10.1, which is supported for 18 more months.
 
 ## Other options, and why not
 

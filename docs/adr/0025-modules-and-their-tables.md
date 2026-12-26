@@ -13,6 +13,8 @@ search, pictures, settings and the history of staff had no home.
 ## Decision
 
 **Each table has one owner.** Only the owner's code reads or writes it. Others ask its service, in the same transaction.
+A table may point to a row of another owner, so that the database keeps the data whole, but code never follows that pointer
+into the other table.
 
 **Who may use whom**, and no circle: Pricing, Stock and Identity use nobody. Catalogue uses Pricing and Stock. Content uses
 Catalogue. Bag uses Catalogue, Pricing and Stock. Order uses the same three and Bag. Payment uses Order. Delivery uses

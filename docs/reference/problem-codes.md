@@ -40,12 +40,13 @@ Today an error does not say which value was wrong. From plan 01 on it carries a 
   "title": "Bad Request",
   "status": 400,
   "detail": "price must be a whole number of the smallest coin",
-  "fields": [{ "field": "price", "code": "not-a-whole-number" }]
+  "fields": [{ "field": "/price", "code": "not-a-whole-number" }]
 }
 ```
 
-- Each entry has the name of the field, as the contract writes it, and a **code**. The list names every wrong value, not only
-  the first.
+- Each entry has the field and a **code**. The field is the path to the wrong value in the body, written as a JSON Pointer:
+  `/variants/3/price` is the price of the fourth variant, because counting starts at 0. For a parameter it is its name. The
+  list names every wrong value, not only the first.
 - The code says why, in one or two English words that never change. A front turns it into a sentence in the reader's language,
   beside the field.
 - Each code gets a row here, in the same commit.
