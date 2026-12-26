@@ -23,5 +23,5 @@ take it after its first fix releases. Search also starts in PostgreSQL, behind a
 
 ## What follows
 
-Not built yet: the database arrives in step 1 (`work/plans/active/`). It needs a running PostgreSQL on the
-builder's machine (Docker Desktop is installed there but was not running on 2026-12-24).
+Since 2026-12-26 `docker compose up --detach --wait` starts PostgreSQL 18.7 on a laptop, and GitHub runs the same image
+beside the check. The server gets its own in step 7.

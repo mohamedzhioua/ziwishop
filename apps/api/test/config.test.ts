@@ -10,6 +10,7 @@ describe('loadConfig', () => {
       HOST: '127.0.0.1',
       PORT: 3001,
       CORS_ORIGINS: [],
+      DATABASE_URL: 'postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi',
     })
   })
 
@@ -31,6 +32,22 @@ describe('loadConfig', () => {
       expect(() => loadConfig({ CORS_ORIGINS })).toThrow(/\bCORS_ORIGINS\b/)
     },
   )
+
+  it.each([
+    '',
+    'ziwi',
+    'mysql://ziwi:ziwi@127.0.0.1/ziwi',
+    'postgres://ziwi:ziwi@127.0.0.1/ziwi',
+    'postgresql://',
+    'postgresql:///ziwi',
+    'postgresql://ziwi:ziwi@127.0.0.1:5435',
+    'postgresql://ziwi:ziwi@127.0.0.1:5435/',
+    'postgresql://ziwi:ziwi@127.0.0.1:99999/ziwi',
+  ])('refuses DATABASE_URL=%j, and does not repeat it: it can hold a password', (DATABASE_URL) => {
+    expect(() => loadConfig({ DATABASE_URL })).toThrow(
+      /^Bad environment:\n {2}DATABASE_URL: must be a whole address, [^@]*$/,
+    )
+  })
 })
 
 describe('.env.example', () => {

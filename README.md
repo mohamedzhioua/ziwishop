@@ -10,12 +10,12 @@ The online clothes shop **ZIWI** and its admin. It replaces the old practice pro
 | [packages/api-client](packages/api-client/README.md) | The typed client for the API: the admin uses it today, the shop front from plan 01 | Generated from `apps/api/openapi.json` |
 
 Today this is the **starter**: the three apps start and are checked. The admin talks to the API through one contract, and
-the shop front does so from plan 01. There is no database, no product and no sign-in yet. What comes next is on
-[the roadmap](work/ROADMAP.md).
+the shop front does so from plan 01. The database starts with one command, and the API does not use it yet. There is no product and no
+sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
 
 ## Start
 
-Needs Node 24.15 (or a later 24) and pnpm 12.
+Needs Node 24.15 (or a later 24), pnpm 12, and Docker Desktop for the database.
 
 ```sh
 pnpm install
@@ -26,13 +26,16 @@ pnpm verify         # the one check: it passes or fails
 Copy `apps/api/.env.example` to `apps/api/.env` once. Without it the API answers no web page, and the admin says "Not
 reachable".
 
-Run the parts, each in its own terminal:
+Start the database, then the parts, each in its own terminal:
 
 ```sh
+docker compose up --detach --wait            # PostgreSQL 18 at 127.0.0.1:5435, for this machine only
 pnpm --filter @ziwishop/api run dev          # http://127.0.0.1:3001/api/health/live
 pnpm --filter @ziwishop/storefront run dev   # http://localhost:3000
 pnpm --filter @ziwishop/admin run dev        # http://localhost:5173
 ```
+
+`docker compose stop` stops the database and keeps what is in it.
 
 The admin has no sign-in yet. Do not put it on the internet.
 

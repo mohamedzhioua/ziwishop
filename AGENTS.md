@@ -92,5 +92,5 @@ well. Every dependency is an exact version, at least a day old. pnpm refuses a y
 
 ## Known gaps
 
-- No database yet (plan 01), and no sign-in (plan 07).
+- The API does not use the database yet (plan 01), and there is no sign-in (plan 07).
 - The accessibility lint rules do not run: ticket 002.

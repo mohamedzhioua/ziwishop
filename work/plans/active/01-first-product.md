@@ -111,6 +111,7 @@ shop page and in the admin, in three languages.
 - 2026-12-26, from Fable's review before approval: the ready route moves to slice 3 and the fill command to slice 4; two new slices, 7 and 8; a test for each rule; the databases of the tests; and what holds before the push. The same day, from the makers' docs of Prisma 8.0.1: what Prisma writes is committed and has a test, no script of the checks changes, and the list of settings is for version 8 only.
 - 2026-12-26: Prisma 8.0.1 was tried on a copy of the project before the approval, without a database. It installs under our rules for packages. With the settings listed above the lint, the type check, the build, `knip`, the format check, the check for secrets and the check for switched-off rules pass on what it writes, and it writes the same files twice. The files take the name of the schema file, so that one is called `contract.prisma`. It begins with `// use prisma-8` and names what it asks of the database (`capabilities`).
 - 2026-12-26: slice 8 built. The pictures showed what no test had: the logo had taken the Latin letters of Amiri on Arabic pages. It keeps its own typeface now, in every language.
+- 2026-12-26: slice 1 built, after the owner's word for the file under `.github/`. The database listens at port 5435 and not at 5432: another PostgreSQL on the same laptop had that one already. The setting refuses an address without a host or a name, which Prisma itself would take and then guess.
 
 ## Proof
 
