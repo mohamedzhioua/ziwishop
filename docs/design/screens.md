@@ -3,13 +3,16 @@
 Every screen that exists, with the picture it was looked at. A screen is done when somebody has opened it in a browser, in
 all three languages, on a phone (390 px) and at 1440 px. A screen that changes gets a new picture in the same commit.
 
-| Screen                                | Its addresses                 | Looked at  | Picture                                          |
-| ------------------------------------- | ----------------------------- | ---------- | ------------------------------------------------ |
-| Shop front: home (sample content)     | `/ar`, `/fr`, `/en`           | 2026-12-25 | [shop-home.jpg](screens/shop-home.jpg)           |
-| Shop front: an address without a page | any other, such as `/fr/none` | 2026-12-25 | [shop-not-found.jpg](screens/shop-not-found.jpg) |
-| Admin: the frame and Home             | `/`                           | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)         |
+| Screen                                                            | Its addresses                                              | Looked at  | Picture                                              |
+| ----------------------------------------------------------------- | ---------------------------------------------------------- | ---------- | ---------------------------------------------------- |
+| Shop front: home (sample content)                                 | `/ar`, `/fr`, `/en`                                        | 2026-12-26 | [shop-home.jpg](screens/shop-home.jpg)               |
+| Shop front: an address without a page, and a product that is gone | any other, such as `/fr/none`                              | 2026-12-26 | [shop-not-found.jpg](screens/shop-not-found.jpg)     |
+| Shop front: a product                                             | `/en/products/<address of a colour>`, and in `ar` and `fr` | 2026-12-26 | [shop-product.jpg](screens/shop-product.jpg)         |
+| Shop front: a page while the API is down                          | any page of a product that was not kept                    | 2026-12-26 | [shop-unavailable.jpg](screens/shop-unavailable.jpg) |
+| Admin: the frame and Home                                         | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)             |
+| Admin: the list of products                                       | `/products`                                                | 2026-12-26 | [admin-products.jpg](screens/admin-products.jpg)     |
 
-The other seven pages of the admin have the same frame and one sentence that says which step builds them.
+The other six pages of the admin have the same frame and one sentence that says which step builds them.
 
 ## What to look for
 
@@ -19,7 +22,7 @@ The other seven pages of the admin have the same frame and one sentence that say
 - Arabic letters are joined, and their marks do not touch the line above.
 - The Tab key goes through the page in the order it is read, and its mark is always visible.
 - The browser's console shows no error of ours. One is known: neither front has an icon yet, so a first visit asks for
-  `/favicon.ico` and gets a 404.
+  `/favicon.ico` and gets a 404. While the API is down, the page that says so also reports the error it stands for.
 
 ## The pictures
 

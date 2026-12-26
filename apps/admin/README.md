@@ -5,8 +5,9 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it is a frame with eight pages, in Arabic, French and English. Home shows whether the API runs; the other seven say
-which step builds them.
+Today it has eight pages, in Arabic, French and English. Products lists every product with its variants, Home shows whether the
+API runs, and the other six say which step builds them. [How the admin is built](../../docs/architecture/admin-design.md) has
+the form of every list and page.
 
 | Path                                                   | Job                                                            |
 | ------------------------------------------------------ | -------------------------------------------------------------- |
@@ -16,7 +17,9 @@ which step builds them.
 | `src/app/router.tsx`                                   | The router, the languages and the cache of the API's answers   |
 | `src/app/Shell.tsx`, `src/app/menu.ts`                 | The top bar, the side menu, and its entries                    |
 | `src/app/ApiStatus.tsx`                                | The panel on Home                                              |
+| `src/app/ProductsPage.tsx`, `src/app/productsQuery.ts` | The list of products, and what it asks the API                 |
 | `src/lib/api.ts`                                       | The one connection to the API                                  |
+| `src/lib/price.ts`                                     | The one place that turns a price into text                     |
 | `src/routes/`                                          | One file per page                                              |
 | `src/routeTree.gen.ts`                                 | Written by the router's plugin. Never edited by hand           |
 
@@ -40,8 +43,12 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
+`src/app/ProductsPage.database.test.tsx` starts the built API on the database of the repository. Build the API first, and start the
+database (`docker compose up --detach --wait`). Without a database that file does not run and says so.
+
 ## What can fail
 
 - **Home says "Not reachable"**: the API does not run, runs on another address (`VITE_API_URL`), or does not allow this one
   (`CORS_ORIGINS` of the API).
+- **Products says "This list could not be loaded"**: the same three, or the API has no database.
 - **A new page is not in the menu**: the menu is a list of its own, `src/app/menu.ts`.

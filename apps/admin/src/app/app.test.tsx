@@ -46,14 +46,14 @@ describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
     expect(labels).toEqual([home, orders, products, customers, discounts, content, reports, settings])
   })
 
-  test('choosing Products shows the Products page and its step', async () => {
+  test('choosing Orders shows the Orders page and its step', async () => {
     healthAnswers('1.2.3')
     openAdmin()
 
-    fireEvent.click(await screen.findByRole('link', { name: t('Menu.products') }))
+    fireEvent.click(await screen.findByRole('link', { name: t('Menu.orders') }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.products') })).toBeDefined()
-    expect(screen.getByText(t('Page.planned', { step: 1 }))).toBeDefined()
+    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.orders') })).toBeDefined()
+    expect(screen.getByText(t('Page.planned', { step: 3 }))).toBeDefined()
   })
 
   test('on a phone one button opens the menu; Escape or a choice closes it', async () => {

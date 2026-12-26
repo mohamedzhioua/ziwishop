@@ -2,7 +2,23 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client'
 import { client } from './client.gen'
-import type { HealthLiveData, HealthLiveErrors, HealthLiveResponses } from './types.gen'
+import type {
+  AdminProductsListData,
+  AdminProductsListErrors,
+  AdminProductsListResponses,
+  HealthLiveData,
+  HealthLiveErrors,
+  HealthLiveResponses,
+  HealthReadyData,
+  HealthReadyErrors,
+  HealthReadyResponses,
+  ShopProductsListData,
+  ShopProductsListErrors,
+  ShopProductsListResponses,
+  ShopProductsOneData,
+  ShopProductsOneErrors,
+  ShopProductsOneResponses,
+} from './types.gen'
 
 export type Options<
   TData extends TDataShape = TDataShape,
@@ -27,5 +43,37 @@ export const healthLive = <ThrowOnError extends boolean = false>(
 ): RequestResult<HealthLiveResponses, HealthLiveErrors, ThrowOnError> =>
   (options?.client ?? client).get<HealthLiveResponses, HealthLiveErrors, ThrowOnError>({
     url: '/api/health/live',
+    ...options,
+  })
+
+export const healthReady = <ThrowOnError extends boolean = false>(
+  options?: Options<HealthReadyData, ThrowOnError>,
+): RequestResult<HealthReadyResponses, HealthReadyErrors, ThrowOnError> =>
+  (options?.client ?? client).get<HealthReadyResponses, HealthReadyErrors, ThrowOnError>({
+    url: '/api/health/ready',
+    ...options,
+  })
+
+export const shopProductsList = <ThrowOnError extends boolean = false>(
+  options: Options<ShopProductsListData, ThrowOnError>,
+): RequestResult<ShopProductsListResponses, ShopProductsListErrors, ThrowOnError> =>
+  (options.client ?? client).get<ShopProductsListResponses, ShopProductsListErrors, ThrowOnError>({
+    url: '/api/shop/products',
+    ...options,
+  })
+
+export const shopProductsOne = <ThrowOnError extends boolean = false>(
+  options: Options<ShopProductsOneData, ThrowOnError>,
+): RequestResult<ShopProductsOneResponses, ShopProductsOneErrors, ThrowOnError> =>
+  (options.client ?? client).get<ShopProductsOneResponses, ShopProductsOneErrors, ThrowOnError>({
+    url: '/api/shop/products/{address}',
+    ...options,
+  })
+
+export const adminProductsList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminProductsListData, ThrowOnError>,
+): RequestResult<AdminProductsListResponses, AdminProductsListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminProductsListResponses, AdminProductsListErrors, ThrowOnError>({
+    url: '/api/admin/products',
     ...options,
   })

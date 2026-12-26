@@ -31,6 +31,7 @@ Run from the root of the repository.
 | One app                                                   | `pnpm --filter @ziwishop/api run test` (also `storefront`, `admin`). The contract client: `pnpm run contract:check`               |
 | Format                                                    | `pnpm run format`                                                                                                                 |
 | After an API change                                       | `pnpm --filter @ziwishop/api run openapi:emit`, then `pnpm --filter @ziwishop/api-client run generate`                            |
+| After a change of the tables                              | [Change a table](docs/how-to/change-a-table.md) has the steps                                                                     |
 | After a change in a folder `.agents/skills/`              | `pnpm run agents:sync`                                                                                                            |
 | Code or packages nobody uses; known holes in the packages | `pnpm run unused`; `pnpm run audit:prod`                                                                                          |
 | Run the API                                               | `pnpm --filter @ziwishop/api run dev` (port 3001)                                                                                 |
@@ -92,5 +93,5 @@ well. Every dependency is an exact version, at least a day old. pnpm refuses a y
 
 ## Known gaps
 
-- No database yet (plan 01), and no sign-in (plan 07).
+- Products can be seen, not changed: a command fills in the first one (plan 02). There is no sign-in (plan 07).
 - The accessibility lint rules do not run: ticket 002.

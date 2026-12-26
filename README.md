@@ -2,20 +2,20 @@
 
 The online clothes shop **ZIWI** and its admin. It replaces the old practice project `ZiwiShop-ecommerce`.
 
-| Part                                                 | What it is                                                                         | Built with                             |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
-| [apps/api](apps/api/README.md)                       | The rules: prices, stock, orders                                                   | NestJS on Fastify                      |
-| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                                                                | Next.js, Tailwind CSS                  |
-| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                                                           | Vite, React, TanStack Router and Query |
-| [packages/api-client](packages/api-client/README.md) | The typed client for the API: the admin uses it today, the shop front from plan 01 | Generated from `apps/api/openapi.json` |
+| Part                                                 | What it is                                        | Built with                             |
+| ---------------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
+| [apps/api](apps/api/README.md)                       | The rules: prices, stock, orders                  | NestJS on Fastify                      |
+| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                               | Next.js, Tailwind CSS                  |
+| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                          | Vite, React, TanStack Router and Query |
+| [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |
 
-Today this is the **starter**: the three apps start and are checked. The admin talks to the API through one contract, and
-the shop front does so from plan 01. There is no database, no product and no sign-in yet. What comes next is on
-[the roadmap](work/ROADMAP.md).
+Today **one product travels the whole way**: one command writes it into the database, the API serves it, the shop shows it on its
+own page and the admin in its list, in Arabic, French and English. Nobody can change or buy it yet, and there is no sign-in.
+What comes next is on [the roadmap](work/ROADMAP.md).
 
 ## Start
 
-Needs Node 24.15 (or a later 24) and pnpm 12.
+Needs Node 24.15 (or a later 24), pnpm 12, and Docker Desktop for the database.
 
 ```sh
 pnpm install
@@ -26,13 +26,28 @@ pnpm verify         # the one check: it passes or fails
 Copy `apps/api/.env.example` to `apps/api/.env` once. Without it the API answers no web page, and the admin says "Not
 reachable".
 
-Run the parts, each in its own terminal:
+Start the database, then the parts, each in its own terminal:
 
 ```sh
+docker compose up --detach --wait            # PostgreSQL 18 at 127.0.0.1:5435, for this machine only
 pnpm --filter @ziwishop/api run dev          # http://127.0.0.1:3001/api/health/live
 pnpm --filter @ziwishop/storefront run dev   # http://localhost:3000
 pnpm --filter @ziwishop/admin run dev        # http://localhost:5173
 ```
+
+The database starts empty. Two commands build its tables and write the first product:
+
+```sh
+pnpm --filter @ziwishop/api run database:migrate
+pnpm --filter @ziwishop/api run database:fill
+```
+
+They use the database of this repository. For another one the first command takes its address behind `--db`, the second reads
+`DATABASE_URL`.
+
+Then look at <http://localhost:3000/en/products/merino-crew-neck-navy> and at "Products" in the admin.
+
+`docker compose stop` stops the database and keeps what is in it.
 
 The admin has no sign-in yet. Do not put it on the internet.
 

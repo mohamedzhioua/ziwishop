@@ -53,10 +53,15 @@
   }
 }
 
-/* The typefaces are loaded by next/font in site-frame.tsx, which sets the two inner variables. */
+/*
+ * The typefaces are loaded by next/font in site-frame.tsx, which sets the inner variables. Only Arabic pages have the ones
+ * for Amiri and IBM Plex Sans Arabic, and there they come first. The logo is the same in every language.
+ */
 @theme inline {
-  --font-title: var(--font-libre-caslon), Georgia, serif;
-  --font-text: var(--font-instrument-sans), 'Segoe UI', Arial, sans-serif;
+  --font-title: var(--font-amiri, var(--font-libre-caslon)), var(--font-libre-caslon), Georgia, serif;
+  --font-logo: var(--font-libre-caslon), Georgia, serif;
+  --font-text:
+    var(--font-plex-arabic, var(--font-instrument-sans)), var(--font-instrument-sans), 'Segoe UI', Arial, sans-serif;
 }
 
 @layer base {

@@ -17,6 +17,114 @@
         },
         "tags": ["Health"]
       }
+    },
+    "/api/health/ready": {
+      "get": {
+        "operationId": "Health_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The database answers. When it does not, the status is 503.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HealthReady" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["Health"]
+      }
+    },
+    "/api/shop/products": {
+      "get": {
+        "operationId": "ShopProducts_list",
+        "parameters": [
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The products that have a price today.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopProductList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopProducts"]
+      }
+    },
+    "/api/shop/products/{address}": {
+      "get": {
+        "operationId": "ShopProducts_one",
+        "parameters": [
+          { "name": "address", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The product, in the colour that has this address.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopProducts"]
+      }
+    },
+    "/api/admin/products": {
+      "get": {
+        "operationId": "AdminProducts_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every product, also one without a price.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProductList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      }
     }
   },
   "info": { "title": "ZiwiShop API", "description": "", "version": "0.1.0", "contact": {} },
@@ -32,13 +140,245 @@
         },
         "required": ["status", "version"]
       },
+      "HealthReady": {
+        "type": "object",
+        "properties": { "status": { "type": "string", "enum": ["ok"] } },
+        "required": ["status"]
+      },
+      "Language": {
+        "type": "string",
+        "enum": ["ar", "fr", "en"],
+        "description": "The language whose text must always be there."
+      },
+      "Money": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "example": 1999,
+            "description": "In the smallest coin: 1999 with EUR is 19.99 euros."
+          },
+          "currency": { "type": "string", "example": "EUR", "description": "Three letters, as in ISO 4217." }
+        },
+        "required": ["amount", "currency"]
+      },
+      "PricedColour": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "merino-crew-neck-navy" },
+          "name": { "type": "string", "example": "Navy" },
+          "lowestPrice": {
+            "description": "The lowest price among the variants of this colour.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "samePrice": {
+            "type": "boolean",
+            "description": "False: the variants differ in price, so a page writes \"from\"."
+          }
+        },
+        "required": ["address", "name", "lowestPrice", "samePrice"]
+      },
+      "ShopListedProduct": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Merino crew-neck" },
+          "colours": { "type": "array", "items": { "$ref": "#/components/schemas/PricedColour" } }
+        },
+        "required": ["name", "colours"]
+      },
+      "ShopProductList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most products on a page." },
+          "total": { "type": "integer", "example": 60, "description": "The products on all pages together." },
+          "mainLanguage": {
+            "description": "The language whose text must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "products": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopListedProduct" }
+          },
+          "inMainLanguage": {
+            "example": ["/description"],
+            "description": "The paths of the texts that are missing in the language asked for. They came from the main language.",
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["page", "size", "total", "mainLanguage", "products", "inMainLanguage"]
+      },
+      "ShopVariant": {
+        "type": "object",
+        "properties": {
+          "size": { "type": "string", "example": "M" },
+          "code": { "type": "string", "example": "CREW-NAVY-M" },
+          "price": { "$ref": "#/components/schemas/Money" }
+        },
+        "required": ["size", "code", "price"]
+      },
+      "ShopColour": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "merino-crew-neck-navy" },
+          "name": { "type": "string", "example": "Navy" },
+          "lowestPrice": {
+            "description": "The lowest price among the variants of this colour.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "samePrice": {
+            "type": "boolean",
+            "description": "False: the variants differ in price, so a page writes \"from\"."
+          },
+          "variants": {
+            "description": "From the smallest size to the largest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopVariant" }
+          }
+        },
+        "required": ["address", "name", "lowestPrice", "samePrice", "variants"]
+      },
+      "ColourLink": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "merino-crew-neck-navy" },
+          "name": { "type": "string", "example": "Navy" }
+        },
+        "required": ["address", "name"]
+      },
+      "ShopProduct": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Merino crew-neck" },
+          "description": { "type": "string", "nullable": true },
+          "colour": {
+            "description": "The colour at the address asked for.",
+            "allOf": [{ "$ref": "#/components/schemas/ShopColour" }]
+          },
+          "otherColours": { "type": "array", "items": { "$ref": "#/components/schemas/ColourLink" } },
+          "mainLanguage": {
+            "description": "The language whose text must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "inMainLanguage": {
+            "example": ["/description"],
+            "description": "The paths of the texts that are missing in the language asked for. They came from the main language.",
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["name", "description", "colour", "otherColours", "mainLanguage", "inMainLanguage"]
+      },
+      "ProductText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true },
+          "description": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name", "description"]
+      },
+      "ColourText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name"]
+      },
+      "AdminVariant": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "size": { "type": "string", "example": "M" },
+          "code": { "type": "string", "example": "CREW-NAVY-M" },
+          "price": {
+            "nullable": true,
+            "description": "Null: no price holds today, so the shop does not show it.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["id", "size", "code", "price"]
+      },
+      "AdminColour": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "merino-crew-neck-navy" },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ColourText" }
+          },
+          "variants": {
+            "description": "From the smallest size to the largest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AdminVariant" }
+          }
+        },
+        "required": ["address", "texts", "variants"]
+      },
+      "AdminProduct": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "texts": {
+            "description": "One for each language, also where a text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductText" }
+          },
+          "colours": { "type": "array", "items": { "$ref": "#/components/schemas/AdminColour" } }
+        },
+        "required": ["id", "texts", "colours"]
+      },
+      "AdminProductList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most products on a page." },
+          "total": { "type": "integer", "example": 60, "description": "The products on all pages together." },
+          "mainLanguage": {
+            "description": "The language whose text must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "products": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AdminProduct" }
+          }
+        },
+        "required": ["page", "size", "total", "mainLanguage", "products"]
+      },
+      "FieldCode": {
+        "type": "string",
+        "enum": ["missing", "unknown", "not-a-whole-number", "too-small", "too-large", "not-valid"]
+      },
+      "WrongField": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "language",
+            "description": "The name of a parameter, or the path to a value in the body, such as `/variants/3/price`."
+          },
+          "code": { "allOf": [{ "$ref": "#/components/schemas/FieldCode" }] }
+        },
+        "required": ["field", "code"]
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
           "type": { "type": "string", "example": "about:blank" },
           "title": { "type": "string", "example": "Not Found" },
           "status": { "type": "integer", "example": 404 },
-          "detail": { "type": "string", "example": "Cannot GET /api/unknown" }
+          "detail": { "type": "string", "example": "Cannot GET /api/unknown" },
+          "fields": {
+            "description": "Only with `/problems/wrong-value`: each wrong value.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WrongField" }
+          }
         },
         "required": ["type", "title", "status", "detail"]
       }

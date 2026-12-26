@@ -1,0 +1,26 @@
+# The database of the shop on a laptop. Start: `docker compose up --detach --wait`. Stop: `docker compose stop`.
+# Only this machine reaches it, so its password is no secret. The server of plan 07 gets its own.
+name: ziwishop
+
+services:
+  database:
+    # The same image stands in .github/workflows/verify.yml.
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_USER: ziwi
+      POSTGRES_PASSWORD: ziwi
+      POSTGRES_DB: ziwi
+    ports:
+      # Not 5432: another PostgreSQL on the same laptop often has that one.
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      # Over the network: while the image fills an empty folder, its first server answers only on a socket.
+      test: ['CMD', 'pg_isready', '--host=127.0.0.1', '--username=ziwi', '--dbname=ziwi']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  database:

@@ -3,15 +3,15 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today there is no database and no table.** Plan 01 makes the first ones. **Step 1 to step 7** are those of
+**Today the tables of step 1 are there,** and one command fills in a first product. **Step 2 to step 7** are those of
 [the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
-here as well. The columns are not listed: the schema will have them.
+here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
 
 ## 1. Rules for every table
 
-- **Each row has an id** that the database makes with `uuidv7()`. Two are never the same, and nobody can read from one how much
+- **Each row has an id** that the database makes with `uuidv7()`. Only a text has none: it is known by its thing and its language. Two are never the same, and nobody can read from one how much
   we sell. An order also has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
   dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022).
@@ -64,8 +64,7 @@ lower case, accents taken off, the letters and digits of any alphabet kept as th
 `-2`, `-3` at its end when it is taken. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
 a link that somebody saved still works (0023).
 
-**Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones
-(suggested, plan 01 settles it).
+**Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 
 ### How a price is kept
 
@@ -175,9 +174,12 @@ A rule in the program can be forgotten. These stand in the tables, so nothing ge
 | Two variants with the same code, or the same colour of a product twice in one size | 1    |
 | Two texts of one thing in the same language                                        | 1    |
 | Two colours at the same address                                                    | 1    |
-| An amount that is not a whole number, or that has no currency                      | 1    |
+| An amount that is not a whole number (see below), or that has no currency          | 1    |
 | A stock below zero, and more promised pieces than there are                        | 2, 3 |
 | Deleting what a history or an order still points to                                | 2, 3 |
 | The same message of the payment company a second time                              | 4    |
+
+**About the whole number:** the database refuses 19.99 when a program sends it as a value, as ours do. Somebody who types 19.99
+into the SQL itself gets 20: PostgreSQL rounds it before it looks at the column.
 
 The API and its tests hold the rest: the text in the main language is there, and no price is overwritten.

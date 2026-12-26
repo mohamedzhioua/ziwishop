@@ -45,6 +45,39 @@ test('the page that says "not found" has a link home, in each language', async (
   }
 })
 
+test('only Arabic pages have the two Arabic typefaces, in front of the Latin ones', async () => {
+  const pages = {}
+  for (const language of routing.locales) {
+    pages[language] = await (await fetch(`${shop.origin}/${language}`)).text()
+  }
+  const sheets = [...new Set(pages.ar.match(/[^"]+\.css(?=")/g))]
+  const css = (await Promise.all(sheets.map(async (at) => (await fetch(new URL(at, shop.origin))).text()))).join('\n')
+
+  // Next gives each typeface a class of its own, and only an element that carries it can use the typeface.
+  const carriers = ['amiri', 'plex-arabic'].map(
+    (name) =>
+      css.match(new RegExp(`\\.([\\w-]+)\\s*\\{\\s*--font-${name}:`))?.[1] ?? assert.fail(`no class sets ${name}`),
+  )
+  const faces = css.match(/@font-face\s*\{[^}]*\}/g).filter((face) => /Amiri|IBM Plex Sans Arabic/.test(face))
+  const files = faces.flatMap((face) => face.match(/[\w.~-]+\.woff2/g) ?? [])
+  assert.ok(files.length > 0, 'the style sheet has no file of the two typefaces')
+
+  // The logo looks the same in every language.
+  assert.match(css, /\.font-logo\s*\{\s*font-family:\s*var\(--font-libre-caslon\)/)
+  assert.match(pages.ar, /<a[^>]* class="[^"]*font-logo[^"]*"[^>]*>ZIWI</)
+
+  for (const carrier of carriers) assert.ok(pages.ar.match(/<html[^>]*>/)[0].includes(carrier), `ar: no ${carrier}`)
+  for (const language of routing.locales.filter((one) => one !== 'ar')) {
+    const early = [...carriers, ...files].filter((name) => pages[language].includes(name))
+    assert.deepEqual(early, [], `${language}: the page has an Arabic typeface`)
+  }
+  assert.match(css, /font-family:\s*var\(--font-amiri,\s*var\(--font-libre-caslon\)\),\s*var\(--font-libre-caslon\)/)
+  assert.match(
+    css,
+    /font-family:\s*var\(--font-plex-arabic,\s*var\(--font-instrument-sans\)\),\s*var\(--font-instrument-sans\)/,
+  )
+})
+
 test('the list of addresses names each page, and no page that is gone', () => {
   const folder = path.resolve(import.meta.dirname, '..', 'src', 'app', '[locale]')
   const pages = globSync('**/page.tsx', { cwd: folder }).map((file) => {

@@ -8,7 +8,7 @@ export function SiteHeader() {
 
   return (
     <header className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-gutter py-4 text-small md:grid-cols-[1fr_auto_1fr]">
-      <Link href="/" className="justify-self-start font-title text-logo md:col-start-2">
+      <Link href="/" className="justify-self-start font-logo text-logo md:col-start-2">
         ZIWI
       </Link>
       {/* Plain text until the pages behind the menu, search and the bag are built. */}

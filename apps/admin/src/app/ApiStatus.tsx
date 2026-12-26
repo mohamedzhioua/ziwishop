@@ -1,9 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { healthLive } from '@ziwishop/api-client'
 import { useTranslations } from 'use-intl'
-import { api } from '../lib/api'
-
-const ANSWER_WITHIN_MS = 5_000
+import { answerWithin, api } from '../lib/api'
 
 export function ApiStatus() {
   const t = useTranslations('ApiStatus')
@@ -12,7 +10,7 @@ export function ApiStatus() {
     queryFn: async ({ signal }) => {
       const { data } = await healthLive({
         client: api,
-        signal: AbortSignal.any([signal, AbortSignal.timeout(ANSWER_WITHIN_MS)]),
+        signal: answerWithin(signal),
         throwOnError: true,
       })
       return data

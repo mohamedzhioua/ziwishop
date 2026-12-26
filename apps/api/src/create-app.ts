@@ -2,19 +2,21 @@ import 'reflect-metadata'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
 import { AppModule } from './app.module.js'
+import { checkWithZod } from './check-values.js'
 import type { Config } from './config.js'
 import { answerRefusedUrl, answerUnreadableRequest } from './problem-details.js'
 
 /** Builds the API. `main.ts`, the tests and the OpenAPI script all start here. */
 export async function createApp(config: Config): Promise<NestFastifyApplication> {
   const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
+    AppModule.with(config),
     new FastifyAdapter({
       clientErrorHandler: answerUnreadableRequest,
       frameworkErrors: answerRefusedUrl,
     }),
   )
   app.setGlobalPrefix('api')
+  app.useGlobalPipes(checkWithZod)
   app.enableCors({
     origin: config.CORS_ORIGINS,
     credentials: false,

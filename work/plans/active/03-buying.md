@@ -25,7 +25,7 @@ it. A piece is never sold twice.
 
 - [ ] **The step's test:** 50 buyers try to buy 5 pieces at the same moment. Exactly 5 orders exist, no free piece is left, and nothing is promised twice. It runs on a real PostgreSQL. (R3)
 - [ ] The bag shows size, colour, quantity and the full cost (pieces, delivery, total) before the checkout. (B1) An empty bag offers a next step. (B8)
-- [ ] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order number. (B2, B4)
+- [ ] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order number. (B2, B4) When the API refuses a value, the shop front turns its code into words at that field, in the buyer's language.
 - [ ] The size can be chosen on the card. (S9) The cost of delivery and the return rule are on the product page. (S16)
 - [ ] The days and the fee for sending something back are set in the admin, and the product page reads them there. (S16)
 - [ ] Delivery is free above an amount that is set in the admin. (B5)
@@ -79,6 +79,7 @@ it. A piece is never sold twice.
 - **This step cannot pass its test.** Decision 0001 says what happens then: we stop, and the core moves to a ready engine, Vendure. The shop front and the admin stay, because they know only the contract. How long we try before that, no page says: the owner names it when this plan is approved.
 - **A double click buys twice.** A request that buys carries a key, and the same key again changes nothing (decision 0024). The test of the checkout sends one twice.
 - **Somebody starts many checkouts and pays none,** so that nothing is free for others. The promise ends after the set time. Whether one visitor also gets a limit is decided in slice 3; the research asks for one (`docs/research/03-architecture-and-build.md`, C9).
+- **The shop front hands no order on.** Its connection to the API (`apps/storefront/src/lib/api.ts`) is made for questions: it drops the method and the body. The checkout is the first that sends something.
 - **Names and addresses of real people come in for the first time.** No log and no test holds one. How long they are kept is part of question Q1.
 
 ## Tests and settings that change

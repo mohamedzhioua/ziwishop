@@ -1,6 +1,6 @@
 # 0011. Background work: pg-boss
 
-- **State:** Proposed (confirmed by test 3 of decision 0005)
+- **State:** Accepted: test 3 of decision 0005 passed on 2026-12-26
 - **Date:** 2026-12-24
 - **Rests on:** `research/03`, C8
 
@@ -25,5 +25,5 @@ until they get in the way there.
 
 ## What follows
 
-Nothing is installed yet; the first job arrives in step 3. The jobs sit behind one small interface, which plan 03 builds in
+pg-boss 12.43.0 wrote a job in one transaction with an order, through Prisma 8. Nothing is installed yet; the first job arrives in step 3. The jobs sit behind one small interface, which plan 03 builds in
 its slice 5. So they can move into a program of their own, or to another tool, when traffic asks for it.

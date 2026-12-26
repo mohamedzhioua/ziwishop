@@ -4,8 +4,8 @@
 
 Holds every rule about prices, stock and orders, and answers the shop front and the admin. Built with NestJS on Fastify.
 
-Today it holds no rule yet: a health route, the check of the settings, the one error format, and the writer of the
-contract.
+Today it shows products to the shop and to the admin, with the price that holds at this moment. Nobody can change one yet: a
+command fills in the first product.
 
 | Path                                    | Job                                                                      |
 | --------------------------------------- | ------------------------------------------------------------------------ |
@@ -13,22 +13,35 @@ contract.
 | `src/create-app.ts`                     | Builds the app. `main`, the tests and the contract writer all start here |
 | `src/config.ts`                         | The one place that reads the environment, through one Zod schema         |
 | `src/problem-details.ts`                | Every error as `application/problem+json`                                |
-| `src/health/`                           | `GET /api/health/live`                                                   |
+| `src/health/`                           | `GET /api/health/live` and `GET /api/health/ready`                       |
+| `src/modules/`                          | One folder per subject, each with its README: `catalogue` and `pricing`  |
+| `src/check-values.ts`                   | What is checked of each parameter, with zod                              |
+| `src/languages.ts`                      | The three languages, and the main one                                    |
+| `src/fill-in.ts`, `src/fill.ts`         | The products to fill in, and the command that does it                    |
+| `src/database/`                         | The schema file, what Prisma writes from it, and the one client          |
+| `migrations/`, `prisma.config.ts`       | Each change of the tables, and the settings of Prisma's tool             |
+| `scripts/prisma.mjs`                    | Starts Prisma's tool without its usage report                            |
 | `src/openapi.ts`, `scripts/openapi.mjs` | Write or check the contract                                              |
-| `test/`                                 | The app through HTTP, and the settings                                   |
+| `test/`                                 | The app through HTTP, the settings, the tables, and the files of Prisma  |
 
-A module such as catalogue or order gets a folder of its own when its plan starts:
-[add a part](../../docs/how-to/add-a-part.md).
+A module such as order gets a folder of its own when its plan starts: [add a part](../../docs/how-to/add-a-part.md).
+
+`pnpm --filter @ziwishop/api run database:fill` fills in the first product, `database:fill second` another one. Each can be filled
+in once, because its codes are then taken; `database:fill first blue7` makes another one, with that word in its names, codes and
+addresses.
 
 ## What others may use
 
 - `./openapi.json`: the contract. The client of both fronts is generated from it. Nobody imports code from here.
+- `./test/support/running-api.mjs`: `startApi()`, for the tests of the two fronts. It starts the built API on a database of its
+  own.
 
 ## Rules for this part
 
 - Nothing else reads the environment: a new setting goes into `src/config.ts`, `.env.example` and
   [env.md](../../docs/reference/env.md).
 - Nothing else shapes an error. A new one gets a row in [problem-codes.md](../../docs/reference/problem-codes.md).
+- A table changes through a migration: [change a table](../../docs/how-to/change-a-table.md).
 - A changed route is written into the contract in the same commit:
   [change the contract](../../docs/how-to/change-the-contract.md).
 - [AGENTS.md](AGENTS.md) says what an agent must know before it follows the makers' skills in this folder.
@@ -41,4 +54,6 @@ A module such as catalogue or order gets a folder of its own when its plan start
 
 - **It does not start and prints "Bad environment"**: a setting is wrong. The message names it.
 - **The admin says "Not reachable" while the API runs**: `CORS_ORIGINS` does not name the address of the admin.
+- **`/api/health/ready` answers 503**: no database answers at `DATABASE_URL`. Start it: `docker compose up --detach --wait`.
+- **The log says `CONTRACT.SIGNATURE_MISSING`**: this database has no tables yet. Run `pnpm --filter @ziwishop/api run database:migrate`.
 - **The contract check fails**: the route changed and the contract was not written again. The message has the command.

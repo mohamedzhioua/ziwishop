@@ -1,0 +1,43 @@
+import { Inject, Injectable } from '@nestjs/common'
+import { CONFIG, type Config } from '../../config.js'
+import type { Transaction } from '../../database/database.js'
+import type { Money } from './money.js'
+import { PricingRepository } from './pricing.repository.js'
+
+export interface NewPrice extends Money {
+  variantId: string
+  /** The moment from which it holds, in the future. Left out: from now on. */
+  holdsFrom?: Date
+}
+
+@Injectable()
+export class PricingService {
+  /** The one currency of the shop. */
+  readonly currency: string
+
+  constructor(
+    @Inject(CONFIG) config: Config,
+    private readonly prices: PricingRepository,
+  ) {
+    this.currency = config.CURRENCY
+  }
+
+  /** Writes new prices beside the old ones, which stay. */
+  async setPrices(prices: NewPrice[], now: Date, tx: Transaction): Promise<void> {
+    const rows = prices.map(({ variantId, amount, currency, holdsFrom }) => {
+      if (currency !== this.currency) throw new Error(`a price must be in ${this.currency}, not in ${currency}`)
+      if (!Number.isInteger(amount) || amount < 0) {
+        throw new Error(`a price must be a whole number of the smallest coin, not ${amount}`)
+      }
+      if (holdsFrom && holdsFrom <= now) throw new Error('a price that starts later must start in the future')
+      return { variantId, amount, currency, holdsFrom: holdsFrom ?? now }
+    })
+    await this.prices.add(rows, tx)
+  }
+
+  /** What each variant costs at `moment`, in the currency of the shop. A variant that has no such price then is not in it. */
+  async pricesAt(moment: Date, variantIds?: string[], tx?: Transaction): Promise<Map<string, Money>> {
+    const rows = await this.prices.inForce(this.currency, moment, variantIds, tx)
+    return new Map(rows.map(({ variantId, amount, currency }) => [variantId, { amount, currency }]))
+  }
+}

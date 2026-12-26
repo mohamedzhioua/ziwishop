@@ -9,6 +9,9 @@ export function createAppRouter(history?: RouterHistory) {
 
   return createRouter({
     routeTree,
+    context: { queryClient },
+    // The query cache alone decides how fresh an answer is.
+    defaultPreloadStaleTime: 0,
     ...(history ? { history } : {}),
     Wrap: ({ children }) => (
       <LanguageProvider>

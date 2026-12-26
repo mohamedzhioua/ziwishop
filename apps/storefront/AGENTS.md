@@ -20,14 +20,15 @@ Next's own docs are in `node_modules/next/dist/docs/`, in the version that is in
 ## Here
 
 - Here: pnpm only, no `npx`. No SWR, `better-all`, `lru-cache`, `nuqs`, `virtua`, Redis or visitor counting, although a rule names them.
-- Here: data comes from the API through `@ziwishop/api-client`. No Server Action, no route handler and no database in this app.
+- Here: data comes from the API through `@ziwishop/api-client`. No Server Action, no route handler and no database in this app. The one exception is `src/app/sitemap.ts`, Next's own file for the list of pages.
+- Here: a page that asks the API is kept 60 seconds: `export const revalidate = 60` with an empty `generateStaticParams`. No `loading.tsx` and no `<Suspense>` above it, and no error is caught inside it: it could not answer 404 or 500 any more ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).
 - Here: we run on the owner's server, not on Vercel. Pass over what holds only there.
 - Here: `next.config.ts` and the tools change only after asking.
 - Here: an upgrade reminder of Next.js is reported to the owner, not followed: updating a package is ask first.
 - Here: only the names of the Atelier look (`src/app/globals.css`). The colours, sizes and shadows that Tailwind brings are switched off.
 - Here: every text is in `messages/`, in three languages in the same commit, and comes through `useTranslations`. [Three languages](../../docs/conventions/languages.md) has the rules, [add a text](../../docs/how-to/add-a-text.md) the steps.
 - Here: links come from `src/i18n/navigation.ts`, never from `next/link`: they keep the reader's language. A new page gets its address in `src/i18n/routing.ts`.
-- Here: `src/app/global-not-found.tsx` is only for an address that no page has. A page that calls `notFound()`, such as a product that is gone, needs a `not-found.tsx` under `src/app/[locale]/`: none is there yet.
+- Here: `src/app/global-not-found.tsx` is only for an address that no page has. A page that calls `notFound()`, such as a product that is gone, shows `src/app/[locale]/not-found.tsx`.
 - Here: the language comes from the address, through `next/root-params` in `src/i18n/request.ts`. No page asks for `params.locale`, and `setRequestLocale` is the old way.
 - Here: start and end, never left and right. Arabic turns the page around.
 - Here: sentence case in titles and buttons, "and" written out, and the punctuation of the language. The guidelines ask for Title Case and "&": not here.

@@ -4,14 +4,14 @@ The API is the program behind both fronts of ZIWI, an online shop for clothes: t
 [ZIWI in four views](c4-model.md) shows where it stands. This page shows its inside, and
 [what the database keeps](data-model.md) shows its data.
 
-**Today** exists and works. **Step 1 to step 7** are planned: plan 01 builds step 1, and so on
+**Today** exists and works. **Step 2 to step 7** are planned: plan 02 builds step 2, and so on
 ([the roadmap](../../work/ROADMAP.md)). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 ## 1. What the API does and does not
 
 It does:
 
-- **It holds every rule** about prices, stock and orders, from step 1 on
+- **It holds every rule** about prices, stock and orders
   ([decision 0001](../adr/0001-own-code-one-core.md)). The fronts show and ask.
 - **It alone opens the database.** No front ever does.
 - **It believes no browser.** It works out each price, each stock number and each right itself.
@@ -24,14 +24,14 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has one **route**, which is one thing to ask for, with its address: `GET /api/health/live` says that it runs and in
-which version. From step 1 on `/api/health/ready` says that the database answers. There is no rule, no module and no database
-yet.
+**Today** it has five **routes**. A route is one thing to ask for, with its address. Two say how the API is: `GET /api/health/live`
+that it runs and in which version, `GET /api/health/ready` that the database answers. Three show products: a list and one product
+for the shop, and a list for the admin. The modules `catalogue` and `pricing` have begun.
 
 ## 2. Modules: what each owns and may use
 
-A **module** is one subject inside the API, in a folder of its own. There will be ten. Each is made when its step starts, not
-before. An arrow means "may use":
+A **module** is one subject inside the API, in a folder of its own. There will be ten; two are there today. Each is made when its step
+starts, not before. An arrow means "may use":
 
 ```mermaid
 flowchart TB
@@ -95,9 +95,9 @@ A question passes these stations, in this order:
 | 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer | It stops nobody                      | today |
 | 2. How big         | More than 1 MB is not read                                              | 413                                  | today |
 | 3. Who may         | A route for staff is open only to a role that may use it                | "forbidden"                          | 7     |
-| 4. Well formed     | zod, one tool for all routes, checks each value                         | 400, and it names the fields         | 1     |
-| 5. The rule        | The service decides: is there such a product, is a piece free?          | 404, or an error with its own `type` | 1     |
-| 6. One transaction | All changes are made together, or none                                  | Nothing was changed                  | 1     |
+| 4. Well formed     | zod, one tool for all routes, checks each value                         | 400, and it names the fields         | today |
+| 5. The rule        | The service decides: is there such a product, is a piece free?          | 404, or an error with its own `type` | today |
+| 6. One transaction | All changes are made together, or none                                  | Nothing was changed                  | today |
 | 7. The answer      | The facts, or an error. Every error leaves in one form                  | A fault of the server itself: 500    | today |
 
 **The first station is no lock.** It only tells a browser whether another page may read the answer. The question is carried out
@@ -107,8 +107,7 @@ for everybody. Until step 7 nothing protects the routes of staff, and so the adm
 
 The contract is the file `apps/api/openapi.json`: every question the API answers, and the form of each answer. The API
 writes it from its own code, and the client of both fronts is generated from it
-([decision 0008](../adr/0008-contract-and-client.md)). That works today; the admin uses the client now, the shop front from
-plan 01 on. These rules hold from plan 01 on ([decision 0024](../adr/0024-rules-of-the-contract.md)):
+([decision 0008](../adr/0008-contract-and-client.md)). Both fronts use it. These rules hold ([decision 0024](../adr/0024-rules-of-the-contract.md)):
 
 - **Two groups of routes:** `/api/shop/` for buyers, `/api/admin/` for staff. Step 7 closes everything outside the first
   group, except the health routes, which only the server itself can ask.
@@ -124,8 +123,7 @@ plan 01 on. These rules hold from plan 01 on ([decision 0024](../adr/0024-rules-
   double click cannot buy twice.
 - **No version number in the addresses** while only our own two fronts ask.
 
-**An error** always has the same form (RFC 9457). An example; plan 01 fixes the names in it, and plan 02 builds
-the first form with a price:
+**An error** always has the same form (RFC 9457). An example with a price, as plan 02 will need it for its first form:
 
 ```json
 {
@@ -140,7 +138,7 @@ the first form with a price:
 - **`type` and `status` say what happened.** A page chooses its words from them, in the language of its reader.
 - **`fields` says which values are wrong and why,** each with a code. So a page can put the right words beside the right field.
   `field` is the path to the value: `/variants/3/price` is the price of the fourth variant, because counting starts at 0. For a
-  parameter it is its name, such as `language`. Today an error has no such list.
+  parameter it is its name, such as `language`.
 - **`title` and `detail` are English, for a developer.** No buyer sees them. Every error is on
   [one page](../reference/problem-codes.md).
 
@@ -160,7 +158,7 @@ A **transaction** is a group of changes that the database makes together or not 
   five pieces get five ([stock](data-model.md) has the rule in full).
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
-keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md), proposed). It runs inside the program of
+keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of
 the API, behind one small interface, so that it can move out when it gets in the way. Its jobs: send the e-mail of an order and
 free the pieces of a checkout that somebody left (step 3), ask about payments that hang and compare our list with the one of the
 payment company once a day (step 4), send the e-mail that a parcel is on its way (step 5).
@@ -173,9 +171,6 @@ makes them, under "Open points".
 
 | Not known yet                                               | Built meanwhile                                          | Settled by                |
 | ----------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
-| Prisma 7 or 8, the tool between code and database           | Nothing of it is installed                               | Four tests in plan 01     |
-| The list of work after the answer, pg-boss (0011)           | Nothing of it is installed                               | Test 3 of the four        |
-| How long a page of the shop is kept                         | A short time. The bag and the checkout always ask        | Plan 01, slice 5          |
 | Where pictures are kept                                     | Suggested: a folder on the server, in the backup         | Plan 02, slice 2          |
 | The first country (Q1): ways to pay, tax, rules for returns | Money works in every currency. Plans 03 to 07 wait       | The owner, before plan 03 |
 | Who sends the e-mails                                       | One small interface in front of the sender               | Plan 03, slice 5          |

@@ -4,8 +4,8 @@ ZIWI is an online shop for clothes, with an admin of its own: the pages where st
 times: from far away, its programs, one request in motion, and where it runs. That way of drawing is called the C4 model.
 
 - **Today** exists and works, on the machine of whoever builds it. Nothing is online: the shop opens at the end of step 7.
-- **Step 1 to step 7** are planned: 1 the first product, 2 products and stock, 3 buying, 4 paying online, 5 after the sale, 6
-  find and sell, 7 safe to open. Plan 01 builds step 1, and so on ([the roadmap](../../work/ROADMAP.md)).
+- **Step 2 to step 7** are planned: 2 products and stock, 3 buying, 4 paying online, 5 after the sale, 6 find and sell, 7 safe
+  to open. Plan 02 builds step 2, and so on ([the roadmap](../../work/ROADMAP.md)).
 - **(proposed)** stands behind a decision that the owner has not accepted yet.
 - **In the drawings of parts 1 and 2** a full line works today, and a dotted one is planned.
 
@@ -23,7 +23,7 @@ flowchart LR
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
   buyer -->|look today, buy from step 3 on| ziwi
-  staff -.->|run the shop, from step 1 on| ziwi
+  staff -->|look today, run the shop from step 2 on| ziwi
   ziwi -.->|sends messages| mail
   ziwi <-.->|asks for money, hears that it came| pay
   staff -.->|hand over parcels| courier
@@ -47,12 +47,12 @@ flowchart LR
     admin["Admin<br/>apps/admin<br/>today"]
   end
   api["API<br/>apps/api<br/>today"]
-  db[("PostgreSQL<br/>step 1")]
+  db[("PostgreSQL<br/>today")]
   buyer -->|asks for a page| storefront
-  storefront -.->|the facts for a page, step 1| api
+  storefront -->|the facts for a page| api
   buyer -.->|bag and checkout, step 3| api
-  admin -->|one question today, the rest from step 1| api
-  api -.->|reads and writes, step 1| db
+  admin -->|what staff see| api
+  api -->|reads and writes| db
 ```
 
 | Part            | Folder                                                     | What it does                                                               | How it runs                       |
@@ -61,33 +61,34 @@ flowchart LR
 | Admin           | [apps/admin](../../apps/admin/README.md)                   | The pages where staff work. Built with Vite and React                      | Plain files. A browser runs them  |
 | API             | [apps/api](../../apps/api/README.md)                       | The place for every rule about prices, stock and orders. Built with NestJS | A program on the server           |
 | Contract client | [packages/api-client](../../packages/api-client/README.md) | One function for each question to the API                                  | No program: code inside the front |
-| PostgreSQL      | none: a ready program                                      | The database, from step 1 on                                               | A program on the server           |
+| PostgreSQL      | none: a ready program                                      | The database                                                               | A program on the server           |
 
 **Who talks to whom:**
 
-- **The shop front asks the API** while it makes a page, from step 1 on. Today it asks nobody: its home page shows a sample.
+- **The shop front asks the API** while it makes the page of a product. Its home page still shows a sample and asks nobody.
+  [How the shop front is built](storefront-design.md).
 - **The browser of a buyer asks the API itself** for the bag and the checkout, from step 3 on. They belong to one person, so
   they are never kept with a page.
-- **The admin asks the API** from the browser of staff. Today it asks one thing, on its Home page only: do you run?
-  [How that goes](../../apps/admin/README.md).
+- **The admin asks the API** from the browser of staff: for its list of products, and on Home whether it runs.
+  [How the admin is built](admin-design.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
-  the API, from step 1 on.
+  the API.
 
 **Inside the API** there will be ten modules, one for each subject, such as `pricing` or `stock`.
 [The page on the API](backend-design.md) says what each one owns and may use.
 
 **Work that nobody waits for,** such as sending an e-mail, starts with step 3. It runs inside the program of the API until it
-gets in the way there ([decision 0011](../adr/0011-background-work.md), proposed).
+gets in the way there ([decision 0011](../adr/0011-background-work.md)).
 
 **What holds the parts together.** The API writes down what it promises in one file, the contract: `apps/api/openapi.json`.
-The contract client is generated from it. Only the admin uses the client today; the shop front does so from plan 01 on.
+The contract client is generated from it, and both fronts use it.
 `pnpm run contract:check` fails when the API, the contract and the client do not fit. So a change of the API and of the pages
 that use it lands in one commit: [how to change the contract](../how-to/change-the-contract.md).
 
 ## 3. One request in motion
 
-From plan 01 on: a product comes onto the page of a buyer.
+A product comes onto the page of a buyer.
 
 ```mermaid
 sequenceDiagram
@@ -108,8 +109,8 @@ sequenceDiagram
 ```
 
 1. A buyer opens the address of a product in one colour. The first word of the address is the language, such as `/fr`.
-2. The shop front looks whether it has kept this page. A page is kept for a short time, so that it opens fast. Plan 01 decides
-   how long.
+2. The shop front looks whether it has kept this page. A page is kept for 60 seconds, so that it opens fast
+   ([decision 0027](../adr/0027-how-long-a-shop-page-is-kept.md)).
 3. If there is none, the shop front asks the API through the contract client. It names the language and the address of the
    product, and by that address the API finds it.
 4. Inside the API, the module `catalogue` reads the product, its colours and its sizes. It asks the module `pricing` for the
@@ -120,13 +121,13 @@ sequenceDiagram
 - **A kept page can be a little old.** What staff save does not renew it; time does. When the time is over, the next visitor may
   still get the old page while a new one is made: Next.js works like that. The bag and the checkout ask the API each time, so
   what a buyer pays never comes from a kept page.
-- **When the API is down,** a kept page still opens. For a page that was never made, plan 01 says what the buyer sees: the shop
-  front has no error page today.
+- **When the API is down,** a kept page still opens. In place of a page that was never made, the buyer reads that it does not open
+  now, with a button to try again.
 
 ## 4. Where it runs
 
 **Today** everything runs on the machine of whoever builds it, and nothing is online: the shop front on port 3000, the API on
-3001, the admin on 5173. PostgreSQL joins them with plan 01.
+3001, the admin on 5173. PostgreSQL answers on 5435.
 
 **From step 7 on** it runs on the owner's own server ([decision 0019](../adr/0019-our-own-server.md)):
 

@@ -6,3 +6,6 @@ docs/CODEBASE_MAP.md
 work/INDEX.md
 apps/*/.claude/skills/
 apps/*/.agents/skills/
+apps/api/migrations/
+apps/api/src/database/contract.d.ts
+apps/api/src/database/contract.json

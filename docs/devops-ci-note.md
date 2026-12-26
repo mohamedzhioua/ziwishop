@@ -16,6 +16,7 @@ pnpm run unused
 pnpm run audit:prod
 ```
 
+- Beside the job runs PostgreSQL 18, the same image as in `compose.yaml` and at the same address. Raise both together.
 - It passes or fails. What did not pass is not deployed.
 - It needs the whole git history: the work check compares with `main`.
 - It holds no secret, and it can only read the repository.
@@ -36,11 +37,11 @@ stops an urgent repair of our own:
 
 ## What will run
 
-| Part       | Start                                          | Port | Needs                                                                               |
-| ---------- | ---------------------------------------------- | ---- | ----------------------------------------------------------------------------------- |
-| API        | `pnpm --filter @ziwishop/api run start`        | 3001 | The build. Its settings: [env.md](reference/env.md). From plan 01 on, PostgreSQL 18 |
-| Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build                                                                           |
-| Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                                |
+| Part       | Start                                          | Port | Needs                                                                                  |
+| ---------- | ---------------------------------------------- | ---- | -------------------------------------------------------------------------------------- |
+| API        | `pnpm --filter @ziwishop/api run start`        | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18 |
+| Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build, and `API_URL`, the address of the API                                       |
+| Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                                   |
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work in
 the background (from plan 03 on) runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom.
