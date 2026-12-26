@@ -64,6 +64,8 @@ line, which then begins with "Dropped". A new need takes the number after the hi
 
 S1 comes in two parts: New with step 2, and Sale with the sale prices of step 6.
 
+S22 comes in three parts: the list of pages with step 1, the facts of each product with step 2, and price and "in stock" with step 3.
+
 ## Buying and paying, Version 1
 
 | #   | Need                                                                                                                      | Seen in                      | Step |

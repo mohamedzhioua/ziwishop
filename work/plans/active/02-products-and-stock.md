@@ -32,7 +32,7 @@ categories and size guides, each text in three languages. The shop shows them th
 - [ ] A new product is hidden until somebody presses "Show in the shop". (owner decision 0007)
 - [ ] Each card shows its colours and a label. (S8)
 - [ ] The product page shows the size buttons with sold-out sizes still visible, the size guide with garment measurements, the height of the model and the size worn, the fit in words, fabric, care and origin. (S11, S12, S13, S14, S15, D16)
-- [ ] The product page carries the facts of the product for search engines: name, pictures, colours, sizes. Price and "in stock" come in plan 03. A hidden product is neither there nor in the list of pages. (S22, second part)
+- [ ] The product page carries the facts of the product for search engines: name, pictures, colours, sizes. Price and "in stock" come in plan 03. A hidden product has no page, no facts and no place in the list of pages. The list pages of the menu join the list of pages. (S22, second part)
 - [ ] The bar on top is edited in the admin. (S3)
 - [ ] Names and texts are written once per language, and the admin shows which ones are missing. (D23)
 - [ ] Products go out to a file and come in from one. A file with a bad row changes nothing and names the row. (D3)
@@ -43,7 +43,7 @@ categories and size guides, each text in three languages. The shop shows them th
 2. Pictures per colour: upload, order, a text for each. Where pictures are stored is a decision record.
 3. Stock per variant and place: set, correct, history, low level.
 4. Categories and collections; the menu and the list pages made from them.
-5. The full product page in the shop.
+5. The full product page in the shop, with the facts for search engines (S22).
 6. Size guides, model, fit, fabric, care, origin.
 7. The bar on top.
 8. Import and export.
@@ -93,6 +93,7 @@ categories and size guides, each text in three languages. The shop shows them th
   - `D5-R2-stock-history`: "the stock of a variant at a place is the sum of its history, and each line has a reason".
   - `D23-texts-per-language`: "a product and a category answer with the texts of the language asked for".
 - New, in the shop front:
+  - `S22-product-facts`: "the product page carries name, pictures, colours and sizes for search engines, without price and stock; a hidden product has no page and is not in the list of pages".
   - `S1-S7-menu-from-categories`: "the menu shows person, then type, with New, and a list page links to its smaller groups".
   - `S3-bar-on-top`: "the bar shows the text set in the admin".
   - `S8-product-card`: "a card shows the colours and the label of its product".

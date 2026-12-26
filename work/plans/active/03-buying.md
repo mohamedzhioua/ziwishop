@@ -43,7 +43,7 @@ it. A piece is never sold twice.
 ## Slices
 
 1. The bag: add, change, remove, and its page.
-2. Promised pieces: the one SQL statement that promises them only when they are free, with the 50-buyers test first. The stock itself goes down when a parcel is sent, in plan 05.
+2. Promised pieces: the one SQL statement that promises them only when they are free, with the 50-buyers test first. The stock itself goes down when a parcel is sent, in plan 05. The facts for search engines then get price and "in stock" (S22).
 3. The checkout without an account; the ways to deliver and what they cost; the days and the fee of a return. The module returns starts here with these two settings only (suggested).
 4. The first way to pay, behind the payment interface. Payment uses Order, never the other way round.
 5. The order: its copy of the facts, its states, its history, and the e-mail as background work. The jobs run inside the program of the API, behind one small interface, so that they can move out later (decision 0011).
@@ -94,7 +94,8 @@ it. A piece is never sold twice.
 - New, in the shop front:
   - `B1-B8-bag`: "the bag shows every cost, and an empty bag leads on".
   - `B2-B4-buy-without-account`: "a buyer without an account gets an order number".
-  - `S9-size-on-card`, `S16-delivery-and-return-rule`, `S19-few-left`, `S22-price-and-stock`: "each shows only what the API says".
+  - `S9-size-on-card`, `S16-delivery-and-return-rule`, `S19-few-left`: "each shows only what the API says".
+  - `S22-price-and-stock`: "the facts for search engines hold the same price and the same "in stock" as the page, for a size that is free and for one that is not".
 - New, in the admin:
   - `D7-order-list`, `D8-order-page`, `D9-notes`, `D14-customer`, `D17-home`: "each shows and does what its need says".
 - Changed: none.
