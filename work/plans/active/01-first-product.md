@@ -1,12 +1,10 @@
 # 01: First product
 
-Approved:
+Approved: the owner, 2026-12-26, in the chat: "do everyhting recomended by fable at max effort". This was the answer to the question whether plans 01 to 07 may be built, each after Fable has reviewed it. Fable reviewed this plan the same day, and recommends it with the corrections that are in it.
 
 Needs: S22, R1, R4
 
-Branch:
-
-Nothing here is built before the owner fills `Approved:`.
+Branch: 01-first-product
 
 - **Step:** 1 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plans 10 and 11 built, and a running PostgreSQL on the builder's machine (open point 1). The slices may be built on the branch of this plan before `main` is pushed; nothing of it goes to `main` before `main` is green on GitHub and the two rules of GitHub are set, and then only by a pull request with a green check. Slice 1 needs the owner for one yes, because the file under `.github/` is guarded. It builds from two pages: [how the API is built](../../../docs/architecture/backend-design.md), and [what the database keeps](../../../docs/architecture/data-model.md), parts 1, 2 and 7
