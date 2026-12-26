@@ -27,5 +27,30 @@
     "running": "Running, version {version}",
     "notReachable": "Not reachable",
     "tryAgain": "Try again"
+  },
+  "Products": {
+    "colour": "Colour",
+    "size": "Size",
+    "code": "Code",
+    "price": "Price",
+    "noPrice": "No price",
+    "notTranslated": "Not translated",
+    "empty": "There are no products on this page."
+  },
+  "List": {
+    "loading": "Loading…",
+    "failed": "This list could not be loaded.",
+    "tryAgain": "Try again",
+    "page": "Page {page} of {pages}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "FieldCode": {
+    "missing": "This value is required.",
+    "unknown": "This value is not known.",
+    "not-a-whole-number": "This value must be a whole number.",
+    "too-small": "This value is too small.",
+    "too-large": "This value is too large.",
+    "not-valid": "This value is not valid."
   }
 }

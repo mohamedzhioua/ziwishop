@@ -25,7 +25,9 @@ In Claude Code they load by themselves. In Codex, start in this folder, or open 
 - Here: there is no sign-in before plan 07. Pass over `router-core/auth-and-guards` until then. A guard in the browser never protects data: the API does.
 - Here: the router is made by `createAppRouter()` in `src/app/router.tsx`, and the tests use the same function.
 - Here: data comes through `@ziwishop/api-client` with `client: api` from `src/lib/api.ts`. No `fetch('/api/...')`.
-- Here: a loader is used from the first page that shows data (plan 01). Then set `defaultPreloadStaleTime: 0` in `src/app/router.tsx`, so that Query alone decides how fresh data is.
+- Here: a loader only begins to ask (`void prefetchQuery`), and the page itself says that it waits or that it failed: `src/routes/products.tsx`. Query alone decides how fresh data is.
+- Here: the API judges what stands in the address, no checker in `validateSearch`. The router keeps a value that is left out there.
+- Here: a new list takes the form in [How the admin is built](../../docs/architecture/admin-design.md), part 4.
 - Here: every text is in `src/messages/`, in three languages in the same commit, and comes through `useTranslations` of `use-intl`. [Three languages](../../docs/conventions/languages.md) has the rules, [add a text](../../docs/how-to/add-a-text.md) the steps.
 - Here: start and end, never left and right. Arabic turns the page around.
 - Here: colours are the names in `src/styles.css`, and only for states.

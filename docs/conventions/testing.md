@@ -15,13 +15,15 @@
   the one of `compose.yaml` at its fixed address, with no setting. Once per run the
   migrations, and nothing else, build a database there. Each test file gets a copy of it and drops the copy at its end. So no test touches what a person filled in, and two files never
   meet. In the API: a `describe` with the tag `database` that calls `useDatabase()`.
+- In each front one test follows a product the whole way: `startApi()` of `apps/api/test/support/running-api.mjs` starts the built API
+  on a database of its own. No answer of the API is written by hand there.
 - Without a database those tests do not run, and the last line says so: `database tests: NOT RUN`. That is not a pass. On GitHub
   it is a failure.
 - When a test is wrong, say so and correct it. Do not loosen it to make it pass.
 
-| Part                  | Tool                                                                | Where                   |
-| --------------------- | ------------------------------------------------------------------- | ----------------------- |
-| API                   | Vitest, through HTTP                                                | `apps/api/test/`        |
-| Shop front            | Node's own test runner, on the built app                            | `apps/storefront/test/` |
-| Admin                 | Vitest in a DOM, the network stubbed at `fetch`                     | `apps/admin/src/`       |
-| The checks themselves | Node's own test runner, on small repositories in a temporary folder | `scripts/test/`         |
+| Part                  | Tool                                                                                     | Where                   |
+| --------------------- | ---------------------------------------------------------------------------------------- | ----------------------- |
+| API                   | Vitest, through HTTP                                                                     | `apps/api/test/`        |
+| Shop front            | Node's own test runner, on the built app                                                 | `apps/storefront/test/` |
+| Admin                 | Vitest in a DOM, the network stubbed at `fetch`. `*.database.test.tsx` asks the real API | `apps/admin/src/`       |
+| The checks themselves | Node's own test runner, on small repositories in a temporary folder                      | `scripts/test/`         |

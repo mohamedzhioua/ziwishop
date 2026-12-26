@@ -9,9 +9,9 @@ The online clothes shop **ZIWI** and its admin. It replaces the old practice pro
 | [apps/admin](apps/admin/README.md)                   | Where staff run the shop                          | Vite, React, TanStack Router and Query |
 | [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |
 
-Today this is the **starter**: the three apps start and are checked. The admin talks to the API through one contract, and
-the shop front does so from plan 01. The database starts with one command, and another one fills in a first product. No page shows
-it yet, and there is no sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
+Today **one product travels the whole way**: one command writes it into the database, the API serves it, the shop shows it on its
+own page and the admin in its list, in Arabic, French and English. Nobody can change or buy it yet, and there is no sign-in.
+What comes next is on [the roadmap](work/ROADMAP.md).
 
 ## Start
 
@@ -34,6 +34,15 @@ pnpm --filter @ziwishop/api run dev          # http://127.0.0.1:3001/api/health/
 pnpm --filter @ziwishop/storefront run dev   # http://localhost:3000
 pnpm --filter @ziwishop/admin run dev        # http://localhost:5173
 ```
+
+The database starts empty. Two commands build its tables and write the first product:
+
+```sh
+pnpm --filter @ziwishop/api run database:migrate
+pnpm --filter @ziwishop/api run database:fill
+```
+
+Then look at <http://localhost:3000/en/products/merino-crew-neck-navy> and at "Products" in the admin.
 
 `docker compose stop` stops the database and keeps what is in it.
 

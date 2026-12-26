@@ -25,7 +25,7 @@ it. A piece is never sold twice.
 
 - [ ] **The step's test:** 50 buyers try to buy 5 pieces at the same moment. Exactly 5 orders exist, no free piece is left, and nothing is promised twice. It runs on a real PostgreSQL. (R3)
 - [ ] The bag shows size, colour, quantity and the full cost (pieces, delivery, total) before the checkout. (B1) An empty bag offers a next step. (B8)
-- [ ] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order number. (B2, B4)
+- [ ] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order number. (B2, B4) When the API refuses a value, the shop front turns its code into words at that field, in the buyer's language.
 - [ ] The size can be chosen on the card. (S9) The cost of delivery and the return rule are on the product page. (S16)
 - [ ] The days and the fee for sending something back are set in the admin, and the product page reads them there. (S16)
 - [ ] Delivery is free above an amount that is set in the admin. (B5)

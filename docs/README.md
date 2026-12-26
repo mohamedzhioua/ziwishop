@@ -15,6 +15,7 @@ One table, from a question to the one page that answers it. What is asked, plann
 | How is the API built: its modules, the path of a request, the contract?             | [backend-design.md](architecture/backend-design.md)            |
 | What does the database keep about a product, a price or an order?                   | [data-model.md](architecture/data-model.md)                    |
 | How is the shop front built: its addresses, how long it keeps a page, its errors?   | [storefront-design.md](architecture/storefront-design.md)      |
+| How is the admin built: its lists, its pages, its states?                           | [admin-design.md](architecture/admin-design.md)                |
 | Where is the code for this, and who uses it?                                        | [CODEBASE_MAP.md](CODEBASE_MAP.md)                             |
 | Why was it built this way, and what was not taken?                                  | [adr/](adr/README.md)                                          |
 | How should it look?                                                                 | [design/README.md](design/README.md)                           |
@@ -44,7 +45,6 @@ One table, from a question to the one page that answers it. What is asked, plann
 | **Still to come**                                                                   |                                                                |
 | How is a piece promised and sold, and how does an order move on?                    | `architecture/order-and-stock.md`, before plans 02 and 03      |
 | How does a person sign in, and who may do what?                                     | `architecture/auth-flows.md`, before plan 03                   |
-| How is the admin built inside?                                                      | `architecture/admin-design.md`, with plan 01                   |
 
 Three pages the owner saw and accepted. Only the owner can open them; what was decided there is written in these docs:
 [the concept](https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD) (what the shop is and how it looks),

@@ -6,3 +6,8 @@ export const api = createClient({
   // An HTML page from another program on that address is an error, not an answer.
   parseAs: 'json',
 })
+
+const ANSWER_WITHIN_MS = 5_000
+
+/** Ends a question that nobody needs any more, and one that takes too long. */
+export const answerWithin = (signal: AbortSignal) => AbortSignal.any([signal, AbortSignal.timeout(ANSWER_WITHIN_MS)])

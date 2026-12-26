@@ -5,12 +5,11 @@ import { existsSync } from 'node:fs'
 import { createServer } from 'node:net'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { prisma } from './prisma.ts'
 import { addressOf, onServer, SERVER } from './server.ts'
 
-const app = fileURLToPath(new URL('../..', import.meta.url))
+const app = path.resolve(import.meta.dirname, '../..')
 
 function freePort() {
   return new Promise((resolve, reject) => {
