@@ -18,6 +18,19 @@
     "text": "L’adresse est peut-être erronée, ou la page a changé de place.",
     "home": "Aller à la page d’accueil"
   },
+  "Product": {
+    "from": "À partir de {price}",
+    "colour": "Couleur",
+    "otherColours": "Autres couleurs",
+    "sizes": "Tailles"
+  },
+  "Unavailable": {
+    "title": "Page indisponible",
+    "heading": "Cette page est indisponible pour le moment",
+    "text": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+    "tryAgain": "Réessayer",
+    "trying": "Nouvelle tentative…"
+  },
   "Sample": {
     "announcement": "Livraison en 2 à 4 jours ouvrés. 30 jours pour les retours.",
     "menu": {

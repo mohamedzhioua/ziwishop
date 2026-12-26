@@ -1,0 +1,19 @@
+export interface RunningApi {
+  /** Where it answers, without `/api`. */
+  origin: string
+  /**
+   * Runs the command that fills in a product, `node dist/fill.js`. The word goes into its names, codes and addresses, so
+   * that no run before has asked for them.
+   */
+  fill(product: 'first' | 'second', word: string): Promise<void>
+  stop(): Promise<void>
+  start(): Promise<void>
+  /** Stops the API and drops its database. */
+  close(): Promise<void>
+}
+
+/**
+ * For the tests of the two fronts: the built API on a PostgreSQL database of its own, built by the migrations. Null, and
+ * one line on the screen, when no database answers. On GitHub that is an error.
+ */
+export function startApi(): Promise<RunningApi | null>

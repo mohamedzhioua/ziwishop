@@ -27,11 +27,14 @@ command fills in the first product.
 A module such as order gets a folder of its own when its plan starts: [add a part](../../docs/how-to/add-a-part.md).
 
 `pnpm --filter @ziwishop/api run database:fill` fills in the first product, `database:fill second` another one. Each can be filled
-in once: its codes are then taken.
+in once, because its codes are then taken; `database:fill first blue7` makes another one, with that word in its names, codes and
+addresses.
 
 ## What others may use
 
 - `./openapi.json`: the contract. The client of both fronts is generated from it. Nobody imports code from here.
+- `./test/support/running-api.mjs`: `startApi()`, for the tests of the two fronts. It starts the built API on a database of its
+  own.
 
 ## Rules for this part
 

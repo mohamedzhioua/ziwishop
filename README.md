@@ -2,12 +2,12 @@
 
 The online clothes shop **ZIWI** and its admin. It replaces the old practice project `ZiwiShop-ecommerce`.
 
-| Part                                                 | What it is                                                                         | Built with                             |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
-| [apps/api](apps/api/README.md)                       | The rules: prices, stock, orders                                                   | NestJS on Fastify                      |
-| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                                                                | Next.js, Tailwind CSS                  |
-| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                                                           | Vite, React, TanStack Router and Query |
-| [packages/api-client](packages/api-client/README.md) | The typed client for the API: the admin uses it today, the shop front from plan 01 | Generated from `apps/api/openapi.json` |
+| Part                                                 | What it is                                        | Built with                             |
+| ---------------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
+| [apps/api](apps/api/README.md)                       | The rules: prices, stock, orders                  | NestJS on Fastify                      |
+| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                               | Next.js, Tailwind CSS                  |
+| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                          | Vite, React, TanStack Router and Query |
+| [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |
 
 Today this is the **starter**: the three apps start and are checked. The admin talks to the API through one contract, and
 the shop front does so from plan 01. The database starts with one command, and another one fills in a first product. No page shows

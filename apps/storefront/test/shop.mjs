@@ -29,8 +29,8 @@ function stop(server) {
   }
 }
 
-/** The address of the running shop front, and the function that stops it. */
-export async function startShop() {
+/** The address of the running shop front, and the function that stops it. `settings` are added to its environment. */
+export async function startShop(settings = {}) {
   if (!existsSync(path.join(app, '.next', 'BUILD_ID'))) {
     throw new Error('No build found. Run this first: pnpm --filter @ziwishop/storefront run build')
   }
@@ -39,6 +39,7 @@ export async function startShop() {
   const next = createRequire(import.meta.url).resolve('next/dist/bin/next')
   const server = spawn(process.execPath, [next, 'start', '--port', String(port), '--hostname', '127.0.0.1'], {
     cwd: app,
+    env: { ...process.env, ...settings },
     detached: process.platform !== 'win32',
     stdio: ['ignore', 'pipe', 'pipe'],
   })

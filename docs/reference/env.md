@@ -28,4 +28,6 @@ when that file exists. `start` does not: there, the variables come from the mach
 
 ## Shop front
 
-None yet. The address of the API comes with plan 01.
+| Variable  | Default                 | Accepted values                        | What it does                                                                                                                  |
+| --------- | ----------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `API_URL` | `http://127.0.0.1:3001` | The address of the API, without `/api` | Where the shop front asks while it makes a page. It is read when the server starts, not at the build, and no browser sees it. |

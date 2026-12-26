@@ -1,15 +1,17 @@
-// The command that fills a product into the database: `node dist/fill.js first` or `second`.
+// The command that fills a product into the database: `node dist/fill.js first`, or `second`. With a word behind it the
+// product gets this word in its names, codes and addresses, and so it can be filled in more than once.
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from './app.module.js'
 import { loadConfig } from './config.js'
-import { fillIn, firstProduct, secondProduct } from './fill-in.js'
+import { fillIn, firstProduct, secondProduct, withWord } from './fill-in.js'
 
 const products = { first: firstProduct, second: secondProduct }
-const asked = process.argv[2] ?? 'first'
-const product = asked === 'first' || asked === 'second' ? products[asked] : null
+const [asked = 'first', word] = process.argv.slice(2)
+const known = asked === 'first' || asked === 'second' ? products[asked] : null
+const product = known && word ? withWord(known, word) : known
 
 if (!product) {
-  console.error('usage: node dist/fill.js [first|second]')
+  console.error('usage: node dist/fill.js [first|second] [word]')
   process.exitCode = 2
 } else {
   const app = await NestFactory.createApplicationContext(AppModule.with(loadConfig(process.env)), {

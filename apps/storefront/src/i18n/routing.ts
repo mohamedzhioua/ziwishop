@@ -7,7 +7,7 @@ export const routing = defineRouting({
   // The address says the language, and "/" follows the reader's browser: nothing has to be kept in a cookie.
   localeCookie: false,
   // Every page of the shop. A link to an address that is not in this list fails the type check.
-  pathnames: { '/': '/' },
+  pathnames: { '/': '/', '/products/[address]': '/products/[address]' },
 })
 
 export type Language = (typeof routing.locales)[number]

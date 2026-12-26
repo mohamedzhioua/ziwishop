@@ -28,6 +28,21 @@ export async function fillIn(app: INestApplicationContext, product: NewProduct):
   })
 }
 
+/** The same product with a word in its names and codes, so that it can be filled in once more, at new addresses. */
+export function withWord(product: NewProduct, word: string): NewProduct {
+  const texts = Object.entries(product.texts).map(([language, text]) => [
+    language,
+    text.name ? { ...text, name: `${text.name} ${word}` } : text,
+  ])
+  return {
+    texts: Object.fromEntries(texts) as ProductTexts,
+    colours: product.colours.map((colour) => ({
+      ...colour,
+      variants: colour.variants.map((variant) => ({ ...variant, code: `${variant.code}-${word.toUpperCase()}` })),
+    })),
+  }
+}
+
 /** Two colours in three sizes. The large one costs more. */
 export const firstProduct: NewProduct = {
   texts: {

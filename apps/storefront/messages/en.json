@@ -18,6 +18,19 @@
     "text": "The address may be wrong, or the page may have moved.",
     "home": "Go to the home page"
   },
+  "Product": {
+    "from": "From {price}",
+    "colour": "Colour",
+    "otherColours": "Other colours",
+    "sizes": "Sizes"
+  },
+  "Unavailable": {
+    "title": "Page not available",
+    "heading": "We cannot show this page right now",
+    "text": "Something went wrong on our side. Please try again in a moment.",
+    "tryAgain": "Try again",
+    "trying": "Trying again…"
+  },
   "Sample": {
     "announcement": "Delivery in 2 to 4 working days. 30 days to return.",
     "menu": {

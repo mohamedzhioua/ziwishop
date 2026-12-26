@@ -1,6 +1,6 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { fillIn, firstProduct, secondProduct } from '../src/fill-in.js'
+import { fillIn, firstProduct, secondProduct, withWord } from '../src/fill-in.js'
 import { plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
@@ -61,6 +61,15 @@ describe('filling in a product', { tags: ['database'] }, () => {
     await fillIn(app, secondProduct)
     const answer = await app.inject('/api/shop/products?language=en&size=2')
     const { products } = answer.json<{ products: { colours: { address: string; samePrice: boolean }[] }[] }>()
+
+    // The same two again: only with a word of their own, because each code exists once.
+    await expect(fillIn(app, secondProduct)).rejects.toThrow(/variant_code_key/)
+    await fillIn(app, withWord(secondProduct, 'k3x'))
+    const again = await app.inject(`/api/shop/products/${encodeURIComponent('kaftan-قفطان-k3x-white')}?language=ar`)
+    expect(again.json()).toMatchObject({
+      name: 'قفطان k3x',
+      colour: { variants: [{ code: 'KAFTAN-WHITE-S-K3X' }, {}] },
+    })
 
     expect(products[0]!.colours.every(({ samePrice }) => samePrice)).toBe(true)
     expect(products[0]!.colours[0]!.address).toMatch(/\p{Script=Arabic}/u)

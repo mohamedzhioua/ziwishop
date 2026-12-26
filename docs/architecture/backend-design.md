@@ -107,8 +107,7 @@ for everybody. Until step 7 nothing protects the routes of staff, and so the adm
 
 The contract is the file `apps/api/openapi.json`: every question the API answers, and the form of each answer. The API
 writes it from its own code, and the client of both fronts is generated from it
-([decision 0008](../adr/0008-contract-and-client.md)). That works today; the admin uses the client now, the shop front from
-plan 01 on. These rules hold ([decision 0024](../adr/0024-rules-of-the-contract.md)):
+([decision 0008](../adr/0008-contract-and-client.md)). Both fronts use it. These rules hold ([decision 0024](../adr/0024-rules-of-the-contract.md)):
 
 - **Two groups of routes:** `/api/shop/` for buyers, `/api/admin/` for staff. Step 7 closes everything outside the first
   group, except the health routes, which only the server itself can ask.
@@ -172,7 +171,6 @@ makes them, under "Open points".
 
 | Not known yet                                               | Built meanwhile                                          | Settled by                |
 | ----------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
-| How long a page of the shop is kept                         | A short time. The bag and the checkout always ask        | Plan 01, slice 5          |
 | Where pictures are kept                                     | Suggested: a folder on the server, in the backup         | Plan 02, slice 2          |
 | The first country (Q1): ways to pay, tax, rules for returns | Money works in every currency. Plans 03 to 07 wait       | The owner, before plan 03 |
 | Who sends the e-mails                                       | One small interface in front of the sender               | Plan 03, slice 5          |

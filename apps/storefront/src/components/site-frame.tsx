@@ -1,6 +1,6 @@
 import { Amiri, IBM_Plex_Sans_Arabic, Instrument_Sans, Libre_Caslon_Text } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import { type Language, languages } from '@/i18n/routing'
@@ -47,12 +47,13 @@ const typefaces: Record<Language, string> = {
 export async function SiteFrame({ children }: { children: ReactNode }) {
   const language = await getLocale()
   const t = await getTranslations()
+  const { Unavailable } = await getMessages()
 
   return (
     <html lang={language} dir={languages[language].dir} className={typefaces[language]}>
       <body className="flex min-h-dvh flex-col">
-        {/* Tells the parts that run in the browser which language it is. A part that needs texts there gets its own. */}
-        <NextIntlClientProvider messages={null}>
+        {/* For the parts that run in the browser: which language it is, and the texts of the one that needs some, `error.tsx`. */}
+        <NextIntlClientProvider messages={{ Unavailable }}>
           <a
             href="#content"
             className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-accent focus:px-5 focus:py-3 focus:text-on-accent"

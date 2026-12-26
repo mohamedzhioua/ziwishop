@@ -1,0 +1,85 @@
+// The types and what each function is for: running-api.d.mts.
+import { execFile, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { createServer } from 'node:net'
+import path from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { prisma } from './prisma.ts'
+import { addressOf, onServer, SERVER } from './server.ts'
+
+const app = fileURLToPath(new URL('../..', import.meta.url))
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer()
+    probe.once('error', reject)
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address()
+      probe.close(() => resolve(port))
+    })
+  })
+}
+
+export async function startApi() {
+  if (!existsSync(path.join(app, 'dist', 'main.js'))) {
+    throw new Error('No build found. Run this first: pnpm --filter @ziwishop/api run build')
+  }
+  try {
+    await onServer('SELECT 1')
+  } catch (cause) {
+    if (process.env.CI) throw new Error(`no PostgreSQL answers at ${SERVER}`, { cause })
+    console.log(`database tests: NOT RUN. Nothing answers at ${SERVER}: docker compose up --detach --wait`)
+    return null
+  }
+
+  const name = `ziwi_test_${randomBytes(6).toString('hex')}`
+  const env = { ...process.env, DATABASE_URL: addressOf(name), HOST: '127.0.0.1', PORT: String(await freePort()) }
+  const origin = `http://${env.HOST}:${env.PORT}`
+  let running = null
+
+  async function start() {
+    let output = ''
+    const server = spawn(process.execPath, ['dist/main.js'], { cwd: app, env, stdio: ['ignore', 'pipe', 'pipe'] })
+    server.stdout.on('data', (chunk) => (output += chunk))
+    server.stderr.on('data', (chunk) => (output += chunk))
+    running = server
+    const deadline = Date.now() + 30_000
+    while (Date.now() < deadline && server.exitCode === null) {
+      const ready = await fetch(`${origin}/api/health/ready`, { signal: AbortSignal.timeout(6_000) }).catch(() => null)
+      if (ready?.ok) return
+      await sleep(200)
+    }
+    await stop()
+    throw new Error(`The API did not start.\n${output}`)
+  }
+
+  async function stop() {
+    const server = running
+    running = null
+    if (!server || server.exitCode !== null || server.signalCode !== null) return
+    const gone = new Promise((resolve) => server.once('exit', resolve))
+    server.kill('SIGKILL')
+    await gone
+  }
+
+  async function close() {
+    await stop()
+    await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
+  }
+
+  await onServer(`CREATE DATABASE ${name}`)
+  try {
+    await prisma('db', 'migrate', '--db', env.DATABASE_URL)
+    await start()
+  } catch (error) {
+    await close()
+    throw error
+  }
+  const fill = async (product, word) => {
+    await promisify(execFile)(process.execPath, ['dist/fill.js', product, word], { cwd: app, env })
+  }
+  return { origin, fill, stop, start, close }
+}

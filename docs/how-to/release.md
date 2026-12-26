@@ -36,7 +36,9 @@ git push --atomic origin main v0.2.0
    `gh run list --branch release --limit 1`.
 3. The third sends the same commit to `main`, together with the tag. GitHub takes both or none.
 
-Each line runs the whole check on the laptop first. That takes about four minutes each time.
+Each line runs the whole check on the laptop first. That takes about six minutes each time.
+
+`v0.1.0` came out this way on 2026-12-26: GitHub took onto `main` the commit that it had checked on `release`.
 
 Then make the page of the release on GitHub: "Releases", "Draft a new release", choose the tag, paste the part of
 `CHANGELOG.md` that belongs to it, "Publish release".

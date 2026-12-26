@@ -32,6 +32,7 @@ recomended"), and 0022 to 0026 on 2026-12-26 ([owner decision 0007](../client-de
 | 0024 | [Rules of the contract](0024-rules-of-the-contract.md)                                   | Accepted |
 | 0025 | [Modules, and the tables they own](0025-modules-and-their-tables.md)                     | Accepted |
 | 0026 | [Releases and tags](0026-releases-and-tags.md)                                           | Accepted |
+| 0027 | [How long a page of the shop is kept](0027-how-long-a-shop-page-is-kept.md)              | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
 [owner decisions](../client-decisions/).

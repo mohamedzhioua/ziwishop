@@ -49,9 +49,9 @@ flowchart LR
   api["API<br/>apps/api<br/>today"]
   db[("PostgreSQL<br/>today")]
   buyer -->|asks for a page| storefront
-  storefront -.->|the facts for a page, step 1| api
+  storefront -->|the facts for a page| api
   buyer -.->|bag and checkout, step 3| api
-  admin -->|one question today, the rest from step 1| api
+  admin -->|what staff see| api
   api -->|reads and writes| db
 ```
 
@@ -65,7 +65,8 @@ flowchart LR
 
 **Who talks to whom:**
 
-- **The shop front asks the API** while it makes a page, from step 1 on. Today it asks nobody: its home page shows a sample.
+- **The shop front asks the API** while it makes the page of a product. Its home page still shows a sample and asks nobody.
+  [How the shop front is built](storefront-design.md).
 - **The browser of a buyer asks the API itself** for the bag and the checkout, from step 3 on. They belong to one person, so
   they are never kept with a page.
 - **The admin asks the API** from the browser of staff. Today it asks one thing, on its Home page only: do you run?
@@ -81,13 +82,13 @@ flowchart LR
 gets in the way there ([decision 0011](../adr/0011-background-work.md)).
 
 **What holds the parts together.** The API writes down what it promises in one file, the contract: `apps/api/openapi.json`.
-The contract client is generated from it. Only the admin uses the client today; the shop front does so from plan 01 on.
+The contract client is generated from it, and both fronts use it.
 `pnpm run contract:check` fails when the API, the contract and the client do not fit. So a change of the API and of the pages
 that use it lands in one commit: [how to change the contract](../how-to/change-the-contract.md).
 
 ## 3. One request in motion
 
-From plan 01 on: a product comes onto the page of a buyer.
+A product comes onto the page of a buyer.
 
 ```mermaid
 sequenceDiagram
@@ -108,8 +109,8 @@ sequenceDiagram
 ```
 
 1. A buyer opens the address of a product in one colour. The first word of the address is the language, such as `/fr`.
-2. The shop front looks whether it has kept this page. A page is kept for a short time, so that it opens fast. Plan 01 decides
-   how long.
+2. The shop front looks whether it has kept this page. A page is kept for 60 seconds, so that it opens fast
+   ([decision 0027](../adr/0027-how-long-a-shop-page-is-kept.md)).
 3. If there is none, the shop front asks the API through the contract client. It names the language and the address of the
    product, and by that address the API finds it.
 4. Inside the API, the module `catalogue` reads the product, its colours and its sizes. It asks the module `pricing` for the
@@ -120,8 +121,8 @@ sequenceDiagram
 - **A kept page can be a little old.** What staff save does not renew it; time does. When the time is over, the next visitor may
   still get the old page while a new one is made: Next.js works like that. The bag and the checkout ask the API each time, so
   what a buyer pays never comes from a kept page.
-- **When the API is down,** a kept page still opens. For a page that was never made, plan 01 says what the buyer sees: the shop
-  front has no error page today.
+- **When the API is down,** a kept page still opens. In place of a page that was never made, the buyer reads that it does not open
+  now, with a button to try again.
 
 ## 4. Where it runs
 
