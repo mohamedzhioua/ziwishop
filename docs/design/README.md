@@ -10,7 +10,7 @@ their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, 
 ## The rules
 
 1. The page has almost no colour. The photographs bring the colour.
-2. Two typefaces and one green. No other colour in the page.
+2. Two typefaces, two more for Arabic, and one green. No other colour in the page.
 3. Small text, large pictures from edge to edge, hairline gaps. No cards, no shadows, no rounded boxes.
 4. Under each photo: the name where the line starts, the price where it ends (left and right in French and English, turned around in Arabic).
 5. Nothing covers the page when someone arrives: no country question, no newsletter window.
@@ -19,27 +19,28 @@ their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, 
 
 ## The values
 
-| Name              | Value                                            | Used for                                                                        |
-| ----------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
-| page              | `#faf6ef`                                        | Page background                                                                 |
-| ink               | `#211d18`                                        | Text                                                                            |
-| muted             | `#6a6156`                                        | Second-level text                                                               |
-| line              | `#ddd5c7`                                        | Hairlines                                                                       |
-| tile              | `#f0ebdf`                                        | Behind product photographs                                                      |
-| accent            | `#2f4a35`                                        | Buttons, links in focus, the sale price                                         |
-| on accent         | `#faf6ef`                                        | Text on the green                                                               |
-| bar               | `#efe9dd`                                        | The bar on top                                                                  |
-| title typeface    | Libre Caslon Text, then Georgia                  | Titles and the logo, weight 400                                                 |
-| text typeface     | Instrument Sans, then Segoe UI, Arial            | Everything else, weights 400 to 600                                             |
-| Arabic typeface   | Amiri for titles, IBM Plex Sans Arabic for texts | Chosen on 2026-12-26 and built in plan 01. Today the one of the reader's device |
-| title sizes       | h1 31 to 54 px, h2 25 to 37 px, h3 18 px         | Fluid between phone and wide screen                                             |
-| title line height | 1.16, letter spacing -0.015em                    | In Arabic 1.4 and none: its letters are joined                                  |
-| gutter            | 16 to 36 px                                      | Space at the page edges                                                         |
+| Name              | Value                                            | Used for                                                            |
+| ----------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
+| page              | `#faf6ef`                                        | Page background                                                     |
+| ink               | `#211d18`                                        | Text                                                                |
+| muted             | `#6a6156`                                        | Second-level text                                                   |
+| line              | `#ddd5c7`                                        | Hairlines                                                           |
+| tile              | `#f0ebdf`                                        | Behind product photographs                                          |
+| accent            | `#2f4a35`                                        | Buttons, links in focus, the sale price                             |
+| on accent         | `#faf6ef`                                        | Text on the green                                                   |
+| bar               | `#efe9dd`                                        | The bar on top                                                      |
+| title typeface    | Libre Caslon Text, then Georgia                  | Titles and the logo, weight 400                                     |
+| text typeface     | Instrument Sans, then Segoe UI, Arial            | Everything else, weights 400 to 600                                 |
+| Arabic typeface   | Amiri for titles, IBM Plex Sans Arabic for texts | On Arabic pages, in front of the two above. The logo stays as it is |
+| title sizes       | h1 31 to 54 px, h2 25 to 37 px, h3 18 px         | Fluid between phone and wide screen                                 |
+| title line height | 1.16, letter spacing -0.015em                    | In Arabic 1.4 and none: its letters are joined                      |
+| gutter            | 16 to 36 px                                      | Space at the page edges                                             |
 
 The values live in one place in the code: `apps/storefront/src/app/globals.css`.
 
-Both typefaces above have no Arabic letters. Plan 01 puts the two Arabic ones in front of them on Arabic pages. Behind each typeface Next.js puts a
-stand-in from the reader's device that has Arabic letters too, and would win (seen on 2026-12-25).
+Libre Caslon and Instrument Sans have no Arabic letters, so Arabic pages carry two more typefaces, and only they load
+them. The two stand in front: behind each typeface Next.js puts a stand-in from the reader's device that has Arabic letters
+too, and would win (seen on 2026-12-25).
 
 ## Photographs
 

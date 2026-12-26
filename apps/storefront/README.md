@@ -44,5 +44,5 @@ for an unknown address. It asks the API for nothing yet; the first product page 
 - **A page shows braces such as `{count}`**: the text got no value for that argument.
 - **An address without a language, with a dot in it, is not led to a language**: it counts as a file. If it is also cut
   off in the middle of a letter, Next.js answers 500. Every other cut-off address leads to the page "not found".
-- **The build cannot fetch a typeface**: the first build asks Google for the two typefaces and needs the internet. The
+- **The build cannot fetch a typeface**: the first build asks Google for the four typefaces and needs the internet. The
   pages then serve them from our own address.

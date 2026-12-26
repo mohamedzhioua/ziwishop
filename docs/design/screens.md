@@ -5,8 +5,8 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 
 | Screen                                | Its addresses                 | Looked at  | Picture                                          |
 | ------------------------------------- | ----------------------------- | ---------- | ------------------------------------------------ |
-| Shop front: home (sample content)     | `/ar`, `/fr`, `/en`           | 2026-12-25 | [shop-home.jpg](screens/shop-home.jpg)           |
-| Shop front: an address without a page | any other, such as `/fr/none` | 2026-12-25 | [shop-not-found.jpg](screens/shop-not-found.jpg) |
+| Shop front: home (sample content)     | `/ar`, `/fr`, `/en`           | 2026-12-26 | [shop-home.jpg](screens/shop-home.jpg)           |
+| Shop front: an address without a page | any other, such as `/fr/none` | 2026-12-26 | [shop-not-found.jpg](screens/shop-not-found.jpg) |
 | Admin: the frame and Home             | `/`                           | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)         |
 
 The other seven pages of the admin have the same frame and one sentence that says which step builds them.
