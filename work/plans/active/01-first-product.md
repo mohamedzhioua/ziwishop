@@ -121,4 +121,11 @@ shop page and in the admin, in three languages.
 
 ## Proof
 
-_The command that shows it works, and the line it printed._
+On 2026-12-26, on a fresh copy of commit `ddf314e` on the owner's laptop, after `pnpm install --frozen-lockfile`:
+
+- `docker compose up --detach --wait` started the database, and `docker compose ps` printed `postgres:18.7-trixie 127.0.0.1:5435->5432/tcp Up (healthy)`.
+- `pnpm verify` printed `database tests: 48 of 48 passed, on the PostgreSQL at 127.0.0.1:5435` and `verify: PASS all 10 stages (299.1s)`.
+- `pnpm run unused` found nothing, and `pnpm run audit:prod` printed `audit:prod CLEAN (info 0, low 0, moderate 0, high 0, critical 0)`.
+- The step's test, in both fronts: `apps/storefront/test/product-page.test.mjs` and `apps/admin/src/app/ProductsPage.database.test.tsx`.
+
+Not shown by this plan: the button "Try again" of the shop's page for a dead API was pressed by hand only. Plan 02 brings a browser test.
