@@ -42,13 +42,13 @@ The way to a new version is the last part of this page.
 
 Each one is read whole on that day, from the newest commit.
 
-| When                                                             | Skill                                                                           | Why then                                                                             |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Plan 02 or 03                                                    | Vercel: `composition-patterns`                                                  | The first screens with parts that are used twice                                     |
-| The first slow page                                              | Next.js: `next-performance`; after plan 03 `next-bundle-optimizer`              | There is nothing to measure yet                                                      |
-| Plan 01, slice 5, if the caching decision takes Cache Components | Next.js: `next-cache-components-adoption` and `next-cache-components-optimizer` | Only then                                                                            |
-| The first admin screen that takes a shadcn part                  | shadcn/ui: `shadcn`                                                             | It runs a program of the day as soon as it loads. That line must be dealt with first |
-| Plan 03 or 07                                                    | Better Auth: its skills                                                         | The sign-in library is not chosen yet (decision 0010). Not read yet                  |
+| When                                                     | Skill                                                                           | Why then                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Plan 02 or 03                                            | Vercel: `composition-patterns`                                                  | The first screens with parts that are used twice                                     |
+| The first slow page                                      | Next.js: `next-performance`; after plan 03 `next-bundle-optimizer`              | There is nothing to measure yet                                                      |
+| A decision for Cache Components, which 0027 did not take | Next.js: `next-cache-components-adoption` and `next-cache-components-optimizer` | Only then                                                                            |
+| The first admin screen that takes a shadcn part          | shadcn/ui: `shadcn`                                                             | It runs a program of the day as soon as it loads. That line must be dealt with first |
+| Plan 03 or 07                                            | Better Auth: its skills                                                         | The sign-in library is not chosen yet (decision 0010). Not read yet                  |
 
 ## Read and not taken
 

@@ -4,8 +4,8 @@ ZIWI is an online shop for clothes, with an admin of its own: the pages where st
 times: from far away, its programs, one request in motion, and where it runs. That way of drawing is called the C4 model.
 
 - **Today** exists and works, on the machine of whoever builds it. Nothing is online: the shop opens at the end of step 7.
-- **Step 1 to step 7** are planned: 1 the first product, 2 products and stock, 3 buying, 4 paying online, 5 after the sale, 6
-  find and sell, 7 safe to open. Plan 01 builds step 1, and so on ([the roadmap](../../work/ROADMAP.md)).
+- **Step 2 to step 7** are planned: 2 products and stock, 3 buying, 4 paying online, 5 after the sale, 6 find and sell, 7 safe
+  to open. Plan 02 builds step 2, and so on ([the roadmap](../../work/ROADMAP.md)).
 - **(proposed)** stands behind a decision that the owner has not accepted yet.
 - **In the drawings of parts 1 and 2** a full line works today, and a dotted one is planned.
 
@@ -23,7 +23,7 @@ flowchart LR
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
   buyer -->|look today, buy from step 3 on| ziwi
-  staff -.->|run the shop, from step 1 on| ziwi
+  staff -->|look today, run the shop from step 2 on| ziwi
   ziwi -.->|sends messages| mail
   ziwi <-.->|asks for money, hears that it came| pay
   staff -.->|hand over parcels| courier
@@ -73,7 +73,7 @@ flowchart LR
   [How the admin is built](admin-design.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
-  the API, from step 1 on.
+  the API.
 
 **Inside the API** there will be ten modules, one for each subject, such as `pricing` or `stock`.
 [The page on the API](backend-design.md) says what each one owns and may use.

@@ -3,7 +3,7 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today the tables of step 1 are there,** and one command fills in a first product. **Step 1 to step 7** are those of
+**Today the tables of step 1 are there,** and one command fills in a first product. **Step 2 to step 7** are those of
 [the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it

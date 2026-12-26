@@ -30,7 +30,8 @@ export async function startApi() {
     await onServer('SELECT 1')
   } catch (cause) {
     if (process.env.CI) throw new Error(`no PostgreSQL answers at ${SERVER}`, { cause })
-    console.log(`database tests: NOT RUN. Nothing answers at ${SERVER}: docker compose up --detach --wait`)
+    // Not `console.log`: Vitest keeps that to itself when it skips the whole file.
+    process.stderr.write(`database tests: NOT RUN. Nothing answers at ${SERVER}: docker compose up --detach --wait\n`)
     return null
   }
 

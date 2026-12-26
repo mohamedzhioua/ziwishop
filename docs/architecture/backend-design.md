@@ -4,7 +4,7 @@ The API is the program behind both fronts of ZIWI, an online shop for clothes: t
 [ZIWI in four views](c4-model.md) shows where it stands. This page shows its inside, and
 [what the database keeps](data-model.md) shows its data.
 
-**Today** exists and works. **Step 1 to step 7** are planned: plan 01 builds step 1, and so on
+**Today** exists and works. **Step 2 to step 7** are planned: plan 02 builds step 2, and so on
 ([the roadmap](../../work/ROADMAP.md)). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 ## 1. What the API does and does not
