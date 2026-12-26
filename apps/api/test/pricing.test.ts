@@ -54,6 +54,15 @@ describe('the price of a variant', { tags: ['database'] }, () => {
     expect(rows).toEqual([{ amount: 5900 }, { amount: 6900 }])
   })
 
+  it('is the row that starts last, not the row that was written last', async () => {
+    const id = await variant()
+    await set(january, { variantId: id, amount: 6900, holdsFrom: march })
+    await set(january, { variantId: id, amount: 6500, holdsFrom: february })
+
+    expect(await at(february, id)).toBe(6500)
+    expect(await at(march, id)).toBe(6900)
+  })
+
   it('is the row written last when two have the same start', async () => {
     const id = await variant()
     await set(january, { variantId: id, amount: 6900, holdsFrom: march })
@@ -76,6 +85,23 @@ describe('the price of a variant', { tags: ['database'] }, () => {
     )
   })
 
+  it('is not there when the shop has another currency by now, and the old row stays', async () => {
+    const id = await variant()
+    await set(january, { variantId: id, amount: 5900 })
+    const dinars = await startApp({ DATABASE_URL: database.url, CURRENCY: 'TND' })
+    try {
+      const inDinars = dinars.get(PricingService, { strict: false })
+      expect(await inDinars.pricesAt(march, [id])).toEqual(new Map())
+      const price = { variantId: id, amount: 199_000, currency: 'TND' }
+      await dinars.get(Database).client.transaction((tx) => inDinars.setPrices([price], february, tx))
+
+      expect((await inDinars.pricesAt(march, [id])).get(id)).toEqual({ amount: 199_000, currency: 'TND' })
+      expect(await at(march, id)).toBe(5900)
+    } finally {
+      await dinars.close()
+    }
+  })
+
   it.each([
     { what: 'another currency', price: { amount: 100, currency: 'USD' }, why: /must be in EUR, not in USD/ },
     { what: 'a part of a coin', price: { amount: 19.99, currency: 'EUR' }, why: /whole number/ },
@@ -91,8 +117,19 @@ describe('the price of a variant', { tags: ['database'] }, () => {
     await expect(refused).rejects.toThrow(why)
     expect(await at(march, variantId)).toBeUndefined()
   })
+})
 
-  it('decides what the shop shows: a variant, a colour or a product without one is left out', async () => {
+// On a database of its own: these questions ask for the prices of today, and the tests above leave prices from 2030 on.
+describe('a price that has not begun', { tags: ['database'] }, () => {
+  const database = useDatabase()
+  let app: NestFastifyApplication
+
+  beforeAll(async () => {
+    app = await startApp({ DATABASE_URL: database.url })
+  })
+  afterAll(() => app.close())
+
+  it('keeps its variant, colour or product out of the shop', async () => {
     const texts = (name: string) => ({ en: { name } })
     const colour = (name: string, ...sizes: string[]) => ({
       texts: texts(name),

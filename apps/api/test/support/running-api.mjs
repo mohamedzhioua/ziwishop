@@ -36,8 +36,8 @@ export async function startApi() {
   }
 
   const name = `ziwi_test_${randomBytes(6).toString('hex')}`
-  const env = { ...process.env, DATABASE_URL: addressOf(name), HOST: '127.0.0.1', PORT: String(await freePort()) }
-  const origin = `http://${env.HOST}:${env.PORT}`
+  const env = { ...process.env, DATABASE_URL: addressOf(name), HOST: '127.0.0.1' }
+  let origin
   let running = null
 
   async function start() {
@@ -73,6 +73,9 @@ export async function startApi() {
   await onServer(`CREATE DATABASE ${name}`)
   try {
     await prisma('db', 'migrate', '--db', env.DATABASE_URL)
+    // Last, so that no other program takes the port meanwhile.
+    env.PORT = String(await freePort())
+    origin = `http://${env.HOST}:${env.PORT}`
     await start()
   } catch (error) {
     await close()

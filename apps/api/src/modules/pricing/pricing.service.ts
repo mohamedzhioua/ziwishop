@@ -35,9 +35,9 @@ export class PricingService {
     await this.prices.add(rows, tx)
   }
 
-  /** What each variant costs at `moment`. A variant that has no price then is not in it. */
+  /** What each variant costs at `moment`, in the currency of the shop. A variant that has no such price then is not in it. */
   async pricesAt(moment: Date, variantIds?: string[], tx?: Transaction): Promise<Map<string, Money>> {
-    const rows = await this.prices.inForce(moment, variantIds, tx)
+    const rows = await this.prices.inForce(this.currency, moment, variantIds, tx)
     return new Map(rows.map(({ variantId, amount, currency }) => [variantId, { amount, currency }]))
   }
 }

@@ -56,7 +56,7 @@ registry on 2026-12-24, where nothing else is said.
 | @nestjs/core                | 12.7.6  | The framework                                                                           | <https://docs.nestjs.com/llms.txt>                  |                                                                                                           |
 | @nestjs/platform-fastify    | 12.7.6  | NestJS on the Fastify server                                                            | <https://fastify.dev/llms.txt>                      |                                                                                                           |
 | @nestjs/swagger             | 12.2.0  | Writes the contract from the code                                                       | <https://docs.nestjs.com/llms.txt>                  |                                                                                                           |
-| zod                         | 4.6.7   | Checks the settings at the start                                                        | <https://zod.dev/llms.txt>                          |                                                                                                           |
+| zod                         | 4.6.7   | Checks the settings at the start, and what comes in through a route                     | <https://zod.dev/llms.txt>                          |                                                                                                           |
 | reflect-metadata            | 0.2.2   | NestJS needs it                                                                         | <https://docs.nestjs.com/llms.txt>                  |                                                                                                           |
 | rxjs                        | 7.8.2   | NestJS needs it                                                                         | <https://rxjs.dev>                                  |                                                                                                           |
 | @swc/core                   | 1.16.32 | Lets the tests run NestJS code                                                          | <https://swc.rs/docs/getting-started>               |                                                                                                           |
@@ -103,10 +103,10 @@ registry on 2026-12-24, where nothing else is said.
 
 ## Decided, not installed yet
 
-Read on the same day, for the plans that will need them: prisma 8.0.1 (two days old) and 7.10.1, pg 8.23.1, better-auth
+Read on the same day, for the plans that will need them: better-auth
 1.7.32, pg-boss 12.43.0, shadcn CLI 4.24.1. Each is read again on the day it is added.
 
 ## Install scripts
 
 pnpm runs no package's install script unless `pnpm-workspace.yaml` names it with a reason. Named and refused there:
-`lefthook`, `@scarf/scarf`, `@swc/core`, `@parcel/watcher`.
+`lefthook`, `@scarf/scarf`, `@swc/core`, `@parcel/watcher`, `esbuild`.

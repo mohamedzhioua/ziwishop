@@ -36,6 +36,9 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 ## Suggested, not done
 
 - The database itself refuses a price below zero, a language that is not one of the three, and an empty text.
+- A database that takes a question and then says nothing holds a page of the shop for some seconds and a connection of the API
+  for longer. A time limit alone did not help: the same dead connection was used again (tried). For the server of plan 07.
+- `/api/health/ready` also says no when the tables are missing. For the server of plan 07.
 - The API ends its open questions when it is told to stop (`enableShutdownHooks`), before the server of plan 07.
 - A `robots.txt` that leads to `/sitemap.xml`.
 - "Try again" on Home of the admin keeps the place of the keyboard, as the list does.

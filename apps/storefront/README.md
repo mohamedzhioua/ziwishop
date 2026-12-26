@@ -44,7 +44,8 @@ top, the header, one sample home page and the footer. [How it is built](../../do
 - **The test says "No build found"**: it starts the built app and the built API, so build both first.
 - **A page says that it does not open now**: the API does not answer at `API_URL`, or needs more than 3 seconds. The log has the
   cause.
-- **A new price or product is not there yet**: the page was kept. Wait a minute and open it twice.
+- **A new price or product is not there yet**: the page was kept. Wait a minute and open it: that visit makes the new page,
+  and a later one shows it.
 - **The type check refuses a link**: its address is not in the list `pathnames` of `src/i18n/routing.ts`.
 - **A page shows braces such as `{count}`**: the text got no value for that argument.
 - **An address without a language, with a dot in it, is not led to a language**: it counts as a file. If it is also cut

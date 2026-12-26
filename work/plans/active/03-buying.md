@@ -79,6 +79,7 @@ it. A piece is never sold twice.
 - **This step cannot pass its test.** Decision 0001 says what happens then: we stop, and the core moves to a ready engine, Vendure. The shop front and the admin stay, because they know only the contract. How long we try before that, no page says: the owner names it when this plan is approved.
 - **A double click buys twice.** A request that buys carries a key, and the same key again changes nothing (decision 0024). The test of the checkout sends one twice.
 - **Somebody starts many checkouts and pays none,** so that nothing is free for others. The promise ends after the set time. Whether one visitor also gets a limit is decided in slice 3; the research asks for one (`docs/research/03-architecture-and-build.md`, C9).
+- **The shop front hands no order on.** Its connection to the API (`apps/storefront/src/lib/api.ts`) is made for questions: it drops the method and the body. The checkout is the first that sends something.
 - **Names and addresses of real people come in for the first time.** No log and no test holds one. How long they are kept is part of question Q1.
 
 ## Tests and settings that change

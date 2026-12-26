@@ -8,6 +8,7 @@ import { routing, type Language } from '@/i18n/routing'
 const client = createClient({
   baseUrl: process.env.API_URL || 'http://127.0.0.1:3001',
   parseAs: 'json',
+  // For questions only: a method and a body are not handed on.
   // A buyer does not wait longer than this for one answer. The limit stands on the address and not on the `Request` of the
   // client: Node.js forgets a limit that hangs on a copy of a request.
   fetch: (request) => {
@@ -47,5 +48,6 @@ export async function readAddresses(): Promise<string[]> {
     addresses.push(...data.products.flatMap(({ colours }) => colours.map(({ address }) => address)))
     last = Math.ceil(data.total / data.size)
   }
-  return addresses
+  // Between two pages somebody may have added a product, and the last colour of one page is then the first of the next.
+  return [...new Set(addresses)]
 }

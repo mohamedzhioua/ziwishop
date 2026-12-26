@@ -26,4 +26,5 @@ Owns the prices: what each variant costs at a given moment, in the one currency 
 
 - **"a price must be in EUR"**: the price has another currency than the setting `CURRENCY`. Nothing is written.
 - **A variant is not in the shop**: no price of it has begun. The admin shows it without a price.
-- **`CURRENCY` is changed while there are prices**: the old rows keep their currency, and the shop shows them so.
+- **`CURRENCY` is changed while there are prices**: the old rows stay and are not read any more. Until a variant gets a price in
+  the new currency it has none, and it is not in the shop.

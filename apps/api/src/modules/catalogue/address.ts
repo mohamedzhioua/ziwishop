@@ -2,8 +2,8 @@
  * The address of a colour, from the names of the product and the colour: lower case, accents taken off, the letters and
  * digits of every alphabet kept, each run of other signs one "-" (decision 0023).
  *
- * With a number at its end it stays under 100 characters: Fastify refuses a longer one, and the shop front keeps a page
- * in a file with this name.
+ * With a number at its end it stays under 100 letters: Fastify refuses a longer one. The shop front keeps a page in a file
+ * with this name, and Linux takes 255 bytes: enough for Arabic with two bytes a letter, not for Chinese with three.
  */
 export function addressFrom(product: string, colour: string): string {
   return [part(product, 60), part(colour, 30)].filter((name) => name !== '').join('-')

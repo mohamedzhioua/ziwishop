@@ -50,9 +50,10 @@ the names in the main language and does not follow a new name
 
 [Decision 0027](../adr/0027-how-long-a-shop-page-is-kept.md) has the reasons. In short:
 
-- **60 seconds.** Then the next visitor still gets the old page, and the one after them the new one.
+- **60 seconds.** Then the next visitor still gets the old page, and with that visit the new one is made. While the API is down
+  the old one stays.
 - **"Not found" is kept in the same way.** Somebody who looks at an address before its product is shown has to wait a minute and
-  open it once more.
+  open it again until the new page is made.
 - **The build asks for nothing.** It needs no API and no database, and a product that is added later needs no new build.
 - **Money that is paid never comes from a kept page.** The bag and the checkout ask the API each time (step 3).
 

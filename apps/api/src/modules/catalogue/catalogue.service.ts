@@ -121,15 +121,15 @@ export class CatalogueService {
     const productId = await this.catalogue.addProduct(
       rowsOf(texts).map(([language, text]) => ({
         language,
-        name: text.name || null,
-        description: text.description || null,
+        name: written(text.name),
+        description: written(text.description),
       })),
       tx,
     )
     const ids = new Map<string, string>()
     for (const colour of colours) {
       const address = await this.freeAddress(addressFrom(name, nameIn(colour.texts, 'a colour')), tx)
-      const colourTexts = rowsOf(colour.texts).map(([language, text]) => ({ language, name: text.name || null }))
+      const colourTexts = rowsOf(colour.texts).map(([language, text]) => ({ language, name: written(text.name) }))
       const colourId = await this.catalogue.addColour(productId, address, colourTexts, tx)
       const variants = colour.variants.map(({ size, code }) => {
         const sizeId = sizes.get(size)
@@ -178,6 +178,9 @@ class TextsIn {
     return text
   }
 }
+
+/** A text of nothing but spaces is missing too. */
+const written = (text: string | null | undefined) => text?.trim() || null
 
 const rowsOf = <Text>(texts: Partial<Record<Language, Text>>) =>
   LANGUAGES.flatMap((language) => {

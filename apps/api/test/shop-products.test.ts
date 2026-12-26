@@ -22,11 +22,14 @@ describe('the products of the shop', { tags: ['database'] }, () => {
         {
           texts: { en: { name: 'Navy' }, fr: { name: 'Marine' } },
           variants: [
-            { size: 'L', code: 'CREW-NAVY-L', amount: 6400 },
-            { size: 'S', code: 'CREW-NAVY-S', amount: 5900 },
+            { size: 'L', code: 'CREW-NAVY-L', amount: 5900 },
+            { size: 'S', code: 'CREW-NAVY-S', amount: 6400 },
           ],
         },
-        { texts: { en: { name: 'Sand' } }, variants: [{ size: 'S', code: 'CREW-SAND-S', amount: 5500 }] },
+        {
+          texts: { en: { name: 'Sand' }, fr: { name: '  ' } },
+          variants: [{ size: 'S', code: 'CREW-SAND-S', amount: 5500 }],
+        },
       ],
     })
     await fillIn(app, plainProduct('Kaftan قفطان'))
@@ -48,8 +51,8 @@ describe('the products of the shop', { tags: ['database'] }, () => {
         lowestPrice: eur(5900),
         samePrice: false,
         variants: [
-          { size: 'S', code: 'CREW-NAVY-S', price: eur(5900) },
-          { size: 'L', code: 'CREW-NAVY-L', price: eur(6400) },
+          { size: 'S', code: 'CREW-NAVY-S', price: eur(6400) },
+          { size: 'L', code: 'CREW-NAVY-L', price: eur(5900) },
         ],
       },
       otherColours: [{ address: 'merino-crew-neck-sand', name: 'Sand' }],

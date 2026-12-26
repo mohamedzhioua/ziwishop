@@ -42,6 +42,9 @@ pnpm --filter @ziwishop/api run database:migrate
 pnpm --filter @ziwishop/api run database:fill
 ```
 
+They use the database of this repository. For another one the first command takes its address behind `--db`, the second reads
+`DATABASE_URL`.
+
 Then look at <http://localhost:3000/en/products/merino-crew-neck-navy> and at "Products" in the admin.
 
 `docker compose stop` stops the database and keeps what is in it.

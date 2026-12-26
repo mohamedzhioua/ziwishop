@@ -81,6 +81,11 @@ categories and size guides, each text in three languages. The shop shows them th
 - **A photograph is bigger than the API takes.** Today it refuses everything over 1 MB, with a 413. The one route for pictures gets a higher limit, all others keep theirs.
 - **A file from outside is not what it says it is.** What the package for pictures cannot read is refused, and an import with one bad row changes nothing.
 - **The stock and its history drift apart.** Both change in one transaction (decision 0022), and the test of D5 and R2 compares them.
+- **A refusal does not reach the form.** Today a rule of a module ends as a plain error, and a code that is taken as an error of PostgreSQL: through a route both are a 500 that names no field. Slice 1 decides how a refusal reaches its field, and adds a code for "taken". The checker names a field of a body `variants/1/price` today; the contract promises `/variants/1/price` ([decision 0024](../../../docs/adr/0024-rules-of-the-contract.md)).
+- **Two people save at the same moment.** Both can find the same address free, or the same size missing. The database refuses the second one. That must become the next free address, not a 500.
+- **One product without a name in the main language breaks every list it stands in,** and the list for search engines with it. Such a product cannot be saved today. It must stay so when texts can be edited.
+- **A hidden product can still be opened for a minute,** because its page was kept ([decision 0027](../../../docs/adr/0027-how-long-a-shop-page-is-kept.md)). "A hidden product has no page" holds after that minute, or slice 5 finds a better way.
+- **The two pages that a script draws are proven by their status only:** "not found", and "we cannot show this page right now" with its button. The browser test of this plan opens both and presses the button.
 - **S1 looks finished too early.** Its row says step 2, so the index calls it built after this plan, although Sale is missing until plan 06. The sentence under the list of needs says so.
 
 ## Tests and settings that change

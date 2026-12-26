@@ -44,9 +44,10 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
     render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
   }
 
-  test('says that a variant has no price', async () => {
+  test('opens from the menu, and says that a variant has no price', async () => {
     fetchStub.mockImplementation((request) => Promise.resolve(answer(request)))
-    openList()
+    openList('/orders')
+    fireEvent.click(await screen.findByRole('link', { name: t('Menu.products') }))
 
     expect((await screen.findByText('CODE-1')).closest('tr')?.lastElementChild?.textContent).toBe(t('Products.noPrice'))
   })

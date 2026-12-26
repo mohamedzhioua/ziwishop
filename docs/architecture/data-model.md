@@ -11,7 +11,7 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
 
 ## 1. Rules for every table
 
-- **Each row has an id** that the database makes with `uuidv7()`. Two are never the same, and nobody can read from one how much
+- **Each row has an id** that the database makes with `uuidv7()`. Only a text has none: it is known by its thing and its language. Two are never the same, and nobody can read from one how much
   we sell. An order also has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
   dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022).
@@ -174,9 +174,12 @@ A rule in the program can be forgotten. These stand in the tables, so nothing ge
 | Two variants with the same code, or the same colour of a product twice in one size | 1    |
 | Two texts of one thing in the same language                                        | 1    |
 | Two colours at the same address                                                    | 1    |
-| An amount that is not a whole number, or that has no currency                      | 1    |
+| An amount that is not a whole number (see below), or that has no currency          | 1    |
 | A stock below zero, and more promised pieces than there are                        | 2, 3 |
 | Deleting what a history or an order still points to                                | 2, 3 |
 | The same message of the payment company a second time                              | 4    |
+
+**About the whole number:** the database refuses 19.99 when a program sends it as a value, as ours do. Somebody who types 19.99
+into the SQL itself gets 20: PostgreSQL rounds it before it looks at the column.
 
 The API and its tests hold the rest: the text in the main language is there, and no price is overwritten.

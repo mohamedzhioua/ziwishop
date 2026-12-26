@@ -33,7 +33,7 @@ A page that is not built yet stands in the menu and says in one sentence which s
 
 1. The address says everything about what is shown, also the number of the page of a list. So it can be sent to a colleague,
    and "back" works.
-2. The route hands the address on as it is. **Only the API judges it.**
+2. The route hands the page number on and judges nothing. **Only the API does.**
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked: `productsQuery.ts`.
 4. Every question goes through the contract client and `src/lib/api.ts`. After five seconds without an answer it ends.
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.

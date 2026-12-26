@@ -12,6 +12,7 @@ export const Route = createFileRoute('/products')({
     void context.queryClient.prefetchQuery(productsQuery(deps.page))
   },
   component: function Products() {
-    return <ProductsPage page={Route.useSearch().page ?? 1} />
+    const { page = 1 } = Route.useSearch()
+    return <ProductsPage page={page} />
   },
 })
