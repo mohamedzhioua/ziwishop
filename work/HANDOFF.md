@@ -4,30 +4,47 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 ## Start here
 
-[Plan 11](plans/active/11-structure-and-releases.md): one structure, the missing pages, and releases. The owner approved it
-on 2026-12-25, and nothing of it is built yet. Start with slice 1 when the owner has opened the guarded files,
-otherwise with slice 2.
+[Plan 11](plans/active/11-structure-and-releases.md) is built: one structure, the missing pages, new checks and a way to
+release. It stays in `active/`, like [plan 10](plans/active/10-devops-base.md), until GitHub was green once.
 
-After it comes the push, which waits for the owner's word. The first green run on GitHub closes
-[plan 10](plans/active/10-devops-base.md). Then [plan 01](plans/active/01-first-product.md), the first product, once its
-`Approved:` line is filled.
+Next, in this order, each only with the owner's word:
+
+1. The push of `main`. It is the first run on GitHub and the first one on Linux. What is red there is corrected.
+2. Plans 10 and 11 are closed, with the number of that run as their proof.
+3. Two rules on GitHub: nothing on `main` without a green check, and a tag never moves.
+4. The release `v0.1.0`: [the three lines](../docs/how-to/release.md).
+5. [Plan 01](plans/active/01-first-product.md), the first product, once its `Approved:` line is filled.
 
 ## Done in the last session
 
-- The owner looked at the repository on GitHub and missed the records, the architecture pages and a release. The review
-  says the same.
-- [What the owner decided](../docs/client-decisions/0006-one-structure.md), and plan 11 with it. No code changed.
+- The names, the merges, a "Context" in each record, and five new records, 0022 to 0026. They are proposed.
+- Three pages that explain how the shop is built: [the C4 model](../docs/architecture/c4-model.md),
+  [the API](../docs/architecture/backend-design.md), [the data](../docs/architecture/data-model.md).
+- Plans 01 to 07 follow the review. Each names its risks and the pages it changes. Questions Q11 to Q17 have a card.
+- Claude Code asks before every way to change a package. The checks refuse more than before.
+- A product that is added after the build opens now. Before, it answered 404.
 
 ## Waiting for the owner
 
-- The push: only with a clear word.
-- A yes to the checks that changed after plans 09 and 10 were approved: the line "Changed" in
-  [plan 10](plans/active/10-devops-base.md) names them. They are built, and each finds more than before.
-- The `Approved:` lines of plans 01 to 07. Plan 11 corrects these plans first.
-- The Arabic typeface: question Q9 of [the open questions](../docs/open-questions.md) names the three to choose from.
+- A yes to the five new records. A second reader recommends all five, and its corrections are in them.
+- A yes to the checks that changed after plans 09 and 10 were approved: the line "Changed" in plan 10 names them. The same
+  reader recommends that they stay.
+- The push, and the `Approved:` lines of plans 01 to 07.
+- Before plan 02: questions Q3, Q4 and Q12. Before plan 03: Q1, Q2, Q14 and Q15. The Arabic typeface is Q9.
+  [The open questions](../docs/open-questions.md) have them all.
 
 ## Careful
 
 - Nothing here is pushed since commit `32aafd7`.
-- Plan 11 uses the new names of folders and files. Until its slice 2 is done, the old names are the true ones.
+- Not tried: GitHub, Linux, a real tag, and whether `main` takes a commit that was checked on the branch `release`.
 - The Arabic and French texts are drafts. Nobody who reads them every day has checked them.
+- `scripts/guard.mjs` has its own copy of the rule on unfilled forms, and it still knows only `*`. Only the owner opens that
+  file.
+- Plan 01 changes `apps/api/vitest.config.ts`. A plain list `test: { include: [...] }` must stay there, or the checks say that
+  the tests of its needs do not run.
+
+## Suggested, not done
+
+- Ask before the rarer forms as well: `pnpm dedupe`, `pnpm audit --fix`, `npm ci`, a merge through `gh api`.
+- The lint also refuses a bare sentence in `aria-label`, `alt` and `placeholder`.
+- A note when somebody takes an entry off the list `judges` in `package.json`.

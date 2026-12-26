@@ -31,15 +31,15 @@ it is built. A version can be released, and taken back.
 
 ## Done means
 
-- [ ] The seven names are changed, two pages are merged into their neighbours, `work/requests/` is gone, and a search finds no old name in a living page, a script, a test, a skill or a setting.
-- [ ] Every sentence of the owner that stood in `work/requests/` stands on top of its plan or in a client decision.
-- [ ] Each of the 21 records says its context in one to three sentences, with the source. Five new records are written, and stay "Proposed" until the owner accepts them.
-- [ ] `docs/architecture/` holds `c4-model.md`, `backend-design.md` and `data-model.md`, each at most 200 lines. Each says what exists today, what is decided for a later step, and what waits for an answer.
-- [ ] A fresh reader who saw only these three pages answers the ten questions below.
-- [ ] Each contradiction below has its one answer, and the pages, the records and plans 01 to 07 say the same.
-- [ ] A release rehearsal gives 0.1.0 with the same number in all five packages, and `docs/how-to/release.md` holds the way forward and the way back.
-- [ ] Each repair and each new rule of the checks has a test that was red before it.
-- [ ] `pnpm verify` is green on a fresh copy, and a fresh reader has gone through the whole change.
+- [x] The seven names are changed, two pages are merged into their neighbours, `work/requests/` is gone, and a search finds no old name in a living page, a script, a test, a skill or a setting.
+- [x] Every sentence of the owner that stood in `work/requests/` stands on top of its plan or in a client decision.
+- [x] Each of the 21 records says its context in one to three sentences, with the source. Five new records are written, and stay "Proposed" until the owner accepts them.
+- [x] `docs/architecture/` holds `c4-model.md`, `backend-design.md` and `data-model.md`, each at most 200 lines. Each says what exists today, what is decided for a later step, and what waits for an answer.
+- [x] A fresh reader who saw only these three pages answers the ten questions below.
+- [x] Each contradiction below has its one answer, and the pages, the records and plans 01 to 07 say the same.
+- [x] A release rehearsal gives 0.1.0 with the same number in all five packages, and `docs/how-to/release.md` holds the way forward and the way back.
+- [x] Each repair and each new rule of the checks has a test that was red before it.
+- [x] `pnpm verify` is green on a fresh copy, and a fresh reader has gone through the whole change.
 
 ## Slices
 
@@ -156,4 +156,10 @@ Each of them finds more than before. None is taken out.
 
 ## Proof
 
-_The command that shows it works, and the line it printed._
+On 2026-12-26, on a fresh copy of commit `8277812` on the owner's laptop, after `pnpm install --frozen-lockfile`:
+
+- `pnpm verify` printed `verify: PASS all 10 stages (288.9s)`.
+- `pnpm run audit:prod` printed `audit:prod CLEAN (info 0, low 0, moderate 0, high 0, critical 0)`.
+- `pnpm run release:dry 0.1.0`, tried on a copy at slice 6, gave 0.1.0 and left no tag.
+
+Not shown yet: a run on GitHub and Linux, and a real release. The plan stays in `active/` until GitHub was green once.
