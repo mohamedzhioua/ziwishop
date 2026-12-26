@@ -14,8 +14,6 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 ## Being built
 
 - Plan [01: First product](plans/active/01-first-product.md)
-- Plan [10: The check on GitHub, and the plan for our server](plans/active/10-devops-base.md)
-- Plan [11: One structure, the missing pages, and releases](plans/active/11-structure-and-releases.md)
 
 ## Not started
 
@@ -26,6 +24,8 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 - Plan [00: Foundation](plans/done/00-foundation.md)
 - Plan [08: Full docs and work, kept true by scripts](plans/done/08-docs-and-work.md)
 - Plan [09: Arabic, French and English in both fronts](plans/done/09-languages.md)
+- Plan [10: The check on GitHub, and the plan for our server](plans/done/10-devops-base.md)
+- Plan [11: One structure, the missing pages, and releases](plans/done/11-structure-and-releases.md)
 - Ticket [001: Files the safety guard did not let the agents write](tickets/done/001-guarded-files.md)
 
 ## Needs

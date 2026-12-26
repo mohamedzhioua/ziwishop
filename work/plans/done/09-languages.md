@@ -53,7 +53,7 @@ page, so no screen has to be touched twice.
 - 2026-12-25: in Arabic the words of the large photograph stood on the hand of the woman in it. They now stand on the side where it has room, the same in all three languages.
 - 2026-12-25: 36 shops with an Arabic address were opened and 8 showed an Arabic page. Ounass and Level Shoes send Noto Kufi Arabic, Hindamme sends DIN Next Arabic, and Mango, Lacoste, Modanisa, The Giving Movement and Etoile La Boutique leave the letters to the reader's device. Three open typefaces are proposed to the owner (question Q9).
 - 2026-12-25: a fresh reader went through the work of plan 08 and found twelve points. Corrected here: the work check now sees a changed script of an app, the settings of Vite, and a test that is switched off on a line of its own or from inside; the research folder is searched for secrets too; the README says to copy the API's settings; the error page has 413; plans 02 and 03 name the questions they wait for.
-- 2026-12-25, after the review: "Changed: none" above was wrong. [Plan 10](../active/10-devops-base.md) names what changed, and holds the corrections.
+- 2026-12-25, after the review: "Changed: none" above was wrong. [Plan 10](10-devops-base.md) names what changed, and holds the corrections.
 
 ## Proof
 
