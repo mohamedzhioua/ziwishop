@@ -31,7 +31,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 ## Needs
 
 - Built, with a test: S21, D22.
-- In a ticket or a plan: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, B1, B2, B3, B4, B5, B6, B7, B8, B9, A1, A2, A3, A4, A5, A6, A7, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, R1, R2, R3, R4, R5, R6, R7, R8.
+- In a ticket or a plan: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S22, B1, B2, B3, B4, B5, B6, B7, B8, B9, A1, A2, A3, A4, A5, A6, A7, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, R1, R2, R3, R4, R5, R6, R7, R8.
 - On the roadmap: none.
 - Only in a decision, nothing built or planned: none.
 - Named nowhere: none.

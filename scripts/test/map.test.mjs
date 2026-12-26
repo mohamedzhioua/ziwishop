@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { INDEX, MAP, section, written } from '../map.mjs'
+import { INDEX, MAP, readProject, section, written } from '../map.mjs'
 import { PROOF, plan, repository, ticket } from './repository.mjs'
 
 describe('map', { concurrency: 4 }, () => {
@@ -116,6 +116,18 @@ describe('map', { concurrency: 4 }, () => {
       assert.equal(built, counts ? 'R1' : 'none', `"${test}" and ${name}`)
       for (const gone of [name, settings?.[0]].filter(Boolean)) work.drop(file(gone))
     }
+  })
+
+  test('an error waits for the second git, so that nothing still runs in the folder', async () => {
+    let running = 0
+    const git = async ([first]) => {
+      running++
+      await new Promise((done) => setTimeout(done, first === 'ls-files' ? 0 : 50))
+      running--
+      throw new Error('git exited 128')
+    }
+    await assert.rejects(readProject({ git }), /exited 128/)
+    assert.equal(running, 0)
   })
 
   test('it writes only what changed, and --stage adds both pages to the commit', async (t) => {

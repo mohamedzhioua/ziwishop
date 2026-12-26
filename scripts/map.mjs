@@ -185,10 +185,13 @@ function readText(file) {
 // not yet added, and not deleted. `open` is true while anything is not committed. Rejects when git does not answer.
 export async function readProject({ git, root = ROOT }) {
   // `status` may write the index anew, and on Windows a second git that reads it at that moment fails: so it may not.
-  const [list, status] = await Promise.all([
+  const asked = [
     git(['ls-files', '-z']),
     git(['--no-optional-locks', 'status', '--porcelain=v1', '-z', '-uall', '--no-renames']),
-  ])
+  ]
+  // Both end before an error leaves: on Windows nobody can delete a folder that a git still runs in.
+  await Promise.allSettled(asked)
+  const [list, status] = await Promise.all(asked)
   if (list === '' && status === '' && (await git(['rev-parse', '--is-inside-work-tree'])).trim() !== 'true') {
     throw new Error('git did not answer')
   }
