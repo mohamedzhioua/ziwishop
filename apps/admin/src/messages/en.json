@@ -19,7 +19,8 @@
   },
   "Page": {
     "planned": "This page is built in step {step}.",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "failed": "This page could not be loaded."
   },
   "ApiStatus": {
     "title": "API",
@@ -29,13 +30,24 @@
     "tryAgain": "Try again"
   },
   "Products": {
+    "add": "Add a product",
     "colour": "Colour",
     "size": "Size",
     "code": "Code",
     "price": "Price",
     "noPrice": "No price",
     "notTranslated": "Not translated",
+    "missingTexts": "Missing texts:",
     "empty": "There are no products on this page."
+  },
+  "Product": {
+    "title": "Product",
+    "new": "New product",
+    "about": "The name in the main language is required. Where another text is missing, the shop shows the one in the main language.",
+    "name": "Name",
+    "description": "Description",
+    "mainLanguage": "main language",
+    "missing": "Missing"
   },
   "Sizes": {
     "title": "Sizes",
@@ -62,7 +74,8 @@
     "saved": "Saved.",
     "refused": "Not saved. Correct the marked fields.",
     "changed": "Not saved. This has changed since you opened it. What you typed is still here.",
-    "notConfirmed": "It is not certain that this was saved. What you typed is still here. Save again."
+    "notConfirmed": "It is not certain that this was saved. What you typed is still here. Save again.",
+    "notConfirmedNew": "It is not certain that this was saved. What you typed is still here. Look in the list before you save again."
   },
   "FieldCode": {
     "missing": "This value is required.",

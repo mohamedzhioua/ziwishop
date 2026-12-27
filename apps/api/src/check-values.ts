@@ -27,7 +27,8 @@ export const checkWithZod: PipeTransform = {
   transform: (value: unknown, metadata) => (metadata.type === 'body' ? bodies : parameters).transform(value, metadata),
 }
 
-const code = (code: FieldCode) => ({ error: code })
+/** Gives a rule of a schema the code that says why a value is wrong. */
+export const code = (code: FieldCode) => ({ error: code })
 
 const missingOr = (otherwise: FieldCode) => ({
   error: ({ input }: { input?: unknown }): FieldCode => (input === undefined ? 'missing' : otherwise),
@@ -37,15 +38,30 @@ const wholeNumber = z.coerce.number(code('not-a-whole-number')).int(code('not-a-
 
 export const language = z.enum(LANGUAGES, missingOr('unknown'))
 
-/** A text that must be there. The spaces around it are taken away. */
-export const text = (longest: number) =>
+/** The spaces around a text are taken away. */
+const anyText = (longest: number) =>
   z
     .string(missingOr('not-valid'))
     .trim()
-    .min(1, code('missing'))
     .max(longest, code('too-long'))
     // PostgreSQL keeps no zero byte in a text.
     .refine((text) => !text.includes('\0'), code('not-valid'))
+
+/** A text that must be there. */
+export const text = (longest: number) => anyText(longest).min(1, code('missing'))
+
+/** A text that may be missing: `null`, or an empty one, which becomes `null`. To leave it out is a mistake. */
+export const textOrNone = (longest: number) =>
+  anyText(longest)
+    .nullable()
+    .transform((text) => text || null)
+
+/** The version that was opened. A save sends it back (decision 0029). */
+export const version = z
+  .int(missingOr('not-a-whole-number'))
+  .min(1, code('too-small'))
+  // Its column holds no larger number, and PostgreSQL refuses to compare it with one.
+  .max(2 ** 31 - 1, code('too-large'))
 
 /** Which part of a list: the page, counted from 1, and how many are on it. */
 export const page = {

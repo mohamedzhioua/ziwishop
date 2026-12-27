@@ -22,5 +22,10 @@ export const sizesSave = mutationOptions({
     const { data } = await adminSizesSave({ client: api, body: { sizes }, signal: answerWithin(), throwOnError: true })
     return data
   },
+  onSuccess: (kept, _sent, _result, { client }) => {
+    // An answer from before the save may still be on its way, with the old list.
+    void client.cancelQueries({ queryKey: sizesQuery.queryKey })
+    client.setQueryData(sizesQuery.queryKey, kept)
+  },
   networkMode: 'always',
 })

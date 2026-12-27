@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'f82c78402c3025dc46e022acd399f149ac0f004d423e1db491e9d694082a29b5'>;
+  StorageHashBase<'55e304e035a45bc577865db7e7d69121277ebb664bc9073e5181b2ee108a4479'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -350,6 +350,7 @@ export namespace Models {
   };
   export type public_Product = {
     id: FieldOutputTypes['public']['Product']['id'];
+    version: FieldOutputTypes['public']['Product']['version'];
     colours: public_Colour[];
     texts: public_ProductText[];
     readonly [RelationKeys]?: 'colours' | 'texts';
@@ -567,6 +568,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
                   readonly many: false;
                 };
               };
@@ -903,6 +914,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly colours: {
@@ -931,7 +946,10 @@ type ContractBase = Omit<
             readonly storage: {
               readonly table: 'product';
               readonly namespaceId: 'public';
-              readonly fields: { readonly id: { readonly column: 'id' } };
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly version: { readonly column: 'version' };
+              };
             };
           };
           readonly ProductText: {

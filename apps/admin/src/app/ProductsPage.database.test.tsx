@@ -85,17 +85,18 @@ describe(
         expect(screen.getByRole('status').textContent).toBe(t('List.page', { page: 1, pages: 1 }))
       })
 
-      test('shows a missing name in the main language, and says that it is not translated', async () => {
+      test('shows a missing name in the main language, and says in which languages a text is missing', async () => {
         const { name, colour, price } = own.second
-        const missing = language === 'fr' ? 'Non traduit' : ''
+        const notTranslated = language === 'fr' ? 'Non traduit' : ''
         openList('/products')
 
         expect(await rowsOf(name)).toEqual([
-          [name + missing],
-          [colour + missing, 'S', 'KAFTAN-WHITE-S-ABC', price],
+          // The description in Arabic is missing, and both texts in French.
+          [`${name}${t('Products.missingTexts').replace('\u00a0', ' ')}العربيةFrançais`],
+          [colour + notTranslated, 'S', 'KAFTAN-WHITE-S-ABC', price],
           ['M', 'KAFTAN-WHITE-M-ABC', price],
         ])
-        if (missing) expect(screen.getByText(name).outerHTML).toBe(`<span lang="en" dir="ltr">${name}</span>`)
+        if (notTranslated) expect(screen.getByText(name).outerHTML).toBe(`<span lang="en" dir="ltr">${name}</span>`)
       })
 
       test('says that a page after the last one has no products', async () => {

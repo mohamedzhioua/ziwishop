@@ -7,24 +7,31 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
 ## What others may use
 
 - `./catalogue.module.ts`: the module, for `imports`.
-- `./catalogue.service.ts`: `addProduct` and `addSizes` write inside the transaction of the caller, `saveSizes` in one of its
-  own. `shopList`, `shopProduct`, `adminList` and `sizeList` read.
+- `./catalogue.service.ts`: `addProduct` and `addSizes` write inside the transaction of the caller, `newProduct`,
+  `saveProduct` and `saveSizes` in one of their own. `shopList`, `shopProduct`, `adminList`, `adminProduct` and
+  `sizeList` read.
 
 ## Rules for this part
 
 - Every product and every colour has a name in the main language (`src/languages.ts`). An empty text counts as missing.
+- A name that staff write has a letter or a digit in it, in each language. An address is made of them.
+- A new product needs its name in the main language and nothing else. It has no colour yet, so the shop does not show it.
+- A save of a product names each of the three languages once. One that is left out is refused, and nothing is emptied.
+- A product has a version. A save sends back the one that was opened, and before anything else one statement compares and
+  raises it. When somebody else saved this product meanwhile, the save is refused at `/version` with `changed`, and nothing
+  is written. A save of another product is never in its way.
 - The address of a colour is made once, from the names in the main language, in `address.ts`. It does not follow a new name.
 - The shop sees only what has a price today. The admin sees everything.
-- The list of sizes is always sent whole, and has no version. A size that is missing in it was added by somebody else
-  meanwhile: the save is refused, and nothing is deleted. When two people rename or sort one after the other, the last save
-  wins. Two sizes never have the same name.
+- The list of sizes is always sent whole, and has no version, so its save asks for the strictest level of PostgreSQL. A size
+  that is missing in it was added by somebody else meanwhile: the save is refused, and nothing is deleted. When two people
+  rename or sort one after the other, the last save wins. Two sizes never have the same name.
 - A price is asked from `pricing`, never read from its table.
 - A list first reads the ids of every product and the prices of today, then only the products of its page. Measured on a
   laptop with 2,000 products (30,000 variants, 90,000 prices): 0.9 seconds for the shop's list, 0.01 for one product.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run products sizes refusals fill-in`
+`pnpm --filter @ziwishop/api exec vitest run product sizes refusals fill-in D23`
 
 ## What can fail
 

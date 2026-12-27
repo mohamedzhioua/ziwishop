@@ -7,12 +7,14 @@ interface Props {
   save: Pick<UseMutationResult, 'status' | 'error'>
   /** Whether somebody typed something that is not saved yet. Only then are there buttons. */
   typed: boolean
+  /** Whether the API does not know it yet. One that is sent twice would be there twice. */
+  isNew?: boolean
   /** Throws away what was typed and opens what the API holds now. */
   onDiscard: () => void
 }
 
 /** The end of every form: one line that says how the save went, and the buttons. It stays in sight on a long page. */
-export function SaveBar({ save: { status, error }, typed, onDiscard }: Props) {
+export function SaveBar({ save: { status, error }, typed, isNew, onDiscard }: Props) {
   const t = useTranslations('Form')
   const line = useRef<HTMLParagraphElement>(null)
   const wrong = wrongFields(error)
@@ -32,7 +34,8 @@ export function SaveBar({ save: { status, error }, typed, onDiscard }: Props) {
       <p ref={line} role="status" tabIndex={-1} className={status === 'error' ? 'text-problem' : 'text-ink-soft'}>
         {status === 'pending' && t('saving')}
         {status === 'success' && !typed && t('saved')}
-        {status === 'error' && t(changed ? 'changed' : wrong.length > 0 ? 'refused' : 'notConfirmed')}
+        {status === 'error' &&
+          t(changed ? 'changed' : wrong.length > 0 ? 'refused' : isNew ? 'notConfirmedNew' : 'notConfirmed')}
       </p>
       {typed && status !== 'pending' && (
         <div className="mt-2 flex flex-wrap gap-3">

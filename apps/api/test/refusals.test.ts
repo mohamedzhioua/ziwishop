@@ -27,7 +27,8 @@ it('names a wrong value in a body by its JSON Pointer', async () => {
   })
 })
 
-// The list of sizes is the first thing that is saved. What is shown with it holds for every save.
+// The list of sizes is the first thing that is saved, and what is shown with it holds for every save. One thing holds only
+// at the strictest level, which the list asks for: what was read must still be so at the end.
 describe('a save', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
@@ -131,14 +132,32 @@ describe('a save', { tags: ['database'] }, () => {
       const other = `BEGIN ISOLATION LEVEL SERIALIZABLE; SELECT name FROM size;
         INSERT INTO size (name, place) VALUES ('XS', 0); COMMIT`
       const seen: number[] = []
-      await app.get(Database).save('/sizes', async (tx) => {
-        seen.push((await tx.orm.public.Size.select('id').all()).length)
-        await tx.orm.public.Size.create({ name: 'XL', place: 4 })
-        if (seen.length === 1) await pool.query(other)
-      })
+      await app.get(Database).save(
+        '/sizes',
+        async (tx) => {
+          seen.push((await tx.orm.public.Size.select('id').all()).length)
+          await tx.orm.public.Size.create({ name: 'XL', place: 4 })
+          if (seen.length === 1) await pool.query(other)
+        },
+        'Serializable',
+      )
 
       expect(seen).toEqual([3, 4])
       expect((await kept()).map(({ name }) => name)).toEqual(['XS', 'S', 'M', 'L', 'XL'])
+    })
+
+    it('is kept at its first try at the usual level, although the other one changed what it had read', async () => {
+      const other = `BEGIN ISOLATION LEVEL SERIALIZABLE; SELECT name FROM size;
+        INSERT INTO size (name, place) VALUES ('XS', 0); COMMIT`
+      let times = 0
+      await app.get(Database).save('/version', async (tx) => {
+        times += 1
+        await tx.orm.public.Size.select('id').all()
+        await tx.orm.public.Size.create({ name: 'XL', place: 4 })
+        if (times === 1) await pool.query(other)
+      })
+
+      expect(times).toBe(1)
     })
 
     it('is given up after the third time: the whole thing has changed', async () => {

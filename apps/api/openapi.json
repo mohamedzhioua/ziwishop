@@ -124,6 +124,126 @@
           }
         },
         "tags": ["AdminProducts"]
+      },
+      "post": {
+        "operationId": "AdminProducts_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 },
+                        "description": { "nullable": true, "type": "string", "maxLength": 5000 }
+                      },
+                      "required": ["language", "name", "description"]
+                    }
+                  }
+                },
+                "required": ["texts"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new product. The shop does not show it yet.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      }
+    },
+    "/api/admin/products/{id}": {
+      "get": {
+        "operationId": "AdminProducts_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One product, with its texts in all three languages.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      },
+      "put": {
+        "operationId": "AdminProducts_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 },
+                        "description": { "nullable": true, "type": "string", "maxLength": 5000 }
+                      },
+                      "required": ["language", "name", "description"]
+                    }
+                  }
+                },
+                "required": ["version", "texts"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The product as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
       }
     },
     "/api/admin/sizes": {
@@ -380,7 +500,7 @@
         },
         "required": ["address", "texts", "variants"]
       },
-      "AdminProduct": {
+      "AdminListedProduct": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
@@ -406,10 +526,31 @@
           "products": {
             "description": "The newest first.",
             "type": "array",
-            "items": { "$ref": "#/components/schemas/AdminProduct" }
+            "items": { "$ref": "#/components/schemas/AdminListedProduct" }
           }
         },
         "required": ["page", "size", "total", "mainLanguage", "products"]
+      },
+      "AdminProduct": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "integer",
+            "example": 1,
+            "description": "Goes up with each save. A save sends back the one it opened."
+          },
+          "texts": {
+            "description": "One for each language, also where a text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductText" }
+          },
+          "mainLanguage": {
+            "description": "The language in which the name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          }
+        },
+        "required": ["id", "version", "texts", "mainLanguage"]
       },
       "Size": {
         "type": "object",

@@ -50,15 +50,21 @@ export class Database implements OnApplicationShutdown {
   }
 
   /**
-   * One save, in one transaction. When two meet, PostgreSQL refuses one of them and keeps nothing of it. All of `work` is
-   * then done again and sees what the other save wrote. After the third time `field`, the whole thing, has changed
-   * (decision 0029). So `work` does nothing but ask the database: only that is undone.
+   * One save, in one transaction. When it meets another one and PostgreSQL refuses it, nothing of it is kept. All of
+   * `work` is then done again and sees what the other save wrote. After the third time `field`, the whole thing, has
+   * changed (decision 0029). So `work` does nothing but ask the database: only that is undone.
+   *
+   * What has a version needs no more than the usual level: raising it takes the row, and another save of it waits. A rule
+   * about rows that no version covers asks for `Serializable`: what it read must still be so when the save is kept.
    */
-  async save<Result>(field: string, work: (tx: Transaction) => Promise<Result>): Promise<Result> {
+  async save<Result>(
+    field: string,
+    work: (tx: Transaction) => Promise<Result>,
+    isolationLevel: 'ReadCommitted' | 'Serializable' = 'ReadCommitted',
+  ): Promise<Result> {
     for (let times = 0; times < 3; times += 1) {
       try {
-        // The strictest level: what a rule read must still be so when the save is kept.
-        return await this.client.transaction(work, { isolationLevel: 'Serializable' })
+        return await this.client.transaction(work, { isolationLevel })
       } catch (error) {
         if (!isCollision(error)) throw error
       }

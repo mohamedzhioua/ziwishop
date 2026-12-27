@@ -276,8 +276,14 @@ who save at once (0029), and how long a browser may keep a page (0030).
   how a file with only some columns is saved; the list for search engines is the one list without pages; the fibres are
   those of the law of the EU; and a new screen names the real shop whose look it follows.
 - 2026-12-27, slice 1: every save runs at the strictest level of PostgreSQL, `Serializable`. Without it a size that was
-  added in the same moment was not noticed. So slice 14 may need no lock of its own. A surprise: an answer from before a
-  save brought the old list back onto the page.
+  added in the same moment was not noticed. So slice 14 may need no lock of its own. (Since slice 2 only the sizes ask for
+  that level.) A surprise: an answer from before a save brought the old list back onto the page.
+- 2026-12-27, slice 2: every form now stands on `FormPage.tsx` and `Form.tsx`, and each part of the page of a product is a
+  file of its own. A name needs a letter or a digit, because an address is made from it. A new product without an answer is
+  not simply saved again: it could be there twice. A surprise: at the strictest level saves of different products refused
+  each other, six of ten at the same moment. So a save now runs at the usual level: raising the version takes the row, and
+  that is enough. Only a rule about rows that no version covers asks for the strictest one: the sizes today, the tree of
+  categories in slice 14.
 
 ## Proof
 

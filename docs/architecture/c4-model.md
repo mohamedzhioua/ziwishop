@@ -23,7 +23,7 @@ flowchart LR
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
   buyer -->|look today, buy from step 3 on| ziwi
-  staff -->|look today, run the shop from step 2 on| ziwi
+  staff -->|write products today, run the shop from step 2 on| ziwi
   ziwi -.->|sends messages| mail
   ziwi <-.->|asks for money, hears that it came| pay
   staff -.->|hand over parcels| courier
@@ -69,8 +69,8 @@ flowchart LR
   [How the shop front is built](storefront-design.md).
 - **The browser of a buyer asks the API itself** for pictures, from step 2 on, and for the bag and the checkout, from step
   3 on. The bag belongs to one person, so it is never kept with a page.
-- **The admin asks the API** from the browser of staff: for its list of products, and on Home whether it runs.
-  [How the admin is built](admin-design.md).
+- **The admin asks the API** from the browser of staff: for the products and the sizes, which it also saves there, and on
+  Home whether it runs. [How the admin is built](admin-design.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
   the API.

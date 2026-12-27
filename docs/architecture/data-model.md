@@ -20,6 +20,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
   language,** today English, and the admin marks what is missing. So that one must always be there
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). This is about the texts that staff
   write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
+- **What staff edit on a page of its own keeps a version,** a number that goes up with each save. A save against an older one
+  is refused ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). Today a product has one.
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022).
@@ -75,8 +77,7 @@ it. A category and a collection get theirs at their first save, a category with 
 **In the shop or not** (step 2). A product keeps whether it is shown now, and when it was first shown. So it is not shown
 yet, in the shop, or hidden. A colour is in the shop when its product is shown and when it has a picture and a size that
 is still sold: that is worked out, not kept. A variant that is no longer sold gets a mark and keeps its code, its prices
-and its stock. What has a form also keeps a number that goes up with each save
-([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
+and its stock.
 
 ### How a price is kept
 

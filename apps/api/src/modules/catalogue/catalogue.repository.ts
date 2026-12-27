@@ -3,16 +3,33 @@ import { Database, type Transaction } from '../../database/database.js'
 import type { Language } from '../../languages.js'
 
 type NewTexts = { language: Language; name: string | null }[]
+type ProductTexts = { language: Language; name: string | null; description: string | null }[]
 
 /** The only code that reads or writes the tables of products, colours, sizes and variants. */
 @Injectable()
 export class CatalogueRepository {
   constructor(private readonly database: Database) {}
 
-  async addProduct(texts: { language: Language; name: string | null; description: string | null }[], tx: Transaction) {
+  async addProduct(texts: ProductTexts, tx: Transaction) {
     const { id } = await tx.orm.public.Product.create({})
     await tx.orm.public.ProductText.createAll(texts.map((text) => ({ ...text, productId: id })))
     return id
+  }
+
+  /** False: the product is no longer in this version. */
+  async raiseVersion(id: string, version: number, tx: Transaction): Promise<boolean> {
+    // One statement compares and raises (decision 0029). `updateFirst` would be two: it reads the row, then writes it.
+    const raised = await tx.orm.public.Product.where((product) => product.id.eq(id))
+      .where({ version })
+      .updateAndCount({ version: version + 1 })
+    return raised === 1
+  }
+
+  /** Writes the texts in these languages and leaves those in every other as they are. */
+  async writeProductTexts(productId: string, texts: ProductTexts, tx: Transaction) {
+    for (const { language, ...text } of texts) {
+      await tx.orm.public.ProductText.upsert({ create: { productId, language, ...text }, update: text })
+    }
   }
 
   async addColour(productId: string, address: string, texts: NewTexts, tx: Transaction) {
@@ -51,6 +68,12 @@ export class CatalogueRepository {
 
   async isTaken(address: string, tx: Transaction): Promise<boolean> {
     return (await tx.orm.public.Colour.where({ address }).select('id').first()) !== null
+  }
+
+  /** One product with its texts. Null: none has this id. */
+  async product(id: string, tx?: Transaction) {
+    const { orm } = tx ?? this.database.client
+    return await orm.public.Product.where({ id }).select('version').include('texts').first()
   }
 
   /** Every product with the ids of its variants, the newest first. */

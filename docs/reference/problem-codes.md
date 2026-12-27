@@ -16,17 +16,17 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 
 ## By status, today
 
-| Status | When the API sends it                                                               | Tested |
-| ------ | ----------------------------------------------------------------------------------- | ------ |
-| 400    | The address or the request itself cannot be read                                    | yes    |
-| 404    | No route has this address, or no product that is sold does                          | yes    |
-| 408    | The request did not arrive in time                                                  | no     |
-| 413    | The request carries more than 1 MB                                                  | yes    |
-| 414    | A part of the address is longer than 100 characters. No product has such an address | yes    |
-| 415    | The body of the request is no JSON                                                  | yes    |
-| 431    | The head of the request is too large                                                | no     |
-| 500    | Something failed inside                                                             | yes    |
-| 503    | `/api/health/ready` only: the database does not answer                              | yes    |
+| Status | When the API sends it                                                                       | Tested |
+| ------ | ------------------------------------------------------------------------------------------- | ------ |
+| 400    | The address or the request itself cannot be read                                            | yes    |
+| 404    | No route has this address, no product that is sold has it, or none in the admin has this id | yes    |
+| 408    | The request did not arrive in time                                                          | no     |
+| 413    | The request carries more than 1 MB                                                          | yes    |
+| 414    | A part of the address is longer than 100 characters. No product has such an address         | yes    |
+| 415    | The body of the request is no JSON                                                          | yes    |
+| 431    | The head of the request is too large                                                        | no     |
+| 500    | Something failed inside                                                                     | yes    |
+| 503    | `/api/health/ready` only: the database does not answer                                      | yes    |
 
 ## With a type of their own
 
@@ -62,14 +62,14 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 - The codes are a closed list in the contract, `FieldCode`. A front without words for one of them fails its type check.
 - Each code gets a row here, in the same commit.
 
-| Code                 | It means                                                                                  |
-| -------------------- | ----------------------------------------------------------------------------------------- |
-| `missing`            | Nothing was sent                                                                          |
-| `unknown`            | The value is not one of those that are allowed, such as a language the shop does not have |
-| `not-a-whole-number` | It must be a number without a fraction                                                    |
-| `too-small`          | The number is below the smallest one allowed                                              |
-| `too-large`          | The number is above the largest one allowed                                               |
-| `too-long`           | The text has more letters than fit in this field                                          |
-| `taken`              | Another one has it already, such as the name of a size                                    |
-| `changed`            | It is not what it was when the form was opened. Open it again                             |
-| `not-valid`          | Wrong in another way, such as a number where a text belongs, or a text with a zero byte   |
+| Code                 | It means                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `missing`            | Nothing was sent                                                                                                            |
+| `unknown`            | The value is not one of those that are allowed, such as a language the shop does not have                                   |
+| `not-a-whole-number` | It must be a number without a fraction                                                                                      |
+| `too-small`          | The number is below the smallest one allowed                                                                                |
+| `too-large`          | The number is above the largest one allowed                                                                                 |
+| `too-long`           | The text has more letters than fit in this field                                                                            |
+| `taken`              | Another one has it already, such as the name of a size                                                                      |
+| `changed`            | It is not what it was when the form was opened. Open it again                                                               |
+| `not-valid`          | Wrong in another way, such as a number where a text belongs, a text with a zero byte, or a name without a letter or a digit |

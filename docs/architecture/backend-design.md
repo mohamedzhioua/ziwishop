@@ -24,10 +24,11 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has seven **routes**. A route is one thing to ask for, with its address. Two say how the API is:
-`GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Three show
-products: a list and one product for the shop, and a list for the admin. Two are for the list of sizes: the admin reads it,
-and saves it with `PUT`. The modules `catalogue` and `pricing` have begun.
+**Today** it has ten **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+`GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Two show
+products to the shop: a list, and one product. Four are for products in the admin: a list, one product, a new one with
+`POST`, and a save with `PUT`. Two are for the list of sizes: the admin reads it, and saves it with `PUT`. The modules
+`catalogue` and `pricing` have begun.
 
 ## 2. Modules: what each owns and may use
 
@@ -128,7 +129,7 @@ writes it from its own code, and the client of both fronts is generated from it
   `/api/admin/pictures/`, in four widths that were made when it came in
   ([decision 0028](../adr/0028-where-pictures-live.md)).
 - **A save carries the whole thing.** A part that is missing is refused, never deleted. Whatever has a page of its own, such
-  as a product (step 2), also carries the number of the version that was opened, and an old number is refused as well
+  as a product, also carries the number of the version that was opened, and an old number is refused as well
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 
 **An error** always has the same form (RFC 9457). An example with a price:
@@ -167,10 +168,12 @@ A **transaction** is a group of changes that the database makes together or not 
   ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who
   want five pieces get five ([orders and stock](order-and-stock.md)).
-- **Two saves that meet:** the database refuses the second one. The API then does that whole transaction again, at most three
-  times, and now sees what the first one wrote (0029). `save()` in `src/database/database.ts` does it, at the strictest level
-  of PostgreSQL, `Serializable`: what a rule has read must still be true at the end. So a rule needs no lock of its own, as
-  long as each save that touches the same rows goes through `save()`.
+- **Two saves that meet** go through `save()` in `src/database/database.ts`. When the database refuses one, as when both
+  bring the same name, that whole transaction is done again, at most three times. It then sees what the other wrote (0029).
+- **What has a version raises it before anything else.** That takes the row: a second save of the same product waits, and
+  finds an old number then. What a rule reads of the product is read after that. No other product is in the way.
+- **A rule about rows that no version covers,** such as the list of sizes, asks for PostgreSQL's strictest level,
+  `Serializable`: what it has read must still be true at the end. Every save of those rows has to ask for it.
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of

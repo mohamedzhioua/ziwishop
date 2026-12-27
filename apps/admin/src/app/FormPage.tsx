@@ -1,0 +1,60 @@
+import { useQueryClient, type QueryKey, type UseQueryResult } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { Fragment, useState, type ReactNode } from 'react'
+import { useTranslations } from 'use-intl'
+
+interface Props {
+  title: ReactNode
+  /** One sentence under the title. */
+  about?: string
+  /** What the page asked the API, where the answer is kept, and what to say when there is none. */
+  asked: Pick<UseQueryResult, 'data' | 'isPending' | 'isFetched' | 'refetch'>
+  queryKey: QueryKey
+  failed: string
+  /** The form, once the answer is there. `openAgain` throws away what was typed and opens what the API holds now. */
+  children: (openAgain: () => void) => ReactNode
+}
+
+/** The page around a form: the way back, the title, and one line that says that it waits or that it failed. */
+export function FormPage({ title, about, asked, queryKey, failed, children }: Props) {
+  const t = useTranslations()
+  const queryClient = useQueryClient()
+  const [opened, setOpened] = useState(1)
+
+  /** A new form with what the API says now. The old one goes away with everything that was typed. */
+  function openAgain() {
+    setOpened(opened + 1)
+    void queryClient.resetQueries({ queryKey })
+    // The button that was pressed is gone too. The keyboard begins again at the title.
+    document.querySelector('h1')?.focus()
+  }
+
+  return (
+    <>
+      <Link to="/products" className="inline-flex min-h-11 items-center gap-2">
+        <span aria-hidden className="rtl:-scale-x-100">
+          ←
+        </span>
+        <span className="underline underline-offset-4">{t('Menu.products')}</span>
+      </Link>
+      <h1 tabIndex={-1} className="text-xl font-semibold wrap-anywhere">
+        {title}
+      </h1>
+      {about && <p className="mt-2 text-ink-soft">{about}</p>}
+      <div role="status" className="mt-2 text-ink-soft">
+        {asked.isPending ? t('List.loading') : !asked.data && <p className="text-problem">{failed}</p>}
+      </div>
+      {/* Stays while it is asked again, so that the keyboard keeps its place. */}
+      {asked.isFetched && !asked.data && (
+        <button
+          type="button"
+          onClick={() => void asked.refetch()}
+          className="mt-3 min-h-11 rounded border border-line px-4 text-sm font-medium hover:bg-panel"
+        >
+          {t('List.tryAgain')}
+        </button>
+      )}
+      <Fragment key={opened}>{children(openAgain)}</Fragment>
+    </>
+  )
+}

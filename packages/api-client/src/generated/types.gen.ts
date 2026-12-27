@@ -153,7 +153,7 @@ export type AdminColour = {
   variants: Array<AdminVariant>
 }
 
-export type AdminProduct = {
+export type AdminListedProduct = {
   id: string
   /**
    * One for each language, also where a text is missing.
@@ -179,7 +179,23 @@ export type AdminProductList = {
   /**
    * The newest first.
    */
-  products: Array<AdminProduct>
+  products: Array<AdminListedProduct>
+}
+
+export type AdminProduct = {
+  id: string
+  /**
+   * Goes up with each save. A save sends back the one it opened.
+   */
+  version: number
+  /**
+   * One for each language, also where a text is missing.
+   */
+  texts: Array<ProductText>
+  /**
+   * The language in which the name must always be there.
+   */
+  mainLanguage: Language
 }
 
 export type Size = {
@@ -359,6 +375,98 @@ export type AdminProductsListResponses = {
 }
 
 export type AdminProductsListResponse = AdminProductsListResponses[keyof AdminProductsListResponses]
+
+export type AdminProductsAddData = {
+  body: {
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+      description: string | null
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/products'
+}
+
+export type AdminProductsAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsAddError = AdminProductsAddErrors[keyof AdminProductsAddErrors]
+
+export type AdminProductsAddResponses = {
+  /**
+   * The new product. The shop does not show it yet.
+   */
+  201: AdminProduct
+}
+
+export type AdminProductsAddResponse = AdminProductsAddResponses[keyof AdminProductsAddResponses]
+
+export type AdminProductsOneData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/products/{id}'
+}
+
+export type AdminProductsOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsOneError = AdminProductsOneErrors[keyof AdminProductsOneErrors]
+
+export type AdminProductsOneResponses = {
+  /**
+   * One product, with its texts in all three languages.
+   */
+  200: AdminProduct
+}
+
+export type AdminProductsOneResponse = AdminProductsOneResponses[keyof AdminProductsOneResponses]
+
+export type AdminProductsSaveData = {
+  body: {
+    version: number
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+      description: string | null
+    }>
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/products/{id}'
+}
+
+export type AdminProductsSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsSaveError = AdminProductsSaveErrors[keyof AdminProductsSaveErrors]
+
+export type AdminProductsSaveResponses = {
+  /**
+   * The product as it is now, with its new version.
+   */
+  200: AdminProduct
+}
+
+export type AdminProductsSaveResponse = AdminProductsSaveResponses[keyof AdminProductsSaveResponses]
 
 export type AdminSizesListData = {
   body?: never

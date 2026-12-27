@@ -18,8 +18,8 @@
 - In the API that is a `describe` with the tag `database` that calls `useDatabase()`. The database is built once per run, and each
   test file gets a copy of it.
 - In each front one test follows a product the whole way: `startApi()` of `apps/api/test/support/running-api.mjs` starts the
-  built API on a database of its own. In the admin a second one follows a size, and a refusal to its field. No answer of the
-  API is written by hand there.
+  built API on a database of its own. In the admin two more follow a size and a product through their forms, with a refusal
+  at its field and a save of somebody else. No answer of the API is written by hand there.
 - Without a database those tests do not run, and a line says so: `database tests: NOT RUN`. That is not a pass. On GitHub
   it is a failure.
 - When a test is wrong, say so and correct it. Do not loosen it to make it pass.

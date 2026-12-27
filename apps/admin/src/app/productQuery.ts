@@ -1,0 +1,70 @@
+import { mutationOptions, queryOptions } from '@tanstack/react-query'
+import {
+  adminProductsAdd,
+  adminProductsList,
+  adminProductsOne,
+  adminProductsSave,
+  type AdminProductsSaveData,
+} from '@ziwishop/api-client'
+import { answerWithin, api } from '../lib/api'
+
+type Body = AdminProductsSaveData['body']
+/** A product as its form holds it, with the version that was opened. One without an id is new. */
+export type SentProduct = Omit<Body, 'version'> & ({ id: string; version: number } | { id?: undefined })
+
+const asking = {
+  // Say at once what is true now; the person can try again.
+  retry: false,
+  // The API may run on this machine, so ask even when the browser is offline.
+  networkMode: 'always',
+} as const
+
+export const productQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['product', id],
+    queryFn: async ({ signal }) => {
+      const { data } = await adminProductsOne({
+        client: api,
+        path: { id },
+        signal: answerWithin(signal),
+        throwOnError: true,
+      })
+      return data
+    },
+    ...asking,
+  })
+
+/** Which language is the main one. A new product has no answer of its own, so the one about the list says it. */
+export const mainLanguageQuery = queryOptions({
+  queryKey: ['main-language'],
+  queryFn: async ({ signal }) => {
+    const { data } = await adminProductsList({
+      client: api,
+      query: { size: 1 },
+      signal: answerWithin(signal),
+      throwOnError: true,
+    })
+    return data.mainLanguage
+  },
+  ...asking,
+})
+
+export const productSave = mutationOptions({
+  mutationFn: async (product: SentProduct) => {
+    const { texts } = product
+    const options = { client: api, signal: answerWithin(), throwOnError: true } as const
+    const { data } = product.id
+      ? await adminProductsSave({ ...options, path: { id: product.id }, body: { version: product.version, texts } })
+      : await adminProductsAdd({ ...options, body: { texts } })
+    return data
+  },
+  onSuccess: (kept, _sent, _result, { client }) => {
+    const { queryKey } = productQuery(kept.id)
+    // An answer from before the save may still be on its way, with the old texts.
+    void client.cancelQueries({ queryKey })
+    client.setQueryData(queryKey, kept)
+    // The list names the product too. It forgets what it showed, so that nobody sees the old name there.
+    void client.resetQueries({ queryKey: ['products'] })
+  },
+  networkMode: 'always',
+})
