@@ -1,10 +1,11 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { code, language, page, textOrNone, version } from '../../check-values.js'
+import { code, language, page, price, textOrNone, version } from '../../check-values.js'
 import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
+import { variantCode } from './variant-code.js'
 
 const listQuery = z.object(page)
 const oneProduct = z.object({ id: z.uuid() })
@@ -23,15 +24,15 @@ const productText = colourText.safeExtend({ description: textOrNone(5_000) })
 const areInEachLanguage = (texts: { language: Language }[]) =>
   texts.length === LANGUAGES.length && LANGUAGES.every((language) => texts.some((text) => text.language === language))
 
+const variant = z.object({ id: z.uuid().optional(), sizeId: z.uuid(), code: variantCode, price })
+const colour = z.object({
+  id: z.uuid().optional(),
+  texts: z.array(colourText).refine(areInEachLanguage, code('not-valid')),
+  variants: z.array(variant),
+})
 const texts = z.array(productText).refine(areInEachLanguage, code('not-valid'))
 const newProduct = z.object({ texts })
-const savedProduct = z.object({
-  version,
-  texts,
-  colours: z.array(
-    z.object({ id: z.uuid().optional(), texts: z.array(colourText).refine(areInEachLanguage, code('not-valid')) }),
-  ),
-})
+const savedProduct = z.object({ version, texts, colours: z.array(colour) })
 
 @Controller('admin/products')
 export class AdminProductsController {
@@ -46,16 +47,16 @@ export class AdminProductsController {
   @Get(':id')
   @ApiOkResponse({
     type: AdminProduct,
-    description: 'One product, with its texts and its colours in all three languages.',
+    description: 'One product, with its texts and its colours in all three languages, and the sizes of each colour.',
   })
   async one(@Param({ schema: oneProduct }) { id }: z.infer<typeof oneProduct>): Promise<AdminProduct> {
-    return found(await this.catalogue.adminProduct(id))
+    return found(await this.catalogue.adminProduct(id, new Date()))
   }
 
   @Post()
   @ApiCreatedResponse({ type: AdminProduct, description: 'The new product. The shop does not show it yet.' })
   add(@Body({ schema: newProduct }) { texts }: z.infer<typeof newProduct>): Promise<AdminProduct> {
-    return this.catalogue.newProduct(texts)
+    return this.catalogue.newProduct(texts, new Date())
   }
 
   @Put(':id')
@@ -64,7 +65,7 @@ export class AdminProductsController {
     @Param({ schema: oneProduct }) { id }: z.infer<typeof oneProduct>,
     @Body({ schema: savedProduct }) sent: z.infer<typeof savedProduct>,
   ): Promise<AdminProduct> {
-    return found(await this.catalogue.saveProduct(id, sent))
+    return found(await this.catalogue.saveProduct(id, sent, new Date()))
   }
 }
 

@@ -139,7 +139,7 @@ describe('a price that has not begun', { tags: ['database'] }, () => {
     await fillIn(app, plainProduct('Hidden'))
     // Nothing deletes a price in the shop. Here it stands for one that has not begun.
     const later = `UPDATE price SET holds_from = now() + interval '1 day' FROM variant v WHERE variant_id = v.id AND v.code = ANY($1)`
-    await database.pool.query(later, [['SHIRT-Red-M', 'SHIRT-Blue-S', 'Hidden-NAVY-M']])
+    await database.pool.query(later, [['SHIRT-RED-M', 'SHIRT-BLUE-S', 'HIDDEN-NAVY-M']])
 
     const red = await app.inject('/api/shop/products/shirt-red?language=en')
     expect(red.json()).toMatchObject({ colour: { variants: [{ size: 'S' }] }, otherColours: [] })
@@ -149,6 +149,6 @@ describe('a price that has not begun', { tags: ['database'] }, () => {
     const list = (await app.inject('/api/shop/products?language=en')).json<{ total: number; products: unknown[] }>()
     expect(list).toMatchObject({ total: 1, products: [{ name: 'Shirt', colours: [{ address: 'shirt-red' }] }] })
     const admin = (await app.inject('/api/admin/products')).json<{ products: { colours: unknown[] }[] }>()
-    expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'Hidden-NAVY-M', price: null }] }] })
+    expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'HIDDEN-NAVY-M', price: null }] }] })
   })
 })

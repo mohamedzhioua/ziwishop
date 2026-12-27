@@ -183,7 +183,7 @@
         ],
         "responses": {
           "200": {
-            "description": "One product, with its texts and its colours in all three languages.",
+            "description": "One product, with its texts and its colours in all three languages, and the sizes of each colour.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
           },
           "default": {
@@ -247,9 +247,38 @@
                             },
                             "required": ["language", "name"]
                           }
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "sizeId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "code": { "type": "string", "minLength": 1, "maxLength": 40 },
+                              "price": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "amount": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+                                  "currency": { "type": "string", "minLength": 1, "maxLength": 3 }
+                                },
+                                "required": ["amount", "currency"]
+                              }
+                            },
+                            "required": ["sizeId", "code", "price"]
+                          }
                         }
                       },
-                      "required": ["texts"]
+                      "required": ["texts", "variants"]
                     }
                   }
                 },
@@ -561,6 +590,25 @@
         },
         "required": ["page", "size", "total", "mainLanguage", "products"]
       },
+      "Variant": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its size in the list that all products share."
+          },
+          "code": { "type": "string", "example": "CREW-NAVY-M" },
+          "price": {
+            "nullable": true,
+            "description": "Null: none holds today in the currency of the shop.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["id", "sizeId", "code", "price"]
+      },
       "Colour": {
         "type": "object",
         "properties": {
@@ -569,9 +617,14 @@
             "description": "One for each language, also where the text is missing.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/ColourText" }
+          },
+          "variants": {
+            "description": "From the smallest size to the largest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Variant" }
           }
         },
-        "required": ["id", "texts"]
+        "required": ["id", "texts", "variants"]
       },
       "AdminProduct": {
         "type": "object",
@@ -592,12 +645,17 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Colour" }
           },
+          "currency": {
+            "type": "string",
+            "example": "EUR",
+            "description": "The one currency of the shop. A save gives each price in it."
+          },
           "mainLanguage": {
             "description": "The language in which each name must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "texts", "colours", "mainLanguage"]
+        "required": ["id", "version", "texts", "colours", "currency", "mainLanguage"]
       },
       "Size": {
         "type": "object",

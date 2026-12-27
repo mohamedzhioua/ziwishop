@@ -1,7 +1,7 @@
 import { createFormatter } from 'use-intl/core'
 import { expect, test } from 'vitest'
 import type { Language } from '../app/languages'
-import { priceText } from './price'
+import { priceFrom, priceText, typedPrice } from './price'
 
 // Arabic puts an invisible sign for the direction in front, and French a space that does not break. Neither is the matter here.
 const text = (locale: Language, amount: number, currency: string) =>
@@ -16,4 +16,63 @@ test('a price has the decimals of its currency: two for the euro, three for the 
   expect(text('en', 19990, 'TND')).toBe('TND 19.990')
   expect(text('fr', 19990, 'TND')).toBe('19,990 TND')
   expect(text('ar', 19990, 'TND')).toBe('19.990 د.ت.')
+})
+
+test.each([
+  ['59,90', 'EUR', 5990],
+  ['59.90', 'EUR', 5990],
+  ['19.990', 'TND', 19990],
+  ['19,990', 'TND', 19990],
+  // Fewer decimals are filled up, never shifted.
+  ['59', 'EUR', 5900],
+  ['59,9', 'EUR', 5990],
+  ['59,9', 'TND', 59900],
+  ['1250', 'JPY', 1250],
+  ['0', 'EUR', 0],
+  ['0,05', 'EUR', 5],
+  [' 0059.90 ', 'EUR', 5990],
+  // These two go wrong for whoever multiplies: 1.15 * 100 is 114.99999999999999, and 1.005 * 1000 is 1004.9999999999999.
+  ['1.15', 'EUR', 115],
+  ['1.005', 'TND', 1005],
+])('reads "%s" in %s as %i of its smallest coins', (typed, currency, amount) => {
+  expect(priceFrom(typed, currency)).toEqual({ amount, currency })
+})
+
+test.each([
+  // One decimal too many. It could also be a thousand two hundred and fifty.
+  ['1.250', 'EUR'],
+  ['1,250', 'EUR'],
+  ['59.999', 'EUR'],
+  ['19.9900', 'TND'],
+  ['1250.0', 'JPY'],
+  ['1.250,00', 'EUR'],
+  ['1,250.00', 'EUR'],
+  ['1 250', 'EUR'],
+  ['', 'EUR'],
+  ['  ', 'EUR'],
+  ['59,', 'EUR'],
+  [',90', 'EUR'],
+  ['-5', 'EUR'],
+  ['1e3', 'EUR'],
+  ['0x10', 'EUR'],
+  ['59.90 €', 'EUR'],
+  ['free', 'EUR'],
+])('takes "%s" for no price in %s', (typed, currency) => {
+  expect(priceFrom(typed, currency)).toBeNull()
+})
+
+test('writes a price into its field with the sign of the language, so that it is read as the same price again', () => {
+  const inField = (locale: Language, amount: number, currency: string) =>
+    typedPrice(createFormatter({ locale }), { amount, currency })
+  expect(inField('en', 5990, 'EUR')).toBe('59.90')
+  expect(inField('fr', 5990, 'EUR')).toBe('59,90')
+  expect(inField('ar', 19990, 'TND')).toBe('19.990')
+
+  for (const locale of ['ar', 'fr', 'en'] as const) {
+    for (const currency of ['EUR', 'TND', 'JPY']) {
+      for (const amount of [0, 5, 115, 123_456_789, 2 ** 31 - 1]) {
+        expect(priceFrom(inField(locale, amount, currency), currency)).toEqual({ amount, currency })
+      }
+    }
+  }
 })

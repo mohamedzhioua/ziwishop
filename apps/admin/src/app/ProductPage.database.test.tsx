@@ -1,8 +1,14 @@
-// The way of a product from the form into PostgreSQL and back: its texts, its colours, its version, and a refusal at its
-// field. No answer of the API is written by hand here.
+// The way of a product from the form into PostgreSQL and back: its texts, its colours, their sizes, its version, and a
+// refusal at its field. No answer of the API is written by hand here.
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
-import { adminProductsList, adminProductsOne, adminProductsSave } from '@ziwishop/api-client'
+import {
+  adminProductsAdd,
+  adminProductsList,
+  adminProductsOne,
+  adminProductsSave,
+  adminSizesSave,
+} from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { startApi } from '../../../api/test/support/running-api.mjs'
@@ -104,6 +110,37 @@ describe(
         ['أبيض', null, 'White'],
         [null, null, 'Navy'],
       ])
+
+      const list = await adminSizesSave({ client: api, body: { sizes: [{ name: 'S' }] }, throwOnError: true })
+      const sizeId = list.data.sizes[0]!.id
+      const { data: coat } = await adminProductsAdd({ client: api, body: { texts: opened.texts }, throwOnError: true })
+      const price = { amount: 19990, currency: coat.currency }
+      const taken = { texts: opened.texts, variants: [{ sizeId, code: 'KFT-S', price }] }
+      const body = { version: coat.version, texts: coat.texts, colours: [taken] }
+      await adminProductsSave({ client: api, path: { id: coat.id }, body, throwOnError: true })
+
+      // Whoever comes back to the page makes it ask again.
+      window.dispatchEvent(new Event('visibilitychange'))
+      const white = within(await screen.findByRole('group', { name: t('Colours.colour', { place: 1 }) }))
+      fireEvent.click(await white.findByRole('checkbox', { name: 'S' }))
+      const inSmall = (column: string, description?: string) =>
+        white.findByRole<HTMLInputElement>('textbox', { name: `${column} S`, description })
+      const [code, inEuro] = [t('Products.code'), t('Variants.price', { currency: 'EUR' })]
+      fireEvent.change(await inSmall(code), { target: { value: ' kft-s ' } })
+      fireEvent.change(await inSmall(inEuro), { target: { value: '59,90' } })
+      await press(t('Form.save'))
+      expect((await inSmall(code, t('FieldCode.taken'))).ariaInvalid).toBe('true')
+      expect((await inSmall(inEuro)).value).toBe('59,90')
+
+      fireEvent.change(await inSmall(code), { target: { value: 'kft-white-s' } })
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+      expect((await kept()).colours.map(({ variants }) => variants)).toMatchObject([
+        [{ sizeId, code: 'KFT-WHITE-S', price: { amount: 5990, currency: 'EUR' } }],
+        [],
+      ])
+      expect((await inSmall(code)).value).toBe('KFT-WHITE-S')
+      expect((await inSmall(inEuro)).value).toBe('59.90')
     })
   },
 )

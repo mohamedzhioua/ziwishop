@@ -1,6 +1,6 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { AdminProduct, AdminProductList, ProblemDetails, WrongField } from '@ziwishop/api-client'
+import type { AdminProduct, AdminProductList, ProblemDetails, SizeList, WrongField } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
@@ -11,6 +11,7 @@ type Kind = 'name' | 'description'
 
 const list = vi.fn<() => Promise<Response>>()
 const read = vi.fn<(id: string) => Promise<Response>>()
+const readSizes = vi.fn<() => Promise<Response>>()
 const save = vi.fn<(route: string, sent: unknown) => Promise<Response>>()
 
 /** All three languages, in the order of the API. What is not given is missing. */
@@ -21,18 +22,24 @@ const texts = (given: Partial<Record<Language, Partial<Text>>>): Text[] =>
 const names = (given: Partial<Record<Language, string>>) =>
   (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: given[language] ?? null }))
 
-const navy = { id: 'id-navy', texts: names({ ar: 'كحلي', en: 'Navy' }) }
-const sand = { id: 'id-sand', texts: names({ en: 'Sand' }) }
+const navy = { id: 'id-navy', texts: names({ ar: 'كحلي', en: 'Navy' }), variants: [] }
+const sand = { id: 'id-sand', texts: names({ en: 'Sand' }), variants: [] }
 const kaftan: AdminProduct = {
   id: 'id-kaftan',
   version: 4,
   texts: texts({ ar: { name: 'قفطان' }, en: { name: 'Kaftan', description: 'Cotton.' } }),
   colours: [navy, sand],
+  currency: 'EUR',
   mainLanguage: 'en',
 }
 const coat: AdminProduct = { ...kaftan, id: 'id-coat', version: 1, texts: texts({ en: { name: 'Coat' } }), colours: [] }
 
+const small = { id: 'id-s', name: 'S' }
+const medium = { id: 'id-m', name: 'M' }
+const large = { id: 'id-l', name: 'L' }
+
 const answer = (product: AdminProduct) => Promise.resolve(Response.json(product))
+const answerSizes = (...sizes: SizeList['sizes']) => Promise.resolve(Response.json({ sizes } satisfies SizeList))
 const answerList = (...products: AdminProduct[]) =>
   Promise.resolve(
     Response.json({
@@ -54,8 +61,11 @@ function problem(status: 400 | 404 | 409, fields?: WrongField[]) {
 beforeEach(() => {
   list.mockImplementation(() => answerList(kaftan, coat))
   read.mockImplementation((id) => answer(id === coat.id ? coat : kaftan))
+  readSizes.mockImplementation(() => answerSizes(small, medium, large))
   vi.stubGlobal('fetch', async (request: Request) => {
-    const route = new URL(request.url).pathname.replace('/api/admin/products', '')
+    const { pathname } = new URL(request.url)
+    if (pathname === '/api/admin/sizes') return readSizes()
+    const route = pathname.replace('/api/admin/products', '')
     if (request.method !== 'GET') return save(`${request.method} ${route}`, await request.json())
     return route ? read(route.slice(1)) : list()
   })
@@ -66,6 +76,7 @@ afterEach(() => {
   localStorage.clear()
   list.mockReset()
   read.mockReset()
+  readSizes.mockReset()
   save.mockReset()
   vi.unstubAllGlobals()
 })
@@ -255,7 +266,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     /** The names in the main language, from the first colour to the last. */
     const order = () =>
       within(screen.getByRole('group', { name: t('Colours.title') }))
-        .queryAllByRole('group')
+        .queryAllByRole('listitem')
         .map((one) => within(one).getAllByRole<HTMLInputElement>('textbox')[0]!.value)
 
     test('shows the names of each in three languages, the main one first, and marks what is missing', async () => {
@@ -272,7 +283,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
 
     test('sends them with the one save, in their order, and a new one without an id', async () => {
       const dark = { ...navy, texts: names({ ar: 'كحلي', fr: 'Bleu marine', en: 'Navy' }) }
-      const black = { texts: names({ en: 'Black' }) }
+      const black = { texts: names({ en: 'Black' }), variants: [] }
       save.mockImplementation(() =>
         answer({ ...kaftan, version: 5, colours: [dark, { ...black, id: 'id-black' }, sand] }),
       )
@@ -351,6 +362,184 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
       expect(order()).toEqual(['Navy', 'Beige'])
       expect(button(t('Form.openNew'))).not.toBeNull()
     })
+
+    describe('and the sizes of each', () => {
+      const euro = (amount: number) => ({ amount, currency: 'EUR' })
+      const navyInSmall = { ...navy, variants: [{ id: 'id-1', sizeId: 'id-s', code: 'KFT-NAVY-S', price: euro(5990) }] }
+      const sized: AdminProduct = { ...kaftan, colours: [navyInSmall, sand] }
+      beforeEach(() => void read.mockImplementation(() => answer(sized)))
+
+      const box = (place: number, size: string, description?: string) =>
+        within(colour(place)).getByRole<HTMLInputElement>('checkbox', { name: size, description })
+      const code = (place: number, size: string, description?: string) =>
+        within(colour(place)).getByRole<HTMLInputElement>('textbox', {
+          name: `${t('Products.code')} ${size}`,
+          description,
+        })
+      const price = (place: number, size: string, description?: string) =>
+        within(colour(place)).getByRole<HTMLInputElement>('textbox', {
+          name: `${t('Variants.price', { currency: 'EUR' })} ${size}`,
+          description,
+        })
+      const typeIn = (field: HTMLInputElement, value: string) => fireEvent.change(field, { target: { value } })
+      /** A number with a point, as this reader writes it. */
+      const written = (number: string) => (reader === 'fr' ? number.replace('.', ',') : number)
+
+      test('shows the shared list in its order, with a code and a price where it is ticked. A saved one stays', async () => {
+        await openKaftan()
+        const boxes = (place: number) =>
+          within(colour(place))
+            .getAllByRole<HTMLInputElement>('checkbox')
+            .map(({ labels, checked }) => [labels![0]!.textContent, checked])
+        expect(boxes(1)).toEqual([
+          ['S', true],
+          ['M', false],
+          ['L', false],
+        ])
+        expect(boxes(2)).toEqual([
+          ['S', false],
+          ['M', false],
+          ['L', false],
+        ])
+        expect(code(1, 'S').value).toBe('KFT-NAVY-S')
+        expect(price(1, 'S').value).toBe(written('59.90'))
+
+        expect(box(1, 'S', t('Variants.saved')).ariaDisabled).toBe('true')
+        fireEvent.click(box(1, 'S'))
+        expect(box(1, 'S').checked).toBe(true)
+        expect(button(t('Form.save'))).toBeNull()
+      })
+
+      test('sends them in the order of the list, each price in whole coins, then shows what the API kept', async () => {
+        const kept = [
+          { id: 'id-2', sizeId: 'id-s', code: 'KFT-SAND-S', price: euro(5990) },
+          { id: 'id-3', sizeId: 'id-l', code: 'KFT-SAND-L', price: euro(6500) },
+        ]
+        save.mockImplementation(() =>
+          answer({ ...sized, version: 5, colours: [navyInSmall, { ...sand, variants: kept }] }),
+        )
+        await openKaftan()
+        for (const size of ['L', 'M', 'S']) fireEvent.click(box(2, size))
+        // One that is not saved can be unticked again.
+        fireEvent.click(box(2, 'M'))
+        typeIn(code(2, 'S'), 'kft-sand-s')
+        typeIn(price(2, 'S'), '59,90')
+        typeIn(code(2, 'L'), 'KFT-SAND-L')
+        typeIn(price(2, 'L'), '65')
+        press(t('Form.save'))
+
+        expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+        const variants = [
+          { sizeId: 'id-s', code: 'kft-sand-s', price: euro(5990) },
+          { sizeId: 'id-l', code: 'KFT-SAND-L', price: euro(6500) },
+        ]
+        const sent = { version: 4, texts: kaftan.texts, colours: [navyInSmall, { ...sand, variants }] }
+        expect(save.mock.calls).toEqual([['PUT /id-kaftan', sent]])
+        expect(code(2, 'S').value).toBe('KFT-SAND-S')
+        expect(price(2, 'S').value).toBe(written('59.90'))
+        expect(price(2, 'L').value).toBe(written('65.00'))
+        expect(box(2, 'L').ariaDisabled).toBe('true')
+      })
+
+      test('keeps a text that is no price in its field and says so there. It never goes out as a price', async () => {
+        save.mockImplementation(() => problem(400, [{ field: '/colours/0/variants/0/price', code: 'missing' }]))
+        await openKaftan()
+        typeIn(price(1, 'S'), '1.250')
+        press(t('Form.save'))
+        expect(await screen.findByText(t('Form.refused'))).toBeDefined()
+        const variants = [{ ...navyInSmall.variants[0], price: null }]
+        const sent = { version: 4, texts: kaftan.texts, colours: [{ ...navy, variants }, sand] }
+        expect(save.mock.calls).toEqual([['PUT /id-kaftan', sent]])
+        const wrong = price(1, 'S', t('Variants.notAPrice', { example: written('199.90') }))
+        expect([wrong.value, wrong.ariaInvalid]).toEqual(['1.250', 'true'])
+        expect(document.activeElement).toBe(wrong)
+
+        // Nothing at all is another reason.
+        typeIn(wrong, '')
+        expect(wrong.ariaInvalid).toBe('false')
+        press(t('Form.save'))
+        await vi.waitFor(() => expect(price(1, 'S', t('FieldCode.missing')).value).toBe(''))
+      })
+
+      test('puts each reason beside its field, wherever its colour goes, until that very value is changed', async () => {
+        save.mockImplementation(() =>
+          problem(400, [
+            { field: '/colours/0/variants/0/code', code: 'not-valid' },
+            { field: '/colours/3/variants/0/code', code: 'too-long' },
+            { field: '/colours/3/variants/0/price/amount', code: 'too-large' },
+          ]),
+        )
+        await openKaftan()
+        typeIn(code(1, 'S'), 'A B')
+        // Two that have no id yet.
+        for (const place of [3, 4]) {
+          press(t('Colours.add'))
+          fireEvent.click(box(place, 'M'))
+          typeIn(code(place, 'M'), 'LONG')
+          typeIn(price(place, 'M'), '99999999')
+        }
+        press(t('Form.save'))
+        expect(await screen.findByText(t('Form.refused'))).toBeDefined()
+        expect(document.activeElement).toBe(code(1, 'S', t('Variants.notACode')))
+        expect(code(4, 'M', t('FieldCode.too-long')).ariaInvalid).toBe('true')
+        expect(price(4, 'M', t('FieldCode.too-large')).ariaInvalid).toBe('true')
+
+        for (const place of [4, 3, 2]) press(t('Colours.up', { place }))
+        // Nothing of its names is as it was sent, and it has one size more.
+        for (const language of ['ar', 'fr', 'en'] as const) typeName(1, language, 'Black')
+        fireEvent.click(box(1, 'S'))
+        expect(code(2, 'S', t('Variants.notACode'))).toBeDefined()
+        expect(code(1, 'M', t('FieldCode.too-long'))).toBeDefined()
+        expect(price(1, 'M', t('FieldCode.too-large'))).toBeDefined()
+        const right = [code(1, 'S'), price(1, 'S'), code(4, 'M'), price(4, 'M')]
+        expect(right.map(({ ariaInvalid }) => ariaInvalid)).toEqual(['false', 'false', 'false', 'false'])
+
+        typeIn(code(1, 'M'), 'SHORT')
+        expect(code(1, 'M').ariaInvalid).toBe('false')
+        expect(price(1, 'M', t('FieldCode.too-large'))).toBeDefined()
+      })
+
+      test('leads to the shared list beside this page, also when it is empty, and shows a size added there', async () => {
+        readSizes.mockImplementation(() => answerSizes())
+        read.mockImplementation(() => answer(kaftan))
+        await openKaftan()
+        typeName(1, 'fr', 'Bleu marine')
+        const link = within(colour(1)).getByRole<HTMLAnchorElement>('link', { name: t('Variants.list') })
+        expect([link.pathname, link.target]).toEqual(['/products/sizes', '_blank'])
+        expect(within(colour(1)).getByText(t('Variants.empty'))).toBeDefined()
+        expect(screen.queryByRole('checkbox')).toBeNull()
+
+        readSizes.mockImplementation(() => answerSizes(small))
+        // Whoever comes back to the page makes it ask again.
+        act(() => void window.dispatchEvent(new Event('visibilitychange')))
+        expect(await within(colour(1)).findByRole('checkbox', { name: 'S' })).toBeDefined()
+        expect(screen.queryByText(t('Variants.empty'))).toBeNull()
+        expect(nameOf(1, 'fr').value).toBe('Bleu marine')
+      })
+
+      test('sends a price in the currency in which it was typed, also when the shop has another one since', async () => {
+        save.mockImplementation(() =>
+          problem(409, [{ field: '/colours/0/variants/0/price/currency', code: 'changed' }]),
+        )
+        await openKaftan()
+        typeIn(price(1, 'S'), '60')
+        const variants = [{ ...navyInSmall.variants[0]!, price: null }]
+        read.mockImplementation(() => answer({ ...sized, currency: 'TND', colours: [{ ...navy, variants }, sand] }))
+        // Whoever comes back to the page makes it ask again.
+        act(() => void window.dispatchEvent(new Event('visibilitychange')))
+        await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+        await screen.findByText(t('Variants.price', { currency: 'TND' }))
+
+        press(t('Form.save'))
+        expect(await screen.findByText(t('Form.changed'))).toBeDefined()
+        expect(save.mock.lastCall![1]).toMatchObject({ colours: [{ variants: [{ price: euro(6000) }] }, {}] })
+        press(t('Form.openNew'))
+        const empty = await within(
+          await screen.findByRole('group', { name: t('Colours.colour', { place: 1 }) }),
+        ).findByRole<HTMLInputElement>('textbox', { name: `${t('Variants.price', { currency: 'TND' })} S` })
+        expect(empty.value).toBe('')
+      })
+    })
   })
 
   test('says what to do when a save gets no answer: a new product may be in the list already', async () => {
@@ -422,13 +611,20 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     expect(await title(t('Page.notFound'))).toBeDefined()
   })
 
-  test('says when it could not be loaded, and asks again', async () => {
-    read.mockImplementation(noAnswer)
+  test.each([
+    ['it', () => read.mockImplementation(noAnswer), () => read.mockImplementation(() => answer(kaftan))],
+    [
+      'the list of sizes',
+      () => readSizes.mockImplementation(noAnswer),
+      () => readSizes.mockImplementation(() => answerSizes(small)),
+    ],
+  ])('says when %s could not be loaded, and asks again', async (_, fail, work) => {
+    fail()
     open('/products/id-kaftan')
     expect(await screen.findByText(t('Page.failed'))).toBeDefined()
     expect(screen.queryByRole('textbox')).toBeNull()
 
-    read.mockImplementation(() => answer(kaftan))
+    work()
     press(t('List.tryAgain'))
     await title(kaftanName)
     expect(values('name')).toEqual({ ar: 'قفطان', fr: '', en: 'Kaftan' })

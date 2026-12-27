@@ -13,7 +13,7 @@ export function SizesPage() {
     <FormPage
       title={t('Sizes.title')}
       about={t('Sizes.about')}
-      asked={list}
+      asked={[list]}
       queryKey={sizesQuery.queryKey}
       failed={t('List.failed')}
     >

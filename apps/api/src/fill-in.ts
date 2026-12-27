@@ -19,8 +19,8 @@ export async function fillIn(app: INestApplicationContext, product: NewProduct):
   await app.get(Database, { strict: false }).client.transaction(async (tx) => {
     await catalogue.addSizes(SIZES, tx)
     const ids = await catalogue.addProduct(product.texts, product.colours, tx)
-    const prices = variants.map(({ code, amount, currency = pricing.currency }) => ({
-      variantId: ids.get(code)!,
+    const prices = variants.map(({ amount, currency = pricing.currency }, at) => ({
+      variantId: ids[at]!,
       amount,
       currency,
     }))
@@ -38,7 +38,7 @@ export function withWord(product: NewProduct, word: string): NewProduct {
     texts: Object.fromEntries(texts) as ProductTexts,
     colours: product.colours.map((colour) => ({
       ...colour,
-      variants: colour.variants.map((variant) => ({ ...variant, code: `${variant.code}-${word.toUpperCase()}` })),
+      variants: colour.variants.map((variant) => ({ ...variant, code: `${variant.code}-${word}` })),
     })),
   }
 }

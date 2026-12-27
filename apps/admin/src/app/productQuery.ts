@@ -9,8 +9,16 @@ import {
 import { answerWithin, api } from '../lib/api'
 
 type Body = AdminProductsSaveData['body']
+type Colour = Body['colours'][number]
+
+/** A size of a colour. `typed` is its price as somebody wrote it, and `price` what was read there: null when it is none. */
+export type SentVariant = Colour['variants'][number] & { typed?: string }
+/** A colour with its sizes. A new one has no id yet, and is known by its key. */
+export type SentColour = Omit<Colour, 'variants'> & { key?: symbol; variants: SentVariant[] }
 /** A product as its form holds it, with the version that was opened. One without an id is new. */
-export type SentProduct = Omit<Body, 'version'> & ({ id: string; version: number } | { id?: undefined })
+export type SentProduct = Pick<Body, 'texts'> & { colours: SentColour[] } & (
+    { id: string; version: number } | { id?: undefined }
+  )
 
 const asking = {
   // Say at once what is true now; the person can try again.
@@ -51,7 +59,13 @@ export const mainLanguageQuery = queryOptions({
 
 export const productSave = mutationOptions({
   mutationFn: async (product: SentProduct) => {
-    const { id, texts, colours } = product
+    const { id, texts } = product
+    // Without what only the form needs.
+    const colours = product.colours.map(({ id, texts, variants }) => ({
+      id,
+      texts,
+      variants: variants.map(({ id, sizeId, code, price }) => ({ id, sizeId, code, price })),
+    }))
     const options = { client: api, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
       ? await adminProductsSave({ ...options, path: { id }, body: { version: product.version, texts, colours } })

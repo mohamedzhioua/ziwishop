@@ -68,6 +68,14 @@
     "remove": "Remove size {place}",
     "add": "Add a size"
   },
+  "Variants": {
+    "saved": "A saved size cannot be unticked.",
+    "list": "Add a size to the list (new tab)",
+    "empty": "The list of sizes is still empty.",
+    "price": "Price ({currency})",
+    "notACode": "A code has letters from A to Z, digits and . _ / - but no space.",
+    "notAPrice": "This is not a price. Write for example {example}."
+  },
   "List": {
     "loading": "Loading…",
     "failed": "This list could not be loaded.",

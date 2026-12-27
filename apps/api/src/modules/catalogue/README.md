@@ -18,7 +18,16 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
 - A new product needs its name in the main language and nothing else. It has no colour yet, so the shop does not show it.
 - A save of a product carries all of it, each text in all three languages. What is left out is refused, never emptied or
   deleted. So it names each colour that is stored once: one that is missing, there twice, unknown or of another product is
-  refused at `/colours` with `changed`. A colour without an id is new.
+  refused at `/colours` with `changed`. A colour without an id is new. The same holds for the variants of each colour, at
+  `/colours/1/variants`.
+- A variant stays what it is, this colour in this size: only its code and its price change. One size stands once in a
+  colour.
+- **The code of a variant** has at most 40 letters from A to Z, digits and `. _ / -`. `variant-code.ts` judges it for the
+  form and for the command, and makes small letters capitals: `abc-1` and `ABC-1` are one code. No two variants of the shop
+  share one. A save is refused with every code that another product has, and with both fields where one stands twice in it.
+  Two variants of one product can swap theirs.
+- Each variant of a save brings its price, in the currency of the shop. Another one is refused with `changed`: the form was
+  opened before the setting `CURRENCY` was changed.
 - A product has a version. A save sends back the one that was opened, and before anything else one statement compares and
   raises it. When somebody else saved this product meanwhile, the save is refused at `/version` with `changed`, and nothing
   is written. A save of another product is never in its way.
@@ -37,7 +46,7 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product sizes refusals fill-in D23`
+`pnpm --filter @ziwishop/api exec vitest run product sizes refusals fill-in D1- D23`
 
 ## What can fail
 
@@ -45,3 +54,5 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
   has a price that has begun.
 - **"needs a name in the main language"**: the text in that language is missing. Nothing is written.
 - **"no size ... in the list of sizes"**: the size has to be in the shared list first.
+- **"... is no code for a variant"**: it has a space or another sign that no code has. The word of `database:fill` becomes a
+  part of each code. Nothing is written.

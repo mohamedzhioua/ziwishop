@@ -88,5 +88,6 @@ export type {
   ShopVariant,
   Size,
   SizeList,
+  Variant,
   WrongField,
 } from './types.gen'

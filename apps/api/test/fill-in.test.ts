@@ -38,6 +38,17 @@ describe('filling in a product', { tags: ['database'] }, () => {
     expect(await rows()).toEqual(before)
   })
 
+  it('keeps a code in capitals, with its price, and refuses one that is no code', async () => {
+    const named = (code: string) => plainProduct('Cap', { colours: [{ texts, variants: [variant(code, 100)] }] })
+    await fillIn(app, named('cap-1'))
+    const admin = (await app.inject('/api/admin/products')).json<{ products: object[] }>()
+    expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'CAP-1', price: { amount: 100 } }] }] })
+
+    const before = await rows()
+    await expect(fillIn(app, named('Cap 2'))).rejects.toThrow(/"Cap 2" is no code/)
+    expect(await rows()).toEqual(before)
+  })
+
   it('refuses a product or a colour without a name in the main language', async () => {
     const noName = plainProduct('Nameless', { texts: { fr: { name: 'Sans nom' } } })
     const noColour = plainProduct('Colourless', { colours: [{ texts: { fr: { name: 'Bleu' } }, variants: [] }] })

@@ -23,7 +23,7 @@ and the one form that every list and every page of a single thing has.
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | Home                                   | Whether the API runs. Later the work to do and four numbers                                                                                                                                              | today    |
 | Products                               | Every product with its colours, sizes, codes and prices                                                                                                                                                  | today    |
-| One product, and a new one             | Reached from Products: its name and its description in three languages; once it is saved, also its colours in their order. From step 2 on also sizes, prices, pictures and stock, and "Show in the shop" | today, 2 |
+| One product, and a new one             | Reached from Products: its name and its description in three languages; once it is saved, its colours in their order, with size, code and price. From step 2 on also pictures, stock, "Show in the shop" | today, 2 |
 | Sizes                                  | Reached from Products: the sizes that all products share, in their order                                                                                                                                 | today    |
 | Low stock, export and import           | Reached from Products: what has too few pieces; a file with all products                                                                                                                                 | 2        |
 | Orders, one order, customers, settings | What a purchase needs                                                                                                                                                                                    | 3        |
@@ -45,7 +45,8 @@ another one, such as one product, has no entry in the menu.
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
    After a save it keeps what the API answered, and forgets the list that names the same thing. So nobody sees an old name
    there.
-6. The page turns facts into text: a price in `src/lib/price.ts`, a name in the language of the reader.
+6. The page turns facts into text: a name in the language of the reader, a price in `src/lib/price.ts`. The same file reads
+   the price that staff type.
 
 ## 4. Every list has this form
 
@@ -84,7 +85,8 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
   side first.
 - **A way back** to the list, above the title. An address that names nothing says "Page not found".
 - **A page with several parts has a file for each,** such as `ProductTexts.tsx` and `ProductColours.tsx`. All of them
-  change the same copy, and one save carries them.
+  change the same copy, and one save carries them. A page that needs two answers, such as a product and the list of sizes,
+  waits for both.
 - **A new product needs only its name.** The first save keeps it. Then its own page takes the place of the empty form, begins
   at the title and says what is missing. "Back" leads to the list.
 - **A bar to save** appears as soon as something was changed, and stays in sight on a long page: `src/app/SaveBar.tsx`. One
@@ -97,6 +99,11 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
   (`TextField.tsx`) has the language and the direction of its text, and a missing one is marked here and in the list.
 - **Rows whose order staff choose,** such as sizes and colours, have the buttons of `SortedRows.tsx`: one to move the row up,
   one to move it down, and one to take it away while it is not saved yet. The keyboard goes with the row that moves.
+- **What comes from a shared list,** such as the sizes, is ticked, in the order of that list. What is saved cannot be
+  unticked. The way to the list opens a new tab, so nothing that was typed is lost, and what was added there is seen as
+  soon as somebody comes back.
+- **A price is a text until it is read:** digits, then a comma or a point and at most the decimals of the currency. Nothing
+  is rounded. A text that is no price stays in its field and goes out as "no price", so the API names it with all the rest.
 - **A wrong value** is named at its own field, in words, and the keyboard goes to the first one. What was typed stays.
 - **When somebody else saved meanwhile,** the page says so, keeps what was typed and offers to open the new version
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
@@ -120,7 +127,7 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
 
 The API answers with the name of each wrong value and a code ([the codes](../reference/problem-codes.md)). The codes are a closed
 list in the contract. `src/messages/` has words for each code in three languages, and the type check stops when a new code has
-none.
+none. Where they do not say what to do, a field has a sentence of its own: what a price or the code of a variant looks like.
 
 A value that is not well formed and a value that a rule refuses come in the same list of fields. So one small function reads
 both: `src/lib/wrongFields.ts`. A list shows them in its status line, such as the number of the page in its address. A form

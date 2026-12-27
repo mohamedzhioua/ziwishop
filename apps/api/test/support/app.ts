@@ -14,9 +14,11 @@ export async function startApp(settings: Record<string, string>): Promise<NestFa
 
 /** A product with as little as a product can have. A test changes what it is about. */
 export function plainProduct(name: string, change: Partial<NewProduct> = {}): NewProduct {
+  // A code takes plain letters and digits only. A name takes the letters of every alphabet, and spaces.
+  const code = `${name.replaceAll(/[^A-Za-z0-9]/g, '')}-NAVY-M`
   return {
     texts: { en: { name } },
-    colours: [{ texts: { en: { name: 'Navy' } }, variants: [{ size: 'M', code: `${name}-NAVY-M`, amount: 5900 }] }],
+    colours: [{ texts: { en: { name: 'Navy' } }, variants: [{ size: 'M', code, amount: 5900 }] }],
     ...change,
   }
 }

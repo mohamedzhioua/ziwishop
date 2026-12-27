@@ -11,7 +11,7 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: a page while the API is down                           | any page of a product that was not kept                    | 2026-12-26 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)   |
 | Admin: the frame and Home                                          | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)               |
 | Admin: the list of products, here with two colours without a size  | `/products`                                                | 2026-12-27 | [admin-products.jpg](screens/admin-products.jpg)       |
-| Admin: a product, here its colours with two names that are refused | `/products/<id of a product>`                              | 2026-12-27 | [admin-product.jpg](screens/admin-product.jpg)         |
+| Admin: a product, here a new size whose code and price are refused | `/products/<id of a product>`                              | 2026-12-27 | [admin-product.jpg](screens/admin-product.jpg)         |
 | Admin: a new product                                               | `/products/new`                                            | 2026-12-27 | [admin-product-new.jpg](screens/admin-product-new.jpg) |
 | Admin: the list of sizes, here with a name that is refused         | `/products/sizes`                                          | 2026-12-27 | [admin-sizes.jpg](screens/admin-sizes.jpg)             |
 

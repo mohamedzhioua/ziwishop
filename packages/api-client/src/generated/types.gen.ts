@@ -185,12 +185,29 @@ export type AdminProductList = {
   products: Array<AdminListedProduct>
 }
 
+export type Variant = {
+  id: string
+  /**
+   * Its size in the list that all products share.
+   */
+  sizeId: string
+  code: string
+  /**
+   * Null: none holds today in the currency of the shop.
+   */
+  price: Money | null
+}
+
 export type Colour = {
   id: string
   /**
    * One for each language, also where the text is missing.
    */
   texts: Array<ColourText>
+  /**
+   * From the smallest size to the largest.
+   */
+  variants: Array<Variant>
 }
 
 export type AdminProduct = {
@@ -207,6 +224,10 @@ export type AdminProduct = {
    * In the order in which the shop shows them.
    */
   colours: Array<Colour>
+  /**
+   * The one currency of the shop. A save gives each price in it.
+   */
+  currency: string
   /**
    * The language in which each name must always be there.
    */
@@ -442,7 +463,7 @@ export type AdminProductsOneError = AdminProductsOneErrors[keyof AdminProductsOn
 
 export type AdminProductsOneResponses = {
   /**
-   * One product, with its texts and its colours in all three languages.
+   * One product, with its texts and its colours in all three languages, and the sizes of each colour.
    */
   200: AdminProduct
 }
@@ -462,6 +483,15 @@ export type AdminProductsSaveData = {
       texts: Array<{
         language: 'ar' | 'fr' | 'en'
         name: string | null
+      }>
+      variants: Array<{
+        id?: string
+        sizeId: string
+        code: string
+        price: {
+          amount: number
+          currency: string
+        } | null
       }>
     }>
   }

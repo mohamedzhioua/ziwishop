@@ -159,12 +159,29 @@ export class AdminProductList extends List {
   products!: AdminListedProduct[]
 }
 
+export class Variant {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({ type: String, format: 'uuid', description: 'Its size in the list that all products share.' })
+  sizeId!: string
+
+  @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
+  code!: string
+
+  @ApiProperty({ type: Money, nullable: true, description: 'Null: none holds today in the currency of the shop.' })
+  price!: Money | null
+}
+
 export class Colour {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
 
   @ApiProperty({ type: [ColourText], description: 'One for each language, also where the text is missing.' })
   texts!: ColourText[]
+
+  @ApiProperty({ type: [Variant], description: 'From the smallest size to the largest.' })
+  variants!: Variant[]
 }
 
 /** What the page of one product shows and saves. */
@@ -184,6 +201,13 @@ export class AdminProduct {
 
   @ApiProperty({ type: [Colour], description: 'In the order in which the shop shows them.' })
   colours!: Colour[]
+
+  @ApiProperty({
+    type: String,
+    example: 'EUR',
+    description: 'The one currency of the shop. A save gives each price in it.',
+  })
+  currency!: string
 
   @ApiProperty({ ...language, description: 'The language in which each name must always be there.' })
   mainLanguage!: Language

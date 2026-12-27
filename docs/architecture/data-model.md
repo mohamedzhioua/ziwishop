@@ -99,7 +99,7 @@ there, and the order has its own copy as well. A wrong price is corrected in the
 | `Product`, `ProductText`                              | A garment, such as "Merino crew-neck"; its texts                                                                   | `catalogue` | 1    |
 | `Colour`, `ColourText`                                | One colour of one product, with its place and its address; its name                                                | `catalogue` | 1    |
 | `Size`                                                | One size, such as S, M or 42                                                                                       | `catalogue` | 1    |
-| `Variant`                                             | One product in one colour and one size                                                                             | `catalogue` | 1    |
+| `Variant`                                             | One product in one colour and one size, with its code                                                              | `catalogue` | 1    |
 | `Price`                                               | What a variant costs from a day on                                                                                 | `pricing`   | 1    |
 | `Picture`, `PictureText`                              | A picture of a colour, with its place, its width and its height; what it shows, in words                           | `catalogue` | 2    |
 | `Fabric`                                              | A fibre of a product and its share, such as 80% cotton. The fibres are those of Annex I of EU Regulation 1007/2011 | `catalogue` | 2    |

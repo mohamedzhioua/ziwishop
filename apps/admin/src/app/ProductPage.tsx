@@ -10,29 +10,37 @@ import { Name } from './Name'
 import { ProductColours } from './ProductColours'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
 import { ProductTexts } from './ProductTexts'
+import { sizesQuery } from './sizesQuery'
 import { UnknownPage } from './UnknownPage'
 
 /** The page of one product. Each part of it is a component of its own, and one save carries them all. */
 export function ProductPage({ id }: { id: string }) {
   const t = useTranslations()
   const asked = useQuery(productQuery(id))
+  const sizes = useQuery(sizesQuery)
   const product = asked.data
   if (!product && isUnknown(asked.error)) return <UnknownPage />
 
   return (
     <FormPage
       title={product ? <Name {...product} /> : t('Product.title')}
-      asked={asked}
+      asked={[asked, sizes]}
       queryKey={productQuery(id).queryKey}
       failed={t('Page.failed')}
     >
       {(openAgain) =>
-        product && (
+        product &&
+        sizes.data && (
           <Form stored={product} saving={productSave} onDiscard={openAgain} className="max-w-2xl">
             {(form) => (
               <>
                 <ProductTexts {...form} mainLanguage={product.mainLanguage} />
-                <ProductColours {...form} mainLanguage={product.mainLanguage} />
+                <ProductColours
+                  {...form}
+                  mainLanguage={product.mainLanguage}
+                  currency={product.currency}
+                  sizes={sizes.data.sizes}
+                />
               </>
             )}
           </Form>
@@ -63,7 +71,7 @@ export function NewProductPage() {
   }
 
   return (
-    <FormPage title={t('Product.new')} asked={asked} queryKey={mainLanguageQuery.queryKey} failed={t('Page.failed')}>
+    <FormPage title={t('Product.new')} asked={[asked]} queryKey={mainLanguageQuery.queryKey} failed={t('Page.failed')}>
       {(openAgain) =>
         mainLanguage && (
           <Form

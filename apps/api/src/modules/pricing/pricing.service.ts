@@ -35,6 +35,17 @@ export class PricingService {
     await this.prices.add(rows, tx)
   }
 
+  /** Writes a new price for each variant that costs something else at `now`. For the others nothing is written. */
+  async changePrices(prices: Omit<NewPrice, 'holdsFrom'>[], now: Date, tx: Transaction): Promise<void> {
+    const ids = prices.map(({ variantId }) => variantId)
+    const today = await this.pricesAt(now, ids, tx)
+    const changed = prices.filter(({ variantId, amount, currency }) => {
+      const price = today.get(variantId)
+      return price?.amount !== amount || price.currency !== currency
+    })
+    if (changed.length > 0) await this.setPrices(changed, now, tx)
+  }
+
   /** What each variant costs at `moment`, in the currency of the shop. A variant that has no such price then is not in it. */
   async pricesAt(moment: Date, variantIds?: string[], tx?: Transaction): Promise<Map<string, Money>> {
     const rows = await this.prices.inForce(this.currency, moment, variantIds, tx)
