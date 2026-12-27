@@ -124,6 +124,8 @@ Menu: Search (Ctrl+K), Home, Orders, Products, Customers, Discounts, Content, Re
 | D22 | The admin in the same three languages, changed from its top bar (owner decision 0003)               | the owner                           | 0    |
 | D23 | Names and texts of products, categories and pages, written once per language (owner decision 0003)  | the owner                           | 2, 6 |
 
+D5 comes in two parts: stock with its history and the low level with step 2, and the promised pieces with step 3.
+
 ## Rules that hold everywhere
 
 From `docs/research/03-architecture-and-build.md` (parts C2 and C4) and the old project's weak points:
@@ -136,6 +138,8 @@ From `docs/research/03-architecture-and-build.md` (parts C2 and C4) and the old 
 - R6. Payment state, delivery state and return state are three separate things.
 - R7. An order is paid when the payment company's checked message says so, never because a page was opened.
 - R8. Every action can be done with the keyboard, and text stays readable (EU accessibility duty).
+
+R2 comes in two parts as well: the history with step 2, and the promised pieces with step 3.
 
 ## Next: the first months after opening
 

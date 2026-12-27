@@ -45,18 +45,18 @@ flowchart TB
   identity
 ```
 
-| Module      | What it owns                                                                      | May use                                | Step       |
-| ----------- | --------------------------------------------------------------------------------- | -------------------------------------- | ---------- |
-| `catalogue` | Products, colours, sizes, variants, pictures, categories, size guides; search     | `pricing`, `stock`                     | 1, 2, 6    |
-| `pricing`   | Prices, sale prices, discounts, the cost of delivery                              | nobody                                 | 1, 2, 3, 6 |
-| `stock`     | Pieces of each variant at each place, promised pieces, the history of each change | nobody                                 | 2, 3, 5    |
-| `bag`       | What a buyer has chosen before paying                                             | `catalogue`, `pricing`, `stock`        | 3          |
-| `order`     | The order with its own copy of the facts, its history and its notes               | `bag`, `catalogue`, `pricing`, `stock` | 3, 5       |
-| `payment`   | The ways to pay, each payment, the payment company's messages, money back         | `order`                                | 3, 4       |
-| `delivery`  | Parcels: a whole order or a part of it, with a tracking number                    | `order`, `stock`                       | 5          |
-| `returns`   | The rules for sending back; each return with its reason and its fee               | `order`, `payment`, `stock`            | 3, 5       |
-| `identity`  | Staff, their roles, sign-in, what they changed                                    | nobody                                 | 7          |
-| `content`   | The bar on top, the home page, menus and simple pages                             | `catalogue`                            | 2, 6       |
+| Module      | What it owns                                                                               | May use                                | Step       |
+| ----------- | ------------------------------------------------------------------------------------------ | -------------------------------------- | ---------- |
+| `catalogue` | Products, colours, sizes, variants, pictures, categories, collections, size guides; search | `pricing`, `stock`                     | 1, 2, 6    |
+| `pricing`   | Prices, sale prices, discounts, the cost of delivery                                       | nobody                                 | 1, 2, 3, 6 |
+| `stock`     | Pieces of each variant at each place, promised pieces, the history of each change          | nobody                                 | 2, 3, 5    |
+| `bag`       | What a buyer has chosen before paying                                                      | `catalogue`, `pricing`, `stock`        | 3          |
+| `order`     | The order with its own copy of the facts, its history and its notes                        | `bag`, `catalogue`, `pricing`, `stock` | 3, 5       |
+| `payment`   | The ways to pay, each payment, the payment company's messages, money back                  | `order`                                | 3, 4       |
+| `delivery`  | Parcels: a whole order or a part of it, with a tracking number                             | `order`, `stock`                       | 5          |
+| `returns`   | The rules for sending back; each return with its reason and its fee                        | `order`, `payment`, `stock`            | 3, 5       |
+| `identity`  | Staff, their roles, sign-in, what they changed                                             | nobody                                 | 7          |
+| `content`   | The menu and the bar around every page, the home page, menus made by hand and simple pages | `catalogue`                            | 2, 6       |
 
 The ten come from decision 0001, the owners and the arrows from [decision 0025](../adr/0025-modules-and-their-tables.md):
 
@@ -90,15 +90,15 @@ A module lives in a folder under `apps/api/src/modules/`. [Add a part](../how-to
 
 A question passes these stations, in this order:
 
-| Station            | What happens there                                                      | When it says no                      | Step  |
-| ------------------ | ----------------------------------------------------------------------- | ------------------------------------ | ----- |
-| 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer | It stops nobody                      | today |
-| 2. How big         | More than 1 MB is not read                                              | 413                                  | today |
-| 3. Who may         | A route for staff is open only to a role that may use it                | "forbidden"                          | 7     |
-| 4. Well formed     | zod, one tool for all routes, checks each value                         | 400, and it names the fields         | today |
-| 5. The rule        | The service decides: is there such a product, is a piece free?          | 404, or an error with its own `type` | today |
-| 6. One transaction | All changes are made together, or none (no route writes before step 2)  | Nothing was changed                  | today |
-| 7. The answer      | The facts, or an error. Every error leaves in one form                  | A fault of the server itself: 500    | today |
+| Station            | What happens there                                                                       | When it says no                                                            | Step  |
+| ------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----- |
+| 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer                  | It stops nobody                                                            | today |
+| 2. How big         | More than 1 MB is not read. From step 2 on a picture may have 20 MB, and a CSV file 5 MB | 413                                                                        | today |
+| 3. Who may         | A route for staff is open only to a role that may use it                                 | "forbidden"                                                                | 7     |
+| 4. Well formed     | zod, one tool for all routes, checks each value                                          | 400, and it names the fields                                               | today |
+| 5. The rule        | The service decides: is there such a product, is a piece free?                           | 404, or an error with its own `type`, such as `/problems/refused` (step 2) | today |
+| 6. One transaction | All changes are made together, or none (no route writes before step 2)                   | Nothing was changed                                                        | today |
+| 7. The answer      | The facts, or an error. Every error leaves in one form                                   | A fault of the server itself: 500                                          | today |
 
 **The first station is no lock.** It only tells a browser whether another page may read the answer. The question is carried out
 for everybody. Until step 7 nothing protects the routes of staff, and so the admin is never online before.
@@ -122,8 +122,13 @@ writes it from its own code, and the client of both fronts is generated from it
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
   double click cannot buy twice.
 - **No version number in the addresses** while only our own two fronts ask.
+- **A picture** (step 2) comes in as the whole body of one request. It goes out at `/api/shop/pictures/` and
+  `/api/admin/pictures/`, in four widths that were made when it came in
+  ([decision 0028](../adr/0028-where-pictures-live.md)).
+- **A save carries the whole thing** (step 2) and the number of the version that was opened. A part that is missing is
+  refused, never deleted. An old number is refused as well ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 
-**An error** always has the same form (RFC 9457). An example with a price, as plan 02 will need it for its first form:
+**An error** always has the same form (RFC 9457). An example with a price:
 
 ```json
 {
@@ -139,6 +144,8 @@ writes it from its own code, and the client of both fronts is generated from it
 - **`fields` says which values are wrong and why,** each with a code. So a page can put the right words beside the right field.
   `field` is the path to the value: `/variants/3/price` is the price of the fourth variant, because counting starts at 0. For a
   parameter it is its name, such as `language`.
+- **Two errors carry fields.** `/problems/wrong-value` (400): the value is not well formed. `/problems/refused` (409, step
+  2): it is well formed, and a rule says no, such as a code that is taken (0029).
 - **`title` and `detail` are English, for a developer.** No buyer sees them. Every error is on
   [one page](../reference/problem-codes.md).
 
@@ -154,8 +161,10 @@ A **transaction** is a group of changes that the database makes together or not 
   for the list of work. Nothing is kept in a hidden place, and no package is added for it.
 - **A number and its line in the history** change in one transaction
   ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
-- **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who want
-  five pieces get five ([stock](data-model.md) has the rule in full).
+- **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who
+  want five pieces get five ([orders and stock](order-and-stock.md)).
+- **Two saves that meet** (step 2): the database refuses the second one. The API then does that whole transaction again,
+  at most three times, and now sees what the first one wrote (0029).
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of
@@ -171,7 +180,6 @@ makes them, under "Open points".
 
 | Not known yet                                               | Built meanwhile                                          | Settled by                |
 | ----------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
-| Where pictures are kept                                     | Suggested: a folder on the server, in the backup         | Plan 02, slice 2          |
 | The first country (Q1): ways to pay, tax, rules for returns | Money works in every currency. Plans 03 to 07 wait       | The owner, before plan 03 |
 | Who sends the e-mails                                       | One small interface in front of the sender               | Plan 03, slice 5          |
 | What Reports shows (Q17)                                    | The page says that it is not built                       | The owner, before plan 06 |

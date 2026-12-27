@@ -19,15 +19,18 @@ and the one form that every list and every page of a single thing has.
 
 `src/app/menu.ts` lists the eight entries of the menu, and `src/routes/` has one file for each page.
 
-| Page                                   | What it shows                                                  | Step  |
-| -------------------------------------- | -------------------------------------------------------------- | ----- |
-| Home                                   | Whether the API runs. Later the work to do and four numbers    | today |
-| Products                               | Every product with its colours, sizes, codes and prices        | today |
-| One product                            | Its texts in three languages, colours, sizes, prices, pictures | 2     |
-| Orders, one order, customers, settings | What a purchase needs                                          | 3     |
-| Content, discounts, reports            | Categories and the menu first, then the rest                   | 2, 6  |
+| Page                                   | What it shows                                                                                             | Step  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----- |
+| Home                                   | Whether the API runs. Later the work to do and four numbers                                               | today |
+| Products                               | Every product with its colours, sizes, codes and prices                                                   | today |
+| One product                            | Its texts in three languages, colours, sizes, prices, pictures and stock, and "Show in the shop"          | 2     |
+| Sizes, low stock, export and import    | Reached from Products: the shared sizes in their order; what has too few pieces; a file with all products | 2     |
+| Orders, one order, customers, settings | What a purchase needs                                                                                     | 3     |
+| Content                                | Categories, collections, size guides and the bar on top; later the home page, menus, pages and looks      | 2, 6  |
+| Discounts, reports                     | Codes and sale prices; what Reports shows is open                                                         | 6     |
 
-A page that is not built yet stands in the menu and says in one sentence which step builds it.
+A page that is not built yet stands in the menu and says in one sentence which step builds it. A page that is reached from
+another one, such as one product, has no entry in the menu.
 
 ## 3. From the question to the page
 
@@ -35,7 +38,8 @@ A page that is not built yet stands in the menu and says in one sentence which s
    and "back" works.
 2. The route hands the page number on and judges nothing. **Only the API does.**
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked: `productsQuery.ts`.
-4. Every question goes through the contract client and `src/lib/api.ts`. After five seconds without an answer it ends.
+4. Every question goes through the contract client and `src/lib/api.ts`. After five seconds without an answer it ends. A
+   picture and a file with products get sixty (step 2).
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
 6. The page turns facts into text: a price in `src/lib/price.ts`, a name in the language of the reader.
 
@@ -73,9 +77,15 @@ None is built yet. The first is the page of a product, in step 2. The form comes
 - **Two columns.** On the main side what can be changed, beside it the state and a summary. On a phone one column, with the main
   side first.
 - **A way back** to the list, above the title.
-- **A bar to save** appears as soon as something was changed.
-- **A wrong value** is named at its own field, in words.
-- **Nothing is deleted without a question.**
+- **A bar to save** appears as soon as something was changed. One save carries the whole thing. Only what has a moment of
+  its own is an action beside it: a picture, a change of stock, "Show in the shop".
+- **Texts stand under each other in the three languages,** the main one first. That one must be there. Each field has the
+  language and the direction of its text, and a missing one is marked here and in the list.
+- **A wrong value** is named at its own field, in words. What was typed stays.
+- **When somebody else saved meanwhile,** the page says so, keeps what was typed and offers to open the new version
+  ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
+- **Nothing is deleted without a question.** In step 2 only a picture can be.
+- **Plain parts of the browser:** field, choice, tick box, table and `<dialog>`. No ready parts and no package for forms.
 - **An order** adds two things: one clear next action, and the history of what happened (D8).
 
 ## 6. When the API refuses a value
@@ -84,12 +94,11 @@ The API answers with the name of each wrong value and a code ([the codes](../ref
 list in the contract. `src/messages/` has words for each code in three languages, and the type check stops when a new code has
 none.
 
-Today one value can be wrong: the number of the page in the address of a list. The forms of step 2 use the same words.
+Today one value can be wrong: the number of the page in the address of a list. The forms of step 2 use the same words. A
+rule that says no answers with `/problems/refused` and the same list of fields, so one small function serves both.
 
 ## 7. Not known yet
 
-| Not known yet                                    | Built meanwhile                       | Settled by                |
-| ------------------------------------------------ | ------------------------------------- | ------------------------- |
-| Who may do what (question Q13)                   | No roles, and the admin is not online | The owner, before plan 07 |
-| Which ready parts of shadcn/ui the forms take    | None. The table and links are plain   | Plan 02, slice 1          |
-| What happens when two people save the same thing | Nothing can be changed yet            | Plan 02, slice 1          |
+| Not known yet                  | Built meanwhile                       | Settled by                |
+| ------------------------------ | ------------------------------------- | ------------------------- |
+| Who may do what (question Q13) | No roles, and the admin is not online | The owner, before plan 07 |

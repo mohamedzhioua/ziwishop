@@ -33,6 +33,10 @@ recomended"), and 0022 to 0026 on 2026-12-26 ([owner decision 0007](../client-de
 | 0025 | [Modules, and the tables they own](0025-modules-and-their-tables.md)                     | Accepted |
 | 0026 | [Releases and tags](0026-releases-and-tags.md)                                           | Accepted |
 | 0027 | [How long a page of the shop is kept](0027-how-long-a-shop-page-is-kept.md)              | Accepted |
+| 0028 | [Where pictures live](0028-where-pictures-live.md)                                       | Accepted |
+| 0029 | [Refusals, and two who save at once](0029-refusals-and-two-who-save.md)                  | Accepted |
+| 0030 | [Lists, menu and bar of the shop](0030-lists-menu-and-bar.md)                            | Accepted |
+| 0031 | [A real browser in the tests](0031-a-real-browser-in-the-tests.md)                       | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
 [owner decisions](../client-decisions/).
