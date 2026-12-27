@@ -73,42 +73,50 @@ export class CatalogueRepository {
     tx: Transaction,
   ): Promise<string[]> {
     const { Variant } = tx.orm.public
-    const codes = variants.map(({ code }) => code)
-    const rows = await this.variantsWith(codes, tx)
-    const changed = variants.flatMap(({ id, code }) =>
-      id && !rows.some((row) => row.id === id && row.code === code) ? [{ id, code }] : [],
-    )
+    const ids = new Map(variants.map(({ id, code }) => [code, id]))
+    const rows = await this.variantsWith([...ids.keys()], tx)
+    const toWrite = variants.filter(({ id, code }) => !rows.some((row) => row.id === id && row.code === code))
     // Two variants may change codes with each other. So first every old one goes away, as the names do in `writeSizes`.
-    for (const { id } of changed) await Variant.where({ id }).updateFirst({ code: id })
-    for (const { id, code } of changed) await Variant.where({ id }).updateFirst({ code })
+    for (const { id } of toWrite) if (id) await Variant.where({ id }).updateFirst({ code: id })
 
-    const ids: string[] = []
-    for (const { id, colourId, sizeId, code } of variants) {
-      ids.push(id ?? (await Variant.create({ colourId, sizeId, code })).id)
+    // Every save writes its codes in this one order. So two that bring the same ones wait in line, never for each other.
+    toWrite.sort((a, b) => (a.code < b.code ? -1 : 1))
+    for (const { id, colourId, sizeId, code } of toWrite) {
+      if (id) await Variant.where({ id }).updateFirst({ code })
+      else ids.set(code, (await Variant.create({ colourId, sizeId, code })).id)
     }
-    return ids
+    return variants.map(({ code }) => ids.get(code)!)
   }
 
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction) {
     await tx.orm.public.Size.createAll(sizes)
   }
 
-  /** Gives each size its name, and its place in the order of this list. One without an id is new. */
+  /**
+   * Gives each size its name, and its place in the order of this list. Where one of the two changes, the version goes up.
+   * One without an id is new.
+   */
   async writeSizes(sizes: { id?: string; name: string }[], tx: Transaction) {
     const { Size } = tx.orm.public
+    const rows = await Size.select('id', 'version', 'name', 'place').all()
+    const changed = sizes.flatMap(({ id, name }, at) => {
+      const row = rows.find((row) => row.id === id)
+      const place = at + 1
+      return row && (row.name !== name || row.place !== place)
+        ? [{ id: row.id, version: row.version + 1, name, place }]
+        : []
+    })
     // Two sizes may change names with each other, and the table takes no name twice, not even for a moment. So first
     // every old name goes away.
-    for (const { id } of sizes) if (id) await Size.where({ id }).updateFirst({ name: id })
-    for (const [at, { id, name }] of sizes.entries()) {
-      const size = { name, place: at + 1 }
-      await (id ? Size.where({ id }).updateFirst(size) : Size.create(size))
-    }
+    for (const { id } of changed) await Size.where({ id }).updateFirst({ name: id })
+    for (const { id, ...size } of changed) await Size.where({ id }).updateFirst(size)
+    for (const [at, { id, name }] of sizes.entries()) if (!id) await Size.create({ name, place: at + 1 })
   }
 
   /** From the smallest to the largest. */
   async sizes(tx?: Transaction) {
     const { orm } = tx ?? this.database.client
-    return await orm.public.Size.select('id', 'name')
+    return await orm.public.Size.select('id', 'version', 'name')
       .orderBy([(size) => size.place.asc(), (size) => size.id.asc()])
       .all()
   }

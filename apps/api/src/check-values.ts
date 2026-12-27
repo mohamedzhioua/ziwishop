@@ -56,6 +56,9 @@ export const textOrNone = (longest: number) =>
     .nullable()
     .transform((text) => text || null)
 
+/** A name has a letter or a digit: the address of a colour is made of them. Whether one is missing is another question. */
+export const hasLetterOrDigit = (name: string | null) => !name || /[\p{L}\p{N}]/u.test(name)
+
 /** A whole number that its column can hold. PostgreSQL answers a larger one with an error. */
 const wholeNumberFrom = (smallest: number) =>
   z

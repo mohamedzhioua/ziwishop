@@ -336,6 +336,7 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
+                        "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
                         "name": { "type": "string", "minLength": 1, "maxLength": 20 }
                       },
                       "required": ["name"]
@@ -659,8 +660,16 @@
       },
       "Size": {
         "type": "object",
-        "properties": { "id": { "type": "string", "format": "uuid" }, "name": { "type": "string", "example": "M" } },
-        "required": ["id", "name"]
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "integer",
+            "example": 1,
+            "description": "Goes up when a save changes its name or its place. A save sends back the one it opened."
+          },
+          "name": { "type": "string", "example": "M" }
+        },
+        "required": ["id", "version", "name"]
       },
       "SizeList": {
         "type": "object",

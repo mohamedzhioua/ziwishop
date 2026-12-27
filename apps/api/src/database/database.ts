@@ -54,8 +54,9 @@ export class Database implements OnApplicationShutdown {
    * `work` is then done again and sees what the other save wrote. After the third time `field`, the whole thing, has
    * changed (decision 0029). So `work` does nothing but ask the database: only that is undone.
    *
-   * What has a version needs no more than the usual level: raising it takes the row, and another save of it waits. A rule
-   * about rows that no version covers asks for `Serializable`: what it read must still be so when the save is kept.
+   * What has one version as a whole needs no more than the usual level: raising it takes the row, and another save of it
+   * waits. A rule about a whole list, such as the sizes, asks for `Serializable`: what it read must still be so when the
+   * save is kept.
    */
   async save<Result>(
     field: string,

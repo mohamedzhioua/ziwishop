@@ -24,6 +24,10 @@ export function typedPrice(format: Format, { amount, currency }: Money): string 
   })
 }
 
+/** Some phones that are set to Arabic give only the digits from ٠ to ٩, and ٫ in front of the decimals. */
+const withPlainDigits = (typed: string) =>
+  typed.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660)).replace('\u066b', '.')
+
 /**
  * The price that somebody typed: digits, then a comma or a point and not more digits than the currency has decimals.
  * Null for any other text. Its digits are put side by side, never multiplied, so nothing is rounded, and one decimal too many
@@ -31,7 +35,7 @@ export function typedPrice(format: Format, { amount, currency }: Money): string 
  */
 export function priceFrom(typed: string, currency: string): Money | null {
   const decimals = decimalsOf(currency)
-  const [, whole, behind = ''] = /^(\d+)(?:[.,](\d+))?$/.exec(typed.trim()) ?? []
+  const [, whole, behind = ''] = /^(\d+)(?:[.,](\d+))?$/.exec(withPlainDigits(typed.trim())) ?? []
   if (!whole || behind.length > decimals) return null
   return { amount: Number(whole + behind.padEnd(decimals, '0')), currency }
 }

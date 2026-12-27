@@ -14,7 +14,8 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
 ## Rules for this part
 
 - Every product and every colour has a name in the main language (`src/languages.ts`). An empty text counts as missing.
-- A name that staff write has a letter or a digit in it, in each language. An address is made of them.
+- A name that staff write has a letter or a digit in it, in each language, and so has the name of a size. The address of a
+  colour is made of them.
 - A new product needs its name in the main language and nothing else. It has no colour yet, so the shop does not show it.
 - A save of a product carries all of it, each text in all three languages. What is left out is refused, never emptied or
   deleted. So it names each colour that is stored once: one that is missing, there twice, unknown or of another product is
@@ -37,9 +38,11 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
   Only `addProduct` makes one today. A colour that staff add has none.
 - The shop shows a colour that has an address, and a price today for one of its variants. It shows a product that has such a
   colour. The admin sees everything.
-- The list of sizes is always sent whole, and has no version, so its save asks for the strictest level of PostgreSQL. A size
-  that is missing in it was added by somebody else meanwhile: the save is refused, and nothing is deleted. When two people
-  rename or sort one after the other, the last save wins. Two sizes never have the same name.
+- The list of sizes is always sent whole. Each size has a version, which goes up when its name or its place changes, and a
+  save sends back the ones that were opened. When one of them is not what is stored any more, or a size is missing that
+  somebody else added meanwhile, the save is refused at `/sizes` with `changed`, and nothing is written or deleted.
+- The list as a whole has no version, so its save asks for the strictest level of PostgreSQL. Two sizes never have the same
+  name, and capitals do not count: `xl` and `XL` are one.
 - A price is asked from `pricing`, never read from its table.
 - A list first reads the ids of every product and the prices of today, then only the products of its page. Measured on a
   laptop with 2,000 products (30,000 variants, 90,000 prices): 0.9 seconds for the shop's list, 0.01 for one product.

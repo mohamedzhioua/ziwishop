@@ -227,11 +227,11 @@ export class CatalogueService {
   }
 
   /**
-   * Keeps the names and the order of the sizes as they were sent. One without an id is new. None is deleted: the list is
-   * always sent whole, so one that is missing in it was added by somebody else meanwhile. No version covers these rows,
-   * so what was read of them must still be so at the end.
+   * Keeps the names and the order of the sizes as they were sent, if nobody has changed one since the list was opened. One
+   * without an id is new. None is deleted: the list is always sent whole, so one that is missing in it was added by somebody
+   * else meanwhile. The versions belong to the sizes, not to the list, so what was read of it must still be so at the end.
    */
-  async saveSizes(sent: { id?: string; name: string }[]): Promise<SizeList> {
+  async saveSizes(sent: { id?: string; version?: number; name: string }[]): Promise<SizeList> {
     return await this.database.save(
       '/sizes',
       async (tx) => {
@@ -239,12 +239,15 @@ export class CatalogueService {
         const missing = stored.filter(({ id }) => !sent.some((size) => size.id === id))
 
         const wrong: WrongField[] = []
-        const taken = new Set(missing.map(({ name }) => name))
+        const taken = new Set(missing.map(({ name }) => withoutCapitals(name)))
         for (const [at, { name }] of sent.entries()) {
-          if (taken.has(name)) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
-          taken.add(name)
+          if (taken.has(withoutCapitals(name))) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
+          taken.add(withoutCapitals(name))
         }
-        if (!namesEachOnce(sent, stored)) wrong.push({ field: '/sizes', code: 'changed' })
+        const isAsOpened = stored.every(({ id, version }) =>
+          sent.some((size) => size.id === id && size.version === version),
+        )
+        if (!namesEachOnce(sent, stored) || !isAsOpened) wrong.push({ field: '/sizes', code: 'changed' })
         if (wrong.length > 0) throw new Refusal(wrong)
 
         await this.catalogue.writeSizes(sent, tx)
@@ -256,15 +259,15 @@ export class CatalogueService {
 
   /** Puts the sizes into the shared list that are not there yet. `place` sorts them from small to large. */
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction): Promise<void> {
-    const known = new Set((await this.catalogue.sizes(tx)).map(({ name }) => name))
-    const added = sizes.filter(({ name }) => !known.has(name))
+    const known = new Set((await this.catalogue.sizes(tx)).map(({ name }) => withoutCapitals(name)))
+    const added = sizes.filter(({ name }) => !known.has(withoutCapitals(name)))
     if (added.length > 0) await this.catalogue.addSizes(added, tx)
   }
 
   /** Writes a product with its colours and variants, without prices. Gives back the ids of the variants, in this order. */
   async addProduct(texts: ProductTexts, colours: NewColour[], tx: Transaction): Promise<string[]> {
     const name = nameIn(texts, 'a product')
-    const sizes = new Map((await this.catalogue.sizes(tx)).map((size) => [size.name, size.id]))
+    const sizes = new Map((await this.catalogue.sizes(tx)).map(({ id, name }) => [withoutCapitals(name), id]))
     const productId = await this.catalogue.addProduct(
       rowsOf(texts).map(([language, text]) => ({
         language,
@@ -279,7 +282,7 @@ export class CatalogueService {
       const colourTexts = rowsOf(colour.texts).map(([language, text]) => ({ language, name: written(text.name) }))
       const colourId = await this.catalogue.addColour({ productId, address, place: at + 1 }, colourTexts, tx)
       const variants = colour.variants.map(({ size, code }) => {
-        const sizeId = sizes.get(size)
+        const sizeId = sizes.get(withoutCapitals(size))
         if (!sizeId) throw new Error(`no size "${size}" in the list of sizes`)
         const kept = variantCode.safeParse(code)
         if (!kept.success) throw new Error(`"${code}" is no code for a variant`)
@@ -363,6 +366,9 @@ function nameIn(texts: ColourTexts, what: string): string {
 }
 
 // ---- Sizes and prices ----
+
+/** Two names of sizes that differ only in capitals are one name. */
+const withoutCapitals = (name: string) => name.toLowerCase()
 
 /** Prisma's types allow for no size. The table does not: each variant must have one. */
 const sizeName = (size: WholeColour['variants'][number]['size']) => size!.name

@@ -58,8 +58,10 @@ categories and size guides, each text in three languages. The shop shows them th
 
 ## Slices
 
-Three pull requests come from this one branch, each read by somebody who did not build it: after slice 13, after slice 21,
-and at the end. The step is released once, at the end.
+Each pull request from this one branch is read by somebody who did not build it. It is opened only when it is read and ready,
+and merged as soon as GitHub is green, so none stays open. The owner said on 2026-12-27: "i said always merge urself".
+Number 3 brought slices 1 to 3, and the next one brings 4 and 5 with their repairs. Then there is one about every four
+slices: after 9, 13, 17, 21 and 25. The step is released once, at the end.
 
 **In every slice:** the test is seen failing first. The database tests run. `pnpm verify` is green. A screen that changes
 is opened in three languages, at 390 and at 1440 pixels, and gets its picture. The builder compares
@@ -72,16 +74,16 @@ time do everything needed urself".
 1. **A refusal reaches its field, and the list of sizes.** The first form of the admin: the shared sizes and their order.
    A rule that refuses leaves as `/problems/refused`, with the list of fields. A browser may now send `PUT` and `DELETE`.
    Done: a name that is taken is named at its field, also when two people save it at the same moment. A value in a body
-   is named by its JSON Pointer, `/variants/3/price`, with `~0` and `~1`: today the first `/` is missing. A text with a
-   zero byte is refused as `not-valid`, not as a 500. Test: `apps/api/test/refusals.test.ts`.
+   is named by its JSON Pointer, `/variants/3/price`, with `~0` and `~1`: until slice 1 the first `/` was missing. A text
+   with a zero byte is refused as `not-valid`, not as a 500. Test: `apps/api/test/refusals.test.ts`.
 2. **One product and its texts.** Its page in the admin: name and description in three languages, the bar to save, what is
    missing. Done: a new product is kept with its name alone; the second of two saves is refused. Test:
    `D23-texts-per-language`.
 3. **A real browser.** The browser test of this step begins. Done: a product typed in the admin stands in its list; "not
    found" and "we cannot show this page right now" are read, and "Try again" works. `startApi()` copies a database that
-   the migrations built once, as the tests of the API do. Then the first pull request is
-   opened as a draft, so that GitHub shows now whether its browser does. Test: `apps/storefront/test/step-2.test.mjs`. It
-   grows with each slice.
+   the migrations built once, as the tests of the API do. Then a pull request brings
+   slices 1 to 3 into `main`, so that GitHub shows now whether its browser does. Test:
+   `apps/storefront/test/step-2.test.mjs`. It grows with each slice.
 4. **Colours,** in the same save: their names in three languages and their order. Done: a colour that is missing in a save
    is refused, never deleted. Test: `apps/api/test/save-product.test.ts`.
 5. **The table of variants:** the sizes of each colour, and a code and a price for each variant. Done: 59,90 and 19.990
@@ -112,7 +114,7 @@ time do everything needed urself".
     its level is on the list, sold-out ones first; one with level 0 never is. Test: `apps/api/test/low-stock.test.ts`.
 13. **Sold-out sizes in the shop.** Size buttons that show the price of their size. `fillIn()` gives each variant pieces.
     Done: a sold-out size is seen, is read out and cannot be chosen; the page is complete without a script. Test:
-    `S11-sizes`. **The first pull request ends here.**
+    `S11-sizes`.
 14. **Categories in the admin:** a tree of three levels, and on the page of a product those it is in. Done: a product
     answers under each of them and under those above; a circle and a fourth level are refused, also when two people move
     two categories at once. Test: `D4-categories`.
@@ -132,7 +134,7 @@ time do everything needed urself".
 20. **Size guides:** a table of measures for each size, and a product names one. Done: the page shows it in centimetres
     and says that it measures the garment. Test: `S12-D16-size-guide`.
 21. **Facts for search engines.** Done: every address in them opens. Test: `S22-product-facts`; that no price stands there
-    yet is a case of `apps/storefront/test/product-page.test.mjs`. **The second pull request ends here.**
+    yet is a case of `apps/storefront/test/product-page.test.mjs`.
 22. **The bar on top.** Done: a new text is there after a minute and one more visit; an empty one takes the bar away.
     Test: `S3-bar-on-top`.
 23. **Products go out to a file,** one row for each variant, with `pieces` and an empty `pieces_new`. Done: a spreadsheet
@@ -277,8 +279,10 @@ One line for each slice, two at most. What a slice decided stands on the page of
   stays on the server. A surprise: the contract and the version of Prisma decide what is in it, not the migrations alone.
 - 2026-12-27, slice 4: a colour that staff add has no address and no size yet, so the shop leaves it out. A surprise: the
   database gives rows in the order they were made, so a test of the old order proved nothing until it wrote the oldest last.
-- 2026-12-27, slice 5: a text that is no price goes out as "no price", so one answer names all that is wrong. A surprise: two
-  products that bring the same two codes in another order lock each other in PostgreSQL. `save()` does the loser again.
+- 2026-12-27, slice 5: a text that is no price goes out as "no price", so one answer names every value that is not well
+  formed. A surprise: two products with the same two codes in another order lock each other. `save()` does the loser again.
+- 2026-12-27, repairs after two readers of slices 1 to 5: each size has a version, and a save writes its codes in one order.
+  A surprise: two saves that a test sends at once do not meet by themselves. It has to hold the rows until both have read.
 
 ## Proof
 

@@ -426,6 +426,13 @@
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -455,6 +462,9 @@
                 },
                 "place": {
                   "column": "place"
+                },
+                "version": {
+                  "column": "version"
                 }
               },
               "namespaceId": "public",
@@ -859,6 +869,15 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -975,7 +994,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "5c8d6382b4692221ae37fb3c237d925c3667fcddb0c672b083d6cba3245b3e63"
+    "storageHash": "cdad71fe860d5bfb1d305381935fb3d557ca0f00ad82965bda8fcc85f33c9db9"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -91,7 +91,8 @@
     "saving": "Saving…",
     "saved": "Saved.",
     "refused": "Not saved. Correct the marked fields.",
-    "changed": "Not saved. This has changed since you opened it. What you typed is still here.",
+    "changed": "Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.",
+    "notAName": "A name needs a letter or a digit.",
     "notConfirmed": "It is not certain that this was saved. What you typed is still here. Save again.",
     "notConfirmedNew": "It is not certain that this was saved. What you typed is still here. Look in the list before you save again."
   },

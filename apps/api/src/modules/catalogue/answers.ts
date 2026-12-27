@@ -217,6 +217,13 @@ export class Size {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
 
+  @ApiProperty({
+    type: 'integer',
+    example: 1,
+    description: 'Goes up when a save changes its name or its place. A save sends back the one it opened.',
+  })
+  version!: number
+
   @ApiProperty({ type: String, example: 'M' })
   name!: string
 }

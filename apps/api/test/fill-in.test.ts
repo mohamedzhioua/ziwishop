@@ -49,6 +49,15 @@ describe('filling in a product', { tags: ['database'] }, () => {
     expect(await rows()).toEqual(before)
   })
 
+  it('finds a size that staff wrote in other capitals, and adds no second one', async () => {
+    await fillIn(app, plainProduct('Scarf'))
+    await database.pool.query("UPDATE size SET name = 'm' WHERE name = 'M'")
+    await fillIn(app, plainProduct('Shawl'))
+
+    const { rows: sizes } = await database.pool.query("SELECT name FROM size WHERE lower(name) = 'm'")
+    expect(sizes).toEqual([{ name: 'm' }])
+  })
+
   it('refuses a product or a colour without a name in the main language', async () => {
     const noName = plainProduct('Nameless', { texts: { fr: { name: 'Sans nom' } } })
     const noColour = plainProduct('Colourless', { colours: [{ texts: { fr: { name: 'Bleu' } }, variants: [] }] })

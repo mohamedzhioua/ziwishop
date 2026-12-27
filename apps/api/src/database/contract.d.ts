@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5c8d6382b4692221ae37fb3c237d925c3667fcddb0c672b083d6cba3245b3e63'>;
+  StorageHashBase<'cdad71fe860d5bfb1d305381935fb3d557ca0f00ad82965bda8fcc85f33c9db9'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -368,6 +368,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['Size']['id'];
     name: FieldOutputTypes['public']['Size']['name'];
     place: FieldOutputTypes['public']['Size']['place'];
+    version: FieldOutputTypes['public']['Size']['version'];
     variants: public_Variant[];
     readonly [RelationKeys]?: 'variants';
   };
@@ -661,6 +662,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
                   readonly many: false;
                 };
               };
@@ -1026,6 +1037,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly variants: {
@@ -1047,6 +1062,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly place: { readonly column: 'place' };
+                readonly version: { readonly column: 'version' };
               };
             };
           };

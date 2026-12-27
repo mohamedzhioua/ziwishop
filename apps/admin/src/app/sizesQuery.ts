@@ -26,6 +26,8 @@ export const sizesSave = mutationOptions({
     // An answer from before the save may still be on its way, with the old list.
     void client.cancelQueries({ queryKey: sizesQuery.queryKey })
     client.setQueryData(sizesQuery.queryKey, kept)
+    // The list of products names the sizes too. It forgets what it showed, so that nobody sees an old name there.
+    void client.resetQueries({ queryKey: ['products'] })
   },
   networkMode: 'always',
 })

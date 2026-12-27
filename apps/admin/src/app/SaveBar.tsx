@@ -13,18 +13,25 @@ interface Props {
   onDiscard: () => void
 }
 
+/** Why a field is wrong. That is the last of the texts that describe it. */
+const reasonOf = (field: Element) =>
+  document.getElementById(field.getAttribute('aria-describedby')?.split(' ').at(-1) ?? '')?.textContent ?? ''
+
 /** The end of every form: one line that says how the save went, and the buttons. It stays in sight on a long page. */
 export function SaveBar({ save: { status, error }, typed, isNew, onDiscard }: Props) {
   const t = useTranslations('Form')
   const line = useRef<HTMLParagraphElement>(null)
+  const reason = useRef<HTMLSpanElement>(null)
   const wrong = wrongFields(error)
   const changed = wrong.some(({ code }) => code === 'changed')
 
-  // After an answer the keyboard goes to the first field that is wrong. When there is none it stays where it is. Only when
-  // it stood on a button that is gone now, it goes to the line.
+  // After an answer the keyboard goes to the first field that is wrong, and a screen reader reads it with its reason. When
+  // the keyboard is there already nothing would be read, so the line says the reason too. When no field is wrong it stays
+  // where it is. Only when it stood on a button that is gone now, it goes to the line.
   useEffect(() => {
     if (status === 'idle') return
     const first = line.current?.closest('form')?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    reason.current!.textContent = first && first === document.activeElement ? reasonOf(first) : ''
     if (first) first.focus()
     else if (document.activeElement === document.body) line.current?.focus()
   }, [status])
@@ -35,7 +42,8 @@ export function SaveBar({ save: { status, error }, typed, isNew, onDiscard }: Pr
         {status === 'pending' && t('saving')}
         {status === 'success' && !typed && t('saved')}
         {status === 'error' &&
-          t(changed ? 'changed' : wrong.length > 0 ? 'refused' : isNew ? 'notConfirmedNew' : 'notConfirmed')}
+          t(changed ? 'changed' : wrong.length > 0 ? 'refused' : isNew ? 'notConfirmedNew' : 'notConfirmed')}{' '}
+        <span ref={reason} className="sr-only" />
       </p>
       {typed && status !== 'pending' && (
         <div className="mt-2 flex flex-wrap gap-3">

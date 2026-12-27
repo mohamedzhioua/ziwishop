@@ -42,7 +42,7 @@ describe(
     const type = async (place: number, name: string) =>
       fireEvent.change(await field(place), { target: { value: name } })
 
-    test('keeps what was typed, names a taken size at its field, and notices what somebody else added', async () => {
+    test('keeps what was typed, names a taken size at its field, and notices what somebody else wrote', async () => {
       rememberLanguage('en')
       render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/sizes'] }))} />)
       await press(t('Sizes.add'))
@@ -59,15 +59,31 @@ describe(
       await press(t('Form.save'))
       expect(await field(2, t('FieldCode.taken'))).toBeDefined()
 
-      await adminSizesSave({ client: api, body: { sizes: [...kept.sizes, { name: 'XL' }] }, throwOnError: true })
+      // Somebody else renames one size.
+      const others = [{ ...kept.sizes[0]!, name: 'Small' }, kept.sizes[1]!]
+      const { data: renamed } = await adminSizesSave({ client: api, body: { sizes: others }, throwOnError: true })
       await type(2, 'Large')
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.changed'))).toBeDefined()
       expect(names()).toEqual(['S', 'Large'])
 
       await press(t('Form.openNew'))
+      expect(await screen.findByDisplayValue('Small')).toBeDefined()
+      expect(names()).toEqual(['Small', 'L'])
+
+      // Later they add one.
+      await adminSizesSave({ client: api, body: { sizes: [...renamed.sizes, { name: 'XL' }] }, throwOnError: true })
+      await type(2, 'Large')
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('Form.changed'))).toBeDefined()
+      expect(names()).toEqual(['Small', 'Large'])
+
+      await press(t('Form.openNew'))
       expect(await screen.findByDisplayValue('XL')).toBeDefined()
-      expect(names()).toEqual(['S', 'L', 'XL'])
+      expect(names()).toEqual(['Small', 'L', 'XL'])
+      await type(2, 'Large')
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('Form.saved'))).toBeDefined()
     })
   },
 )

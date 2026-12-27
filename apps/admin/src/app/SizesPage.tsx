@@ -54,7 +54,7 @@ function SizeRows({ values: sizes, change, sent, wrong }: FormFields<SentSizes>)
             {buttons}
             {code && (
               <p id={`size-${at}-wrong`} className="w-full ps-20 text-sm text-problem">
-                {t(`FieldCode.${code}`)}
+                {t(code === 'not-valid' ? 'Form.notAName' : `FieldCode.${code}`)}
               </p>
             )}
           </div>

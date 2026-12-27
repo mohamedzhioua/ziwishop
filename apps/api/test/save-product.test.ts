@@ -508,24 +508,30 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(answer.json<Product>().colours).toEqual(turned)
     })
 
-    it('keeps one of two products that get the same codes at the same moment, and names both codes to the other', async () => {
-      const opened = [await coat(), await coat()]
-      // Each takes first what the other one takes last. So the two may also wait for each other.
-      const variants = [variant(size.S, 'MEET-1'), variant(size.M, 'MEET-2')]
-      const turned = [variant(size.S, 'MEET-2'), variant(size.M, 'MEET-1')]
-      const answers = await Promise.all(
-        [variants, turned].map((variants, at) =>
-          save(opened[at]!.id, { ...opened[at], colours: [{ ...colour({ en: 'Navy' }), variants }] }),
-        ),
-      )
+    it('keeps one of several products that get the same codes at the same moment, and names every code to the others', async () => {
+      // Each brings them in an order of its own. Written in that order, the saves would wait for each other in a circle.
+      const sizes = [size.S, size.M, size.L, size.XL]
+      for (const round of [1, 2, 3]) {
+        const opened: Product[] = []
+        while (opened.length < 6) opened.push(await coat())
+        const answers = await Promise.all(
+          opened.map((product, nth) => {
+            const variants = sizes.map((sizeId, at) => variant(sizeId, `MEET-${round}-${(at + nth) % 4}`))
+            const colours = [{ ...colour({ en: 'Navy' }), variants: nth % 2 === 0 ? variants : variants.toReversed() }]
+            return save(product.id, { ...product, colours })
+          }),
+        )
 
-      expect(answers.map(({ statusCode }) => statusCode).sort()).toEqual([200, 409])
-      const second = answers.findIndex(({ statusCode }) => statusCode === 409)
-      expect(answers[second]!.json()).toMatchObject({
-        type: '/problems/refused',
-        fields: [taken('/colours/0/variants/0/code'), taken('/colours/0/variants/1/code')],
-      })
-      expect(await read(opened[second]!.id)).toEqual(opened[second])
+        expect(answers.map(({ statusCode }) => statusCode).sort()).toEqual([200, 409, 409, 409, 409, 409])
+        for (const [at, answer] of answers.entries()) {
+          if (answer.statusCode === 200) continue
+          expect(answer.json()).toMatchObject({
+            type: '/problems/refused',
+            fields: sizes.map((_, nth) => taken(`/colours/0/variants/${nth}/code`)),
+          })
+          expect(await read(opened[at]!.id)).toEqual(opened[at])
+        }
+      }
     })
 
     it('leaves nothing behind when somebody takes a code after the texts, the colours and the prices are written', async () => {

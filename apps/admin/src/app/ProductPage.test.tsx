@@ -34,9 +34,9 @@ const kaftan: AdminProduct = {
 }
 const coat: AdminProduct = { ...kaftan, id: 'id-coat', version: 1, texts: texts({ en: { name: 'Coat' } }), colours: [] }
 
-const small = { id: 'id-s', name: 'S' }
-const medium = { id: 'id-m', name: 'M' }
-const large = { id: 'id-l', name: 'L' }
+const small = { id: 'id-s', version: 1, name: 'S' }
+const medium = { id: 'id-m', version: 1, name: 'M' }
+const large = { id: 'id-l', version: 1, name: 'L' }
 
 const answer = (product: AdminProduct) => Promise.resolve(Response.json(product))
 const answerSizes = (...sizes: SizeList['sizes']) => Promise.resolve(Response.json({ sizes } satisfies SizeList))
@@ -255,6 +255,17 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     expect(about('description', 'ar')).toEqual([t('FieldCode.too-long')])
   })
 
+  test('says only the reason in the line when the keyboard is in the wrong field already, not its other notes', async () => {
+    save.mockImplementation(() => problem(400, [{ field: '/texts/2/name', code: 'missing' }]))
+    await openKaftan()
+    type('name', 'en', '')
+    field('name', 'en').focus()
+    fireEvent.submit(field('name', 'en'))
+
+    const line = await screen.findByText(t('Form.refused'))
+    expect(line.textContent).toBe(`${t('Form.refused')} ${t('FieldCode.missing')}`)
+  })
+
   describe('with its colours', () => {
     const colour = (place: number) => screen.getByRole('group', { name: t('Colours.colour', { place }) })
     /** The fields of one colour, in the order in which they stand there. */
@@ -321,7 +332,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
       press(t('Form.save'))
       expect(await screen.findByText(t('Form.refused'))).toBeDefined()
       const missingName = `${t('Product.mainLanguage')} ${t('FieldCode.missing')}`
-      expect(document.activeElement).toBe(nameOf(2, 'ar', t('FieldCode.not-valid')))
+      expect(document.activeElement).toBe(nameOf(2, 'ar', t('Form.notAName')))
       expect(nameOf(3, 'en', missingName).ariaInvalid).toBe('true')
       expect(screen.getAllByRole<HTMLInputElement>('textbox').filter((one) => one.ariaInvalid === 'true')).toHaveLength(
         2,
@@ -331,13 +342,13 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
       press(t('Colours.up', { place: 2 }))
       expect(order()).toEqual(['', 'Navy', 'Sand'])
       expect(nameOf(1, 'en', missingName)).toBeDefined()
-      expect(nameOf(3, 'ar', t('FieldCode.not-valid'))).toBeDefined()
+      expect(nameOf(3, 'ar', t('Form.notAName'))).toBeDefined()
 
       // Another text of the same colour is not the wrong one.
       typeName(3, 'en', 'Beige')
-      expect(nameOf(3, 'ar', t('FieldCode.not-valid'))).toBeDefined()
+      expect(nameOf(3, 'ar', t('Form.notAName'))).toBeDefined()
       typeName(3, 'ar', 'رملي')
-      expect(screen.queryByText(t('FieldCode.not-valid'))).toBeNull()
+      expect(screen.queryByText(t('Form.notAName'))).toBeNull()
       expect(nameOf(1, 'en', missingName)).toBeDefined()
     })
 

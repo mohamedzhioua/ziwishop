@@ -58,9 +58,10 @@ model ColourText {
   @@map("colour_text")
 }
 
-// One list for the whole shop. `place` sorts it from small to large.
+// One list for the whole shop. `place` sorts it from small to large. `version` goes up when a save changes the row.
 model Size {
   id       Uuid      @id @default(sql`uuidv7()`)
+  version  Int       @default(1)
   name     String    @unique
   place    Int
   variants Variant[]

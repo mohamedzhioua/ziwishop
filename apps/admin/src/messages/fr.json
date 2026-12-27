@@ -91,7 +91,8 @@
     "saving": "Enregistrement…",
     "saved": "Enregistré.",
     "refused": "Rien n’a été enregistré. Corrigez les champs signalés.",
-    "changed": "Rien n’a été enregistré. Cette page a changé depuis que vous l’avez ouverte. Ce que vous avez saisi est toujours là.",
+    "changed": "Rien n’a été enregistré. Cette page a été enregistrée ailleurs entre-temps, peut-être dans un autre onglet. Ce que vous avez saisi est toujours là.",
+    "notAName": "Un nom doit contenir une lettre ou un chiffre.",
     "notConfirmed": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Enregistrez à nouveau.",
     "notConfirmedNew": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Regardez dans la liste avant d’enregistrer à nouveau."
   },

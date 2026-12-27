@@ -1,7 +1,7 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { code, language, page, price, textOrNone, version } from '../../check-values.js'
+import { code, hasLetterOrDigit, language, page, price, textOrNone, version } from '../../check-values.js'
 import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
@@ -12,11 +12,7 @@ const oneProduct = z.object({ id: z.uuid() })
 
 // The name of a product and of a colour. The main language must have one.
 const colourText = z
-  .object({
-    language,
-    // The address of a colour is made of the letters and digits of both names, so a name has one.
-    name: textOrNone(200).refine((name) => !name || /[\p{L}\p{N}]/u.test(name), code('not-valid')),
-  })
+  .object({ language, name: textOrNone(200).refine(hasLetterOrDigit, code('not-valid')) })
   .refine(({ language, name }) => language !== MAIN_LANGUAGE || name, { ...code('missing'), path: ['name'] })
 const productText = colourText.safeExtend({ description: textOrNone(5_000) })
 

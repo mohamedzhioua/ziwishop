@@ -236,6 +236,10 @@ export type AdminProduct = {
 
 export type Size = {
   id: string
+  /**
+   * Goes up when a save changes its name or its place. A save sends back the one it opened.
+   */
+  version: number
   name: string
 }
 
@@ -549,6 +553,7 @@ export type AdminSizesSaveData = {
   body: {
     sizes: Array<{
       id?: string
+      version?: number
       name: string
     }>
   }

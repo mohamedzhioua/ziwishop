@@ -102,9 +102,12 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
 - **What comes from a shared list,** such as the sizes, is ticked, in the order of that list. What is saved cannot be
   unticked. The way to the list opens a new tab, so nothing that was typed is lost, and what was added there is seen as
   soon as somebody comes back.
-- **A price is a text until it is read:** digits, then a comma or a point and at most the decimals of the currency. Nothing
-  is rounded. A text that is no price stays in its field and goes out as "no price", so the API names it with all the rest.
-- **A wrong value** is named at its own field, in words, and the keyboard goes to the first one. What was typed stays.
+- **A price is a text until it is read:** digits, then a comma or a point and at most the decimals of the currency. The
+  digits from ٠ to ٩ and the sign ٫ of an Arabic keyboard count as well. Nothing is rounded. A text that is no price stays in
+  its field and goes out as "no price", so the API names it with every other value that is not well formed. A code that is
+  taken comes in the answer after that.
+- **A wrong value** is named at its own field, in words, and the keyboard goes to the first one. When it is there already, a
+  screen reader does not read that field again, so the line of the bar says the reason too. What was typed stays.
 - **When somebody else saved meanwhile,** the page says so, keeps what was typed and offers to open the new version
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 - **Nothing is deleted without a question.** In step 2 only a picture can be. What was added and not saved yet goes at once.
@@ -119,7 +122,7 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
 | The save is on its way           | Saving…                                                                                                      | None                                     |
 | It was saved                     | Saved.                                                                                                       | None                                     |
 | The API refuses a value          | Not saved. Correct the marked fields.                                                                        | Save, Discard changes                    |
-| Somebody else saved meanwhile    | Not saved. This has changed since you opened it. What you typed is still here.                               | Discard changes and open the new version |
+| Somebody else saved meanwhile    | Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.    | Discard changes and open the new version |
 | No answer, or a fault of the API | It is not certain that this was saved. What you typed is still here. Save again.                             | Save, Discard changes                    |
 | The same, for a new product      | It is not certain that this was saved. What you typed is still here. Look in the list before you save again. | Save, Discard changes                    |
 
@@ -127,7 +130,7 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
 
 The API answers with the name of each wrong value and a code ([the codes](../reference/problem-codes.md)). The codes are a closed
 list in the contract. `src/messages/` has words for each code in three languages, and the type check stops when a new code has
-none. Where they do not say what to do, a field has a sentence of its own: what a price or the code of a variant looks like.
+none. Where they do not say what to do, a field has a sentence of its own: for a price, a name and the code of a variant.
 
 A value that is not well formed and a value that a rule refuses come in the same list of fields. So one small function reads
 both: `src/lib/wrongFields.ts`. A list shows them in its status line, such as the number of the page in its address. A form

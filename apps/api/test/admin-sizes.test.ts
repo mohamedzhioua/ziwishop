@@ -3,8 +3,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
+interface Size {
+  id: string
+  version: number
+  name: string
+}
 interface List {
-  sizes: { id: string; name: string }[]
+  sizes: Size[]
 }
 
 // Why a save is refused stands in refusals.test.ts.
@@ -13,7 +18,7 @@ describe('the list of sizes', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
 
   const read = async () => (await app.inject('/api/admin/sizes')).json<List>()
-  const save = async (sizes: { id?: string; name: string }[]) => {
+  const save = async (sizes: (Size | { name: string })[]) => {
     const answer = await app.inject({ method: 'PUT', url: '/api/admin/sizes', payload: { sizes } })
     expect(answer.statusCode).toBe(200)
     return answer.json<List>()
@@ -36,10 +41,10 @@ describe('the list of sizes', { tags: ['database'] }, () => {
 
     const second = await save([{ name: 'XS' }, large!, small!, medium!])
     expect(second.sizes).toEqual([
-      { id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string, name: 'XS' },
-      large,
-      small,
-      medium,
+      { id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string, version: 1, name: 'XS' },
+      { ...large, version: 2 },
+      { ...small, version: 2 },
+      { ...medium, version: 2 },
     ])
     expect(await read()).toEqual(second)
   })
@@ -51,6 +56,22 @@ describe('the list of sizes', { tags: ['database'] }, () => {
       { ...medium!, name: 'S' },
     ]
 
-    expect(await save(swapped)).toEqual({ sizes: swapped })
+    expect(await save(swapped)).toEqual({ sizes: swapped.map((size) => ({ ...size, version: 2 })) })
+  })
+
+  it('raises the version of a size whose name or place changes, and of no other', async () => {
+    const [small, medium, large] = (await save([{ name: 'S' }, { name: 'M' }, { name: 'L' }])).sizes
+    const renamed = await save([small!, { ...medium!, name: 'Medium' }, large!])
+    expect(renamed.sizes).toEqual([small, { ...medium, version: 2, name: 'Medium' }, large])
+
+    const moved = await save([small!, large!, renamed.sizes[1]!])
+    expect(moved.sizes).toEqual([small, { ...large, version: 2 }, { ...medium, version: 3, name: 'Medium' }])
+  })
+
+  it('keeps every version when nothing changes, however often the same list comes', async () => {
+    const first = await save([{ name: 'S' }, { name: 'M' }])
+
+    expect(await save(first.sizes)).toEqual(first)
+    expect(await save(first.sizes)).toEqual(first)
   })
 })

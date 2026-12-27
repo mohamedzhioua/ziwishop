@@ -58,7 +58,7 @@ export function TextField(props: Props) {
       )}
       {reason && (
         <p id={`${id}-wrong`} className="mt-1.5 text-sm text-problem">
-          {t(`FieldCode.${reason}`)}
+          {t(reason === 'not-valid' && !isLong ? 'Form.notAName' : `FieldCode.${reason}`)}
         </p>
       )}
     </div>

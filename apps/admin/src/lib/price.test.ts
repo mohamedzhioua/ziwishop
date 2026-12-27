@@ -61,6 +61,24 @@ test.each([
   expect(priceFrom(typed, currency)).toBeNull()
 })
 
+// Some phones that are set to Arabic give only these digits, and their own sign for the decimals.
+test.each([
+  ['٥٩٫٩٠', 'EUR', 5990],
+  ['١٩٫٩٩٠', 'TND', 19990],
+  ['٠١٢٣٤٥٦٧٨٩', 'JPY', 123_456_789],
+  ['٥٩.٩٠', 'EUR', 5990],
+])('reads "%s", in Arabic digits, in %s as %i of its smallest coins', (typed, currency, amount) => {
+  expect(priceFrom(typed, currency)).toEqual({ amount, currency })
+})
+
+test.each([
+  ['one decimal too many', '١٫٢٥٠'],
+  ['the Arabic sign for thousands', '١٬٢٥٠'],
+  ['the digits of Persian', '۵۹٫۹۰'],
+])('takes a price with %s for none', (_, typed) => {
+  expect(priceFrom(typed, 'EUR')).toBeNull()
+})
+
 test('writes a price into its field with the sign of the language, so that it is read as the same price again', () => {
   const inField = (locale: Language, amount: number, currency: string) =>
     typedPrice(createFormatter({ locale }), { amount, currency })

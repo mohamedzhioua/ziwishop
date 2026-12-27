@@ -7,11 +7,12 @@ import { languages, rememberLanguage, type Language } from './languages'
 import { createAppRouter } from './router'
 
 const list = vi.fn<() => Promise<Response>>()
+const listProducts = vi.fn<() => Promise<Response>>()
 const save = vi.fn<(sent: unknown) => Promise<Response>>()
 
-const small = { id: 'id-small', name: 'S' }
-const medium = { id: 'id-medium', name: 'M' }
-const large = { id: 'id-large', name: 'L' }
+const small = { id: 'id-small', version: 1, name: 'S' }
+const medium = { id: 'id-medium', version: 3, name: 'M' }
+const large = { id: 'id-large', version: 1, name: 'L' }
 
 const sizes = (...sizes: SizeList['sizes']) => Promise.resolve(Response.json({ sizes } satisfies SizeList))
 const noAnswer = () => Promise.reject(new TypeError('Failed to fetch'))
@@ -24,10 +25,19 @@ function problem(status: 400 | 409, fields: WrongField[]) {
 
 beforeEach(() => {
   list.mockImplementation(() => sizes(small, medium, large))
-  const products: AdminProductList = { products: [], page: 1, size: 24, total: 0, mainLanguage: 'en' }
+  // One product, in the size S.
+  const names = (name: string) => (['ar', 'fr', 'en'] as const).map((language) => ({ language, name }))
+  const variants = [{ id: 'id-variant', size: 'S', code: 'COAT-S', price: null }]
+  const coat = {
+    id: 'id-coat',
+    texts: names('Coat').map((text) => ({ ...text, description: null })),
+    colours: [{ address: null, texts: names('Navy'), variants }],
+  }
+  const products: AdminProductList = { products: [coat], page: 1, size: 24, total: 1, mainLanguage: 'en' }
+  listProducts.mockImplementation(() => Promise.resolve(Response.json(products)))
   vi.stubGlobal('fetch', async (request: Request) => {
     if (request.method === 'PUT') return save(await request.json())
-    return request.url.endsWith('/sizes') ? list() : Response.json(products)
+    return request.url.endsWith('/sizes') ? list() : listProducts()
   })
   vi.stubGlobal('scrollTo', vi.fn())
 })
@@ -35,6 +45,7 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   list.mockReset()
+  listProducts.mockReset()
   save.mockReset()
   vi.unstubAllGlobals()
 })
@@ -73,9 +84,14 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
     expect(await screen.findByRole('heading', { level: 1, name: t('Menu.products') })).toBeDefined()
   })
 
-  test('sends the whole list in its new order, then shows what the API kept', async () => {
+  test('sends the whole list in its new order, then shows what the API kept, with its new versions', async () => {
     let arrive = () => {}
-    const kept = [small, { ...medium, name: 'Medium' }, { id: 'id-new', name: 'XL' }, large]
+    const kept = [
+      small,
+      { ...medium, version: 4, name: 'Medium' },
+      { id: 'id-new', version: 1, name: 'XL' },
+      { ...large, version: 2 },
+    ]
     save.mockImplementation(() => new Promise((done) => (arrive = () => done(sizes(...kept)))))
     await openSizes()
 
@@ -100,6 +116,11 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
     expect(names()).toEqual(['S', 'Medium', 'XL', 'L'])
     expect(button(t('Form.save'))).toBeNull()
     expect(save.mock.calls).toEqual([[{ sizes: [small, { ...medium, name: 'Medium' }, { name: ' XL ' }, large] }]])
+
+    type(1, 'Small')
+    press(t('Form.save'))
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect(save.mock.lastCall).toEqual([{ sizes: [{ ...small, name: 'Small' }, ...kept.slice(1)] }])
   })
 
   test.each([400, 409] as const)(
@@ -115,9 +136,11 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
       type(2, 'S')
       press(t('Form.save'))
 
-      expect(await screen.findByText(t('Form.refused'))).toBeDefined()
+      const line = await screen.findByText(t('Form.refused'))
       expect(names()).toEqual(['S', 'S', 'L'])
       expect(document.activeElement).toBe(field(2, t('FieldCode.taken')))
+      // The keyboard came to that field, so the line does not say its reason too.
+      expect(line.textContent.trim()).toBe(t('Form.refused'))
       expect(field(3, t('FieldCode.too-long')).getAttribute('aria-invalid')).toBe('true')
       expect(field(1).getAttribute('aria-invalid')).toBe('false')
 
@@ -129,6 +152,28 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
       expect(field(2, t('FieldCode.too-long'))).toBeDefined()
     },
   )
+
+  test('says the reason in the line too when the wrong field has the keyboard already', async () => {
+    save.mockImplementation(() => problem(409, [{ field: '/sizes/1/name', code: 'taken' }]))
+    await openSizes()
+    type(2, 'S')
+    // Whoever presses Enter is in the field and stays there. A screen reader reads only a field that the keyboard comes to.
+    field(2).focus()
+    fireEvent.submit(field(2))
+
+    const line = await screen.findByText(t('Form.refused'))
+    expect(document.activeElement).toBe(field(2, t('FieldCode.taken')))
+    expect(line.textContent).toBe(`${t('Form.refused')} ${t('FieldCode.taken')}`)
+  })
+
+  test('says that a name needs a letter or a digit', async () => {
+    save.mockImplementation(() => problem(400, [{ field: '/sizes/1/name', code: 'not-valid' }]))
+    await openSizes()
+    type(2, '–')
+    press(t('Form.save'))
+    expect(await screen.findByText(t('Form.notAName'))).toBeDefined()
+    expect(document.activeElement).toBe(field(2, t('Form.notAName')))
+  })
 
   test('says that somebody else changed the list, keeps what was typed, and opens the new list when asked', async () => {
     save.mockImplementation(() => problem(409, [{ field: '/sizes', code: 'changed' }]))
@@ -142,11 +187,28 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
     // It would be refused again.
     expect(button(t('Form.save'))).toBeNull()
 
-    list.mockImplementation(() => sizes(small, medium, large, { id: 'id-other', name: 'XL' }))
+    list.mockImplementation(() => sizes(small, medium, large, { id: 'id-other', version: 1, name: 'XL' }))
     press(t('Form.openNew'))
     expect(await screen.findByDisplayValue('XL')).toBeDefined()
     expect(names()).toEqual(['S', 'M', 'L', 'XL'])
     expect(screen.queryByText(t('Form.changed'))).toBeNull()
+  })
+
+  test('asks for the list of products again after a save, and never shows the old name of a size there', async () => {
+    save.mockImplementation(() => sizes({ ...small, version: 2, name: 'Small' }, medium, large))
+    await open('/products')
+    expect(await screen.findByRole('cell', { name: 'S' })).toBeDefined()
+    fireEvent.click(screen.getByRole('link', { name: t('Sizes.title') }))
+    await screen.findByDisplayValue('S')
+    type(1, 'Small')
+    press(t('Form.save'))
+    expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+
+    listProducts.mockImplementation(() => new Promise(() => {}))
+    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: t('Menu.products') }))
+    await screen.findByRole('heading', { level: 1, name: t('Menu.products') })
+    expect(screen.getByText(t('List.loading'))).toBeDefined()
+    expect(screen.queryByRole('table')).toBeNull()
   })
 
   test('says that a save without an answer is not certain, and sends it again', async () => {
