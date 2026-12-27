@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cdad71fe860d5bfb1d305381935fb3d557ca0f00ad82965bda8fcc85f33c9db9'>;
+  StorageHashBase<'e2fe7133ada9232ece846c48a4c439a684110d7ea8b5a0f7d476941e50351831'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -350,7 +350,9 @@ export namespace Models {
     readonly [RelationKeys]?: 'variant';
   };
   export type public_Product = {
+    firstShownAt: FieldOutputTypes['public']['Product']['firstShownAt'];
     id: FieldOutputTypes['public']['Product']['id'];
+    isShown: FieldOutputTypes['public']['Product']['isShown'];
     version: FieldOutputTypes['public']['Product']['version'];
     colours: public_Colour[];
     texts: public_ProductText[];
@@ -375,6 +377,7 @@ export namespace Models {
   export type public_Variant = {
     code: FieldOutputTypes['public']['Variant']['code'];
     colourId: FieldOutputTypes['public']['Variant']['colourId'];
+    forSale: FieldOutputTypes['public']['Variant']['forSale'];
     id: FieldOutputTypes['public']['Variant']['id'];
     sizeId: FieldOutputTypes['public']['Variant']['sizeId'];
     colour: public_Colour;
@@ -575,11 +578,28 @@ type ContractBase = Omit<
             };
             readonly product: {
               columns: {
+                readonly first_shown_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly is_shown: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly version: {
@@ -692,6 +712,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly for_sale: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -937,9 +967,21 @@ type ContractBase = Omit<
           };
           readonly Product: {
             readonly fields: {
+              readonly firstShownAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isShown: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly version: {
                 readonly nullable: false;
@@ -974,7 +1016,9 @@ type ContractBase = Omit<
               readonly table: 'product';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly firstShownAt: { readonly column: 'first_shown_at' };
                 readonly id: { readonly column: 'id' };
+                readonly isShown: { readonly column: 'is_shown' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -1076,6 +1120,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly forSale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -1114,6 +1162,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly code: { readonly column: 'code' };
                 readonly colourId: { readonly column: 'colour_id' };
+                readonly forSale: { readonly column: 'for_sale' };
                 readonly id: { readonly column: 'id' };
                 readonly sizeId: { readonly column: 'size_id' };
               };

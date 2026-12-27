@@ -50,6 +50,25 @@
     "mainLanguage": "main language",
     "missing": "Missing"
   },
+  "ProductState": {
+    "not-shown": "Not shown yet",
+    "in-shop": "In the shop",
+    "hidden": "Hidden",
+    "nothingToShow": "The shop cannot show any of its colours."
+  },
+  "InShop": {
+    "title": "Shop",
+    "show": "Show in the shop",
+    "hide": "Hide",
+    "first": "Check the names in the main language first. The addresses in the shop are made from them and never change afterwards.",
+    "unsaved": "Save or discard your changes first. Then you can show the product in the shop.",
+    "working": "One moment…",
+    "shown": "Shown. It can take a few minutes until everybody sees it.",
+    "hidden": "Hidden. It can take a few minutes until it is gone from the shop.",
+    "needsNames": "It cannot be shown yet. The product and each of its colours need a name in the main language.",
+    "needsColour": "It cannot be shown yet. It needs at least one colour with a size that is for sale and has a price.",
+    "notCertain": "It is not certain that this was done. Press again."
+  },
   "Colours": {
     "title": "Colours",
     "about": "The shop shows the colours in this order.",
@@ -58,6 +77,9 @@
     "down": "Move colour {place} down",
     "remove": "Remove colour {place}",
     "add": "Add a colour"
+  },
+  "ColourNeed": {
+    "size-for-sale": "The shop cannot show this colour: no size with a price is for sale."
   },
   "Sizes": {
     "title": "Sizes",
@@ -69,13 +91,14 @@
     "add": "Add a size"
   },
   "Variants": {
-    "saved": "A saved size cannot be unticked.",
+    "saved": "A saved size cannot be unticked. Tick “No longer sold” in the table instead.",
     "list": "Add a size to the list (new tab)",
     "empty": "The list of sizes is still empty.",
     "price": "Price ({currency})",
     "notACode": "A code has letters from A to Z, digits and . _ / - but no space.",
     "notAPrice": "This is not a price. Write for example {example}.",
-    "smallestPrice": "The price must be at least {smallest}."
+    "smallestPrice": "The price must be at least {smallest}.",
+    "noLongerSold": "No longer sold"
   },
   "List": {
     "loading": "Loading…",

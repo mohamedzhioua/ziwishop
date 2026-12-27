@@ -13,7 +13,7 @@ export class ShopProductsController {
   constructor(private readonly catalogue: CatalogueService) {}
 
   @Get()
-  @ApiOkResponse({ type: ShopProductList, description: 'The products that have a price today.' })
+  @ApiOkResponse({ type: ShopProductList, description: 'The products in the shop.' })
   list(@Query({ schema: listQuery }) { language, page, size }: z.infer<typeof listQuery>): Promise<ShopProductList> {
     return this.catalogue.shopList(language, page, size, new Date())
   }

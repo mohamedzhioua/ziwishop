@@ -27,11 +27,12 @@ beforeEach(() => {
   list.mockImplementation(() => sizes(small, medium, large))
   // One product, in the size S.
   const names = (name: string) => (['ar', 'fr', 'en'] as const).map((language) => ({ language, name }))
-  const variants = [{ id: 'id-variant', size: 'S', code: 'COAT-S', price: null }]
-  const coat = {
+  const variants = [{ id: 'id-variant', size: 'S', code: 'COAT-S', price: null, forSale: true }]
+  const coat: AdminProductList['products'][number] = {
     id: 'id-coat',
+    state: 'not-shown',
     texts: names('Coat').map((text) => ({ ...text, description: null })),
-    colours: [{ address: null, texts: names('Navy'), variants }],
+    colours: [{ address: null, missing: ['size-for-sale'], texts: names('Navy'), variants }],
   }
   const products: AdminProductList = { products: [coat], page: 1, size: 24, total: 1, mainLanguage: 'en' }
   listProducts.mockImplementation(() => Promise.resolve(Response.json(products)))

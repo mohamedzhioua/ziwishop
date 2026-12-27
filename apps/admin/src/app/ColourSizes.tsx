@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { FieldCode, Size } from '@ziwishop/api-client'
+import type { ReactNode } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
 import { priceFrom, typedPrice } from '../lib/price'
 import type { SentVariant } from './productQuery'
@@ -88,7 +89,7 @@ export function ColourSizes({ id, sizes, currency, variants, sent, reason, onCha
           </thead>
           <tbody>
             {variants.map((variant, at) => {
-              const { sizeId, code, price, typed } = variant
+              const { sizeId, code, price, typed, forSale } = variant
               const row = `${id}-${sizeId}`
               // A reason belongs to the value that was sent, and goes away when that one is changed.
               const sentAt = sent?.findIndex((one) => one.sizeId === sizeId) ?? -1
@@ -110,7 +111,20 @@ export function ColourSizes({ id, sizes, currency, variants, sent, reason, onCha
                       wrongCode === 'not-valid' ? t('Variants.notACode') : wrongCode && t(`FieldCode.${wrongCode}`)
                     }
                     onChange={(code) => onChange(variants.with(at, { ...variant, code }))}
-                  />
+                  >
+                    {variant.id && (
+                      <label className="flex min-h-11 items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={!forSale}
+                          onChange={() => onChange(variants.with(at, { ...variant, forSale: !forSale }))}
+                          aria-labelledby={`${row}-gone ${row}`}
+                          className="size-5 shrink-0 accent-ink"
+                        />
+                        <span id={`${row}-gone`}>{t('Variants.noLongerSold')}</span>
+                      </label>
+                    )}
+                  </VariantField>
                   <VariantField
                     id={`${row}-price`}
                     labels={`${id}-price ${row}`}
@@ -145,9 +159,11 @@ interface FieldProps {
   value: string
   reason?: string
   onChange: (value: string) => void
+  /** What stands beside it, or below it where there is no room. */
+  children?: ReactNode
 }
 
-function VariantField({ id, labels, isPrice, value, reason, onChange }: FieldProps) {
+function VariantField({ id, labels, isPrice, value, reason, onChange, children }: FieldProps) {
   // What the keyboard of a phone does: digits for a price, and for a code capitals and no word in its place.
   const keyboard = isPrice
     ? ({ inputMode: 'decimal' } as const)
@@ -155,16 +171,19 @@ function VariantField({ id, labels, isPrice, value, reason, onChange }: FieldPro
 
   return (
     <td className="py-1 ps-2">
-      <input
-        {...keyboard}
-        dir="ltr"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-labelledby={labels}
-        aria-invalid={reason !== undefined}
-        aria-describedby={reason && `${id}-wrong`}
-        className="min-h-11 w-full rounded border border-line bg-panel px-2 aria-invalid:border-problem md:px-3"
-      />
+      <div className="flex flex-wrap items-center gap-x-4">
+        <input
+          {...keyboard}
+          dir="ltr"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-labelledby={labels}
+          aria-invalid={reason !== undefined}
+          aria-describedby={reason && `${id}-wrong`}
+          className="min-h-11 min-w-0 flex-1 basis-36 rounded border border-line bg-panel px-2 aria-invalid:border-problem md:max-w-52 md:px-3"
+        />
+        {children}
+      </div>
       {reason && (
         <p id={`${id}-wrong`} className="mt-1 text-sm text-problem">
           {reason}

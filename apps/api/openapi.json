@@ -60,7 +60,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The products that have a price today.",
+            "description": "The products in the shop.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopProductList" } } }
           },
           "default": {
@@ -115,7 +115,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Every product, also one without a price.",
+            "description": "Every product, also one that is not in the shop.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProductList" } } }
           },
           "default": {
@@ -155,7 +155,7 @@
         },
         "responses": {
           "201": {
-            "description": "The new product. The shop does not show it yet.",
+            "description": "The new product. It is not in the shop yet.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
           },
           "default": {
@@ -272,7 +272,8 @@
                                   "currency": { "type": "string", "minLength": 1, "maxLength": 3 }
                                 },
                                 "required": ["amount", "currency"]
-                              }
+                              },
+                              "forSale": { "type": "boolean" }
                             },
                             "required": ["sizeId", "code", "price"]
                           }
@@ -290,6 +291,62 @@
         "responses": {
           "200": {
             "description": "The product as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      }
+    },
+    "/api/admin/products/{id}/show": {
+      "put": {
+        "operationId": "AdminProducts_show",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The product is in the shop. It is refused (409) with everything that is missing.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      }
+    },
+    "/api/admin/products/{id}/hide": {
+      "put": {
+        "operationId": "AdminProducts_hide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The product is in no answer to the shop any more.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
           },
           "default": {
@@ -506,6 +563,11 @@
         },
         "required": ["name", "description", "colour", "otherColours", "mainLanguage", "inMainLanguage"]
       },
+      "ProductState": {
+        "type": "string",
+        "enum": ["not-shown", "in-shop", "hidden"],
+        "description": "What staff said last. In the shop, buyers see each colour that misses nothing."
+      },
       "ProductText": {
         "type": "object",
         "properties": {
@@ -514,6 +576,11 @@
           "description": { "type": "string", "nullable": true }
         },
         "required": ["language", "name", "description"]
+      },
+      "ColourNeed": {
+        "type": "string",
+        "enum": ["size-for-sale"],
+        "description": "What the shop needs before it can show this colour. A size for sale has a price today."
       },
       "ColourText": {
         "type": "object",
@@ -534,9 +601,13 @@
             "description": "Null: no price holds today, so the shop does not show it.",
             "type": "object",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "forSale": {
+            "type": "boolean",
+            "description": "False: it is no longer sold. The shop leaves it out, and nobody else gets its code."
           }
         },
-        "required": ["id", "size", "code", "price"]
+        "required": ["id", "size", "code", "price", "forSale"]
       },
       "AdminColour": {
         "type": "object",
@@ -545,7 +616,12 @@
             "type": "string",
             "nullable": true,
             "example": "merino-crew-neck-navy",
-            "description": "Null: staff added this colour, and the shop does not show it yet."
+            "description": "Null: nobody has shown the product since this colour was added. The next \"show\" makes one."
+          },
+          "missing": {
+            "type": "array",
+            "description": "What the shop needs before it can show this colour. A size for sale has a price today.",
+            "items": { "$ref": "#/components/schemas/ColourNeed" }
           },
           "texts": {
             "description": "One for each language, also where the text is missing.",
@@ -558,12 +634,16 @@
             "items": { "$ref": "#/components/schemas/AdminVariant" }
           }
         },
-        "required": ["address", "texts", "variants"]
+        "required": ["address", "missing", "texts", "variants"]
       },
       "AdminListedProduct": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
+          "state": {
+            "description": "What staff said last. In the shop, buyers see each colour that misses nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/ProductState" }]
+          },
           "texts": {
             "description": "One for each language, also where a text is missing.",
             "type": "array",
@@ -571,7 +651,7 @@
           },
           "colours": { "type": "array", "items": { "$ref": "#/components/schemas/AdminColour" } }
         },
-        "required": ["id", "texts", "colours"]
+        "required": ["id", "state", "texts", "colours"]
       },
       "AdminProductList": {
         "type": "object",
@@ -606,14 +686,23 @@
             "description": "Null: none holds today in the currency of the shop.",
             "type": "object",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "forSale": {
+            "type": "boolean",
+            "description": "False: it is no longer sold. The shop leaves it out, and nobody else gets its code."
           }
         },
-        "required": ["id", "sizeId", "code", "price"]
+        "required": ["id", "sizeId", "code", "price", "forSale"]
       },
       "Colour": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
+          "missing": {
+            "type": "array",
+            "description": "What the shop needs before it can show this colour. A size for sale has a price today.",
+            "items": { "$ref": "#/components/schemas/ColourNeed" }
+          },
           "texts": {
             "description": "One for each language, also where the text is missing.",
             "type": "array",
@@ -625,7 +714,7 @@
             "items": { "$ref": "#/components/schemas/Variant" }
           }
         },
-        "required": ["id", "texts", "variants"]
+        "required": ["id", "missing", "texts", "variants"]
       },
       "AdminProduct": {
         "type": "object",
@@ -635,6 +724,10 @@
             "type": "integer",
             "example": 1,
             "description": "Goes up with each save. A save sends back the one it opened."
+          },
+          "state": {
+            "description": "What staff said last. In the shop, buyers see each colour that misses nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/ProductState" }]
           },
           "texts": {
             "description": "One for each language, also where a text is missing.",
@@ -656,7 +749,7 @@
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "texts", "colours", "currency", "mainLanguage"]
+        "required": ["id", "version", "state", "texts", "colours", "currency", "mainLanguage"]
       },
       "Size": {
         "type": "object",

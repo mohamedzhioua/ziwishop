@@ -8,6 +8,7 @@ import { FormPage } from './FormPage'
 import { languages, type Language } from './languages'
 import { Name } from './Name'
 import { ProductColours } from './ProductColours'
+import { ProductInShop } from './ProductInShop'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
 import { ProductTexts } from './ProductTexts'
 import { sizesQuery } from './sizesQuery'
@@ -28,24 +29,29 @@ export function ProductPage({ id }: { id: string }) {
       queryKey={productQuery(id).queryKey}
       failed={t('Page.failed')}
     >
-      {(openAgain) =>
-        product &&
-        sizes.data && (
-          <Form stored={product} saving={productSave} onDiscard={openAgain} className="max-w-2xl">
+      {(openAgain) => {
+        if (!product || !sizes.data) return
+        const { id, version, texts, colours, mainLanguage, currency } = product
+        return (
+          <Form
+            // Only what a save sends. Whether it is in the shop can change while somebody types, and is no typed work.
+            stored={{ id, version, texts, colours }}
+            saving={productSave}
+            onDiscard={openAgain}
+            className="max-w-2xl xl:max-w-248"
+          >
             {(form) => (
-              <>
-                <ProductTexts {...form} mainLanguage={product.mainLanguage} />
-                <ProductColours
-                  {...form}
-                  mainLanguage={product.mainLanguage}
-                  currency={product.currency}
-                  sizes={sizes.data.sizes}
-                />
-              </>
+              <div className="xl:grid xl:grid-cols-[minmax(0,42rem)_18rem] xl:items-start xl:gap-8">
+                <div>
+                  <ProductTexts {...form} mainLanguage={mainLanguage} />
+                  <ProductColours {...form} mainLanguage={mainLanguage} currency={currency} sizes={sizes.data.sizes} />
+                </div>
+                <ProductInShop product={product} unsaved={form.unsaved} />
+              </div>
             )}
           </Form>
         )
-      }
+      }}
     </FormPage>
   )
 }

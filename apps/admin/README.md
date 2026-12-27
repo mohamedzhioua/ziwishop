@@ -7,8 +7,9 @@ TanStack Query.
 
 Today it has eleven pages, in Arabic, French and English. Products lists every product with its variants. From there staff
 come to three more: a product, where they write its name and its description in the three languages, add, name and sort its
-colours, and give each colour its sizes with a code and a price; a new product; and Sizes, where they add, rename and sort
-the sizes that all products share. Home shows whether the API runs, and the other six say which step builds them.
+colours, give each colour its sizes with a code and a price, and show it in the shop or hide it; a new product; and Sizes,
+where they add, rename and sort the sizes that all products share. Home shows whether the API runs, and the other six say
+which step builds them.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
 | Path                                                     | Job                                                                                       |
@@ -23,6 +24,8 @@ the sizes that all products share. Home shows whether the API runs, and the othe
 | `src/app/ProductPage.tsx`, `src/app/productQuery.ts`     | A product and a new one, and what these two pages ask and save                            |
 | `src/app/ProductTexts.tsx`, `src/app/ProductColours.tsx` | The texts and the colours of a product. Each part of its page is a file of its own        |
 | `src/app/ColourSizes.tsx`                                | The sizes of one colour, ticked in the shared list, each with its code and its price      |
+| `src/app/ProductInShop.tsx`                              | "Show in the shop" and "Hide", beside the form of a product                               |
+| `src/app/ProductState.tsx`                               | The word that holds for a product: not shown yet, in the shop, hidden                     |
 | `src/app/TextField.tsx`                                  | One text in one language, on one line or on several                                       |
 | `src/app/SortedRows.tsx`                                 | Rows that staff add and sort, with their buttons: the sizes, and the colours of a product |
 | `src/app/Name.tsx`                                       | A name in the language of the reader, or else in the main one                             |
@@ -68,4 +71,7 @@ not run and say so.
 - **A form says "It is not certain that this was saved"**: the API failed, or gave no answer in five seconds. Then it may
   still have saved. Saving again is safe: when the first try did arrive, the second one is refused. Only a new product would
   then be there twice, so look in the list first.
+- **A hidden product still opens in the shop**: a page that was kept shows it until a minute is over and somebody has opened
+  that page once more, and a browser that had it for up to five minutes longer
+  ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).
 - **A new page is not in the menu**: the menu is a list of its own, `src/app/menu.ts`.

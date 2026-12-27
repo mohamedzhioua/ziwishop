@@ -6,6 +6,9 @@ import type {
   AdminProductsAddData,
   AdminProductsAddErrors,
   AdminProductsAddResponses,
+  AdminProductsHideData,
+  AdminProductsHideErrors,
+  AdminProductsHideResponses,
   AdminProductsListData,
   AdminProductsListErrors,
   AdminProductsListResponses,
@@ -15,6 +18,9 @@ import type {
   AdminProductsSaveData,
   AdminProductsSaveErrors,
   AdminProductsSaveResponses,
+  AdminProductsShowData,
+  AdminProductsShowErrors,
+  AdminProductsShowResponses,
   AdminSizesListData,
   AdminSizesListErrors,
   AdminSizesListResponses,
@@ -123,6 +129,22 @@ export const adminProductsSave = <ThrowOnError extends boolean = false>(
       'Content-Type': 'application/json',
       ...options.headers,
     },
+  })
+
+export const adminProductsShow = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsShowData, ThrowOnError>,
+): RequestResult<AdminProductsShowResponses, AdminProductsShowErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminProductsShowResponses, AdminProductsShowErrors, ThrowOnError>({
+    url: '/api/admin/products/{id}/show',
+    ...options,
+  })
+
+export const adminProductsHide = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsHideData, ThrowOnError>,
+): RequestResult<AdminProductsHideResponses, AdminProductsHideErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminProductsHideResponses, AdminProductsHideErrors, ThrowOnError>({
+    url: '/api/admin/products/{id}/hide',
+    ...options,
   })
 
 export const adminSizesList = <ThrowOnError extends boolean = false>(

@@ -89,6 +89,34 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.deepEqual([await code.inputValue(), await price.inputValue()], [`KFT-${word.toUpperCase()}`, '59.90'])
   })
 
+  test('a product opens in the shop once staff show it. One that they hide before anybody opened it is "not found"', async () => {
+    const [name, hiddenName] = [`Kaftan ${word}`, `Kaftan قفطان ${word}`]
+    await api.fill('second', word)
+    const page = await staff.newPage()
+    const products = page.getByRole('table', { name: 'Products' })
+    const ofProduct = (name) => products.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
+    const visitor = await buyer.newPage()
+    const open = (language, address) => visitor.goto(`${shop.origin}/${language}/products/${address}`)
+
+    await page.goto(`${admin.origin}/products`)
+    await ofProduct(name).getByText('Not shown yet').waitFor()
+    await products.getByRole('link', { name, exact: true }).click()
+    await page.getByRole('button', { name: 'Show in the shop' }).click()
+    await page.getByText('Shown. It can take a few minutes until everybody sees it.').waitFor()
+    await page.getByRole('main').getByRole('link', { name: 'Products' }).click()
+    await ofProduct(name).getByText('In the shop').waitFor()
+
+    await products.getByRole('link', { name: hiddenName, exact: true }).click()
+    await page.getByRole('button', { name: 'Hide' }).click()
+    await page.getByText('Hidden. It can take a few minutes until it is gone from the shop.').waitFor()
+
+    await open('fr', `kaftan-${word}-navy`)
+    await visitor.getByRole('heading', { level: 1, name }).waitFor()
+    const { NotFound } = texts('ar')
+    assert.equal((await open('ar', `kaftan-قفطان-${word}-white`)).status(), 404)
+    assert.deepEqual(await read(visitor, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
+  })
+
   test('staff who press "back" are asked before typed work is lost, and Escape keeps it as if nothing had happened', async () => {
     const page = await staff.newPage()
     const address = `${admin.origin}/products/new`

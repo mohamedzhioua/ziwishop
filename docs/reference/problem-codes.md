@@ -16,17 +16,17 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 
 ## By status, today
 
-| Status | When the API sends it                                                                       | Tested |
-| ------ | ------------------------------------------------------------------------------------------- | ------ |
-| 400    | The address or the request itself cannot be read                                            | yes    |
-| 404    | No route has this address, no product that is sold has it, or none in the admin has this id | yes    |
-| 408    | The request did not arrive in time                                                          | no     |
-| 413    | The request carries more than 1 MB                                                          | yes    |
-| 414    | A part of the address is longer than 100 characters. No product has such an address         | yes    |
-| 415    | The body of the request is no JSON                                                          | yes    |
-| 431    | The head of the request is too large                                                        | no     |
-| 500    | Something failed inside                                                                     | yes    |
-| 503    | `/api/health/ready` only: the database does not answer                                      | yes    |
+| Status | When the API sends it                                                                      | Tested |
+| ------ | ------------------------------------------------------------------------------------------ | ------ |
+| 400    | The address or the request itself cannot be read                                           | yes    |
+| 404    | No route has this address, no product in the shop has it, or none in the admin has this id | yes    |
+| 408    | The request did not arrive in time                                                         | no     |
+| 413    | The request carries more than 1 MB                                                         | yes    |
+| 414    | A part of the address is longer than 100 characters. No product has such an address        | yes    |
+| 415    | The body of the request is no JSON                                                         | yes    |
+| 431    | The head of the request is too large                                                       | no     |
+| 500    | Something failed inside                                                                    | yes    |
+| 503    | `/api/health/ready` only: the database does not answer                                     | yes    |
 
 ## With a type of their own
 
@@ -55,8 +55,8 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 
 - Each entry has the field and a **code**. For a parameter the field is its name. For a value in a body it is the path to it,
   written as a JSON Pointer (RFC 6901): `/variants/3/price` is the price of the fourth variant, because counting starts at 0.
-  Inside a name `~` is written `~0` and `/` is written `~1`. An empty field is the body itself. The list names every wrong
-  value, not only the first.
+  Inside a name `~` is written `~0` and `/` is written `~1`. An empty field is the body itself. "Show" has no body: its
+  fields are those of a save of this product. The list names every wrong value, not only the first.
 - The code says why, in one or two English words that never change. A front turns it into a sentence in the reader's language,
   beside the field.
 - The codes are a closed list in the contract, `FieldCode`. A front without words for one of them fails its type check.
@@ -64,7 +64,7 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 
 | Code                 | It means                                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `missing`            | Nothing was sent                                                                                                            |
+| `missing`            | Nothing was sent. When staff show a product: it is not there yet, such as a name or a size for sale                         |
 | `unknown`            | The value is not one of those that are allowed, such as a language the shop does not have or a size that is not in its list |
 | `not-a-whole-number` | It must be a number without a fraction                                                                                      |
 | `too-small`          | The number is below the smallest one allowed                                                                                |

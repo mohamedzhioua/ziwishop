@@ -12,12 +12,15 @@ capabilities {
 
 // ---- Module catalogue ----
 
-// `version` goes up with each save (docs/adr/0029).
+// `version` goes up with each save (docs/adr/0029). `firstShownAt` is written once, when staff show the product for the
+// first time, and stays when they hide it.
 model Product {
-  id      Uuid          @id @default(sql`uuidv7()`)
-  version Int           @default(1)
-  texts   ProductText[]
-  colours Colour[]
+  id           Uuid          @id @default(sql`uuidv7()`)
+  version      Int           @default(1)
+  isShown      Boolean       @default(false) @map("is_shown")
+  firstShownAt DateTime?     @map("first_shown_at")
+  texts        ProductText[]
+  colours      Colour[]
 
   @@map("product")
 }
@@ -35,7 +38,7 @@ model ProductText {
 }
 
 // `place` sorts the colours of a product. Those from before it was here all have 0, and then the oldest comes first.
-// `address` is empty for a colour that the shop has never shown.
+// `address` is empty until staff show the product. Then it never changes (docs/adr/0023).
 model Colour {
   id        Uuid         @id @default(sql`uuidv7()`)
   productId Uuid         @map("product_id")
@@ -69,13 +72,15 @@ model Size {
   @@map("size")
 }
 
+// `forSale` is false for one that is no longer sold. Nothing deletes it, and nobody else gets its code.
 model Variant {
-  id       Uuid   @id @default(sql`uuidv7()`)
-  colourId Uuid   @map("colour_id")
-  sizeId   Uuid   @map("size_id")
-  code     String @unique
-  colour   Colour @relation(fields: [colourId], references: [id], index: false)
-  size     Size   @relation(fields: [sizeId], references: [id])
+  id       Uuid    @id @default(sql`uuidv7()`)
+  colourId Uuid    @map("colour_id")
+  sizeId   Uuid    @map("size_id")
+  code     String  @unique
+  forSale  Boolean @default(true) @map("for_sale")
+  colour   Colour  @relation(fields: [colourId], references: [id], index: false)
+  size     Size    @relation(fields: [sizeId], references: [id])
 
   @@unique([colourId, sizeId])
   @@map("variant")

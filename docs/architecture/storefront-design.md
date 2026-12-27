@@ -76,7 +76,7 @@ widths. The page names all four, and the browser takes the one that fits. Next.j
 
 | What happened                            | What the buyer sees                                   | Status | Kept |
 | ---------------------------------------- | ----------------------------------------------------- | ------ | ---- |
-| No product has this address              | "Not found", with a link home                         | 404    | yes  |
+| No product in the shop has this address  | "Not found", with a link home                         | 404    | yes  |
 | The API is down, the page was kept       | The page                                              | 200    | yes  |
 | The API is down, the page was never made | That it does not open now, with a button to try again | 500    | no   |
 | The API needs more than 3 seconds        | The same as when it is down                           | 500    | no   |

@@ -24,11 +24,11 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has ten **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+**Today** it has twelve **routes**. A route is one thing to ask for, with its address. Two say how the API is:
 `GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Two show
-products to the shop: a list, and one product. Four are for products in the admin: a list, one product, a new one with
-`POST`, and a save with `PUT`. Two are for the list of sizes: the admin reads it, and saves it with `PUT`. The modules
-`catalogue` and `pricing` have begun.
+products to the shop: a list, and one product. Six are for products in the admin: a list, one product, a new one with
+`POST`, and with `PUT` a save, "show" and "hide". Two are for the list of sizes: the admin reads it, and saves it with
+`PUT`. The modules `catalogue` and `pricing` have begun.
 
 ## 2. Modules: what each owns and may use
 
@@ -170,8 +170,8 @@ A **transaction** is a group of changes that the database makes together or not 
   want five pieces get five ([orders and stock](order-and-stock.md)).
 - **Two saves that meet** go through `save()` in `src/database/database.ts`. When the database refuses one, as when both
   bring the same code, that whole transaction is done again, at most three times. It then sees what the other wrote (0029).
-- **What has one version, such as a product, raises it before anything else.** That takes the row: a second save of the same
-  product waits, and finds an old number then. What a rule reads of it is read after that. No other product is in the way.
+- **What has one version, such as a product, raises it first.** That takes the row: a second save waits, then finds an old
+  number. What a rule reads is read after that. "Show" and "hide" only take the row, so an open page can still be saved.
 - **A rule about a whole list,** such as the sizes, asks for PostgreSQL's strictest level, `Serializable`: no version covers
   the list, and what was read of it must still be true at the end. Every save of that list has to ask for it.
 

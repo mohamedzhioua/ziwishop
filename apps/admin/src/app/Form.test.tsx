@@ -12,9 +12,15 @@ const names = (name: string) => (['ar', 'fr', 'en'] as const).map((language) => 
 const product = (id: string, version: number, name: string): AdminProduct => ({
   id,
   version,
+  state: 'in-shop',
   texts: names(name).map((text) => ({ ...text, description: null })),
   colours: [
-    { id: 'id-navy', texts: names('Navy'), variants: [{ id: 'id-1', sizeId: 'id-s', code: 'KFT-S', price: null }] },
+    {
+      id: 'id-navy',
+      missing: ['size-for-sale'],
+      texts: names('Navy'),
+      variants: [{ id: 'id-1', sizeId: 'id-s', code: 'KFT-S', price: null, forSale: true }],
+    },
   ],
   currency: 'EUR',
   mainLanguage: 'en',
@@ -126,6 +132,17 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
           type('Typed', empty)
           type('', empty)
         }
+      },
+    ],
+    [
+      'what was typed was taken away again, and the product was hidden meanwhile',
+      async () => {
+        const hidden: AdminProduct = { ...product('id-kaftan', 1, 'Kaftan'), state: 'hidden' }
+        save.mockImplementation(() => Promise.resolve(Response.json(hidden)))
+        type('Typed')
+        press(t('InShop.hide'))
+        await screen.findByText(t('InShop.hidden'))
+        type('Kaftan')
       },
     ],
     [

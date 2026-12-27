@@ -14,6 +14,8 @@ export interface FormFields<Values> {
   /** What was sent with the last save, and what was wrong in it. */
   sent?: Values
   wrong: WrongField[]
+  /** Whether something was typed that the API does not hold yet. */
+  unsaved: boolean
 }
 
 interface Props<Values, Kept> {
@@ -81,7 +83,13 @@ export function Form<Values, Kept>(props: Props<Values, Kept>) {
       <form onSubmit={send} autoComplete="off" className={`mt-4 ${className}`}>
         {/* The margin keeps what has the keyboard above the bar, which stands over the end of the page. */}
         <div aria-busy={save.isPending} className="**:scroll-mb-48 aria-busy:opacity-60">
-          {children({ values: typed ?? stored, change, sent: save.variables, wrong: wrongFields(save.error) })}
+          {children({
+            values: typed ?? stored,
+            change,
+            sent: save.variables,
+            wrong: wrongFields(save.error),
+            unsaved,
+          })}
         </div>
         <SaveBar save={save} typed={typed !== undefined} isNew={isNew} onDiscard={onDiscard} />
       </form>

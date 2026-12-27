@@ -60,8 +60,8 @@ categories and size guides, each text in three languages. The shop shows them th
 
 Each pull request from this one branch is read by somebody who did not build it. It is opened only when it is read and ready,
 and merged as soon as GitHub is green, so none stays open. The owner said on 2026-12-27: "i said always merge urself".
-Number 3 brought slices 1 to 3, and the next one brings 4 and 5 with their repairs. Then there is one about every four
-slices: after 9, 13, 17, 21 and 25. The step is released once, at the end.
+Numbers 3 and 4 brought slices 1 to 5 with their repairs. Then there is one about every four slices: after 9, 13, 17, 21
+and 25. The step is released once, at the end.
 
 **In every slice:** the test is seen failing first. The database tests run. `pnpm verify` is green. A screen that changes
 is opened in three languages, at 390 and at 1440 pixels, and gets its picture. The builder compares
@@ -262,29 +262,17 @@ who save at once (0029), and how long a browser may keep a page (0030).
 
 ## Log
 
-One line for each slice, two at most. What a slice decided stands on the page of its part, and in its commit.
+One line for each entry, at most 125 characters, the date first. What a slice decided stands on the page of its part.
 
-- 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
-- 2026-12-26, from the review in plan 11 and owner decision 0007: the menu has New here and gets Sale in plan 06; a product
-  can be hidden (Q12); Q3 and Q4 are built as suggested; the facts for search engines (S22) come here.
-- 2026-12-27, read against the code of plan 01: 25 small slices for the 8 big ones. The list pages come after the pictures,
-  the facts for search engines after what they name. A price from a later day on leaves this plan.
-- 2026-12-27, from the review before the approval (Opus 5.5, in Fable's seat): build it, with twelve corrections that are in
-  this text.
-- 2026-12-27, slice 1: the form and the refusal at its field. A surprise: an answer from before a save brought the old list
-  back onto the page.
-- 2026-12-27, slice 2: a save runs at the usual level of PostgreSQL, because at the strictest one saves of different products
-  refused each other. Only rows that no version covers ask for the strictest: the sizes, and the tree in slice 14.
-- 2026-12-27, slice 3: the browser test passes in Chrome and in Edge. The tests of the fronts copy one built database that
-  stays on the server. A surprise: the contract and the version of Prisma decide what is in it, not the migrations alone.
-- 2026-12-27, slice 4: a colour that staff add has no address and no size yet, so the shop leaves it out. A surprise: the
-  database gives rows in the order they were made, so a test of the old order proved nothing until it wrote the oldest last.
-- 2026-12-27, slice 5: a text that is no price goes out as "no price", so one answer names every value that is not well
-  formed. A surprise: two products with the same two codes in another order lock each other. `save()` does the loser again.
-- 2026-12-27, repairs after two readers of slices 1 to 5: each size has a version, and a save writes its codes in one order.
-  A surprise: two saves that a test sends at once do not meet by themselves. It has to hold the rows until both have read.
-- 2026-12-27, no slice, the owner asked for both: every form asks before typed work is lost, and a price of 0 is refused.
-  Whoever leaves while a save is on its way waits for its answer. Only when it is not kept are they asked.
+- 2026-12-24 to 27: written, then corrected after plan 11, owner decision 0007, the code of plan 01 and one more reader.
+- 2026-12-27, slice 1: an answer from before a save can bring the old list back onto the page.
+- 2026-12-27, slice 2: a save runs at the usual level. Only the sizes, and the tree of slice 14, ask for the strictest.
+- 2026-12-27, slice 3: the tests of the fronts copy one built database. The version of Prisma also decides what is in it.
+- 2026-12-27, slice 4: the database gives rows in the order they were made. To test an order, write the oldest last.
+- 2026-12-27, slice 5: two products with the same codes in another order lock each other. `save()` does the loser again.
+- 2026-12-27, repairs: two saves sent at once do not meet by themselves. A test holds the rows until both have read.
+- 2026-12-27, the owner asked for both: every form asks before typed work is lost, and a price of 0 is refused.
+- 2026-12-27, slice 6: "show" and "hide" are `PUT`. Any web page may send a `POST` without a body, a `PUT` only our admin.
 
 ## Proof
 

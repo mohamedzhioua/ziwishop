@@ -1,5 +1,5 @@
-// The way of a product from the form into PostgreSQL and back: its texts, its colours, their sizes, its version, and a
-// refusal at its field. No answer of the API is written by hand here.
+// The way of a product from the form into PostgreSQL and back: its texts, its colours, their sizes, its version, a refusal
+// at its field, and into the shop and out of it. No answer of the API is written by hand here.
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import {
@@ -141,6 +141,23 @@ describe(
       ])
       expect((await inSmall(code)).value).toBe('KFT-WHITE-S')
       expect((await inSmall(inEuro)).value).toBe('59.90')
+
+      await press(t('InShop.show'))
+      expect(await screen.findByText(t('InShop.shown'))).toBeDefined()
+      // The page that is open can still save it. This was its last size.
+      fireEvent.click(await white.findByRole('checkbox', { name: `${t('Variants.noLongerSold')} S` }))
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('ProductState.nothingToShow'))).toBeDefined()
+      expect(await kept()).toMatchObject({
+        state: 'in-shop',
+        colours: [{ missing: ['size-for-sale'], variants: [{ code: 'KFT-WHITE-S', forSale: false }] }, {}],
+      })
+
+      await press(t('InShop.hide'))
+      expect(await screen.findByText(t('InShop.hidden'))).toBeDefined()
+      await press(t('InShop.show'))
+      expect(await screen.findByText(t('InShop.needsColour'))).toBeDefined()
+      expect((await kept()).state).toBe('hidden')
     })
   },
 )

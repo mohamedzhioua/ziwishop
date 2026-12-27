@@ -120,11 +120,21 @@ export type ShopProduct = {
   inMainLanguage: Array<string>
 }
 
+/**
+ * What staff said last. In the shop, buyers see each colour that misses nothing.
+ */
+export type ProductState = 'not-shown' | 'in-shop' | 'hidden'
+
 export type ProductText = {
   language: Language
   name: string | null
   description: string | null
 }
+
+/**
+ * What the shop needs before it can show this colour. A size for sale has a price today.
+ */
+export type ColourNeed = 'size-for-sale'
 
 export type ColourText = {
   language: Language
@@ -139,13 +149,21 @@ export type AdminVariant = {
    * Null: no price holds today, so the shop does not show it.
    */
   price: Money | null
+  /**
+   * False: it is no longer sold. The shop leaves it out, and nobody else gets its code.
+   */
+  forSale: boolean
 }
 
 export type AdminColour = {
   /**
-   * Null: staff added this colour, and the shop does not show it yet.
+   * Null: nobody has shown the product since this colour was added. The next "show" makes one.
    */
   address: string | null
+  /**
+   * What the shop needs before it can show this colour. A size for sale has a price today.
+   */
+  missing: Array<ColourNeed>
   /**
    * One for each language, also where the text is missing.
    */
@@ -158,6 +176,10 @@ export type AdminColour = {
 
 export type AdminListedProduct = {
   id: string
+  /**
+   * What staff said last. In the shop, buyers see each colour that misses nothing.
+   */
+  state: ProductState
   /**
    * One for each language, also where a text is missing.
    */
@@ -196,10 +218,18 @@ export type Variant = {
    * Null: none holds today in the currency of the shop.
    */
   price: Money | null
+  /**
+   * False: it is no longer sold. The shop leaves it out, and nobody else gets its code.
+   */
+  forSale: boolean
 }
 
 export type Colour = {
   id: string
+  /**
+   * What the shop needs before it can show this colour. A size for sale has a price today.
+   */
+  missing: Array<ColourNeed>
   /**
    * One for each language, also where the text is missing.
    */
@@ -216,6 +246,10 @@ export type AdminProduct = {
    * Goes up with each save. A save sends back the one it opened.
    */
   version: number
+  /**
+   * What staff said last. In the shop, buyers see each colour that misses nothing.
+   */
+  state: ProductState
   /**
    * One for each language, also where a text is missing.
    */
@@ -352,7 +386,7 @@ export type ShopProductsListError = ShopProductsListErrors[keyof ShopProductsLis
 
 export type ShopProductsListResponses = {
   /**
-   * The products that have a price today.
+   * The products in the shop.
    */
   200: ShopProductList
 }
@@ -409,7 +443,7 @@ export type AdminProductsListError = AdminProductsListErrors[keyof AdminProducts
 
 export type AdminProductsListResponses = {
   /**
-   * Every product, also one without a price.
+   * Every product, also one that is not in the shop.
    */
   200: AdminProductList
 }
@@ -440,7 +474,7 @@ export type AdminProductsAddError = AdminProductsAddErrors[keyof AdminProductsAd
 
 export type AdminProductsAddResponses = {
   /**
-   * The new product. The shop does not show it yet.
+   * The new product. It is not in the shop yet.
    */
   201: AdminProduct
 }
@@ -496,6 +530,7 @@ export type AdminProductsSaveData = {
           amount: number
           currency: string
         } | null
+        forSale?: boolean
       }>
     }>
   }
@@ -523,6 +558,60 @@ export type AdminProductsSaveResponses = {
 }
 
 export type AdminProductsSaveResponse = AdminProductsSaveResponses[keyof AdminProductsSaveResponses]
+
+export type AdminProductsShowData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/products/{id}/show'
+}
+
+export type AdminProductsShowErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsShowError = AdminProductsShowErrors[keyof AdminProductsShowErrors]
+
+export type AdminProductsShowResponses = {
+  /**
+   * The product is in the shop. It is refused (409) with everything that is missing.
+   */
+  200: AdminProduct
+}
+
+export type AdminProductsShowResponse = AdminProductsShowResponses[keyof AdminProductsShowResponses]
+
+export type AdminProductsHideData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/products/{id}/hide'
+}
+
+export type AdminProductsHideErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsHideError = AdminProductsHideErrors[keyof AdminProductsHideErrors]
+
+export type AdminProductsHideResponses = {
+  /**
+   * The product is in no answer to the shop any more.
+   */
+  200: AdminProduct
+}
+
+export type AdminProductsHideResponse = AdminProductsHideResponses[keyof AdminProductsHideResponses]
 
 export type AdminSizesListData = {
   body?: never

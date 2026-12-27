@@ -63,22 +63,22 @@ a variant has a price and a stock number, never a product.
 | Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language  | Its size                                           |
 | The categories and collections it is in (step 2)                                                       | Its place among the colours of the product           | Its price                                          |
 | Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text (step 2) | Its stock and its low level at each place (step 2) |
-| Whether it is in the shop, and since when (step 2)                                                     | Height of the model and the size worn (step 2)       | Whether it is still sold (step 2)                  |
+| Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)       | Whether it is for sale                             |
 
 **An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
 lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each
 run of other signs one `-`, and `-2`, `-3` at its end when it is taken. A long name is cut between two words: the product's after
 at most 60 letters, the colour's after at most 30. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
-a link that somebody saved still works (0023). A colour that staff add has none until its product is first shown in the shop
-(step 2), so a first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says
+a link that somebody saved still works (0023). A colour that staff add has none until they show its product in the shop, so a
+first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says
 more. A category and a collection get theirs at their first save, a category with the names above it: `women-dresses`.
 
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 
-**In the shop or not** (step 2). A product keeps whether it is shown now, and when it was first shown. So it is not shown
-yet, in the shop, or hidden. A colour is in the shop when its product is shown and when it has a picture and a size that
-is still sold: that is worked out, not kept. A variant that is no longer sold gets a mark and keeps its code, its prices
-and its stock.
+**In the shop or not.** A product keeps whether it is shown now, and when it was first shown. So it is not shown yet, in the
+shop, or hidden. A colour of a shown product is in the shop when it has a size for sale with a price, and a picture (step 2):
+that is worked out, not kept. A variant that is no longer sold gets a mark and keeps its code, its prices and its stock
+(step 2).
 
 ### How a price is kept
 

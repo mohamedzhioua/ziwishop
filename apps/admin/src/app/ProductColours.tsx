@@ -28,6 +28,7 @@ const newColour = (): SentColour => ({
 export function ProductColours({ values: product, change, sent, wrong, mainLanguage, sizes, currency }: Props) {
   const { colours } = product
   const t = useTranslations('Colours')
+  const need = useTranslations('ColourNeed')
   const changeColours = (colours: SentColour[], next?: string) => change({ ...product, colours }, next)
 
   return (
@@ -51,6 +52,11 @@ export function ProductColours({ values: product, change, sent, wrong, mainLangu
                 </p>
                 {buttons}
               </div>
+              {colour.missing?.map((what) => (
+                <p key={what} className="mt-2 text-sm text-waiting">
+                  {need(what)}
+                </p>
+              ))}
               {mainFirst(colour.texts, mainLanguage).map((text) => {
                 const isMain = text.language === mainLanguage
                 const nth = colour.texts.indexOf(text)

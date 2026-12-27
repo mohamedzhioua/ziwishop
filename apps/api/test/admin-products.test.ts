@@ -28,6 +28,7 @@ describe('the products of the admin', { tags: ['database'] }, () => {
       products: [
         {
           id: expect.any(String) as string,
+          state: 'in-shop',
           texts: [
             { language: 'ar', name: null, description: null },
             { language: 'fr', name: 'Manteau', description: null },
@@ -36,6 +37,7 @@ describe('the products of the admin', { tags: ['database'] }, () => {
           colours: [
             {
               address: 'coat-navy',
+              missing: [],
               texts: [
                 { language: 'ar', name: null },
                 { language: 'fr', name: null },
@@ -47,6 +49,7 @@ describe('the products of the admin', { tags: ['database'] }, () => {
                   size: 'M',
                   code: 'COAT-NAVY-M',
                   price: { amount: 19900, currency: 'EUR' },
+                  forSale: true,
                 },
               ],
             },

@@ -50,6 +50,25 @@
     "mainLanguage": "langue principale",
     "missing": "Manquant"
   },
+  "ProductState": {
+    "not-shown": "Pas encore affiché",
+    "in-shop": "Dans la boutique",
+    "hidden": "Masqué",
+    "nothingToShow": "La boutique ne peut afficher aucune de ses couleurs."
+  },
+  "InShop": {
+    "title": "Boutique",
+    "show": "Afficher dans la boutique",
+    "hide": "Masquer",
+    "first": "Vérifiez d’abord les noms dans la langue principale : les adresses dans la boutique en dépendent et ne changent plus jamais ensuite.",
+    "unsaved": "Enregistrez ou abandonnez d’abord vos modifications. Vous pourrez ensuite afficher le produit dans la boutique.",
+    "working": "Un instant…",
+    "shown": "Affiché. Il faut parfois quelques minutes avant que tout le monde le voie.",
+    "hidden": "Masqué. Il faut parfois quelques minutes avant qu’il disparaisse de la boutique.",
+    "needsNames": "Impossible de l’afficher pour l’instant : le produit et chacune de ses couleurs doivent avoir un nom dans la langue principale.",
+    "needsColour": "Impossible de l’afficher pour l’instant : il faut au moins une couleur avec une taille en vente et son prix.",
+    "notCertain": "Il n’est pas certain que l’action ait abouti. Appuyez à nouveau sur le bouton."
+  },
   "Colours": {
     "title": "Couleurs",
     "about": "La boutique affiche les couleurs dans cet ordre.",
@@ -58,6 +77,9 @@
     "down": "Descendre la couleur {place}",
     "remove": "Retirer la couleur {place}",
     "add": "Ajouter une couleur"
+  },
+  "ColourNeed": {
+    "size-for-sale": "La boutique ne peut pas afficher cette couleur : aucune taille avec un prix n’est en vente."
   },
   "Sizes": {
     "title": "Tailles",
@@ -69,13 +91,14 @@
     "add": "Ajouter une taille"
   },
   "Variants": {
-    "saved": "Une taille enregistrée ne peut plus être décochée.",
+    "saved": "Une taille enregistrée ne peut plus être décochée. Cochez plutôt « N’est plus en vente » dans le tableau.",
     "list": "Ajouter une taille à la liste (nouvel onglet)",
     "empty": "La liste des tailles est encore vide.",
     "price": "Prix ({currency})",
     "notACode": "Un code contient des lettres de A à Z, des chiffres et . _ / - mais pas d’espace.",
     "notAPrice": "Ce n’est pas un prix. Écrivez par exemple {example}.",
-    "smallestPrice": "Le prix doit être d’au moins {smallest}."
+    "smallestPrice": "Le prix doit être d’au moins {smallest}.",
+    "noLongerSold": "N’est plus en vente"
   },
   "List": {
     "loading": "Chargement…",

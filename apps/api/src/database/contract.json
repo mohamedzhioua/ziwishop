@@ -276,10 +276,27 @@
           },
           "Product": {
             "fields": {
+              "firstShownAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isShown": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -325,8 +342,14 @@
             },
             "storage": {
               "fields": {
+                "firstShownAt": {
+                  "column": "first_shown_at"
+                },
                 "id": {
                   "column": "id"
+                },
+                "isShown": {
+                  "column": "is_shown"
                 },
                 "version": {
                   "column": "version"
@@ -487,6 +510,13 @@
                   "kind": "scalar"
                 }
               },
+              "forSale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -543,6 +573,9 @@
                 },
                 "colourId": {
                   "column": "colour_id"
+                },
+                "forSale": {
+                  "column": "for_sale"
                 },
                 "id": {
                   "column": "id"
@@ -771,12 +804,29 @@
             },
             "product": {
               "columns": {
+                "first_shown_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "default": {
                     "expression": "uuidv7()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "is_shown": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -907,6 +957,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "for_sale": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -994,7 +1053,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cdad71fe860d5bfb1d305381935fb3d557ca0f00ad82965bda8fcc85f33c9db9"
+    "storageHash": "e2fe7133ada9232ece846c48a4c439a684110d7ea8b5a0f7d476941e50351831"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

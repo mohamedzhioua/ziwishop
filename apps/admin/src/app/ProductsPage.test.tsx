@@ -19,7 +19,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-/** The page asked for, out of three, with one product that has no price. */
+/** The page asked for, out of three, with one product that has no price. Staff have shown it all the same. */
 function answer(request: Request) {
   const page = Number(new URL(request.url).searchParams.get('page'))
   const texts = (name: string) =>
@@ -28,9 +28,10 @@ function answer(request: Request) {
       name: language === 'en' ? name : null,
       description: null,
     }))
-  const variants = [{ id: `variant-${page}`, size: 'M', code: `CODE-${page}`, price: null }]
-  const colours = [{ address: `product-${page}-navy`, texts: texts('Navy'), variants }]
-  const products = [{ id: `product-${page}`, texts: texts(`Product ${page}`), colours }]
+  const variants = [{ id: `variant-${page}`, size: 'M', code: `CODE-${page}`, price: null, forSale: true }]
+  const missing: AdminProductList['products'][number]['colours'][number]['missing'] = ['size-for-sale']
+  const colours = [{ address: `product-${page}-navy`, missing, texts: texts('Navy'), variants }]
+  const products = [{ id: `product-${page}`, state: 'in-shop' as const, texts: texts(`Product ${page}`), colours }]
   return Response.json({ products, page, size: 24, total: 60, mainLanguage: 'en' } satisfies AdminProductList)
 }
 
@@ -70,6 +71,38 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
     ])
     // It is as wide as the others.
     expect([...rows[0]!.cells].reduce((width, { colSpan }) => width + colSpan, 0)).toBe(4)
+  })
+
+  test('says which word holds for each product, and which size is no longer sold', async () => {
+    fetchStub.mockImplementation(async (request) => {
+      const list = (await answer(request).json()) as AdminProductList
+      const [product] = list.products
+      const [navy] = product!.colours
+      const gone = { ...navy!, variants: [{ ...navy!.variants[0]!, forSale: false }] }
+      const products = (['not-shown', 'in-shop', 'hidden'] as const).map((state) => ({
+        ...product!,
+        id: state,
+        state,
+        colours: [gone, navy!],
+      }))
+      return Response.json({ ...list, products } satisfies AdminProductList)
+    })
+    openList()
+
+    const table = await screen.findByRole<HTMLTableElement>('table')
+    const products = [...table.tBodies].map(({ rows }) => [...rows].map(({ textContent }) => textContent))
+    const missing = `${t('Products.missingTexts')}العربيةFrançaisEnglish`
+    expect(products.map(([product]) => product)).toEqual([
+      `Product 1${t('ProductState.not-shown')}${missing}`,
+      // No colour of it has a price: nobody may believe that buyers see it.
+      `Product 1${t('ProductState.in-shop')}${t('ProductState.nothingToShow')}${missing}`,
+      `Product 1${t('ProductState.hidden')}${missing}`,
+    ])
+    const name = language === 'en' ? 'Navy' : `Navy${t('Products.notTranslated')}`
+    expect(products[0]!.slice(1)).toEqual([
+      `${name}MCODE-1${t('Variants.noLongerSold')}${t('Products.noPrice')}`,
+      `${name}MCODE-1${t('Products.noPrice')}`,
+    ])
   })
 
   test('leads from page to page, and keeps the rows of the page before while it waits', async () => {

@@ -25,6 +25,14 @@ export class CatalogueRepository {
     return raised === 1
   }
 
+  /**
+   * Changes what a product keeps about the shop, not its version (decision 0029). That takes its row: a save of the product
+   * waits until this is kept, and this waits for a save. Without a product with this id it does nothing.
+   */
+  async mark(id: string, marks: { isShown: boolean } | { firstShownAt: Date }, tx: Transaction) {
+    await tx.orm.public.Product.where({ id }).updateAndCount(marks)
+  }
+
   /** Writes the texts in these languages and leaves those in every other as they are. */
   async writeProductTexts(productId: string, texts: ProductTexts, tx: Transaction) {
     for (const { language, ...text } of texts) {
@@ -32,15 +40,9 @@ export class CatalogueRepository {
     }
   }
 
-  async addColour(colour: { productId: string; address: string; place: number }, texts: NewTexts, tx: Transaction) {
-    const { id } = await tx.orm.public.Colour.create(colour)
-    await tx.orm.public.ColourText.createAll(texts.map((text) => ({ ...text, colourId: id })))
-    return id
-  }
-
   /**
-   * Gives each colour its names, and its place in the order of this list. One without an id is new. Gives back their ids,
-   * in the same order.
+   * Gives each colour its names, and its place in the order of this list. One without an id is new and has no address yet.
+   * Gives back their ids, in the same order.
    */
   async writeColours(productId: string, colours: { id?: string; texts: NewTexts }[], tx: Transaction) {
     const { Colour, ColourText } = tx.orm.public
@@ -57,33 +59,42 @@ export class CatalogueRepository {
     return ids
   }
 
+  /** Gives each of these colours its address, in one order for the whole shop: see `writeVariants`. */
+  async writeAddresses(colours: { id: string; address: string }[], tx: Transaction) {
+    for (const { id, address } of colours.toSorted((a, b) => (a.address < b.address ? -1 : 1))) {
+      await tx.orm.public.Colour.where({ id }).updateFirst({ address })
+    }
+  }
+
   /** The variants that have one of these codes, of whatever product. */
   async variantsWith(codes: string[], tx: Transaction) {
     return await tx.orm.public.Variant.where((variant) => variant.code.in(codes))
-      .select('id', 'code')
+      .select('id', 'code', 'forSale')
       .all()
   }
 
   /**
-   * Gives each variant its code. One without an id is new, in the colour and the size that it names. Gives back their ids,
-   * in the same order.
+   * Gives each variant its code, and says whether it is for sale. One without an id is new, in the colour and the size that
+   * it names. Gives back their ids, in the same order.
    */
   async writeVariants(
-    variants: { id?: string; colourId: string; sizeId: string; code: string }[],
+    variants: { id?: string; colourId: string; sizeId: string; code: string; forSale: boolean }[],
     tx: Transaction,
   ): Promise<string[]> {
     const { Variant } = tx.orm.public
     const ids = new Map(variants.map(({ id, code }) => [code, id]))
     const rows = await this.variantsWith([...ids.keys()], tx)
-    const toWrite = variants.filter(({ id, code }) => !rows.some((row) => row.id === id && row.code === code))
+    const toWrite = variants.filter(
+      ({ id, code, forSale }) => !rows.some((row) => row.id === id && row.code === code && row.forSale === forSale),
+    )
     // Two variants may change codes with each other. So first every old one goes away, as the names do in `writeSizes`.
     for (const { id } of toWrite) if (id) await Variant.where({ id }).updateFirst({ code: id })
 
     // Every save writes its codes in this one order. So two that bring the same ones wait in line, never for each other.
     toWrite.sort((a, b) => (a.code < b.code ? -1 : 1))
-    for (const { id, colourId, sizeId, code } of toWrite) {
-      if (id) await Variant.where({ id }).updateFirst({ code })
-      else ids.set(code, (await Variant.create({ colourId, sizeId, code })).id)
+    for (const { id, colourId, sizeId, code, forSale } of toWrite) {
+      if (id) await Variant.where({ id }).updateFirst({ code, forSale })
+      else ids.set(code, (await Variant.create({ colourId, sizeId, code, forSale })).id)
     }
     return variants.map(({ code }) => ids.get(code)!)
   }
@@ -129,14 +140,14 @@ export class CatalogueRepository {
   async product(id: string, tx?: Transaction) {
     const { orm } = tx ?? this.database.client
     return await orm.public.Product.where({ id })
-      .select('version')
+      .select('version', 'isShown', 'firstShownAt')
       .include('texts')
       .include('colours', (colour) =>
         colour
-          .select('id')
+          .select('id', 'address')
           .include('texts')
           .include('variants', (variant) =>
-            variant.select('id', 'sizeId', 'code').orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
+            variant.select('id', 'sizeId', 'code', 'forSale').orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
           )
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
@@ -145,9 +156,9 @@ export class CatalogueRepository {
 
   /** Every product with what decides whether the shop shows it, the newest first. */
   async outline() {
-    return await this.database.client.orm.public.Product.select('id')
+    return await this.database.client.orm.public.Product.select('id', 'isShown')
       .include('colours', (colour) =>
-        colour.select('id', 'address').include('variants', (variant) => variant.select('id')),
+        colour.select('id', 'address').include('variants', (variant) => variant.select('id', 'forSale')),
       )
       .orderBy((product) => product.id.desc())
       .all()
@@ -169,7 +180,7 @@ export class CatalogueRepository {
   }
 
   private whole() {
-    return this.database.client.orm.public.Product.select('id')
+    return this.database.client.orm.public.Product.select('id', 'isShown', 'firstShownAt')
       .include('texts')
       .include('colours', (colour) =>
         colour
@@ -177,7 +188,7 @@ export class CatalogueRepository {
           .include('texts')
           .include('variants', (variant) =>
             variant
-              .select('id', 'code')
+              .select('id', 'code', 'forSale')
               .include('size', (size) => size.select('name'))
               .orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
           )

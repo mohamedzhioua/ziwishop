@@ -10,21 +10,23 @@ export interface NewProduct {
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'].map((name, at) => ({ name, place: at + 1 }))
 
-/** Writes a product through the two modules that own its rows. All of it is kept, or nothing. */
+/** Writes a product through the two modules that own its rows, and shows it. All of it is kept, or nothing. */
 export async function fillIn(app: INestApplicationContext, product: NewProduct): Promise<void> {
   const catalogue = app.get(CatalogueService, { strict: false })
   const pricing = app.get(PricingService, { strict: false })
   const variants = product.colours.flatMap((colour) => colour.variants)
+  const now = new Date()
 
   await app.get(Database, { strict: false }).client.transaction(async (tx) => {
     await catalogue.addSizes(SIZES, tx)
-    const ids = await catalogue.addProduct(product.texts, product.colours, tx)
+    const { id, variantIds } = await catalogue.addProduct(product.texts, product.colours, tx)
     const prices = variants.map(({ amount, currency = pricing.currency }, at) => ({
-      variantId: ids[at]!,
+      variantId: variantIds[at]!,
       amount,
       currency,
     }))
-    await pricing.setPrices(prices, new Date(), tx)
+    await pricing.setPrices(prices, now, tx)
+    await catalogue.show(id, now, tx)
   })
 }
 

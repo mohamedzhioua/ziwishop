@@ -2,8 +2,31 @@ import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
 import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
 
+/** The words for a product (GLOSSARY.md). Once staff have shown it, it is never "not shown yet" again. */
+const PRODUCT_STATES = ['not-shown', 'in-shop', 'hidden'] as const
+export type ProductState = (typeof PRODUCT_STATES)[number]
+
+/** What a colour needs before the shop can show it. */
+const COLOUR_NEEDS = ['size-for-sale'] as const
+export type ColourNeed = (typeof COLOUR_NEEDS)[number]
+
 const nullable = { type: String, nullable: true } as const
 const language = { enum: LANGUAGES, enumName: 'Language' } as const
+const state: ApiPropertyOptions = {
+  enum: PRODUCT_STATES,
+  enumName: 'ProductState',
+  description: 'What staff said last. In the shop, buyers see each colour that misses nothing.',
+}
+const missing: ApiPropertyOptions = {
+  enum: COLOUR_NEEDS,
+  enumName: 'ColourNeed',
+  isArray: true,
+  description: 'What the shop needs before it can show this colour. A size for sale has a price today.',
+}
+const forSale: ApiPropertyOptions = {
+  type: Boolean,
+  description: 'False: it is no longer sold. The shop leaves it out, and nobody else gets its code.',
+}
 
 class List {
   @ApiProperty({ type: 'integer', example: 1 })
@@ -126,15 +149,21 @@ export class AdminVariant {
     description: 'Null: no price holds today, so the shop does not show it.',
   })
   price!: Money | null
+
+  @ApiProperty(forSale)
+  forSale!: boolean
 }
 
 export class AdminColour {
   @ApiProperty({
     ...nullable,
     example: 'merino-crew-neck-navy',
-    description: 'Null: staff added this colour, and the shop does not show it yet.',
+    description: 'Null: nobody has shown the product since this colour was added. The next "show" makes one.',
   })
   address!: string | null
+
+  @ApiProperty(missing)
+  missing!: ColourNeed[]
 
   @ApiProperty({ type: [ColourText], description: 'One for each language, also where the text is missing.' })
   texts!: ColourText[]
@@ -146,6 +175,9 @@ export class AdminColour {
 export class AdminListedProduct {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
+
+  @ApiProperty(state)
+  state!: ProductState
 
   @ApiProperty({ type: [ProductText], description: 'One for each language, also where a text is missing.' })
   texts!: ProductText[]
@@ -171,11 +203,17 @@ export class Variant {
 
   @ApiProperty({ type: Money, nullable: true, description: 'Null: none holds today in the currency of the shop.' })
   price!: Money | null
+
+  @ApiProperty(forSale)
+  forSale!: boolean
 }
 
 export class Colour {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
+
+  @ApiProperty(missing)
+  missing!: ColourNeed[]
 
   @ApiProperty({ type: [ColourText], description: 'One for each language, also where the text is missing.' })
   texts!: ColourText[]
@@ -195,6 +233,9 @@ export class AdminProduct {
     description: 'Goes up with each save. A save sends back the one it opened.',
   })
   version!: number
+
+  @ApiProperty(state)
+  state!: ProductState
 
   @ApiProperty({ type: [ProductText], description: 'One for each language, also where a text is missing.' })
   texts!: ProductText[]

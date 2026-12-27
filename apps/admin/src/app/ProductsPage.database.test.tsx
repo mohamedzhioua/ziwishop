@@ -73,7 +73,7 @@ describe(
         openList('/products')
 
         expect(await rowsOf(`${name} ${word}`)).toEqual([
-          [`${name} ${word}`],
+          [`${name} ${word}${t('ProductState.in-shop')}`],
           [colours[0], 'S', 'MERINO-NAVY-S-ABC', prices[0]],
           ['M', 'MERINO-NAVY-M-ABC', prices[0]],
           ['L', 'MERINO-NAVY-L-ABC', prices[1]],
@@ -92,7 +92,7 @@ describe(
 
         expect(await rowsOf(name)).toEqual([
           // The description in Arabic is missing, and both texts in French.
-          [`${name}${t('Products.missingTexts').replace('\u00a0', ' ')}العربيةFrançais`],
+          [`${name}${t('ProductState.in-shop')}${t('Products.missingTexts').replace('\u00a0', ' ')}العربيةFrançais`],
           [colour + notTranslated, 'S', 'KAFTAN-WHITE-S-ABC', price],
           ['M', 'KAFTAN-WHITE-M-ABC', price],
         ])

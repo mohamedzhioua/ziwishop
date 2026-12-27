@@ -7,22 +7,22 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
 ## What others may use
 
 - `./catalogue.module.ts`: the module, for `imports`.
-- `./catalogue.service.ts`: `addProduct` and `addSizes` write inside the transaction of the caller, `newProduct`,
-  `saveProduct` and `saveSizes` in one of their own. `shopList`, `shopProduct`, `adminList`, `adminProduct` and
-  `sizeList` read.
+- `./catalogue.service.ts`: `addProduct`, `show` and `addSizes` write inside the transaction of the caller, `newProduct`,
+  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `shopProduct`, `adminList`,
+  `adminProduct` and `sizeList` read.
 
 ## Rules for this part
 
 - Every product and every colour has a name in the main language (`src/languages.ts`). An empty text counts as missing.
 - A name that staff write has a letter or a digit in it, in each language, and so has the name of a size. The address of a
   colour is made of them.
-- A new product needs its name in the main language and nothing else. It has no colour yet, so the shop does not show it.
+- A new product needs its name in the main language and nothing else. It is not in the shop yet.
 - A save of a product carries all of it, each text in all three languages. What is left out is refused, never emptied or
   deleted. So it names each colour that is stored once: one that is missing, there twice, unknown or of another product is
   refused at `/colours` with `changed`. A colour without an id is new. The same holds for the variants of each colour, at
   `/colours/1/variants`.
-- A variant stays what it is, this colour in this size: only its code and its price change. One size stands once in a
-  colour.
+- A variant stays what it is, this colour in this size. Its code and its price change, and whether it is for sale. One that
+  is no longer sold keeps its row, its price and its code, so nobody else can take that. One size stands once in a colour.
 - **The code of a variant** has at most 40 letters from A to Z, digits and `. _ / -`. `variant-code.ts` judges it for the
   form and for the command, and makes small letters capitals: `abc-1` and `ABC-1` are one code. No two variants of the shop
   share one. A save is refused with every code that another product has, and with both fields where one stands twice in it.
@@ -34,10 +34,19 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
   is written. A save of another product is never in its way.
 - The colours of a product stand in the order of the last save, by their `place`. Those from before it was there all have 0,
   and then the oldest comes first.
+- A product keeps whether it is shown now, and when it was first shown. That day is set once. Out of the two come the words
+  not shown yet, in the shop and hidden (`stateOf`).
+- **"Show"** is refused with everything that is missing, each with the code `missing`: a name in the main language at its own
+  field, such as `/texts/2/name` or `/colours/0/texts/2/name`, and `/colours` when the shop could show none of them.
+- **`whatIsMissing` is the one place that says what a colour needs:** a size for sale with a price today. "Show", the shop
+  and the reason in the admin all ask it.
+- **`isInShop` is the one place that says what the shop shows:** a colour that has an address and misses nothing, of a
+  product that is shown. So a product whose last size is no longer for sale leaves the shop by itself, and comes back by
+  itself. The admin sees everything.
+- "Show" and "hide" take the row of the product before they read anything. So they wait for a save of it, and a save for
+  them. They do not raise its version: whoever has the product open can still save it. Pressed twice, nothing changes.
 - The address of a colour is made once, from the names in the main language, in `address.ts`. It does not follow a new name.
-  Only `addProduct` makes one today. A colour that staff add has none.
-- The shop shows a colour that has an address, and a price today for one of its variants. It shows a product that has such a
-  colour. The admin sees everything.
+  "Show" makes one for every colour that has none, and a save for a colour that it adds to a shown product.
 - The list of sizes is always sent whole. Each size has a version, which goes up when its name or its place changes, and a
   save sends back the ones that were opened. When one of them is not what is stored any more, or a size is missing that
   somebody else added meanwhile, the save is refused at `/sizes` with `changed`, and nothing is written or deleted.
@@ -53,8 +62,8 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
 
 ## What can fail
 
-- **404, or not in the list of the shop, for a colour that the admin shows**: it has no address yet, or none of its variants
-  has a price that has begun.
+- **404, or not in the list of the shop, for a colour that the admin shows**: its product is not shown yet or hidden, or none
+  of its sizes is for sale with a price that has begun. The admin says which.
 - **"needs a name in the main language"**: the text in that language is missing. Nothing is written.
 - **"no size ... in the list of sizes"**: the size has to be in the shared list first.
 - **"... is no code for a variant"**: it has a space or another sign that no code has. The word of `database:fill` becomes a
