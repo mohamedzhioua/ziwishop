@@ -13,12 +13,13 @@
 - A fault gets a test that fails because of it, before it is corrected.
 - Tests share no state and do not depend on their order, the clock or the network.
 - A test that needs a database runs on a real PostgreSQL, never on a stand-in: the rules about stock are the database's. It finds
-  the one of `compose.yaml` at its fixed address, with no setting. Once per run the
-  migrations, and nothing else, build a database there. Each test file gets a copy of it and drops the copy at its end. So no test touches what a person filled in, and two files never
-  meet. In the API: a `describe` with the tag `database` that calls `useDatabase()`.
+  the one of `compose.yaml` at its fixed address, with no setting. The migrations, and nothing else, build a database there, and
+  the test drops it at its end. So no test touches what a person filled in, and two files never meet.
+- In the API that is a `describe` with the tag `database` that calls `useDatabase()`. The database is built once per run, and each
+  test file gets a copy of it.
 - In each front one test follows a product the whole way: `startApi()` of `apps/api/test/support/running-api.mjs` starts the built API
   on a database of its own. No answer of the API is written by hand there.
-- Without a database those tests do not run, and the last line says so: `database tests: NOT RUN`. That is not a pass. On GitHub
+- Without a database those tests do not run, and a line says so: `database tests: NOT RUN`. That is not a pass. On GitHub
   it is a failure.
 - When a test is wrong, say so and correct it. Do not loosen it to make it pass.
 

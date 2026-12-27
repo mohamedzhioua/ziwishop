@@ -17,8 +17,9 @@ the start, and the message names the variable.
 | `CURRENCY`     | `EUR`                                        | Three capital letters, as in ISO 4217                                                | The one currency of the shop. The module `pricing` refuses a price in another one and reads none: after a change every variant needs a new price. EUR until the owner has named the first country (question Q1).                                          |
 | `DATABASE_URL` | `postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi` | A whole address that begins with `postgresql://` and names the host and the database | The database. The default is the one of `compose.yaml`, which only this machine reaches. The API connects at its first question, so it starts without one. The server gets an address of its own, with a password that stands nowhere in this repository. |
 
-`apps/api/.env.example` lists the same variables. `pnpm --filter @ziwishop/api run dev` also reads `apps/api/.env`
-when that file exists. `start` does not: there, the variables come from the machine that runs the API.
+`apps/api/.env.example` lists the same variables. `dev` and `database:fill` of the API also read `apps/api/.env` when that file
+exists. `start` does not: there, the variables come from the machine that runs the API. `database:migrate` reads no variable: it
+takes another address behind `--db`.
 
 ## Admin
 

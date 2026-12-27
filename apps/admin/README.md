@@ -43,8 +43,8 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
-`src/app/ProductsPage.database.test.tsx` starts the built API on the database of the repository. Build the API first, and start the
-database (`docker compose up --detach --wait`). Without a database that file does not run and says so.
+`src/app/ProductsPage.database.test.tsx` starts the built API on a database of its own, in the PostgreSQL of `compose.yaml`. Build the
+API first, and start the database (`docker compose up --detach --wait`). Without a database that file does not run and says so.
 
 ## What can fail
 
