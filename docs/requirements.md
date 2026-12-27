@@ -7,6 +7,9 @@ What ZIWI is, for whom, and what it must do.
 ZIWI is an online clothes shop with its own admin. It replaces the old practice project `ZiwiShop-ecommerce`
 (React, Express, MongoDB). The brand on the pages is **ZIWI**. The code project is **ZiwiShop**.
 
+It sells in three countries, Tunisia, France and the United Kingdom, and the buyer chooses the country first
+([owner decision 0008](client-decisions/0008-three-countries.md)).
+
 **The goal** is a shop of the same class as the fashion shops we studied (Mango, Les Deux, NN07, Buck Mason, Zara and
 others), built as our own code, that the owner can own and show. It is not a goal to sell within weeks. If that becomes
 the goal, a ready engine (Shopify or Medusa) is the better road: see [decision 0001](adr/0001-own-code-one-core.md).
@@ -21,8 +24,8 @@ the goal, a ready engine (Shopify or Medusa) is the better road: see [decision 0
 
 **The look** is Atelier, taken from real shops (Les Deux, NN07, Buck Mason): [design/README.md](design/README.md).
 
-**Still open** are answers of the owner that change what we build, above all the first country, a real shop or a showcase,
-men or women, and a physical shop. [The open questions](open-questions.md) say what we work with until then.
+**Still open** are answers of the owner that change what we build, above all a real shop or a showcase, men or women, and a
+physical shop. [The open questions](open-questions.md) say what we work with until then.
 
 ## How to read the lists
 
@@ -37,30 +40,31 @@ line, which then begins with "Dropped". A new need takes the number after the hi
 
 ## Shop front, Version 1
 
-| #   | Need                                                                                                                                       | Seen in   | Step    |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- |
-| S1  | Menu by person, then type, with New and Sale (owner decision 0007)                                                                         | 6 shops   | 2, 6    |
-| S2  | Search                                                                                                                                     | 11 of 11  | 6       |
-| S3  | Bar on top: delivery, returns, end dates                                                                                                   | 6 of 10   | 2       |
-| S4  | Filters: size, colour, fit, price, fabric                                                                                                  | 11 of 11  | 6       |
-| S5  | Sort: recommended, newest, price                                                                                                           | 7 of 8    | 6       |
-| S6  | Number of products shown                                                                                                                   | 7 of 9    | 6       |
-| S7  | Links to smaller groups above the products                                                                                                 | 8 of 9    | 2       |
-| S8  | Colours and a label on each card                                                                                                           | 7 of 9    | 2       |
-| S9  | Choose the size from the card                                                                                                              | 7 of 8    | 3       |
-| S10 | Old price beside the sale price. In the EU, add the lowest price in 30 days                                                                | 5 of 5    | 6       |
-| S11 | Size buttons. Sold-out sizes stay visible                                                                                                  | 9 of 10   | 2       |
-| S12 | Size guide with garment measurements                                                                                                       | 9 of 9    | 2       |
-| S13 | Height of the model and size worn                                                                                                          | 8 of 10   | 2       |
-| S14 | Fit in words: slim, regular, relaxed                                                                                                       | 9 of 9    | 2       |
-| S15 | Fabric, care and origin                                                                                                                    | 9 of 9    | 2       |
-| S16 | Delivery cost and return rule on the product page                                                                                          | 10 of 11  | 3       |
-| S17 | Shop the look, chosen by hand                                                                                                              | 6 of 8    | 6       |
-| S18 | Similar products                                                                                                                           | 8 of 9    | 6       |
-| S19 | "Few left" sign, only when it is true                                                                                                      | 3 of 5    | 3       |
-| S20 | Wishlist                                                                                                                                   | 7 of 11   | 6       |
-| S21 | The whole shop front in Arabic, French and English, each at its own address; Arabic reads from right to left (owner decision 0003)         | the owner | 0       |
-| S22 | Search engines get a list of the pages and the facts of each product; price and "in stock" only once orders are real (owner decision 0007) | the owner | 1, 2, 3 |
+| #   | Need                                                                                                                                                           | Seen in   | Step    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------- |
+| S1  | Menu by person, then type, with New and Sale (owner decision 0007)                                                                                             | 6 shops   | 2, 6    |
+| S2  | Search                                                                                                                                                         | 11 of 11  | 6       |
+| S3  | Bar on top: delivery, returns, end dates                                                                                                                       | 6 of 10   | 2       |
+| S4  | Filters: size, colour, fit, price, fabric                                                                                                                      | 11 of 11  | 6       |
+| S5  | Sort: recommended, newest, price                                                                                                                               | 7 of 8    | 6       |
+| S6  | Number of products shown                                                                                                                                       | 7 of 9    | 6       |
+| S7  | Links to smaller groups above the products                                                                                                                     | 8 of 9    | 2       |
+| S8  | Colours and a label on each card                                                                                                                               | 7 of 9    | 2       |
+| S9  | Choose the size from the card                                                                                                                                  | 7 of 8    | 3       |
+| S10 | Old price beside the sale price, with the lowest price of the last 30 days, in every country (owner decision 0008)                                             | 5 of 5    | 6       |
+| S11 | Size buttons. Sold-out sizes stay visible                                                                                                                      | 9 of 10   | 2       |
+| S12 | Size guide with garment measurements                                                                                                                           | 9 of 9    | 2       |
+| S13 | Height of the model and size worn                                                                                                                              | 8 of 10   | 2       |
+| S14 | Fit in words: slim, regular, relaxed                                                                                                                           | 9 of 9    | 2       |
+| S15 | Fabric, care and origin                                                                                                                                        | 9 of 9    | 2       |
+| S16 | Delivery cost and return rule on the product page                                                                                                              | 10 of 11  | 3       |
+| S17 | Shop the look, chosen by hand                                                                                                                                  | 6 of 8    | 6       |
+| S18 | Similar products                                                                                                                                               | 8 of 9    | 6       |
+| S19 | "Few left" sign, only when it is true                                                                                                                          | 3 of 5    | 3       |
+| S20 | Wishlist                                                                                                                                                       | 7 of 11   | 6       |
+| S21 | The whole shop front in Arabic, French and English, each at its own address, in every country; Arabic reads from right to left (owner decisions 0003 and 0008) | the owner | 0       |
+| S22 | Search engines get a list of the pages and the facts of each product; price and "in stock" only once orders are real (owner decision 0007)                     | the owner | 1, 2, 3 |
+| S23 | The buyer chooses the country first. Each country has its own addresses, and its prices in its currency (owner decision 0008)                                  | the owner | 2       |
 
 S1 comes in two parts: New with step 2, and Sale with the sale prices of step 6.
 
@@ -68,63 +72,66 @@ S22 comes in three parts: the list of pages with step 1, the facts of each produ
 
 ## Buying and paying, Version 1
 
-| #   | Need                                                                                                                      | Seen in                      | Step |
-| --- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---- |
-| B1  | Bag with size, colour, quantity, full cost                                                                                | Macy's                       | 3    |
-| B2  | Buy without an account                                                                                                    | Macy's and seven help pages  | 3    |
-| B3  | Card, PayPal, Apple Pay, Google Pay                                                                                       | H&M, Colorful Standard       | 4    |
-| B4  | Home delivery and pick-up point                                                                                           | 5 of 5                       | 3    |
-| B5  | Free delivery above an amount                                                                                             | 10 of 11                     | 3    |
-| B6  | Discount code                                                                                                             | Macy's                       | 6    |
-| B7  | 10% for the first e-mail sign-up                                                                                          | 6 of 9                       | 6    |
-| B8  | Empty bag that offers a next step                                                                                         | Represent, Colorful Standard | 3    |
-| B9  | Cash on delivery, with orders to confirm by phone. **Idea**: in Version 1 only if the first country is Tunisia or Morocco | not seen                     | 3    |
+| #   | Need                                                                                                                   | Seen in                      | Step |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---- |
+| B1  | Bag with size, colour, quantity, full cost                                                                             | Macy's                       | 3    |
+| B2  | Buy without an account                                                                                                 | Macy's and seven help pages  | 3    |
+| B3  | Card, PayPal, Apple Pay, Google Pay                                                                                    | H&M, Colorful Standard       | 4    |
+| B4  | Home delivery and pick-up point                                                                                        | 5 of 5                       | 3    |
+| B5  | Free delivery above an amount                                                                                          | 10 of 11                     | 3    |
+| B6  | Discount code                                                                                                          | Macy's                       | 6    |
+| B7  | 10% for the first e-mail sign-up                                                                                       | 6 of 9                       | 6    |
+| B8  | Empty bag that offers a next step                                                                                      | Represent, Colorful Standard | 3    |
+| B9  | Cash on delivery in Tunisia, with orders to confirm by phone. **Idea**, advised for that country (owner decision 0008) | not seen                     | 3    |
 
-Which online payment methods are possible depends on the country: question Q1 in [the open questions](open-questions.md).
+Which ways to pay are possible depends on the country: [decision 0012](adr/0012-payments.md).
 
 ## After the sale, Version 1
 
-| #   | Need                                                | Seen in                  | Step |
-| --- | --------------------------------------------------- | ------------------------ | ---- |
-| A1  | Follow an order with e-mail and order number        | 5 of 7                   | 5    |
-| A2  | Start a return online                               | 8 of 9                   | 5    |
-| A3  | "Withdraw from purchase" link, if we sell in the EU | 4 of 9                   | 7    |
-| A4  | Clear page: days, cost, time to refund              | 9 shops, in part         | 5    |
-| A5  | Longer returns at Christmas                         | 6 of 6                   | 5    |
-| A6  | Page about access for people with disabilities      | 8 of 12                  | 7    |
-| A7  | Refuse cookies on the first screen                  | Mango, Colorful Standard | 7    |
+| #   | Need                                                                        | Seen in                            | Step |
+| --- | --------------------------------------------------------------------------- | ---------------------------------- | ---- |
+| A1  | Follow an order with e-mail and order number                                | 5 of 7                             | 5    |
+| A2  | Start a return online                                                       | 8 of 9                             | 5    |
+| A3  | "Withdraw from purchase" link, in every country (owner decision 0008)       | 4 of 9                             | 7    |
+| A4  | Clear page: days, cost, time to refund                                      | 9 shops, in part                   | 5    |
+| A5  | Longer returns at Christmas                                                 | 6 of 6                             | 5    |
+| A6  | Page about access for people with disabilities                              | 8 of 12                            | 7    |
+| A7  | Refuse cookies on the first screen                                          | Mango, Colorful Standard           | 7    |
+| A8  | Contact page: who runs the shop and how to reach them (owner decision 0008) | not seen; the research asks for it | 7    |
 
 ## Admin, Version 1
 
 Menu: Search (Ctrl+K), Home, Orders, Products, Customers, Discounts, Content, Reports, Settings.
 
-| #   | Need                                                                                                | Seen in                             | Step |
-| --- | --------------------------------------------------------------------------------------------------- | ----------------------------------- | ---- |
-| D1  | Sizes and colours in one table, with price and code                                                 | Medusa                              | 2    |
-| D2  | Pictures for each colour                                                                            | Medusa                              | 2    |
-| D3  | Import and export                                                                                   | Medusa, Shopify                     | 2    |
-| D4  | Categories and collections                                                                          | Medusa, Saleor, Shopify             | 2    |
-| D5  | Stock, with pieces already promised and a low level                                                 | Vendure, Medusa                     | 2    |
-| D6  | Payment state and delivery state kept apart                                                         | Medusa, Shopify                     | 3    |
-| D7  | Tabs with counts, actions on many orders                                                            | WooCommerce                         | 3    |
-| D8  | Order page with one next action and a history                                                       | Medusa, Shopify, Saleor             | 3    |
-| D9  | Notes: private, or sent to the customer                                                             | WooCommerce                         | 3    |
-| D10 | Send part of an order, add tracking                                                                 | Saleor, Medusa                      | 5    |
-| D11 | Return with reason, fee and refund total                                                            | Medusa                              | 5    |
-| D12 | Discounts: percent, amount, free delivery                                                           | Medusa                              | 6    |
-| D13 | Lists of sale prices                                                                                | Medusa                              | 6    |
-| D14 | Customer page with past orders                                                                      | Shopify, Saleor                     | 3    |
-| D15 | Home page pictures, menus, pages                                                                    | Shopify, WooCommerce                | 6    |
-| D16 | Hand-made "looks" and size guides                                                                   | not seen; the shop front needs them | 2, 6 |
-| D17 | Home with tasks and four numbers                                                                    | Vendure, Shopify                    | 3    |
-| D18 | Checklist for a new shop                                                                            | WooCommerce                         | 7    |
-| D19 | Staff accounts with roles                                                                           | Medusa, Shopify                     | 7    |
-| D20 | Search everywhere, Ctrl+K                                                                           | Medusa, Shopify, Saleor             | 6    |
-| D21 | Staff sign-in with a second code, and a history of what staff changed. **Idea**, advised for safety | not seen                            | 7    |
-| D22 | The admin in the same three languages, changed from its top bar (owner decision 0003)               | the owner                           | 0    |
-| D23 | Names and texts of products, categories and pages, written once per language (owner decision 0003)  | the owner                           | 2, 6 |
+| #   | Need                                                                                                                | Seen in                             | Step |
+| --- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---- |
+| D1  | Sizes and colours in one table, with a code and a price in each currency (owner decision 0008)                      | Medusa                              | 2    |
+| D2  | Pictures for each colour                                                                                            | Medusa                              | 2    |
+| D3  | Import and export                                                                                                   | Medusa, Shopify                     | 2    |
+| D4  | Categories and collections                                                                                          | Medusa, Saleor, Shopify             | 2    |
+| D5  | Stock, with pieces already promised and a low level                                                                 | Vendure, Medusa                     | 2    |
+| D6  | Payment state and delivery state kept apart                                                                         | Medusa, Shopify                     | 3    |
+| D7  | Tabs with counts, actions on many orders                                                                            | WooCommerce                         | 3    |
+| D8  | Order page with one next action and a history                                                                       | Medusa, Shopify, Saleor             | 3    |
+| D9  | Notes: private, or sent to the customer                                                                             | WooCommerce                         | 3    |
+| D10 | Send part of an order, add tracking                                                                                 | Saleor, Medusa                      | 5    |
+| D11 | Return with reason, fee and refund total                                                                            | Medusa                              | 5    |
+| D12 | Discounts: percent, amount, free delivery                                                                           | Medusa                              | 6    |
+| D13 | Lists of sale prices                                                                                                | Medusa                              | 6    |
+| D14 | Customer page with past orders                                                                                      | Shopify, Saleor                     | 3    |
+| D15 | Home page pictures, menus, pages                                                                                    | Shopify, WooCommerce                | 6    |
+| D16 | Hand-made "looks" and size guides                                                                                   | not seen; the shop front needs them | 2, 6 |
+| D17 | Home with tasks and four numbers                                                                                    | Vendure, Shopify                    | 3    |
+| D18 | Checklist for a new shop                                                                                            | WooCommerce                         | 7    |
+| D19 | Staff accounts with roles                                                                                           | Medusa, Shopify                     | 7    |
+| D20 | Search everywhere, Ctrl+K                                                                                           | Medusa, Shopify, Saleor             | 6    |
+| D21 | Staff sign-in with a second code, and a history of what staff changed. **Idea**, advised for safety                 | not seen                            | 7    |
+| D22 | The admin in the same three languages, changed from its top bar (owner decision 0003)                               | the owner                           | 0    |
+| D23 | Names and texts of products, sizes, categories and pages, written once per language (owner decisions 0003 and 0008) | the owner                           | 2, 6 |
 
 D5 comes in two parts: stock with its history and the low level with step 2, and the promised pieces with step 3.
+
+D23 for a size: its shared name, such as M or 42, holds in every language, and a name that it has in one language wins there.
 
 ## Rules that hold everywhere
 

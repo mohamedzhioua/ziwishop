@@ -9,8 +9,8 @@ Branch:
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 5 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 03, plan 04 for refunds to a card, and the answer to Q1 (country)
-- **Rests on:** decision 0009, and 0022 and 0025
+- **Needs first:** plan 03, and plan 04 for refunds to a card. Q1 is answered (owner decision 0008, decision 0032)
+- **Rests on:** decision 0009, and 0022, 0025 and 0032
 
 ## The request, word for word
 
@@ -28,9 +28,11 @@ Staff send orders, whole or in part. Buyers follow their order and send pieces b
 - [ ] A buyer follows an order with e-mail and order number, without an account. (A1)
 - [ ] A buyer starts a return online: which pieces, and why. Staff see it among the returns. (A2)
 - [ ] Staff receive a return. The pieces go back into stock with a line in the history, or are marked as not for sale.
+- [ ] A piece goes back to the country where it was bought, under that country's rule. The refund is in the currency of the order. (D11)
+- [ ] When a whole order comes back, its standard delivery cost is refunded too, in every country. As we read it, EU and UK law ask for it, and one rule is simpler than three. (D11)
 - [ ] The return state moves by itself: it changes neither the payment state nor the delivery state. (R6)
 - [ ] The admin sets the reasons for a return, and a longer time for chosen dates such as Christmas. (A5) The days and the fee are set there since plan 03.
-- [ ] One clear page in the shop says days, cost and time to refund, in three languages. It reads the rules that the admin sets. (A4)
+- [ ] Each country's page states its own days, cost and refund time, in three languages. It reads the rules that the admin sets. (A4)
 
 ## Slices
 
@@ -42,13 +44,12 @@ Staff send orders, whole or in part. Buyers follow their order and send pieces b
 
 ## Not in this plan
 
-- Printing labels, or talking to the courier's system: staff type the tracking number. A link to a courier is a "Next" item, chosen with the country.
+- Printing labels, or talking to the courier's system: staff type the tracking number. A link to a courier is a "Next" item, chosen for each country.
 - Free exchange for another size: the "Next" list.
 
 ## Open points
 
 1. **How much longer at Christmas?** Suggested: until the end of January for orders of December.
-2. **Q1, does the cost of delivery go back when a whole order comes back?** In the EU the law says yes. Elsewhere the owner decides.
 
 The fee and the number of days are open points of plan 03.
 
@@ -82,6 +83,7 @@ The fee and the number of days are open points of plan 03.
 
 - 2026-12-24: written with the foundation. The same day put into the new form.
 - 2026-12-26, from the review in plan 11: sending lowers the stock; the days and the fee of a return are set in plan 03; the test fills in the discount itself; it waits for Q1; and the risks.
+- 2026-12-27, owner decision 0008, three countries: a piece goes back to the country where it was bought, in its currency. Open point 2 is answered: the cost of delivery of a whole order goes back in every country.
 
 ## Proof
 

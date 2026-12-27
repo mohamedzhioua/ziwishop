@@ -33,7 +33,8 @@ One word for one thing, in the code, the admin and the docs.
 | Announcement bar | The bar on top of the shop: delivery, returns, end dates.                                       |
 | Buyer            | Whoever uses the shop front, with or without an order.                                          |
 | Customer         | A buyer with an order, as staff see them in the admin.                                          |
-| Main language    | The one whose text must always be there. English until the first country is known.              |
+| Country          | Where we sell: Tunisia, France, the United Kingdom. The first word of each link: `/tn`.         |
+| Main language    | The one whose text must always be there: English, in every country.                             |
 | Version          | Goes up when a product is saved or a size is changed. A save that brings an old one is refused. |
 | Staff            | A person who signs in to the admin. Never the same account as a buyer.                          |
 

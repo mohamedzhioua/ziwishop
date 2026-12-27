@@ -14,29 +14,19 @@ none yet.
 An answer is an owner decision: record it in [owner decisions](client-decisions/), word for word and together with its card,
 and move the question to "Answered".
 
-| #   | Question                                                  | Assumption for now                                                                                                        | What it changes                                                                                          | Blocks step |
-| --- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------- |
-| Q1  | Which country sells first?                                | EUR as the one currency of the shop, a setting (plan 01). Money is built for any currency (also 3 decimals, as the dinar) | The payment company, cash on delivery, EU price and withdrawal rules, tax, the language that opens first | 3 to 7      |
-| Q2  | A real shop with stock, or a showcase?                    | A real shop: every rule is built for real orders                                                                          | A showcase can use test payments and sample products, and must say so                                    | none        |
-| Q3  | Men, women, or both?                                      | Both, as two entries of the menu. The menu is data, not code, so one can go                                               | The first menu and the photographs needed                                                                | none        |
-| Q4  | Is there a physical shop?                                 | No. One stock place at the start; the tables keep a place column                                                          | Stock per shop, pick-up in a shop                                                                        | none        |
-| Q6  | Is the name ZIWI free to use?                             | Yes for now. A pet-food brand from New Zealand uses ZIWI; WiziShop is a French shop platform                              | Check the trademark before anything is printed or a domain is bought                                     | 7           |
-| Q7  | Which three real shops does the owner like most?          | The Atelier look stands as accepted                                                                                       | Fine tuning of the look                                                                                  | none        |
-| Q10 | Which two addresses: one for the shop, one for the admin? | Two names under the domain of the owner's portfolio                                                                       | The nginx files, sign-in, the links in e-mails                                                           | 7           |
-| Q11 | How many products, and how many visitors at once?         | A few thousand products and steady visits, no launches at a set hour                                                      | The number for the load test; a queue and protection against robots                                      | 7           |
-| Q13 | Who works in the admin, and what may each of them do?     | Three fixed roles, each a list of modules: the owner with everything, one for orders, one for products                    | The roles, and the test of every route                                                                   | none        |
-| Q17 | What should Reports show?                                 | Its page says that it is not built yet. If no numbers are named when plan 06 begins, it leaves the menu                   | A slice in plan 06                                                                                       | none        |
+| #   | Question                                                  | Assumption for now                                                                                      | What it changes                                                       | Blocks step |
+| --- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------- |
+| Q2  | A real shop with stock, or a showcase?                    | A real shop: every rule is built for real orders                                                        | A showcase can use test payments and sample products, and must say so | none        |
+| Q3  | Men, women, or both?                                      | Both, as two entries of the menu. The menu is data, not code, so one can go                             | The first menu and the photographs needed                             | none        |
+| Q4  | Is there a physical shop?                                 | No. One stock place at the start; the tables keep a place column                                        | Stock per shop, pick-up in a shop                                     | none        |
+| Q6  | Is the name ZIWI free to use?                             | Yes for now. A pet-food brand from New Zealand uses ZIWI; WiziShop is a French shop platform            | Check the trademark before anything is printed or a domain is bought  | 7           |
+| Q7  | Which three real shops does the owner like most?          | The Atelier look stands as accepted                                                                     | Fine tuning of the look                                               | none        |
+| Q10 | Which two addresses: one for the shop, one for the admin? | Two names under the domain of the owner's portfolio                                                     | The nginx files, sign-in, the links in e-mails                        | 7           |
+| Q11 | How many products, and how many visitors at once?         | A few thousand products and steady visits, no launches at a set hour                                    | The number for the load test; a queue and protection against robots   | 7           |
+| Q13 | Who works in the admin, and what may each of them do?     | Three fixed roles, each a list of modules: the owner with everything, one for orders, one for products  | The roles, and the test of every route                                | none        |
+| Q17 | What should Reports show?                                 | Its page says that it is not built yet. If no numbers are named when plan 06 begins, it leaves the menu | A slice in plan 06                                                    | none        |
 
-## More on Q1 and Q10
-
-**The first country (Q1)** also answers these:
-
-- Which tax rate holds, and what must an invoice say? (plan 03)
-- How long are names, addresses and orders kept? (plan 03, and the legal pages of plan 07)
-- When a whole order comes back, does its cost of delivery go back too? In the EU it does. (plan 05)
-- Do we show who made each garment, with an address? In the EU that is a duty, and no need asks for it yet. (plan 02)
-
-The two about the EU come from `docs/research/02-admin-and-operations.md`, sections 1 and 4.
+## More on Q10
 
 **The two addresses (Q10):** the API gets none of its own. It answers under the address of the shop and of the admin
 ([decision 0024](adr/0024-rules-of-the-contract.md)).
@@ -68,11 +58,25 @@ An answer can be as short as "Q11 A". They speak to the owner.
 
 ## Answered
 
-| Date       | Question                                                                                                                                                             | Answer                                                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-24 | Which look, which features, which stack?                                                                                                                             | As recommended ([owner decision 0001](client-decisions/0001-the-recommended-design.md))                                  |
-| 2026-12-24 | One repository, or one per app?                                                                                                                                      | One, as recommended ([owner decision 0002](client-decisions/0002-one-repository.md))                                     |
-| 2026-12-24 | Q5. Arabic as well?                                                                                                                                                  | Yes: "arabe , french ,english" ([owner decision 0003](client-decisions/0003-three-languages.md))                         |
-| 2026-12-24 | Q8. Who hosts it, and where?                                                                                                                                         | "we are going to be the devops", on his own server ([owner decision 0004](client-decisions/0004-our-own-server.md))      |
-| 2026-12-24 | Is the admin in three languages too, which language opens when a browser asks for none of the three, which package for the admin, and does GitHub run the check now? | The suggested answers: yes, English, `use-intl`, yes ([owner decision 0005](client-decisions/0005-build-the-starter.md)) |
-| 2026-12-26 | Q9, Q12, Q14, Q15, Q16: the Arabic typeface, products not ready yet, who cancels an order, accounts for buyers, search engines                                       | As recommended ([owner decision 0007](client-decisions/0007-what-was-recommended.md))                                    |
+| Date       | Question                                                                                                                                                             | Answer                                                                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-24 | Which look, which features, which stack?                                                                                                                             | As recommended ([owner decision 0001](client-decisions/0001-the-recommended-design.md))                                                                          |
+| 2026-12-24 | One repository, or one per app?                                                                                                                                      | One, as recommended ([owner decision 0002](client-decisions/0002-one-repository.md))                                                                             |
+| 2026-12-24 | Q5. Arabic as well?                                                                                                                                                  | Yes: "arabe , french ,english" ([owner decision 0003](client-decisions/0003-three-languages.md))                                                                 |
+| 2026-12-24 | Q8. Who hosts it, and where?                                                                                                                                         | "we are going to be the devops", on his own server ([owner decision 0004](client-decisions/0004-our-own-server.md))                                              |
+| 2026-12-24 | Is the admin in three languages too, which language opens when a browser asks for none of the three, which package for the admin, and does GitHub run the check now? | The suggested answers: yes, English, `use-intl`, yes ([owner decision 0005](client-decisions/0005-build-the-starter.md))                                         |
+| 2026-12-26 | Q9, Q12, Q14, Q15, Q16: the Arabic typeface, products not ready yet, who cancels an order, accounts for buyers, search engines                                       | As recommended ([owner decision 0007](client-decisions/0007-what-was-recommended.md))                                                                            |
+| 2026-12-27 | Q1. Which country sells first?                                                                                                                                       | Three at once, and the buyer chooses the country first: Tunisia, France and the United Kingdom ([owner decision 0008](client-decisions/0008-three-countries.md)) |
+
+### What Q1 also answers
+
+- **Which tax rate holds, and what must an invoice say?** Each country has one rate, and its prices include it. To start: 19%
+  in Tunisia, 20% in France and the United Kingdom. The accountant of the business confirms them. Each line of an order
+  keeps the rate and the amount. What else an invoice must say is for the accountant to name. (plan 03)
+- **How long are names, addresses and orders kept?** As long as the law on accounts asks of the business. As we read it, that
+  is 10 years in France and Tunisia and 6 in the United Kingdom. (plan 03, and the legal pages of plan 07)
+- **When a whole order comes back, does its cost of delivery go back too?** Yes, the standard cost, in every country.
+  (plan 05)
+- **Do we show who made each garment, with an address?** Yes, on the product page in France. (plan 07)
+
+The research on the law is in `docs/research/02-admin-and-operations.md`, sections 1 and 4.

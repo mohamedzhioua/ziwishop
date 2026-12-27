@@ -2,7 +2,9 @@
 
 One short record per choice that is costly to change. Each says what was chosen, what else was possible and why
 not, and what it rests on. The owner accepted the recommended design on 2026-12-24 ("im with everything
-recomended"), and 0022 to 0026 on 2026-12-26 ([owner decision 0007](../client-decisions/0007-what-was-recommended.md)). Records that still wait for a test or an answer say **Proposed**.
+recomended"), 0022 to 0026 on 2026-12-26 ([owner decision 0007](../client-decisions/0007-what-was-recommended.md)), and
+0012 and 0032 on 2026-12-27 ([owner decision 0008](../client-decisions/0008-three-countries.md)). Records that still wait for
+a test or an answer say **Proposed**.
 
 | #    | Decision                                                                                 | State    |
 | ---- | ---------------------------------------------------------------------------------------- | -------- |
@@ -17,7 +19,7 @@ recomended"), and 0022 to 0026 on 2026-12-26 ([owner decision 0007](../client-de
 | 0009 | [Money, variants, stock and order states](0009-core-data-rules.md)                       | Accepted |
 | 0010 | [Sign-in: buyers and staff apart](0010-sign-in.md)                                       | Proposed |
 | 0011 | [Background work: pg-boss](0011-background-work.md)                                      | Accepted |
-| 0012 | [Payments behind one interface](0012-payments.md)                                        | Proposed |
+| 0012 | [Payments behind one interface](0012-payments.md)                                        | Accepted |
 | 0013 | [The look: Atelier](0013-look-atelier.md)                                                | Accepted |
 | 0014 | [The name: ZIWI, project ZiwiShop](0014-name.md)                                         | Accepted |
 | 0015 | [Versions: newest stable, a day old, exact](0015-versions.md)                            | Accepted |
@@ -37,6 +39,7 @@ recomended"), and 0022 to 0026 on 2026-12-26 ([owner decision 0007](../client-de
 | 0029 | [Refusals, and two who save at once](0029-refusals-and-two-who-save.md)                  | Accepted |
 | 0030 | [Lists, menu and bar of the shop](0030-lists-menu-and-bar.md)                            | Accepted |
 | 0031 | [A real browser in the tests](0031-a-real-browser-in-the-tests.md)                       | Accepted |
+| 0032 | [Countries: chosen first, each with its own prices](0032-countries-chosen-first.md)      | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
 [owner decisions](../client-decisions/).

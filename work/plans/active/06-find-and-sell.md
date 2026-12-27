@@ -9,8 +9,8 @@ Branch:
 Nothing here is built before the owner fills `Approved:`.
 
 - **Step:** 6 of [the roadmap](../../ROADMAP.md)
-- **Needs first:** plan 03, and the answer to Q1 (country)
-- **Rests on:** decisions 0004, 0009 and 0018, and 0022, 0023 and 0025
+- **Needs first:** plan 03. Q1 is answered (owner decision 0008, decision 0032)
+- **Rests on:** decisions 0004, 0009 and 0018, and 0022, 0023, 0025 and 0032
 
 ## The request, word for word
 
@@ -25,21 +25,23 @@ page that staff edit.
 
 - [ ] **The step's test:** with the size filter on M, the list shows only products that have an M in stock in at least one colour. A product whose last M is sold leaves the list. (S4)
 - [ ] Search finds a product by name, type, colour and fabric, in the language of the page. It forgives a small typing mistake and offers a next step when it finds nothing. (S2)
-- [ ] Filters for size, colour, fit, price and fabric. (S4) Sort by recommended, newest and price. (S5) The number of products is shown. (S6)
-- [ ] A sale price stands beside the old price. If the first country is in the EU, the lowest price of the last 30 days is shown too, taken from the prices that are kept since plan 01. (S10, D13)
+- [ ] Filters for size, colour, fit, price and fabric. The price is in the currency of the page. (S4) Sort by recommended, newest and price. (S5) The number of products is shown. (S6)
+- [ ] A sale price stands beside the old price. The lowest price of the last 30 days stands beside each sale price, in every country, in its currency, taken from the prices that are kept since plan 01. As we read it, France asks for it, and one rule is simpler. (S10, D13)
+- [ ] A sale price is kept for each currency, as a price is. A discount of a fixed amount is in one currency and works in the countries of that currency. Percentage and free-delivery discounts work everywhere. (D12, D13)
+- [ ] A price that starts on a later day starts at midnight in its country. (D13)
 - [ ] The menu has the entry Sale beside New, and it leads to the products with a sale price. (S1)
 - [ ] Discount codes in the admin: percent, amount, free delivery, with dates and limits. A code cannot be used past its limit, also when two buyers use the last one at the same moment. (B6, D12)
 - [ ] 10% for the first e-mail sign-up, as one code per address. (B7)
 - [ ] Looks are made by hand in the admin and shown on the product page, with similar products under them. (S17, S18, D16)
 - [ ] A wishlist, kept on the device, without an account. (S20)
-- [ ] Pictures of the home page, menus and simple pages are edited in the admin, once per language. (D15, D23)
+- [ ] Pictures of the home page, menus and simple pages are edited in the admin, once per language, the same in every country. (D15, D23)
 - [ ] One search everywhere in the admin, with Ctrl+K: orders, products, customers. (D20)
 
 ## Slices
 
 1. Search in PostgreSQL, behind one small interface, in three languages.
 2. Filters, sort and the number of products, with the in-stock test first. A record says whether a filter may read the tables of several modules in one query (decision 0025).
-3. Sale prices and lists of them, and Sale in the menu. The history of prices is there since plan 01, and this slice only reads it.
+3. Sale prices and lists of them, and Sale in the menu. A price can start on a later day, so the list of countries gets a time zone for each country. The history of prices is there since plan 01, and this slice only reads it.
 4. Discount codes, and the code of the first sign-up. A code fills in the discount that each line of an order has since plan 03.
 5. Looks and similar products.
 6. The wishlist.
@@ -57,7 +59,7 @@ page that staff edit.
 1. **How are "similar products" chosen?** Suggested: same category and fit, in stock, newest first. No learning system.
 2. **Does the first sign-up need a newsletter tool?** Suggested: no. The address is kept with its consent, and the tool is chosen when the first newsletter is planned.
 3. **How does the filter know that "navy" is blue?** Suggested: each colour of a product also names one of a short shared list.
-4. **How is a sale price kept?** Suggested: as a row of its own with a start and an end. The price of a moment is the sale price that runs, otherwise the normal one. Nothing is overwritten, so the lowest price of the last 30 days can be read.
+4. **How is a sale price kept?** Suggested: as a row of its own for each currency, with a start and an end. The price of a moment is the sale price that runs, otherwise the normal one. Nothing is overwritten, so the lowest price of the last 30 days can be read.
 
 ## Docs that change
 
@@ -97,6 +99,7 @@ page that staff edit.
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
 - 2026-12-26, from the review in plan 11: Sale in the menu (S1) comes here; the history of prices is kept since plan 01; it waits for Q1; Reports waits for Q17; and the risks. After two readers: open points 3 and 4.
 - 2026-12-26, owner decision 0007: Reports leaves the menu when nobody has named its numbers.
+- 2026-12-27, owner decision 0008, three countries: a sale price for each currency, and the lowest price of the last 30 days in every country. A price from a later day on comes here from plan 02, and starts at midnight in its country.
 
 ## Proof
 

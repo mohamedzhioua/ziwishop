@@ -70,6 +70,7 @@ the background (from plan 03 on) runs inside the API. [The picture](architecture
 - [ ] The container recipes build, and the containers start with nothing but their settings.
 - [ ] nginx sends each address to its part and the two groups of routes to the API, with HTTPS, and the certificates renew
       by themselves.
+- [ ] nginx limits how often one visitor may ask ([decision 0027](adr/0027-how-long-a-shop-page-is-kept.md)).
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
 - [ ] A backup is made every night, leaves the server, and **was really restored** on another machine.

@@ -7,9 +7,9 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.2.0` is released: the first product, from the database to both fronts. [Plan 02](plans/active/02-products-and-stock.md),
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
-1. The first slice of plan 02 that its log does not name yet. There are 25 of them. Slices 1 to 5 are in `main`, by pull
-   requests 3 and 4. Then there is one about every four slices. It is opened when it is read and ready, and merged as soon
-   as GitHub is green.
+1. The first slice of plan 02 that its log does not name yet: 1 to 25, with 6a and 6b before 7. Slices 1 to 5 are in `main`,
+   by pull requests 3 and 4. The next one comes after 6b, then there is one about every four slices. It is opened when it is
+   read and ready, and merged as soon as GitHub is green.
 2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
 ## Done in the last session
@@ -22,7 +22,6 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 ## Waiting for the owner
 
 - Before slice 25 of plan 02: a person who is not a developer and tries to add a product. One sitting.
-- Before plan 03: the first country (Q1). Nobody can recommend that one.
 - Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11).
 
 ## Careful

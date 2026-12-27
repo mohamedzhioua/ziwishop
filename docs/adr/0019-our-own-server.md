@@ -1,6 +1,6 @@
 # 0019. Our own server, deployed from main
 
-- **State:** Accepted. Replaces 0017. Decision 0026 changes one line of it: the server runs a tag, not `main`
+- **State:** Accepted. Replaces 0017. Decision 0026 changes one line of it: the server runs a tag, not `main`. 0032 adds: the list of countries is part of the code, like the languages. The environment holds what differs from one server to another.
 - **Date:** 2026-12-24
 - **Rests on:** [owner decision 0004](../client-decisions/0004-our-own-server.md); the architecture page he approved, part 5
 

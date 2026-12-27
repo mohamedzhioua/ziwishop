@@ -1,6 +1,6 @@
 # 0030. Lists, menu and bar of the shop
 
-- **State:** Accepted, with plan 02 (its line `Approved:`). It adds to 0027, which stays as it is
+- **State:** Accepted, with plan 02 (its line `Approved:`). It adds to 0027, which stays as it is. 0032 changes these lines. The menu and the bar belong to the page's country, and an entry leads to a product sold there. A category and a collection have one address in every country and language. The list of addresses names the countries of each. Whoever releases opens the nine home pages.
 - **Date:** 2026-12-27
 - **Rests on:** needs S1, S3, S7, S22 and D4; decisions 0023 to 0025 and 0027; trials with a built copy of the shop front
 

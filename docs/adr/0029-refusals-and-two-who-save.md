@@ -1,6 +1,6 @@
 # 0029. Refusals, and two who save at once
 
-- **State:** Accepted, with plan 02 (its line `Approved:`)
+- **State:** Accepted, with plan 02 (its line `Approved:`). Its third line is put right: "Everything that is wrong of one kind is named at once: first all that is not well formed, then all that a rule refuses."
 - **Date:** 2026-12-27
 - **Rests on:** needs D1, D3 and D23; decisions 0022, 0023 and 0024; the risks that plan 02 named
 

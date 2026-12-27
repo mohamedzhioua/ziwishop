@@ -1,6 +1,6 @@
 # 0018. Three languages, right to left for Arabic
 
-- **State:** Accepted
+- **State:** Accepted. 0032 changes two lines. The country is the first word of each address and the language the second (`/tn/ar`). `/` asks for both and guesses nothing from the browser.
 - **Date:** 2026-12-24
 - **Rests on:** [owner decision 0003](../client-decisions/0003-three-languages.md); needs S21, D22 and D23; the architecture page he approved, part 4
 
