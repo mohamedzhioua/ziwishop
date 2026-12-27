@@ -15,7 +15,7 @@ sizes and prices follow. Nobody can buy yet, and there is no sign-in. What comes
 
 ## Start
 
-Needs Node 24.15 (or a later 24), pnpm 12, and Docker Desktop for the database.
+Needs Node 24.15 (or a later 24), pnpm 12, Docker Desktop for the database, and Chrome or Edge for one of the tests.
 
 ```sh
 pnpm install

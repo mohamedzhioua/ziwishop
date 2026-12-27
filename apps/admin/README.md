@@ -38,7 +38,7 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 ## What others may use
 
-- Nothing.
+- `./dist/`: the built files. The browser test of the shop front opens them.
 
 ## Rules for this part
 

@@ -6,7 +6,7 @@ import { createServer } from 'node:net'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { promisify } from 'node:util'
-import { prisma } from './prisma.ts'
+import { copyBuiltDatabase } from './kept-database.mjs'
 import { addressOf, onServer, SERVER } from './server.ts'
 
 const app = path.resolve(import.meta.dirname, '../..')
@@ -22,7 +22,7 @@ function freePort() {
   })
 }
 
-export async function startApi() {
+export async function startApi(settings = {}) {
   if (!existsSync(path.join(app, 'dist', 'main.js'))) {
     throw new Error('No build found. Run this first: pnpm --filter @ziwishop/api run build')
   }
@@ -36,7 +36,7 @@ export async function startApi() {
   }
 
   const name = `ziwi_test_${randomBytes(6).toString('hex')}`
-  const env = { ...process.env, DATABASE_URL: addressOf(name), HOST: '127.0.0.1' }
+  const env = { ...process.env, ...settings, DATABASE_URL: addressOf(name), HOST: '127.0.0.1' }
   let origin
   let running = null
 
@@ -70,9 +70,8 @@ export async function startApi() {
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
   }
 
-  await onServer(`CREATE DATABASE ${name}`)
+  await copyBuiltDatabase(name)
   try {
-    await prisma('db', 'migrate', '--db', env.DATABASE_URL)
     // Last, so that no other program takes the port meanwhile.
     env.PORT = String(await freePort())
     origin = `http://${env.HOST}:${env.PORT}`

@@ -34,7 +34,8 @@ addresses.
 
 - `./openapi.json`: the contract. The client of both fronts is generated from it. Nobody imports code from here.
 - `./test/support/running-api.mjs`: `startApi()`, for the tests of the two fronts. It starts the built API on a database of its
-  own.
+  own, a copy of one that the migrations built. That one, `ziwi_test_built_…`, stays on the server, and nobody can open it.
+  When the migrations, the contract of the tables or the version of Prisma change, the next run builds a new one.
 
 ## Rules for this part
 

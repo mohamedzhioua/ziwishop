@@ -1,0 +1,106 @@
+// The way of step 2, as people go it: staff write a product in the built admin, buyers open the built shop, both in a real
+// browser. The built API answers both, on a database of its own. No answer of it is written by hand here.
+import assert from 'node:assert/strict'
+import { randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { after, before, describe, test } from 'node:test'
+
+import { startApi } from '../../api/test/support/running-api.mjs'
+import { startAdmin } from './admin.mjs'
+import { openBrowser } from './browser.mjs'
+import { startShop } from './shop.mjs'
+
+// A kept page outlives a restart of the shop. A new word in each run gives addresses that nobody has asked for.
+const word = randomBytes(4).toString('hex')
+const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
+
+// The API answers only the web pages that it knows by their address, so the admin comes first.
+const admin = await startAdmin()
+const api = await startApi({ CORS_ORIGINS: admin.origin })
+
+describe('step 2 in a real browser', { skip: api === null && 'no database answers' }, () => {
+  let browser
+  let shop
+  let staff
+  let buyer
+  before(async () => {
+    browser = await openBrowser()
+    shop = await startShop({ API_URL: api.origin })
+    staff = await browser.newContext({ locale: 'en' })
+    buyer = await browser.newContext()
+    for (const person of [staff, buyer]) person.setDefaultTimeout(60_000) // the whole check may keep the computer busy
+
+    // The admin asks the API at the address that its build wrote down. Here every question goes to the API of this test.
+    await staff.route(
+      ({ origin }) => origin !== admin.origin,
+      (route) => {
+        const { pathname, search } = new URL(route.request().url())
+        return route.continue({ url: `${api.origin}${pathname}${search}` })
+      },
+    )
+  })
+  after(async () => {
+    await browser?.close()
+    shop?.stop()
+    admin.stop()
+    await api.close()
+  })
+
+  test('a product that staff type in the admin stands in its list', async () => {
+    const name = `Kaftan ${word}`
+    const page = await staff.newPage()
+
+    await page.goto(admin.origin)
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Products' }).click()
+    await page.getByRole('link', { name: 'Add a product' }).click()
+    await page.getByRole('group', { name: 'Name' }).getByRole('textbox', { name: 'English' }).fill(name)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByRole('heading', { level: 1, name }).waitFor()
+    await page.getByRole('main').getByRole('link', { name: 'Products' }).click()
+
+    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name }).waitFor()
+  })
+
+  test('the shop says "not found" in the language of the address', async () => {
+    const page = await buyer.newPage()
+    for (const language of ['ar', 'fr', 'en']) {
+      const { NotFound } = texts(language)
+      await page.goto(`${shop.origin}/${language}/products/none-${word}`)
+
+      assert.deepEqual(await read(page, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
+      assert.equal(await page.title(), `${NotFound.title} | ZIWI`)
+    }
+  })
+
+  test('the shop says that it cannot show a page while the API is down, and "Try again" opens it once the API is back', async () => {
+    await api.fill('first', word)
+    await api.stop()
+    const opened = []
+    for (const { language, name } of [
+      { language: 'ar', name: 'كنزة ميرينو بياقة مستديرة' },
+      { language: 'fr', name: 'Pull col rond en mérinos' },
+      { language: 'en', name: 'Merino crew-neck' },
+    ]) {
+      const { Unavailable } = texts(language)
+      const page = await buyer.newPage()
+      await page.goto(`${shop.origin}/${language}/products/merino-crew-neck-${word}-navy`)
+
+      const words = [Unavailable.heading, Unavailable.text, Unavailable.tryAgain]
+      assert.deepEqual(await read(page, Unavailable.heading), words)
+      assert.equal(await page.title(), `${Unavailable.title} | ZIWI`)
+      opened.push({ page, tryAgain: Unavailable.tryAgain, name: `${name} ${word}` })
+    }
+
+    await api.start()
+    for (const { page, tryAgain, name } of opened) {
+      await page.getByRole('button', { name: tryAgain }).click()
+      await page.getByRole('heading', { level: 1, name }).waitFor()
+    }
+  })
+})
+
+/** What a person reads between the top and the foot of a page of the shop, line by line, once its title stands there. */
+async function read(page, title) {
+  await page.getByRole('heading', { level: 1, name: title }).waitFor()
+  return (await page.getByRole('main').innerText()).split('\n').filter(Boolean)
+}

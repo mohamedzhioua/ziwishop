@@ -273,6 +273,8 @@ One line for each slice, two at most. What a slice decided stands on the page of
   back onto the page.
 - 2026-12-27, slice 2: a save runs at the usual level of PostgreSQL, because at the strictest one saves of different products
   refused each other. Only rows that no version covers ask for the strictest: the sizes, and the tree in slice 14.
+- 2026-12-27, slice 3: the browser test passes in Chrome and in Edge. The tests of the fronts copy one built database that
+  stays on the server. A surprise: the contract and the version of Prisma decide what is in it, not the migrations alone.
 
 ## Proof
 
