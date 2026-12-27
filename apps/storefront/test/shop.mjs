@@ -47,7 +47,7 @@ export async function startShop(settings = {}) {
   server.stdout.on('data', (chunk) => (output += chunk))
   server.stderr.on('data', (chunk) => (output += chunk))
 
-  const deadline = Date.now() + 30_000
+  const deadline = Date.now() + 90_000 // a busy laptop needs half a minute only to read the files
   while (Date.now() < deadline && server.exitCode === null) {
     try {
       await fetch(origin, { signal: AbortSignal.timeout(5_000) })

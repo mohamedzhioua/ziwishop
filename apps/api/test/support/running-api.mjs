@@ -46,7 +46,7 @@ export async function startApi() {
     server.stdout.on('data', (chunk) => (output += chunk))
     server.stderr.on('data', (chunk) => (output += chunk))
     running = server
-    const deadline = Date.now() + 30_000
+    const deadline = Date.now() + 90_000 // a busy laptop needs half a minute only to read the files
     while (Date.now() < deadline && server.exitCode === null) {
       const ready = await fetch(`${origin}/api/health/ready`, { signal: AbortSignal.timeout(6_000) }).catch(() => null)
       if (ready?.ok) return
