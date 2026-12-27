@@ -1,13 +1,19 @@
 import { Body, Controller, Get, Put } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { text } from '../../check-values.js'
+import { code, hasLetterOrDigit, text, version } from '../../check-values.js'
 import { SizeList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
 
-const sizeList = z.object({
-  sizes: z.array(z.object({ id: z.uuid().optional(), name: text(20) })),
-})
+const size = z
+  .object({
+    id: z.uuid().optional(),
+    version: version.optional(),
+    name: text(20).refine(hasLetterOrDigit, code('not-valid')),
+  })
+  // Only a new size has no version, and it has no id either.
+  .refine(({ id, version }) => !id || version, { ...code('missing'), path: ['version'] })
+const sizeList = z.object({ sizes: z.array(size) })
 
 @Controller('admin/sizes')
 export class AdminSizesController {

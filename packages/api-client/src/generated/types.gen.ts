@@ -142,7 +142,10 @@ export type AdminVariant = {
 }
 
 export type AdminColour = {
-  address: string
+  /**
+   * Null: staff added this colour, and the shop does not show it yet.
+   */
+  address: string | null
   /**
    * One for each language, also where the text is missing.
    */
@@ -182,6 +185,31 @@ export type AdminProductList = {
   products: Array<AdminListedProduct>
 }
 
+export type Variant = {
+  id: string
+  /**
+   * Its size in the list that all products share.
+   */
+  sizeId: string
+  code: string
+  /**
+   * Null: none holds today in the currency of the shop.
+   */
+  price: Money | null
+}
+
+export type Colour = {
+  id: string
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<ColourText>
+  /**
+   * From the smallest size to the largest.
+   */
+  variants: Array<Variant>
+}
+
 export type AdminProduct = {
   id: string
   /**
@@ -193,13 +221,25 @@ export type AdminProduct = {
    */
   texts: Array<ProductText>
   /**
-   * The language in which the name must always be there.
+   * In the order in which the shop shows them.
+   */
+  colours: Array<Colour>
+  /**
+   * The one currency of the shop. A save gives each price in it.
+   */
+  currency: string
+  /**
+   * The language in which each name must always be there.
    */
   mainLanguage: Language
 }
 
 export type Size = {
   id: string
+  /**
+   * Goes up when a save changes its name or its place. A save sends back the one it opened.
+   */
+  version: number
   name: string
 }
 
@@ -427,7 +467,7 @@ export type AdminProductsOneError = AdminProductsOneErrors[keyof AdminProductsOn
 
 export type AdminProductsOneResponses = {
   /**
-   * One product, with its texts in all three languages.
+   * One product, with its texts and its colours in all three languages, and the sizes of each colour.
    */
   200: AdminProduct
 }
@@ -441,6 +481,22 @@ export type AdminProductsSaveData = {
       language: 'ar' | 'fr' | 'en'
       name: string | null
       description: string | null
+    }>
+    colours: Array<{
+      id?: string
+      texts: Array<{
+        language: 'ar' | 'fr' | 'en'
+        name: string | null
+      }>
+      variants: Array<{
+        id?: string
+        sizeId: string
+        code: string
+        price: {
+          amount: number
+          currency: string
+        } | null
+      }>
     }>
   }
   path: {
@@ -497,6 +553,7 @@ export type AdminSizesSaveData = {
   body: {
     sizes: Array<{
       id?: string
+      version?: number
       name: string
     }>
   }

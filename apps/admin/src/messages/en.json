@@ -36,6 +36,7 @@
     "code": "Code",
     "price": "Price",
     "noPrice": "No price",
+    "noSizes": "No sizes yet",
     "notTranslated": "Not translated",
     "missingTexts": "Missing texts:",
     "empty": "There are no products on this page."
@@ -49,6 +50,15 @@
     "mainLanguage": "main language",
     "missing": "Missing"
   },
+  "Colours": {
+    "title": "Colours",
+    "about": "The shop shows the colours in this order.",
+    "colour": "Colour {place}",
+    "up": "Move colour {place} up",
+    "down": "Move colour {place} down",
+    "remove": "Remove colour {place}",
+    "add": "Add a colour"
+  },
   "Sizes": {
     "title": "Sizes",
     "about": "All products share this list. The shop shows the sizes in this order.",
@@ -57,6 +67,14 @@
     "down": "Move size {place} down",
     "remove": "Remove size {place}",
     "add": "Add a size"
+  },
+  "Variants": {
+    "saved": "A saved size cannot be unticked.",
+    "list": "Add a size to the list (new tab)",
+    "empty": "The list of sizes is still empty.",
+    "price": "Price ({currency})",
+    "notACode": "A code has letters from A to Z, digits and . _ / - but no space.",
+    "notAPrice": "This is not a price. Write for example {example}."
   },
   "List": {
     "loading": "Loading…",
@@ -73,7 +91,8 @@
     "saving": "Saving…",
     "saved": "Saved.",
     "refused": "Not saved. Correct the marked fields.",
-    "changed": "Not saved. This has changed since you opened it. What you typed is still here.",
+    "changed": "Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.",
+    "notAName": "A name needs a letter or a digit.",
     "notConfirmed": "It is not certain that this was saved. What you typed is still here. Save again.",
     "notConfirmedNew": "It is not certain that this was saved. What you typed is still here. Look in the list before you save again."
   },

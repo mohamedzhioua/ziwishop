@@ -1,13 +1,14 @@
 import { Injectable } from '@nestjs/common'
 import { Database, type Transaction } from '../../database/database.js'
 import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
-import { Refusal, type WrongField } from '../../problem-details.js'
+import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
 import type { Money } from '../pricing/money.js'
 import { PricingService } from '../pricing/pricing.service.js'
 import { addressFrom } from './address.js'
 import type {
   AdminProduct,
   AdminProductList,
+  ColourText,
   PricedColour,
   ProductText,
   ShopColour,
@@ -15,7 +16,8 @@ import type {
   ShopProductList,
   SizeList,
 } from './answers.js'
-import { CatalogueRepository, type WholeProduct } from './catalogue.repository.js'
+import { CatalogueRepository, type StoredProduct, type WholeProduct } from './catalogue.repository.js'
+import { variantCode } from './variant-code.js'
 
 type Texts<Fields extends string> = Partial<Record<Language, Partial<Record<Fields, string>>>>
 export type ProductTexts = Texts<'name' | 'description'>
@@ -25,6 +27,19 @@ export interface NewColour {
   texts: ColourTexts
   /** `size` is the name of a size in the shared list. */
   variants: { size: string; code: string }[]
+}
+
+/** All that a save of a product carries. The colours come in the order of the shop. What has no id is new. */
+interface SentProduct {
+  version: number
+  texts: ProductText[]
+  colours: { id?: string; texts: ColourText[]; variants: SentVariant[] }[]
+}
+interface SentVariant {
+  id?: string
+  sizeId: string
+  code: string
+  price: Money
 }
 
 type WholeColour = WholeProduct['colours'][number]
@@ -40,17 +55,17 @@ export class CatalogueService {
 
   // ---- What the shop and the admin are shown ----
 
-  /** The products that have a price at `moment`, in one language. */
+  /** The products with a colour that the shop shows at `moment`, in one language. */
   async shopList(language: Language, page: number, size: number, moment: Date): Promise<ShopProductList> {
     const prices = await this.pricing.pricesAt(moment)
     const shown = (await this.catalogue.outline()).filter(({ colours }) =>
-      colours.some(({ variants }) => variants.some(({ id }) => prices.has(id))),
+      colours.some((colour) => isInShop(colour, prices)),
     )
     const ids = shown.slice((page - 1) * size, page * size).map(({ id }) => id)
     const text = new TextsIn(language)
     const products = (ids.length === 0 ? [] : await this.catalogue.products(ids)).map((product, at) => ({
       name: text.required(product.texts, 'name', `/products/${at}/name`),
-      colours: pricedColours(product, prices).map((colour, place) => ({
+      colours: coloursInShop(product, prices).map((colour, place) => ({
         address: colour.address,
         name: text.required(colour.texts, 'name', `/products/${at}/colours/${place}/name`),
         ...priceOf(colour, prices),
@@ -59,12 +74,12 @@ export class CatalogueService {
     return { page, size, total: shown.length, products, mainLanguage: MAIN_LANGUAGE, inMainLanguage: text.missing }
   }
 
-  /** The product with the colour at `address`, in one language. Null: no colour with a price at `moment` has it. */
+  /** The product with the colour at `address`, in one language. Null: the shop shows no such colour at `moment`. */
   async shopProduct(address: string, language: Language, moment: Date): Promise<ShopProduct | null> {
     const product = await this.catalogue.productAt(address)
     if (!product) return null
     const prices = await this.pricing.pricesAt(moment, variantIds([product]))
-    const colours = pricedColours(product, prices)
+    const colours = coloursInShop(product, prices)
     const asked = colours.find((colour) => colour.address === address)
     if (!asked) return null
 
@@ -100,7 +115,7 @@ export class CatalogueService {
       texts: inAllLanguages(product.texts),
       colours: product.colours.map((colour) => ({
         address: colour.address,
-        texts: LANGUAGES.map((language) => ({ language, name: textIn(colour.texts, language, 'name') })),
+        texts: namesInAllLanguages(colour.texts),
         variants: colour.variants.map(({ id, code, size }) => ({
           id,
           size: sizeName(size),
@@ -113,10 +128,22 @@ export class CatalogueService {
   }
 
   /** One product with what its page in the admin shows and saves. Null: none has this id. */
-  async adminProduct(id: string, tx?: Transaction): Promise<AdminProduct | null> {
+  async adminProduct(id: string, moment: Date, tx?: Transaction): Promise<AdminProduct | null> {
     const product = await this.catalogue.product(id, tx)
     if (!product) return null
-    return { id, version: product.version, texts: inAllLanguages(product.texts), mainLanguage: MAIN_LANGUAGE }
+    const prices = await this.pricing.pricesAt(moment, variantIds([product]), tx)
+    return {
+      id,
+      version: product.version,
+      texts: inAllLanguages(product.texts),
+      colours: product.colours.map(({ id, texts, variants }) => ({
+        id,
+        texts: namesInAllLanguages(texts),
+        variants: variants.map(({ id, sizeId, code }) => ({ id, sizeId, code, price: prices.get(id) ?? null })),
+      })),
+      currency: this.pricing.currency,
+      mainLanguage: MAIN_LANGUAGE,
+    }
   }
 
   /** The sizes that all products share, from the smallest to the largest. */
@@ -127,46 +154,100 @@ export class CatalogueService {
   // ---- What is written ----
 
   /** A product begins with its texts alone. It has no colour yet, so the shop does not show it. */
-  async newProduct(texts: ProductText[]): Promise<AdminProduct> {
+  async newProduct(texts: ProductText[], now: Date): Promise<AdminProduct> {
     return await this.database.save('/texts', async (tx) => {
       const id = await this.catalogue.addProduct(texts, tx)
-      return (await this.adminProduct(id, tx))!
-    })
-  }
-
-  /** Keeps a product as it was sent, if nobody has saved it since that version was opened. Null: none has this id. */
-  async saveProduct(id: string, sent: { version: number; texts: ProductText[] }): Promise<AdminProduct | null> {
-    return await this.database.save('/version', async (tx) => {
-      // This comes first. From here on another save of this product waits, so what is read of it stays true.
-      if (!(await this.catalogue.raiseVersion(id, sent.version, tx))) {
-        if (!(await this.catalogue.product(id, tx))) return null
-        throw new Refusal([{ field: '/version', code: 'changed' }])
-      }
-      await this.catalogue.writeProductTexts(id, sent.texts, tx)
-      return await this.adminProduct(id, tx)
+      return (await this.adminProduct(id, now, tx))!
     })
   }
 
   /**
-   * Keeps the names and the order of the sizes as they were sent. One without an id is new. None is deleted: the list is
-   * always sent whole, so one that is missing in it was added by somebody else meanwhile. No version covers these rows,
-   * so what was read of them must still be so at the end.
+   * Keeps a product as it was sent, if nobody has saved it since that version was opened. A new price holds from `now` on.
+   * Null: none has this id.
    */
-  async saveSizes(sent: { id?: string; name: string }[]): Promise<SizeList> {
+  async saveProduct(id: string, sent: SentProduct, now: Date): Promise<AdminProduct | null> {
+    return await this.database.save('/version', async (tx) => {
+      // This comes first. From here on another save of this product waits, so what is read of it stays true.
+      const raised = await this.catalogue.raiseVersion(id, sent.version, tx)
+      const stored = await this.catalogue.product(id, tx)
+      if (!stored) return null
+      if (!raised) throw new Refusal([{ field: '/version', code: 'changed' }])
+      if (!namesEachOnce(sent.colours, stored.colours)) throw new Refusal([{ field: '/colours', code: 'changed' }])
+      const wrong = await this.wrongVariants(sent, stored, tx)
+      if (wrong.length > 0) throw new Refusal(wrong)
+
+      await this.catalogue.writeProductTexts(id, sent.texts, tx)
+      const colourIds = await this.catalogue.writeColours(id, sent.colours, tx)
+      const variants = sent.colours.flatMap((colour, at) =>
+        colour.variants.map((variant) => ({ ...variant, colourId: colourIds[at]! })),
+      )
+      const ids = await this.catalogue.writeVariants(variants, tx)
+      const prices = variants.map(({ price }, at) => ({ variantId: ids[at]!, ...price }))
+      await this.pricing.changePrices(prices, now, tx)
+      return await this.adminProduct(id, now, tx)
+    })
+  }
+
+  /**
+   * Everything that is wrong with the variants of a save. Each colour names those that it has once, and each of them with
+   * its size. One size stands once in a colour, and one code once in the shop. A price in another currency than the shop
+   * has now was typed before that changed: its number means something else today.
+   */
+  private async wrongVariants(sent: SentProduct, stored: StoredProduct, tx: Transaction): Promise<WrongField[]> {
+    const sizes = new Set((await this.catalogue.sizes(tx)).map(({ id }) => id))
+    const own = new Set(variantIds([stored]))
+    const codes = sent.colours.flatMap(({ variants }) => variants.map(({ code }) => code))
+    const others = (await this.catalogue.variantsWith(codes, tx)).filter(({ id }) => !own.has(id))
+    // Two that are the same in this save are both named: they can stand in two colours, far from each other on the page.
+    const doubles = codes.filter((code, at) => codes.indexOf(code) !== at)
+    const takenCodes = new Set([...others.map(({ code }) => code), ...doubles])
+
+    const wrong: WrongField[] = []
+    for (const [at, { id, variants }] of sent.colours.entries()) {
+      const kept = stored.colours.find((colour) => colour.id === id)?.variants ?? []
+      const keepTheirSize = kept.every(({ id, sizeId }) =>
+        variants.some((variant) => variant.id === id && variant.sizeId === sizeId),
+      )
+      if (!namesEachOnce(variants, kept) || !keepTheirSize) {
+        wrong.push({ field: `/colours/${at}/variants`, code: 'changed' })
+      }
+
+      const takenSizes = new Set<string>()
+      for (const [nth, { sizeId, code, price }] of variants.entries()) {
+        const say = (part: string, code: FieldCode) =>
+          wrong.push({ field: `/colours/${at}/variants/${nth}/${part}`, code })
+        if (!sizes.has(sizeId)) say('sizeId', 'unknown')
+        if (takenSizes.has(sizeId)) say('sizeId', 'taken')
+        if (takenCodes.has(code)) say('code', 'taken')
+        if (price.currency !== this.pricing.currency) say('price/currency', 'changed')
+        takenSizes.add(sizeId)
+      }
+    }
+    return wrong
+  }
+
+  /**
+   * Keeps the names and the order of the sizes as they were sent, if nobody has changed one since the list was opened. One
+   * without an id is new. None is deleted: the list is always sent whole, so one that is missing in it was added by somebody
+   * else meanwhile. The versions belong to the sizes, not to the list, so what was read of it must still be so at the end.
+   */
+  async saveSizes(sent: { id?: string; version?: number; name: string }[]): Promise<SizeList> {
     return await this.database.save(
       '/sizes',
       async (tx) => {
         const stored = await this.catalogue.sizes(tx)
-        const ids = sent.flatMap(({ id }) => id ?? [])
-        const missing = stored.filter(({ id }) => !ids.includes(id))
+        const missing = stored.filter(({ id }) => !sent.some((size) => size.id === id))
 
         const wrong: WrongField[] = []
-        const taken = new Set(missing.map(({ name }) => name))
+        const taken = new Set(missing.map(({ name }) => withoutCapitals(name)))
         for (const [at, { name }] of sent.entries()) {
-          if (taken.has(name)) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
-          taken.add(name)
+          if (taken.has(withoutCapitals(name))) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
+          taken.add(withoutCapitals(name))
         }
-        if (missing.length > 0 || ids.length !== stored.length) wrong.push({ field: '/sizes', code: 'changed' })
+        const isAsOpened = stored.every(({ id, version }) =>
+          sent.some((size) => size.id === id && size.version === version),
+        )
+        if (!namesEachOnce(sent, stored) || !isAsOpened) wrong.push({ field: '/sizes', code: 'changed' })
         if (wrong.length > 0) throw new Refusal(wrong)
 
         await this.catalogue.writeSizes(sent, tx)
@@ -178,15 +259,15 @@ export class CatalogueService {
 
   /** Puts the sizes into the shared list that are not there yet. `place` sorts them from small to large. */
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction): Promise<void> {
-    const known = new Set((await this.catalogue.sizes(tx)).map(({ name }) => name))
-    const added = sizes.filter(({ name }) => !known.has(name))
+    const known = new Set((await this.catalogue.sizes(tx)).map(({ name }) => withoutCapitals(name)))
+    const added = sizes.filter(({ name }) => !known.has(withoutCapitals(name)))
     if (added.length > 0) await this.catalogue.addSizes(added, tx)
   }
 
-  /** Writes a product with its colours and variants, without prices. Gives back the id of each variant by its code. */
-  async addProduct(texts: ProductTexts, colours: NewColour[], tx: Transaction): Promise<Map<string, string>> {
+  /** Writes a product with its colours and variants, without prices. Gives back the ids of the variants, in this order. */
+  async addProduct(texts: ProductTexts, colours: NewColour[], tx: Transaction): Promise<string[]> {
     const name = nameIn(texts, 'a product')
-    const sizes = new Map((await this.catalogue.sizes(tx)).map((size) => [size.name, size.id]))
+    const sizes = new Map((await this.catalogue.sizes(tx)).map(({ id, name }) => [withoutCapitals(name), id]))
     const productId = await this.catalogue.addProduct(
       rowsOf(texts).map(([language, text]) => ({
         language,
@@ -195,17 +276,19 @@ export class CatalogueService {
       })),
       tx,
     )
-    const ids = new Map<string, string>()
-    for (const colour of colours) {
+    const ids: string[] = []
+    for (const [at, colour] of colours.entries()) {
       const address = await this.freeAddress(addressFrom(name, nameIn(colour.texts, 'a colour')), tx)
       const colourTexts = rowsOf(colour.texts).map(([language, text]) => ({ language, name: written(text.name) }))
-      const colourId = await this.catalogue.addColour(productId, address, colourTexts, tx)
+      const colourId = await this.catalogue.addColour({ productId, address, place: at + 1 }, colourTexts, tx)
       const variants = colour.variants.map(({ size, code }) => {
-        const sizeId = sizes.get(size)
+        const sizeId = sizes.get(withoutCapitals(size))
         if (!sizeId) throw new Error(`no size "${size}" in the list of sizes`)
-        return { colourId, sizeId, code }
+        const kept = variantCode.safeParse(code)
+        if (!kept.success) throw new Error(`"${code}" is no code for a variant`)
+        return { colourId, sizeId, code: kept.data }
       })
-      for (const { id, code } of await this.catalogue.addVariants(variants, tx)) ids.set(code, id)
+      ids.push(...(await this.catalogue.writeVariants(variants, tx)))
     }
     return ids
   }
@@ -217,6 +300,15 @@ export class CatalogueService {
     for (let number = 2; await this.catalogue.isTaken(free, tx); number += 1) free = `${address}-${number}`
     return free
   }
+}
+
+/**
+ * A save carries the whole list (decision 0029): it names each row that is stored once, and no other. What has no id is
+ * new. False: one is missing, there twice, or not known here. None of these is ever taken for "delete it".
+ */
+function namesEachOnce(sent: { id?: string }[], stored: { id: string }[]): boolean {
+  const ids = sent.flatMap(({ id }) => id ?? [])
+  return ids.length === stored.length && stored.every(({ id }) => ids.includes(id))
 }
 
 // ---- Texts ----
@@ -233,6 +325,9 @@ const inAllLanguages = (rows: TextRow<'name' | 'description'>[]): ProductText[] 
     name: textIn(rows, language, 'name'),
     description: textIn(rows, language, 'description'),
   }))
+
+const namesInAllLanguages = (rows: TextRow<'name'>[]): ColourText[] =>
+  LANGUAGES.map((language) => ({ language, name: textIn(rows, language, 'name') }))
 
 /** Reads texts in one language, takes a missing one from the main language and remembers where that happened. */
 class TextsIn {
@@ -272,10 +367,13 @@ function nameIn(texts: ColourTexts, what: string): string {
 
 // ---- Sizes and prices ----
 
+/** Two names of sizes that differ only in capitals are one name. */
+const withoutCapitals = (name: string) => name.toLowerCase()
+
 /** Prisma's types allow for no size. The table does not: each variant must have one. */
 const sizeName = (size: WholeColour['variants'][number]['size']) => size!.name
 
-const variantIds = (products: WholeProduct[]) =>
+const variantIds = (products: { colours: { variants: { id: string }[] }[] }[]) =>
   products.flatMap(({ colours }) => colours.flatMap(({ variants }) => variants.map(({ id }) => id)))
 
 const pricedVariants = (colour: WholeColour, prices: Prices): ShopColour['variants'] =>
@@ -284,8 +382,14 @@ const pricedVariants = (colour: WholeColour, prices: Prices): ShopColour['varian
     return price ? [{ size: sizeName(size), code, price }] : []
   })
 
-const pricedColours = (product: WholeProduct, prices: Prices): WholeColour[] =>
-  product.colours.filter(({ variants }) => variants.some(({ id }) => prices.has(id)))
+/** The shop shows a colour that has an address, and a price for at least one of its variants. */
+const isInShop = <Colour extends { address: string | null; variants: { id: string }[] }>(
+  colour: Colour,
+  prices: Prices,
+): colour is Colour & { address: string } => colour.address !== null && colour.variants.some(({ id }) => prices.has(id))
+
+const coloursInShop = (product: WholeProduct, prices: Prices) =>
+  product.colours.filter((colour) => isInShop(colour, prices))
 
 function priceOf(colour: WholeColour, prices: Prices): Pick<PricedColour, 'lowestPrice' | 'samePrice'> {
   const all = pricedVariants(colour, prices).map(({ price }) => price)

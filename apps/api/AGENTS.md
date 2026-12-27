@@ -45,8 +45,8 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: the client is made in `src/database/database.ts` only. `prisma.config.ts` reads no setting; every database but the local one gets `--db`. No `.env`, no `dotenv`.
 - Here: the database makes each id: ``@default(sql`uuidv7()`)``, never `@onCreate`.
 - Here: a save for a route goes through `save()` of `src/database/database.ts`: what PostgreSQL refuses because of another save is done again.
-- Here: what has a form of its own keeps a version (decision 0029). Its save raises it before anything else, with one statement that compares and raises, such as `raiseVersion` of the catalogue. All that a rule reads of that thing is read after it, so it is what the save before wrote.
-- Here: a rule about rows that no version covers, such as the list of sizes, asks `save()` for `Serializable`, in every save of those rows: PostgreSQL compares only such saves with each other.
+- Here: what has a form of its own keeps a version (decision 0029). The save of one thing, such as a product, raises it before anything else, with one statement that compares and raises: `raiseVersion` of the catalogue. All that a rule reads of that thing is read after it, so it is what the save before wrote.
+- Here: in a list that is saved whole, such as the sizes, each row keeps a version, and only a row that changes is raised. No version covers the list itself, so every save of it asks `save()` for `Serializable`: PostgreSQL compares only such saves with each other.
 - Here: who begins the work opens the one `transaction` and hands `tx` on as the last argument. Who was handed a `tx` uses only that one, one query after the other, each with `await`. No `Promise.all`.
 - Here: PostgreSQL 18 on this machine. No account at a database company, no branch of one, and no step of the skill that needs one.
 - Here: a test runs on a real PostgreSQL: a `describe` with the tag `database` that calls `useDatabase()`. Not SQLite, not PGlite.

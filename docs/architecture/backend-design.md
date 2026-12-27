@@ -128,8 +128,8 @@ writes it from its own code, and the client of both fronts is generated from it
 - **A picture** (step 2) comes in as the whole body of one request. It goes out at `/api/shop/pictures/` and
   `/api/admin/pictures/`, in four widths that were made when it came in
   ([decision 0028](../adr/0028-where-pictures-live.md)).
-- **A save carries the whole thing.** A part that is missing is refused, never deleted. Whatever has a page of its own, such
-  as a product, also carries the number of the version that was opened, and an old number is refused as well
+- **A save carries the whole thing.** A part that is missing is refused, never deleted. It also carries the version that was
+  opened, one for a product and one for each size of the shared list, and an old one is refused as well
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 
 **An error** always has the same form (RFC 9457). An example with a price:
@@ -139,8 +139,8 @@ writes it from its own code, and the client of both fronts is generated from it
   "type": "/problems/wrong-value",
   "title": "Bad Request",
   "status": 400,
-  "detail": "/price: not-a-whole-number",
-  "fields": [{ "field": "/price", "code": "not-a-whole-number" }]
+  "detail": "/colours/0/variants/1/price/amount: not-a-whole-number",
+  "fields": [{ "field": "/colours/0/variants/1/price/amount", "code": "not-a-whole-number" }]
 }
 ```
 
@@ -169,11 +169,11 @@ A **transaction** is a group of changes that the database makes together or not 
 - **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who
   want five pieces get five ([orders and stock](order-and-stock.md)).
 - **Two saves that meet** go through `save()` in `src/database/database.ts`. When the database refuses one, as when both
-  bring the same name, that whole transaction is done again, at most three times. It then sees what the other wrote (0029).
-- **What has a version raises it before anything else.** That takes the row: a second save of the same product waits, and
-  finds an old number then. What a rule reads of the product is read after that. No other product is in the way.
-- **A rule about rows that no version covers,** such as the list of sizes, asks for PostgreSQL's strictest level,
-  `Serializable`: what it has read must still be true at the end. Every save of those rows has to ask for it.
+  bring the same code, that whole transaction is done again, at most three times. It then sees what the other wrote (0029).
+- **What has one version, such as a product, raises it before anything else.** That takes the row: a second save of the same
+  product waits, and finds an old number then. What a rule reads of it is read after that. No other product is in the way.
+- **A rule about a whole list,** such as the sizes, asks for PostgreSQL's strictest level, `Serializable`: no version covers
+  the list, and what was read of it must still be true at the end. Every save of that list has to ask for it.
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of

@@ -21,7 +21,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). This is about the texts that staff
   write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
 - **What staff edit on a page of its own keeps a version,** a number that goes up with each save. A save against an older one
-  is refused ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). Today a product has one.
+  is refused ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). Today a product has one, and so has each size: that
+  one goes up when the name or the place of the size changes.
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022).
@@ -60,7 +61,7 @@ a variant has a price and a stock number, never a product.
 | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------- |
 | Name and description, in three languages                                                               | Its name, in three languages                         | Its code (SKU)                                     |
 | Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language  | Its size                                           |
-| The categories and collections it is in (step 2)                                                       | Its place among the colours of the product (step 2)  | Its price                                          |
+| The categories and collections it is in (step 2)                                                       | Its place among the colours of the product           | Its price                                          |
 | Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text (step 2) | Its stock and its low level at each place (step 2) |
 | Whether it is in the shop, and since when (step 2)                                                     | Height of the model and the size worn (step 2)       | Whether it is still sold (step 2)                  |
 
@@ -68,9 +69,9 @@ a variant has a price and a stock number, never a product.
 lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each
 run of other signs one `-`, and `-2`, `-3` at its end when it is taken. A long name is cut between two words: the product's after
 at most 60 letters, the colour's after at most 30. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
-a link that somebody saved still works (0023).
-From step 2 on that happens when the product is first shown in the shop, so a first try such as "Test" leaves no trace in
-it. A category and a collection get theirs at their first save, a category with the names above it: `women-dresses`.
+a link that somebody saved still works (0023). A colour that staff add has none until its product is first shown in the shop
+(step 2), so a first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says
+more. A category and a collection get theirs at their first save, a category with the names above it: `women-dresses`.
 
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 
@@ -97,9 +98,9 @@ there, and the order has its own copy as well. A wrong price is corrected in the
 | Table                                                 | One row is                                                                                                         | Module      | Step |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- | ---- |
 | `Product`, `ProductText`                              | A garment, such as "Merino crew-neck"; its texts                                                                   | `catalogue` | 1    |
-| `Colour`, `ColourText`                                | One colour of one product, with its address; its name                                                              | `catalogue` | 1    |
+| `Colour`, `ColourText`                                | One colour of one product, with its place and its address; its name                                                | `catalogue` | 1    |
 | `Size`                                                | One size, such as S, M or 42                                                                                       | `catalogue` | 1    |
-| `Variant`                                             | One product in one colour and one size                                                                             | `catalogue` | 1    |
+| `Variant`                                             | One product in one colour and one size, with its code                                                              | `catalogue` | 1    |
 | `Price`                                               | What a variant costs from a day on                                                                                 | `pricing`   | 1    |
 | `Picture`, `PictureText`                              | A picture of a colour, with its place, its width and its height; what it shows, in words                           | `catalogue` | 2    |
 | `Fabric`                                              | A fibre of a product and its share, such as 80% cotton. The fibres are those of Annex I of EU Regulation 1007/2011 | `catalogue` | 2    |

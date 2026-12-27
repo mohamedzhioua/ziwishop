@@ -40,7 +40,7 @@
           "Colour": {
             "fields": {
               "address": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -50,6 +50,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "place": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -116,6 +123,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "place": {
+                  "column": "place"
                 },
                 "productId": {
                   "column": "product_id"
@@ -416,6 +426,13 @@
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -445,6 +462,9 @@
                 },
                 "place": {
                   "column": "place"
+                },
+                "version": {
+                  "column": "version"
                 }
               },
               "namespaceId": "public",
@@ -549,7 +569,7 @@
                 "address": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
@@ -557,6 +577,15 @@
                   "default": {
                     "expression": "uuidv7()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "place": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
                   },
                   "nullable": false
                 },
@@ -840,6 +869,15 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -956,7 +994,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "55e304e035a45bc577865db7e7d69121277ebb664bc9073e5181b2ee108a4479"
+    "storageHash": "cdad71fe860d5bfb1d305381935fb3d557ca0f00ad82965bda8fcc85f33c9db9"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

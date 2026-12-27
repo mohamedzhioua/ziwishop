@@ -65,11 +65,11 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 | Code                 | It means                                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `missing`            | Nothing was sent                                                                                                            |
-| `unknown`            | The value is not one of those that are allowed, such as a language the shop does not have                                   |
+| `unknown`            | The value is not one of those that are allowed, such as a language the shop does not have or a size that is not in its list |
 | `not-a-whole-number` | It must be a number without a fraction                                                                                      |
 | `too-small`          | The number is below the smallest one allowed                                                                                |
 | `too-large`          | The number is above the largest one allowed                                                                                 |
 | `too-long`           | The text has more letters than fit in this field                                                                            |
-| `taken`              | Another one has it already, such as the name of a size                                                                      |
+| `taken`              | Another one has it already, such as the name of a size or the code of a variant                                             |
 | `changed`            | It is not what it was when the form was opened. Open it again                                                               |
-| `not-valid`          | Wrong in another way, such as a number where a text belongs, a text with a zero byte, or a name without a letter or a digit |
+| `not-valid`          | Wrong in another way: a number in place of a text, a zero byte in it, a name without letters or digits, a code with a space |

@@ -7,14 +7,17 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.2.0` is released: the first product, from the database to both fronts. [Plan 02](plans/active/02-products-and-stock.md),
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
-1. The first slice of plan 02 that its log does not name yet. There are 25 of them, in three pull requests.
+1. The first slice of plan 02 that its log does not name yet. There are 25 of them. Slices 1 to 3 are in `main`. The next
+   pull request brings 4 and 5 with the repairs, then there is one about every four slices. It is opened when it is read and
+   ready, and merged as soon as GitHub is green.
 2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
 ## Done in the last session
 
-- Four fresh readers went through plan 01. What was true is repaired, and the step is released.
-- Plan 02 was compared with the code, cut into small slices, and corrected after a review. Four records came with it: where
-  pictures live, what a refusal says, lists and menu, and a real browser in the tests.
+- Slices 1 to 5 of plan 02: the list of sizes, the page of a product with its texts and colours, the sizes of each colour
+  with a code and a price, refusals at their field, and the browser test of step 2.
+- Two fresh readers went through them, and repairs followed. What can wait about the keyboard and the words stands in
+  [ticket 003](tickets/backlog/003-keyboard-and-words.md).
 
 ## Waiting for the owner
 
@@ -25,6 +28,9 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 ## Careful
 
 - The database tests need PostgreSQL: `docker compose up --detach --wait`. Without it they do not run, and one line says so.
+- A colour that staff add is not in the shop until slice 6.
+- The version before, `v0.2.0`, shows a colour without an address when it runs on the new tables. So going back below this
+  version is not safe once staff have saved a colour. Plan 07 needs to know it.
 - A page of the shop is kept for a minute and outlives a restart. A test asks for addresses that nobody has asked for before.
 - The tests of the two fronts start the built API, and one opens the built admin and the shop in Chrome or Edge. Build first;
   `pnpm verify` does.

@@ -7,28 +7,42 @@ import { Form } from './Form'
 import { FormPage } from './FormPage'
 import { languages, type Language } from './languages'
 import { Name } from './Name'
+import { ProductColours } from './ProductColours'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
 import { ProductTexts } from './ProductTexts'
+import { sizesQuery } from './sizesQuery'
 import { UnknownPage } from './UnknownPage'
 
 /** The page of one product. Each part of it is a component of its own, and one save carries them all. */
 export function ProductPage({ id }: { id: string }) {
   const t = useTranslations()
   const asked = useQuery(productQuery(id))
+  const sizes = useQuery(sizesQuery)
   const product = asked.data
   if (!product && isUnknown(asked.error)) return <UnknownPage />
 
   return (
     <FormPage
       title={product ? <Name {...product} /> : t('Product.title')}
-      asked={asked}
+      asked={[asked, sizes]}
       queryKey={productQuery(id).queryKey}
       failed={t('Page.failed')}
     >
       {(openAgain) =>
-        product && (
+        product &&
+        sizes.data && (
           <Form stored={product} saving={productSave} onDiscard={openAgain} className="max-w-2xl">
-            {(form) => <ProductTexts {...form} mainLanguage={product.mainLanguage} />}
+            {(form) => (
+              <>
+                <ProductTexts {...form} mainLanguage={product.mainLanguage} />
+                <ProductColours
+                  {...form}
+                  mainLanguage={product.mainLanguage}
+                  currency={product.currency}
+                  sizes={sizes.data.sizes}
+                />
+              </>
+            )}
           </Form>
         )
       }
@@ -36,9 +50,10 @@ export function ProductPage({ id }: { id: string }) {
   )
 }
 
-/** Nobody has typed yet. All three languages stand there, because a save names each of them. */
+/** Nobody has typed yet. All three languages stand there, because a save names each of them. Colours come on its own page. */
 const newProduct: SentProduct = {
   texts: (Object.keys(languages) as Language[]).map((language) => ({ language, name: null, description: null })),
+  colours: [],
 }
 
 /** Its name is enough to keep a new product. Then its own page opens. */
@@ -56,7 +71,7 @@ export function NewProductPage() {
   }
 
   return (
-    <FormPage title={t('Product.new')} asked={asked} queryKey={mainLanguageQuery.queryKey} failed={t('Page.failed')}>
+    <FormPage title={t('Product.new')} asked={[asked]} queryKey={mainLanguageQuery.queryKey} failed={t('Page.failed')}>
       {(openAgain) =>
         mainLanguage && (
           <Form

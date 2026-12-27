@@ -50,6 +50,7 @@ export type {
   AdminSizesSaveResponses,
   AdminVariant,
   ClientOptions,
+  Colour,
   ColourLink,
   ColourText,
   FieldCode,
@@ -87,5 +88,6 @@ export type {
   ShopVariant,
   Size,
   SizeList,
+  Variant,
   WrongField,
 } from './types.gen'

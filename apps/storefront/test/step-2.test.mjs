@@ -46,7 +46,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await api.close()
   })
 
-  test('a product that staff type in the admin stands in its list', async () => {
+  test('a product that staff type in the admin stands in its list, and keeps its colour, its size, code and price', async () => {
     const name = `Kaftan ${word}`
     const page = await staff.newPage()
 
@@ -58,7 +58,35 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await page.getByRole('heading', { level: 1, name }).waitFor()
     await page.getByRole('main').getByRole('link', { name: 'Products' }).click()
 
-    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name }).waitFor()
+    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name }).click()
+    await page.getByRole('button', { name: 'Add a colour' }).click()
+    const colour = page.getByRole('group', { name: 'Colour 1' }).getByRole('textbox', { name: 'English' })
+    await colour.fill('Navy')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByText('Saved.').waitFor()
+    await page.reload()
+    assert.equal(await colour.inputValue(), 'Navy')
+
+    // No size is in the list yet. The product stays open while staff add one.
+    const opened = staff.waitForEvent('page')
+    await page.getByRole('link', { name: 'Add a size to the list (new tab)' }).click()
+    const sizes = await opened
+    await sizes.getByRole('button', { name: 'Add a size' }).click()
+    await sizes.getByRole('textbox', { name: 'Size 1' }).fill('M')
+    await sizes.getByRole('button', { name: 'Save' }).click()
+    await sizes.getByText('Saved.').waitFor()
+    await sizes.close()
+
+    await page.reload()
+    await page.getByRole('checkbox', { name: 'M' }).check()
+    const code = page.getByRole('textbox', { name: 'Code M' })
+    const price = page.getByRole('textbox', { name: 'Price (EUR) M' })
+    await code.fill(`kft-${word}`)
+    await price.fill('59,90')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByText('Saved.').waitFor()
+    await page.reload()
+    assert.deepEqual([await code.inputValue(), await price.inputValue()], [`KFT-${word.toUpperCase()}`, '59.90'])
   })
 
   test('the shop says "not found" in the language of the address', async () => {

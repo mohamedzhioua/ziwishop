@@ -7,20 +7,21 @@ Owns the prices: what each variant costs at a given moment, in the one currency 
 ## What others may use
 
 - `./pricing.module.ts`: the module, for `imports`.
-- `./pricing.service.ts`: `setPrices` writes new prices, `pricesAt` says what variants cost at a moment, and `currency` is the
-  currency of the shop.
+- `./pricing.service.ts`: `setPrices` writes new prices, `changePrices` only those that differ from what holds now,
+  `pricesAt` says what variants cost at a moment, and `currency` is the currency of the shop.
 - `./money.ts`: `Money`, an amount with its currency, as the contract shows it.
 
 ## Rules for this part
 
-- A price is never changed and never deleted. A new one is a new row, with the moment from which it holds.
+- A price is never changed and never deleted. A new one is a new row, with the moment from which it holds. A form that sends
+  the price that holds already writes none.
 - The row with the latest start that has begun counts. Of two with the same start, the one written last.
 - The moment is a value that the caller gives. No code here asks the clock.
 - It knows a variant by its id only, and never looks into the catalogue.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run test/pricing.test.ts test/acceptance/R4-whole-coins.test.ts`
+`pnpm --filter @ziwishop/api exec vitest run pricing save-product R4`
 
 ## What can fail
 

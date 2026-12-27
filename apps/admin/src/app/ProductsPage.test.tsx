@@ -52,6 +52,26 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
     expect((await screen.findByText('CODE-1')).closest('tr')?.lastElementChild?.textContent).toBe(t('Products.noPrice'))
   })
 
+  test('has one row for a colour without a size, and says so', async () => {
+    fetchStub.mockImplementation(async (request) => {
+      const list = (await answer(request).json()) as AdminProductList
+      const [product] = list.products
+      const [navy] = product!.colours
+      const colours = [{ ...navy!, address: null, variants: [] }, navy!]
+      return Response.json({ ...list, products: [{ ...product!, colours }] } satisfies AdminProductList)
+    })
+    openList()
+
+    const name = language === 'en' ? 'Navy' : `Navy${t('Products.notTranslated')}`
+    const rows = (await screen.findAllByRole('rowheader', { name: /^Navy/ })).map((head) => head.closest('tr')!)
+    expect(rows.map(({ textContent }) => textContent)).toEqual([
+      `${name}${t('Products.noSizes')}`,
+      `${name}MCODE-1${t('Products.noPrice')}`,
+    ])
+    // It is as wide as the others.
+    expect([...rows[0]!.cells].reduce((width, { colSpan }) => width + colSpan, 0)).toBe(4)
+  })
+
   test('leads from page to page, and keeps the rows of the page before while it waits', async () => {
     fetchStub.mockImplementation((request) => Promise.resolve(answer(request)))
     openList('/products?page=2')

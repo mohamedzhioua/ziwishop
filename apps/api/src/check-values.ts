@@ -56,12 +56,26 @@ export const textOrNone = (longest: number) =>
     .nullable()
     .transform((text) => text || null)
 
+/** A name has a letter or a digit: the address of a colour is made of them. Whether one is missing is another question. */
+export const hasLetterOrDigit = (name: string | null) => !name || /[\p{L}\p{N}]/u.test(name)
+
+/** A whole number that its column can hold. PostgreSQL answers a larger one with an error. */
+const wholeNumberFrom = (smallest: number) =>
+  z
+    .number(missingOr('not-a-whole-number'))
+    // This comes first and ends the check: zod takes no number above 2 ** 53 for a whole one.
+    .max(2 ** 31 - 1, { ...code('too-large'), abort: true })
+    .min(smallest, code('too-small'))
+    .int(code('not-a-whole-number'))
+
 /** The version that was opened. A save sends it back (decision 0029). */
-export const version = z
-  .int(missingOr('not-a-whole-number'))
-  .min(1, code('too-small'))
-  // Its column holds no larger number, and PostgreSQL refuses to compare it with one.
-  .max(2 ** 31 - 1, code('too-large'))
+export const version = wholeNumberFrom(1)
+
+/** A price. An answer says `null` where there is none yet, so a body may say it too: then the price is missing. */
+export const price = z
+  .object({ amount: wholeNumberFrom(0), currency: text(3) }, missingOr('not-valid'))
+  .nullable()
+  .refine((price) => price !== null, code('missing'))
 
 /** Which part of a list: the page, counted from 1, and how many are on it. */
 export const page = {

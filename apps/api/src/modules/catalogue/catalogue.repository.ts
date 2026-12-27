@@ -32,36 +32,91 @@ export class CatalogueRepository {
     }
   }
 
-  async addColour(productId: string, address: string, texts: NewTexts, tx: Transaction) {
-    const { id } = await tx.orm.public.Colour.create({ productId, address })
+  async addColour(colour: { productId: string; address: string; place: number }, texts: NewTexts, tx: Transaction) {
+    const { id } = await tx.orm.public.Colour.create(colour)
     await tx.orm.public.ColourText.createAll(texts.map((text) => ({ ...text, colourId: id })))
     return id
   }
 
-  async addVariants(variants: { colourId: string; sizeId: string; code: string }[], tx: Transaction) {
-    return await tx.orm.public.Variant.createAll(variants)
+  /**
+   * Gives each colour its names, and its place in the order of this list. One without an id is new. Gives back their ids,
+   * in the same order.
+   */
+  async writeColours(productId: string, colours: { id?: string; texts: NewTexts }[], tx: Transaction) {
+    const { Colour, ColourText } = tx.orm.public
+    const ids: string[] = []
+    for (const [at, { id, texts }] of colours.entries()) {
+      const place = at + 1
+      if (id) await Colour.where({ id }).updateFirst({ place })
+      const colourId = id ?? (await Colour.create({ productId, place })).id
+      for (const { language, name } of texts) {
+        await ColourText.upsert({ create: { colourId, language, name }, update: { name } })
+      }
+      ids.push(colourId)
+    }
+    return ids
+  }
+
+  /** The variants that have one of these codes, of whatever product. */
+  async variantsWith(codes: string[], tx: Transaction) {
+    return await tx.orm.public.Variant.where((variant) => variant.code.in(codes))
+      .select('id', 'code')
+      .all()
+  }
+
+  /**
+   * Gives each variant its code. One without an id is new, in the colour and the size that it names. Gives back their ids,
+   * in the same order.
+   */
+  async writeVariants(
+    variants: { id?: string; colourId: string; sizeId: string; code: string }[],
+    tx: Transaction,
+  ): Promise<string[]> {
+    const { Variant } = tx.orm.public
+    const ids = new Map(variants.map(({ id, code }) => [code, id]))
+    const rows = await this.variantsWith([...ids.keys()], tx)
+    const toWrite = variants.filter(({ id, code }) => !rows.some((row) => row.id === id && row.code === code))
+    // Two variants may change codes with each other. So first every old one goes away, as the names do in `writeSizes`.
+    for (const { id } of toWrite) if (id) await Variant.where({ id }).updateFirst({ code: id })
+
+    // Every save writes its codes in this one order. So two that bring the same ones wait in line, never for each other.
+    toWrite.sort((a, b) => (a.code < b.code ? -1 : 1))
+    for (const { id, colourId, sizeId, code } of toWrite) {
+      if (id) await Variant.where({ id }).updateFirst({ code })
+      else ids.set(code, (await Variant.create({ colourId, sizeId, code })).id)
+    }
+    return variants.map(({ code }) => ids.get(code)!)
   }
 
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction) {
     await tx.orm.public.Size.createAll(sizes)
   }
 
-  /** Gives each size its name, and its place in the order of this list. One without an id is new. */
+  /**
+   * Gives each size its name, and its place in the order of this list. Where one of the two changes, the version goes up.
+   * One without an id is new.
+   */
   async writeSizes(sizes: { id?: string; name: string }[], tx: Transaction) {
     const { Size } = tx.orm.public
+    const rows = await Size.select('id', 'version', 'name', 'place').all()
+    const changed = sizes.flatMap(({ id, name }, at) => {
+      const row = rows.find((row) => row.id === id)
+      const place = at + 1
+      return row && (row.name !== name || row.place !== place)
+        ? [{ id: row.id, version: row.version + 1, name, place }]
+        : []
+    })
     // Two sizes may change names with each other, and the table takes no name twice, not even for a moment. So first
     // every old name goes away.
-    for (const { id } of sizes) if (id) await Size.where({ id }).updateFirst({ name: id })
-    for (const [at, { id, name }] of sizes.entries()) {
-      const size = { name, place: at + 1 }
-      await (id ? Size.where({ id }).updateFirst(size) : Size.create(size))
-    }
+    for (const { id } of changed) await Size.where({ id }).updateFirst({ name: id })
+    for (const { id, ...size } of changed) await Size.where({ id }).updateFirst(size)
+    for (const [at, { id, name }] of sizes.entries()) if (!id) await Size.create({ name, place: at + 1 })
   }
 
   /** From the smallest to the largest. */
   async sizes(tx?: Transaction) {
     const { orm } = tx ?? this.database.client
-    return await orm.public.Size.select('id', 'name')
+    return await orm.public.Size.select('id', 'version', 'name')
       .orderBy([(size) => size.place.asc(), (size) => size.id.asc()])
       .all()
   }
@@ -70,16 +125,30 @@ export class CatalogueRepository {
     return (await tx.orm.public.Colour.where({ address }).select('id').first()) !== null
   }
 
-  /** One product with its texts. Null: none has this id. */
+  /** One product with its texts, its colours and their variants. Null: none has this id. */
   async product(id: string, tx?: Transaction) {
     const { orm } = tx ?? this.database.client
-    return await orm.public.Product.where({ id }).select('version').include('texts').first()
+    return await orm.public.Product.where({ id })
+      .select('version')
+      .include('texts')
+      .include('colours', (colour) =>
+        colour
+          .select('id')
+          .include('texts')
+          .include('variants', (variant) =>
+            variant.select('id', 'sizeId', 'code').orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
+          )
+          .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
+      )
+      .first()
   }
 
-  /** Every product with the ids of its variants, the newest first. */
+  /** Every product with what decides whether the shop shows it, the newest first. */
   async outline() {
     return await this.database.client.orm.public.Product.select('id')
-      .include('colours', (colour) => colour.select('id').include('variants', (variant) => variant.select('id')))
+      .include('colours', (colour) =>
+        colour.select('id', 'address').include('variants', (variant) => variant.select('id')),
+      )
       .orderBy((product) => product.id.desc())
       .all()
   }
@@ -112,10 +181,11 @@ export class CatalogueRepository {
               .include('size', (size) => size.select('name'))
               .orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
           )
-          .orderBy((c) => c.id.asc()),
+          .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
       .orderBy((product) => product.id.desc())
   }
 }
 
 export type WholeProduct = Awaited<ReturnType<CatalogueRepository['products']>>[number]
+export type StoredProduct = NonNullable<Awaited<ReturnType<CatalogueRepository['product']>>>

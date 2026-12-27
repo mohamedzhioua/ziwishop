@@ -34,10 +34,13 @@ model ProductText {
   @@map("product_text")
 }
 
+// `place` sorts the colours of a product. Those from before it was here all have 0, and then the oldest comes first.
+// `address` is empty for a colour that the shop has never shown.
 model Colour {
   id        Uuid         @id @default(sql`uuidv7()`)
   productId Uuid         @map("product_id")
-  address   String       @unique
+  address   String?      @unique
+  place     Int          @default(0)
   product   Product      @relation(fields: [productId], references: [id])
   texts     ColourText[]
   variants  Variant[]
@@ -55,9 +58,10 @@ model ColourText {
   @@map("colour_text")
 }
 
-// One list for the whole shop. `place` sorts it from small to large.
+// One list for the whole shop. `place` sorts it from small to large. `version` goes up when a save changes the row.
 model Size {
   id       Uuid      @id @default(sql`uuidv7()`)
+  version  Int       @default(1)
   name     String    @unique
   place    Int
   variants Variant[]

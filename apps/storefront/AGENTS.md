@@ -35,6 +35,7 @@ Next's own docs are in `node_modules/next/dist/docs/`, in the version that is in
 - Here: a list of products stays in the page that the server sends, so that search engines and slow phones have it.
 - Here: the first large picture uses `preload` or `loading="eager"` with `fetchPriority="high"`. `priority` is the old word for it.
 - Here: money arrives as whole coins with a currency. It is turned into text for display only, never calculated with.
+- Here: the browser test drives the Chrome or Edge of the machine with `playwright-core`, inside Node's own test runner ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.md)). No `@playwright/test`, and no `playwright install`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
