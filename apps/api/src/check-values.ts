@@ -71,9 +71,12 @@ const wholeNumberFrom = (smallest: number) =>
 /** The version that was opened. A save sends it back (decision 0029). */
 export const version = wholeNumberFrom(1)
 
-/** A price. An answer says `null` where there is none yet, so a body may say it too: then the price is missing. */
+/**
+ * A price: one coin of the smallest kind, or more. An answer says `null` where there is none yet, so a body may say it too:
+ * then the price is missing.
+ */
 export const price = z
-  .object({ amount: wholeNumberFrom(0), currency: text(3) }, missingOr('not-valid'))
+  .object({ amount: wholeNumberFrom(1), currency: text(3) }, missingOr('not-valid'))
   .nullable()
   .refine((price) => price !== null, code('missing'))
 

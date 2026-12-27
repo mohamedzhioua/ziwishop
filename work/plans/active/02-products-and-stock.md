@@ -283,6 +283,8 @@ One line for each slice, two at most. What a slice decided stands on the page of
   formed. A surprise: two products with the same two codes in another order lock each other. `save()` does the loser again.
 - 2026-12-27, repairs after two readers of slices 1 to 5: each size has a version, and a save writes its codes in one order.
   A surprise: two saves that a test sends at once do not meet by themselves. It has to hold the rows until both have read.
+- 2026-12-27, no slice, the owner asked for both: every form asks before typed work is lost, and a price of 0 is refused.
+  Whoever leaves while a save is on its way waits for its answer. Only when it is not kept are they asked.
 
 ## Proof
 

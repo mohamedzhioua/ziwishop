@@ -74,7 +74,8 @@
     "empty": "The list of sizes is still empty.",
     "price": "Price ({currency})",
     "notACode": "A code has letters from A to Z, digits and . _ / - but no space.",
-    "notAPrice": "This is not a price. Write for example {example}."
+    "notAPrice": "This is not a price. Write for example {example}.",
+    "smallestPrice": "The price must be at least {smallest}."
   },
   "List": {
     "loading": "Loading…",
@@ -94,7 +95,10 @@
     "changed": "Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.",
     "notAName": "A name needs a letter or a digit.",
     "notConfirmed": "It is not certain that this was saved. What you typed is still here. Save again.",
-    "notConfirmedNew": "It is not certain that this was saved. What you typed is still here. Look in the list before you save again."
+    "notConfirmedNew": "It is not certain that this was saved. What you typed is still here. Look in the list before you save again.",
+    "question": "If you leave this page now, your unsaved changes will be lost.",
+    "stay": "Stay on this page",
+    "leave": "Leave without saving"
   },
   "FieldCode": {
     "missing": "This value is required.",

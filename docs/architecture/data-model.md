@@ -195,5 +195,5 @@ A rule in the program can be forgotten. These stand in the tables, so nothing ge
 **About the whole number:** the database refuses 19.99 when a program sends it as a value, as ours do. Somebody who types 19.99
 into the SQL itself gets 20: PostgreSQL rounds it before it looks at the column.
 
-The API and its tests hold the rest: the text in the main language is there, no price is overwritten, the shares of a
-fabric make 100, and the tree of the categories has no circle and no fourth level.
+The API and its tests hold the rest: the text in the main language is there, a price is at least one coin and is never
+overwritten, the shares of a fabric make 100, and the tree of the categories has no circle and no fourth level.

@@ -30,11 +30,14 @@ describe('filling in a product', { tags: ['database'] }, () => {
     expect(await rows()).toEqual(before)
   })
 
-  it('keeps nothing of a product when pricing refuses its last price', async () => {
+  it.each([
+    { what: 'in another currency', wrong: { currency: 'USD' }, why: /EUR/ },
+    { what: 'of 0', wrong: { amount: 0 }, why: /at least 1, not 0/ },
+  ])('keeps nothing of a product when pricing refuses its last price, one $what', async ({ wrong, why }) => {
     const before = await rows()
-    const variants = [variant('GOOD', 100, 'S'), { ...variant('BAD', 100), currency: 'USD' }]
+    const variants = [variant('GOOD', 100, 'S'), { ...variant('BAD', 100), ...wrong }]
 
-    await expect(fillIn(app, plainProduct('Dollars', { colours: [{ texts, variants }] }))).rejects.toThrow(/EUR/)
+    await expect(fillIn(app, plainProduct('Wrong', { colours: [{ texts, variants }] }))).rejects.toThrow(why)
     expect(await rows()).toEqual(before)
   })
 

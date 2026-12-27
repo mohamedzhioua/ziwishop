@@ -472,6 +472,19 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         await vi.waitFor(() => expect(price(1, 'S', t('FieldCode.missing')).value).toBe(''))
       })
 
+      test('says what the smallest price is when one is below it, and marks its field', async () => {
+        save.mockImplementation(() =>
+          problem(400, [{ field: '/colours/0/variants/0/price/amount', code: 'too-small' }]),
+        )
+        await openKaftan()
+        typeIn(price(1, 'S'), '0')
+        press(t('Form.save'))
+        expect(await screen.findByText(t('Form.refused'))).toBeDefined()
+        const wrong = price(1, 'S', t('Variants.smallestPrice', { smallest: written('0.01') }))
+        expect([wrong.value, wrong.ariaInvalid]).toEqual(['0', 'true'])
+        expect(document.activeElement).toBe(wrong)
+      })
+
       test('puts each reason beside its field, wherever its colour goes, until that very value is changed', async () => {
         save.mockImplementation(() =>
           problem(400, [
@@ -560,7 +573,8 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     press(t('Form.save'))
     expect(await screen.findByText(t('Form.notConfirmed'))).toBeDefined()
 
-    await act(() => router.navigate({ to: '/products/new' }))
+    // Past the question that comes first. It has its own tests, in Form.test.tsx.
+    await act(() => router.navigate({ to: '/products/new', ignoreBlocker: true }))
     await screen.findByRole('group', { name: t('Product.name') })
     type('name', 'en', 'Scarf')
     press(t('Form.save'))
@@ -607,7 +621,8 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
   test('never takes what was typed for one product to another one', async () => {
     const router = await openKaftan()
     type('name', 'en', 'Typed for the kaftan')
-    await act(() => router.navigate({ to: '/products/$id', params: { id: 'id-coat' } }))
+    // Past the question that comes first. It has its own tests, in Form.test.tsx.
+    await act(() => router.navigate({ to: '/products/$id', params: { id: 'id-coat' }, ignoreBlocker: true }))
     await title('Coat')
     expect(values('name')).toEqual({ ar: '', fr: '', en: 'Coat' })
     expect(button(t('Form.save'))).toBeNull()

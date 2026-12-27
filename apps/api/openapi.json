@@ -268,7 +268,7 @@
                                 "nullable": true,
                                 "type": "object",
                                 "properties": {
-                                  "amount": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+                                  "amount": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
                                   "currency": { "type": "string", "minLength": 1, "maxLength": 3 }
                                 },
                                 "required": ["amount", "currency"]

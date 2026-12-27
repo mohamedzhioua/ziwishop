@@ -14,6 +14,7 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: a product, here a new size whose code and price are refused | `/products/<id of a product>`                              | 2026-12-27 | [admin-product.jpg](screens/admin-product.jpg)         |
 | Admin: a new product                                               | `/products/new`                                            | 2026-12-27 | [admin-product-new.jpg](screens/admin-product-new.jpg) |
 | Admin: the list of sizes, here with a name that is refused         | `/products/sizes`                                          | 2026-12-27 | [admin-sizes.jpg](screens/admin-sizes.jpg)             |
+| Admin: the question before typed work is lost                      | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)             |
 
 The other six pages of the admin have the same frame and one sentence that says which step builds them.
 

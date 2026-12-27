@@ -29,6 +29,7 @@ the sizes that all products share. Home shows whether the API runs, and the othe
 | `src/app/SizesPage.tsx`, `src/app/sizesQuery.ts`         | The list of sizes, and what it asks and saves                                             |
 | `src/app/FormPage.tsx`, `src/app/Form.tsx`               | The page around every form, and the form itself                                           |
 | `src/app/SaveBar.tsx`                                    | The end of every form: how the save went, and the buttons                                 |
+| `src/app/LeaveQuestion.tsx`                              | The question of every form before typed work is lost                                      |
 | `src/lib/api.ts`                                         | The one connection to the API                                                             |
 | `src/lib/wrongFields.ts`                                 | Which values the API refused, and why                                                     |
 | `src/lib/price.ts`                                       | The one place that turns a price into text, and reads the one that staff type             |

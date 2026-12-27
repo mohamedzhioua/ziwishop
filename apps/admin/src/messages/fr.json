@@ -74,7 +74,8 @@
     "empty": "La liste des tailles est encore vide.",
     "price": "Prix ({currency})",
     "notACode": "Un code contient des lettres de A à Z, des chiffres et . _ / - mais pas d’espace.",
-    "notAPrice": "Ce n’est pas un prix. Écrivez par exemple {example}."
+    "notAPrice": "Ce n’est pas un prix. Écrivez par exemple {example}.",
+    "smallestPrice": "Le prix doit être d’au moins {smallest}."
   },
   "List": {
     "loading": "Chargement…",
@@ -94,7 +95,10 @@
     "changed": "Rien n’a été enregistré. Cette page a été enregistrée ailleurs entre-temps, peut-être dans un autre onglet. Ce que vous avez saisi est toujours là.",
     "notAName": "Un nom doit contenir une lettre ou un chiffre.",
     "notConfirmed": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Enregistrez à nouveau.",
-    "notConfirmedNew": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Regardez dans la liste avant d’enregistrer à nouveau."
+    "notConfirmedNew": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Regardez dans la liste avant d’enregistrer à nouveau.",
+    "question": "Si vous quittez cette page maintenant, vos modifications non enregistrées seront perdues.",
+    "stay": "Rester sur cette page",
+    "leave": "Quitter sans enregistrer"
   },
   "FieldCode": {
     "missing": "Cette valeur est obligatoire.",

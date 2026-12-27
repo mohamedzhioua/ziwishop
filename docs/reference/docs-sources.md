@@ -10,11 +10,11 @@ registry on 2026-12-24, where nothing else is said.
 
 ## Tools
 
-| Tool       | Version | Note                                                                                                                                                                                                 |
-| ---------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node.js    | 24.24.0 | Read on 2026-12-27, in `.nvmrc`. Any 24 from 24.15 on does; 24.20 repaired a crash on Windows that our tests have probably met. 26 is the newest long-term line, and every package here accepts both |
-| pnpm       | 12.30.1 | Read on 2026-12-25. The builder's machine has 12.8.1, which has a known critical hole (GHSA-jg5c-8mvg-5wph). It fetches the version named in `package.json` by itself                                |
-| PostgreSQL | 18.7    | Read on 2026-12-26. The image `postgres:18.7-trixie`, in `compose.yaml` and beside the check on GitHub. Not 19: it has no repair release yet ([decision 0004](../adr/0004-postgresql.md))            |
+| Tool       | Version | Note                                                                                                                                                                                                                                                                                                                                  |
+| ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js    | 24.24.0 | Read on 2026-12-27, in `.nvmrc`. Any 24 from 24.15 on does; 24.20 repaired a crash on Windows that our tests have probably met. From 24.16 on a busy Windows reads a large input slowly, so `scripts/test/guard.test.mjs` can run out of time beside other work. 26 is the newest long-term line, and every package here accepts both |
+| pnpm       | 12.30.1 | Read on 2026-12-25. The builder's machine has 12.8.1, which has a known critical hole (GHSA-jg5c-8mvg-5wph). It fetches the version named in `package.json` by itself                                                                                                                                                                 |
+| PostgreSQL | 18.7    | Read on 2026-12-26. The image `postgres:18.7-trixie`, in `compose.yaml` and beside the check on GitHub. Not 19: it has no repair release yet ([decision 0004](../adr/0004-postgresql.md))                                                                                                                                             |
 
 ## The whole repository
 

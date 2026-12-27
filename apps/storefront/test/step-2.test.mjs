@@ -89,6 +89,36 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.deepEqual([await code.inputValue(), await price.inputValue()], [`KFT-${word.toUpperCase()}`, '59.90'])
   })
 
+  test('staff who press "back" are asked before typed work is lost, and Escape keeps it as if nothing had happened', async () => {
+    const page = await staff.newPage()
+    const address = `${admin.origin}/products/new`
+    await page.goto(`${admin.origin}/products`)
+    await page.getByRole('link', { name: 'Add a product' }).click()
+    const name = page.getByRole('textbox', { name: 'English' }).first()
+    await name.fill('Half')
+    const question = page.getByRole('alertdialog', { name: 'your unsaved changes will be lost' })
+
+    await page.goBack()
+    await question.waitFor()
+    await page.keyboard.press('Escape')
+    await page.waitForURL(address)
+    await question.waitFor({ state: 'detached' })
+    // The keyboard is in the field again.
+    await page.keyboard.type(' a name')
+    assert.equal(await name.inputValue(), 'Half a name')
+
+    // Whoever closes the tab is asked by the browser itself. This one stays too.
+    const [ofBrowser] = await Promise.all([page.waitForEvent('dialog'), page.close({ runBeforeUnload: true })])
+    assert.equal(ofBrowser.type(), 'beforeunload')
+    await ofBrowser.dismiss()
+    assert.equal(await name.inputValue(), 'Half a name')
+
+    await page.goBack()
+    await question.getByRole('button', { name: 'Leave without saving' }).click()
+    await page.getByRole('heading', { level: 1, name: 'Products' }).waitFor()
+    assert.equal(page.url(), `${admin.origin}/products`)
+  })
+
   test('the shop says "not found" in the language of the address', async () => {
     const page = await buyer.newPage()
     for (const language of ['ar', 'fr', 'en']) {

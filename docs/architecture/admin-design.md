@@ -95,6 +95,12 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
 - **What was typed** is a whole copy that begins with the first change. Until then the page shows what the API says. While it
   is being saved nothing can be changed. "Discard changes" throws the copy away and asks the API again, and the keyboard
   begins again at the title.
+- **Before typed work is lost, the form asks:** `src/app/LeaveQuestion.tsx`. A link, the menu, "back" and "forward" wait for
+  the answer. "Stay on this page" has the keyboard, Escape means the same, and then everything is as it was. At a new load,
+  and when the tab is closed, the browser asks in its own words. Nobody is asked who loses nothing: after a save, after
+  "Discard changes", when a text was taken away again, at a link that opens a new tab.
+- **Whoever leaves while a save is on its way** waits for its answer. Once it is kept they go on, also from a new product:
+  its own page does not open then. When it is refused, or no answer comes, the form asks.
 - **Texts stand under each other in the three languages,** the main one first. The name in that one must be there. Each field
   (`TextField.tsx`) has the language and the direction of its text, and a missing one is marked here and in the list.
 - **Rows whose order staff choose,** such as sizes and colours, have the buttons of `SortedRows.tsx`: one to move the row up,
@@ -104,8 +110,8 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
   soon as somebody comes back.
 - **A price is a text until it is read:** digits, then a comma or a point and at most the decimals of the currency. The
   digits from ٠ to ٩ and the sign ٫ of an Arabic keyboard count as well. Nothing is rounded. A text that is no price stays in
-  its field and goes out as "no price", so the API names it with every other value that is not well formed. A code that is
-  taken comes in the answer after that.
+  its field and goes out as "no price", so the API names it with every other value that is not well formed. The smallest
+  price is one coin: the API refuses 0, and the field says so. A code that is taken comes in the answer after that.
 - **A wrong value** is named at its own field, in words, and the keyboard goes to the first one. When it is there already, a
   screen reader does not read that field again, so the line of the bar says the reason too. What was typed stays.
 - **When somebody else saved meanwhile,** the page says so, keeps what was typed and offers to open the new version

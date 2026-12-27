@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
+import { price } from '../../check-values.js'
 import { CONFIG, type Config } from '../../config.js'
 import type { Transaction } from '../../database/database.js'
 import type { Money } from './money.js'
@@ -26,8 +27,9 @@ export class PricingService {
   async setPrices(prices: NewPrice[], now: Date, tx: Transaction): Promise<void> {
     const rows = prices.map(({ variantId, amount, currency, holdsFrom }) => {
       if (currency !== this.currency) throw new Error(`a price must be in ${this.currency}, not in ${currency}`)
-      if (!Number.isInteger(amount) || amount < 0) {
-        throw new Error(`a price must be a whole number of the smallest coin, not ${amount}`)
+      // The same rule as for a price from the form. The command that fills in products meets it here.
+      if (!price.safeParse({ amount, currency }).success) {
+        throw new Error(`a price must be a whole number of the smallest coin and at least 1, not ${amount}`)
       }
       if (holdsFrom && holdsFrom <= now) throw new Error('a price that starts later must start in the future')
       return { variantId, amount, currency, holdsFrom: holdsFrom ?? now }

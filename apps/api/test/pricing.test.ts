@@ -105,6 +105,7 @@ describe('the price of a variant', { tags: ['database'] }, () => {
   it.each([
     { what: 'another currency', price: { amount: 100, currency: 'USD' }, why: /must be in EUR, not in USD/ },
     { what: 'a part of a coin', price: { amount: 19.99, currency: 'EUR' }, why: /whole number/ },
+    { what: 'a price of 0', price: { amount: 0, currency: 'EUR' }, why: /at least 1, not 0/ },
     { what: 'an amount below zero', price: { amount: -1, currency: 'EUR' }, why: /whole number/ },
     { what: 'a start in the past', price: { amount: 100, currency: 'EUR', holdsFrom: january }, why: /future/ },
     { what: 'a start at this moment', price: { amount: 100, currency: 'EUR', holdsFrom: february }, why: /future/ },

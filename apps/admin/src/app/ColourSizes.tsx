@@ -119,7 +119,9 @@ export function ColourSizes({ id, sizes, currency, variants, sent, reason, onCha
                     reason={
                       wrongPrice === 'missing' && typed?.trim()
                         ? t('Variants.notAPrice', { example: typedPrice(format, { amount: 19990, currency }) })
-                        : wrongPrice && t(`FieldCode.${wrongPrice}`)
+                        : wrongPrice === 'too-small'
+                          ? t('Variants.smallestPrice', { smallest: typedPrice(format, { amount: 1, currency }) })
+                          : wrongPrice && t(`FieldCode.${wrongPrice}`)
                     }
                     onChange={(typed) =>
                       onChange(variants.with(at, { ...variant, typed, price: priceFrom(typed, currency) }))

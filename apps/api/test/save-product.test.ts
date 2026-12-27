@@ -433,10 +433,10 @@ describe('the save of a product', { tags: ['database'] }, () => {
 
     it('keeps a code in capitals and a price for each, in the order of the sizes, and gives a new one its id', async () => {
       const stored = await coat()
-      const largest = 2 ** 31 - 1
+      const [smallest, largest] = [1, 2 ** 31 - 1]
       const navy = {
         ...colour({ en: 'Navy' }),
-        variants: [variant(size.M, ' kept-m ', 0), variant(size.S, 'Kept_1.0/s')],
+        variants: [variant(size.M, ' kept-m ', smallest), variant(size.S, 'Kept_1.0/s')],
       }
       const first = await save(stored.id, { ...stored, colours: [navy] })
 
@@ -444,7 +444,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const kept = first.json<Product>()
       expect(kept.colours[0]!.variants).toEqual([
         { id: anId, ...variant(size.S, 'KEPT_1.0/S') },
-        { id: anId, ...variant(size.M, 'KEPT-M', 0) },
+        { id: anId, ...variant(size.M, 'KEPT-M', smallest) },
       ])
 
       const [small, medium] = kept.colours[0]!.variants
@@ -485,6 +485,24 @@ describe('the save of a product', { tags: ['database'] }, () => {
         { variant_id: medium!.id, ...eur(6490) },
         { variant_id: medium!.id, ...eur(5990) },
       ])
+    })
+
+    // Until the smallest price was one coin, staff could save this one.
+    it('still shows a price of 0 that is stored, and keeps its product once the price is corrected', async () => {
+      const stored = await inTwoSizes('FREE')
+      const [small, medium] = stored.colours[0]!.variants
+      const free = 'INSERT INTO price (variant_id, amount, currency, holds_from) VALUES ($1, 0, $2, now())'
+      await pool.query(free, [small!.id, 'EUR'])
+      const opened = await read(stored.id)
+      expect(opened.colours).toEqual(withVariants(stored, [{ ...small!, price: eur(0) }, medium!]))
+
+      const refused = await save(stored.id, opened)
+      expect(refused.statusCode).toBe(400)
+      expect(refused.json()).toMatchObject({
+        fields: [{ field: '/colours/0/variants/0/price/amount', code: 'too-small' }],
+      })
+      const kept = await save(stored.id, { ...opened, colours: stored.colours })
+      expect(kept.json()).toEqual({ ...stored, version: stored.version + 1 })
     })
 
     it('lets variants change codes with each other, also those of two colours', async () => {
@@ -649,6 +667,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       ['a price that nobody gave', { price: null }, 'price', 'missing'],
       ['no price', { price: undefined }, 'price', 'missing'],
       ['a part of a coin', { price: eur(59.9) }, 'price/amount', 'not-a-whole-number'],
+      ['a price of 0', { price: eur(0) }, 'price/amount', 'too-small'],
       ['a price below zero', { price: eur(-1) }, 'price/amount', 'too-small'],
       ['a price that is too large for its column', { price: eur(2 ** 31) }, 'price/amount', 'too-large'],
       ['a price with more digits than a number can hold', { price: eur(1e22) }, 'price/amount', 'too-large'],
