@@ -17,7 +17,7 @@ The database must run: `docker compose up --detach --wait`.
    empty database, or refuses:
 
    ```sh
-   node scripts/prisma.mjs migration plan --name add_pictures --from 20261226T1633_first_tables
+   node scripts/prisma.mjs migration plan --name add_pictures --from 20261227T0356_add_product_version
    ```
 
 5. **Read the SQL it prints.** From the first version that the server runs, it may only add

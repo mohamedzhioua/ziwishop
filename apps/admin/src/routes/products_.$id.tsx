@@ -1,0 +1,14 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { ProductPage } from '../app/ProductPage'
+import { productQuery } from '../app/productQuery'
+
+export const Route = createFileRoute('/products_/$id')({
+  loader: ({ context, params }) => {
+    void context.queryClient.prefetchQuery(productQuery(params.id))
+  },
+  component: function Product() {
+    const { id } = Route.useParams()
+    // The key: what was typed for one product never goes to another one.
+    return <ProductPage key={id} id={id} />
+  },
+})

@@ -12,8 +12,10 @@ capabilities {
 
 // ---- Module catalogue ----
 
+// `version` goes up with each save (docs/adr/0029).
 model Product {
   id      Uuid          @id @default(sql`uuidv7()`)
+  version Int           @default(1)
   texts   ProductText[]
   colours Colour[]
 

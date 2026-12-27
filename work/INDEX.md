@@ -4,7 +4,6 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 ## Waiting for approval
 
-- Plan [02: Products and stock](plans/active/02-products-and-stock.md)
 - Plan [03: Buying](plans/active/03-buying.md)
 - Plan [04: Online payment](plans/active/04-online-payment.md)
 - Plan [05: After the sale](plans/active/05-after-the-sale.md)
@@ -13,7 +12,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 ## Being built
 
-None.
+- Plan [02: Products and stock](plans/active/02-products-and-stock.md)
 
 ## Not started
 

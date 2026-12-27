@@ -1,0 +1,80 @@
+import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import type { AdminProduct, ProblemDetails } from '@ziwishop/api-client'
+import { useTranslations } from 'use-intl'
+import { wrongFields } from '../lib/wrongFields'
+import { Form } from './Form'
+import { FormPage } from './FormPage'
+import { languages, type Language } from './languages'
+import { Name } from './Name'
+import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
+import { ProductTexts } from './ProductTexts'
+import { UnknownPage } from './UnknownPage'
+
+/** The page of one product. Each part of it is a component of its own, and one save carries them all. */
+export function ProductPage({ id }: { id: string }) {
+  const t = useTranslations()
+  const asked = useQuery(productQuery(id))
+  const product = asked.data
+  if (!product && isUnknown(asked.error)) return <UnknownPage />
+
+  return (
+    <FormPage
+      title={product ? <Name {...product} /> : t('Product.title')}
+      asked={asked}
+      queryKey={productQuery(id).queryKey}
+      failed={t('Page.failed')}
+    >
+      {(openAgain) =>
+        product && (
+          <Form stored={product} saving={productSave} onDiscard={openAgain} className="max-w-2xl">
+            {(form) => <ProductTexts {...form} mainLanguage={product.mainLanguage} />}
+          </Form>
+        )
+      }
+    </FormPage>
+  )
+}
+
+/** Nobody has typed yet. All three languages stand there, because a save names each of them. */
+const newProduct: SentProduct = {
+  texts: (Object.keys(languages) as Language[]).map((language) => ({ language, name: null, description: null })),
+}
+
+/** Its name is enough to keep a new product. Then its own page opens. */
+export function NewProductPage() {
+  const t = useTranslations()
+  const navigate = useNavigate()
+  const asked = useQuery(mainLanguageQuery)
+  const mainLanguage = asked.data
+
+  function openPageOf({ id }: AdminProduct) {
+    // It takes the place of this page: "back" then leads to the list, not to an empty form.
+    const opened = navigate({ to: '/products/$id', params: { id }, replace: true })
+    // The button that was pressed is gone. The keyboard begins again at the title.
+    void opened.then(() => document.querySelector('h1')?.focus())
+  }
+
+  return (
+    <FormPage title={t('Product.new')} asked={asked} queryKey={mainLanguageQuery.queryKey} failed={t('Page.failed')}>
+      {(openAgain) =>
+        mainLanguage && (
+          <Form
+            stored={newProduct}
+            saving={productSave}
+            isNew
+            onSaved={openPageOf}
+            onDiscard={openAgain}
+            className="max-w-2xl"
+          >
+            {(form) => <ProductTexts {...form} mainLanguage={mainLanguage} />}
+          </Form>
+        )
+      }
+    </FormPage>
+  )
+}
+
+/** The API has no product with the id in the address, or says that it is no id at all. */
+const isUnknown = (error: unknown) =>
+  (error as Partial<ProblemDetails> | null)?.status === 404 || wrongFields(error).length > 0

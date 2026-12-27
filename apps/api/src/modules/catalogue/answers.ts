@@ -139,7 +139,7 @@ export class AdminColour {
   variants!: AdminVariant[]
 }
 
-export class AdminProduct {
+export class AdminListedProduct {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
 
@@ -151,6 +151,38 @@ export class AdminProduct {
 }
 
 export class AdminProductList extends List {
-  @ApiProperty({ type: [AdminProduct], description: 'The newest first.' })
-  products!: AdminProduct[]
+  @ApiProperty({ type: [AdminListedProduct], description: 'The newest first.' })
+  products!: AdminListedProduct[]
+}
+
+/** What the page of one product shows and saves. */
+export class AdminProduct {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({
+    type: 'integer',
+    example: 1,
+    description: 'Goes up with each save. A save sends back the one it opened.',
+  })
+  version!: number
+
+  @ApiProperty({ type: [ProductText], description: 'One for each language, also where a text is missing.' })
+  texts!: ProductText[]
+
+  @ApiProperty({ ...language, description: 'The language in which the name must always be there.' })
+  mainLanguage!: Language
+}
+
+export class Size {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({ type: String, example: 'M' })
+  name!: string
+}
+
+export class SizeList {
+  @ApiProperty({ type: [Size], description: 'From the smallest to the largest.' })
+  sizes!: Size[]
 }

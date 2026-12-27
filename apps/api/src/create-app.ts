@@ -19,6 +19,8 @@ export async function createApp(config: Config): Promise<NestFastifyApplication>
   app.useGlobalPipes(checkWithZod)
   app.enableCors({
     origin: config.CORS_ORIGINS,
+    // By itself this list has no PUT and no DELETE.
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
     credentials: false,
     // Strict mode answers an incomplete preflight with a plain-text 400.
     strictPreflight: false,

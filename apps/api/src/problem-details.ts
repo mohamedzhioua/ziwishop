@@ -17,14 +17,24 @@ export const PROBLEM_CONTENT_TYPE = 'application/problem+json'
  * Why a value is wrong. A closed list, so that a front without words for one of them fails its type check. A schema gives
  * its code as the text of its error: `z.int({ error: 'not-a-whole-number' satisfies FieldCode })`.
  */
-export const FIELD_CODES = ['missing', 'unknown', 'not-a-whole-number', 'too-small', 'too-large', 'not-valid'] as const
+export const FIELD_CODES = [
+  'missing',
+  'unknown',
+  'not-a-whole-number',
+  'too-small',
+  'too-large',
+  'too-long',
+  'taken',
+  'changed',
+  'not-valid',
+] as const
 export type FieldCode = (typeof FIELD_CODES)[number]
 
 export class WrongField {
   @ApiProperty({
     type: String,
     example: 'language',
-    description: 'The name of a parameter, or the path to a value in the body, such as `/variants/3/price`.',
+    description: 'The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`.',
   })
   field!: string
 
@@ -49,15 +59,24 @@ export class ProblemDetails {
   @ApiProperty({
     type: [WrongField],
     required: false,
-    description: 'Only with `/problems/wrong-value`: each wrong value.',
+    description: 'Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.',
   })
   fields?: WrongField[]
 }
 
+const inWords = (fields: WrongField[]) => fields.map(({ field, code }) => `${field}: ${code}`).join(', ')
+
 /** A 400 that names every wrong value. */
 export class WrongValueException extends BadRequestException {
   constructor(readonly fields: WrongField[]) {
-    super(fields.map(({ field, code }) => `${field}: ${code}`).join(', '))
+    super(inWords(fields))
+  }
+}
+
+/** A rule of a service says no to values that are well formed, such as a name that is taken. It leaves as a 409. */
+export class Refusal extends Error {
+  constructor(readonly fields: WrongField[]) {
+    super(inWords(fields))
   }
 }
 
@@ -71,6 +90,17 @@ function toProblem(status: number, message: string): ProblemDetails {
   }
 }
 
+/** What a caller reads when `error` was thrown. */
+function problemOf(error: unknown): ProblemDetails {
+  if (error instanceof Refusal) {
+    return { ...toProblem(409, error.message), type: '/problems/refused', fields: error.fields }
+  }
+  if (error instanceof WrongValueException) {
+    return { ...toProblem(400, error.message), type: '/problems/wrong-value', fields: error.fields }
+  }
+  return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
+}
+
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
   private readonly logger = new Logger(ProblemDetailsFilter.name)
@@ -78,12 +108,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
   constructor(private readonly adapterHost: HttpAdapterHost) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const problem =
-      exception instanceof HttpException ? toProblem(exception.getStatus(), exception.message) : toProblem(500, '')
-    if (exception instanceof WrongValueException) {
-      problem.type = '/problems/wrong-value'
-      problem.fields = exception.fields
-    }
+    const problem = problemOf(exception)
     if (problem.status >= 500) this.logger.error(exception)
 
     const { httpAdapter } = this.adapterHost

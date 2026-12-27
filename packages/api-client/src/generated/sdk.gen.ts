@@ -3,9 +3,24 @@
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client'
 import { client } from './client.gen'
 import type {
+  AdminProductsAddData,
+  AdminProductsAddErrors,
+  AdminProductsAddResponses,
   AdminProductsListData,
   AdminProductsListErrors,
   AdminProductsListResponses,
+  AdminProductsOneData,
+  AdminProductsOneErrors,
+  AdminProductsOneResponses,
+  AdminProductsSaveData,
+  AdminProductsSaveErrors,
+  AdminProductsSaveResponses,
+  AdminSizesListData,
+  AdminSizesListErrors,
+  AdminSizesListResponses,
+  AdminSizesSaveData,
+  AdminSizesSaveErrors,
+  AdminSizesSaveResponses,
   HealthLiveData,
   HealthLiveErrors,
   HealthLiveResponses,
@@ -76,4 +91,56 @@ export const adminProductsList = <ThrowOnError extends boolean = false>(
   (options?.client ?? client).get<AdminProductsListResponses, AdminProductsListErrors, ThrowOnError>({
     url: '/api/admin/products',
     ...options,
+  })
+
+export const adminProductsAdd = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsAddData, ThrowOnError>,
+): RequestResult<AdminProductsAddResponses, AdminProductsAddErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminProductsAddResponses, AdminProductsAddErrors, ThrowOnError>({
+    url: '/api/admin/products',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminProductsOne = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsOneData, ThrowOnError>,
+): RequestResult<AdminProductsOneResponses, AdminProductsOneErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminProductsOneResponses, AdminProductsOneErrors, ThrowOnError>({
+    url: '/api/admin/products/{id}',
+    ...options,
+  })
+
+export const adminProductsSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsSaveData, ThrowOnError>,
+): RequestResult<AdminProductsSaveResponses, AdminProductsSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminProductsSaveResponses, AdminProductsSaveErrors, ThrowOnError>({
+    url: '/api/admin/products/{id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminSizesList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminSizesListData, ThrowOnError>,
+): RequestResult<AdminSizesListResponses, AdminSizesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminSizesListResponses, AdminSizesListErrors, ThrowOnError>({
+    url: '/api/admin/sizes',
+    ...options,
+  })
+
+export const adminSizesSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminSizesSaveData, ThrowOnError>,
+): RequestResult<AdminSizesSaveResponses, AdminSizesSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminSizesSaveResponses, AdminSizesSaveErrors, ThrowOnError>({
+    url: '/api/admin/sizes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   })

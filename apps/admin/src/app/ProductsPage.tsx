@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import type { AdminProductList, Language, ProblemDetails } from '@ziwishop/api-client'
+import type { AdminProductList, ColourText, Language, ProductText } from '@ziwishop/api-client'
 import { useFormatter, useLocale, useTranslations } from 'use-intl'
 import { priceText } from '../lib/price'
+import { wrongFields } from '../lib/wrongFields'
 import { languages } from './languages'
+import { Name } from './Name'
 import { productsQuery } from './productsQuery'
 
 export function ProductsPage({ page }: { page: number }) {
@@ -14,14 +16,21 @@ export function ProductsPage({ page }: { page: number }) {
   const waits = list.isPending || list.isPlaceholderData
   // Stays true while it is asked again, so that the button stays and the keyboard keeps its place.
   const failed = list.isFetched && (waits || !data)
-  // Only an answer of the API has fields. A lost connection has none.
-  const wrong = (list.error as Partial<ProblemDetails> | null)?.fields ?? []
+  const wrong = wrongFields(list.error)
 
   return (
     <>
-      <h1 id="products" className="text-xl font-semibold">
-        {t('Menu.products')}
-      </h1>
+      <div className="flex max-w-3xl flex-wrap items-center gap-x-6">
+        <h1 id="products" className="me-auto text-xl font-semibold">
+          {t('Menu.products')}
+        </h1>
+        <Link to="/products/new" className={link}>
+          {t('Products.add')}
+        </Link>
+        <Link to="/products/sizes" className={link}>
+          {t('Sizes.title')}
+        </Link>
+      </div>
       <div role="status" className="mt-2 text-ink-soft">
         {waits ? (
           t('List.loading')
@@ -59,6 +68,8 @@ export function ProductsPage({ page }: { page: number }) {
   )
 }
 
+const link = 'flex min-h-11 items-center underline underline-offset-4'
+
 const pagesOf = ({ total, size }: AdminProductList) => Math.ceil(total / size)
 
 const cell = 'px-2 py-2 md:px-4'
@@ -90,7 +101,10 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
           <tbody key={id} className="align-top">
             <tr className="border-t border-line bg-page">
               <th scope="rowgroup" colSpan={4} className={`${cell} text-start font-semibold`}>
-                <Name texts={texts} mainLanguage={mainLanguage} />
+                <Link to="/products/$id" params={{ id }} className={`${link} wrap-anywhere`}>
+                  <Name texts={texts} mainLanguage={mainLanguage} />
+                </Link>
+                <MissingTexts texts={texts} />
               </th>
             </tr>
             {colours.map(({ texts, variants }) =>
@@ -98,7 +112,7 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
                 <tr key={id} className="border-t border-line">
                   {at === 0 && (
                     <th scope="row" rowSpan={variants.length} className={`${cell} text-start font-normal`}>
-                      <Name texts={texts} mainLanguage={mainLanguage} />
+                      <ColourName texts={texts} mainLanguage={mainLanguage} />
                     </th>
                   )}
                   <td className={cell}>{size}</td>
@@ -118,43 +132,49 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
   )
 }
 
-/** The name in the reader's language. Where it is missing, the one in the main language, and a word that says so. */
-function Name({
-  texts,
-  mainLanguage,
-}: {
-  texts: { language: Language; name: string | null }[]
-  mainLanguage: Language
-}) {
+/** The languages in which the name or the description of a product is missing. */
+function MissingTexts({ texts }: { texts: ProductText[] }) {
   const t = useTranslations('Products')
-  const reader = useLocale()
-  const nameIn = (language: Language) => texts.find((text) => text.language === language)?.name
+  const missing = texts.filter(({ name, description }) => !name || !description)
+  if (missing.length === 0) return null
 
   return (
-    nameIn(reader) ?? (
-      <>
-        <span lang={mainLanguage} dir={languages[mainLanguage].dir}>
-          {nameIn(mainLanguage)}
+    <p className="flex flex-wrap gap-x-2 pb-2 font-normal text-waiting">
+      <span>{t('missingTexts')}</span>
+      {missing.map(({ language }) => (
+        <span key={language} lang={language}>
+          {languages[language].name}
         </span>
-        <span className="block font-normal text-waiting">{t('notTranslated')}</span>
-      </>
-    )
+      ))}
+    </p>
+  )
+}
+
+function ColourName({ texts, mainLanguage }: { texts: ColourText[]; mainLanguage: Language }) {
+  const t = useTranslations('Products')
+  const reader = useLocale()
+  const translated = texts.some(({ language, name }) => language === reader && name)
+
+  return (
+    <>
+      <Name texts={texts} mainLanguage={mainLanguage} />
+      {!translated && <span className="block text-waiting">{t('notTranslated')}</span>}
+    </>
   )
 }
 
 function PageLinks({ list }: { list: AdminProductList }) {
   const t = useTranslations('List')
-  const look = 'flex min-h-11 items-center underline underline-offset-4'
 
   return (
     <div className="mt-2 flex justify-between">
       {list.page > 1 && (
-        <Link to="/products" search={{ page: list.page - 1 }} className={look}>
+        <Link to="/products" search={{ page: list.page - 1 }} className={link}>
           {t('previous')}
         </Link>
       )}
       {list.page < pagesOf(list) && (
-        <Link to="/products" search={{ page: list.page + 1 }} className={`${look} ms-auto`}>
+        <Link to="/products" search={{ page: list.page + 1 }} className={`${link} ms-auto`}>
           {t('next')}
         </Link>
       )}

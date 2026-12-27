@@ -1,10 +1,20 @@
 import { Injectable } from '@nestjs/common'
-import type { Transaction } from '../../database/database.js'
+import { Database, type Transaction } from '../../database/database.js'
 import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
+import { Refusal, type WrongField } from '../../problem-details.js'
 import type { Money } from '../pricing/money.js'
 import { PricingService } from '../pricing/pricing.service.js'
 import { addressFrom } from './address.js'
-import type { AdminProductList, PricedColour, ShopColour, ShopProduct, ShopProductList } from './answers.js'
+import type {
+  AdminProduct,
+  AdminProductList,
+  PricedColour,
+  ProductText,
+  ShopColour,
+  ShopProduct,
+  ShopProductList,
+  SizeList,
+} from './answers.js'
 import { CatalogueRepository, type WholeProduct } from './catalogue.repository.js'
 
 type Texts<Fields extends string> = Partial<Record<Language, Partial<Record<Fields, string>>>>
@@ -23,6 +33,7 @@ type Prices = Map<string, Money>
 @Injectable()
 export class CatalogueService {
   constructor(
+    private readonly database: Database,
     private readonly catalogue: CatalogueRepository,
     private readonly pricing: PricingService,
   ) {}
@@ -86,11 +97,7 @@ export class CatalogueService {
     const prices = await this.pricing.pricesAt(moment, variantIds(whole))
     const products = whole.map((product) => ({
       id: product.id,
-      texts: LANGUAGES.map((language) => ({
-        language,
-        name: textIn(product.texts, language, 'name'),
-        description: textIn(product.texts, language, 'description'),
-      })),
+      texts: inAllLanguages(product.texts),
       colours: product.colours.map((colour) => ({
         address: colour.address,
         texts: LANGUAGES.map((language) => ({ language, name: textIn(colour.texts, language, 'name') })),
@@ -105,7 +112,69 @@ export class CatalogueService {
     return { page, size, total: all.length, products, mainLanguage: MAIN_LANGUAGE }
   }
 
+  /** One product with what its page in the admin shows and saves. Null: none has this id. */
+  async adminProduct(id: string, tx?: Transaction): Promise<AdminProduct | null> {
+    const product = await this.catalogue.product(id, tx)
+    if (!product) return null
+    return { id, version: product.version, texts: inAllLanguages(product.texts), mainLanguage: MAIN_LANGUAGE }
+  }
+
+  /** The sizes that all products share, from the smallest to the largest. */
+  async sizeList(): Promise<SizeList> {
+    return { sizes: await this.catalogue.sizes() }
+  }
+
   // ---- What is written ----
+
+  /** A product begins with its texts alone. It has no colour yet, so the shop does not show it. */
+  async newProduct(texts: ProductText[]): Promise<AdminProduct> {
+    return await this.database.save('/texts', async (tx) => {
+      const id = await this.catalogue.addProduct(texts, tx)
+      return (await this.adminProduct(id, tx))!
+    })
+  }
+
+  /** Keeps a product as it was sent, if nobody has saved it since that version was opened. Null: none has this id. */
+  async saveProduct(id: string, sent: { version: number; texts: ProductText[] }): Promise<AdminProduct | null> {
+    return await this.database.save('/version', async (tx) => {
+      // This comes first. From here on another save of this product waits, so what is read of it stays true.
+      if (!(await this.catalogue.raiseVersion(id, sent.version, tx))) {
+        if (!(await this.catalogue.product(id, tx))) return null
+        throw new Refusal([{ field: '/version', code: 'changed' }])
+      }
+      await this.catalogue.writeProductTexts(id, sent.texts, tx)
+      return await this.adminProduct(id, tx)
+    })
+  }
+
+  /**
+   * Keeps the names and the order of the sizes as they were sent. One without an id is new. None is deleted: the list is
+   * always sent whole, so one that is missing in it was added by somebody else meanwhile. No version covers these rows,
+   * so what was read of them must still be so at the end.
+   */
+  async saveSizes(sent: { id?: string; name: string }[]): Promise<SizeList> {
+    return await this.database.save(
+      '/sizes',
+      async (tx) => {
+        const stored = await this.catalogue.sizes(tx)
+        const ids = sent.flatMap(({ id }) => id ?? [])
+        const missing = stored.filter(({ id }) => !ids.includes(id))
+
+        const wrong: WrongField[] = []
+        const taken = new Set(missing.map(({ name }) => name))
+        for (const [at, { name }] of sent.entries()) {
+          if (taken.has(name)) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
+          taken.add(name)
+        }
+        if (missing.length > 0 || ids.length !== stored.length) wrong.push({ field: '/sizes', code: 'changed' })
+        if (wrong.length > 0) throw new Refusal(wrong)
+
+        await this.catalogue.writeSizes(sent, tx)
+        return { sizes: await this.catalogue.sizes(tx) }
+      },
+      'Serializable',
+    )
+  }
 
   /** Puts the sizes into the shared list that are not there yet. `place` sorts them from small to large. */
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction): Promise<void> {
@@ -157,6 +226,13 @@ type TextRow<Field extends string> = { language: string } & Record<Field, string
 /** A text that is empty is missing, exactly like one that has no row. */
 const textIn = <Field extends string>(rows: TextRow<Field>[], language: Language, field: Field): string | null =>
   rows.find((row) => row.language === language)?.[field] || null
+
+const inAllLanguages = (rows: TextRow<'name' | 'description'>[]): ProductText[] =>
+  LANGUAGES.map((language) => ({
+    language,
+    name: textIn(rows, language, 'name'),
+    description: textIn(rows, language, 'description'),
+  }))
 
 /** Reads texts in one language, takes a missing one from the main language and remembers where that happened. */
 class TextsIn {

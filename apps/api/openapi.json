@@ -124,6 +124,186 @@
           }
         },
         "tags": ["AdminProducts"]
+      },
+      "post": {
+        "operationId": "AdminProducts_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 },
+                        "description": { "nullable": true, "type": "string", "maxLength": 5000 }
+                      },
+                      "required": ["language", "name", "description"]
+                    }
+                  }
+                },
+                "required": ["texts"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new product. The shop does not show it yet.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      }
+    },
+    "/api/admin/products/{id}": {
+      "get": {
+        "operationId": "AdminProducts_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One product, with its texts in all three languages.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      },
+      "put": {
+        "operationId": "AdminProducts_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 },
+                        "description": { "nullable": true, "type": "string", "maxLength": 5000 }
+                      },
+                      "required": ["language", "name", "description"]
+                    }
+                  }
+                },
+                "required": ["version", "texts"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The product as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      }
+    },
+    "/api/admin/sizes": {
+      "get": {
+        "operationId": "AdminSizes_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The sizes that all products share.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizes"]
+      },
+      "put": {
+        "operationId": "AdminSizes_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sizes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": { "type": "string", "minLength": 1, "maxLength": 20 }
+                      },
+                      "required": ["name"]
+                    }
+                  }
+                },
+                "required": ["sizes"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The list as it is now. A size that was sent without an id is new.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizes"]
       }
     }
   },
@@ -320,7 +500,7 @@
         },
         "required": ["address", "texts", "variants"]
       },
-      "AdminProduct": {
+      "AdminListedProduct": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
@@ -346,14 +526,61 @@
           "products": {
             "description": "The newest first.",
             "type": "array",
-            "items": { "$ref": "#/components/schemas/AdminProduct" }
+            "items": { "$ref": "#/components/schemas/AdminListedProduct" }
           }
         },
         "required": ["page", "size", "total", "mainLanguage", "products"]
       },
+      "AdminProduct": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "integer",
+            "example": 1,
+            "description": "Goes up with each save. A save sends back the one it opened."
+          },
+          "texts": {
+            "description": "One for each language, also where a text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductText" }
+          },
+          "mainLanguage": {
+            "description": "The language in which the name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          }
+        },
+        "required": ["id", "version", "texts", "mainLanguage"]
+      },
+      "Size": {
+        "type": "object",
+        "properties": { "id": { "type": "string", "format": "uuid" }, "name": { "type": "string", "example": "M" } },
+        "required": ["id", "name"]
+      },
+      "SizeList": {
+        "type": "object",
+        "properties": {
+          "sizes": {
+            "description": "From the smallest to the largest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Size" }
+          }
+        },
+        "required": ["sizes"]
+      },
       "FieldCode": {
         "type": "string",
-        "enum": ["missing", "unknown", "not-a-whole-number", "too-small", "too-large", "not-valid"]
+        "enum": [
+          "missing",
+          "unknown",
+          "not-a-whole-number",
+          "too-small",
+          "too-large",
+          "too-long",
+          "taken",
+          "changed",
+          "not-valid"
+        ]
       },
       "WrongField": {
         "type": "object",
@@ -361,7 +588,7 @@
           "field": {
             "type": "string",
             "example": "language",
-            "description": "The name of a parameter, or the path to a value in the body, such as `/variants/3/price`."
+            "description": "The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`."
           },
           "code": { "allOf": [{ "$ref": "#/components/schemas/FieldCode" }] }
         },
@@ -375,7 +602,7 @@
           "status": { "type": "integer", "example": 404 },
           "detail": { "type": "string", "example": "Cannot GET /api/unknown" },
           "fields": {
-            "description": "Only with `/problems/wrong-value`: each wrong value.",
+            "description": "Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/WrongField" }
           }

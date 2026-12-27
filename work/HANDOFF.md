@@ -4,20 +4,21 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 ## Start here
 
-[Plan 01](plans/done/01-first-product.md), the first product, is done and on `main`. Next:
+`v0.2.0` is released: the first product, from the database to both fronts. [Plan 02](plans/active/02-products-and-stock.md),
+products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
-1. The release `v0.2.0`, when `git tag` does not show it yet: [the three lines](../docs/how-to/release.md).
-2. [Plan 02](plans/active/02-products-and-stock.md), products and stock. First a new page about orders and stock in docs/architecture,
-   its part on stock. Then a fresh reader compares the plan with the code of today, it is corrected and approved, and built.
+1. The first slice of plan 02 that its log does not name yet. There are 25 of them, in three pull requests.
+2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
 ## Done in the last session
 
-- One product goes the whole way: the database, the API, its page in the shop, the list in the admin, in three languages.
-- The list of pages for search engines, and the Arabic typefaces.
-- Four fresh readers went through the change. What was true is repaired; the rest stands in the log of plan 01.
+- Four fresh readers went through plan 01. What was true is repaired, and the step is released.
+- Plan 02 was compared with the code, cut into small slices, and corrected after a review. Four records came with it: where
+  pictures live, what a refusal says, lists and menu, and a real browser in the tests.
 
 ## Waiting for the owner
 
+- Before slice 25 of plan 02: a person who is not a developer and tries to add a product. One sitting.
 - Before plan 03: the first country (Q1). Nobody can recommend that one.
 - Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11).
 
@@ -25,7 +26,8 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 - The database tests need PostgreSQL: `docker compose up --detach --wait`. Without it they do not run, and one line says so.
 - A page of the shop is kept for a minute and outlives a restart. A test asks for addresses that nobody has asked for before.
-- The tests of the two fronts start the built API. Build it first; `pnpm verify` does.
+- The tests of the two fronts start the built API, and one opens the built admin and the shop in Chrome or Edge. Build first;
+  `pnpm verify` does.
 - The Arabic and French texts are drafts. Nobody who reads them every day has checked them.
 - Each page of the shop's list reads the prices of all products: 0.9 seconds on a laptop with 2,000 products. The list for
   search engines asks for all pages, one after the other, and then takes 30 to 48 seconds or fails. Plan 02 repairs it.
@@ -47,4 +49,3 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 - The lint also refuses a bare sentence in `aria-label`, `alt` and `placeholder`.
 - A note when somebody takes an entry off the list `judges` in `package.json`.
 - A run of the tests drops the test databases that a stopped run left behind.
-- The tests of the two fronts copy the built database as those of the API do, and do not run the tool of Prisma each time.

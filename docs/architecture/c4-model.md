@@ -23,7 +23,7 @@ flowchart LR
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
   buyer -->|look today, buy from step 3 on| ziwi
-  staff -->|look today, run the shop from step 2 on| ziwi
+  staff -->|write products today, run the shop from step 2 on| ziwi
   ziwi -.->|sends messages| mail
   ziwi <-.->|asks for money, hears that it came| pay
   staff -.->|hand over parcels| courier
@@ -50,7 +50,7 @@ flowchart LR
   db[("PostgreSQL<br/>today")]
   buyer -->|asks for a page| storefront
   storefront -->|the facts for a page| api
-  buyer -.->|bag and checkout, step 3| api
+  buyer -.->|pictures step 2, bag and checkout step 3| api
   admin -->|what staff see| api
   api -->|reads and writes| db
 ```
@@ -67,10 +67,10 @@ flowchart LR
 
 - **The shop front asks the API** while it makes the page of a product. Its home page still shows a sample and asks nobody.
   [How the shop front is built](storefront-design.md).
-- **The browser of a buyer asks the API itself** for the bag and the checkout, from step 3 on. They belong to one person, so
-  they are never kept with a page.
-- **The admin asks the API** from the browser of staff: for its list of products, and on Home whether it runs.
-  [How the admin is built](admin-design.md).
+- **The browser of a buyer asks the API itself** for pictures, from step 2 on, and for the bag and the checkout, from step
+  3 on. The bag belongs to one person, so it is never kept with a page.
+- **The admin asks the API** from the browser of staff: for the products and the sizes, which it also saves there, and on
+  Home whether it runs. [How the admin is built](admin-design.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
   the API.
@@ -166,7 +166,8 @@ flowchart LR
   ([decision 0024](../adr/0024-rules-of-the-contract.md)).
 - **Three programs are new on the server:** the shop front, the API and PostgreSQL. The admin is only files, and the work that
   nobody waits for runs inside the API.
-- **The folder with the pictures** is a suggestion. Plan 02 decides where they are kept.
+- **The folder with the pictures** belongs to the API ([decision 0028](../adr/0028-where-pictures-live.md)). Both fronts
+  get a picture from the API, never from the folder.
 
 **How a version gets there.** The server runs only a version that has a name, never whatever is newest. The owner decided that
 ([owner decision 0006](../client-decisions/0006-one-structure.md)). The details are in

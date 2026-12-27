@@ -153,7 +153,7 @@ export type AdminColour = {
   variants: Array<AdminVariant>
 }
 
-export type AdminProduct = {
+export type AdminListedProduct = {
   id: string
   /**
    * One for each language, also where a text is missing.
@@ -179,14 +179,51 @@ export type AdminProductList = {
   /**
    * The newest first.
    */
-  products: Array<AdminProduct>
+  products: Array<AdminListedProduct>
 }
 
-export type FieldCode = 'missing' | 'unknown' | 'not-a-whole-number' | 'too-small' | 'too-large' | 'not-valid'
+export type AdminProduct = {
+  id: string
+  /**
+   * Goes up with each save. A save sends back the one it opened.
+   */
+  version: number
+  /**
+   * One for each language, also where a text is missing.
+   */
+  texts: Array<ProductText>
+  /**
+   * The language in which the name must always be there.
+   */
+  mainLanguage: Language
+}
+
+export type Size = {
+  id: string
+  name: string
+}
+
+export type SizeList = {
+  /**
+   * From the smallest to the largest.
+   */
+  sizes: Array<Size>
+}
+
+export type FieldCode =
+  | 'missing'
+  | 'unknown'
+  | 'not-a-whole-number'
+  | 'too-small'
+  | 'too-large'
+  | 'too-long'
+  | 'taken'
+  | 'changed'
+  | 'not-valid'
 
 export type WrongField = {
   /**
-   * The name of a parameter, or the path to a value in the body, such as `/variants/3/price`.
+   * The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`.
    */
   field: string
   code: FieldCode
@@ -198,7 +235,7 @@ export type ProblemDetails = {
   status: number
   detail: string
   /**
-   * Only with `/problems/wrong-value`: each wrong value.
+   * Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.
    */
   fields?: Array<WrongField>
 }
@@ -338,3 +375,150 @@ export type AdminProductsListResponses = {
 }
 
 export type AdminProductsListResponse = AdminProductsListResponses[keyof AdminProductsListResponses]
+
+export type AdminProductsAddData = {
+  body: {
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+      description: string | null
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/products'
+}
+
+export type AdminProductsAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsAddError = AdminProductsAddErrors[keyof AdminProductsAddErrors]
+
+export type AdminProductsAddResponses = {
+  /**
+   * The new product. The shop does not show it yet.
+   */
+  201: AdminProduct
+}
+
+export type AdminProductsAddResponse = AdminProductsAddResponses[keyof AdminProductsAddResponses]
+
+export type AdminProductsOneData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/products/{id}'
+}
+
+export type AdminProductsOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsOneError = AdminProductsOneErrors[keyof AdminProductsOneErrors]
+
+export type AdminProductsOneResponses = {
+  /**
+   * One product, with its texts in all three languages.
+   */
+  200: AdminProduct
+}
+
+export type AdminProductsOneResponse = AdminProductsOneResponses[keyof AdminProductsOneResponses]
+
+export type AdminProductsSaveData = {
+  body: {
+    version: number
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+      description: string | null
+    }>
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/products/{id}'
+}
+
+export type AdminProductsSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsSaveError = AdminProductsSaveErrors[keyof AdminProductsSaveErrors]
+
+export type AdminProductsSaveResponses = {
+  /**
+   * The product as it is now, with its new version.
+   */
+  200: AdminProduct
+}
+
+export type AdminProductsSaveResponse = AdminProductsSaveResponses[keyof AdminProductsSaveResponses]
+
+export type AdminSizesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/sizes'
+}
+
+export type AdminSizesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizesListError = AdminSizesListErrors[keyof AdminSizesListErrors]
+
+export type AdminSizesListResponses = {
+  /**
+   * The sizes that all products share.
+   */
+  200: SizeList
+}
+
+export type AdminSizesListResponse = AdminSizesListResponses[keyof AdminSizesListResponses]
+
+export type AdminSizesSaveData = {
+  body: {
+    sizes: Array<{
+      id?: string
+      name: string
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/sizes'
+}
+
+export type AdminSizesSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizesSaveError = AdminSizesSaveErrors[keyof AdminSizesSaveErrors]
+
+export type AdminSizesSaveResponses = {
+  /**
+   * The list as it is now. A size that was sent without an id is new.
+   */
+  200: SizeList
+}
+
+export type AdminSizesSaveResponse = AdminSizesSaveResponses[keyof AdminSizesSaveResponses]

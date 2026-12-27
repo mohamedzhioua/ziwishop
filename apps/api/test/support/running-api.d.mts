@@ -13,7 +13,8 @@ export interface RunningApi {
 }
 
 /**
- * For the tests of the two fronts: the built API on a PostgreSQL database of its own, built by the migrations. Null, and
- * one line on the screen, when no database answers. On GitHub that is an error.
+ * For the tests of the two fronts: the built API on a PostgreSQL database of its own, a copy of the one that the migrations
+ * built (`kept-database.mjs`). `settings` are added to its environment. Null, and one line on the screen, when no database
+ * answers. On GitHub that is an error.
  */
-export function startApi(): Promise<RunningApi | null>
+export function startApi(settings?: Record<string, string>): Promise<RunningApi | null>

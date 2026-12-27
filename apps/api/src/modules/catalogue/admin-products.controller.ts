@@ -1,11 +1,35 @@
-import { Controller, Get, Query } from '@nestjs/common'
-import { ApiOkResponse } from '@nestjs/swagger'
+import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { page } from '../../check-values.js'
-import { AdminProductList } from './answers.js'
+import { code, language, page, textOrNone, version } from '../../check-values.js'
+import { LANGUAGES, MAIN_LANGUAGE } from '../../languages.js'
+import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
 
 const listQuery = z.object(page)
+const oneProduct = z.object({ id: z.uuid() })
+
+const productText = z
+  .object({
+    language,
+    // The address of a colour is made of the letters and digits of a name, so a name has one.
+    name: textOrNone(200).refine((name) => !name || /[\p{L}\p{N}]/u.test(name), code('not-valid')),
+    description: textOrNone(5_000),
+  })
+  .refine(({ language, name }) => language !== MAIN_LANGUAGE || name, { ...code('missing'), path: ['name'] })
+
+// One entry for each language, in any order. One that is left out was forgotten: its texts are not thrown away.
+const texts = z
+  .array(productText)
+  .refine(
+    (texts) =>
+      texts.length === LANGUAGES.length &&
+      LANGUAGES.every((language) => texts.some((text) => text.language === language)),
+    code('not-valid'),
+  )
+
+const newProduct = z.object({ texts })
+const savedProduct = z.object({ version, texts })
 
 @Controller('admin/products')
 export class AdminProductsController {
@@ -16,4 +40,30 @@ export class AdminProductsController {
   list(@Query({ schema: listQuery }) { page, size }: z.infer<typeof listQuery>): Promise<AdminProductList> {
     return this.catalogue.adminList(page, size, new Date())
   }
+
+  @Get(':id')
+  @ApiOkResponse({ type: AdminProduct, description: 'One product, with its texts in all three languages.' })
+  async one(@Param({ schema: oneProduct }) { id }: z.infer<typeof oneProduct>): Promise<AdminProduct> {
+    return found(await this.catalogue.adminProduct(id))
+  }
+
+  @Post()
+  @ApiCreatedResponse({ type: AdminProduct, description: 'The new product. The shop does not show it yet.' })
+  add(@Body({ schema: newProduct }) { texts }: z.infer<typeof newProduct>): Promise<AdminProduct> {
+    return this.catalogue.newProduct(texts)
+  }
+
+  @Put(':id')
+  @ApiOkResponse({ type: AdminProduct, description: 'The product as it is now, with its new version.' })
+  async save(
+    @Param({ schema: oneProduct }) { id }: z.infer<typeof oneProduct>,
+    @Body({ schema: savedProduct }) sent: z.infer<typeof savedProduct>,
+  ): Promise<AdminProduct> {
+    return found(await this.catalogue.saveProduct(id, sent))
+  }
+}
+
+function found(product: AdminProduct | null): AdminProduct {
+  if (!product) throw new NotFoundException('No product has this id.')
+  return product
 }

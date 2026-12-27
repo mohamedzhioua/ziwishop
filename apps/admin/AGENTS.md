@@ -28,8 +28,9 @@ In Claude Code they load by themselves. In Codex, start in this folder, or open 
 - Here: a loader only begins to ask (`void prefetchQuery`), and the page itself says that it waits or that it failed: `src/routes/products.tsx`. Query alone decides how fresh data is.
 - Here: the API judges what stands in the address, no checker in `validateSearch`. The router keeps a value that is left out there.
 - Here: a new list takes the form in [How the admin is built](../../docs/architecture/admin-design.md), part 4.
+- Here: a new form takes the one in part 5 of that page: `src/app/FormPage.tsx` around `src/app/Form.tsx`. `src/app/SizesPage.tsx` is the smallest one.
 - Here: every text is in `src/messages/`, in three languages in the same commit, and comes through `useTranslations` of `use-intl`. [Three languages](../../docs/conventions/languages.md) has the rules, [add a text](../../docs/how-to/add-a-text.md) the steps.
 - Here: start and end, never left and right. Arabic turns the page around.
 - Here: colours are the names in `src/styles.css`, and only for states.
 - Here: a component and a function that is not one stay in separate files: a lint rule asks for it.
-- Here: shadcn/ui is not added yet. Its maker's skill runs a program of the day as soon as it loads, so it waits for the first screen that takes a shadcn part, and that line is dealt with first.
+- Here: the forms take no ready part of shadcn/ui: field, choice, table and `<dialog>` are in the browser. shadcn/ui is not added. Its maker's skill runs a program of the day as soon as it loads, so it waits for a screen that needs one of its parts, and that line is dealt with first.

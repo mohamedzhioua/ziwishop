@@ -1,26 +1,67 @@
-import { StandardSchemaValidationPipe } from '@nestjs/common'
+import { StandardSchemaValidationPipe, type PipeTransform } from '@nestjs/common'
 import { z } from 'zod'
 import { LANGUAGES } from './languages.js'
 import { FIELD_CODES, WrongValueException, type FieldCode } from './problem-details.js'
 
-/** The one checker of what comes in: each parameter of a route that names a schema goes through it. */
-export const checkWithZod = new StandardSchemaValidationPipe({
-  exceptionFactory: (issues) =>
-    new WrongValueException(
-      issues.map(({ path = [], message }) => ({
-        field: path.map((part) => String(typeof part === 'object' ? part.key : part)).join('/'),
-        code: FIELD_CODES.find((code) => code === message) ?? 'not-valid',
-      })),
-    ),
-})
+/** A checker that turns the path to a wrong value into the name of its field with `fieldAt`. */
+const checkerThatNames = (fieldAt: (path: string[]) => string) =>
+  new StandardSchemaValidationPipe({
+    exceptionFactory: (issues) =>
+      new WrongValueException(
+        issues.map(({ path = [], message }) => ({
+          field: fieldAt(path.map((part) => String(typeof part === 'object' ? part.key : part))),
+          code: FIELD_CODES.find((code) => code === message) ?? 'not-valid',
+        })),
+      ),
+  })
 
-const code = (code: FieldCode) => ({ error: code })
+const parameters = checkerThatNames((path) => path.join('/'))
+
+// A JSON Pointer (RFC 6901): each step begins with `/`, so `~` and `/` inside a name are written `~0` and `~1`.
+const bodies = checkerThatNames((path) =>
+  path.map((step) => `/${step.replaceAll('~', '~0').replaceAll('/', '~1')}`).join(''),
+)
+
+/** The one checker of what comes in: each parameter and each body of a route that names a schema goes through it. */
+export const checkWithZod: PipeTransform = {
+  transform: (value: unknown, metadata) => (metadata.type === 'body' ? bodies : parameters).transform(value, metadata),
+}
+
+/** Gives a rule of a schema the code that says why a value is wrong. */
+export const code = (code: FieldCode) => ({ error: code })
+
+const missingOr = (otherwise: FieldCode) => ({
+  error: ({ input }: { input?: unknown }): FieldCode => (input === undefined ? 'missing' : otherwise),
+})
 
 const wholeNumber = z.coerce.number(code('not-a-whole-number')).int(code('not-a-whole-number'))
 
-export const language = z.enum(LANGUAGES, {
-  error: ({ input }): FieldCode => (input === undefined ? 'missing' : 'unknown'),
-})
+export const language = z.enum(LANGUAGES, missingOr('unknown'))
+
+/** The spaces around a text are taken away. */
+const anyText = (longest: number) =>
+  z
+    .string(missingOr('not-valid'))
+    .trim()
+    .max(longest, code('too-long'))
+    // PostgreSQL keeps no zero byte in a text.
+    .refine((text) => !text.includes('\0'), code('not-valid'))
+
+/** A text that must be there. */
+export const text = (longest: number) => anyText(longest).min(1, code('missing'))
+
+/** A text that may be missing: `null`, or an empty one, which becomes `null`. To leave it out is a mistake. */
+export const textOrNone = (longest: number) =>
+  anyText(longest)
+    .nullable()
+    .transform((text) => text || null)
+
+/** The version that was opened. A save sends it back (decision 0029). */
+export const version = z
+  .int(missingOr('not-a-whole-number'))
+  .min(1, code('too-small'))
+  // Its column holds no larger number, and PostgreSQL refuses to compare it with one.
+  .max(2 ** 31 - 1, code('too-large'))
 
 /** Which part of a list: the page, counted from 1, and how many are on it. */
 export const page = {

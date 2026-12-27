@@ -23,7 +23,9 @@ A page is not a part: it belongs to its app.
 1. **Shop front:** a file under `apps/storefront/src/app/[locale]/`, and its address in the list `pathnames` of
    `apps/storefront/src/i18n/routing.ts`. Until the address is in that list, the type check refuses a link to it. A
    test fails when a page or its address is missing.
-   **Admin:** a file in `apps/admin/src/routes/`, and its entry in `apps/admin/src/app/menu.ts`.
+   **Admin:** a file in `apps/admin/src/routes/`, and its entry in `apps/admin/src/app/menu.ts`. A page that is reached from
+   another one has no entry: that page has the link. The `_` in the name of its file, as in `products_.sizes.tsx`, makes it
+   stand in place of that page and not inside it.
 2. Its texts exist in three languages: [add a text](add-a-text.md).
 3. Look at it in all three, on a phone and at 1440 px, and add it to [the list of screens](../design/screens.md) with the
    picture it was looked at.
