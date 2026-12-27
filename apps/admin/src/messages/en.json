@@ -36,6 +36,7 @@
     "code": "Code",
     "price": "Price",
     "noPrice": "No price",
+    "noSizes": "No sizes yet",
     "notTranslated": "Not translated",
     "missingTexts": "Missing texts:",
     "empty": "There are no products on this page."
@@ -48,6 +49,15 @@
     "description": "Description",
     "mainLanguage": "main language",
     "missing": "Missing"
+  },
+  "Colours": {
+    "title": "Colours",
+    "about": "The shop shows the colours in this order.",
+    "colour": "Colour {place}",
+    "up": "Move colour {place} up",
+    "down": "Move colour {place} down",
+    "remove": "Remove colour {place}",
+    "add": "Add a colour"
   },
   "Sizes": {
     "title": "Sizes",

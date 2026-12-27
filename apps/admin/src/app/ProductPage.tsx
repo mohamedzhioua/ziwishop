@@ -7,6 +7,7 @@ import { Form } from './Form'
 import { FormPage } from './FormPage'
 import { languages, type Language } from './languages'
 import { Name } from './Name'
+import { ProductColours } from './ProductColours'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
 import { ProductTexts } from './ProductTexts'
 import { UnknownPage } from './UnknownPage'
@@ -28,7 +29,12 @@ export function ProductPage({ id }: { id: string }) {
       {(openAgain) =>
         product && (
           <Form stored={product} saving={productSave} onDiscard={openAgain} className="max-w-2xl">
-            {(form) => <ProductTexts {...form} mainLanguage={product.mainLanguage} />}
+            {(form) => (
+              <>
+                <ProductTexts {...form} mainLanguage={product.mainLanguage} />
+                <ProductColours {...form} mainLanguage={product.mainLanguage} />
+              </>
+            )}
           </Form>
         )
       }
@@ -36,9 +42,10 @@ export function ProductPage({ id }: { id: string }) {
   )
 }
 
-/** Nobody has typed yet. All three languages stand there, because a save names each of them. */
+/** Nobody has typed yet. All three languages stand there, because a save names each of them. Colours come on its own page. */
 const newProduct: SentProduct = {
   texts: (Object.keys(languages) as Language[]).map((language) => ({ language, name: null, description: null })),
+  colours: [],
 }
 
 /** Its name is enough to keep a new product. Then its own page opens. */

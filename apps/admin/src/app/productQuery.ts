@@ -51,10 +51,10 @@ export const mainLanguageQuery = queryOptions({
 
 export const productSave = mutationOptions({
   mutationFn: async (product: SentProduct) => {
-    const { texts } = product
+    const { id, texts, colours } = product
     const options = { client: api, signal: answerWithin(), throwOnError: true } as const
-    const { data } = product.id
-      ? await adminProductsSave({ ...options, path: { id: product.id }, body: { version: product.version, texts } })
+    const { data } = id
+      ? await adminProductsSave({ ...options, path: { id }, body: { version: product.version, texts, colours } })
       : await adminProductsAdd({ ...options, body: { texts } })
     return data
   },

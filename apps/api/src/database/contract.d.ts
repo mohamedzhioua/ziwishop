@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'55e304e035a45bc577865db7e7d69121277ebb664bc9073e5181b2ee108a4479'>;
+  StorageHashBase<'5c8d6382b4692221ae37fb3c237d925c3667fcddb0c672b083d6cba3245b3e63'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -326,6 +326,7 @@ export namespace Models {
   export type public_Colour = {
     address: FieldOutputTypes['public']['Colour']['address'];
     id: FieldOutputTypes['public']['Colour']['id'];
+    place: FieldOutputTypes['public']['Colour']['place'];
     productId: FieldOutputTypes['public']['Colour']['productId'];
     product: public_Product;
     texts: public_ColourText[];
@@ -416,7 +417,7 @@ type ContractBase = Omit<
                 readonly address: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -424,6 +425,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly place: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly product_id: {
@@ -758,12 +769,16 @@ type ContractBase = Omit<
           readonly Colour: {
             readonly fields: {
               readonly address: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly place: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly productId: {
                 readonly nullable: false;
@@ -812,6 +827,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly address: { readonly column: 'address' };
                 readonly id: { readonly column: 'id' };
+                readonly place: { readonly column: 'place' };
                 readonly productId: { readonly column: 'product_id' };
               };
             };

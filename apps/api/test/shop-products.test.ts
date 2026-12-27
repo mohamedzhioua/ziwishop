@@ -135,6 +135,30 @@ describe('the products of the shop', { tags: ['database'] }, () => {
     expect(tooLong.headers['content-type']).toMatch(/^application\/problem\+json/)
   })
 
+  it('shows no colour without an address, although it has a price: not on a page, and not in the list', async () => {
+    const colour = (name: string) => ({
+      texts: { en: { name } },
+      variants: [{ size: 'M', code: `CAPE-${name}`, amount: 5900 }],
+    })
+    await fillIn(app, plainProduct('Cape', { colours: [colour('Navy'), colour('Sand')] }))
+    const takeAddress = (address: string) =>
+      database.pool.query('UPDATE colour SET address = NULL WHERE address = $1', [address])
+    const list = async () => (await ask('?language=en&size=1')).json<{ total: number; products: unknown[] }>()
+    const { total, products } = await list()
+    expect(products).toMatchObject([{ colours: [{ address: 'cape-navy' }, { address: 'cape-sand' }] }])
+
+    await takeAddress('cape-sand')
+    expect((await ask('/cape-navy?language=en')).json()).toMatchObject({ colour: { name: 'Navy' }, otherColours: [] })
+    expect(await list()).toMatchObject({ total, products: [{ name: 'Cape', colours: [{ address: 'cape-navy' }] }] })
+
+    // Without any address the whole product goes, and the page of the list is filled with the next one.
+    await takeAddress('cape-navy')
+    expect((await ask('/cape-navy?language=en')).statusCode).toBe(404)
+    const without = await list()
+    expect(without).toMatchObject({ total: total - 1, products: [{}] })
+    expect(without.products).not.toMatchObject([{ name: 'Cape' }])
+  })
+
   it.each([
     { path: '', fields: [{ field: 'language', code: 'missing' }] },
     { path: '?language=de', fields: [{ field: 'language', code: 'unknown' }] },

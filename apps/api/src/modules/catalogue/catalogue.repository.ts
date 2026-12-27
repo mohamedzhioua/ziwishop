@@ -32,10 +32,23 @@ export class CatalogueRepository {
     }
   }
 
-  async addColour(productId: string, address: string, texts: NewTexts, tx: Transaction) {
-    const { id } = await tx.orm.public.Colour.create({ productId, address })
+  async addColour(colour: { productId: string; address: string; place: number }, texts: NewTexts, tx: Transaction) {
+    const { id } = await tx.orm.public.Colour.create(colour)
     await tx.orm.public.ColourText.createAll(texts.map((text) => ({ ...text, colourId: id })))
     return id
+  }
+
+  /** Gives each colour its names, and its place in the order of this list. One without an id is new. */
+  async writeColours(productId: string, colours: { id?: string; texts: NewTexts }[], tx: Transaction) {
+    const { Colour, ColourText } = tx.orm.public
+    for (const [at, { id, texts }] of colours.entries()) {
+      const place = at + 1
+      if (id) await Colour.where({ id }).updateFirst({ place })
+      const colourId = id ?? (await Colour.create({ productId, place })).id
+      for (const { language, name } of texts) {
+        await ColourText.upsert({ create: { colourId, language, name }, update: { name } })
+      }
+    }
   }
 
   async addVariants(variants: { colourId: string; sizeId: string; code: string }[], tx: Transaction) {
@@ -70,16 +83,27 @@ export class CatalogueRepository {
     return (await tx.orm.public.Colour.where({ address }).select('id').first()) !== null
   }
 
-  /** One product with its texts. Null: none has this id. */
+  /** One product with its texts and its colours. Null: none has this id. */
   async product(id: string, tx?: Transaction) {
     const { orm } = tx ?? this.database.client
-    return await orm.public.Product.where({ id }).select('version').include('texts').first()
+    return await orm.public.Product.where({ id })
+      .select('version')
+      .include('texts')
+      .include('colours', (colour) =>
+        colour
+          .select('id')
+          .include('texts')
+          .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
+      )
+      .first()
   }
 
-  /** Every product with the ids of its variants, the newest first. */
+  /** Every product with what decides whether the shop shows it, the newest first. */
   async outline() {
     return await this.database.client.orm.public.Product.select('id')
-      .include('colours', (colour) => colour.select('id').include('variants', (variant) => variant.select('id')))
+      .include('colours', (colour) =>
+        colour.select('id', 'address').include('variants', (variant) => variant.select('id')),
+      )
       .orderBy((product) => product.id.desc())
       .all()
   }
@@ -112,7 +136,7 @@ export class CatalogueRepository {
               .include('size', (size) => size.select('name'))
               .orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
           )
-          .orderBy((c) => c.id.asc()),
+          .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
       .orderBy((product) => product.id.desc())
   }

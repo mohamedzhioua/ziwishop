@@ -129,8 +129,12 @@ export class AdminVariant {
 }
 
 export class AdminColour {
-  @ApiProperty({ type: String, example: 'merino-crew-neck-navy' })
-  address!: string
+  @ApiProperty({
+    ...nullable,
+    example: 'merino-crew-neck-navy',
+    description: 'Null: staff added this colour, and the shop does not show it yet.',
+  })
+  address!: string | null
 
   @ApiProperty({ type: [ColourText], description: 'One for each language, also where the text is missing.' })
   texts!: ColourText[]
@@ -155,6 +159,14 @@ export class AdminProductList extends List {
   products!: AdminListedProduct[]
 }
 
+export class Colour {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({ type: [ColourText], description: 'One for each language, also where the text is missing.' })
+  texts!: ColourText[]
+}
+
 /** What the page of one product shows and saves. */
 export class AdminProduct {
   @ApiProperty({ type: String, format: 'uuid' })
@@ -170,7 +182,10 @@ export class AdminProduct {
   @ApiProperty({ type: [ProductText], description: 'One for each language, also where a text is missing.' })
   texts!: ProductText[]
 
-  @ApiProperty({ ...language, description: 'The language in which the name must always be there.' })
+  @ApiProperty({ type: [Colour], description: 'In the order in which the shop shows them.' })
+  colours!: Colour[]
+
+  @ApiProperty({ ...language, description: 'The language in which each name must always be there.' })
   mainLanguage!: Language
 }
 

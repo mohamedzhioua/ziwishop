@@ -183,7 +183,7 @@
         ],
         "responses": {
           "200": {
-            "description": "One product, with its texts in all three languages.",
+            "description": "One product, with its texts and its colours in all three languages.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
           },
           "default": {
@@ -226,9 +226,34 @@
                       },
                       "required": ["language", "name", "description"]
                     }
+                  },
+                  "colours": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                              "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                            },
+                            "required": ["language", "name"]
+                          }
+                        }
+                      },
+                      "required": ["texts"]
+                    }
                   }
                 },
-                "required": ["version", "texts"]
+                "required": ["version", "texts", "colours"]
               }
             }
           }
@@ -486,7 +511,12 @@
       "AdminColour": {
         "type": "object",
         "properties": {
-          "address": { "type": "string", "example": "merino-crew-neck-navy" },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "example": "merino-crew-neck-navy",
+            "description": "Null: staff added this colour, and the shop does not show it yet."
+          },
           "texts": {
             "description": "One for each language, also where the text is missing.",
             "type": "array",
@@ -531,6 +561,18 @@
         },
         "required": ["page", "size", "total", "mainLanguage", "products"]
       },
+      "Colour": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ColourText" }
+          }
+        },
+        "required": ["id", "texts"]
+      },
       "AdminProduct": {
         "type": "object",
         "properties": {
@@ -545,12 +587,17 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/ProductText" }
           },
+          "colours": {
+            "description": "In the order in which the shop shows them.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Colour" }
+          },
           "mainLanguage": {
-            "description": "The language in which the name must always be there.",
+            "description": "The language in which each name must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "texts", "mainLanguage"]
+        "required": ["id", "version", "texts", "colours", "mainLanguage"]
       },
       "Size": {
         "type": "object",

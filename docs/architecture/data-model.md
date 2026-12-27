@@ -60,7 +60,7 @@ a variant has a price and a stock number, never a product.
 | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------- |
 | Name and description, in three languages                                                               | Its name, in three languages                         | Its code (SKU)                                     |
 | Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language  | Its size                                           |
-| The categories and collections it is in (step 2)                                                       | Its place among the colours of the product (step 2)  | Its price                                          |
+| The categories and collections it is in (step 2)                                                       | Its place among the colours of the product           | Its price                                          |
 | Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text (step 2) | Its stock and its low level at each place (step 2) |
 | Whether it is in the shop, and since when (step 2)                                                     | Height of the model and the size worn (step 2)       | Whether it is still sold (step 2)                  |
 
@@ -68,9 +68,9 @@ a variant has a price and a stock number, never a product.
 lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each
 run of other signs one `-`, and `-2`, `-3` at its end when it is taken. A long name is cut between two words: the product's after
 at most 60 letters, the colour's after at most 30. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
-a link that somebody saved still works (0023).
-From step 2 on that happens when the product is first shown in the shop, so a first try such as "Test" leaves no trace in
-it. A category and a collection get theirs at their first save, a category with the names above it: `women-dresses`.
+a link that somebody saved still works (0023). A colour that staff add has none until its product is first shown in the shop
+(step 2), so a first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says
+more. A category and a collection get theirs at their first save, a category with the names above it: `women-dresses`.
 
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 
@@ -97,7 +97,7 @@ there, and the order has its own copy as well. A wrong price is corrected in the
 | Table                                                 | One row is                                                                                                         | Module      | Step |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- | ---- |
 | `Product`, `ProductText`                              | A garment, such as "Merino crew-neck"; its texts                                                                   | `catalogue` | 1    |
-| `Colour`, `ColourText`                                | One colour of one product, with its address; its name                                                              | `catalogue` | 1    |
+| `Colour`, `ColourText`                                | One colour of one product, with its place and its address; its name                                                | `catalogue` | 1    |
 | `Size`                                                | One size, such as S, M or 42                                                                                       | `catalogue` | 1    |
 | `Variant`                                             | One product in one colour and one size                                                                             | `catalogue` | 1    |
 | `Price`                                               | What a variant costs from a day on                                                                                 | `pricing`   | 1    |

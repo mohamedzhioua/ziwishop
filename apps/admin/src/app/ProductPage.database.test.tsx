@@ -1,5 +1,5 @@
-// The way of a product from the form into PostgreSQL and back: its texts, its version, and a refusal at its field. No answer
-// of the API is written by hand here.
+// The way of a product from the form into PostgreSQL and back: its texts, its colours, its version, and a refusal at its
+// field. No answer of the API is written by hand here.
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import { adminProductsList, adminProductsOne, adminProductsSave } from '@ziwishop/api-client'
@@ -74,8 +74,8 @@ describe(
       const reasons = `${t('Product.mainLanguage')} ${t('Product.missing')} ${t('FieldCode.missing')}`
       expect((await field('name', 'en', reasons)).ariaInvalid).toBe('true')
 
-      const { version, texts } = opened
-      await adminProductsSave({ client: api, path: { id }, body: { version, texts }, throwOnError: true })
+      const { version, texts, colours } = opened
+      await adminProductsSave({ client: api, path: { id }, body: { version, texts, colours }, throwOnError: true })
       await type('name', 'en', 'Long kaftan')
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.changed'))).toBeDefined()
@@ -85,6 +85,25 @@ describe(
       await press(t('Form.openNew'))
       expect(await screen.findByDisplayValue('Kaftan')).toBeDefined()
       expect((await field('description', 'fr')).value).toBe('En coton.\nLong.')
+
+      const typeColour = async (place: number, language: Language, value: string) => {
+        const group = await screen.findByRole('group', { name: t('Colours.colour', { place }) })
+        const field = within(group).getByRole('textbox', { name: languages[language].name })
+        fireEvent.change(field, { target: { value } })
+      }
+      await press(t('Colours.add'))
+      await typeColour(1, 'en', ' Navy ')
+      await press(t('Colours.add'))
+      await typeColour(2, 'en', 'White')
+      await typeColour(2, 'ar', 'أبيض')
+      await press(t('Colours.up', { place: 2 }))
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+      const names = (await kept()).colours.map(({ texts }) => texts.map(({ name }) => name))
+      expect(names).toEqual([
+        ['أبيض', null, 'White'],
+        [null, null, 'Navy'],
+      ])
     })
   },
 )

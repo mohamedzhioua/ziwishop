@@ -275,6 +275,8 @@ One line for each slice, two at most. What a slice decided stands on the page of
   refused each other. Only rows that no version covers ask for the strictest: the sizes, and the tree in slice 14.
 - 2026-12-27, slice 3: the browser test passes in Chrome and in Edge. The tests of the fronts copy one built database that
   stays on the server. A surprise: the contract and the version of Prisma decide what is in it, not the migrations alone.
+- 2026-12-27, slice 4: a colour that staff add has no address and no size yet, so the shop leaves it out. A surprise: the
+  database gives rows in the order they were made, so a test of the old order proved nothing until it wrote the oldest last.
 
 ## Proof
 

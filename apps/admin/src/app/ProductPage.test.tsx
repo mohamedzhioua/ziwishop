@@ -17,13 +17,20 @@ const save = vi.fn<(route: string, sent: unknown) => Promise<Response>>()
 const texts = (given: Partial<Record<Language, Partial<Text>>>): Text[] =>
   (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: null, description: null, ...given[language] }))
 
+/** The names of a colour, in the same way. */
+const names = (given: Partial<Record<Language, string>>) =>
+  (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: given[language] ?? null }))
+
+const navy = { id: 'id-navy', texts: names({ ar: 'كحلي', en: 'Navy' }) }
+const sand = { id: 'id-sand', texts: names({ en: 'Sand' }) }
 const kaftan: AdminProduct = {
   id: 'id-kaftan',
   version: 4,
   texts: texts({ ar: { name: 'قفطان' }, en: { name: 'Kaftan', description: 'Cotton.' } }),
+  colours: [navy, sand],
   mainLanguage: 'en',
 }
-const coat: AdminProduct = { ...kaftan, id: 'id-coat', version: 1, texts: texts({ en: { name: 'Coat' } }) }
+const coat: AdminProduct = { ...kaftan, id: 'id-coat', version: 1, texts: texts({ en: { name: 'Coat' } }), colours: [] }
 
 const answer = (product: AdminProduct) => Promise.resolve(Response.json(product))
 const answerList = (...products: AdminProduct[]) =>
@@ -159,6 +166,8 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     expect(button(t('Form.save'))).toBeNull()
     // Nobody has typed yet, so it does not complain.
     expect([...missing('name'), ...missing('description')]).toEqual([])
+    // Its colours come on its own page.
+    expect(button(t('Colours.add'))).toBeNull()
     type('name', 'en', 'Scarf')
     press(t('Form.save'))
 
@@ -173,7 +182,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     // It is a known product from now on.
     type('name', 'fr', 'Écharpe')
     press(t('Form.save'))
-    const sent = { version: 1, texts: texts({ fr: { name: 'Écharpe' }, en: { name: 'Scarf' } }) }
+    const sent = { version: 1, texts: texts({ fr: { name: 'Écharpe' }, en: { name: 'Scarf' } }), colours: [] }
     await vi.waitFor(() => expect(save.mock.lastCall).toEqual(['PUT /id-scarf', sent]))
 
     // The empty form is not behind it: "back" leads to the list.
@@ -197,7 +206,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     const changed = await screen.findByText(t('Form.changed'))
     expect(document.activeElement).toBe(changed)
     const mine = { ar: { name: 'قفطان', description: 'قطن.' }, en: { name: 'Kaftan', description: 'Cotton.' } }
-    expect(save.mock.calls).toEqual([['PUT /id-kaftan', { version: 4, texts: texts(mine) }]])
+    expect(save.mock.calls).toEqual([['PUT /id-kaftan', { version: 4, texts: texts(mine), colours: [navy, sand] }]])
     expect(values('name')).toEqual({ ar: 'قفطان', fr: '', en: 'Kaftan' })
     expect(values('description')).toEqual({ ar: 'قطن.', fr: '', en: 'Cotton.' })
     expect(button(t('Form.save'))).toBeNull()
@@ -233,6 +242,115 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     type('name', 'en', 'Kaftan')
     expect(screen.queryByText(t('FieldCode.missing'))).toBeNull()
     expect(about('description', 'ar')).toEqual([t('FieldCode.too-long')])
+  })
+
+  describe('with its colours', () => {
+    const colour = (place: number) => screen.getByRole('group', { name: t('Colours.colour', { place }) })
+    /** The fields of one colour, in the order in which they stand there. */
+    const namesOf = (place: number) => within(colour(place)).getAllByRole<HTMLInputElement>('textbox')
+    const nameOf = (place: number, language: Language, description?: string) =>
+      within(colour(place)).getByRole<HTMLInputElement>('textbox', { name: languages[language].name, description })
+    const typeName = (place: number, language: Language, value: string) =>
+      fireEvent.change(nameOf(place, language), { target: { value } })
+    /** The names in the main language, from the first colour to the last. */
+    const order = () =>
+      within(screen.getByRole('group', { name: t('Colours.title') }))
+        .queryAllByRole('group')
+        .map((one) => within(one).getAllByRole<HTMLInputElement>('textbox')[0]!.value)
+
+    test('shows the names of each in three languages, the main one first, and marks what is missing', async () => {
+      await openKaftan()
+      expect(order()).toEqual(['Navy', 'Sand'])
+      expect(namesOf(1).map(({ lang, dir, value }) => [lang, dir, value])).toEqual([
+        ['en', 'ltr', 'Navy'],
+        ['ar', 'rtl', 'كحلي'],
+        ['fr', 'ltr', ''],
+      ])
+      expect(nameOf(1, 'fr', t('Product.missing'))).toBeDefined()
+      expect(nameOf(1, 'en', t('Product.mainLanguage'))).toBeDefined()
+    })
+
+    test('sends them with the one save, in their order, and a new one without an id', async () => {
+      const dark = { ...navy, texts: names({ ar: 'كحلي', fr: 'Bleu marine', en: 'Navy' }) }
+      const black = { texts: names({ en: 'Black' }) }
+      save.mockImplementation(() =>
+        answer({ ...kaftan, version: 5, colours: [dark, { ...black, id: 'id-black' }, sand] }),
+      )
+      await openKaftan()
+      typeName(1, 'fr', 'Bleu marine')
+      press(t('Colours.add'))
+      expect(document.activeElement).toBe(nameOf(3, 'en'))
+      // Nobody has typed yet, so it does not complain.
+      expect(within(colour(3)).queryByText(t('Product.missing'))).toBeNull()
+      typeName(3, 'en', 'Black')
+
+      press(t('Colours.up', { place: 3 }))
+      expect(order()).toEqual(['Navy', 'Black', 'Sand'])
+      // The keyboard goes with the colour.
+      expect(document.activeElement).toBe(button(t('Colours.up', { place: 2 })))
+
+      press(t('Form.save'))
+      expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+      const sent = { version: 4, texts: kaftan.texts, colours: [dark, black, sand] }
+      expect(save.mock.calls).toEqual([['PUT /id-kaftan', sent]])
+      expect(order()).toEqual(['Navy', 'Black', 'Sand'])
+      expect(within(colour(2)).getAllByText(t('Product.missing'))).toHaveLength(2)
+    })
+
+    test('puts each reason beside its field. It goes along when the colour moves, and goes when the text changes', async () => {
+      save.mockImplementation(() =>
+        problem(400, [
+          { field: '/colours/1/texts/0/name', code: 'not-valid' },
+          { field: '/colours/2/texts/2/name', code: 'missing' },
+        ]),
+      )
+      await openKaftan()
+      typeName(2, 'ar', '…')
+      press(t('Colours.add'))
+      press(t('Form.save'))
+      expect(await screen.findByText(t('Form.refused'))).toBeDefined()
+      const missingName = `${t('Product.mainLanguage')} ${t('FieldCode.missing')}`
+      expect(document.activeElement).toBe(nameOf(2, 'ar', t('FieldCode.not-valid')))
+      expect(nameOf(3, 'en', missingName).ariaInvalid).toBe('true')
+      expect(screen.getAllByRole<HTMLInputElement>('textbox').filter((one) => one.ariaInvalid === 'true')).toHaveLength(
+        2,
+      )
+
+      press(t('Colours.up', { place: 3 }))
+      press(t('Colours.up', { place: 2 }))
+      expect(order()).toEqual(['', 'Navy', 'Sand'])
+      expect(nameOf(1, 'en', missingName)).toBeDefined()
+      expect(nameOf(3, 'ar', t('FieldCode.not-valid'))).toBeDefined()
+
+      // Another text of the same colour is not the wrong one.
+      typeName(3, 'en', 'Beige')
+      expect(nameOf(3, 'ar', t('FieldCode.not-valid'))).toBeDefined()
+      typeName(3, 'ar', 'رملي')
+      expect(screen.queryByText(t('FieldCode.not-valid'))).toBeNull()
+      expect(nameOf(1, 'en', missingName)).toBeDefined()
+    })
+
+    test('takes one that is not saved off the page again, and never one that is saved', async () => {
+      await openKaftan()
+      press(t('Colours.add'))
+      typeName(3, 'en', 'Black')
+      press(t('Colours.up', { place: 3 }))
+      for (const place of [1, 3]) expect(button(t('Colours.remove', { place }))).toBeNull()
+
+      press(t('Colours.remove', { place: 2 }))
+      expect(order()).toEqual(['Navy', 'Sand'])
+      expect(document.activeElement).toBe(button(t('Colours.add')))
+    })
+
+    test('keeps what was typed when a save is refused because the colours are not the same any more', async () => {
+      save.mockImplementation(() => problem(409, [{ field: '/colours', code: 'changed' }]))
+      await openKaftan()
+      typeName(2, 'en', 'Beige')
+      press(t('Form.save'))
+      expect(await screen.findByText(t('Form.changed'))).toBeDefined()
+      expect(order()).toEqual(['Navy', 'Beige'])
+      expect(button(t('Form.openNew'))).not.toBeNull()
+    })
   })
 
   test('says what to do when a save gets no answer: a new product may be in the list already', async () => {

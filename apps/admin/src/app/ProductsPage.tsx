@@ -107,23 +107,34 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
                 <MissingTexts texts={texts} />
               </th>
             </tr>
-            {colours.map(({ texts, variants }) =>
-              variants.map(({ id, size, code, price }, at) => (
-                <tr key={id} className="border-t border-line">
-                  {at === 0 && (
-                    <th scope="row" rowSpan={variants.length} className={`${cell} text-start font-normal`}>
-                      <ColourName texts={texts} mainLanguage={mainLanguage} />
-                    </th>
-                  )}
-                  <td className={cell}>{size}</td>
-                  <td className={`${cell} wrap-anywhere`}>
-                    <span dir="ltr">{code}</span>
-                  </td>
-                  <td className={`${cell} text-end whitespace-nowrap tabular-nums`}>
-                    {price ? priceText(format, price) : <span className="text-waiting">{t('noPrice')}</span>}
+            {colours.map(({ texts, variants }, place) =>
+              variants.length === 0 ? (
+                <tr key={place} className="border-t border-line">
+                  <th scope="row" className={`${cell} text-start font-normal`}>
+                    <ColourName texts={texts} mainLanguage={mainLanguage} />
+                  </th>
+                  <td colSpan={3} className={`${cell} text-waiting`}>
+                    {t('noSizes')}
                   </td>
                 </tr>
-              )),
+              ) : (
+                variants.map(({ id, size, code, price }, at) => (
+                  <tr key={id} className="border-t border-line">
+                    {at === 0 && (
+                      <th scope="row" rowSpan={variants.length} className={`${cell} text-start font-normal`}>
+                        <ColourName texts={texts} mainLanguage={mainLanguage} />
+                      </th>
+                    )}
+                    <td className={cell}>{size}</td>
+                    <td className={`${cell} wrap-anywhere`}>
+                      <span dir="ltr">{code}</span>
+                    </td>
+                    <td className={`${cell} text-end whitespace-nowrap tabular-nums`}>
+                      {price ? priceText(format, price) : <span className="text-waiting">{t('noPrice')}</span>}
+                    </td>
+                  </tr>
+                ))
+              ),
             )}
           </tbody>
         ))}

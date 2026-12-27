@@ -14,6 +14,12 @@ export const languages = {
 
 export type Language = keyof typeof languages
 
+/** The same texts, with the one in the main language first. */
+export const mainFirst = <Text extends { language: Language }>(texts: Text[], mainLanguage: Language): Text[] => [
+  ...texts.filter(({ language }) => language === mainLanguage),
+  ...texts.filter(({ language }) => language !== mainLanguage),
+]
+
 const isLanguage = (value: string): value is Language => Object.hasOwn(languages, value)
 
 const KEPT_UNDER = 'ziwishop-admin-language'

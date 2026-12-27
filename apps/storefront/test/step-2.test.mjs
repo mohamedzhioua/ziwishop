@@ -46,7 +46,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await api.close()
   })
 
-  test('a product that staff type in the admin stands in its list', async () => {
+  test('a product that staff type in the admin stands in its list, and keeps the colour that they add', async () => {
     const name = `Kaftan ${word}`
     const page = await staff.newPage()
 
@@ -58,7 +58,14 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await page.getByRole('heading', { level: 1, name }).waitFor()
     await page.getByRole('main').getByRole('link', { name: 'Products' }).click()
 
-    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name }).waitFor()
+    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name }).click()
+    await page.getByRole('button', { name: 'Add a colour' }).click()
+    const colour = page.getByRole('group', { name: 'Colour 1' }).getByRole('textbox', { name: 'English' })
+    await colour.fill('Navy')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByText('Saved.').waitFor()
+    await page.reload()
+    assert.equal(await colour.inputValue(), 'Navy')
   })
 
   test('the shop says "not found" in the language of the address', async () => {

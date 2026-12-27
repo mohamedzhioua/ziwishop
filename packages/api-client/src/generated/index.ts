@@ -50,6 +50,7 @@ export type {
   AdminSizesSaveResponses,
   AdminVariant,
   ClientOptions,
+  Colour,
   ColourLink,
   ColourText,
   FieldCode,

@@ -19,16 +19,16 @@ and the one form that every list and every page of a single thing has.
 
 `src/app/menu.ts` lists the eight entries of the menu, and `src/routes/` has one file for each page.
 
-| Page                                   | What it shows                                                                                                                                                      | Step     |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| Home                                   | Whether the API runs. Later the work to do and four numbers                                                                                                        | today    |
-| Products                               | Every product with its colours, sizes, codes and prices                                                                                                            | today    |
-| One product, and a new one             | Reached from Products: its name and its description in three languages. From step 2 on also its colours, sizes, prices, pictures and stock, and "Show in the shop" | today, 2 |
-| Sizes                                  | Reached from Products: the sizes that all products share, in their order                                                                                           | today    |
-| Low stock, export and import           | Reached from Products: what has too few pieces; a file with all products                                                                                           | 2        |
-| Orders, one order, customers, settings | What a purchase needs                                                                                                                                              | 3        |
-| Content                                | Categories, collections, size guides and the bar on top; later the home page, menus, pages and looks                                                               | 2, 6     |
-| Discounts, reports                     | Codes and sale prices; what Reports shows is open                                                                                                                  | 6        |
+| Page                                   | What it shows                                                                                                                                                                                            | Step     |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Home                                   | Whether the API runs. Later the work to do and four numbers                                                                                                                                              | today    |
+| Products                               | Every product with its colours, sizes, codes and prices                                                                                                                                                  | today    |
+| One product, and a new one             | Reached from Products: its name and its description in three languages; once it is saved, also its colours in their order. From step 2 on also sizes, prices, pictures and stock, and "Show in the shop" | today, 2 |
+| Sizes                                  | Reached from Products: the sizes that all products share, in their order                                                                                                                                 | today    |
+| Low stock, export and import           | Reached from Products: what has too few pieces; a file with all products                                                                                                                                 | 2        |
+| Orders, one order, customers, settings | What a purchase needs                                                                                                                                                                                    | 3        |
+| Content                                | Categories, collections, size guides and the bar on top; later the home page, menus, pages and looks                                                                                                     | 2, 6     |
+| Discounts, reports                     | Codes and sale prices; what Reports shows is open                                                                                                                                                        | 6        |
 
 A page that is not built yet stands in the menu and says in one sentence which step builds it. A page that is reached from
 another one, such as one product, has no entry in the menu.
@@ -59,6 +59,7 @@ the second one is built, not before.
 | Table         | A real table with column heads. On a phone it is the same table: nothing is hidden and nothing scrolls sideways                                                                         |
 | Pages         | 24 products on a page. "Previous page" and "Next page" are links, and stand only where there is such a page                                                                             |
 | Missing words | A name that is not there in the reader's language comes in the main language. Under a product stand the languages in which one of its texts is missing, under a colour "Not translated" |
+| Missing sizes | A colour without a size keeps its row, which says "No sizes yet"                                                                                                                        |
 
 **What the status line says:**
 
@@ -82,8 +83,8 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
 - **Two columns.** On the main side what can be changed, beside it the state and a summary. On a phone one column, with the main
   side first.
 - **A way back** to the list, above the title. An address that names nothing says "Page not found".
-- **A page with several parts has a file for each,** such as `ProductTexts.tsx`. All of them change the same copy, and one
-  save carries them.
+- **A page with several parts has a file for each,** such as `ProductTexts.tsx` and `ProductColours.tsx`. All of them
+  change the same copy, and one save carries them.
 - **A new product needs only its name.** The first save keeps it. Then its own page takes the place of the empty form, begins
   at the title and says what is missing. "Back" leads to the list.
 - **A bar to save** appears as soon as something was changed, and stays in sight on a long page: `src/app/SaveBar.tsx`. One
@@ -93,7 +94,9 @@ from the admin systems we studied: [the research, part 13](../research/02-admin-
   is being saved nothing can be changed. "Discard changes" throws the copy away and asks the API again, and the keyboard
   begins again at the title.
 - **Texts stand under each other in the three languages,** the main one first. The name in that one must be there. Each field
-  has the language and the direction of its text, and a missing one is marked here and in the list.
+  (`TextField.tsx`) has the language and the direction of its text, and a missing one is marked here and in the list.
+- **Rows whose order staff choose,** such as sizes and colours, have the buttons of `SortedRows.tsx`: one to move the row up,
+  one to move it down, and one to take it away while it is not saved yet. The keyboard goes with the row that moves.
 - **A wrong value** is named at its own field, in words, and the keyboard goes to the first one. What was typed stays.
 - **When somebody else saved meanwhile,** the page says so, keeps what was typed and offers to open the new version
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).

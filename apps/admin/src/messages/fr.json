@@ -36,6 +36,7 @@
     "code": "Code",
     "price": "Prix",
     "noPrice": "Aucun prix",
+    "noSizes": "Pas encore de taille",
     "notTranslated": "Non traduit",
     "missingTexts": "Textes manquants :",
     "empty": "Il n’y a aucun produit sur cette page."
@@ -48,6 +49,15 @@
     "description": "Description",
     "mainLanguage": "langue principale",
     "missing": "Manquant"
+  },
+  "Colours": {
+    "title": "Couleurs",
+    "about": "La boutique affiche les couleurs dans cet ordre.",
+    "colour": "Couleur {place}",
+    "up": "Monter la couleur {place}",
+    "down": "Descendre la couleur {place}",
+    "remove": "Retirer la couleur {place}",
+    "add": "Ajouter une couleur"
   },
   "Sizes": {
     "title": "Tailles",

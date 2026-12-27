@@ -5,7 +5,8 @@
 Holds every rule about prices, stock and orders, and answers the shop front and the admin. Built with NestJS on Fastify.
 
 Today it shows products to the shop and to the admin, with the price that holds at this moment. It keeps what staff change in
-the admin: the texts of a product, also of a new one, and the list of sizes. Nobody can buy yet, and there is no sign-in.
+the admin: a new product, the texts and the colours of a product, and the list of sizes. Nobody can buy yet, and there is no
+sign-in.
 
 | Path                                    | Job                                                                                       |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |

@@ -142,7 +142,10 @@ export type AdminVariant = {
 }
 
 export type AdminColour = {
-  address: string
+  /**
+   * Null: staff added this colour, and the shop does not show it yet.
+   */
+  address: string | null
   /**
    * One for each language, also where the text is missing.
    */
@@ -182,6 +185,14 @@ export type AdminProductList = {
   products: Array<AdminListedProduct>
 }
 
+export type Colour = {
+  id: string
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<ColourText>
+}
+
 export type AdminProduct = {
   id: string
   /**
@@ -193,7 +204,11 @@ export type AdminProduct = {
    */
   texts: Array<ProductText>
   /**
-   * The language in which the name must always be there.
+   * In the order in which the shop shows them.
+   */
+  colours: Array<Colour>
+  /**
+   * The language in which each name must always be there.
    */
   mainLanguage: Language
 }
@@ -427,7 +442,7 @@ export type AdminProductsOneError = AdminProductsOneErrors[keyof AdminProductsOn
 
 export type AdminProductsOneResponses = {
   /**
-   * One product, with its texts in all three languages.
+   * One product, with its texts and its colours in all three languages.
    */
   200: AdminProduct
 }
@@ -441,6 +456,13 @@ export type AdminProductsSaveData = {
       language: 'ar' | 'fr' | 'en'
       name: string | null
       description: string | null
+    }>
+    colours: Array<{
+      id?: string
+      texts: Array<{
+        language: 'ar' | 'fr' | 'en'
+        name: string | null
+      }>
     }>
   }
   path: {
