@@ -260,30 +260,19 @@ who save at once (0029), and how long a browser may keep a page (0030).
 
 ## Log
 
+One line for each slice, two at most. What a slice decided stands on the page of its part, and in its commit.
+
 - 2026-12-24: written with the foundation. The same day put into the new form, with three languages.
-- 2026-12-26, from the review in plan 11: the menu has New here and gets Sale in plan 06; a product can be hidden (Q12);
-  room for a name in the history of stock; the risks; and the settings that a browser test changes. After two readers:
-  open points 6 to 8.
-- 2026-12-26, owner decision 0007: Q12 is answered, Q3 and Q4 are built as suggested, and the facts for search engines
-  (S22) come here.
-- 2026-12-27, read against the code of plan 01: 25 small slices for the 8 big ones, with homes for "Show in the shop", the
-  cards, the fast lists and the browser test. The list pages come after the pictures, and the facts for search engines
-  after what they name. No guarded script changes. A price from a later day on leaves this plan. Two risks that the
-  readers of plan 01 had found are answered: the list for search engines gets a question of its own, and the browser's
-  five minutes stay.
+- 2026-12-26, from the review in plan 11 and owner decision 0007: the menu has New here and gets Sale in plan 06; a product
+  can be hidden (Q12); Q3 and Q4 are built as suggested; the facts for search engines (S22) come here.
+- 2026-12-27, read against the code of plan 01: 25 small slices for the 8 big ones. The list pages come after the pictures,
+  the facts for search engines after what they name. A price from a later day on leaves this plan.
 - 2026-12-27, from the review before the approval (Opus 5.5, in Fable's seat): build it, with twelve corrections that are in
-  this text. The most important: what a count does that finds the number it saw; a field in a body is a whole JSON Pointer;
-  how a file with only some columns is saved; the list for search engines is the one list without pages; the fibres are
-  those of the law of the EU; and a new screen names the real shop whose look it follows.
-- 2026-12-27, slice 1: every save runs at the strictest level of PostgreSQL, `Serializable`. Without it a size that was
-  added in the same moment was not noticed. So slice 14 may need no lock of its own. (Since slice 2 only the sizes ask for
-  that level.) A surprise: an answer from before a save brought the old list back onto the page.
-- 2026-12-27, slice 2: every form now stands on `FormPage.tsx` and `Form.tsx`, and each part of the page of a product is a
-  file of its own. A name needs a letter or a digit, because an address is made from it. A new product without an answer is
-  not simply saved again: it could be there twice. A surprise: at the strictest level saves of different products refused
-  each other, six of ten at the same moment. So a save now runs at the usual level: raising the version takes the row, and
-  that is enough. Only a rule about rows that no version covers asks for the strictest one: the sizes today, the tree of
-  categories in slice 14.
+  this text.
+- 2026-12-27, slice 1: the form and the refusal at its field. A surprise: an answer from before a save brought the old list
+  back onto the page.
+- 2026-12-27, slice 2: a save runs at the usual level of PostgreSQL, because at the strictest one saves of different products
+  refused each other. Only rows that no version covers ask for the strictest: the sizes, and the tree in slice 14.
 
 ## Proof
 
