@@ -275,6 +275,9 @@ who save at once (0029), and how long a browser may keep a page (0030).
   this text. The most important: what a count does that finds the number it saw; a field in a body is a whole JSON Pointer;
   how a file with only some columns is saved; the list for search engines is the one list without pages; the fibres are
   those of the law of the EU; and a new screen names the real shop whose look it follows.
+- 2026-12-27, slice 1: every save runs at the strictest level of PostgreSQL, `Serializable`. Without it a size that was
+  added in the same moment was not noticed. So slice 14 may need no lock of its own. A surprise: an answer from before a
+  save brought the old list back onto the page.
 
 ## Proof
 

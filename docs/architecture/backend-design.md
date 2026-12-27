@@ -24,9 +24,10 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has five **routes**. A route is one thing to ask for, with its address. Two say how the API is: `GET /api/health/live`
-that it runs and in which version, `GET /api/health/ready` that the database answers. Three show products: a list and one product
-for the shop, and a list for the admin. The modules `catalogue` and `pricing` have begun.
+**Today** it has seven **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+`GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Three show
+products: a list and one product for the shop, and a list for the admin. Two are for the list of sizes: the admin reads it,
+and saves it with `PUT`. The modules `catalogue` and `pricing` have begun.
 
 ## 2. Modules: what each owns and may use
 
@@ -90,15 +91,15 @@ A module lives in a folder under `apps/api/src/modules/`. [Add a part](../how-to
 
 A question passes these stations, in this order:
 
-| Station            | What happens there                                                                       | When it says no                                                            | Step  |
-| ------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----- |
-| 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer                  | It stops nobody                                                            | today |
-| 2. How big         | More than 1 MB is not read. From step 2 on a picture may have 20 MB, and a CSV file 5 MB | 413                                                                        | today |
-| 3. Who may         | A route for staff is open only to a role that may use it                                 | "forbidden"                                                                | 7     |
-| 4. Well formed     | zod, one tool for all routes, checks each value                                          | 400, and it names the fields                                               | today |
-| 5. The rule        | The service decides: is there such a product, is a piece free?                           | 404, or an error with its own `type`, such as `/problems/refused` (step 2) | today |
-| 6. One transaction | All changes are made together, or none (no route writes before step 2)                   | Nothing was changed                                                        | today |
-| 7. The answer      | The facts, or an error. Every error leaves in one form                                   | A fault of the server itself: 500                                          | today |
+| Station            | What happens there                                                                       | When it says no                                                   | Step  |
+| ------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----- |
+| 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer                  | It stops nobody                                                   | today |
+| 2. How big         | More than 1 MB is not read. From step 2 on a picture may have 20 MB, and a CSV file 5 MB | 413                                                               | today |
+| 3. Who may         | A route for staff is open only to a role that may use it                                 | "forbidden"                                                       | 7     |
+| 4. Well formed     | zod, one tool for all routes, checks each value                                          | 400, and it names the fields                                      | today |
+| 5. The rule        | The service decides: is there such a product, is a piece free?                           | 404, or an error with its own `type`, such as `/problems/refused` | today |
+| 6. One transaction | All changes are made together, or none                                                   | Nothing was changed                                               | today |
+| 7. The answer      | The facts, or an error. Every error leaves in one form                                   | A fault of the server itself: 500                                 | today |
 
 **The first station is no lock.** It only tells a browser whether another page may read the answer. The question is carried out
 for everybody. Until step 7 nothing protects the routes of staff, and so the admin is never online before.
@@ -117,7 +118,8 @@ writes it from its own code, and the client of both fronts is generated from it
   it. The shop gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one
   in the main language, today English, and the admin marks what is missing
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
-- **A list** has a page, a size and a total. **zod** is the only checker of what comes in.
+- **A list** has a page, a size and a total. What is saved whole, such as the list of sizes, is one thing and comes whole.
+- **zod** is the only checker of what comes in.
 - **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
   double click cannot buy twice.
@@ -125,8 +127,9 @@ writes it from its own code, and the client of both fronts is generated from it
 - **A picture** (step 2) comes in as the whole body of one request. It goes out at `/api/shop/pictures/` and
   `/api/admin/pictures/`, in four widths that were made when it came in
   ([decision 0028](../adr/0028-where-pictures-live.md)).
-- **A save carries the whole thing** (step 2) and the number of the version that was opened. A part that is missing is
-  refused, never deleted. An old number is refused as well ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
+- **A save carries the whole thing.** A part that is missing is refused, never deleted. Whatever has a page of its own, such
+  as a product (step 2), also carries the number of the version that was opened, and an old number is refused as well
+  ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 
 **An error** always has the same form (RFC 9457). An example with a price:
 
@@ -135,17 +138,18 @@ writes it from its own code, and the client of both fronts is generated from it
   "type": "/problems/wrong-value",
   "title": "Bad Request",
   "status": 400,
-  "detail": "price must be a whole number of the smallest coin",
+  "detail": "/price: not-a-whole-number",
   "fields": [{ "field": "/price", "code": "not-a-whole-number" }]
 }
 ```
 
 - **`type` and `status` say what happened.** A page chooses its words from them, in the language of its reader.
 - **`fields` says which values are wrong and why,** each with a code. So a page can put the right words beside the right field.
-  `field` is the path to the value: `/variants/3/price` is the price of the fourth variant, because counting starts at 0. For a
-  parameter it is its name, such as `language`.
-- **Two errors carry fields.** `/problems/wrong-value` (400): the value is not well formed. `/problems/refused` (409, step
-  2): it is well formed, and a rule says no, such as a code that is taken (0029).
+  `field` is the path to the value, a JSON Pointer: `/variants/3/price` is the price of the fourth variant, because counting
+  starts at 0. For a parameter it is its name, such as `language`.
+- **Two errors carry fields.** `/problems/wrong-value` (400): the value is not well formed. `/problems/refused` (409): it is
+  well formed, and a rule says no, such as a name that is taken (0029). A service throws a `Refusal`, and names everything
+  that is wrong at once.
 - **`title` and `detail` are English, for a developer.** No buyer sees them. Every error is on
   [one page](../reference/problem-codes.md).
 
@@ -163,8 +167,10 @@ A **transaction** is a group of changes that the database makes together or not 
   ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who
   want five pieces get five ([orders and stock](order-and-stock.md)).
-- **Two saves that meet** (step 2): the database refuses the second one. The API then does that whole transaction again,
-  at most three times, and now sees what the first one wrote (0029).
+- **Two saves that meet:** the database refuses the second one. The API then does that whole transaction again, at most three
+  times, and now sees what the first one wrote (0029). `save()` in `src/database/database.ts` does it, at the strictest level
+  of PostgreSQL, `Serializable`: what a rule has read must still be true at the end. So a rule needs no lock of its own, as
+  long as each save that touches the same rows goes through `save()`.
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of

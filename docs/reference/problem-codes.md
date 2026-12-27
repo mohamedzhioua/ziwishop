@@ -7,7 +7,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 ```
 
 - **`status` and `type` are the code.** The fronts choose their words from these two, in the reader's language. With
-  `/problems/wrong-value` they also read the list of fields, below.
+  `/problems/wrong-value` and `/problems/refused` they also read the list of fields, below.
 - `title` and `detail` are English, for a developer. A front never shows them to a buyer.
 - `type` is `about:blank` while the status says everything. An error with a meaning of its own gets its own `type`, such as
   `/problems/out-of-stock`, and a row in the second table, in the same commit.
@@ -21,21 +21,24 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | 400    | The address or the request itself cannot be read                                    | yes    |
 | 404    | No route has this address, or no product that is sold does                          | yes    |
 | 408    | The request did not arrive in time                                                  | no     |
-| 413    | The request carries more than 1 MB                                                  | no     |
+| 413    | The request carries more than 1 MB                                                  | yes    |
 | 414    | A part of the address is longer than 100 characters. No product has such an address | yes    |
+| 415    | The body of the request is no JSON                                                  | yes    |
 | 431    | The head of the request is too large                                                | no     |
 | 500    | Something failed inside                                                             | yes    |
 | 503    | `/api/health/ready` only: the database does not answer                              | yes    |
 
 ## With a type of their own
 
-| `type`                  | Status | When the API sends it                                        | Tested |
-| ----------------------- | ------ | ------------------------------------------------------------ | ------ |
-| `/problems/wrong-value` | 400    | A parameter is missing or wrong. `fields` names each of them | yes    |
+| `type`                  | Status | When the API sends it                                                                           | Tested |
+| ----------------------- | ------ | ----------------------------------------------------------------------------------------------- | ------ |
+| `/problems/wrong-value` | 400    | A parameter, or a value in the body, is missing or not well formed. `fields` names each of them | yes    |
+| `/problems/refused`     | 409    | The request is well formed, and a rule says no. `fields` names each value, or the whole thing   | yes    |
 
 ## Which value is wrong
 
-`/problems/wrong-value` carries a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.md)):
+Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.md),
+[decision 0029](../adr/0029-refusals-and-two-who-save.md)):
 
 ```json
 {
@@ -51,8 +54,9 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 ```
 
 - Each entry has the field and a **code**. For a parameter the field is its name. For a value in a body it is the path to it,
-  written as a JSON Pointer: `/variants/3/price` is the price of the fourth variant, because counting starts at 0. No route
-  takes a body yet; plan 02 brings the first. The list names every wrong value, not only the first.
+  written as a JSON Pointer (RFC 6901): `/variants/3/price` is the price of the fourth variant, because counting starts at 0.
+  Inside a name `~` is written `~0` and `/` is written `~1`. An empty field is the body itself. The list names every wrong
+  value, not only the first.
 - The code says why, in one or two English words that never change. A front turns it into a sentence in the reader's language,
   beside the field.
 - The codes are a closed list in the contract, `FieldCode`. A front without words for one of them fails its type check.
@@ -65,4 +69,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | `not-a-whole-number` | It must be a number without a fraction                                                    |
 | `too-small`          | The number is below the smallest one allowed                                              |
 | `too-large`          | The number is above the largest one allowed                                               |
-| `not-valid`          | Wrong in another way. The API never sends it today                                        |
+| `too-long`           | The text has more letters than fit in this field                                          |
+| `taken`              | Another one has it already, such as the name of a size                                    |
+| `changed`            | It is not what it was when the form was opened. Open it again                             |
+| `not-valid`          | Wrong in another way, such as a number where a text belongs, or a text with a zero byte   |

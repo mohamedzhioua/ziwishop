@@ -25,7 +25,8 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: no NestJS Observe, no account, no tool server (MCP), no Nest CLI. Files are written by hand.
 - Here: Fastify, not Express. Look up what the Fastify adapter does before you copy an example.
 - Here: errors leave through `src/problem-details.ts` only. Write no other filter. Test a wrong body or parameter before you rely on it: the filter reads `exception.message`, and a check of Nest may put its list of faults somewhere else.
-- Here: zod checks what comes in: `@Query({ schema })`, with the pieces of `src/check-values.ts`. The text of an error in a schema is a code of the closed list `FIELD_CODES`. No class-validator, no class-transformer.
+- Here: a rule that says no throws a `Refusal` with every field that is wrong (decision 0029).
+- Here: zod checks what comes in: `@Query({ schema })` and `@Body({ schema })`, with the pieces of `src/check-values.ts`. The text of an error in a schema is a code of the closed list `FIELD_CODES`. No class-validator, no class-transformer.
 - Here: a list has a page, a size and a total, not a cursor: the shop and the admin show counts (decision 0024).
 - Here: pipes, guards and filters are bound in `src/create-app.ts` or in the module, not in `src/main.ts`: the tests and the contract writer never run `main.ts`.
 - Here: settings come from `src/config.ts` only. No `@nestjs/config`, no `process.env` anywhere else.
@@ -43,6 +44,7 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: start Prisma's tool only with `node scripts/prisma.mjs`, or a script of `package.json` that does. By itself the tool sends a report on each run. No issue and no message goes to its makers.
 - Here: the client is made in `src/database/database.ts` only. `prisma.config.ts` reads no setting; every database but the local one gets `--db`. No `.env`, no `dotenv`.
 - Here: the database makes each id: ``@default(sql`uuidv7()`)``, never `@onCreate`.
+- Here: a save for a route goes through `save()` of `src/database/database.ts`: when two meet, it is done again.
 - Here: who begins the work opens the one `transaction` and hands `tx` on as the last argument. Who was handed a `tx` uses only that one, one query after the other, each with `await`. No `Promise.all`.
 - Here: PostgreSQL 18 on this machine. No account at a database company, no branch of one, and no step of the skill that needs one.
 - Here: a test runs on a real PostgreSQL: a `describe` with the tag `database` that calls `useDatabase()`. Not SQLite, not PGlite.

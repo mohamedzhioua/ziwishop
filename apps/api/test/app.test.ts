@@ -63,6 +63,24 @@ describe('error answers', () => {
     expect(answer.json()).toMatchObject({ title: 'Bad Request', status: 400 })
   })
 
+  it.each([
+    [400, 'is half a JSON', 'application/json', '{"sizes": ['],
+    [413, 'is over 1 MB', 'application/json', JSON.stringify({ sizes: 'x'.repeat(1024 * 1024) })],
+    [415, 'is no JSON', 'application/xml', '<sizes/>'],
+  ])('answers %i as problem+json when the body %s', async (status, _, type, payload) => {
+    await start()
+    const answer = await app.inject({
+      method: 'PUT',
+      url: '/api/admin/sizes',
+      headers: { 'content-type': type },
+      payload,
+    })
+
+    expect(answer.statusCode).toBe(status)
+    expect(answer.headers['content-type']).toMatch(/^application\/problem\+json/)
+    expect(answer.json()).toMatchObject({ type: 'about:blank', status })
+  })
+
   it('answers 500 as problem+json without the message or the stack', async () => {
     vi.spyOn(app.get(HealthController), 'live').mockImplementation(() => {
       throw new Error('secret-of-the-server')
@@ -117,5 +135,21 @@ describe('CORS', () => {
     })
 
     expect(answer.headers).not.toHaveProperty('access-control-allow-origin')
+  })
+
+  it('lets a page of a listed origin change data', async () => {
+    await start()
+    const answer = await app.inject({
+      method: 'OPTIONS',
+      url: '/api/admin/sizes',
+      headers: {
+        origin: shop,
+        'access-control-request-method': 'PUT',
+        'access-control-request-headers': 'content-type',
+      },
+    })
+
+    expect(answer.headers['access-control-allow-methods']).toBe('GET, HEAD, POST, PUT, DELETE')
+    expect(answer.headers['access-control-allow-headers']).toBe('content-type')
   })
 })

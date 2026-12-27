@@ -10,7 +10,8 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: a product                                             | `/en/products/<address of a colour>`, and in `ar` and `fr` | 2026-12-26 | [shop-product.jpg](screens/shop-product.jpg)         |
 | Shop front: a page while the API is down                          | any page of a product that was not kept                    | 2026-12-26 | [shop-unavailable.jpg](screens/shop-unavailable.jpg) |
 | Admin: the frame and Home                                         | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)             |
-| Admin: the list of products                                       | `/products`                                                | 2026-12-26 | [admin-products.jpg](screens/admin-products.jpg)     |
+| Admin: the list of products                                       | `/products`                                                | 2026-12-27 | [admin-products.jpg](screens/admin-products.jpg)     |
+| Admin: the list of sizes, here with a name that is refused        | `/products/sizes`                                          | 2026-12-27 | [admin-sizes.jpg](screens/admin-sizes.jpg)           |
 
 The other six pages of the admin have the same frame and one sentence that says which step builds them.
 

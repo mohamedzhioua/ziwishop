@@ -182,11 +182,32 @@ export type AdminProductList = {
   products: Array<AdminProduct>
 }
 
-export type FieldCode = 'missing' | 'unknown' | 'not-a-whole-number' | 'too-small' | 'too-large' | 'not-valid'
+export type Size = {
+  id: string
+  name: string
+}
+
+export type SizeList = {
+  /**
+   * From the smallest to the largest.
+   */
+  sizes: Array<Size>
+}
+
+export type FieldCode =
+  | 'missing'
+  | 'unknown'
+  | 'not-a-whole-number'
+  | 'too-small'
+  | 'too-large'
+  | 'too-long'
+  | 'taken'
+  | 'changed'
+  | 'not-valid'
 
 export type WrongField = {
   /**
-   * The name of a parameter, or the path to a value in the body, such as `/variants/3/price`.
+   * The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`.
    */
   field: string
   code: FieldCode
@@ -198,7 +219,7 @@ export type ProblemDetails = {
   status: number
   detail: string
   /**
-   * Only with `/problems/wrong-value`: each wrong value.
+   * Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.
    */
   fields?: Array<WrongField>
 }
@@ -338,3 +359,58 @@ export type AdminProductsListResponses = {
 }
 
 export type AdminProductsListResponse = AdminProductsListResponses[keyof AdminProductsListResponses]
+
+export type AdminSizesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/sizes'
+}
+
+export type AdminSizesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizesListError = AdminSizesListErrors[keyof AdminSizesListErrors]
+
+export type AdminSizesListResponses = {
+  /**
+   * The sizes that all products share.
+   */
+  200: SizeList
+}
+
+export type AdminSizesListResponse = AdminSizesListResponses[keyof AdminSizesListResponses]
+
+export type AdminSizesSaveData = {
+  body: {
+    sizes: Array<{
+      id?: string
+      name: string
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/sizes'
+}
+
+export type AdminSizesSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizesSaveError = AdminSizesSaveErrors[keyof AdminSizesSaveErrors]
+
+export type AdminSizesSaveResponses = {
+  /**
+   * The list as it is now. A size that was sent without an id is new.
+   */
+  200: SizeList
+}
+
+export type AdminSizesSaveResponse = AdminSizesSaveResponses[keyof AdminSizesSaveResponses]

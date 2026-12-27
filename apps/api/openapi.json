@@ -125,6 +125,66 @@
         },
         "tags": ["AdminProducts"]
       }
+    },
+    "/api/admin/sizes": {
+      "get": {
+        "operationId": "AdminSizes_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The sizes that all products share.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizes"]
+      },
+      "put": {
+        "operationId": "AdminSizes_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sizes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": { "type": "string", "minLength": 1, "maxLength": 20 }
+                      },
+                      "required": ["name"]
+                    }
+                  }
+                },
+                "required": ["sizes"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The list as it is now. A size that was sent without an id is new.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizes"]
+      }
     }
   },
   "info": { "title": "ZiwiShop API", "description": "", "version": "0.2.0", "contact": {} },
@@ -351,9 +411,35 @@
         },
         "required": ["page", "size", "total", "mainLanguage", "products"]
       },
+      "Size": {
+        "type": "object",
+        "properties": { "id": { "type": "string", "format": "uuid" }, "name": { "type": "string", "example": "M" } },
+        "required": ["id", "name"]
+      },
+      "SizeList": {
+        "type": "object",
+        "properties": {
+          "sizes": {
+            "description": "From the smallest to the largest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Size" }
+          }
+        },
+        "required": ["sizes"]
+      },
       "FieldCode": {
         "type": "string",
-        "enum": ["missing", "unknown", "not-a-whole-number", "too-small", "too-large", "not-valid"]
+        "enum": [
+          "missing",
+          "unknown",
+          "not-a-whole-number",
+          "too-small",
+          "too-large",
+          "too-long",
+          "taken",
+          "changed",
+          "not-valid"
+        ]
       },
       "WrongField": {
         "type": "object",
@@ -361,7 +447,7 @@
           "field": {
             "type": "string",
             "example": "language",
-            "description": "The name of a parameter, or the path to a value in the body, such as `/variants/3/price`."
+            "description": "The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`."
           },
           "code": { "allOf": [{ "$ref": "#/components/schemas/FieldCode" }] }
         },
@@ -375,7 +461,7 @@
           "status": { "type": "integer", "example": 404 },
           "detail": { "type": "string", "example": "Cannot GET /api/unknown" },
           "fields": {
-            "description": "Only with `/problems/wrong-value`: each wrong value.",
+            "description": "Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/WrongField" }
           }

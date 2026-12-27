@@ -37,6 +37,15 @@
     "notTranslated": "Non traduit",
     "empty": "Il n’y a aucun produit sur cette page."
   },
+  "Sizes": {
+    "title": "Tailles",
+    "about": "Tous les produits partagent cette liste. La boutique affiche les tailles dans cet ordre.",
+    "size": "Taille {place}",
+    "up": "Monter la taille {place}",
+    "down": "Descendre la taille {place}",
+    "remove": "Retirer la taille {place}",
+    "add": "Ajouter une taille"
+  },
   "List": {
     "loading": "Chargement…",
     "failed": "Cette liste n’a pas pu être chargée.",
@@ -45,12 +54,25 @@
     "previous": "Page précédente",
     "next": "Page suivante"
   },
+  "Form": {
+    "save": "Enregistrer",
+    "discard": "Abandonner les modifications",
+    "openNew": "Abandonner et ouvrir la nouvelle version",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré.",
+    "refused": "Rien n’a été enregistré. Corrigez les champs signalés.",
+    "changed": "Rien n’a été enregistré. Cette page a changé depuis que vous l’avez ouverte. Ce que vous avez saisi est toujours là.",
+    "notConfirmed": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Enregistrez à nouveau."
+  },
   "FieldCode": {
     "missing": "Cette valeur est obligatoire.",
     "unknown": "Cette valeur n’est pas connue.",
     "not-a-whole-number": "Cette valeur doit être un nombre entier.",
     "too-small": "Cette valeur est trop petite.",
     "too-large": "Cette valeur est trop grande.",
+    "too-long": "Cette valeur est trop longue.",
+    "taken": "Cette valeur est déjà utilisée.",
+    "changed": "Cette valeur a changé depuis que vous avez ouvert la page.",
     "not-valid": "Cette valeur n’est pas valable."
   }
 }

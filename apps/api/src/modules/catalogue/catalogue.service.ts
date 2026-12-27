@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common'
-import type { Transaction } from '../../database/database.js'
+import { Database, type Transaction } from '../../database/database.js'
 import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
+import { Refusal, type WrongField } from '../../problem-details.js'
 import type { Money } from '../pricing/money.js'
 import { PricingService } from '../pricing/pricing.service.js'
 import { addressFrom } from './address.js'
-import type { AdminProductList, PricedColour, ShopColour, ShopProduct, ShopProductList } from './answers.js'
+import type { AdminProductList, PricedColour, ShopColour, ShopProduct, ShopProductList, SizeList } from './answers.js'
 import { CatalogueRepository, type WholeProduct } from './catalogue.repository.js'
 
 type Texts<Fields extends string> = Partial<Record<Language, Partial<Record<Fields, string>>>>
@@ -23,6 +24,7 @@ type Prices = Map<string, Money>
 @Injectable()
 export class CatalogueService {
   constructor(
+    private readonly database: Database,
     private readonly catalogue: CatalogueRepository,
     private readonly pricing: PricingService,
   ) {}
@@ -105,7 +107,36 @@ export class CatalogueService {
     return { page, size, total: all.length, products, mainLanguage: MAIN_LANGUAGE }
   }
 
+  /** The sizes that all products share, from the smallest to the largest. */
+  async sizeList(): Promise<SizeList> {
+    return { sizes: await this.catalogue.sizes() }
+  }
+
   // ---- What is written ----
+
+  /**
+   * Keeps the names and the order of the sizes as they were sent. One without an id is new. None is deleted: the list is
+   * always sent whole, so one that is missing in it was added by somebody else meanwhile.
+   */
+  async saveSizes(sent: { id?: string; name: string }[]): Promise<SizeList> {
+    return await this.database.save('/sizes', async (tx) => {
+      const stored = await this.catalogue.sizes(tx)
+      const ids = sent.flatMap(({ id }) => id ?? [])
+      const missing = stored.filter(({ id }) => !ids.includes(id))
+
+      const wrong: WrongField[] = []
+      const taken = new Set(missing.map(({ name }) => name))
+      for (const [at, { name }] of sent.entries()) {
+        if (taken.has(name)) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
+        taken.add(name)
+      }
+      if (missing.length > 0 || ids.length !== stored.length) wrong.push({ field: '/sizes', code: 'changed' })
+      if (wrong.length > 0) throw new Refusal(wrong)
+
+      await this.catalogue.writeSizes(sent, tx)
+      return { sizes: await this.catalogue.sizes(tx) }
+    })
+  }
 
   /** Puts the sizes into the shared list that are not there yet. `place` sorts them from small to large. */
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction): Promise<void> {

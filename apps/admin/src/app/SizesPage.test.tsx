@@ -1,0 +1,210 @@
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import type { AdminProductList, ProblemDetails, SizeList, WrongField } from '@ziwishop/api-client'
+import { createTranslator } from 'use-intl/core'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { languages, rememberLanguage, type Language } from './languages'
+import { createAppRouter } from './router'
+
+const list = vi.fn<() => Promise<Response>>()
+const save = vi.fn<(sent: unknown) => Promise<Response>>()
+
+const small = { id: 'id-small', name: 'S' }
+const medium = { id: 'id-medium', name: 'M' }
+const large = { id: 'id-large', name: 'L' }
+
+const sizes = (...sizes: SizeList['sizes']) => Promise.resolve(Response.json({ sizes } satisfies SizeList))
+const noAnswer = () => Promise.reject(new TypeError('Failed to fetch'))
+function problem(status: 400 | 409, fields: WrongField[]) {
+  const type = status === 400 ? '/problems/wrong-value' : '/problems/refused'
+  return Promise.resolve(
+    Response.json({ type, title: '', status, detail: '', fields } satisfies ProblemDetails, { status }),
+  )
+}
+
+beforeEach(() => {
+  list.mockImplementation(() => sizes(small, medium, large))
+  const products: AdminProductList = { products: [], page: 1, size: 24, total: 0, mainLanguage: 'en' }
+  vi.stubGlobal('fetch', async (request: Request) => {
+    if (request.method === 'PUT') return save(await request.json())
+    return request.url.endsWith('/sizes') ? list() : Response.json(products)
+  })
+  vi.stubGlobal('scrollTo', vi.fn())
+})
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  list.mockReset()
+  save.mockReset()
+  vi.unstubAllGlobals()
+})
+
+describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (language) => {
+  const t = createTranslator({ locale: language, messages: languages[language].texts })
+  const field = (place: number, description?: string) =>
+    screen.getByRole('textbox', { name: t('Sizes.size', { place }), description })
+  const type = (place: number, name: string) => fireEvent.change(field(place), { target: { value: name } })
+  const names = () => screen.queryAllByRole<HTMLInputElement>('textbox').map(({ value }) => value)
+  const button = (name: string) => screen.queryByRole('button', { name })
+  function press(name: string) {
+    button(name)!.focus()
+    fireEvent.click(button(name)!)
+  }
+
+  async function open(address = '/products/sizes') {
+    rememberLanguage(language)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+    await screen.findByRole('heading', { level: 1 })
+  }
+  async function openSizes() {
+    await open()
+    await screen.findByRole('textbox', { name: t('Sizes.size', { place: 1 }) })
+  }
+
+  test('opens from Products, from small to large, and leads back', async () => {
+    await open('/products')
+    fireEvent.click(await screen.findByRole('link', { name: t('Sizes.title') }))
+    expect(await screen.findByRole('heading', { level: 1, name: t('Sizes.title') })).toBeDefined()
+    expect(await screen.findByDisplayValue('L')).toBeDefined()
+    expect(names()).toEqual(['S', 'M', 'L'])
+    expect(button(t('Form.save'))).toBeNull()
+
+    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: t('Menu.products') }))
+    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.products') })).toBeDefined()
+  })
+
+  test('sends the whole list in its new order, then shows what the API kept', async () => {
+    let arrive = () => {}
+    const kept = [small, { ...medium, name: 'Medium' }, { id: 'id-new', name: 'XL' }, large]
+    save.mockImplementation(() => new Promise((done) => (arrive = () => done(sizes(...kept)))))
+    await openSizes()
+
+    type(2, 'Medium')
+    press(t('Sizes.add'))
+    expect(document.activeElement).toBe(field(4))
+    type(4, ' XL ')
+    press(t('Sizes.up', { place: 4 }))
+    expect(names()).toEqual(['S', 'Medium', ' XL ', 'L'])
+    // The keyboard goes with the size.
+    expect(document.activeElement).toBe(button(t('Sizes.up', { place: 3 })))
+
+    press(t('Form.save'))
+    expect(await screen.findByText(t('Form.saving'))).toBeDefined()
+    expect(button(t('Form.save'))).toBeNull()
+    type(1, 'typed too late')
+    expect(names()).toEqual(['S', 'Medium', ' XL ', 'L'])
+
+    act(() => arrive())
+    const saved = await screen.findByText(t('Form.saved'))
+    expect(document.activeElement).toBe(saved)
+    expect(names()).toEqual(['S', 'Medium', 'XL', 'L'])
+    expect(button(t('Form.save'))).toBeNull()
+    expect(save.mock.calls).toEqual([[{ sizes: [small, { ...medium, name: 'Medium' }, { name: ' XL ' }, large] }]])
+  })
+
+  test.each([400, 409] as const)(
+    'puts each reason of a %i beside its field and keeps what was typed',
+    async (status) => {
+      save.mockImplementation(() =>
+        problem(status, [
+          { field: '/sizes/1/name', code: 'taken' },
+          { field: '/sizes/2/name', code: 'too-long' },
+        ]),
+      )
+      await openSizes()
+      type(2, 'S')
+      press(t('Form.save'))
+
+      expect(await screen.findByText(t('Form.refused'))).toBeDefined()
+      expect(names()).toEqual(['S', 'S', 'L'])
+      expect(document.activeElement).toBe(field(2, t('FieldCode.taken')))
+      expect(field(3, t('FieldCode.too-long')).getAttribute('aria-invalid')).toBe('true')
+      expect(field(1).getAttribute('aria-invalid')).toBe('false')
+
+      // The reason belongs to the size, not to the place, and goes away when somebody corrects the size.
+      press(t('Sizes.down', { place: 2 }))
+      expect(field(3, t('FieldCode.taken'))).toBeDefined()
+      type(3, 'M')
+      expect(screen.queryByText(t('FieldCode.taken'))).toBeNull()
+      expect(field(2, t('FieldCode.too-long'))).toBeDefined()
+    },
+  )
+
+  test('says that somebody else changed the list, keeps what was typed, and opens the new list when asked', async () => {
+    save.mockImplementation(() => problem(409, [{ field: '/sizes', code: 'changed' }]))
+    await openSizes()
+    type(3, 'Large')
+    press(t('Form.save'))
+
+    const changed = await screen.findByText(t('Form.changed'))
+    expect(document.activeElement).toBe(changed)
+    expect(names()).toEqual(['S', 'M', 'Large'])
+    // It would be refused again.
+    expect(button(t('Form.save'))).toBeNull()
+
+    list.mockImplementation(() => sizes(small, medium, large, { id: 'id-other', name: 'XL' }))
+    press(t('Form.openNew'))
+    expect(await screen.findByDisplayValue('XL')).toBeDefined()
+    expect(names()).toEqual(['S', 'M', 'L', 'XL'])
+    expect(screen.queryByText(t('Form.changed'))).toBeNull()
+  })
+
+  test('says that a save without an answer is not certain, and sends it again', async () => {
+    save.mockImplementation(noAnswer)
+    await openSizes()
+    type(1, 'Small')
+    press(t('Form.save'))
+    expect(await screen.findByText(t('Form.notConfirmed'))).toBeDefined()
+    expect(names()).toEqual(['Small', 'M', 'L'])
+
+    save.mockImplementation(() => sizes({ ...small, name: 'Small' }, medium, large))
+    press(t('Form.save'))
+    expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+    expect(save).toHaveBeenCalledTimes(2)
+  })
+
+  test('keeps what was saved when an answer from before the save comes late', async () => {
+    let arrive = () => {}
+    save.mockImplementation(() => sizes({ ...small, name: 'Small' }, medium, large))
+    await openSizes()
+    type(1, 'Small')
+    list.mockImplementation(() => new Promise((done) => (arrive = () => done(sizes(small, medium, large)))))
+    // Whoever comes back to the page makes it ask again.
+    act(() => void window.dispatchEvent(new Event('visibilitychange')))
+    await vi.waitFor(() => expect(list).toHaveBeenCalledTimes(2))
+    press(t('Form.save'))
+    expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+
+    act(() => arrive())
+    await expect(screen.findByDisplayValue('S', undefined, { timeout: 200 })).rejects.toThrow()
+    expect(names()).toEqual(['Small', 'M', 'L'])
+  })
+
+  test('takes back what was typed, and a size that was added', async () => {
+    await openSizes()
+    expect(button(t('Sizes.remove', { place: 3 }))).toBeNull()
+    press(t('Sizes.add'))
+    press(t('Sizes.remove', { place: 4 }))
+    expect(names()).toEqual(['S', 'M', 'L'])
+    expect(document.activeElement).toBe(button(t('Sizes.add')))
+
+    type(1, 'Small')
+    press(t('Form.discard'))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
+    expect(await screen.findByDisplayValue('S')).toBeDefined()
+    expect(button(t('Form.discard'))).toBeNull()
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  test('says when the list could not be loaded, and asks again', async () => {
+    list.mockImplementation(noAnswer)
+    await open()
+    expect(await screen.findByText(t('List.failed'))).toBeDefined()
+    expect(button(t('Sizes.add'))).toBeNull()
+
+    list.mockImplementation(() => sizes(small))
+    press(t('List.tryAgain'))
+    expect(await screen.findByDisplayValue('S')).toBeDefined()
+    expect(screen.queryByText(t('List.failed'))).toBeNull()
+  })
+})

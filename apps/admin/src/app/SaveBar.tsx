@@ -1,0 +1,56 @@
+import type { UseMutationResult } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
+import { useTranslations } from 'use-intl'
+import { wrongFields } from '../lib/wrongFields'
+
+interface Props {
+  save: Pick<UseMutationResult, 'status' | 'error'>
+  /** Whether somebody typed something that is not saved yet. Only then are there buttons. */
+  typed: boolean
+  /** Throws away what was typed and opens what the API holds now. */
+  onDiscard: () => void
+}
+
+/** The end of every form: one line that says how the save went, and the buttons. It stays in sight on a long page. */
+export function SaveBar({ save: { status, error }, typed, onDiscard }: Props) {
+  const t = useTranslations('Form')
+  const line = useRef<HTMLParagraphElement>(null)
+  const wrong = wrongFields(error)
+  const changed = wrong.some(({ code }) => code === 'changed')
+
+  // After an answer the keyboard goes to the first field that is wrong. When there is none it stays where it is. Only when
+  // it stood on a button that is gone now, it goes to the line.
+  useEffect(() => {
+    if (status === 'idle') return
+    const first = line.current?.closest('form')?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (first) first.focus()
+    else if (document.activeElement === document.body) line.current?.focus()
+  }, [status])
+
+  return (
+    <div className={`sticky bottom-0 mt-4 ${typed ? 'border-t border-line bg-page py-3' : ''}`}>
+      <p ref={line} role="status" tabIndex={-1} className={status === 'error' ? 'text-problem' : 'text-ink-soft'}>
+        {status === 'pending' && t('saving')}
+        {status === 'success' && !typed && t('saved')}
+        {status === 'error' && t(changed ? 'changed' : wrong.length > 0 ? 'refused' : 'notConfirmed')}
+      </p>
+      {typed && status !== 'pending' && (
+        <div className="mt-2 flex flex-wrap gap-3">
+          {/* What has changed meanwhile would be refused again. */}
+          {!changed && (
+            <button type="submit" className="min-h-11 rounded bg-ink px-4 text-sm font-medium text-panel">
+              {t('save')}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onDiscard}
+            className="min-h-11 rounded border border-line px-4 text-sm font-medium hover:bg-panel"
+          >
+            {t(changed ? 'openNew' : 'discard')}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

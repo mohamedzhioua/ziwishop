@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import type { AdminProductList, Language, ProblemDetails } from '@ziwishop/api-client'
+import type { AdminProductList, Language } from '@ziwishop/api-client'
 import { useFormatter, useLocale, useTranslations } from 'use-intl'
 import { priceText } from '../lib/price'
+import { wrongFields } from '../lib/wrongFields'
 import { languages } from './languages'
 import { productsQuery } from './productsQuery'
 
@@ -14,14 +15,18 @@ export function ProductsPage({ page }: { page: number }) {
   const waits = list.isPending || list.isPlaceholderData
   // Stays true while it is asked again, so that the button stays and the keyboard keeps its place.
   const failed = list.isFetched && (waits || !data)
-  // Only an answer of the API has fields. A lost connection has none.
-  const wrong = (list.error as Partial<ProblemDetails> | null)?.fields ?? []
+  const wrong = wrongFields(list.error)
 
   return (
     <>
-      <h1 id="products" className="text-xl font-semibold">
-        {t('Menu.products')}
-      </h1>
+      <div className="flex max-w-3xl items-center justify-between">
+        <h1 id="products" className="text-xl font-semibold">
+          {t('Menu.products')}
+        </h1>
+        <Link to="/products/sizes" className={link}>
+          {t('Sizes.title')}
+        </Link>
+      </div>
       <div role="status" className="mt-2 text-ink-soft">
         {waits ? (
           t('List.loading')
@@ -58,6 +63,8 @@ export function ProductsPage({ page }: { page: number }) {
     </>
   )
 }
+
+const link = 'flex min-h-11 items-center underline underline-offset-4'
 
 const pagesOf = ({ total, size }: AdminProductList) => Math.ceil(total / size)
 
@@ -144,17 +151,16 @@ function Name({
 
 function PageLinks({ list }: { list: AdminProductList }) {
   const t = useTranslations('List')
-  const look = 'flex min-h-11 items-center underline underline-offset-4'
 
   return (
     <div className="mt-2 flex justify-between">
       {list.page > 1 && (
-        <Link to="/products" search={{ page: list.page - 1 }} className={look}>
+        <Link to="/products" search={{ page: list.page - 1 }} className={link}>
           {t('previous')}
         </Link>
       )}
       {list.page < pagesOf(list) && (
-        <Link to="/products" search={{ page: list.page + 1 }} className={`${look} ms-auto`}>
+        <Link to="/products" search={{ page: list.page + 1 }} className={`${link} ms-auto`}>
           {t('next')}
         </Link>
       )}

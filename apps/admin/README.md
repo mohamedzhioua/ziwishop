@@ -5,9 +5,10 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it has eight pages, in Arabic, French and English. Products lists every product with its variants, Home shows whether the
-API runs, and the other six say which step builds them. [How the admin is built](../../docs/architecture/admin-design.md) has
-the form of every list and page.
+Today it has nine pages, in Arabic, French and English. Products lists every product with its variants. It leads to Sizes,
+where staff add, rename and sort the sizes that all products share. Home shows whether the API runs, and the other six say
+which step builds them. [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and
+page.
 
 | Path                                                   | Job                                                            |
 | ------------------------------------------------------ | -------------------------------------------------------------- |
@@ -18,7 +19,10 @@ the form of every list and page.
 | `src/app/Shell.tsx`, `src/app/menu.ts`                 | The top bar, the side menu, and its entries                    |
 | `src/app/ApiStatus.tsx`                                | The panel on Home                                              |
 | `src/app/ProductsPage.tsx`, `src/app/productsQuery.ts` | The list of products, and what it asks the API                 |
+| `src/app/SizesPage.tsx`, `src/app/sizesQuery.ts`       | The list of sizes, the first form, and what it asks and saves  |
+| `src/app/SaveBar.tsx`                                  | The end of every form: how the save went, and the buttons      |
 | `src/lib/api.ts`                                       | The one connection to the API                                  |
+| `src/lib/wrongFields.ts`                               | Which values the API refused, and why                          |
 | `src/lib/price.ts`                                     | The one place that turns a price into text                     |
 | `src/routes/`                                          | One file per page                                              |
 | `src/routeTree.gen.ts`                                 | Written by the router's plugin. Never edited by hand           |
@@ -43,12 +47,15 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
-`src/app/ProductsPage.database.test.tsx` starts the built API on a database of its own, in the PostgreSQL of `compose.yaml`. Build the
-API first, and start the database (`docker compose up --detach --wait`). Without a database that file does not run and says so.
+The two files `src/app/*.database.test.tsx` start the built API, each on a database of its own in the PostgreSQL of
+`compose.yaml`. Build the API first, and start the database (`docker compose up --detach --wait`). Without a database they do
+not run and say so.
 
 ## What can fail
 
 - **Home says "Not reachable"**: the API does not run, runs on another address (`VITE_API_URL`), or does not allow this one
   (`CORS_ORIGINS` of the API).
-- **Products says "This list could not be loaded"**: the same three, or the API has no database.
+- **Products or Sizes says "This list could not be loaded"**: the same three, or the API has no database.
+- **A form says "It is not certain that this was saved"**: the API failed, or gave no answer in five seconds. Then it may
+  still have saved. Saving again is safe.
 - **A new page is not in the menu**: the menu is a list of its own, `src/app/menu.ts`.

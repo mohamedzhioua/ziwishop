@@ -4,25 +4,25 @@
 
 Holds every rule about prices, stock and orders, and answers the shop front and the admin. Built with NestJS on Fastify.
 
-Today it shows products to the shop and to the admin, with the price that holds at this moment. Nobody can change one yet: a
-command fills in the first product.
+Today it shows products to the shop and to the admin, with the price that holds at this moment, and keeps the list of sizes
+that staff change. Nobody can change a product yet: a command fills in the first one.
 
-| Path                                    | Job                                                                      |
-| --------------------------------------- | ------------------------------------------------------------------------ |
-| `src/main.ts`                           | Starts the server                                                        |
-| `src/create-app.ts`                     | Builds the app. `main`, the tests and the contract writer all start here |
-| `src/config.ts`                         | The one place that reads the environment, through one Zod schema         |
-| `src/problem-details.ts`                | Every error as `application/problem+json`                                |
-| `src/health/`                           | `GET /api/health/live` and `GET /api/health/ready`                       |
-| `src/modules/`                          | One folder per subject, each with its README: `catalogue` and `pricing`  |
-| `src/check-values.ts`                   | What is checked of each parameter, with zod                              |
-| `src/languages.ts`                      | The three languages, and the main one                                    |
-| `src/fill-in.ts`, `src/fill.ts`         | The products to fill in, and the command that does it                    |
-| `src/database/`                         | The schema file, what Prisma writes from it, and the one client          |
-| `migrations/`, `prisma.config.ts`       | Each change of the tables, and the settings of Prisma's tool             |
-| `scripts/prisma.mjs`                    | Starts Prisma's tool without its usage report                            |
-| `src/openapi.ts`, `scripts/openapi.mjs` | Write or check the contract                                              |
-| `test/`                                 | The app through HTTP, the settings, the tables, and the files of Prisma  |
+| Path                                    | Job                                                                                       |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/main.ts`                           | Starts the server                                                                         |
+| `src/create-app.ts`                     | Builds the app. `main`, the tests and the contract writer all start here                  |
+| `src/config.ts`                         | The one place that reads the environment, through one Zod schema                          |
+| `src/problem-details.ts`                | Every error as `application/problem+json`                                                 |
+| `src/health/`                           | `GET /api/health/live` and `GET /api/health/ready`                                        |
+| `src/modules/`                          | One folder per subject, each with its README: `catalogue` and `pricing`                   |
+| `src/check-values.ts`                   | What is checked of each parameter and each body, with zod                                 |
+| `src/languages.ts`                      | The three languages, and the main one                                                     |
+| `src/fill-in.ts`, `src/fill.ts`         | The products to fill in, and the command that does it                                     |
+| `src/database/`                         | The schema file, what Prisma writes from it, the one client, and how a save is done again |
+| `migrations/`, `prisma.config.ts`       | Each change of the tables, and the settings of Prisma's tool                              |
+| `scripts/prisma.mjs`                    | Starts Prisma's tool without its usage report                                             |
+| `src/openapi.ts`, `scripts/openapi.mjs` | Write or check the contract                                                               |
+| `test/`                                 | The app through HTTP, the settings, the tables, and the files of Prisma                   |
 
 A module such as order gets a folder of its own when its plan starts: [add a part](../../docs/how-to/add-a-part.md).
 

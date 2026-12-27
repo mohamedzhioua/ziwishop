@@ -37,6 +37,15 @@
     "notTranslated": "Not translated",
     "empty": "There are no products on this page."
   },
+  "Sizes": {
+    "title": "Sizes",
+    "about": "All products share this list. The shop shows the sizes in this order.",
+    "size": "Size {place}",
+    "up": "Move size {place} up",
+    "down": "Move size {place} down",
+    "remove": "Remove size {place}",
+    "add": "Add a size"
+  },
   "List": {
     "loading": "Loading…",
     "failed": "This list could not be loaded.",
@@ -45,12 +54,25 @@
     "previous": "Previous page",
     "next": "Next page"
   },
+  "Form": {
+    "save": "Save",
+    "discard": "Discard changes",
+    "openNew": "Discard changes and open the new version",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "refused": "Not saved. Correct the marked fields.",
+    "changed": "Not saved. This has changed since you opened it. What you typed is still here.",
+    "notConfirmed": "It is not certain that this was saved. What you typed is still here. Save again."
+  },
   "FieldCode": {
     "missing": "This value is required.",
     "unknown": "This value is not known.",
     "not-a-whole-number": "This value must be a whole number.",
     "too-small": "This value is too small.",
     "too-large": "This value is too large.",
+    "too-long": "This value is too long.",
+    "taken": "This value is already used.",
+    "changed": "This value has changed since you opened the page.",
     "not-valid": "This value is not valid."
   }
 }

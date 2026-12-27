@@ -1,0 +1,73 @@
+// The way of a size from the form into PostgreSQL and back, and the way of a refusal to its field. No answer of the API is
+// written by hand here.
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import { cleanup, configure, fireEvent, render, screen } from '@testing-library/react'
+import { adminSizesList, adminSizesSave } from '@ziwishop/api-client'
+import { createTranslator } from 'use-intl/core'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { startApi } from '../../../api/test/support/running-api.mjs'
+import { api } from '../lib/api'
+import { languages, rememberLanguage } from './languages'
+import { createAppRouter } from './router'
+
+const running = await startApi()
+const t = createTranslator({ locale: 'en', messages: languages.en.texts })
+
+// Asks the network, and the whole check may keep the computer busy.
+configure({ asyncUtilTimeout: 20_000 })
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
+
+beforeEach(() => {
+  vi.stubGlobal('scrollTo', vi.fn())
+})
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
+
+describe(
+  'the list of sizes, from the database',
+  { skip: running === null }, // no database answers
+  () => {
+    beforeAll(() => {
+      api.setConfig({ baseUrl: running!.origin })
+    })
+    afterAll(() => running!.close())
+
+    const field = (place: number, description?: string) =>
+      screen.findByRole('textbox', { name: t('Sizes.size', { place }), description })
+    const names = () => screen.queryAllByRole<HTMLInputElement>('textbox').map(({ value }) => value)
+    const press = async (name: string) => fireEvent.click(await screen.findByRole('button', { name }))
+    const type = async (place: number, name: string) =>
+      fireEvent.change(await field(place), { target: { value: name } })
+
+    test('keeps what was typed, names a taken size at its field, and notices what somebody else added', async () => {
+      rememberLanguage('en')
+      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/sizes'] }))} />)
+      await press(t('Sizes.add'))
+      await type(1, 'L')
+      await press(t('Sizes.add'))
+      await type(2, 'S')
+      await press(t('Sizes.up', { place: 2 }))
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+      const { data: kept } = await adminSizesList({ client: api, throwOnError: true })
+      expect(kept.sizes.map(({ name }) => name)).toEqual(['S', 'L'])
+
+      await type(2, 'S')
+      await press(t('Form.save'))
+      expect(await field(2, t('FieldCode.taken'))).toBeDefined()
+
+      await adminSizesSave({ client: api, body: { sizes: [...kept.sizes, { name: 'XL' }] }, throwOnError: true })
+      await type(2, 'Large')
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('Form.changed'))).toBeDefined()
+      expect(names()).toEqual(['S', 'Large'])
+
+      await press(t('Form.openNew'))
+      expect(await screen.findByDisplayValue('XL')).toBeDefined()
+      expect(names()).toEqual(['S', 'L', 'XL'])
+    })
+  },
+)

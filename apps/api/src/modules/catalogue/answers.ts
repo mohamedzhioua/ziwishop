@@ -154,3 +154,16 @@ export class AdminProductList extends List {
   @ApiProperty({ type: [AdminProduct], description: 'The newest first.' })
   products!: AdminProduct[]
 }
+
+export class Size {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({ type: String, example: 'M' })
+  name!: string
+}
+
+export class SizeList {
+  @ApiProperty({ type: [Size], description: 'From the smallest to the largest.' })
+  sizes!: Size[]
+}

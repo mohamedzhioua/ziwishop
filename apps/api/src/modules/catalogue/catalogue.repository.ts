@@ -29,8 +29,24 @@ export class CatalogueRepository {
     await tx.orm.public.Size.createAll(sizes)
   }
 
-  async sizes(tx: Transaction) {
-    return await tx.orm.public.Size.select('id', 'name').all()
+  /** Gives each size its name, and its place in the order of this list. One without an id is new. */
+  async writeSizes(sizes: { id?: string; name: string }[], tx: Transaction) {
+    const { Size } = tx.orm.public
+    // Two sizes may change names with each other, and the table takes no name twice, not even for a moment. So first
+    // every old name goes away.
+    for (const { id } of sizes) if (id) await Size.where({ id }).updateFirst({ name: id })
+    for (const [at, { id, name }] of sizes.entries()) {
+      const size = { name, place: at + 1 }
+      await (id ? Size.where({ id }).updateFirst(size) : Size.create(size))
+    }
+  }
+
+  /** From the smallest to the largest. */
+  async sizes(tx?: Transaction) {
+    const { orm } = tx ?? this.database.client
+    return await orm.public.Size.select('id', 'name')
+      .orderBy([(size) => size.place.asc(), (size) => size.id.asc()])
+      .all()
   }
 
   async isTaken(address: string, tx: Transaction): Promise<boolean> {

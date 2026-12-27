@@ -6,6 +6,12 @@ import type {
   AdminProductsListData,
   AdminProductsListErrors,
   AdminProductsListResponses,
+  AdminSizesListData,
+  AdminSizesListErrors,
+  AdminSizesListResponses,
+  AdminSizesSaveData,
+  AdminSizesSaveErrors,
+  AdminSizesSaveResponses,
   HealthLiveData,
   HealthLiveErrors,
   HealthLiveResponses,
@@ -76,4 +82,24 @@ export const adminProductsList = <ThrowOnError extends boolean = false>(
   (options?.client ?? client).get<AdminProductsListResponses, AdminProductsListErrors, ThrowOnError>({
     url: '/api/admin/products',
     ...options,
+  })
+
+export const adminSizesList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminSizesListData, ThrowOnError>,
+): RequestResult<AdminSizesListResponses, AdminSizesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminSizesListResponses, AdminSizesListErrors, ThrowOnError>({
+    url: '/api/admin/sizes',
+    ...options,
+  })
+
+export const adminSizesSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminSizesSaveData, ThrowOnError>,
+): RequestResult<AdminSizesSaveResponses, AdminSizesSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminSizesSaveResponses, AdminSizesSaveErrors, ThrowOnError>({
+    url: '/api/admin/sizes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   })

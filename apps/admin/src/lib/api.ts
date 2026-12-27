@@ -9,5 +9,6 @@ export const api = createClient({
 
 const ANSWER_WITHIN_MS = 5_000
 
-/** Ends a question that nobody needs any more, and one that takes too long. */
-export const answerWithin = (signal: AbortSignal) => AbortSignal.any([signal, AbortSignal.timeout(ANSWER_WITHIN_MS)])
+/** Ends a question that nobody needs any more, and one that takes too long. A save has no `signal`: it is always needed. */
+export const answerWithin = (signal?: AbortSignal) =>
+  AbortSignal.any([AbortSignal.timeout(ANSWER_WITHIN_MS), ...(signal ? [signal] : [])])
