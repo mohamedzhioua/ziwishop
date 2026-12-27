@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.0](https://github.com/mohamedzhioua/ziwishop/compare/v0.1.0...v0.2.0) (2026-12-27)
+
+### Features
+
+* **admin:** the list of products with their variants, from the database ([0e0b4b5](https://github.com/mohamedzhioua/ziwishop/commit/0e0b4b59ef7f1856b9dc48e38b9847da4eab8c2c))
+* **api:** first tables on Prisma 8, and a route that says the database answers ([a1f5659](https://github.com/mohamedzhioua/ziwishop/commit/a1f565934018f03bdad5334225de0ae15f4e7ebd))
+* **api:** the modules catalogue and pricing, three product routes and the fill command ([65943f3](https://github.com/mohamedzhioua/ziwishop/commit/65943f326501d979f49c7211ff02b26a3c84ca46))
+* give the Arabic pages letters of their own ([0e66ca3](https://github.com/mohamedzhioua/ziwishop/commit/0e66ca35bd953835a0710e18c2144d3e9d67be57))
+* start PostgreSQL 18 with one command ([74df399](https://github.com/mohamedzhioua/ziwishop/commit/74df399fdb4587c62e0102902acbe45b9992dd8f))
+* **storefront:** the page of a product, from the database, in three languages ([90757af](https://github.com/mohamedzhioua/ziwishop/commit/90757aff0250b6dd5e2b954c01a35c0a9922db24))
+
+### Bug Fixes
+
+* an address stays short enough with letters that count as two ([57ecf1f](https://github.com/mohamedzhioua/ziwishop/commit/57ecf1f1ec30e7e36a6fca3a9a2aa285a3eaf9f6))
+* what two fresh readers of the first product found ([ddf314e](https://github.com/mohamedzhioua/ziwishop/commit/ddf314efe5846688ad7c57807b1240d06b057d74))
+
 ## 0.1.0 (2026-12-26)
 
 ### Features
