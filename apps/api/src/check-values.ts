@@ -73,8 +73,8 @@ export const hasLetterOrDigit = (name: string | null) => !name || /[\p{L}\p{N}]/
 /** The largest whole number of a column. PostgreSQL answers a larger one with an error. */
 const LARGEST = 2 ** 31 - 1
 
-/** A whole number that its column can hold. */
-const wholeNumberFrom = (smallest: number, largest = LARGEST) =>
+/** A whole number. Without a largest one: any that its column can hold. */
+export const wholeNumberFrom = (smallest: number, largest = LARGEST) =>
   z
     .number(missingOr('not-a-whole-number'))
     // This comes first and ends the check: zod takes no number above 2 ** 53 for a whole one.

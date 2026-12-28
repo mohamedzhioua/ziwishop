@@ -9,6 +9,8 @@ interface Props {
   typed: boolean
   /** Whether the API does not know it yet. One that is sent twice would be there twice. */
   isNew?: boolean
+  /** Whether it says what happened. Then it goes on after a value has changed: only that one has to be looked at again. */
+  isAction?: boolean
   /** Throws away what was typed and opens what the API holds now. */
   onDiscard: () => void
 }
@@ -18,12 +20,13 @@ const reasonOf = (field: Element) =>
   document.getElementById(field.getAttribute('aria-describedby')?.split(' ').at(-1) ?? '')?.textContent ?? ''
 
 /** The end of every form: one line that says how the save went, and the buttons. It stays in sight on a long page. */
-export function SaveBar({ save: { status, error }, typed, isNew, onDiscard }: Props) {
+export function SaveBar({ save: { status, error }, typed, isNew, isAction, onDiscard }: Props) {
   const t = useTranslations('Form')
   const line = useRef<HTMLParagraphElement>(null)
   const reason = useRef<HTMLSpanElement>(null)
   const wrong = wrongFields(error)
-  const changed = wrong.some(({ code }) => code === 'changed')
+  const changed = !isAction && wrong.some(({ code }) => code === 'changed')
+  const notConfirmed = isNew ? 'notConfirmedNew' : isAction ? 'notConfirmedAction' : 'notConfirmed'
 
   // After an answer the keyboard goes to the first field that is wrong, and a screen reader reads it with its reason. When
   // the keyboard is there already nothing would be read, so the line says the reason too. When no field is wrong it stays
@@ -41,8 +44,7 @@ export function SaveBar({ save: { status, error }, typed, isNew, onDiscard }: Pr
       <p ref={line} role="status" tabIndex={-1} className={status === 'error' ? 'text-problem' : 'text-ink-soft'}>
         {status === 'pending' && t('saving')}
         {status === 'success' && !typed && t('saved')}
-        {status === 'error' &&
-          t(changed ? 'changed' : wrong.length > 0 ? 'refused' : isNew ? 'notConfirmedNew' : 'notConfirmed')}{' '}
+        {status === 'error' && t(changed ? 'changed' : wrong.length > 0 ? 'refused' : notConfirmed)}{' '}
         <span ref={reason} className="sr-only" />
       </p>
       {typed && status !== 'pending' && (

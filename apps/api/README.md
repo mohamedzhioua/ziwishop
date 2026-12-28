@@ -6,8 +6,9 @@ Holds every rule about prices, stock and orders, and answers the shop front and 
 
 Today it shows products to the shop, with the prices of the country that is asked for, and to the admin. It keeps what staff
 change in the admin: a new product, its texts, its categories, its colours, the sizes of each with a code and a price in each
-currency, whether it is in the shop, the tree of the categories, and the list of sizes that all products share. It keeps the
-pictures of a colour as well, but no page sends or shows one yet. Nobody can buy yet, and there is no sign-in.
+currency, whether it is in the shop, the tree of the categories, the list of sizes that all products share, and the pieces of
+each size with their history. It keeps the pictures of a colour as well, but no page sends or shows one yet. Nobody can buy
+yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                       |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -16,7 +17,7 @@ pictures of a colour as well, but no page sends or shows one yet. Nobody can buy
 | `src/config.ts`                         | The one place that reads the environment, through one Zod schema                          |
 | `src/problem-details.ts`                | Every error as `application/problem+json`                                                 |
 | `src/health/`                           | `GET /api/health/live` and `GET /api/health/ready`                                        |
-| `src/modules/`                          | One folder per subject, each with its README: `catalogue` and `pricing`                   |
+| `src/modules/`                          | One folder per subject, each with its README: `catalogue`, `pricing` and `stock`          |
 | `src/check-values.ts`                   | What is checked of each parameter and each body, with zod                                 |
 | `src/countries.ts`                      | The countries that the shop sells in, each with its currency                              |
 | `src/languages.ts`                      | The three languages, and the main one                                                     |

@@ -123,6 +123,24 @@
     "gone": "Cette catégorie n’existe plus. Décochez-la.",
     "list": "Ouvrir les catégories (nouvel onglet)"
   },
+  "Stock": {
+    "title": "Stock",
+    "whatHappened": "Que s’est-il passé ?",
+    "received": "Pièces reçues",
+    "damaged": "Pièces abîmées",
+    "counted": "Pièces comptées",
+    "imported": "Pièces importées",
+    "pieces": "Pièces",
+    "changed": "Il y en a maintenant {pieces}. Vérifiez votre comptage, puis enregistrez à nouveau.",
+    "noNumber": "Saisissez un nombre pour au moins une taille.",
+    "history": "Historique",
+    "day": "Date",
+    "event": "Mouvement",
+    "change": "Variation",
+    "piecesAfter": "Pièces après",
+    "empty": "Aucun mouvement pour l’instant.",
+    "close": "Fermer"
+  },
   "List": {
     "loading": "Chargement…",
     "failed": "Cette liste n’a pas pu être chargée.",
@@ -142,7 +160,9 @@
     "notAName": "Un nom doit contenir une lettre ou un chiffre.",
     "notConfirmed": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Enregistrez à nouveau.",
     "notConfirmedNew": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Regardez dans la liste avant d’enregistrer à nouveau.",
+    "notConfirmedAction": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Regardez l’historique d’une taille avant d’enregistrer à nouveau.",
     "question": "Si vous quittez cette page maintenant, vos modifications non enregistrées seront perdues.",
+    "questionAction": "Si vous quittez cette page maintenant, les nombres saisis pour le stock seront perdus.",
     "stay": "Rester sur cette page",
     "leave": "Quitter sans enregistrer"
   },
@@ -156,6 +176,7 @@
     "taken": "Cette valeur est déjà utilisée.",
     "changed": "Cette valeur a changé depuis que vous avez ouvert la page.",
     "not-a-picture": "Ce fichier n’est pas une image lisible (JPEG, PNG ou WebP).",
+    "not-enough": "Il y a moins de pièces que cela.",
     "not-valid": "Cette valeur n’est pas valable."
   }
 }

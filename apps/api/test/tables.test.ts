@@ -86,4 +86,52 @@ describe('the tables', { tags: ['database'] }, () => {
 
     await expect(price).rejects.toMatchObject({ code })
   })
+
+  describe('of the stock', () => {
+    const place = '(SELECT id FROM stock_place)'
+    const line = (pieces: number, lowLevel = 2) =>
+      add(`stock (variant_id, place_id, pieces, low_level) VALUES ($1, ${place}, $2, $3)`, [variant, pieces, lowLevel])
+    const moved = (variantId: string, change: number, reason: string | null) =>
+      add(`stock_history (variant_id, place_id, change, pieces_after, reason) VALUES ($1, ${place}, $2, 5, $3)`, [
+        variantId,
+        change,
+        reason,
+      ])
+
+    it('refuse fewer than 0 pieces, and a low level below 0', async () => {
+      await expect(line(-1)).rejects.toMatchObject({ code: '23514' })
+      await expect(line(0, -1)).rejects.toMatchObject({ code: '23514' })
+    })
+
+    it('refuse a second line for a variant at a place, and a line for nothing', async () => {
+      await line(5)
+
+      await expect(line(5)).rejects.toMatchObject({ code: '23505' })
+      const nothing = add(`stock (variant_id, place_id) VALUES ($1, ${place})`, [product])
+      await expect(nothing).rejects.toMatchObject({ code: '23503' })
+    })
+
+    it.each([
+      { what: 'that changes nothing', change: 0, reason: 'counted', code: '23514' },
+      { what: 'with a reason that is not on the list', change: 5, reason: 'stolen', code: '23514' },
+      { what: 'without a reason', change: 5, reason: null, code: '23502' },
+    ])('refuse a line of the history $what', async ({ change, reason, code }) => {
+      await expect(moved(variant, change, reason)).rejects.toMatchObject({ code })
+    })
+
+    it('refuse a line of the history without its stock line', async () => {
+      const size = await add('size (name, place) VALUES ($1, $2)', ['L', 3])
+      const large = await add('variant (colour_id, size_id, code) VALUES ($1, $2, $3)', [navy, size, 'CREW-NAVY-L'])
+
+      await expect(moved(large, 5, 'received')).rejects.toMatchObject({ code: '23503' })
+    })
+
+    it('refuse to delete a variant, a place or a stock line that something still points to', async () => {
+      await moved(variant, 5, 'received')
+
+      for (const table of ['stock', 'stock_place', 'variant']) {
+        await expect(pool.query(`DELETE FROM ${table}`)).rejects.toMatchObject({ code: '23503' })
+      }
+    })
+  })
 })

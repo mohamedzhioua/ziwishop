@@ -33,7 +33,7 @@ categories and size guides, each text in three languages. The shop shows them th
       cannot share a code. A variant that is no longer sold leaves the shop and is not deleted. (D1)
 - [x] The buyer chooses the country first, at `/`; each country has its addresses and its prices in its currency. (S23)
 - [ ] Each colour has its own pictures, in an order and each with a text. The shop shows those of the chosen colour. (D2)
-- [ ] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it,
+- [x] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it,
       empty until plan 07. The stock shown is the sum of the history. (D5, R2) Promised pieces come with plan 03.
 - [ ] Each variant has a low level at its place, and the admin lists those under it. (D5)
 - [ ] The menu, with its entry New, and the links to smaller groups come from categories kept in the admin. (S1, S7, D4)
@@ -109,9 +109,8 @@ time do everything needed urself".
 10. **Pictures in the admin.** Send several, order them, write a text for each, take one away after a question. Done: a
     file that is refused is named, and the others are kept; a big file is not given up after 5 seconds. Test:
     `apps/admin/src/app/ProductPictures.test.tsx`.
-11. **Stock and its history.** The module `stock`, and the pieces on the page of the product. Done: a count against an old
-    number is refused, and so is taking more than there is; a count that finds the number it saw writes no line and is
-    not refused; the migration gives every variant that exists its line, with 0 pieces. Test: `D5-R2-stock-history`.
+11. **Stock and its history.** The module `stock`, and the pieces on the page of the product. Built. Test:
+    `D5-R2-stock-history`.
 12. **Low stock.** A low level for each variant, and the list of those under it. Done: a variant with fewer pieces than
     its level is on the list, sold-out ones first; one with level 0 never is. Test: `apps/api/test/low-stock.test.ts`.
 13. **Sold-out sizes in the shop.** First a size may get a name in each language, such as "One size", which wins over its
@@ -284,6 +283,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, 6a: a price in each currency. A newly ticked size begins with the prices of the nearest one of the product.
 - 2026-12-28, 6b: Next.js asks itself in a circle under `127.0.0.1` and answers 500. Start the shop on `localhost`.
 - 2026-12-28, three readers of 6 to 14: a photograph is opened once, five may wait, "Show" names the version it was opened at.
+- 2026-12-28, slice 11: one statement changes the pieces and their history. A key hint would have sent a form half typed.
 
 ## Proof
 

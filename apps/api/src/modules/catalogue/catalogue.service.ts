@@ -6,6 +6,7 @@ import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
 import type { Money } from '../pricing/money.js'
 import { PricingService } from '../pricing/pricing.service.js'
+import { StockService } from '../stock/stock.service.js'
 import { addressFrom, freeAddress } from './address.js'
 import type {
   AdminProduct,
@@ -62,6 +63,7 @@ export class CatalogueService {
     private readonly catalogue: CatalogueRepository,
     private readonly categories: CategoriesRepository,
     private readonly pricing: PricingService,
+    private readonly stock: StockService,
   ) {}
 
   // ---- What the shop and the admin are shown ----
@@ -170,7 +172,8 @@ export class CatalogueService {
   async adminProduct(id: string, moment: Date, tx?: Transaction): Promise<AdminProduct | null> {
     const product = await this.catalogue.product(id, tx)
     if (!product) return null
-    const prices = await this.pricing.pricesInEachCurrency(moment, variantIds([product]), tx)
+    const ids = variantIds([product])
+    const prices = await this.pricing.pricesInEachCurrency(moment, ids, tx)
     return {
       id,
       version: product.version,
@@ -189,6 +192,7 @@ export class CatalogueService {
         })),
       })),
       categories: product.categories.map(({ categoryId }) => categoryId),
+      stock: await this.stock.linesOf(ids, tx),
       currencies: CURRENCIES,
       mainLanguage: MAIN_LANGUAGE,
     }
@@ -229,7 +233,7 @@ export class CatalogueService {
       const variants = sent.colours.flatMap((colour, at) =>
         colour.variants.map((variant) => ({ ...variant, colourId: colourIds[at]! })),
       )
-      const ids = await this.catalogue.writeVariants(variants, tx)
+      const ids = await this.writeVariants(variants, tx)
       const prices = variants.flatMap(({ prices }, at) => prices.map((price) => ({ variantId: ids[at]!, ...price })))
       await this.pricing.changePrices(prices, now, tx)
       if (sent.categories) await this.catalogue.writeCategories(id, sent.categories, tx)
@@ -418,7 +422,17 @@ export class CatalogueService {
         return { colourId: colourIds[at]!, sizeId, code: kept.data, forSale: true }
       }),
     )
-    return { id: productId, variantIds: await this.catalogue.writeVariants(variants, tx) }
+    return { id: productId, variantIds: await this.writeVariants(variants, tx) }
+  }
+
+  /** Writes variants, and with each new one its stock line. Gives back their ids, in this order. */
+  private async writeVariants(
+    variants: Parameters<CatalogueRepository['writeVariants']>[0],
+    tx: Transaction,
+  ): Promise<string[]> {
+    const ids = await this.catalogue.writeVariants(variants, tx)
+    await this.stock.addLines(ids, tx)
+    return ids
   }
 }
 

@@ -1,0 +1,89 @@
+import { Injectable } from '@nestjs/common'
+import { param } from '@prisma/orm-postgres/runtime'
+import { Database, type Transaction } from '../../database/database.js'
+import type { StockReason } from './answers.js'
+import { MOST_PIECES } from './pieces.js'
+
+/** A part of a statement: a value, or something to work out from the columns of the stock line. */
+type Part = Parameters<Transaction['raw']['sql']>[1]
+
+const int = (number: number) => param(number, { codecId: 'pg/int4@1' })
+
+/** The only code that reads or writes the tables of the stock. There is one place, so nobody has to name it. */
+@Injectable()
+export class StockRepository {
+  constructor(private readonly database: Database) {}
+
+  /** The stock lines of these variants, in no order. */
+  async lines(variantIds: string[], tx?: Transaction) {
+    const { orm } = tx ?? this.database.client
+    return await orm.public.Stock.where((line) => line.variantId.in(variantIds))
+      .select('variantId', 'pieces')
+      .all()
+  }
+
+  /** Writes a line with 0 pieces for each of these variants that has none. */
+  async addLines(variantIds: string[], tx: Transaction): Promise<void> {
+    const known = new Set((await this.lines(variantIds, tx)).map(({ variantId }) => variantId))
+    const added = variantIds.filter((id) => !known.has(id))
+    if (added.length === 0) return
+    const place = await tx.orm.public.StockPlace.select('id').first()
+    await tx.orm.public.Stock.createAll(added.map((variantId) => ({ variantId, placeId: place!.id })))
+  }
+
+  /** Adds pieces, or takes them when the number is below zero. Null: too few would be left, or too many. */
+  async add(variantId: string, pieces: number, reason: StockReason, tx: Transaction): Promise<number | null> {
+    const { sql } = tx.raw
+    const sum = sql`pieces + ${int(pieces)}`.returns('pg/int4@1')
+    return await this.change(variantId, sum, sql`${sum} BETWEEN 0 AND ${int(MOST_PIECES)}`, reason, tx)
+  }
+
+  /** Puts a number in the place of the one that somebody saw. Null: that one is not there any more. */
+  async set(variantId: string, seen: number, pieces: number, reason: StockReason, tx: Transaction) {
+    return await this.change(variantId, int(pieces), tx.raw.sql`pieces = ${int(seen)}`, reason, tx)
+  }
+
+  /**
+   * Changes the number and writes its line of the history, in one statement (docs/architecture/order-and-stock.md, part 3).
+   * Gives back how many pieces are there now. When that is the number from before, there is no line to write. Null: the
+   * condition does not hold, or the variant has no stock line. Then nothing was changed.
+   */
+  private async change(
+    variantId: string,
+    pieces: Part,
+    condition: ReturnType<Transaction['raw']['sql']>,
+    reason: StockReason,
+    tx: Transaction,
+  ): Promise<number | null> {
+    const statement = tx.raw.sql`
+      WITH changed AS (
+        UPDATE stock SET pieces = ${pieces}
+        WHERE variant_id = ${param(variantId, { codecId: 'pg/uuid@1' })} AND place_id = (SELECT id FROM stock_place)
+          AND ${condition.returns('pg/bool@1')}
+        RETURNING variant_id, place_id, old.pieces AS before, new.pieces AS after
+      ), line AS (
+        INSERT INTO stock_history (variant_id, place_id, change, pieces_after, reason)
+        SELECT variant_id, place_id, after - before, after, ${param(reason, { codecId: 'pg/text@1' })}
+        FROM changed WHERE after <> before
+      )
+      SELECT after AS pieces FROM changed`.returnsRow({ pieces: 'pg/int4@1' })
+    const [row] = await tx.query(statement.build())
+    return row?.pieces ?? null
+  }
+
+  /** One page of what happened to a variant, the newest line first, and how many lines there are in all. */
+  async history(variantId: string, page: number, size: number) {
+    const all = this.database.client.orm.public.StockHistory.where({ variantId })
+    const { total } = await all.aggregate((lines) => ({ total: lines.count() }))
+    const before = (page - 1) * size
+    // A page beyond the end has nothing. Its number may be too large for the database.
+    if (before >= total) return { total, lines: [] }
+    const lines = await all
+      .select('moment', 'reason', 'change', 'piecesAfter')
+      .orderBy((line) => line.id.desc())
+      .limit(size)
+      .offset(before)
+      .all()
+    return { total, lines }
+  }
+}

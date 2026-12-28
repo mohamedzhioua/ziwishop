@@ -123,6 +123,24 @@
     "gone": "This category is not there any more. Untick it.",
     "list": "Open the categories (new tab)"
   },
+  "Stock": {
+    "title": "Stock",
+    "whatHappened": "What happened?",
+    "received": "Received",
+    "damaged": "Damaged",
+    "counted": "Counted",
+    "imported": "Imported",
+    "pieces": "Pieces",
+    "changed": "The number is {pieces} now. Check your count, then save again.",
+    "noNumber": "Type a number for at least one size.",
+    "history": "History",
+    "day": "Day",
+    "event": "What happened",
+    "change": "Change",
+    "piecesAfter": "Pieces after",
+    "empty": "Nothing has happened yet.",
+    "close": "Close"
+  },
   "List": {
     "loading": "Loading…",
     "failed": "This list could not be loaded.",
@@ -142,7 +160,9 @@
     "notAName": "A name needs a letter or a digit.",
     "notConfirmed": "It is not certain that this was saved. What you typed is still here. Save again.",
     "notConfirmedNew": "It is not certain that this was saved. What you typed is still here. Look in the list before you save again.",
+    "notConfirmedAction": "It is not certain that this was saved. What you typed is still here. Look in the history of a size before you save again.",
     "question": "If you leave this page now, your unsaved changes will be lost.",
+    "questionAction": "If you leave this page now, the numbers you typed for the stock will be lost.",
     "stay": "Stay on this page",
     "leave": "Leave without saving"
   },
@@ -156,6 +176,7 @@
     "taken": "This value is already used.",
     "changed": "This value has changed since you opened the page.",
     "not-a-picture": "This file cannot be read as a picture (JPEG, PNG or WebP).",
+    "not-enough": "There are fewer pieces than that.",
     "not-valid": "This value is not valid."
   }
 }

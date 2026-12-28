@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { AdminProduct, ProblemDetails } from '@ziwishop/api-client'
+import { useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { wrongFields } from '../lib/wrongFields'
 import { categoriesQuery } from './categoriesQuery'
@@ -12,56 +13,73 @@ import { ProductCategories } from './ProductCategories'
 import { ProductColours } from './ProductColours'
 import { ProductInShop } from './ProductInShop'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
+import { ProductStock } from './ProductStock'
 import { ProductTexts } from './ProductTexts'
 import { sizesQuery } from './sizesQuery'
 import { UnknownPage } from './UnknownPage'
 
-/** The page of one product. Each part of it is a component of its own, and one save carries them all. */
+/**
+ * The page of one product. Each part of it is a component of its own, and one save carries them all. Only the stock is an
+ * action beside it.
+ */
 export function ProductPage({ id }: { id: string }) {
   const t = useTranslations()
   const asked = useQuery(productQuery(id))
   const sizes = useQuery(sizesQuery)
   const categories = useQuery(categoriesQuery)
   const product = asked.data
+  // The stock stays with what was typed there, while the form above it throws its own away and asks again.
+  const [known, setKnown] = useState(product)
+  if (product && product !== known) setKnown(product)
   if (!product && isUnknown(asked.error)) return <UnknownPage />
 
   return (
-    <FormPage
-      title={product ? <Name {...product} /> : t('Product.title')}
-      asked={[asked, sizes, categories]}
-      queryKey={productQuery(id).queryKey}
-      failed={t('Page.failed')}
-    >
-      {(openAgain) => {
-        if (!product || !sizes.data || !categories.data) return
-        const { id, version, texts, colours, mainLanguage, currencies } = product
-        return (
-          <Form
-            // Only what a save sends. Whether it is in the shop can change while somebody types, and is no typed work.
-            stored={{ id, version, texts, colours, categories: product.categories }}
-            saving={productSave}
-            onDiscard={openAgain}
-            className="max-w-2xl xl:max-w-248"
-          >
-            {(form) => (
-              <div className="xl:grid xl:grid-cols-[minmax(0,42rem)_18rem] xl:items-start xl:gap-8">
-                <div>
-                  <ProductTexts {...form} mainLanguage={mainLanguage} />
-                  <ProductCategories {...form} list={categories.data} />
-                  <ProductColours
-                    {...form}
-                    mainLanguage={mainLanguage}
-                    currencies={currencies}
-                    sizes={sizes.data.sizes}
-                  />
-                </div>
-                <ProductInShop product={product} unsaved={form.unsaved} onOpenNew={openAgain} />
-              </div>
-            )}
-          </Form>
-        )
-      }}
-    </FormPage>
+    <>
+      <FormPage
+        title={product ? <Name {...product} /> : t('Product.title')}
+        asked={[asked, sizes, categories]}
+        queryKey={productQuery(id).queryKey}
+        failed={t('Page.failed')}
+      >
+        {(openAgain) => {
+          if (!product || !sizes.data || !categories.data) return
+          const { id, version, texts, colours, stock, mainLanguage, currencies } = product
+          return (
+            <>
+              {stock.length > 0 && (
+                <a href="#stock" className="inline-flex min-h-11 items-center underline underline-offset-4">
+                  {t('Stock.title')}
+                </a>
+              )}
+              <Form
+                // Only what a save sends. Whether it is in the shop, and its pieces, can change while somebody types.
+                stored={{ id, version, texts, colours, categories: product.categories }}
+                saving={productSave}
+                onDiscard={openAgain}
+                className="max-w-2xl xl:max-w-248"
+              >
+                {(form) => (
+                  <div className="xl:grid xl:grid-cols-[minmax(0,42rem)_18rem] xl:items-start xl:gap-8">
+                    <div>
+                      <ProductTexts {...form} mainLanguage={mainLanguage} />
+                      <ProductCategories {...form} list={categories.data} />
+                      <ProductColours
+                        {...form}
+                        mainLanguage={mainLanguage}
+                        currencies={currencies}
+                        sizes={sizes.data.sizes}
+                      />
+                    </div>
+                    <ProductInShop product={product} unsaved={form.unsaved} onOpenNew={openAgain} />
+                  </div>
+                )}
+              </Form>
+            </>
+          )
+        }}
+      </FormPage>
+      {known && known.stock.length > 0 && sizes.data && <ProductStock product={known} sizes={sizes.data.sizes} />}
+    </>
   )
 }
 

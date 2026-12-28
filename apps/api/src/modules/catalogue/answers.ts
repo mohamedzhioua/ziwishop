@@ -2,6 +2,7 @@ import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
 import { CURRENCIES, type Currency } from '../../currencies.js'
 import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
+import { StockLine } from '../stock/answers.js'
 
 /** The words for a product (GLOSSARY.md). Once staff have shown it, it is never "not shown yet" again. */
 const PRODUCT_STATES = ['not-shown', 'in-shop', 'hidden'] as const
@@ -261,6 +262,12 @@ export class AdminProduct {
     description: 'The ids of the categories that staff put it in. It is under those above them as well.',
   })
   categories!: string[]
+
+  @ApiProperty({
+    type: [StockLine],
+    description: 'The pieces of each variant above. They change with a route of their own, never with a save.',
+  })
+  stock!: StockLine[]
 
   @ApiProperty({ ...currency, isArray: true, description: 'A save gives each variant a price in each of them.' })
   currencies!: Currency[]

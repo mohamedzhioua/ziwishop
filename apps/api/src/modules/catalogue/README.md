@@ -93,7 +93,9 @@ shop and to the admin.
 - One picture is made after the other. Five more may wait, the next one is refused (503). Whose sender has gone meanwhile is
   left out when its turn comes. Each is opened once, and the smaller files come from the widest one. Measured on a busy laptop:
   1.5 seconds for a photograph of 12 million pixels, 4.6 for the worst that is allowed. Every other answer comes meanwhile.
-- A price is asked from `pricing`, never read from its table.
+- A price is asked from `pricing` and the pieces from `stock`, never read from their tables.
+- A variant gets its stock line, with 0 pieces, in the save that adds it: `writeVariants` in the service, for the form and for
+  the command. No other save touches the stock. `adminProduct` shows the pieces beside the colours, the shop never does.
 - The shop's list first reads the ids of every product and the prices of today, then only the products of its page. Measured
   on a busy laptop with 2,000 products (30,000 variants, 270,000 prices): 1.7 seconds for this list, 0.01 for one product in
   the admin.

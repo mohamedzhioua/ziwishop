@@ -50,6 +50,8 @@ const kaftan: AdminProduct = {
   texts: texts({ ar: { name: 'قفطان' }, en: { name: 'Kaftan', description: 'Cotton.' } }),
   colours: answered(navy, sand),
   categories,
+  // How the stock is shown and changed stands in ProductStock.test.tsx.
+  stock: [],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 }

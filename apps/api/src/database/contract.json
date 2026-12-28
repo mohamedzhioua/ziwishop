@@ -48,6 +48,18 @@
       "model": "Size",
       "namespace": "public"
     },
+    "stock": {
+      "model": "Stock",
+      "namespace": "public"
+    },
+    "stock_history": {
+      "model": "StockHistory",
+      "namespace": "public"
+    },
+    "stock_place": {
+      "model": "StockPlace",
+      "namespace": "public"
+    },
     "variant": {
       "model": "Variant",
       "namespace": "public"
@@ -56,6 +68,29 @@
   "domain": {
     "namespaces": {
       "public": {
+        "enum": {
+          "StockReason": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "received",
+                "value": "received"
+              },
+              {
+                "name": "damaged",
+                "value": "damaged"
+              },
+              {
+                "name": "counted",
+                "value": "counted"
+              },
+              {
+                "name": "imported",
+                "value": "imported"
+              }
+            ]
+          }
+        },
         "models": {
           "Category": {
             "fields": {
@@ -910,6 +945,240 @@
               "table": "size"
             }
           },
+          "Stock": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "lowLevel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "pieces": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "placeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "variantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "place": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "placeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "StockPlace",
+                  "namespace": "public"
+                }
+              },
+              "variant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "variantId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Variant",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "lowLevel": {
+                  "column": "low_level"
+                },
+                "pieces": {
+                  "column": "pieces"
+                },
+                "placeId": {
+                  "column": "place_id"
+                },
+                "variantId": {
+                  "column": "variant_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "stock"
+            }
+          },
+          "StockHistory": {
+            "fields": {
+              "change": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "moment": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "piecesAfter": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "placeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StockReason",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "variantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "who": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "stock": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "variantId",
+                    "placeId"
+                  ],
+                  "targetFields": [
+                    "variantId",
+                    "placeId"
+                  ]
+                },
+                "to": {
+                  "model": "Stock",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "change": {
+                  "column": "change"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "moment": {
+                  "column": "moment"
+                },
+                "piecesAfter": {
+                  "column": "pieces_after"
+                },
+                "placeId": {
+                  "column": "place_id"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "variantId": {
+                  "column": "variant_id"
+                },
+                "who": {
+                  "column": "who"
+                }
+              },
+              "namespaceId": "public",
+              "table": "stock_history"
+            }
+          },
+          "StockPlace": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "stock_place"
+            }
+          },
           "Variant": {
             "fields": {
               "code": {
@@ -1671,6 +1940,253 @@
                 }
               ]
             },
+            "stock": {
+              "checks": [
+                {
+                  "expression": "low_level >= 0",
+                  "name": "stock_low_level_ac5445e6",
+                  "prefix": "stock_low_level"
+                },
+                {
+                  "expression": "pieces >= 0",
+                  "name": "stock_pieces_f81a2dc3",
+                  "prefix": "stock_pieces"
+                }
+              ],
+              "columns": {
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "uuidv7()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "low_level": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 2
+                  },
+                  "nullable": false
+                },
+                "pieces": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "place_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "variant_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "stock_place_id_idx_54455a3e"
+                  },
+                  "source": {
+                    "columns": [
+                      "place_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock_place"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "variant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "variant"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "place_id"
+                  ],
+                  "name": "stock_place_id_idx_54455a3e",
+                  "prefix": "stock_place_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "variant_id",
+                    "place_id"
+                  ]
+                }
+              ]
+            },
+            "stock_history": {
+              "checks": [
+                {
+                  "expression": "change <> 0",
+                  "name": "stock_history_change_5b48aa04",
+                  "prefix": "stock_history_change"
+                },
+                {
+                  "expression": "\"reason\" IN ('received', 'damaged', 'counted', 'imported')",
+                  "name": "stock_history_reason_check_5d942833",
+                  "prefix": "stock_history_reason_check"
+                }
+              ],
+              "columns": {
+                "change": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "uuidv7()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "moment": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "pieces_after": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "place_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StockReason",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "variant_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "who": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "variant_id",
+                      "place_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "variant_id",
+                      "place_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "variant_id",
+                    {
+                      "direction": "desc",
+                      "name": "id"
+                    }
+                  ],
+                  "name": "stock_history_variant_id_id_idx_e3ba093a",
+                  "prefix": "stock_history_variant_id_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "stock_place": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "uuidv7()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "variant": {
               "columns": {
                 "code": {
@@ -1773,13 +2289,24 @@
                 }
               ]
             }
+          },
+          "valueSet": {
+            "StockReason": {
+              "kind": "valueSet",
+              "values": [
+                "received",
+                "damaged",
+                "counted",
+                "imported"
+              ]
+            }
           }
         },
         "id": "public",
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6ea1d28c2c2f206eb102ce281320c92975b4044e00cb2a57d5c3c6bb2106b33a"
+    "storageHash": "4076eef94ec0f17382d93beae7a1a3b02193bd1cb6ab43ca92bb95da46b94e4a"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

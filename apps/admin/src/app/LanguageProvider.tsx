@@ -20,7 +20,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   return (
     <ChooseLanguage value={choose}>
-      <IntlProvider locale={language} messages={texts}>
+      {/* A moment is shown by the clock of the person who reads it. */}
+      <IntlProvider locale={language} messages={texts} timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}>
         {children}
       </IntlProvider>
     </ChooseLanguage>

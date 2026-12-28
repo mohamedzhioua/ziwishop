@@ -37,6 +37,7 @@ const kaftan: AdminProduct = {
   texts: names({ ar: 'قفطان', fr: 'Caftan', en: 'Kaftan' }).map((text) => ({ ...text, description: null })),
   colours: [],
   categories: [summer.id],
+  stock: [],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 }

@@ -24,16 +24,16 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has twenty **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+**Today** it has twenty-two **routes**. A route is one thing to ask for, with its address. Two say how the API is:
 `GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Two show
 products to the shop: a list, and one. Six are for products in the admin: a list, one, a new one with `POST`, and with `PUT`
 a save, "show" and "hide". Four are for categories: the tree, a new one, a save of one, a save of the order. Two read and
-save the sizes. Four are for pictures: the admin sends one and takes one away, and each front gets their files.
+save the sizes, two change and show the stock. Four are for pictures: the admin sends and takes away, each front gets files.
 
 ## 2. Modules: what each owns and may use
 
-A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue` and `pricing` are there
-today. Each is made when its step starts, not before. An arrow means "may use":
+A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue`, `pricing` and `stock` are
+there today. Each is made when its step starts, not before. An arrow means "may use":
 
 ```mermaid
 flowchart TB

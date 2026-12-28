@@ -77,6 +77,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       texts: texts({ en: { name: 'Kaftan' } }),
       colours: [],
       categories: [],
+      stock: [],
       currencies,
       mainLanguage: 'en',
     })
@@ -110,6 +111,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       }),
       colours: [],
       categories: [],
+      stock: [],
       currencies,
       mainLanguage: 'en',
     })
@@ -156,6 +158,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
         texts: named[at],
         colours: [],
         categories: [],
+        stock: [],
         currencies,
         mainLanguage: 'en',
       })
@@ -176,6 +179,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
         texts: named[at],
         colours: [],
         categories: [],
+        stock: [],
         currencies,
         mainLanguage: 'en',
       })

@@ -14,7 +14,7 @@ describe('filling in a product', { tags: ['database'] }, () => {
   afterAll(() => app.close())
 
   const rows = async () => {
-    const counts = ['product', 'product_text', 'colour', 'colour_text', 'variant', 'price', 'size'].map(
+    const counts = ['product', 'product_text', 'colour', 'colour_text', 'variant', 'price', 'size', 'stock'].map(
       (table) => `(SELECT count(*)::int FROM ${table}) AS ${table}`,
     )
     return (await database.pool.query<Record<string, number>>(`SELECT ${counts.join(', ')}`)).rows[0]
@@ -53,6 +53,16 @@ describe('filling in a product', { tags: ['database'] }, () => {
     const before = await rows()
     await expect(fillIn(app, named('Cap 2'))).rejects.toThrow(/"Cap 2" is no code/)
     expect(await rows()).toEqual(before)
+  })
+
+  it('gives each variant its stock line, with 0 pieces', async () => {
+    const variants = [variant('LINE-S', 100, 'S'), variant('LINE-M', 100)]
+    await fillIn(app, plainProduct('Line', { colours: [{ texts, variants }] }))
+
+    const { rows: lines } = await database.pool.query<object>(
+      `SELECT code, pieces FROM variant LEFT JOIN stock ON variant_id = variant.id WHERE code LIKE 'LINE-%' ORDER BY code`,
+    )
+    expect(lines).toEqual(['LINE-M', 'LINE-S'].map((code) => ({ code, pieces: 0 })))
   })
 
   it('finds a size that staff wrote in other capitals, and adds no second one', async () => {

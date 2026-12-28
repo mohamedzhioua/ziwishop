@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6ea1d28c2c2f206eb102ce281320c92975b4044e00cb2a57d5c3c6bb2106b33a'>;
+  StorageHashBase<'4076eef94ec0f17382d93beae7a1a3b02193bd1cb6ab43ca92bb95da46b94e4a'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -289,7 +289,18 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly StockHistory: {
+        readonly reason: {
+          readonly output: 'received' | 'damaged' | 'counted' | 'imported';
+          readonly input: 'received' | 'damaged' | 'counted' | 'imported';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -306,7 +317,16 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly stock_history: {
+      readonly reason: {
+        readonly output: 'received' | 'damaged' | 'counted' | 'imported';
+        readonly input: 'received' | 'damaged' | 'counted' | 'imported';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -417,6 +437,32 @@ export namespace Models {
     variants: public_Variant[];
     readonly [RelationKeys]?: 'variants';
   };
+  export type public_Stock = {
+    id: FieldOutputTypes['public']['Stock']['id'];
+    lowLevel: FieldOutputTypes['public']['Stock']['lowLevel'];
+    pieces: FieldOutputTypes['public']['Stock']['pieces'];
+    placeId: FieldOutputTypes['public']['Stock']['placeId'];
+    variantId: FieldOutputTypes['public']['Stock']['variantId'];
+    place: public_StockPlace;
+    variant: public_Variant;
+    readonly [RelationKeys]?: 'place' | 'variant';
+  };
+  export type public_StockHistory = {
+    change: FieldOutputTypes['public']['StockHistory']['change'];
+    id: FieldOutputTypes['public']['StockHistory']['id'];
+    moment: FieldOutputTypes['public']['StockHistory']['moment'];
+    piecesAfter: FieldOutputTypes['public']['StockHistory']['piecesAfter'];
+    placeId: FieldOutputTypes['public']['StockHistory']['placeId'];
+    reason: FieldOutputTypes['public']['StockHistory']['reason'];
+    variantId: FieldOutputTypes['public']['StockHistory']['variantId'];
+    who: FieldOutputTypes['public']['StockHistory']['who'];
+    stock: public_Stock;
+    readonly [RelationKeys]?: 'stock';
+  };
+  export type public_StockPlace = {
+    id: FieldOutputTypes['public']['StockPlace']['id'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Variant = {
     code: FieldOutputTypes['public']['Variant']['code'];
     colourId: FieldOutputTypes['public']['Variant']['colourId'];
@@ -442,6 +488,9 @@ export declare const models: {
     ProductInCategory: Models.public_ProductInCategory;
     ProductText: Models.public_ProductText;
     Size: Models.public_Size;
+    Stock: Models.public_Stock;
+    StockHistory: Models.public_StockHistory;
+    StockPlace: Models.public_StockPlace;
     Variant: Models.public_Variant;
   };
 };
@@ -1001,6 +1050,182 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly stock: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly low_level: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 2>;
+                  };
+                  readonly many: false;
+                };
+                readonly pieces: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly place_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly variant_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['variant_id', 'place_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'stock_place_id_idx_54455a3e';
+                  readonly prefix: 'stock_place_id_idx';
+                  readonly columns: readonly ['place_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock';
+                    readonly columns: readonly ['place_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock_place';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock';
+                    readonly columns: readonly ['variant_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'variant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly stock_history: {
+              columns: {
+                readonly change: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly moment: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly pieces_after: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly place_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly variant_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly who: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'stock_history_variant_id_id_idx_e3ba093a';
+                  readonly prefix: 'stock_history_variant_id_id_idx';
+                  readonly columns: readonly [
+                    'variant_id',
+                    { readonly name: 'id'; readonly direction: 'desc' },
+                  ];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock_history';
+                    readonly columns: readonly ['variant_id', 'place_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock';
+                    readonly columns: readonly ['variant_id', 'place_id'];
+                  };
+                },
+              ];
+            };
+            readonly stock_place: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly variant: {
               columns: {
                 readonly code: {
@@ -1080,6 +1305,12 @@ type ContractBase = Omit<
               ];
             };
           };
+          readonly valueSet: {
+            readonly StockReason: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['received', 'damaged', 'counted', 'imported'];
+            };
+          };
         };
       };
     };
@@ -1116,6 +1347,15 @@ type ContractBase = Omit<
       readonly model: 'ProductText';
     };
     readonly size: { readonly namespace: 'public' & NamespaceId; readonly model: 'Size' };
+    readonly stock: { readonly namespace: 'public' & NamespaceId; readonly model: 'Stock' };
+    readonly stock_history: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'StockHistory';
+    };
+    readonly stock_place: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'StockPlace';
+    };
     readonly variant: { readonly namespace: 'public' & NamespaceId; readonly model: 'Variant' };
   };
   readonly domain: {
@@ -1691,6 +1931,149 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Stock: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly lowLevel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly pieces: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly placeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly variantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly place: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StockPlace';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['placeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly variant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Variant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['variantId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'stock';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly lowLevel: { readonly column: 'low_level' };
+                readonly pieces: { readonly column: 'pieces' };
+                readonly placeId: { readonly column: 'place_id' };
+                readonly variantId: { readonly column: 'variant_id' };
+              };
+            };
+          };
+          readonly StockHistory: {
+            readonly fields: {
+              readonly change: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly moment: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly piecesAfter: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly placeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly variantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly who: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly stock: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Stock';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['variantId', 'placeId'];
+                  readonly targetFields: readonly ['variantId', 'placeId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'stock_history';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly change: { readonly column: 'change' };
+                readonly id: { readonly column: 'id' };
+                readonly moment: { readonly column: 'moment' };
+                readonly piecesAfter: { readonly column: 'pieces_after' };
+                readonly placeId: { readonly column: 'place_id' };
+                readonly reason: { readonly column: 'reason' };
+                readonly variantId: { readonly column: 'variant_id' };
+                readonly who: { readonly column: 'who' };
+              };
+            };
+          };
+          readonly StockPlace: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'stock_place';
+              readonly namespaceId: 'public';
+              readonly fields: { readonly id: { readonly column: 'id' } };
+            };
+          };
           readonly Variant: {
             readonly fields: {
               readonly code: {
@@ -1749,6 +2132,25 @@ type ContractBase = Omit<
               };
             };
           };
+        };
+        readonly enum: {
+          readonly StockReason: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'received'; readonly value: 'received' },
+              { readonly name: 'damaged'; readonly value: 'damaged' },
+              { readonly name: 'counted'; readonly value: 'counted' },
+              { readonly name: 'imported'; readonly value: 'imported' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly StockReason: readonly [
+            { readonly name: 'received'; readonly value: 'received' },
+            { readonly name: 'damaged'; readonly value: 'damaged' },
+            { readonly name: 'counted'; readonly value: 'counted' },
+            { readonly name: 'imported'; readonly value: 'imported' },
+          ];
         };
       };
     };

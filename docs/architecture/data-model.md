@@ -3,8 +3,8 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today the tables of step 1, categories and pictures are there.** One command fills in a product. **Step 2 to step 7** are
-those of [the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
+**Today the tables of step 1, categories, pictures and stock are there.** One command fills in a product. **Step 2 to step 7**
+are those of [the roadmap](../../work/ROADMAP.md). **(proposed)** marks what the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
 here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
@@ -57,13 +57,13 @@ A line that ends in three toes means "many". A ring means "perhaps none".
 A shirt in two colours and three sizes is one product, two colours and six variants. The **variant** is what is sold. Only
 a variant has a price and a stock number, never a product.
 
-| To the product                                                                                         | To one of its colours                               | To a variant: one colour in one size               |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | -------------------------------------------------- |
-| Name and description, in three languages                                                               | Its name, in three languages                        | Its code (SKU)                                     |
-| Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language | Its size                                           |
-| The categories it is in; its collections (step 2)                                                      | Its place among the colours of the product          | Its price in each currency                         |
-| Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text         | Its stock and its low level at each place (step 2) |
-| Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)      | Whether it is for sale                             |
+| To the product                                                                                         | To one of its colours                               | To a variant: one colour in one size      |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | ----------------------------------------- |
+| Name and description, in three languages                                                               | Its name, in three languages                        | Its code (SKU)                            |
+| Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language | Its size                                  |
+| The categories it is in; its collections (step 2)                                                      | Its place among the colours of the product          | Its price in each currency                |
+| Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text         | Its stock and its low level at each place |
+| Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)      | Whether it is for sale                    |
 
 **An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
 lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each
@@ -77,8 +77,7 @@ category gets one at its first save, with the names above it: `women-dresses`. S
 
 **In the shop or not.** A product keeps whether it is shown now, and when it was first shown. So it is not shown yet, in the
 shop, or hidden. A colour of a shown product is in the shop when it has a size for sale with a price, and a picture (step 2):
-that is worked out, not kept. A variant that is no longer sold gets a mark and keeps its code, its prices and its stock
-(step 2).
+that is worked out, not kept. A variant that is no longer sold gets a mark and keeps its code, its prices and its stock.
 
 ### How a price is kept
 
@@ -116,11 +115,11 @@ February. The old price is still there, and the order has its own copy. A wrong 
 
 Three numbers for each variant at each place:
 
-- **Stock:** the pieces that lie there (step 2).
+- **Stock:** the pieces that lie there.
 - **Promised:** those of them that are held for a checkout that has begun, or for an order that is not sent yet (step 3).
 - **Free:** stock minus promised. Only a free piece can be bought.
 
-Beside them stands the **low level** (step 2): with fewer pieces than this, the variant is on the list of low stock.
+Beside them stands the **low level**: with fewer pieces than this, the variant is on the list of low stock (step 2).
 [Orders and stock](order-and-stock.md) says which statement changes which number, and what happens when two people do it
 at once.
 

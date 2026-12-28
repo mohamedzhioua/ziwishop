@@ -48,6 +48,12 @@ import type {
   AdminSizesSaveData,
   AdminSizesSaveErrors,
   AdminSizesSaveResponses,
+  AdminStockChangeData,
+  AdminStockChangeErrors,
+  AdminStockChangeResponses,
+  AdminStockHistoryData,
+  AdminStockHistoryErrors,
+  AdminStockHistoryResponses,
   HealthLiveData,
   HealthLiveErrors,
   HealthLiveResponses,
@@ -273,5 +279,25 @@ export const adminPicturesFile = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminPicturesFileResponses, AdminPicturesFileErrors, ThrowOnError> =>
   (options.client ?? client).get<AdminPicturesFileResponses, AdminPicturesFileErrors, ThrowOnError>({
     url: '/api/admin/pictures/{id}/{width}.webp',
+    ...options,
+  })
+
+export const adminStockChange = <ThrowOnError extends boolean = false>(
+  options: Options<AdminStockChangeData, ThrowOnError>,
+): RequestResult<AdminStockChangeResponses, AdminStockChangeErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminStockChangeResponses, AdminStockChangeErrors, ThrowOnError>({
+    url: '/api/admin/stock/changes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminStockHistory = <ThrowOnError extends boolean = false>(
+  options: Options<AdminStockHistoryData, ThrowOnError>,
+): RequestResult<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError>({
+    url: '/api/admin/stock/{variantId}/history',
     ...options,
   })

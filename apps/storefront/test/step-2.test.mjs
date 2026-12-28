@@ -47,7 +47,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await api.close()
   })
 
-  test('a product that staff type in the admin stands in its list, and keeps its colour, its size, code and price', async () => {
+  test('a product that staff type in the admin stands in its list, and keeps its colour, its size, code, price and pieces', async () => {
     const name = `Kaftan ${word}`
     const page = await staff.newPage()
 
@@ -93,6 +93,28 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
       '59.90',
       '52.00',
     ])
+
+    await page.getByRole('link', { name: 'Stock' }).click()
+    const stock = page.getByRole('region', { name: 'Stock' })
+    await stock.getByRole('radio', { name: 'Received' }).check()
+    await stock.getByRole('textbox', { name: 'Received Navy M' }).fill('12')
+    // A double click brings the delivery in once.
+    await stock.getByRole('button', { name: 'Save' }).dblclick()
+    await stock.getByText('Saved.').waitFor()
+    await page.reload()
+    await stock.getByRole('row', { name: 'M 12' }).waitFor()
+
+    await stock.getByRole('button', { name: 'History Navy M' }).click()
+    const history = page.getByRole('dialog', { name: 'History Navy M' })
+    await history.getByText('Page 1 of 1').waitFor()
+    const [, ...lines] = await history.getByRole('row').all()
+    const [day, ...line] = await lines[0].getByRole('cell').allInnerTexts()
+    assert.deepEqual([lines.length, ...line], [1, 'Received', '+12', '12'])
+    assert.ok(Math.abs(Date.now() - Date.parse(day)) < 10 * 60_000, day)
+    await page.keyboard.press('Escape')
+    await history.waitFor({ state: 'detached' })
+    // The keyboard is on its button again.
+    assert.equal(await stock.locator('button:focus').innerText(), 'History')
   })
 
   test('a product opens in the shop once staff show it. One that they hide before anybody opened it is "not found"', async () => {

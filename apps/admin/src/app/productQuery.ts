@@ -31,7 +31,7 @@ export type SentProduct = Pick<Body, 'texts'> & { colours: SentColour[]; categor
     { id: string; version: number } | { id?: undefined }
   )
 
-const asking = {
+export const asking = {
   // Say at once what is true now; the person can try again.
   retry: false,
   // The API may run on this machine, so ask even when the browser is offline.
@@ -69,7 +69,7 @@ export const mainLanguageQuery = queryOptions({
 })
 
 /** What a page sends about a product goes out one after the other. So the answer that comes last is the newest one. */
-const scope = { id: 'product' }
+export const oneByOne = { id: 'product' }
 
 /** Keeps what the API answered after a change. */
 function keep(kept: AdminProduct, client: QueryClient) {
@@ -107,7 +107,7 @@ export const productSave = mutationOptions({
     return data
   },
   onSuccess: (kept, _sent, _result, { client }) => keep(kept, client),
-  scope,
+  scope: oneByOne,
   networkMode: 'always',
 })
 
@@ -124,6 +124,6 @@ export const productShowOrHide = mutationOptions({
     return data
   },
   onSuccess: (kept, _sent, _result, { client }) => keep(kept, client),
-  scope,
+  scope: oneByOne,
   networkMode: 'always',
 })

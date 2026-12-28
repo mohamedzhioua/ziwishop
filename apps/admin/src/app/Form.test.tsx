@@ -42,6 +42,7 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
     },
   ],
   categories: [],
+  stock: [{ variantId: 'id-1', pieces: 5 }],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 })
@@ -67,12 +68,22 @@ const stored: Record<string, object> = {
   '/api/admin/products': list,
   '/api/admin/products/id-kaftan': product('id-kaftan', 1, 'Kaftan'),
 }
-/** How somebody changes a form, and what then stands there. */
-const typing = { change: () => type('Typed'), shown: () => field().value }
+/** How somebody changes a form, what then stands there, and what the form asks before that is lost. */
+const typing = { change: () => type('Typed'), shown: () => field().value, asks: 'Form.question' } as const
 const sorting = {
   change: () => fireEvent.click(screen.getAllByText('↓')[0]!),
   shown: () => screen.getAllByRole('listitem').map(({ textContent }) => textContent),
-}
+  asks: 'Form.question',
+} as const
+/** The stock is the second form of its page, and an action. Its fields come once somebody has said what happened. */
+const saying = {
+  change: () => {
+    chooseReason()
+    type('Typed', stockField())
+  },
+  shown: () => stockField().value,
+  asks: 'Form.questionAction',
+} as const
 /** Each form of the admin, the page behind it, and what the API answers when it keeps what was typed there. */
 const forms = [
   { ...typing, address: '/products/sizes', back: 'Menu.products', kept: sizes(2, 'Typed') },
@@ -96,6 +107,12 @@ const forms = [
     back: 'Categories.title',
     kept: category('id-new', 1, 'Typed'),
   },
+  {
+    ...saying,
+    address: '/products/id-kaftan#stock',
+    back: 'Menu.products',
+    kept: { lines: [{ variantId: 'id-1', pieces: 6 }] },
+  },
 ] as const
 
 const save = vi.fn<() => Promise<Response>>()
@@ -111,6 +128,8 @@ function close(this: HTMLDialogElement, answer = '') {
 
 beforeEach(() => {
   Object.assign(HTMLDialogElement.prototype, { showModal, close })
+  // The router goes to the part that an address names, such as `#stock`.
+  Element.prototype.scrollIntoView = vi.fn()
   vi.stubGlobal('fetch', ({ method, url }: Request) =>
     method === 'GET' ? Promise.resolve(Response.json(stored[new URL(url).pathname])) : save(),
   )
@@ -135,7 +154,9 @@ function answerLater(answer: object, status = 200) {
 }
 
 const field = () => screen.getAllByRole<HTMLInputElement>('textbox')[0]!
+const stockField = () => screen.getAllByRole<HTMLInputElement>('textbox').at(-1)!
 const type = (value: string, into: HTMLElement = field()) => fireEvent.change(into, { target: { value } })
+const chooseReason = () => fireEvent.click(screen.getAllByRole('radio')[0]!)
 
 /** Opens a form and waits until it is there. */
 async function openForm(address: string, history = createMemoryHistory({ initialEntries: [address] })) {
@@ -149,13 +170,14 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
   const t = createTranslator({ locale: language, messages: languages[language].texts })
   const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
   const title = (name: string) => screen.findByRole('heading', { level: 1, name })
-  const question = () => screen.findByRole('alertdialog', { name: t('Form.question') })
+  const question = (asks: (typeof forms)[number]['asks'] = 'Form.question') =>
+    screen.findByRole('alertdialog', { name: t(asks) })
   const chooseOrders = () => fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
   beforeEach(() => rememberLanguage(language))
 
   test.each(forms)(
     '$address asks at a link and at the menu. Who stays has it still, who leaves goes on',
-    async ({ address, back, change, shown }) => {
+    async ({ address, back, change, shown, asks }) => {
       const router = await openForm(address)
       const before = shown()
       change()
@@ -165,17 +187,17 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
       const goBack = () => fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: t(back) }))
       for (const goAway of [goBack, chooseOrders]) {
         goAway()
-        const answers = within(await question()).getAllByRole('button')
+        const answers = within(await question(asks)).getAllByRole('button')
         expect(answers.map(({ textContent }) => textContent)).toEqual([t('Form.stay'), t('Form.leave')])
 
         press(t('Form.stay'))
         await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-        expect(router.state.location.pathname).toBe(address)
+        expect(router.state.location.href).toBe(address)
         expect(shown()).toEqual(changed)
       }
 
       goBack()
-      await question()
+      await question(asks)
       press(t('Form.leave'))
       await title(t(back))
     },
@@ -183,6 +205,7 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
 
   test.each<[string, () => void | Promise<unknown>]>([
     ['nothing was typed', () => {}],
+    ['only what happened was chosen', chooseReason],
     [
       'what was typed was taken away again',
       () => {
@@ -300,6 +323,18 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
     expect(showModal).not.toHaveBeenCalled()
   })
 
+  test('asks for each of two forms of one page, in its own words', async () => {
+    await openForm('/products/id-kaftan')
+    typing.change()
+    saying.change()
+    chooseOrders()
+    await question()
+    press(t('Form.leave'))
+    await question(saying.asks)
+    press(t('Form.leave'))
+    await title(t('Menu.orders'))
+  })
+
   test('asks when the save it waited for is refused', async () => {
     const fields = [{ field: '/sizes/0/name', code: 'taken' as const }]
     const problem: ProblemDetails = { type: '/problems/refused', title: '', status: 409, detail: '', fields }
@@ -316,6 +351,24 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
     await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
     expect([field().value, field().ariaInvalid]).toEqual(['Typed', 'true'])
   })
+})
+
+test.each(forms)('$address sends one save when "Save" is pressed twice at once', async ({ address, kept, change }) => {
+  const { Form } = languages.en.texts
+  const arrive = answerLater(kept)
+  rememberLanguage('en')
+  await openForm(address)
+  change()
+  const button = screen.getByRole('button', { name: Form.save })
+  // Both in one moment: the page is not drawn again between them, and the button still stands there.
+  act(() => {
+    button.click()
+    button.click()
+  })
+  await screen.findByText(Form.saving)
+  await arrive()
+  await vi.waitFor(() => expect(screen.queryByText(Form.saving)).toBeNull())
+  expect(save).toHaveBeenCalledTimes(1)
 })
 
 test('the browser asks at a new load and when the tab is closed, only while something is not saved', async () => {

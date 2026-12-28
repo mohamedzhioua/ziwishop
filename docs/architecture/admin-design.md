@@ -19,17 +19,17 @@ and the one form that every list and every page of a single thing has.
 
 `src/app/menu.ts` lists the eight entries of the menu, and `src/routes/` has one file for each page.
 
-| Page                                    | What it shows                                                                                                                                                                                                                                          | Step        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| Home                                    | Whether the API runs. Later the work to do and four numbers                                                                                                                                                                                            | today       |
-| Products                                | Every product with its colours, sizes, codes, the prices in each currency, and whether it is in the shop                                                                                                                                               | today       |
-| One product, and a new one              | Reached from Products: its name and its description in three languages; once it is saved, its categories, and its colours in their order, with size, code and a price in each currency, and "Show in the shop". From step 2 on also pictures and stock | today, 2    |
-| Sizes                                   | Reached from Products: the sizes that all products share, in their order                                                                                                                                                                               | today       |
-| Low stock, export and import            | Reached from Products: what has too few pieces; a file with all products                                                                                                                                                                               | 2           |
-| Categories, one category, and a new one | Reached from Content: the tree with the order of each level; the name of one category in three languages, and the one it stands under                                                                                                                  | today       |
-| Orders, one order, customers, settings  | What a purchase needs                                                                                                                                                                                                                                  | 3           |
-| Content                                 | The way to the categories. Later collections, size guides and the bar on top, then the home page, menus, pages and looks                                                                                                                               | today, 2, 6 |
-| Discounts, reports                      | Codes and sale prices; what Reports shows is open                                                                                                                                                                                                      | 6           |
+| Page                                    | What it shows                                                                                                                                                                                                                                                                               | Step        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Home                                    | Whether the API runs. Later the work to do and four numbers                                                                                                                                                                                                                                 | today       |
+| Products                                | Every product with its colours, sizes, codes, the prices in each currency, and whether it is in the shop                                                                                                                                                                                    | today       |
+| One product, and a new one              | Reached from Products: its name and its description in three languages; once it is saved, its categories, and its colours in their order, with size, code and a price in each currency, whether it is in the shop, and how many pieces there are of each size. From step 2 on also pictures | today, 2    |
+| Sizes                                   | Reached from Products: the sizes that all products share, in their order                                                                                                                                                                                                                    | today       |
+| Low stock, export and import            | Reached from Products: what has too few pieces; a file with all products                                                                                                                                                                                                                    | 2           |
+| Categories, one category, and a new one | Reached from Content: the tree with the order of each level; the name of one category in three languages, and the one it stands under                                                                                                                                                       | today       |
+| Orders, one order, customers, settings  | What a purchase needs                                                                                                                                                                                                                                                                       | 3           |
+| Content                                 | The way to the categories. Later collections, size guides and the bar on top, then the home page, menus, pages and looks                                                                                                                                                                    | today, 2, 6 |
+| Discounts, reports                      | Codes and sale prices; what Reports shows is open                                                                                                                                                                                                                                           | 6           |
 
 A page that is not built yet stands in the menu and says in one sentence which step builds it. Content says that of the rest
 of it. A page that is reached from another one, such as one product, has no entry in the menu.
@@ -40,14 +40,14 @@ of it. A page that is reached from another one, such as one product, has no entr
    and "back" works.
 2. The route hands the page number on and judges nothing. **Only the API does.**
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked and what is saved:
-   `productsQuery.ts`, `productQuery.ts`, `categoriesQuery.ts`, `sizesQuery.ts`.
+   `productsQuery.ts`, `productQuery.ts`, `categoriesQuery.ts`, `sizesQuery.ts`, `stockQuery.ts`.
 4. Every question and every save goes through the contract client and `src/lib/api.ts`. After five seconds without an answer
    it ends. A picture and a file with products get sixty (step 2).
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
    After a save it keeps what the API answered, and forgets the list that names the same thing. So nobody sees an old name
    there.
-6. The page turns facts into text: a name in the language of the reader, a price in `src/lib/price.ts`. The same file reads
-   the price that staff type.
+6. The page turns facts into text: a name in the language of the reader, a price in `src/lib/price.ts`, pieces in
+   `src/lib/pieces.ts`. The same two files read what staff type. A moment is shown by the clock of the reader.
 
 ## 4. Every list has this form
 
@@ -96,8 +96,18 @@ tree of the categories and one category use both: `ProductPage.tsx`, `SizesPage.
 - **A new product needs only its name,** and so does a new category. The first save keeps it. Then its own page takes the
   place of the empty form, begins at the title and says what is missing. "Back" leads to the list, or to the tree.
 - **A bar to save** appears as soon as something was changed, and stays in sight on a long page: `src/app/SaveBar.tsx`. One
-  save carries the whole thing. Only what has a moment of its own is an action beside it: "Show in the shop" and "Hide", and
-  from step 2 on a picture and a change of stock.
+  save carries the whole thing. Only what has a moment of its own is an action beside it: "Show in the shop" and "Hide", a
+  change of stock, and from step 2 on a picture.
+- **An action where something is typed is a form of its own** under the first one, with its own bar and its own answer:
+  `ProductStock.tsx`. It leaves alone what is typed in the first form, and "Discard changes" of the one keeps what stands in
+  the other. What a page sends goes out one after the other. A link at the top leads to it, because on a phone the first
+  form is long.
+- **A change of stock** begins with what happened: received, damaged or counted. Then each size of each colour has a field,
+  also one that is no longer sold. It says so, and its pieces are still there. One save writes all the numbers that were
+  typed. So a delivery in five sizes is one reason and five numbers. A count is compared with the number that stood there
+  when it was typed. When that one has changed, its field says the new number, the others stay, and a second save counts
+  against it.
+- **What happened to one size** opens in a window over the page, ten lines at a time: when, what, the change, the pieces after.
 - **What was typed** is a whole copy that begins with the first change. Until then the page shows what the API says. While it
   is being saved nothing can be changed. "Discard changes" throws the copy away and asks the API again, and the keyboard
   begins again at the title.
@@ -106,7 +116,8 @@ tree of the categories and one category use both: `ProductPage.tsx`, `SizesPage.
   and when the tab is closed, the browser asks in its own words. Nobody is asked who loses nothing: after a save, after
   "Discard changes", when a text was taken away again, when the same price was typed again, at a link that opens a new tab.
 - **Whoever leaves while a save is on its way** waits for its answer. Once it is kept they go on, also from a new product:
-  its own page does not open then. When it is refused, or no answer comes, the form asks.
+  its own page does not open then. When it is refused, or no answer comes, the form asks. Two forms of one page ask one
+  after the other, each in its own words.
 - **Texts stand under each other in the three languages,** the main one first. The name in that one must be there. Each field
   (`TextField.tsx`) has the language and the direction of its text, and a missing one is marked here and in the list.
 - **Rows whose order staff choose,** such as sizes, colours and the categories of one level, have the buttons of
@@ -143,22 +154,24 @@ tree of the categories and one category use both: `ProductPage.tsx`, `SizesPage.
 
 **What the bar says:**
 
-| What happens                     | The line says                                                                                                | Its buttons                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| Something was changed            | Nothing                                                                                                      | Save, Discard changes                    |
-| The save is on its way           | Saving…                                                                                                      | None                                     |
-| It was saved                     | Saved.                                                                                                       | None                                     |
-| The API refuses a value          | Not saved. Correct the marked fields.                                                                        | Save, Discard changes                    |
-| Somebody else saved meanwhile    | Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.    | Discard changes and open the new version |
-| No answer, or a fault of the API | It is not certain that this was saved. What you typed is still here. Save again.                             | Save, Discard changes                    |
-| The same, for a new product      | It is not certain that this was saved. What you typed is still here. Look in the list before you save again. | Save, Discard changes                    |
+| What happens                     | The line says                                                                                                             | Its buttons                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Something was changed            | Nothing                                                                                                                   | Save, Discard changes                    |
+| The save is on its way           | Saving…                                                                                                                   | None                                     |
+| It was saved                     | Saved.                                                                                                                    | None                                     |
+| The API refuses a value          | Not saved. Correct the marked fields.                                                                                     | Save, Discard changes                    |
+| Somebody else saved meanwhile    | Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.                 | Discard changes and open the new version |
+| The same, for a count            | Not saved. Correct the marked fields.                                                                                     | Save, Discard changes                    |
+| No answer, or a fault of the API | It is not certain that this was saved. What you typed is still here. Save again.                                          | Save, Discard changes                    |
+| The same, for a new product      | It is not certain that this was saved. What you typed is still here. Look in the list before you save again.              | Save, Discard changes                    |
+| The same, for a change of stock  | It is not certain that this was saved. What you typed is still here. Look in the history of a size before you save again. | Save, Discard changes                    |
 
 ## 6. When the API refuses a value
 
 The API answers with the name of each wrong value and a code ([the codes](../reference/problem-codes.md)). The codes are a closed
 list in the contract. `src/messages/` has words for each code in three languages, and the type check stops when a new code has
-none. Where they do not say what to do, a field has a sentence of its own: for a price, a name, the code of a variant and the
-place of a category.
+none. Where they do not say what to do, a field has a sentence of its own: for a price, a name, a count, the code of a variant
+and the place of a category.
 
 A value that is not well formed and a value that a rule refuses come in the same list of fields. So one small function reads
 both: `src/lib/wrongFields.ts`. A list shows them in its status line, such as the number of the page in its address. A form

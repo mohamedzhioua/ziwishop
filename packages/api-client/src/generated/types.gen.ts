@@ -250,6 +250,14 @@ export type Colour = {
   variants: Array<Variant>
 }
 
+export type StockLine = {
+  variantId: string
+  /**
+   * How many pieces of it are there. 0: none.
+   */
+  pieces: number
+}
+
 export type AdminProduct = {
   id: string
   /**
@@ -272,6 +280,10 @@ export type AdminProduct = {
    * The ids of the categories that staff put it in. It is under those above them as well.
    */
   categories: Array<string>
+  /**
+   * The pieces of each variant above. They change with a route of their own, never with a save.
+   */
+  stock: Array<StockLine>
   /**
    * A save gives each variant a price in each of them.
    */
@@ -340,6 +352,41 @@ export type AdminPicture = {
   height: number
 }
 
+export type StockLines = {
+  lines: Array<StockLine>
+}
+
+export type StockReason = 'received' | 'damaged' | 'counted' | 'imported'
+
+export type StockHistoryLine = {
+  moment: string
+  reason: StockReason
+  /**
+   * How many more, or with a minus how many fewer. Never 0.
+   */
+  change: number
+  /**
+   * How many pieces there were after it.
+   */
+  piecesAfter: number
+}
+
+export type StockHistory = {
+  page: number
+  /**
+   * The most lines on a page.
+   */
+  size: number
+  /**
+   * The lines on all pages together.
+   */
+  total: number
+  /**
+   * The newest first.
+   */
+  lines: Array<StockHistoryLine>
+}
+
 export type FieldCode =
   | 'missing'
   | 'unknown'
@@ -350,6 +397,7 @@ export type FieldCode =
   | 'taken'
   | 'changed'
   | 'not-a-picture'
+  | 'not-enough'
   | 'not-valid'
 
 export type WrongField = {
@@ -964,3 +1012,73 @@ export type AdminPicturesFileResponses = {
 }
 
 export type AdminPicturesFileResponse = AdminPicturesFileResponses[keyof AdminPicturesFileResponses]
+
+export type AdminStockChangeData = {
+  body:
+    | {
+        reason: 'received' | 'damaged'
+        lines: Array<{
+          variantId: string
+          pieces: number
+        }>
+      }
+    | {
+        reason: 'counted'
+        lines: Array<{
+          variantId: string
+          pieces: number
+          seen: number
+        }>
+      }
+  path?: never
+  query?: never
+  url: '/api/admin/stock/changes'
+}
+
+export type AdminStockChangeErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminStockChangeError = AdminStockChangeErrors[keyof AdminStockChangeErrors]
+
+export type AdminStockChangeResponses = {
+  /**
+   * The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`).
+   */
+  200: StockLines
+}
+
+export type AdminStockChangeResponse = AdminStockChangeResponses[keyof AdminStockChangeResponses]
+
+export type AdminStockHistoryData = {
+  body?: never
+  path: {
+    variantId: string
+  }
+  query?: {
+    page?: number
+    size?: number
+  }
+  url: '/api/admin/stock/{variantId}/history'
+}
+
+export type AdminStockHistoryErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminStockHistoryError = AdminStockHistoryErrors[keyof AdminStockHistoryErrors]
+
+export type AdminStockHistoryResponses = {
+  /**
+   * What happened to the stock of one variant.
+   */
+  200: StockHistory
+}
+
+export type AdminStockHistoryResponse = AdminStockHistoryResponses[keyof AdminStockHistoryResponses]

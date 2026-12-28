@@ -1,5 +1,5 @@
 // The way of a product from the form into PostgreSQL and back: its texts, its colours, their sizes, its version, a refusal
-// at its field, and into the shop and out of it. No answer of the API is written by hand here.
+// at its field, into the shop and out of it, and its pieces. No answer of the API is written by hand here.
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import {
@@ -8,6 +8,8 @@ import {
   adminProductsOne,
   adminProductsSave,
   adminSizesSave,
+  adminStockChange,
+  adminStockHistory,
 } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -174,6 +176,36 @@ describe(
       await press(t('InShop.show'))
       expect(await screen.findByText(t('InShop.needsColour'))).toBeDefined()
       expect((await kept()).state).toBe('hidden')
+
+      // Its last size is no longer sold, and its pieces are still there. What happens to them is no save of the product.
+      const { version: saved, stock: lines } = await kept()
+      const { variantId } = lines[0]!
+      expect(lines).toEqual([{ variantId, pieces: 0 }])
+      const stock = within(await screen.findByRole('region', { name: t('Stock.title') }))
+      const say = (reason: 'received' | 'counted', pieces: string) => {
+        fireEvent.click(stock.getByRole('radio', { name: t(`Stock.${reason}`) }))
+        const name = `${t(`Stock.${reason}`)} White S`
+        fireEvent.change(stock.getByRole('textbox', { name }), { target: { value: pieces } })
+        saveStock()
+      }
+      const saveStock = () => fireEvent.click(stock.getByRole('button', { name: t('Form.save') }))
+      say('received', '5')
+      await stock.findByText(t('Form.saved'))
+      expect(stock.getByRole('cell', { name: '5' })).toBeDefined()
+
+      const damaged = { reason: 'damaged' as const, lines: [{ variantId, pieces: 2 }] }
+      await adminStockChange({ client: api, body: damaged, throwOnError: true })
+      say('counted', '4')
+      await stock.findByText(t('Stock.changed', { pieces: '3' }))
+      saveStock()
+      await stock.findByText(t('Form.saved'))
+      expect(await kept()).toMatchObject({ version: saved, stock: [{ variantId, pieces: 4 }] })
+      const { data: history } = await adminStockHistory({ client: api, path: { variantId }, throwOnError: true })
+      expect(history.lines).toMatchObject([
+        { reason: 'counted', change: 1, piecesAfter: 4 },
+        { reason: 'damaged', change: -2, piecesAfter: 3 },
+        { reason: 'received', change: 5, piecesAfter: 5 },
+      ])
     })
   },
 )

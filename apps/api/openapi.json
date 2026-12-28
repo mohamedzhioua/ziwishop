@@ -749,6 +749,121 @@
         },
         "tags": ["AdminPictures"]
       }
+    },
+    "/api/admin/stock/changes": {
+      "post": {
+        "operationId": "AdminStock_change",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "reason": { "type": "string", "enum": ["received", "damaged"] },
+                      "lines": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "variantId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "pieces": { "type": "integer", "minimum": 1, "maximum": 1000000 }
+                          },
+                          "required": ["variantId", "pieces"]
+                        }
+                      }
+                    },
+                    "required": ["reason", "lines"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "reason": { "type": "string", "enum": ["counted"] },
+                      "lines": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "variantId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "pieces": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                            "seen": { "type": "integer", "minimum": 0, "maximum": 1000000 }
+                          },
+                          "required": ["variantId", "pieces", "seen"]
+                        }
+                      }
+                    },
+                    "required": ["reason", "lines"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StockLines" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminStock"]
+      }
+    },
+    "/api/admin/stock/{variantId}/history": {
+      "get": {
+        "operationId": "AdminStock_history",
+        "parameters": [
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What happened to the stock of one variant.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StockHistory" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminStock"]
+      }
     }
   },
   "info": { "title": "ZiwiShop API", "description": "", "version": "0.2.0", "contact": {} },
@@ -1060,6 +1175,14 @@
         },
         "required": ["id", "missing", "texts", "variants"]
       },
+      "StockLine": {
+        "type": "object",
+        "properties": {
+          "variantId": { "type": "string", "format": "uuid" },
+          "pieces": { "type": "integer", "example": 5, "description": "How many pieces of it are there. 0: none." }
+        },
+        "required": ["variantId", "pieces"]
+      },
       "AdminProduct": {
         "type": "object",
         "properties": {
@@ -1088,6 +1211,11 @@
             "type": "array",
             "items": { "type": "string", "format": "uuid" }
           },
+          "stock": {
+            "description": "The pieces of each variant above. They change with a route of their own, never with a save.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StockLine" }
+          },
           "currencies": {
             "type": "array",
             "description": "A save gives each variant a price in each of them.",
@@ -1098,7 +1226,7 @@
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "state", "texts", "colours", "categories", "currencies", "mainLanguage"]
+        "required": ["id", "version", "state", "texts", "colours", "categories", "stock", "currencies", "mainLanguage"]
       },
       "Size": {
         "type": "object",
@@ -1184,6 +1312,40 @@
         },
         "required": ["id", "width", "height"]
       },
+      "StockLines": {
+        "type": "object",
+        "properties": { "lines": { "type": "array", "items": { "$ref": "#/components/schemas/StockLine" } } },
+        "required": ["lines"]
+      },
+      "StockReason": { "type": "string", "enum": ["received", "damaged", "counted", "imported"] },
+      "StockHistoryLine": {
+        "type": "object",
+        "properties": {
+          "moment": { "type": "string", "format": "date-time" },
+          "reason": { "allOf": [{ "$ref": "#/components/schemas/StockReason" }] },
+          "change": {
+            "type": "integer",
+            "example": -2,
+            "description": "How many more, or with a minus how many fewer. Never 0."
+          },
+          "piecesAfter": { "type": "integer", "example": 3, "description": "How many pieces there were after it." }
+        },
+        "required": ["moment", "reason", "change", "piecesAfter"]
+      },
+      "StockHistory": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most lines on a page." },
+          "total": { "type": "integer", "example": 60, "description": "The lines on all pages together." },
+          "lines": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StockHistoryLine" }
+          }
+        },
+        "required": ["page", "size", "total", "lines"]
+      },
       "FieldCode": {
         "type": "string",
         "enum": [
@@ -1196,6 +1358,7 @@
           "taken",
           "changed",
           "not-a-picture",
+          "not-enough",
           "not-valid"
         ]
       },

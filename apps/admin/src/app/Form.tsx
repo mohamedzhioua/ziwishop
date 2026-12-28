@@ -1,7 +1,7 @@
 import { useMutation, type UseMutationOptions } from '@tanstack/react-query'
 import { useBlocker, type ShouldBlockFn } from '@tanstack/react-router'
 import type { WrongField } from '@ziwishop/api-client'
-import { useEffect, useEffectEvent, useState, type ReactNode, type SubmitEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { wrongFields } from '../lib/wrongFields'
 import { LeaveQuestion } from './LeaveQuestion'
 import { SaveBar } from './SaveBar'
@@ -24,7 +24,11 @@ interface Props<Values, Kept> {
   saving: UseMutationOptions<Kept, Error, Values>
   /** Whether the API does not know it yet. */
   isNew?: boolean
+  /** Whether it says what happened, and not how something is from now on. Sent twice, it would happen twice. */
+  isAction?: boolean
   onSaved?: (kept: Kept) => void
+  /** Puts what the API holds by now into what was typed, after it refused that. */
+  renew?: (typed: Values, refused: WrongField[]) => Values
   /** Throws away what was typed and opens what the API holds now. */
   onDiscard: () => void
   /** How wide the form is. */
@@ -53,8 +57,10 @@ const asText = (values: unknown) =>
  * was typed is lost.
  */
 export function Form<Values, Kept>(props: Props<Values, Kept>) {
-  const { stored, saving, isNew, onSaved, onDiscard, className, children } = props
+  const { stored, saving, isNew, isAction, onSaved, renew, onDiscard, className, children } = props
   const save = useMutation(saving)
+  // True from the press on. `save` says so only at the next drawing, and a double click can be faster than that.
+  const sending = useRef(false)
   // The whole thing as somebody typed it. As long as nobody has, the form shows what the API says.
   const [typed, setTyped] = useState<Values>()
   const unsaved = typed !== undefined && asText(typed) !== asText(stored)
@@ -70,8 +76,17 @@ export function Form<Values, Kept>(props: Props<Values, Kept>) {
 
   function send(event: SubmitEvent) {
     event.preventDefault()
-    if (typed === undefined || save.isPending) return
-    save.mutate(typed, { onSuccess: () => setTyped(undefined) })
+    if (typed === undefined || sending.current) return
+    sending.current = true
+    save.mutate(typed, {
+      onSuccess: () => setTyped(undefined),
+      onError: (error) => {
+        if (renew) setTyped(renew(typed, wrongFields(error)))
+      },
+      onSettled: () => {
+        sending.current = false
+      },
+    })
   }
 
   // What comes after a save waits until nothing is typed any more, or it would be held back too. The page that somebody
@@ -100,11 +115,11 @@ export function Form<Values, Kept>(props: Props<Values, Kept>) {
             unsaved,
           })}
         </div>
-        <SaveBar save={save} typed={typed !== undefined} isNew={isNew} onDiscard={onDiscard} />
+        <SaveBar save={save} typed={typed !== undefined} isNew={isNew} isAction={isAction} onDiscard={onDiscard} />
       </form>
       {/* A save that is on its way answers first. Once it is kept, nothing is lost and there is nothing to ask. */}
       {leaving.status === 'blocked' && unsaved && !save.isPending && (
-        <LeaveQuestion onStay={leaving.reset} onLeave={leaving.proceed} />
+        <LeaveQuestion isAction={isAction} onStay={leaving.reset} onLeave={leaving.proceed} />
       )}
     </>
   )
