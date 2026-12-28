@@ -40,6 +40,7 @@ a test or an answer say **Proposed**.
 | 0030 | [Lists, menu and bar of the shop](0030-lists-menu-and-bar.md)                            | Accepted |
 | 0031 | [A real browser in the tests](0031-a-real-browser-in-the-tests.md)                       | Accepted |
 | 0032 | [Countries: chosen first, each with its own prices](0032-countries-chosen-first.md)      | Accepted |
+| 0033 | [The owner's yes in a plan](0033-the-yes-in-a-plan.md)                                   | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
 [owner decisions](../client-decisions/).

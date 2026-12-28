@@ -6,7 +6,7 @@ Needs: S9, S16, S19, S22, B1, B2, B4, B5, B8, B9, D5, D6, D7, D8, D9, D14, D17, 
 
 Branch:
 
-Nothing here is built before the owner fills `Approved:`.
+Nothing here is built before the owner's yes stands in `Approved:`.
 
 - **Step:** 3 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plan 02, and two pages to come in `docs/architecture/` (the rest of the one on orders and stock, and one on sign-in and rights). Q1 is answered (owner decision 0008, decision 0032)

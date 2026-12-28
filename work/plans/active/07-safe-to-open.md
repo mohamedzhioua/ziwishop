@@ -6,7 +6,7 @@ Needs: A3, A6, A7, A8, D18, D19, D21, R8
 
 Branch:
 
-Nothing here is built before the owner fills `Approved:`.
+Nothing here is built before the owner's yes stands in `Approved:`.
 
 - **Step:** 7 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plans 01 to 06, and three facts from the owner: that the name is free (Q6), the two addresses (Q10), and how many visitors to test with (Q11). Q1 is answered (owner decision 0008, decision 0032)

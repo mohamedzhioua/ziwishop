@@ -28,6 +28,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 - Plan [10: The check on GitHub, and the plan for our server](plans/done/10-devops-base.md)
 - Plan [11: One structure, the missing pages, and releases](plans/done/11-structure-and-releases.md)
 - Ticket [001: Files the safety guard did not let the agents write](tickets/done/001-guarded-files.md)
+- Ticket [004: one word from the owner, and the work goes on](tickets/done/004-build-next.md)
 
 ## Needs
 
