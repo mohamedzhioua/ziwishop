@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3f1cb5c7f688b33d9b4c1471c0b48a335b882dde321ad1291b88ed4768e2a90a'>;
+  StorageHashBase<'131470a457a7d673a36cb9c68392089eab735621483125b7208effa64b243fb5'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -389,6 +389,30 @@ export namespace Models {
     product: public_Product;
     readonly [RelationKeys]?: 'product';
   };
+  export type public_Measure = {
+    id: FieldOutputTypes['public']['Measure']['id'];
+    place: FieldOutputTypes['public']['Measure']['place'];
+    sizeGuideId: FieldOutputTypes['public']['Measure']['sizeGuideId'];
+    measurements: public_Measurement[];
+    sizeGuide: public_SizeGuide;
+    texts: public_MeasureText[];
+    readonly [RelationKeys]?: 'measurements' | 'sizeGuide' | 'texts';
+  };
+  export type public_MeasureText = {
+    language: FieldOutputTypes['public']['MeasureText']['language'];
+    measureId: FieldOutputTypes['public']['MeasureText']['measureId'];
+    name: FieldOutputTypes['public']['MeasureText']['name'];
+    measure: public_Measure;
+    readonly [RelationKeys]?: 'measure';
+  };
+  export type public_Measurement = {
+    measureId: FieldOutputTypes['public']['Measurement']['measureId'];
+    millimetres: FieldOutputTypes['public']['Measurement']['millimetres'];
+    sizeId: FieldOutputTypes['public']['Measurement']['sizeId'];
+    measure: public_Measure;
+    size: public_Size;
+    readonly [RelationKeys]?: 'measure' | 'size';
+  };
   export type public_Picture = {
     colourId: FieldOutputTypes['public']['Picture']['colourId'];
     height: FieldOutputTypes['public']['Picture']['height'];
@@ -421,12 +445,14 @@ export namespace Models {
     id: FieldOutputTypes['public']['Product']['id'];
     isShown: FieldOutputTypes['public']['Product']['isShown'];
     origin: FieldOutputTypes['public']['Product']['origin'];
+    sizeGuideId: FieldOutputTypes['public']['Product']['sizeGuideId'];
     version: FieldOutputTypes['public']['Product']['version'];
     categories: public_ProductInCategory[];
     colours: public_Colour[];
     fabric: public_Fabric[];
+    sizeGuide: public_SizeGuide | null;
     texts: public_ProductText[];
-    readonly [RelationKeys]?: 'categories' | 'colours' | 'fabric' | 'texts';
+    readonly [RelationKeys]?: 'categories' | 'colours' | 'fabric' | 'sizeGuide' | 'texts';
   };
   export type public_ProductInCategory = {
     categoryId: FieldOutputTypes['public']['ProductInCategory']['categoryId'];
@@ -449,9 +475,24 @@ export namespace Models {
     name: FieldOutputTypes['public']['Size']['name'];
     place: FieldOutputTypes['public']['Size']['place'];
     version: FieldOutputTypes['public']['Size']['version'];
+    measurements: public_Measurement[];
     models: public_Colour[];
     variants: public_Variant[];
-    readonly [RelationKeys]?: 'models' | 'variants';
+    readonly [RelationKeys]?: 'measurements' | 'models' | 'variants';
+  };
+  export type public_SizeGuide = {
+    id: FieldOutputTypes['public']['SizeGuide']['id'];
+    version: FieldOutputTypes['public']['SizeGuide']['version'];
+    measures: public_Measure[];
+    texts: public_SizeGuideText[];
+    readonly [RelationKeys]?: 'measures' | 'texts';
+  };
+  export type public_SizeGuideText = {
+    language: FieldOutputTypes['public']['SizeGuideText']['language'];
+    name: FieldOutputTypes['public']['SizeGuideText']['name'];
+    sizeGuideId: FieldOutputTypes['public']['SizeGuideText']['sizeGuideId'];
+    sizeGuide: public_SizeGuide;
+    readonly [RelationKeys]?: 'sizeGuide';
   };
   export type public_Stock = {
     id: FieldOutputTypes['public']['Stock']['id'];
@@ -498,6 +539,9 @@ export declare const models: {
     Colour: Models.public_Colour;
     ColourText: Models.public_ColourText;
     Fabric: Models.public_Fabric;
+    Measure: Models.public_Measure;
+    MeasureText: Models.public_MeasureText;
+    Measurement: Models.public_Measurement;
     Picture: Models.public_Picture;
     PictureText: Models.public_PictureText;
     Price: Models.public_Price;
@@ -505,6 +549,8 @@ export declare const models: {
     ProductInCategory: Models.public_ProductInCategory;
     ProductText: Models.public_ProductText;
     Size: Models.public_Size;
+    SizeGuide: Models.public_SizeGuide;
+    SizeGuideText: Models.public_SizeGuideText;
     Stock: Models.public_Stock;
     StockHistory: Models.public_StockHistory;
     StockPlace: Models.public_StockPlace;
@@ -803,6 +849,150 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly measure: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly place: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly size_guide_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'measure_size_guide_id_idx_b4a88de8';
+                  readonly prefix: 'measure_size_guide_id_idx';
+                  readonly columns: readonly ['size_guide_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measure';
+                    readonly columns: readonly ['size_guide_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size_guide';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly measure_text: {
+              columns: {
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly measure_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['measure_id', 'language'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measure_text';
+                    readonly columns: readonly ['measure_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measure';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly measurement: {
+              columns: {
+                readonly measure_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly millimetres: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly size_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['measure_id', 'size_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'measurement_size_id_idx_6a72a89a';
+                  readonly prefix: 'measurement_size_id_idx';
+                  readonly columns: readonly ['size_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measurement';
+                    readonly columns: readonly ['size_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measurement';
+                    readonly columns: readonly ['measure_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measure';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly picture: {
               columns: {
                 readonly colour_id: {
@@ -1004,6 +1194,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly size_guide_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly version: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1017,8 +1213,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'product_size_guide_id_idx_b4a88de8';
+                  readonly prefix: 'product_size_guide_id_idx';
+                  readonly columns: readonly ['size_guide_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product';
+                    readonly columns: readonly ['size_guide_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size_guide';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly product_in_category: {
               columns: {
@@ -1159,6 +1375,70 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['name'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly size_guide: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly size_guide_text: {
+              columns: {
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly size_guide_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['size_guide_id', 'language'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size_guide_text';
+                    readonly columns: readonly ['size_guide_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size_guide';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly stock: {
               columns: {
@@ -1442,6 +1722,15 @@ type ContractBase = Omit<
       readonly model: 'ColourText';
     };
     readonly fabric: { readonly namespace: 'public' & NamespaceId; readonly model: 'Fabric' };
+    readonly measure: { readonly namespace: 'public' & NamespaceId; readonly model: 'Measure' };
+    readonly measure_text: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MeasureText';
+    };
+    readonly measurement: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Measurement';
+    };
     readonly picture: { readonly namespace: 'public' & NamespaceId; readonly model: 'Picture' };
     readonly picture_text: {
       readonly namespace: 'public' & NamespaceId;
@@ -1458,6 +1747,14 @@ type ContractBase = Omit<
       readonly model: 'ProductText';
     };
     readonly size: { readonly namespace: 'public' & NamespaceId; readonly model: 'Size' };
+    readonly size_guide: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SizeGuide';
+    };
+    readonly size_guide_text: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SizeGuideText';
+    };
     readonly stock: { readonly namespace: 'public' & NamespaceId; readonly model: 'Stock' };
     readonly stock_history: {
       readonly namespace: 'public' & NamespaceId;
@@ -1751,6 +2048,154 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Measure: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly place: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sizeGuideId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly measurements: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Measurement';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['measureId'];
+                };
+              };
+              readonly sizeGuide: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SizeGuide';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sizeGuideId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly texts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MeasureText';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['measureId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'measure';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly place: { readonly column: 'place' };
+                readonly sizeGuideId: { readonly column: 'size_guide_id' };
+              };
+            };
+          };
+          readonly MeasureText: {
+            readonly fields: {
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly measureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly measure: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Measure';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['measureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'measure_text';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly language: { readonly column: 'language' };
+                readonly measureId: { readonly column: 'measure_id' };
+                readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly Measurement: {
+            readonly fields: {
+              readonly measureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly millimetres: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sizeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly measure: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Measure';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['measureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly size: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Size' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sizeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'measurement';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly measureId: { readonly column: 'measure_id' };
+                readonly millimetres: { readonly column: 'millimetres' };
+                readonly sizeId: { readonly column: 'size_id' };
+              };
+            };
+          };
           readonly Picture: {
             readonly fields: {
               readonly colourId: {
@@ -1929,6 +2374,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly sizeGuideId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly version: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1968,6 +2417,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['productId'];
                 };
               };
+              readonly sizeGuide: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SizeGuide';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['sizeGuideId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly texts: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1989,6 +2450,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly isShown: { readonly column: 'is_shown' };
                 readonly origin: { readonly column: 'origin' };
+                readonly sizeGuideId: { readonly column: 'size_guide_id' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -2108,6 +2570,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly measurements: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Measurement';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sizeId'];
+                };
+              };
               readonly models: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2139,6 +2612,89 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly place: { readonly column: 'place' };
                 readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly SizeGuide: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly measures: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Measure';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sizeGuideId'];
+                };
+              };
+              readonly texts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SizeGuideText';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sizeGuideId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'size_guide';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly SizeGuideText: {
+            readonly fields: {
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sizeGuideId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly sizeGuide: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SizeGuide';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sizeGuideId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'size_guide_text';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly language: { readonly column: 'language' };
+                readonly name: { readonly column: 'name' };
+                readonly sizeGuideId: { readonly column: 'size_guide_id' };
               };
             };
           };

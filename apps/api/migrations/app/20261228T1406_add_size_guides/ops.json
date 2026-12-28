@@ -1,0 +1,766 @@
+[
+  {
+    "id": "table.measure",
+    "label": "Create table \"measure\"",
+    "summary": "Creates table \"measure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "measure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"measure\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"measure\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"measure\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"measure\"",
+        "sql": "CREATE TABLE \"public\".\"measure\" (\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  \"place\" int4 NOT NULL,\n  \"size_guide_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"measure\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"measure\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"measure\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.measure_text",
+    "label": "Create table \"measure_text\"",
+    "summary": "Creates table \"measure_text\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "measure_text"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"measure_text\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"measure_text\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"measure_text\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"measure_text\"",
+        "sql": "CREATE TABLE \"public\".\"measure_text\" (\n  \"language\" text NOT NULL,\n  \"measure_id\" uuid NOT NULL,\n  \"name\" text,\n  PRIMARY KEY (\"measure_id\", \"language\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"measure_text\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"measure_text\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"measure_text\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.measurement",
+    "label": "Create table \"measurement\"",
+    "summary": "Creates table \"measurement\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "measurement"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"measurement\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"measurement\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"measurement\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"measurement\"",
+        "sql": "CREATE TABLE \"public\".\"measurement\" (\n  \"measure_id\" uuid NOT NULL,\n  \"millimetres\" int4,\n  \"size_id\" uuid NOT NULL,\n  PRIMARY KEY (\"measure_id\", \"size_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"measurement\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"measurement\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"measurement\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.size_guide",
+    "label": "Create table \"size_guide\"",
+    "summary": "Creates table \"size_guide\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "size_guide"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"size_guide\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"size_guide\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"size_guide\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"size_guide\"",
+        "sql": "CREATE TABLE \"public\".\"size_guide\" (\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"size_guide\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"size_guide\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"size_guide\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.size_guide_text",
+    "label": "Create table \"size_guide_text\"",
+    "summary": "Creates table \"size_guide_text\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "size_guide_text"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"size_guide_text\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"size_guide_text\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"size_guide_text\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"size_guide_text\"",
+        "sql": "CREATE TABLE \"public\".\"size_guide_text\" (\n  \"language\" text NOT NULL,\n  \"name\" text,\n  \"size_guide_id\" uuid NOT NULL,\n  PRIMARY KEY (\"size_guide_id\", \"language\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"size_guide_text\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"size_guide_text\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"size_guide_text\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.product.size_guide_id",
+    "label": "Add column \"size_guide_id\" to \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "size_guide_id",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"size_guide_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "size_guide_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"size_guide_id\" on \"product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"size_guide_id\"",
+        "sql": "ALTER TABLE \"public\".\"product\" ADD COLUMN \"size_guide_id\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"size_guide_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "size_guide_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"size_guide_id\" on \"product\""
+        }
+      },
+      {
+        "description": "verify column \"size_guide_id\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "size_guide_id",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.measure.measure_size_guide_id_idx_b4a88de8",
+    "label": "Create index \"measure_size_guide_id_idx_b4a88de8\" on \"measure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "measure_size_guide_id_idx_b4a88de8",
+        "table": "measure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"measure_size_guide_id_idx_b4a88de8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"measure_size_guide_id_idx_b4a88de8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"measure_size_guide_id_idx_b4a88de8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"measure_size_guide_id_idx_b4a88de8\"",
+        "sql": "CREATE INDEX \"measure_size_guide_id_idx_b4a88de8\" ON \"public\".\"measure\" (\"size_guide_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"measure_size_guide_id_idx_b4a88de8\" exists on \"measure\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"measure_size_guide_id_idx_b4a88de8\"",
+          "i",
+          "I",
+          "\"public\".\"measure\"",
+          "btree",
+          "[\"size_guide_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.measurement.measurement_size_id_idx_6a72a89a",
+    "label": "Create index \"measurement_size_id_idx_6a72a89a\" on \"measurement\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "measurement_size_id_idx_6a72a89a",
+        "table": "measurement"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"measurement_size_id_idx_6a72a89a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"measurement_size_id_idx_6a72a89a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"measurement_size_id_idx_6a72a89a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"measurement_size_id_idx_6a72a89a\"",
+        "sql": "CREATE INDEX \"measurement_size_id_idx_6a72a89a\" ON \"public\".\"measurement\" (\"size_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"measurement_size_id_idx_6a72a89a\" exists on \"measurement\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"measurement_size_id_idx_6a72a89a\"",
+          "i",
+          "I",
+          "\"public\".\"measurement\"",
+          "btree",
+          "[\"size_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.product.product_size_guide_id_idx_b4a88de8",
+    "label": "Create index \"product_size_guide_id_idx_b4a88de8\" on \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "product_size_guide_id_idx_b4a88de8",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"product_size_guide_id_idx_b4a88de8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"product_size_guide_id_idx_b4a88de8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"product_size_guide_id_idx_b4a88de8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"product_size_guide_id_idx_b4a88de8\"",
+        "sql": "CREATE INDEX \"product_size_guide_id_idx_b4a88de8\" ON \"public\".\"product\" (\"size_guide_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"product_size_guide_id_idx_b4a88de8\" exists on \"product\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"product_size_guide_id_idx_b4a88de8\"",
+          "i",
+          "I",
+          "\"public\".\"product\"",
+          "btree",
+          "[\"size_guide_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.measure.measure_size_guide_id_fkey",
+    "label": "Add foreign key \"measure_size_guide_id_fkey\" on \"measure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "measure_size_guide_id_fkey",
+        "table": "measure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"measure_size_guide_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "measure_size_guide_id_fkey",
+          "public",
+          "\"public\".\"measure\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"measure_size_guide_id_fkey\" on \"measure\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"measure_size_guide_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"measure\"\nADD CONSTRAINT \"measure_size_guide_id_fkey\"\nFOREIGN KEY (\"size_guide_id\")\nREFERENCES \"public\".\"size_guide\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"measure_size_guide_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "measure_size_guide_id_fkey",
+          "public",
+          "\"public\".\"measure\"",
+          "f",
+          "[\"size_guide_id\"]",
+          "\"public\".\"size_guide\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.measure_text.measure_text_measure_id_fkey",
+    "label": "Add foreign key \"measure_text_measure_id_fkey\" on \"measure_text\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "measure_text_measure_id_fkey",
+        "table": "measure_text"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"measure_text_measure_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "measure_text_measure_id_fkey",
+          "public",
+          "\"public\".\"measure_text\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"measure_text_measure_id_fkey\" on \"measure_text\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"measure_text_measure_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"measure_text\"\nADD CONSTRAINT \"measure_text_measure_id_fkey\"\nFOREIGN KEY (\"measure_id\")\nREFERENCES \"public\".\"measure\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"measure_text_measure_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "measure_text_measure_id_fkey",
+          "public",
+          "\"public\".\"measure_text\"",
+          "f",
+          "[\"measure_id\"]",
+          "\"public\".\"measure\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.measurement.measurement_size_id_fkey",
+    "label": "Add foreign key \"measurement_size_id_fkey\" on \"measurement\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "measurement_size_id_fkey",
+        "table": "measurement"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"measurement_size_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "measurement_size_id_fkey",
+          "public",
+          "\"public\".\"measurement\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"measurement_size_id_fkey\" on \"measurement\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"measurement_size_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"measurement\"\nADD CONSTRAINT \"measurement_size_id_fkey\"\nFOREIGN KEY (\"size_id\")\nREFERENCES \"public\".\"size\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"measurement_size_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "measurement_size_id_fkey",
+          "public",
+          "\"public\".\"measurement\"",
+          "f",
+          "[\"size_id\"]",
+          "\"public\".\"size\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.measurement.measurement_measure_id_fkey",
+    "label": "Add foreign key \"measurement_measure_id_fkey\" on \"measurement\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "measurement_measure_id_fkey",
+        "table": "measurement"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"measurement_measure_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "measurement_measure_id_fkey",
+          "public",
+          "\"public\".\"measurement\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"measurement_measure_id_fkey\" on \"measurement\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"measurement_measure_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"measurement\"\nADD CONSTRAINT \"measurement_measure_id_fkey\"\nFOREIGN KEY (\"measure_id\")\nREFERENCES \"public\".\"measure\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"measurement_measure_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "measurement_measure_id_fkey",
+          "public",
+          "\"public\".\"measurement\"",
+          "f",
+          "[\"measure_id\"]",
+          "\"public\".\"measure\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.product.product_size_guide_id_fkey",
+    "label": "Add foreign key \"product_size_guide_id_fkey\" on \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "product_size_guide_id_fkey",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"product_size_guide_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "product_size_guide_id_fkey",
+          "public",
+          "\"public\".\"product\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"product_size_guide_id_fkey\" on \"product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"product_size_guide_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"product\"\nADD CONSTRAINT \"product_size_guide_id_fkey\"\nFOREIGN KEY (\"size_guide_id\")\nREFERENCES \"public\".\"size_guide\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"product_size_guide_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "product_size_guide_id_fkey",
+          "public",
+          "\"public\".\"product\"",
+          "f",
+          "[\"size_guide_id\"]",
+          "\"public\".\"size_guide\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.size_guide_text.size_guide_text_size_guide_id_fkey",
+    "label": "Add foreign key \"size_guide_text_size_guide_id_fkey\" on \"size_guide_text\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "size_guide_text_size_guide_id_fkey",
+        "table": "size_guide_text"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"size_guide_text_size_guide_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "size_guide_text_size_guide_id_fkey",
+          "public",
+          "\"public\".\"size_guide_text\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"size_guide_text_size_guide_id_fkey\" on \"size_guide_text\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"size_guide_text_size_guide_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"size_guide_text\"\nADD CONSTRAINT \"size_guide_text_size_guide_id_fkey\"\nFOREIGN KEY (\"size_guide_id\")\nREFERENCES \"public\".\"size_guide\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"size_guide_text_size_guide_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "size_guide_text_size_guide_id_fkey",
+          "public",
+          "\"public\".\"size_guide_text\"",
+          "f",
+          "[\"size_guide_id\"]",
+          "\"public\".\"size_guide\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

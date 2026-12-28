@@ -133,8 +133,7 @@ time do everything needed urself".
 19. **Fit, fabric, care, origin and model,** and the fabric of a main lining: as we read the law, France and the United
     Kingdom ask for it before a purchase (Regulation (EU) 1007/2011, articles 11 and 16). Built. Test:
     `S13-S14-S15-product-facts`.
-20. **Size guides:** a table of measures for each size, and a product names one. Done: the page shows it in centimetres
-    and says that it measures the garment. Test: `S12-D16-size-guide`.
+20. **Size guides:** a table of measures for each size, and a product names one. Built. Test: `S12-D16-size-guide`.
 21. **Facts for search engines.** Done: every address in them opens. Test: `S22-product-facts`; that no price stands there
     yet is a case of `apps/storefront/test/product-page.test.mjs`.
 22. **The bar on top,** one for each country with a text in each language, because delivery and returns differ. Done: a new
@@ -285,6 +284,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, three readers of 6 to 14: a photograph is opened once, five may wait, "Show" names the version it was opened at.
 - 2026-12-28, slice 11: one statement changes the pieces and their history. A key hint would have sent a form half typed.
 - 2026-12-28, slice 19: a save that leaves out the facts is refused. The names of fibres and countries stand in the code.
+- 2026-12-28, slice 20: measures in whole millimetres. The shop shows only the product's sizes, opened without a script.
 
 ## Proof
 

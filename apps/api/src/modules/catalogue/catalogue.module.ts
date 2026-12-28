@@ -5,6 +5,7 @@ import { AdminCategoriesController } from './admin-categories.controller.js'
 import { AdminFactsController } from './admin-facts.controller.js'
 import { AdminPicturesController } from './admin-pictures.controller.js'
 import { AdminProductsController } from './admin-products.controller.js'
+import { AdminSizeGuidesController } from './admin-size-guides.controller.js'
 import { AdminSizesController } from './admin-sizes.controller.js'
 import { CatalogueRepository } from './catalogue.repository.js'
 import { CatalogueService } from './catalogue.service.js'
@@ -16,6 +17,8 @@ import { PicturesRepository } from './pictures.repository.js'
 import { PicturesService } from './pictures.service.js'
 import { ShopPicturesController } from './shop-pictures.controller.js'
 import { ShopProductsController } from './shop-products.controller.js'
+import { SizeGuidesRepository } from './size-guides.repository.js'
+import { SizeGuidesService } from './size-guides.service.js'
 
 @Module({
   imports: [PricingModule, StockModule],
@@ -25,6 +28,7 @@ import { ShopProductsController } from './shop-products.controller.js'
     AdminProductsController,
     AdminSizesController,
     AdminCategoriesController,
+    AdminSizeGuidesController,
     AdminPicturesController,
     AdminFactsController,
   ],
@@ -37,6 +41,8 @@ import { ShopProductsController } from './shop-products.controller.js'
     PicturesRepository,
     PicturesService,
     PictureStore,
+    SizeGuidesRepository,
+    SizeGuidesService,
   ],
   exports: [CatalogueService],
 })

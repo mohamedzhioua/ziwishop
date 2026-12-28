@@ -24,6 +24,18 @@
       "model": "Fabric",
       "namespace": "public"
     },
+    "measure": {
+      "model": "Measure",
+      "namespace": "public"
+    },
+    "measure_text": {
+      "model": "MeasureText",
+      "namespace": "public"
+    },
+    "measurement": {
+      "model": "Measurement",
+      "namespace": "public"
+    },
     "picture": {
       "model": "Picture",
       "namespace": "public"
@@ -50,6 +62,14 @@
     },
     "size": {
       "model": "Size",
+      "namespace": "public"
+    },
+    "size_guide": {
+      "model": "SizeGuide",
+      "namespace": "public"
+    },
+    "size_guide_text": {
+      "model": "SizeGuideText",
       "namespace": "public"
     },
     "stock": {
@@ -522,6 +542,226 @@
               "table": "fabric"
             }
           },
+          "Measure": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "place": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sizeGuideId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "measurements": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "measureId"
+                  ]
+                },
+                "to": {
+                  "model": "Measurement",
+                  "namespace": "public"
+                }
+              },
+              "sizeGuide": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sizeGuideId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SizeGuide",
+                  "namespace": "public"
+                }
+              },
+              "texts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "measureId"
+                  ]
+                },
+                "to": {
+                  "model": "MeasureText",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "place": {
+                  "column": "place"
+                },
+                "sizeGuideId": {
+                  "column": "size_guide_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "measure"
+            }
+          },
+          "MeasureText": {
+            "fields": {
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "measureId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "measure": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "measureId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Measure",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "language": {
+                  "column": "language"
+                },
+                "measureId": {
+                  "column": "measure_id"
+                },
+                "name": {
+                  "column": "name"
+                }
+              },
+              "namespaceId": "public",
+              "table": "measure_text"
+            }
+          },
+          "Measurement": {
+            "fields": {
+              "measureId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "millimetres": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sizeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "measure": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "measureId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Measure",
+                  "namespace": "public"
+                }
+              },
+              "size": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sizeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Size",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "measureId": {
+                  "column": "measure_id"
+                },
+                "millimetres": {
+                  "column": "millimetres"
+                },
+                "sizeId": {
+                  "column": "size_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "measurement"
+            }
+          },
           "Picture": {
             "fields": {
               "colourId": {
@@ -794,6 +1034,13 @@
                   "kind": "scalar"
                 }
               },
+              "sizeGuideId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "version": {
                 "nullable": false,
                 "type": {
@@ -848,6 +1095,22 @@
                   "namespace": "public"
                 }
               },
+              "sizeGuide": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "sizeGuideId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SizeGuide",
+                  "namespace": "public"
+                }
+              },
               "texts": {
                 "cardinality": "1:N",
                 "on": {
@@ -880,6 +1143,9 @@
                 },
                 "origin": {
                   "column": "origin"
+                },
+                "sizeGuideId": {
+                  "column": "size_guide_id"
                 },
                 "version": {
                   "column": "version"
@@ -1063,6 +1329,21 @@
               }
             },
             "relations": {
+              "measurements": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sizeId"
+                  ]
+                },
+                "to": {
+                  "model": "Measurement",
+                  "namespace": "public"
+                }
+              },
               "models": {
                 "cardinality": "1:N",
                 "on": {
@@ -1111,6 +1392,126 @@
               },
               "namespaceId": "public",
               "table": "size"
+            }
+          },
+          "SizeGuide": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "measures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sizeGuideId"
+                  ]
+                },
+                "to": {
+                  "model": "Measure",
+                  "namespace": "public"
+                }
+              },
+              "texts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sizeGuideId"
+                  ]
+                },
+                "to": {
+                  "model": "SizeGuideText",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "size_guide"
+            }
+          },
+          "SizeGuideText": {
+            "fields": {
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sizeGuideId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "sizeGuide": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sizeGuideId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SizeGuide",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "language": {
+                  "column": "language"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "sizeGuideId": {
+                  "column": "size_guide_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "size_guide_text"
             }
           },
           "Stock": {
@@ -1790,6 +2191,184 @@
               },
               "uniques": []
             },
+            "measure": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "uuidv7()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "place": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "size_guide_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "measure_size_guide_id_idx_b4a88de8"
+                  },
+                  "source": {
+                    "columns": [
+                      "size_guide_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measure"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "size_guide_id"
+                  ],
+                  "name": "measure_size_guide_id_idx_b4a88de8",
+                  "prefix": "measure_size_guide_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "measure_text": {
+              "columns": {
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "measure_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "measure_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measure_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measure"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "measure_id",
+                  "language"
+                ]
+              },
+              "uniques": []
+            },
+            "measurement": {
+              "columns": {
+                "measure_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "millimetres": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "size_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "measurement_size_id_idx_6a72a89a"
+                  },
+                  "source": {
+                    "columns": [
+                      "size_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measurement"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "measure_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measurement"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measure"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "size_id"
+                  ],
+                  "name": "measurement_size_id_idx_6a72a89a",
+                  "prefix": "measurement_size_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "measure_id",
+                  "size_id"
+                ]
+              },
+              "uniques": []
+            },
             "picture": {
               "columns": {
                 "colour_id": {
@@ -2030,6 +2609,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "size_guide_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "version": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -2040,8 +2624,37 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "product_size_guide_id_idx_b4a88de8"
+                  },
+                  "source": {
+                    "columns": [
+                      "size_guide_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "size_guide_id"
+                  ],
+                  "name": "product_size_guide_id_idx_b4a88de8",
+                  "prefix": "product_size_guide_id_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2217,6 +2830,81 @@
                   ]
                 }
               ]
+            },
+            "size_guide": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "uuidv7()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "size_guide_text": {
+              "columns": {
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "size_guide_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "size_guide_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "size_guide_id",
+                  "language"
+                ]
+              },
+              "uniques": []
             },
             "stock": {
               "checks": [
@@ -2584,7 +3272,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3f1cb5c7f688b33d9b4c1471c0b48a335b882dde321ad1291b88ed4768e2a90a"
+    "storageHash": "131470a457a7d673a36cb9c68392089eab735621483125b7208effa64b243fb5"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

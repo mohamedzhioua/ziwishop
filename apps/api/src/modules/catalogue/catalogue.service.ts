@@ -27,6 +27,8 @@ import { CategoriesRepository } from './categories.repository.js'
 import { pathsOf } from './category-tree.js'
 import { adminFacts, shopFacts, wrongFacts, type Model, type SentFacts } from './facts.js'
 import { FactsRepository } from './facts.repository.js'
+import { sizeGuideInShop } from './size-guide-in-shop.js'
+import { SizeGuidesRepository } from './size-guides.repository.js'
 import { variantCode } from './variant-code.js'
 
 type Texts<Fields extends string> = Partial<Record<Language, Partial<Record<Fields, string>>>>
@@ -46,6 +48,7 @@ interface SentProduct {
   colours: { id?: string; texts: ColourText[]; variants: SentVariant[]; model?: Model }[]
   categories?: string[]
   facts?: SentFacts
+  sizeGuideId?: string | null
 }
 interface SentVariant {
   id?: string
@@ -68,6 +71,7 @@ export class CatalogueService {
     private readonly pricing: PricingService,
     private readonly stock: StockService,
     private readonly facts: FactsRepository,
+    private readonly sizeGuides: SizeGuidesRepository,
   ) {}
 
   // ---- What the shop and the admin are shown ----
@@ -126,6 +130,7 @@ export class CatalogueService {
     if (!asked) return null
     const facts = await this.facts.of(product.id)
     const model = facts.models.get(asked.id)
+    const guide = product.sizeGuideId === null ? null : await this.sizeGuides.one(product.sizeGuideId)
 
     const text = new TextsIn(language)
     return {
@@ -145,6 +150,7 @@ export class CatalogueService {
           address: colour.address,
           name: text.required(colour.texts, 'name', `/otherColours/${at}/name`),
         })),
+      sizeGuide: guide && sizeGuideInShop(guide, sizesOf(colours, prices), text),
       mainLanguage: MAIN_LANGUAGE,
       inMainLanguage: text.missing,
     }
@@ -207,6 +213,7 @@ export class CatalogueService {
       })),
       categories: product.categories.map(({ categoryId }) => categoryId),
       facts: adminFacts(facts),
+      sizeGuideId: product.sizeGuideId,
       stock: await this.stock.linesOf(ids, tx),
       currencies: CURRENCIES,
       mainLanguage: MAIN_LANGUAGE,
@@ -245,6 +252,7 @@ export class CatalogueService {
         ...(await this.wrongVariants(sent, stored, sizes, tx)),
         ...(await this.wrongCategories(sent, stored, tx)),
         ...wrongFacts(sent, await this.facts.of(id, tx), sizes),
+        ...(await this.wrongSizeGuide(sent, stored, tx)),
       ]
       if (wrong.length > 0) throw new Refusal(wrong)
 
@@ -259,6 +267,7 @@ export class CatalogueService {
       if (sent.categories) await this.catalogue.writeCategories(id, sent.categories, tx)
       const models = sent.colours.map(({ model }, at) => ({ id: colourIds[at]!, model }))
       await this.facts.write(id, sent.facts, models, tx)
+      if (sent.sizeGuideId !== undefined) await this.catalogue.nameSizeGuide(id, sent.sizeGuideId, tx)
       // A new colour of a product in the shop is there at once. Any other one waits for the next "show".
       if (stored.isShown) await this.giveAddresses((await this.catalogue.product(id, tx))!, tx)
       return await this.adminProduct(id, now, tx)
@@ -365,6 +374,14 @@ export class CatalogueService {
     return wrong
   }
 
+  /** A guide that is not there. And one that the product names and the save does not speak of at all: it was forgotten. */
+  private async wrongSizeGuide(sent: SentProduct, stored: StoredProduct, tx: Transaction): Promise<WrongField[]> {
+    const say = (code: FieldCode) => [{ field: '/sizeGuideId', code }]
+    if (sent.sizeGuideId === undefined) return stored.sizeGuideId === null ? [] : say('missing')
+    if (sent.sizeGuideId === null || (await this.sizeGuides.one(sent.sizeGuideId, tx))) return []
+    return say('unknown')
+  }
+
   /**
    * Each category of a save that is not there. One that the product is in and the save does not name was unticked. But a save
    * that does not speak of categories at all has forgotten them, and it may not empty them.
@@ -466,7 +483,7 @@ export class CatalogueService {
  * A save carries the whole list (decision 0029): it names each row that is stored once, and no other. What has no id is
  * new. False: one is missing, there twice, or not known here. None of these is ever taken for "delete it".
  */
-function namesEachOnce(sent: { id?: string }[], stored: { id: string }[]): boolean {
+export function namesEachOnce(sent: { id?: string }[], stored: { id: string }[]): boolean {
   const ids = sent.flatMap(({ id }) => id ?? [])
   return ids.length === stored.length && stored.every(({ id }) => ids.includes(id))
 }
@@ -493,7 +510,7 @@ export const namesInAllLanguages = (rows: TextRow<'name'>[]): ColourText[] =>
   LANGUAGES.map((language) => ({ language, name: textIn(rows, language, 'name') }))
 
 /** Reads texts in one language, takes a missing one from the main language and remembers where that happened. */
-class TextsIn {
+export class TextsIn {
   readonly missing: string[] = []
 
   constructor(private readonly language: Language) {}
@@ -581,6 +598,10 @@ const inEachCurrency = (amounts: Record<string, number> = {}): VariantPrice[] =>
 
 const pricedVariants = (colour: WholeColour, prices: Prices): ShopColour['variants'] =>
   soldVariants(colour, prices).map(({ id, code, size }) => ({ size: sizeName(size), code, price: prices.get(id)! }))
+
+/** The name of each size in which a buyer can have one of these colours, by its id. */
+const sizesOf = (colours: WholeColour[], prices: Prices) =>
+  new Map(colours.flatMap((colour) => soldVariants(colour, prices).map(({ sizeId, size }) => [sizeId, sizeName(size)])))
 
 function priceOf(colour: WholeColour, prices: Prices): Pick<PricedColour, 'lowestPrice' | 'samePrice'> {
   const all = pricedVariants(colour, prices).map(({ price }) => price)

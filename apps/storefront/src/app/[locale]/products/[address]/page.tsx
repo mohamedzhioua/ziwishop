@@ -3,6 +3,7 @@ import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 
 import { ProductFacts } from '@/components/product-facts'
+import { SizeGuide } from '@/components/size-guide'
 import { heroPhoto } from '@/content/sample'
 import { Link } from '@/i18n/navigation'
 import { languages } from '@/i18n/routing'
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const product = await readProduct((await params).address, await getLocale())
-  const { colour, description, facts, inMainLanguage, mainLanguage, otherColours } = product
+  const { colour, description, facts, inMainLanguage, mainLanguage, otherColours, sizeGuide } = product
   const t = await getTranslations()
   const format = await getFormatter()
   const lowest = priceText(format, colour.lowestPrice)
@@ -97,6 +98,7 @@ export default async function ProductPage({ params }: Props) {
               </li>
             ))}
           </ul>
+          {sizeGuide && <SizeGuide guide={sizeGuide} said={said} />}
         </section>
 
         <ProductFacts facts={facts} model={colour.model} care={facts.care && said('/facts/care', facts.care)} />

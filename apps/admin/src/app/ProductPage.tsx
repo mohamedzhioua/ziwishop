@@ -15,8 +15,10 @@ import { ProductColours } from './ProductColours'
 import { ProductFacts } from './ProductFacts'
 import { ProductInShop } from './ProductInShop'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
+import { ProductSizeGuide } from './ProductSizeGuide'
 import { ProductStock } from './ProductStock'
 import { ProductTexts } from './ProductTexts'
+import { sizeGuidesQuery } from './sizeGuidesQuery'
 import { sizesQuery } from './sizesQuery'
 import { UnknownPage } from './UnknownPage'
 
@@ -30,6 +32,7 @@ export function ProductPage({ id }: { id: string }) {
   const sizes = useQuery(sizesQuery)
   const categories = useQuery(categoriesQuery)
   const choices = useQuery(factsQuery)
+  const guides = useQuery(sizeGuidesQuery)
   const product = asked.data
   // The stock stays with what was typed there, while the form above it throws its own away and asks again.
   const [known, setKnown] = useState(product)
@@ -40,13 +43,13 @@ export function ProductPage({ id }: { id: string }) {
     <>
       <FormPage
         title={product ? <Name {...product} /> : t('Product.title')}
-        asked={[asked, sizes, categories, choices]}
+        asked={[asked, sizes, categories, choices, guides]}
         queryKey={productQuery(id).queryKey}
         failed={t('Page.failed')}
       >
         {(openAgain) => {
-          if (!product || !sizes.data || !categories.data || !choices.data) return
-          const { id, version, texts, colours, facts, stock, mainLanguage, currencies } = product
+          if (!product || !sizes.data || !categories.data || !choices.data || !guides.data) return
+          const { id, version, texts, colours, facts, sizeGuideId, stock, mainLanguage, currencies } = product
           return (
             <>
               {stock.length > 0 && (
@@ -56,7 +59,7 @@ export function ProductPage({ id }: { id: string }) {
               )}
               <Form
                 // Only what a save sends. Whether it is in the shop, and its pieces, can change while somebody types.
-                stored={{ id, version, texts, colours, categories: product.categories, facts }}
+                stored={{ id, version, texts, colours, categories: product.categories, facts, sizeGuideId }}
                 saving={productSave}
                 onDiscard={openAgain}
                 className="max-w-2xl xl:max-w-248"
@@ -72,6 +75,7 @@ export function ProductPage({ id }: { id: string }) {
                         currencies={currencies}
                         sizes={sizes.data.sizes}
                       />
+                      <ProductSizeGuide {...form} list={guides.data} />
                       <ProductFacts {...form} mainLanguage={mainLanguage} choices={choices.data} />
                     </div>
                     <ProductInShop product={product} unsaved={form.unsaved} onOpenNew={openAgain} />
@@ -92,6 +96,7 @@ const newProduct: SentProduct = {
   texts: (Object.keys(languages) as Language[]).map((language) => ({ language, name: null, description: null })),
   colours: [],
   categories: [],
+  sizeGuideId: null,
 }
 
 /** Its name is enough to keep a new product. Then its own page opens. */

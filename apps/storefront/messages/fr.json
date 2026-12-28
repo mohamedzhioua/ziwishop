@@ -25,7 +25,11 @@
     "from": "À partir de {price}",
     "colour": "Couleur",
     "otherColours": "Autres couleurs",
-    "sizes": "Tailles"
+    "sizes": "Tailles",
+    "size": "Taille",
+    "sizeGuide": "Guide des tailles",
+    "sizeGuideAbout": "Ce sont les mesures du vêtement lui-même, en centimètres, et non celles du corps.",
+    "notMeasured": "Mesure non indiquée"
   },
   "Facts": {
     "title": "Matière, coupe et entretien",

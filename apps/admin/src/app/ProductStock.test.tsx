@@ -45,6 +45,7 @@ const kaftan: Omit<AdminProduct, 'stock'> = {
   colours: [colour('Navy', 'S', 'M'), colour('Sand', 'M'), colour('White')],
   categories: [],
   facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
+  sizeGuideId: null,
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 }
@@ -85,6 +86,7 @@ beforeEach(() => {
     const { pathname, search } = new URL(request.url)
     if (pathname === '/api/admin/sizes') return answer(sizes)
     if (pathname === '/api/admin/facts') return answer({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/size-guides') return answer({ sizeGuides: [], mainLanguage: 'en' })
     if (pathname === '/api/admin/categories')
       return answer({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
     if (pathname === '/api/admin/stock/changes') return sendChange(await request.json())

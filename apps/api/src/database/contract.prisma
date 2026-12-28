@@ -22,6 +22,8 @@ model Product {
   firstShownAt DateTime?           @map("first_shown_at")
   fit          String?
   origin       String?
+  sizeGuideId  Uuid?               @map("size_guide_id")
+  sizeGuide    SizeGuide?          @relation(fields: [sizeGuideId], references: [id])
   texts        ProductText[]
   fabric       Fabric[]
   colours      Colour[]
@@ -88,12 +90,13 @@ model ColourText {
 
 // One list for the whole shop. `place` sorts it from small to large. `version` goes up when a save changes the row.
 model Size {
-  id       Uuid      @id @default(sql`uuidv7()`)
-  version  Int       @default(1)
-  name     String    @unique
-  place    Int
-  variants Variant[]
-  models   Colour[]
+  id           Uuid          @id @default(sql`uuidv7()`)
+  version      Int           @default(1)
+  name         String        @unique
+  place        Int
+  variants     Variant[]
+  models       Colour[]
+  measurements Measurement[]
 
   @@map("size")
 }
@@ -170,6 +173,61 @@ model ProductInCategory {
 
   @@id([productId, categoryId])
   @@map("product_in_category")
+}
+
+// A table of garment measurements: its columns are its measures, its rows are sizes of the shared list. `version` goes up
+// with each save, for all of it.
+model SizeGuide {
+  id       Uuid            @id @default(sql`uuidv7()`)
+  version  Int             @default(1)
+  texts    SizeGuideText[]
+  measures Measure[]
+
+  @@map("size_guide")
+}
+
+model SizeGuideText {
+  sizeGuideId Uuid      @map("size_guide_id")
+  language    String
+  name        String?
+  sizeGuide   SizeGuide @relation(fields: [sizeGuideId], references: [id], index: false)
+
+  @@id([sizeGuideId, language])
+  @@map("size_guide_text")
+}
+
+// One column, such as the width of the chest. `place` sorts those of a guide.
+model Measure {
+  id           Uuid          @id @default(sql`uuidv7()`)
+  sizeGuideId  Uuid          @map("size_guide_id")
+  place        Int
+  sizeGuide    SizeGuide     @relation(fields: [sizeGuideId], references: [id])
+  texts        MeasureText[]
+  measurements Measurement[]
+
+  @@map("measure")
+}
+
+model MeasureText {
+  measureId Uuid    @map("measure_id")
+  language  String
+  name      String?
+  measure   Measure @relation(fields: [measureId], references: [id], index: false)
+
+  @@id([measureId, language])
+  @@map("measure_text")
+}
+
+// One cell. A guide has the size as soon as this row is there: `millimetres` is empty until somebody has measured it.
+model Measurement {
+  measureId   Uuid    @map("measure_id")
+  sizeId      Uuid    @map("size_id")
+  millimetres Int?
+  measure     Measure @relation(fields: [measureId], references: [id], index: false)
+  size        Size    @relation(fields: [sizeId], references: [id])
+
+  @@id([measureId, sizeId])
+  @@map("measurement")
 }
 
 // ---- Module pricing ----

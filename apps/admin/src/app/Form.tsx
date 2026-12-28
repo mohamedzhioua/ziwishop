@@ -39,8 +39,8 @@ interface Props<Values, Kept> {
 /** A place on the same page leaves the form where it is. */
 const isAnotherPage: ShouldBlockFn = ({ current, next }) => current.pathname !== next.pathname
 
-/** What stands in a field where a text is read as a number, such as a price. */
-type Read = { typed?: string; amount?: number | null }
+/** What stands in a field where a text is read as a number: a price, or a measure in a size guide. */
+type Read = { typed?: string; amount?: number | null; millimetres?: number | null }
 
 /**
  * The values as one text, to compare what a save would send. A field that was emptied again is as good as missing. How a
@@ -49,7 +49,8 @@ type Read = { typed?: string; amount?: number | null }
 const asText = (values: unknown) =>
   JSON.stringify(values, (_, value: Read | string | null) => {
     if (value === null || value === '') return undefined
-    return typeof value === 'object' && typeof value.amount === 'number' ? { ...value, typed: undefined } : value
+    const isRead = typeof value === 'object' && typeof (value.amount ?? value.millimetres) === 'number'
+    return isRead ? { ...value, typed: undefined } : value
   })
 
 /**

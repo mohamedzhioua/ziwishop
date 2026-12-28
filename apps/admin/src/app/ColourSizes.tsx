@@ -1,8 +1,8 @@
-import { Link } from '@tanstack/react-router'
 import type { Currency, FieldCode, Size } from '@ziwishop/api-client'
 import { useFormatter, useTranslations } from 'use-intl'
 import { inTwoWays, priceFrom, typedPrice } from '../lib/price'
 import type { SentVariant } from './productQuery'
+import { SizeTicks } from './SizeTicks'
 import { VariantField } from './VariantField'
 
 interface Props {
@@ -56,45 +56,15 @@ export function ColourSizes(props: Props) {
   return (
     <fieldset className="mt-4 min-w-0">
       <legend className="text-sm">{t('Sizes.title')}</legend>
-      <div className="mt-1 flex flex-wrap gap-2">
-        {sizes.map((size) => {
-          const variant = variants.find(({ sizeId }) => sizeId === size.id)
-          const isSaved = variant?.id !== undefined
-          return (
-            <label
-              key={size.id}
-              className={`flex min-h-11 items-center gap-2 rounded border px-3 ${isSaved ? 'border-transparent text-ink-soft' : 'border-line hover:bg-panel'}`}
-            >
-              <input
-                type="checkbox"
-                checked={variant !== undefined}
-                aria-disabled={isSaved}
-                aria-describedby={isSaved ? `${id}-saved` : undefined}
-                onChange={() => {
-                  if (!variant) tick(size.id)
-                  else if (!isSaved) onChange(variants.filter((one) => one !== variant))
-                }}
-                className="size-5 shrink-0 accent-ink aria-disabled:accent-ink-soft"
-              />
-              <bdi>{size.name}</bdi>
-            </label>
-          )
-        })}
-      </div>
-      {sizes.length === 0 && <p className="text-waiting">{t('Variants.empty')}</p>}
-      {variants.some((variant) => variant.id) && (
-        <p id={`${id}-saved`} className="mt-2 text-sm text-ink-soft">
-          {t('Variants.saved')}
-        </p>
-      )}
-      {/* A new tab: what was typed here stays. Whoever comes back sees the new size at once. */}
-      <Link
-        to="/products/sizes"
-        target="_blank"
-        className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-      >
-        {t('Variants.list')}
-      </Link>
+      <SizeTicks
+        id={id}
+        sizes={sizes}
+        ticked={variants.map(({ sizeId }) => sizeId)}
+        saved={variants.filter((variant) => variant.id).map(({ sizeId }) => sizeId)}
+        aboutSaved={t('Variants.saved')}
+        onTick={tick}
+        onUntick={(sizeId) => onChange(variants.filter((variant) => variant.sizeId !== sizeId))}
+      />
       {variants.length > 0 && (
         <div className="@container mt-1">
           <table className="block">

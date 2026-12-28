@@ -58,6 +58,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
       },
       facts: { fit: null, fabric: [], lining: [], care: null, origin: null },
       otherColours: [{ address: 'merino-crew-neck-sand', name: 'Sand' }],
+      sizeGuide: null,
       mainLanguage: 'en',
       inMainLanguage: [],
     })

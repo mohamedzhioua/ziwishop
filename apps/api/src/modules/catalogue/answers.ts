@@ -4,6 +4,7 @@ import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
 import { StockLine } from '../stock/answers.js'
 import { AdminFacts, Model, ShopFacts, ShopModel } from './facts-answers.js'
+import { ShopSizeGuide } from './size-guide-answers.js'
 
 /** The words for a product (GLOSSARY.md). Once staff have shown it, it is never "not shown yet" again. */
 const PRODUCT_STATES = ['not-shown', 'in-shop', 'hidden'] as const
@@ -108,6 +109,13 @@ export class ShopProduct {
 
   @ApiProperty({ type: [ColourLink] })
   otherColours!: ColourLink[]
+
+  @ApiProperty({
+    type: ShopSizeGuide,
+    nullable: true,
+    description: 'The measures of the garment, for the sizes that it has here. Null: there are none.',
+  })
+  sizeGuide!: ShopSizeGuide | null
 
   @ApiProperty({ ...language, description: 'The language whose text must always be there.' })
   mainLanguage!: Language
@@ -272,6 +280,9 @@ export class AdminProduct {
 
   @ApiProperty({ type: AdminFacts })
   facts!: AdminFacts
+
+  @ApiProperty({ ...nullable, format: 'uuid', description: 'Null: it names no size guide.' })
+  sizeGuideId!: string | null
 
   @ApiProperty({
     type: [String],

@@ -105,6 +105,9 @@ export const oneForEach =
   (entries: Record<Key, Value>[]) =>
     entries.length === list.length && list.every((value) => entries.some((entry) => entry[key] === value))
 
+/** A measure of a garment. `null`: nobody has measured it. To leave it out is a mistake. */
+export const millimetres = wholeNumberFrom(1).nullable()
+
 /** Which part of a list: the page, counted from 1, and how many are on it. */
 export const page = {
   page: wholeNumber.min(1, code('too-small')).default(1),

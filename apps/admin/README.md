@@ -5,55 +5,62 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it has fourteen pages, in Arabic, French and English. Products lists every product with its variants. From there staff
+Today it has seventeen pages, in Arabic, French and English. Products lists every product with its variants. From there staff
 come to three more: a product, where they write its name and its description in the three languages, tick its categories,
-add, name and sort its colours, give each colour its model and its sizes with a code and a price in each currency, write its
-fit, fabric, care and origin, show it in the shop or hide it, and say which pieces came in, were damaged or were counted; a
-new product; and Sizes, where they add, rename and sort the sizes that all products share. Content leads to three as well:
-the tree of the categories, where they sort it; one category, where they name and move it; and a new one. Home shows whether
-the API runs. The other five say which step builds them, and Content which one builds the rest of it.
+add, name and sort its colours, give each colour its model and its sizes with a code and a price in each currency, choose its
+size guide, write its fit, fabric, care and origin, show it in the shop or hide it, and say which pieces came in, were
+damaged or were counted; a new product; and Sizes, where they add, rename and sort the sizes that all products share. Content
+leads to six more: the tree of the categories, where they sort it; one category, where they name and move it; the list of
+the size guides; one guide, where they name it and its measures and type the numbers; and a new one of each. Home shows
+whether the API runs. The other five say which step builds them, and Content which one builds the rest of it.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
-| Path                                                     | Job                                                                                       |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/main.tsx`                                           | Starts the app                                                                            |
-| `src/messages/`                                          | The texts, one file per language                                                          |
-| `src/app/languages.ts`, `src/app/LanguageProvider.tsx`   | The three languages, which one opens, and the page's direction                            |
-| `src/app/router.tsx`                                     | The router, the languages and the cache of the API's answers                              |
-| `src/app/Shell.tsx`, `src/app/menu.ts`                   | The top bar, the side menu, and its entries                                               |
-| `src/app/ApiStatus.tsx`                                  | The panel on Home                                                                         |
-| `src/app/ProductsPage.tsx`, `src/app/productsQuery.ts`   | The list of products, and what it asks the API                                            |
-| `src/app/ProductPage.tsx`, `src/app/productQuery.ts`     | A product and a new one, and what these two pages ask and save                            |
-| `src/app/ProductTexts.tsx`, `src/app/ProductColours.tsx` | The texts and the colours of a product. Each part of its page is a file of its own        |
-| `src/app/ProductCategories.tsx`                          | The categories of a product, ticked in the tree                                           |
-| `src/app/ColourSizes.tsx`                                | The sizes of one colour, ticked in the shared list, each with its code and its prices     |
-| `src/app/ColourModel.tsx`                                | Who wears a colour in its pictures: how tall, and in which size                           |
-| `src/app/ProductFacts.tsx`, `src/app/factsQuery.ts`      | Fit, fabric, lining, care and origin of a product, and the lists to choose from           |
-| `src/app/ProductInShop.tsx`                              | "Show in the shop" and "Hide", beside the form of a product                               |
-| `src/app/ProductState.tsx`                               | The word that holds for a product: not shown yet, in the shop, hidden                     |
-| `src/app/ProductStock.tsx`, `src/app/stockQuery.ts`      | The pieces of each size and what happened to them, and what this part asks and saves      |
-| `src/app/StockHistory.tsx`                               | The window with everything that happened to one size                                      |
-| `src/app/VariantField.tsx`                               | One value of a size in a table: a code, a price or a number of pieces                     |
-| `src/app/TextField.tsx`                                  | One text in one language, on one line or on several                                       |
-| `src/app/SelectField.tsx`, `src/app/NumberField.tsx`     | One of a list, and a whole number                                                         |
-| `src/app/SortedRows.tsx`                                 | Rows that staff add and sort, with their buttons: sizes, colours of a product, categories |
-| `src/app/Name.tsx`                                       | A name in the language of the reader, or else in the main one                             |
-| `src/app/MissingTexts.tsx`                               | The languages in which a product or a category has no text                                |
-| `src/app/SizesPage.tsx`, `src/app/sizesQuery.ts`         | The list of sizes, and what it asks and saves                                             |
-| `src/app/ContentPage.tsx`                                | Content: the way to the categories                                                        |
-| `src/app/CategoriesPage.tsx`, `src/app/CategoryPage.tsx` | The tree of the categories; one category, and a new one                                   |
-| `src/app/categoriesQuery.ts`                             | What these pages and a product ask of the categories, and save                            |
-| `src/app/CategoryPath.tsx`, `src/app/categoryPaths.ts`   | A category with those above it, "Women › Dresses": on the page, and as text               |
-| `src/app/FormPage.tsx`, `src/app/Form.tsx`               | The page around every form, and the form itself                                           |
-| `src/app/SaveBar.tsx`                                    | The end of every form: how the save went, and the buttons                                 |
-| `src/app/LeaveQuestion.tsx`                              | The question of every form before typed work is lost                                      |
-| `src/lib/api.ts`                                         | The one connection to the API                                                             |
-| `src/lib/wrongFields.ts`                                 | Which values the API refused, and why                                                     |
-| `src/lib/price.ts`                                       | The one place that turns a price into text, and reads the one that staff type             |
-| `src/lib/pieces.ts`                                      | The same for a number of pieces                                                           |
-| `src/lib/wholeNumber.ts`                                 | Reads a whole number that staff type                                                      |
-| `src/routes/`                                            | One file per page                                                                         |
-| `src/routeTree.gen.ts`                                   | Written by the router's plugin. Never edited by hand                                      |
+| Path                                                          | Job                                                                                                 |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `src/main.tsx`                                                | Starts the app                                                                                      |
+| `src/messages/`                                               | The texts, one file per language                                                                    |
+| `src/app/languages.ts`, `src/app/LanguageProvider.tsx`        | The three languages, which one opens, and the page's direction                                      |
+| `src/app/router.tsx`                                          | The router, the languages and the cache of the API's answers                                        |
+| `src/app/Shell.tsx`, `src/app/menu.ts`                        | The top bar, the side menu, and its entries                                                         |
+| `src/app/ApiStatus.tsx`                                       | The panel on Home                                                                                   |
+| `src/app/ProductsPage.tsx`, `src/app/productsQuery.ts`        | The list of products, and what it asks the API                                                      |
+| `src/app/ProductPage.tsx`, `src/app/productQuery.ts`          | A product and a new one, and what these two pages ask and save                                      |
+| `src/app/ProductTexts.tsx`, `src/app/ProductColours.tsx`      | The texts and the colours of a product. Each part of its page is a file of its own                  |
+| `src/app/ProductCategories.tsx`                               | The categories of a product, ticked in the tree                                                     |
+| `src/app/ProductSizeGuide.tsx`                                | The size guide that a product names, or none                                                        |
+| `src/app/ColourSizes.tsx`                                     | The sizes of one colour, ticked in the shared list, each with its code and its prices               |
+| `src/app/SizeTicks.tsx`                                       | The shared list of sizes, to tick: for a colour, and for a size guide                               |
+| `src/app/ColourModel.tsx`                                     | Who wears a colour in its pictures: how tall, and in which size                                     |
+| `src/app/ProductFacts.tsx`, `src/app/factsQuery.ts`           | Fit, fabric, lining, care and origin of a product, and the lists to choose from                     |
+| `src/app/ProductInShop.tsx`                                   | "Show in the shop" and "Hide", beside the form of a product                                         |
+| `src/app/ProductState.tsx`                                    | The word that holds for a product: not shown yet, in the shop, hidden                               |
+| `src/app/ProductStock.tsx`, `src/app/stockQuery.ts`           | The pieces of each size and what happened to them, and what this part asks and saves                |
+| `src/app/StockHistory.tsx`                                    | The window with everything that happened to one size                                                |
+| `src/app/VariantField.tsx`                                    | One value of a size in a table: a code, a price or a number of pieces                               |
+| `src/app/TextField.tsx`                                       | One text in one language, on one line or on several                                                 |
+| `src/app/SelectField.tsx`, `src/app/NumberField.tsx`          | One of a list, and a whole number                                                                   |
+| `src/app/SortedRows.tsx`                                      | Rows that staff add and sort, with their buttons: sizes, colours of a product, categories, measures |
+| `src/app/Name.tsx`                                            | A name in the language of the reader, or else in the main one                                       |
+| `src/app/MissingTexts.tsx`                                    | The languages in which a product, a category or a size guide has no text                            |
+| `src/app/SizesPage.tsx`, `src/app/sizesQuery.ts`              | The list of sizes, and what it asks and saves                                                       |
+| `src/app/ContentPage.tsx`                                     | Content: the ways to the categories and to the size guides                                          |
+| `src/app/CategoriesPage.tsx`, `src/app/CategoryPage.tsx`      | The tree of the categories; one category, and a new one                                             |
+| `src/app/categoriesQuery.ts`                                  | What these pages and a product ask of the categories, and save                                      |
+| `src/app/SizeGuidesPage.tsx`, `src/app/SizeGuidePage.tsx`     | The list of the size guides; one guide, and a new one                                               |
+| `src/app/sizeGuidesQuery.ts`                                  | What these pages and a product ask of the size guides, and save                                     |
+| `src/app/SizeGuideFields.tsx`, `src/app/SizeGuideNumbers.tsx` | The names, the measures and the sizes of a guide; its table of numbers                              |
+| `src/app/CategoryPath.tsx`, `src/app/categoryPaths.ts`        | A category with those above it, "Women › Dresses": on the page, and as text                         |
+| `src/app/FormPage.tsx`, `src/app/Form.tsx`                    | The page around every form, and the form itself                                                     |
+| `src/app/SaveBar.tsx`                                         | The end of every form: how the save went, and the buttons                                           |
+| `src/app/LeaveQuestion.tsx`                                   | The question of every form before typed work is lost                                                |
+| `src/lib/api.ts`                                              | The one connection to the API                                                                       |
+| `src/lib/wrongFields.ts`                                      | Which values the API refused, and why                                                               |
+| `src/lib/price.ts`                                            | The one place that turns a price into text, and reads the one that staff type                       |
+| `src/lib/centimetres.ts`                                      | The same for a measure: whole millimetres, shown and typed as centimetres                           |
+| `src/lib/pieces.ts`                                           | The same for a number of pieces                                                                     |
+| `src/lib/wholeNumber.ts`                                      | Reads a whole number that staff type                                                                |
+| `src/routes/`                                                 | One file per page                                                                                   |
+| `src/routeTree.gen.ts`                                        | Written by the router's plugin. Never edited by hand                                                |
 
 **A newly ticked size begins with the prices of the nearest size** of the whole product, as they stand in the list of sizes:
 in each currency with the price of the nearest one that has it. Of two that are as near, the one of the same colour comes
@@ -90,9 +97,9 @@ not run and say so.
   (`CORS_ORIGINS` of the API).
 - **A page says that it, or its list, "could not be loaded"**: the same three, or the API has no database.
 - **A form says "It is not certain that this was saved"**: the API failed, or gave no answer in five seconds. Then it may
-  still have saved. Saving again is safe: when the first try did arrive, the second one is refused. Only a new product or a
-  new category would then be there twice, so look in the list first. Pieces that came in or were damaged would be written
-  twice as well: look in the history of the size first.
+  still have saved. Saving again is safe: when the first try did arrive, the second one is refused. Only a new product,
+  category or size guide would then be there twice, so look in the list first. Pieces that came in or were damaged would be
+  written twice as well: look in the history of the size first.
 - **A hidden product still opens in the shop**: a page that was kept shows it until a minute is over and somebody has opened
   that page once more, and a browser that had it for up to five minutes longer
   ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).

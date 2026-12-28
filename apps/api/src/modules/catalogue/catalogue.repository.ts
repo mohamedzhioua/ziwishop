@@ -116,6 +116,11 @@ export class CatalogueRepository {
     await ProductInCategory.createAll([...new Set(categoryIds)].map((categoryId) => ({ productId, categoryId })))
   }
 
+  /** Null: from now on it names none. */
+  async nameSizeGuide(id: string, sizeGuideId: string | null, tx: Transaction) {
+    await tx.orm.public.Product.where({ id }).updateFirst({ sizeGuideId })
+  }
+
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction) {
     await tx.orm.public.Size.createAll(sizes)
   }
@@ -157,7 +162,7 @@ export class CatalogueRepository {
   async product(id: string, tx?: Transaction) {
     const { orm } = tx ?? this.database.client
     return await orm.public.Product.where({ id })
-      .select('version', 'isShown', 'firstShownAt')
+      .select('version', 'isShown', 'firstShownAt', 'sizeGuideId')
       .include('texts')
       .include('colours', (colour) =>
         colour
@@ -202,7 +207,7 @@ export class CatalogueRepository {
   }
 
   private whole() {
-    return this.database.client.orm.public.Product.select('id', 'isShown', 'firstShownAt')
+    return this.database.client.orm.public.Product.select('id', 'isShown', 'firstShownAt', 'sizeGuideId')
       .include('texts')
       .include('colours', (colour) =>
         colour
@@ -210,7 +215,7 @@ export class CatalogueRepository {
           .include('texts')
           .include('variants', (variant) =>
             variant
-              .select('id', 'code', 'forSale')
+              .select('id', 'sizeId', 'code', 'forSale')
               .include('size', (size) => size.select('name'))
               .orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
           )

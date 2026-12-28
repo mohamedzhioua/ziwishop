@@ -154,6 +154,53 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.deepEqual(await read(visitor, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
   })
 
+  test('staff write a size guide and choose it for a product. On a phone it opens in its place, and only its table moves sideways', async () => {
+    const [name, guide] = [`Kaftan ${word}`, `Kaftans ${word}`]
+    const measures = ['Chest circumference', 'Waist circumference', 'Hem circumference', 'Sleeve length']
+    const page = await staff.newPage()
+    const saved = page.getByText('Saved.')
+
+    await page.goto(`${admin.origin}/content`)
+    await page.getByRole('link', { name: 'Size guides' }).click()
+    await page.getByRole('link', { name: 'Add a size guide' }).click()
+    await page.getByRole('group', { name: 'Name' }).getByRole('textbox', { name: 'English' }).fill(guide)
+    for (const [at, measure] of measures.entries()) {
+      await page.getByRole('button', { name: 'Add a measure' }).click()
+      // The keyboard is in the name of the new measure.
+      await page.keyboard.type(measure)
+      if (at === 0) await page.getByRole('checkbox', { name: 'M' }).check()
+      await page.getByRole('textbox', { name: `M ${measure}` }).fill(`${50 + at},5`)
+    }
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByRole('heading', { level: 1, name: guide }).waitFor()
+    await page.reload()
+    const kept = measures.map((measure) => page.getByRole('textbox', { name: `M ${measure}` }).inputValue())
+    assert.deepEqual(await Promise.all(kept), ['50.5', '51.5', '52.5', '53.5'])
+
+    await page.goto(`${admin.origin}/products`)
+    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name, exact: true }).click()
+    await page.getByRole('combobox', { name: 'Size guide' }).selectOption(guide)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await saved.waitFor()
+
+    // Without a script, too: the browser itself opens the guide.
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false })
+    phone.setDefaultTimeout(60_000)
+    const visitor = await phone.newPage()
+    await visitor.goto(`${shop.origin}/fr/en/products/kaftan-${word}-navy`)
+    const table = visitor.getByRole('table', { name: guide })
+    assert.equal(await table.isVisible(), false)
+    await visitor.locator('summary').filter({ hasText: 'Size guide' }).click()
+    await table.waitFor()
+    assert.deepEqual(await table.getByRole('columnheader').allTextContents(), ['Size', ...measures])
+    assert.deepEqual(await table.getByRole('rowheader').allTextContents(), ['M'])
+    const area = visitor.getByRole('group', { name: 'Size guide', exact: true })
+    const overflow = (element) => element.scrollWidth - element.clientWidth
+    assert.ok((await area.evaluate(overflow)) > 0, 'the table fits, so this proves nothing')
+    assert.equal(await visitor.locator('html').evaluate(overflow), 0)
+    await phone.close()
+  })
+
   test('staff who press "back" are asked before typed work is lost, and Escape keeps it as if nothing had happened', async () => {
     const page = await staff.newPage()
     const address = `${admin.origin}/products/new`

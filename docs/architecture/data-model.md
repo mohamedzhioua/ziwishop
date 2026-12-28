@@ -3,8 +3,8 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today step 1, categories, pictures, stock and fabric are there.** One command fills in a product. **Step 2 to step 7**
-are those of [the roadmap](../../work/ROADMAP.md). **(proposed)** marks what the owner has not accepted yet.
+**Today step 1, categories, pictures, stock, fabric and size guides are there.** One command fills in a product. **Step 2 to
+step 7** are those of [the roadmap](../../work/ROADMAP.md). **(proposed)** marks what the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
 here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
@@ -12,8 +12,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
 ## 1. Rules for every table
 
 - **Each row has an id** that the database makes with `uuidv7()`. Two are never the same, and nobody can read from one how
-  much we sell. What is known by two things has none: a text, a product in a category, a share of a fabric. An order also
-  has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
+  much we sell. What is known by two things has none: a text, a product in a category, a share of a fabric, a number in a
+  size guide. An order also has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
   dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022).
 - **Texts have a table of their own,** one row for each language: `Product` has `ProductText`. The shop asks for one
@@ -21,8 +21,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
   language,** today English, and the admin marks what is missing. So that one must always be there
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). This is about the texts that staff
   write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
-- **What staff edit on a page of its own keeps a version.** It goes up with a save, and with a new place. A save with an
-  older one is refused ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). Products, categories and sizes have one.
+- **What staff edit on a page of its own keeps a version.** It goes up with a save, and with a new place. A save with an older
+  one is refused ([0029](../adr/0029-refusals-and-two-who-save.md)). Products, categories, sizes and size guides have one.
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022).
@@ -47,7 +47,7 @@ erDiagram
   Category }o--o{ Product : "holds"
   Collection }o--o{ Product : "holds"
   SizeGuide |o--o{ Product : "measures"
-  SizeGuide ||--|{ Measurement : "has, for each size"
+  SizeGuide ||--o{ Measure : "has, with a number for each size"
 ```
 
 A line that ends in three toes means "many". A ring means "perhaps none".
@@ -62,7 +62,7 @@ a variant has a price and a stock number, never a product.
 | Name and description, in three languages                                                      | Its name, in three languages                        | Its code (SKU)                            |
 | Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) | Its address in the shop, the same in every language | Its size                                  |
 | The categories it is in; its collections (step 2)                                             | Its place among the colours of the product          | Its price in each currency                |
-| Its size guide (step 2)                                                                       | Its pictures, in an order, each with a text         | Its stock and its low level at each place |
+| Its size guide, or none                                                                       | Its pictures, in an order, each with a text         | Its stock and its low level at each place |
 | Whether it is shown now, and when it first was                                                | Height of the model and the size worn               | Whether it is for sale                    |
 
 **An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
@@ -105,7 +105,8 @@ February. The old price is still there, and the order has its own copy. A wrong 
 | `Fabric`                                              | A fibre of a product or of its main lining, and its share: 80% cotton. The fibres are those of Annex I of EU Regulation 1007/2011 | `catalogue` | 2    |
 | `Category`, `CategoryText`, `ProductInCategory`       | A place in the menu: person, then type, then a smaller group; its name; one product in it                                         | `catalogue` | 2    |
 | `Collection`, `CollectionText`, `ProductInCollection` | A group of products, made by hand; its name; one product in it                                                                    | `catalogue` | 2    |
-| `SizeGuide`, `SizeGuideText`, `Measurement`           | A table of garment measurements; its name; one measure of one size, in whole millimetres                                          | `catalogue` | 2    |
+| `SizeGuide`, `SizeGuideText`                          | A table of garment measurements; its name                                                                                         | `catalogue` | 2    |
+| `Measure`, `MeasureText`, `Measurement`               | One of its columns, such as chest width; its name; one cell, in whole millimetres                                                 | `catalogue` | 2    |
 | `DeliveryCost`                                        | What a way of delivery costs, and from which amount on it is free                                                                 | `pricing`   | 3    |
 | `SalePrice`                                           | A lower price of a variant, for a time                                                                                            | `pricing`   | 6    |
 | `Discount`                                            | A discount code: percent, amount or free delivery                                                                                 | `pricing`   | 6    |

@@ -25,7 +25,11 @@
     "from": "From {price}",
     "colour": "Colour",
     "otherColours": "Other colours",
-    "sizes": "Sizes"
+    "sizes": "Sizes",
+    "size": "Size",
+    "sizeGuide": "Size guide",
+    "sizeGuideAbout": "These are the measurements of the garment itself, in centimetres. They are not body measurements.",
+    "notMeasured": "No measurement"
   },
   "Facts": {
     "title": "Fabric, fit and care",

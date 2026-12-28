@@ -69,8 +69,8 @@ flowchart LR
   [How the shop front is built](storefront-design.md).
 - **The browser of a buyer asks the API itself** for pictures, from step 2 on, and for the bag and the checkout, from step
   3 on. The bag belongs to one person, so it is never kept with a page.
-- **The admin asks the API** from the browser of staff: for the products and the sizes, which it also saves there, and on
-  Home whether it runs. [How the admin is built](admin-design.md).
+- **The admin asks the API** from the browser of staff: for the products, the sizes and the size guides, which it also
+  saves there, and on Home whether it runs. [How the admin is built](admin-design.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
   the API.

@@ -93,6 +93,32 @@
     "remove": "Remove size {place}",
     "add": "Add a size"
   },
+  "SizeGuides": {
+    "title": "Size guides",
+    "about": "A size guide shows the measurements of the garment itself, not of the body. Each product names the one it uses.",
+    "add": "Add a size guide",
+    "empty": "There are no size guides yet.",
+    "new": "New size guide",
+    "guide": "Size guide",
+    "sizes": "All products share this list of sizes. The guide shows them in the order of that list.",
+    "saved": "A saved size cannot be unticked. Empty its numbers instead: the shop then leaves it out.",
+    "numbers": "Measurements in centimetres",
+    "half": "At most one digit after the point. An empty field shows a dash in the shop.",
+    "notANumber": "Write centimetres with at most one digit after the point, for example {example}.",
+    "notDeleted": "A size guide cannot be deleted. The shop shows it only with the products that name it.",
+    "choose": "The shop shows it on the page of the product, with the sizes that the product has there.",
+    "none": "No size guide",
+    "list": "Open the size guides (new tab)"
+  },
+  "Measures": {
+    "title": "Measures",
+    "about": "For example chest width, waist width and length. The shop shows them in this order, and leaves out one that has no number at all.",
+    "measure": "Measure {place}",
+    "up": "Move measure {place} up",
+    "down": "Move measure {place} down",
+    "remove": "Remove measure {place}",
+    "add": "Add a measure"
+  },
   "Variants": {
     "saved": "A saved size cannot be unticked. Tick “No longer sold” in the table instead.",
     "list": "Add a size to the list (new tab)",

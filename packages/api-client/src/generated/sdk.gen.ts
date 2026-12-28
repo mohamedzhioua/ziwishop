@@ -45,6 +45,15 @@ import type {
   AdminProductsShowData,
   AdminProductsShowErrors,
   AdminProductsShowResponses,
+  AdminSizeGuidesAddData,
+  AdminSizeGuidesAddErrors,
+  AdminSizeGuidesAddResponses,
+  AdminSizeGuidesListData,
+  AdminSizeGuidesListErrors,
+  AdminSizeGuidesListResponses,
+  AdminSizeGuidesSaveData,
+  AdminSizeGuidesSaveErrors,
+  AdminSizeGuidesSaveResponses,
   AdminSizesListData,
   AdminSizesListErrors,
   AdminSizesListResponses,
@@ -249,6 +258,38 @@ export const adminCategoriesSave = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminCategoriesSaveResponses, AdminCategoriesSaveErrors, ThrowOnError> =>
   (options.client ?? client).put<AdminCategoriesSaveResponses, AdminCategoriesSaveErrors, ThrowOnError>({
     url: '/api/admin/categories/{id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminSizeGuidesList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminSizeGuidesListData, ThrowOnError>,
+): RequestResult<AdminSizeGuidesListResponses, AdminSizeGuidesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminSizeGuidesListResponses, AdminSizeGuidesListErrors, ThrowOnError>({
+    url: '/api/admin/size-guides',
+    ...options,
+  })
+
+export const adminSizeGuidesAdd = <ThrowOnError extends boolean = false>(
+  options: Options<AdminSizeGuidesAddData, ThrowOnError>,
+): RequestResult<AdminSizeGuidesAddResponses, AdminSizeGuidesAddErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminSizeGuidesAddResponses, AdminSizeGuidesAddErrors, ThrowOnError>({
+    url: '/api/admin/size-guides',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminSizeGuidesSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminSizeGuidesSaveData, ThrowOnError>,
+): RequestResult<AdminSizeGuidesSaveResponses, AdminSizeGuidesSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminSizeGuidesSaveResponses, AdminSizeGuidesSaveErrors, ThrowOnError>({
+    url: '/api/admin/size-guides/{id}',
     ...options,
     headers: {
       'Content-Type': 'application/json',

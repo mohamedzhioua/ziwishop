@@ -8,8 +8,8 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
 1. The first slice of plan 02 that is not marked "Built" in it. The skill `build-next` says how, also several side by side.
-   Slices 1 to 6, 6a, 6b, 8, 11 and 14 are there. A pull request comes about every four slices, when they are read and ready. It
-   is merged as soon as GitHub is green.
+   Slices 1 to 6, 6a, 6b, 8, 11, 14, 19 and 20 are there. A pull request comes about every four slices, when they are read and
+   ready. It is merged as soon as GitHub is green.
 2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
 ## Done in the last session

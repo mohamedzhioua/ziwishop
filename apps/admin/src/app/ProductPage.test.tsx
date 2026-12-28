@@ -5,6 +5,7 @@ import type {
   AdminProductList,
   CategoryList,
   ProblemDetails,
+  SizeGuideList,
   SizeList,
   WrongField,
 } from '@ziwishop/api-client'
@@ -54,6 +55,7 @@ const kaftan: AdminProduct = {
   colours: answered(navy, sand),
   categories,
   facts,
+  sizeGuideId: null,
   // How the stock is shown and changed stands in ProductStock.test.tsx.
   stock: [],
   currencies: ['TND', 'EUR', 'GBP'],
@@ -94,6 +96,9 @@ beforeEach(() => {
     if (pathname === '/api/admin/sizes') return readSizes()
     if (pathname === '/api/admin/categories') return Response.json(tree)
     if (pathname === '/api/admin/facts') return Response.json({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/size-guides') {
+      return Response.json({ sizeGuides: [], mainLanguage: 'en' } satisfies SizeGuideList)
+    }
     const route = pathname.replace('/api/admin/products', '')
     if (request.method !== 'GET') {
       const sent = await request.text()
@@ -238,6 +243,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
       colours: [],
       categories,
       facts,
+      sizeGuideId: null,
     }
     await vi.waitFor(() => expect(save.mock.lastCall).toEqual(['PUT /id-scarf', sent]))
 
@@ -262,7 +268,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     const changed = await screen.findByText(t('Form.changed'))
     expect(document.activeElement).toBe(changed)
     const mine = { ar: { name: 'قفطان', description: 'قطن.' }, en: { name: 'Kaftan', description: 'Cotton.' } }
-    const sent = { version: 4, texts: texts(mine), colours: [navy, sand], categories, facts }
+    const sent = { version: 4, texts: texts(mine), colours: [navy, sand], categories, facts, sizeGuideId: null }
     expect(save.mock.calls).toEqual([['PUT /id-kaftan', sent]])
     expect(values('name')).toEqual({ ar: 'قفطان', fr: '', en: 'Kaftan' })
     expect(values('description')).toEqual({ ar: 'قطن.', fr: '', en: 'Cotton.' })
@@ -359,7 +365,10 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         // The addresses are made of the names of this version. "Hide" makes nothing that lasts.
         ['PUT /id-kaftan/show', { version: 4 }],
         ['PUT /id-kaftan/hide', ''],
-        ['PUT /id-kaftan', { version: 4, texts: texts(typed), colours: [navy, sand], categories, facts }],
+        [
+          'PUT /id-kaftan',
+          { version: 4, texts: texts(typed), colours: [navy, sand], categories, facts, sizeGuideId: null },
+        ],
       ])
     })
 
@@ -550,7 +559,14 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
 
       press(t('Form.save'))
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
-      const sent = { version: 4, texts: kaftan.texts, colours: [dark, black, sand], categories, facts }
+      const sent = {
+        version: 4,
+        texts: kaftan.texts,
+        colours: [dark, black, sand],
+        categories,
+        facts,
+        sizeGuideId: null,
+      }
       expect(save.mock.calls).toEqual([['PUT /id-kaftan', sent]])
       expect(order()).toEqual(['Navy', 'Black', 'Sand'])
       expect(within(colour(2)).getAllByText(t('Product.missing'))).toHaveLength(2)
@@ -719,6 +735,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
           colours: [navyInSmall, { ...sand, variants }],
           categories,
           facts,
+          sizeGuideId: null,
         }
         expect(save.mock.calls).toEqual([['PUT /id-kaftan', sent]])
         expect(code(2, 'S').value).toBe('KFT-SAND-S')
@@ -821,8 +838,8 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         press(t('Form.save'))
         await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2))
         expect(save.mock.calls.map(([, sent]) => sent)).toEqual([
-          { version: 4, texts: kaftan.texts, colours: [marked, sand], categories, facts },
-          { version: 5, texts: kaftan.texts, colours: [navyInSmall, sand], categories, facts },
+          { version: 4, texts: kaftan.texts, colours: [marked, sand], categories, facts, sizeGuideId: null },
+          { version: 5, texts: kaftan.texts, colours: [navyInSmall, sand], categories, facts, sizeGuideId: null },
         ])
       })
 
@@ -835,7 +852,14 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         press(t('Form.save'))
         expect(await screen.findByText(t('Form.refused'))).toBeDefined()
         const variants = [{ ...inSmall, prices: prices(199_000, null, 5200) }]
-        const sent = { version: 4, texts: kaftan.texts, colours: [{ ...navy, variants }, sand], categories, facts }
+        const sent = {
+          version: 4,
+          texts: kaftan.texts,
+          colours: [{ ...navy, variants }, sand],
+          categories,
+          facts,
+          sizeGuideId: null,
+        }
         expect(save.mock.calls).toEqual([['PUT /id-kaftan', sent]])
         const wrong = price(1, 'S', t('Variants.notAPrice', { example: written('199.90') }))
         expect([wrong.value, wrong.ariaInvalid]).toEqual(['1.250', 'true'])

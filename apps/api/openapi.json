@@ -398,6 +398,12 @@
                       "origin": { "nullable": true, "type": "string" }
                     },
                     "required": ["fit", "fabric", "lining", "care", "origin"]
+                  },
+                  "sizeGuideId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": ["version", "texts", "colours"]
@@ -709,6 +715,205 @@
           }
         },
         "tags": ["AdminCategories"]
+      }
+    },
+    "/api/admin/size-guides": {
+      "get": {
+        "operationId": "AdminSizeGuides_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All size guides, each with its whole table.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeGuideList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizeGuides"]
+      },
+      "post": {
+        "operationId": "AdminSizeGuides_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  },
+                  "measures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                              "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                            },
+                            "required": ["language", "name"]
+                          }
+                        },
+                        "measurements": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sizeId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "millimetres": {
+                                "nullable": true,
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2147483647
+                              }
+                            },
+                            "required": ["sizeId", "millimetres"]
+                          }
+                        }
+                      },
+                      "required": ["texts", "measurements"]
+                    }
+                  }
+                },
+                "required": ["texts", "measures"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new size guide. No product names it yet.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeGuide" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizeGuides"]
+      }
+    },
+    "/api/admin/size-guides/{id}": {
+      "put": {
+        "operationId": "AdminSizeGuides_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  },
+                  "measures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                              "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                            },
+                            "required": ["language", "name"]
+                          }
+                        },
+                        "measurements": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sizeId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "millimetres": {
+                                "nullable": true,
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2147483647
+                              }
+                            },
+                            "required": ["sizeId", "millimetres"]
+                          }
+                        }
+                      },
+                      "required": ["texts", "measurements"]
+                    }
+                  },
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 }
+                },
+                "required": ["texts", "measures", "version"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The size guide as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeGuide" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizeGuides"]
       }
     },
     "/api/admin/colours/{id}/pictures": {
@@ -1106,6 +1311,32 @@
         },
         "required": ["address", "name"]
       },
+      "MeasuredSize": {
+        "type": "object",
+        "properties": {
+          "size": { "type": "string", "example": "M" },
+          "millimetres": {
+            "type": "array",
+            "items": { "type": "integer", "nullable": true },
+            "example": [545, null],
+            "description": "One for each measure, in their order, in whole millimetres. Null: nobody has measured it."
+          }
+        },
+        "required": ["size", "millimetres"]
+      },
+      "ShopSizeGuide": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Knitwear" },
+          "measures": { "example": ["Chest width", "Length"], "type": "array", "items": { "type": "string" } },
+          "sizes": {
+            "description": "From the smallest to the largest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MeasuredSize" }
+          }
+        },
+        "required": ["name", "measures", "sizes"]
+      },
       "ShopProduct": {
         "type": "object",
         "properties": {
@@ -1117,6 +1348,12 @@
           },
           "facts": { "$ref": "#/components/schemas/ShopFacts" },
           "otherColours": { "type": "array", "items": { "$ref": "#/components/schemas/ColourLink" } },
+          "sizeGuide": {
+            "nullable": true,
+            "description": "The measures of the garment, for the sizes that it has here. Null: there are none.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/ShopSizeGuide" }]
+          },
           "mainLanguage": {
             "description": "The language whose text must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
@@ -1128,7 +1365,16 @@
             "items": { "type": "string" }
           }
         },
-        "required": ["name", "description", "colour", "facts", "otherColours", "mainLanguage", "inMainLanguage"]
+        "required": [
+          "name",
+          "description",
+          "colour",
+          "facts",
+          "otherColours",
+          "sizeGuide",
+          "mainLanguage",
+          "inMainLanguage"
+        ]
       },
       "ProductState": {
         "type": "string",
@@ -1389,6 +1635,12 @@
             "items": { "$ref": "#/components/schemas/Colour" }
           },
           "facts": { "$ref": "#/components/schemas/AdminFacts" },
+          "sizeGuideId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Null: it names no size guide."
+          },
           "categories": {
             "description": "The ids of the categories that staff put it in. It is under those above them as well.",
             "type": "array",
@@ -1416,6 +1668,7 @@
           "texts",
           "colours",
           "facts",
+          "sizeGuideId",
           "categories",
           "stock",
           "currencies",
@@ -1496,6 +1749,85 @@
           }
         },
         "required": ["categories", "mainLanguage"]
+      },
+      "SizeGuideText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name"]
+      },
+      "Measurement": {
+        "type": "object",
+        "properties": {
+          "sizeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A size in the list that all products share."
+          },
+          "millimetres": {
+            "type": "integer",
+            "nullable": true,
+            "example": 545,
+            "description": "Whole millimetres: 545 is 54.5 cm. Null: nobody has measured it."
+          }
+        },
+        "required": ["sizeId", "millimetres"]
+      },
+      "Measure": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SizeGuideText" }
+          },
+          "measurements": {
+            "description": "From the smallest size to the largest. Every measure of a guide has the same sizes.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measurement" }
+          }
+        },
+        "required": ["id", "texts", "measurements"]
+      },
+      "SizeGuide": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "integer",
+            "example": 1,
+            "description": "Goes up with each save. A save sends back the one it opened."
+          },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SizeGuideText" }
+          },
+          "measures": {
+            "description": "In the order in which the shop shows them.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measure" }
+          }
+        },
+        "required": ["id", "version", "texts", "measures"]
+      },
+      "SizeGuideList": {
+        "type": "object",
+        "properties": {
+          "sizeGuides": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SizeGuide" }
+          },
+          "mainLanguage": {
+            "description": "The language in which each name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          }
+        },
+        "required": ["sizeGuides", "mainLanguage"]
       },
       "AdminPicture": {
         "type": "object",

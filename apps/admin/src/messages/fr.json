@@ -93,6 +93,32 @@
     "remove": "Retirer la taille {place}",
     "add": "Ajouter une taille"
   },
+  "SizeGuides": {
+    "title": "Guides des tailles",
+    "about": "Un guide des tailles donne les mesures du vêtement lui-même, et non celles du corps. Pour chaque produit, vous choisissez le guide à afficher.",
+    "add": "Ajouter un guide des tailles",
+    "empty": "Il n’y a pas encore de guide des tailles.",
+    "new": "Nouveau guide des tailles",
+    "guide": "Guide des tailles",
+    "sizes": "Tous les produits partagent cette liste de tailles. Le guide les affiche dans l’ordre de la liste.",
+    "saved": "Une taille enregistrée ne peut plus être décochée. Videz plutôt ses mesures : la boutique ne l’affiche alors plus.",
+    "numbers": "Mesures en centimètres",
+    "half": "Un chiffre au plus après la virgule. Un champ vide apparaît comme un tiret dans la boutique.",
+    "notANumber": "Indiquez des centimètres, avec un chiffre au plus après la virgule, par exemple {example}.",
+    "notDeleted": "Un guide des tailles ne peut pas être supprimé. La boutique ne l’affiche qu’avec les produits pour lesquels il est choisi.",
+    "choose": "La boutique l’affiche sur la page du produit, avec les tailles proposées pour ce produit.",
+    "none": "Aucun guide des tailles",
+    "list": "Ouvrir les guides des tailles (nouvel onglet)"
+  },
+  "Measures": {
+    "title": "Mesures",
+    "about": "Par exemple largeur de poitrine, largeur de taille et longueur. La boutique les affiche dans cet ordre, sans celles qui n’ont aucune valeur.",
+    "measure": "Mesure {place}",
+    "up": "Monter la mesure {place}",
+    "down": "Descendre la mesure {place}",
+    "remove": "Retirer la mesure {place}",
+    "add": "Ajouter une mesure"
+  },
   "Variants": {
     "saved": "Une taille enregistrée ne peut plus être décochée. Cochez plutôt « N’est plus en vente » dans le tableau.",
     "list": "Ajouter une taille à la liste (nouvel onglet)",

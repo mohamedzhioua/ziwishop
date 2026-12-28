@@ -6,6 +6,8 @@ import type {
   Category,
   CategoryList,
   ProblemDetails,
+  SizeGuide,
+  SizeGuideList,
   SizeList,
 } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
@@ -44,6 +46,7 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
   ],
   categories: [],
   facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
+  sizeGuideId: null,
   stock: [{ variantId: 'id-1', pieces: 5 }],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
@@ -63,11 +66,19 @@ const category = (id: string, version: number, name: string): Category => ({
   texts: names(name),
 })
 const tree = (...categories: Category[]): CategoryList => ({ categories, mainLanguage: 'en' })
+const guide = (id: string, version: number, name: string): SizeGuide => ({
+  id,
+  version,
+  texts: names(name),
+  measures: [{ id: 'id-chest', texts: names('Chest'), measurements: [{ sizeId: 'id-s', millimetres: 525 }] }],
+})
+const guides: SizeGuideList = { sizeGuides: [guide('id-knitwear', 1, 'Knitwear')], mainLanguage: 'en' }
 
 const stored: Record<string, object> = {
   '/api/admin/sizes': sizes(1, 'S'),
   '/api/admin/categories': tree(category('id-women', 1, 'Women'), category('id-girls', 1, 'Girls')),
   '/api/admin/facts': { fibres: [], countries: [] },
+  '/api/admin/size-guides': guides,
   '/api/admin/products': list,
   '/api/admin/products/id-kaftan': product('id-kaftan', 1, 'Kaftan'),
 }
@@ -109,6 +120,18 @@ const forms = [
     address: '/content/categories/new',
     back: 'Categories.title',
     kept: category('id-new', 1, 'Typed'),
+  },
+  {
+    ...typing,
+    address: '/content/size-guides/id-knitwear',
+    back: 'SizeGuides.title',
+    kept: guide('id-knitwear', 2, 'Typed'),
+  },
+  {
+    ...typing,
+    address: '/content/size-guides/new',
+    back: 'SizeGuides.title',
+    kept: guide('id-new', 1, 'Typed'),
   },
   {
     ...saying,
@@ -282,6 +305,21 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
   test('asks for a text that is no price, also where there was none before', async () => {
     await openForm('/products/id-kaftan')
     type('1.250', screen.getByRole('textbox', { name: `${t('Variants.price', { currency: 'EUR' })} S` }))
+    chooseOrders()
+    await question()
+  })
+
+  test('asks nobody where a measure was changed and typed back, and asks for one that is no number', async () => {
+    await openForm('/content/size-guides/id-knitwear')
+    const chest = screen.getByRole('textbox', { name: 'S Chest' })
+    for (const typed of ['53', '52.5']) type(typed, chest)
+    chooseOrders()
+    await title(t('Menu.orders'))
+    expect(showModal).not.toHaveBeenCalled()
+
+    cleanup()
+    await openForm('/content/size-guides/id-knitwear')
+    type('52.55', screen.getByRole('textbox', { name: 'S Chest' }))
     chooseOrders()
     await question()
   })

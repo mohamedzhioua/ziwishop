@@ -14,6 +14,11 @@ Its facts stand as on the page of **ASKET**, seen again on 2026-12-28: a line fo
 value beside it, a hairline between two. There a line opens a panel. Ours stands open, because each value is short. The words
 follow **Zara** in Tunisia and in the Emirates, seen on the same day.
 
+The size guide follows three shops, seen on 2026-12-28. From **ASKET**: a line with a "+" between two hairlines, which opens
+in its place, and a table without boxes. From **Buck Mason**: a size in each row, a measure in each column. Both say that
+they measure the garment, and on a phone their table moves sideways by itself. At Buck Mason and **Les Deux** the guide has
+just the sizes of that product. None of the three marks a size, so ours does not either.
+
 The page that asks for the country follows the one of **NN07**, seen on 2026-12-27: a page of its own at the bare address, a
 photograph with the logo on one side, and beside it a title and plain links, one for each country and language. Its flags are
 left out, because of rules 1 and 2. That each link is written in its own language comes from **Nike**, seen on the same day.

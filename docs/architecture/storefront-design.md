@@ -77,6 +77,10 @@ files.
 itself in a circle, and every page of a country answers 500 (version 16.5.3, seen on 2026-12-27). `localhost` works, and so
 do `0.0.0.0` and no name at all.
 
+**The size guide of a product** is a part of its page, folded under one line. The browser itself opens it, so it works
+without a script and also in a page that was kept. It has the sizes that this country can buy, in centimetres, and says that
+they measure the garment. A table that is wider than a phone moves sideways by itself, and the page stays.
+
 **The pictures of a product** (step 2) come from the API, at `/api/shop/pictures/` of the shop's own address, in four
 widths. The page names all four, and the browser takes the one that fits. Next.js makes no sizes
 ([decision 0028](../adr/0028-where-pictures-live.md)).

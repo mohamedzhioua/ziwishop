@@ -35,6 +35,7 @@ const bare: AdminProduct = {
   colours: [{ ...navy, missing: ['size-for-sale'] }],
   facts: none,
   categories: [],
+  sizeGuideId: null,
   stock: [],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
@@ -70,6 +71,7 @@ beforeEach(() => {
       '/api/admin/sizes': { sizes: ['S', 'M'].map((name) => ({ id: `id-${name.toLowerCase()}`, version: 1, name })) },
       '/api/admin/categories': { categories: [], mainLanguage: 'en' },
       '/api/admin/facts': choices,
+      '/api/admin/size-guides': { sizeGuides: [], mainLanguage: 'en' },
       '/api/admin/products/id-coat': stored,
     }
     return Response.json(answers[new URL(request.url).pathname])
@@ -173,7 +175,9 @@ describe.each(Object.keys(languages) as Language[])('the facts of a product in %
 
     await saved()
     const colours = [{ ...navy, model: { height: 178, sizeId: 'id-m' } }]
-    expect(save.mock.calls).toEqual([[{ version: 4, texts: bare.texts, colours, categories: [], facts }]])
+    expect(save.mock.calls).toEqual([
+      [{ version: 4, texts: bare.texts, colours, categories: [], facts, sizeGuideId: null }],
+    ])
   })
 
   test('are taken away again, and the save says so', async () => {
@@ -194,7 +198,7 @@ describe.each(Object.keys(languages) as Language[])('the facts of a product in %
     await saved()
     const emptied = { ...none, care: care({}).map((text) => (text.language === 'en' ? { ...text, text: '' } : text)) }
     expect(save.mock.calls).toEqual([
-      [{ version: 4, texts: bare.texts, colours: [navy], categories: [], facts: emptied }],
+      [{ version: 4, texts: bare.texts, colours: [navy], categories: [], facts: emptied, sizeGuideId: null }],
     ])
   })
 

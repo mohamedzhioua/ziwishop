@@ -9,12 +9,14 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: home (sample content)                                   | `/tn/ar`, `/fr/fr`, `/gb/en`, and six more like them       | 2026-12-28 | [shop-home.jpg](screens/shop-home.jpg)                               |
 | Shop front: an address without a page, and a product that is gone   | any other in a country, such as `/fr/fr/none`              | 2026-12-28 | [shop-not-found.jpg](screens/shop-not-found.jpg)                     |
 | Shop front: a product                                               | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-28 | [shop-product.jpg](screens/shop-product.jpg)                         |
+| Shop front: the size guide of a product, opened                     | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-28 | [shop-size-guide.jpg](screens/shop-size-guide.jpg)                   |
 | Shop front: further down on a product, with every fact filled in    | the same                                                   | 2026-12-28 | [shop-product-facts.jpg](screens/shop-product-facts.jpg)             |
 | Shop front: a page while the API is down                            | any page of a product that was not kept                    | 2026-12-28 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                 |
 | Admin: the frame and Home                                           | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)                             |
 | Admin: the list of products, here with the three words for the shop | `/products`                                                | 2026-12-28 | [admin-products.jpg](screens/admin-products.jpg)                     |
 | Admin: a product with a size no longer sold and a price missing     | `/products/<id of a product>`                              | 2026-12-28 | [admin-product.jpg](screens/admin-product.jpg)                       |
 | Admin: the same page further up, with the categories of the product | `/products/<id of a product>`                              | 2026-12-28 | [admin-product-categories.jpg](screens/admin-product-categories.jpg) |
+| Admin: the same page further down, with the size guide of a product | `/products/<id of a product>`                              | 2026-12-28 | [admin-product-size-guide.jpg](screens/admin-product-size-guide.jpg) |
 | Admin: further down on a product, its fit, fabric, care and origin  | `/products/<id of a product>`                              | 2026-12-28 | [admin-product-facts.jpg](screens/admin-product-facts.jpg)           |
 | Admin: the stock of a product, here a count against an old number   | `/products/<id of a product>#stock`                        | 2026-12-28 | [admin-stock.jpg](screens/admin-stock.jpg)                           |
 | Admin: what happened to the pieces of one size                      | "History" beside a size of that page                       | 2026-12-28 | [admin-stock-history.jpg](screens/admin-stock-history.jpg)           |
@@ -23,10 +25,13 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the tree of the categories, here sorted and not saved yet    | `/content/categories`                                      | 2026-12-28 | [admin-categories.jpg](screens/admin-categories.jpg)                 |
 | Admin: a category, here with a place that is refused                | `/content/categories/<id of a category>`                   | 2026-12-28 | [admin-category.jpg](screens/admin-category.jpg)                     |
 | Admin: a new category                                               | `/content/categories/new`                                  | 2026-12-28 | [admin-category-new.jpg](screens/admin-category-new.jpg)             |
+| Admin: the size guides, here one without its French name            | `/content/size-guides`                                     | 2026-12-28 | [admin-size-guides.jpg](screens/admin-size-guides.jpg)               |
+| Admin: a size guide, here with a number that is refused             | `/content/size-guides/<id of a size guide>`                | 2026-12-28 | [admin-size-guide.jpg](screens/admin-size-guide.jpg)                 |
+| Admin: a new size guide                                             | `/content/size-guides/new`                                 | 2026-12-28 | [admin-size-guide-new.jpg](screens/admin-size-guide-new.jpg)         |
 | Admin: the question before typed work is lost                       | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                           |
 
-The other six pages of the admin have the same frame and one sentence that says which step builds them. Content has the way
-to the categories too, and says that of the rest.
+The other six pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways
+to the categories and to the size guides too, and says that of the rest.
 
 ## What to look for
 

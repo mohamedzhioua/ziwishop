@@ -144,6 +144,23 @@ export type ColourLink = {
   name: string
 }
 
+export type MeasuredSize = {
+  size: string
+  /**
+   * One for each measure, in their order, in whole millimetres. Null: nobody has measured it.
+   */
+  millimetres: Array<number | null>
+}
+
+export type ShopSizeGuide = {
+  name: string
+  measures: Array<string>
+  /**
+   * From the smallest to the largest.
+   */
+  sizes: Array<MeasuredSize>
+}
+
 export type ShopProduct = {
   name: string
   description: string | null
@@ -153,6 +170,10 @@ export type ShopProduct = {
   colour: ShopColour
   facts: ShopFacts
   otherColours: Array<ColourLink>
+  /**
+   * The measures of the garment, for the sizes that it has here. Null: there are none.
+   */
+  sizeGuide: ShopSizeGuide | null
   /**
    * The language whose text must always be there.
    */
@@ -372,6 +393,10 @@ export type AdminProduct = {
   colours: Array<Colour>
   facts: AdminFacts
   /**
+   * Null: it names no size guide.
+   */
+  sizeGuideId: string | null
+  /**
    * The ids of the categories that staff put it in. It is under those above them as well.
    */
   categories: Array<string>
@@ -435,6 +460,61 @@ export type CategoryList = {
    * In the order of the menu, each right after the one that it stands under.
    */
   categories: Array<Category>
+  /**
+   * The language in which each name must always be there.
+   */
+  mainLanguage: Language
+}
+
+export type SizeGuideText = {
+  language: Language
+  name: string | null
+}
+
+export type Measurement = {
+  /**
+   * A size in the list that all products share.
+   */
+  sizeId: string
+  /**
+   * Whole millimetres: 545 is 54.5 cm. Null: nobody has measured it.
+   */
+  millimetres: number | null
+}
+
+export type Measure = {
+  id: string
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<SizeGuideText>
+  /**
+   * From the smallest size to the largest. Every measure of a guide has the same sizes.
+   */
+  measurements: Array<Measurement>
+}
+
+export type SizeGuide = {
+  id: string
+  /**
+   * Goes up with each save. A save sends back the one it opened.
+   */
+  version: number
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<SizeGuideText>
+  /**
+   * In the order in which the shop shows them.
+   */
+  measures: Array<Measure>
+}
+
+export type SizeGuideList = {
+  /**
+   * The newest first.
+   */
+  sizeGuides: Array<SizeGuide>
   /**
    * The language in which each name must always be there.
    */
@@ -809,6 +889,7 @@ export type AdminProductsSaveData = {
       }>
       origin: string | null
     }
+    sizeGuideId?: string | null
   }
   path: {
     id: string
@@ -1067,6 +1148,116 @@ export type AdminCategoriesSaveResponses = {
 }
 
 export type AdminCategoriesSaveResponse = AdminCategoriesSaveResponses[keyof AdminCategoriesSaveResponses]
+
+export type AdminSizeGuidesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/size-guides'
+}
+
+export type AdminSizeGuidesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizeGuidesListError = AdminSizeGuidesListErrors[keyof AdminSizeGuidesListErrors]
+
+export type AdminSizeGuidesListResponses = {
+  /**
+   * All size guides, each with its whole table.
+   */
+  200: SizeGuideList
+}
+
+export type AdminSizeGuidesListResponse = AdminSizeGuidesListResponses[keyof AdminSizeGuidesListResponses]
+
+export type AdminSizeGuidesAddData = {
+  body: {
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+    measures: Array<{
+      id?: string
+      texts: Array<{
+        language: 'ar' | 'fr' | 'en'
+        name: string | null
+      }>
+      measurements: Array<{
+        sizeId: string
+        millimetres: number | null
+      }>
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/size-guides'
+}
+
+export type AdminSizeGuidesAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizeGuidesAddError = AdminSizeGuidesAddErrors[keyof AdminSizeGuidesAddErrors]
+
+export type AdminSizeGuidesAddResponses = {
+  /**
+   * The new size guide. No product names it yet.
+   */
+  201: SizeGuide
+}
+
+export type AdminSizeGuidesAddResponse = AdminSizeGuidesAddResponses[keyof AdminSizeGuidesAddResponses]
+
+export type AdminSizeGuidesSaveData = {
+  body: {
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+    measures: Array<{
+      id?: string
+      texts: Array<{
+        language: 'ar' | 'fr' | 'en'
+        name: string | null
+      }>
+      measurements: Array<{
+        sizeId: string
+        millimetres: number | null
+      }>
+    }>
+    version: number
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/size-guides/{id}'
+}
+
+export type AdminSizeGuidesSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizeGuidesSaveError = AdminSizeGuidesSaveErrors[keyof AdminSizeGuidesSaveErrors]
+
+export type AdminSizeGuidesSaveResponses = {
+  /**
+   * The size guide as it is now, with its new version.
+   */
+  200: SizeGuide
+}
+
+export type AdminSizeGuidesSaveResponse = AdminSizeGuidesSaveResponses[keyof AdminSizeGuidesSaveResponses]
 
 export type AdminPicturesAddData = {
   /**

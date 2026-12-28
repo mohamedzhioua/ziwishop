@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Owns the products with their colours, sizes, variants, pictures and texts, and the tree of the categories. Shows them to the
-shop and to the admin.
+Owns the products with their colours, sizes, variants, pictures and texts, the tree of the categories, and the size guides.
+Shows them to the shop and to the admin.
 
 ## What others may use
 
@@ -102,6 +102,21 @@ shop and to the admin.
   `/facts/fabric` or `/facts/lining` with `not-100-percent`. A front gets the biggest share first.
 - **A fibre is a code from `fibres.ts`, a country two letters from `origins.ts`.** Their names in three languages come from
   there too, so both fronts say the same. A code that is in use is never taken out of these lists.
+- **A size guide** is a table of the garment, not of the body: its columns are measures that staff name, such as chest
+  width, its rows are sizes of the shared list, in the order of that list. A product names one guide or none.
+- **A measurement is a whole number of millimetres:** 545 is 54.5 cm. Shops write half centimetres, and a fraction in the
+  computer is not always the number that somebody typed. So the same rule holds as for money: a whole number of the
+  smallest unit, and only a front makes centimetres of it. An empty cell is `null`: nobody has measured it. 0 is refused.
+- A guide needs only its name in the main language, and so does each measure. It has a version, one for the whole table.
+- A save carries the whole table. A stored measure that is missing, there twice or unknown is refused at `/measures` with
+  `changed`. Every measure has the same sizes: one that is missing in it is refused at `/measures/1/measurements` with
+  `missing`, one that is there twice or not in the shared list at its own `sizeId` with `taken` or `unknown`.
+- So no measure, no size and no guide can be taken away. Emptying the numbers does it for the shop, see below.
+- A save of a product says which guide it names, or `null`. One that is not there is refused at `/sizeGuideId` with
+  `unknown`, and a save without the field with `missing` when the product names one: it was forgotten.
+- **`sizeGuideInShop` is the one place that says what the shop shows of a guide:** the sizes in which a buyer in this
+  country can have the product, in any of its colours. A size or a measure without a single number is left out, and a
+  guide of which nothing is left is not there at all.
 - A price is asked from `pricing` and the pieces from `stock`, never read from their tables.
 - A variant gets its stock line, with 0 pieces, in the save that adds it: `writeVariants` in the service, for the form and for
   the command. No other save touches the stock. `adminProduct` shows the pieces beside the colours, the shop never does.
@@ -111,7 +126,7 @@ shop and to the admin.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product categories sizes pictures refusals fill-in D1- D4- D23`
+`pnpm --filter @ziwishop/api exec vitest run product categories size pictures refusals fill-in D1- D4- D23`
 
 ## What can fail
 
