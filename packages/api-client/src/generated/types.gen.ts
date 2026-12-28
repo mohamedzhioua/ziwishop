@@ -74,6 +74,22 @@ export type ShopProductList = {
   inMainLanguage: Array<string>
 }
 
+export type ShopPicture = {
+  /**
+   * Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`.
+   */
+  path: string
+  /**
+   * Of the picture as it was sent, the right way up.
+   */
+  width: number
+  height: number
+  /**
+   * What it shows. Where staff wrote nothing in the language asked for: the names of the product and the colour.
+   */
+  text: string
+}
+
 export type ShopVariant = {
   /**
    * The name of its size in the language asked for: its own there, or the one that all languages share.
@@ -109,6 +125,10 @@ export type ShopColour = {
    * False: the variants differ in price, so a page writes "from".
    */
   samePrice: boolean
+  /**
+   * In the order of staff. There is always one.
+   */
+  pictures: Array<ShopPicture>
   /**
    * From the smallest size to the largest.
    */
@@ -220,7 +240,7 @@ export type ProductText = {
 /**
  * What the shop needs before it can show this colour. A size for sale has a price today.
  */
-export type ColourNeed = 'size-for-sale'
+export type ColourNeed = 'size-for-sale' | 'picture'
 
 export type ColourText = {
   language: Language

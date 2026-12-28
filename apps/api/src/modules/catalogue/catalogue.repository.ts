@@ -263,7 +263,7 @@ export class CatalogueRepository {
    * of `test/shop-products.test.ts`, which sees it when the two do not say the same.
    */
   private sellable(priced: Priced) {
-    const { colour, variant } = this.database.client.sql.public
+    const { colour, picture, variant } = this.database.client.sql.public
     return colour.select('address').where((colour, fns) => {
       const forSale = variant
         .select('id')
@@ -271,7 +271,11 @@ export class CatalogueRepository {
           fns.and(fns.eq(variant.colour_id, colour.id), fns.eq(variant.for_sale, true), fns.in(variant.id, priced)),
         )
         .offset(0)
-      return fns.and(fns.ne(colour.address, null), fns.exists(forSale))
+      const seen = picture
+        .select('id')
+        .where((picture, fns) => fns.eq(picture.colour_id, colour.id))
+        .offset(0)
+      return fns.and(fns.ne(colour.address, null), fns.exists(seen), fns.exists(forSale))
     })
   }
 
@@ -318,6 +322,12 @@ export class CatalogueRepository {
               .select('id', 'sizeId', 'code', 'forSale')
               .include('size', (size) => size.select('name'))
               .orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
+          )
+          .include('pictures', (picture) =>
+            picture
+              .select('id', 'width', 'height')
+              .include('texts')
+              .orderBy([(p) => p.place.asc(), (p) => p.id.asc()]),
           )
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )

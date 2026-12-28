@@ -46,14 +46,14 @@ Shows them to the shop and to the admin, and lists what is low in stock.
   not shown yet, in the shop and hidden (`stateOf`).
 - **"Show"** is refused with everything that is missing, each with the code `missing`: a name in the main language at its own
   field, such as `/texts/2/name` or `/colours/0/texts/2/name`, and `/colours` when the shop could show none of them.
-- **`whatIsMissing` is the one place that says what a colour needs:** a size for sale with a price today. "Show", the shop
-  and the reason in the admin all ask it.
+- **`whatIsMissing` is the one place that says what a colour needs:** a size for sale with a price today, and a picture.
+  "Show", the shop and the reason in the admin all ask it.
 - **`isInShop` is the one place that says what the shop shows:** a colour that has an address and misses nothing, of a
-  product that is shown. So a product whose last size is no longer for sale leaves the shop by itself, and comes back by
-  itself. The admin sees everything.
+  product that is shown. So a product whose last size is no longer for sale, or whose last picture is taken away, leaves the
+  shop by itself, and comes back by itself. The admin sees everything.
 - **A list is cut into pages by the database,** so there the same rule stands a second time, as a question: `sellable` in
-  `catalogue.repository.ts`, and beside it that the product is shown. **What the shop asks of a colour from now on, such as a
-  picture, goes into three places:** `whatIsMissing`, `sellable`, and a line of `WAYS` in `test/shop-products.test.ts`. That
+  `catalogue.repository.ts`, and beside it that the product is shown. **What the shop asks of a colour from now on goes into
+  three places:** `whatIsMissing`, `sellable`, and a line of `WAYS` in `test/shop-products.test.ts`. That
   test asks the lists, the addresses and the page of each colour, and fails when they do not say the same.
 - The list of low stock asks for less, from the other side: `offSale` in `catalogue.repository.ts` names the variants that are
   not for sale or whose product is not shown. Whether a new condition of the shop goes there too is decided each time: a size
@@ -104,6 +104,10 @@ Shows them to the shop and to the admin, and lists what is low in stock.
   pixels at most. `picture-sizes.ts` asks its bytes, never the type that the request names. It makes four WebP files, 400,
   800, 1200 and 1600 pixels wide, but none wider than the picture is. They stand the right way up, in the colours that every
   screen knows, without the notes of the camera (place, time, serial number).
+- **The shop gets the pictures of the colour that is asked for,** in the order of staff, each with the size it was sent in,
+  the start of its address (`/api/shop/pictures/<id>`, then `/400.webp` and so on) and a text: `shop-picture.ts`. Where staff
+  wrote no text in this language, it says the names of the product and the colour in it: "Merino crew-neck – Navy". A text in
+  another language never stands in for it, because those names are nearly always there.
 - **Only `picture-store.ts` touches the folder of the pictures.** Each picture has a folder in it, named by its id, with
   the four files and the one that was sent, which no address gives away. No file is written twice: a changed picture is a
   new one.
@@ -170,9 +174,12 @@ Shows them to the shop and to the admin, and lists what is low in stock.
 
 ## What can fail
 
-- **404, or not in the list of the shop, for a colour that the admin shows**: its product is not shown yet or hidden, or none
-  of its sizes for sale has a price today in the currency of that country. The admin shows the state of the product,
-  and "No price" where one is missing.
+- **404, or not in the list of the shop, for a colour that the admin shows**: its product is not shown yet or hidden, it has no
+  picture, or none of its sizes for sale has a price today in the currency of that country. The admin shows the state of the
+  product, what each colour lacks, and "No price" where one is missing.
+- **A product that was in the shop before 2026-12-28 is gone from it**: it has no picture. Nothing else of it is lost. Give one
+  of its colours a picture, and it is back at its old address. Or fill in another one, with a word of its own:
+  `pnpm --filter @ziwishop/api run database:fill first blue7`.
 - **"needs a name in the main language"**: the text in that language is missing. Nothing is written.
 - **"no size ... in the list of sizes"**: the size has to be in the shared list first.
 - **"... is no code for a variant"**: it has a space or another sign that no code has. The word of `database:fill` becomes a

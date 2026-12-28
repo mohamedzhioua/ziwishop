@@ -67,7 +67,7 @@
     "shown": "Shown. It can take a few minutes until everybody sees it.",
     "hidden": "Hidden. It can take a few minutes until it is gone from the shop.",
     "needsNames": "It cannot be shown yet. The product and each of its colours need a name in the main language.",
-    "needsColour": "It cannot be shown yet. It needs at least one colour with a size that is for sale and has a price.",
+    "needsColour": "It cannot be shown yet. It needs at least one colour that has a picture and a size for sale with a price.",
     "changed": "Not done. This page was saved elsewhere meanwhile, perhaps in another tab. Look at the new version first.",
     "openNew": "Open the new version",
     "notCertain": "It is not certain that this was done. Press again."
@@ -82,7 +82,8 @@
     "add": "Add a colour"
   },
   "ColourNeed": {
-    "size-for-sale": "The shop cannot show this colour: no size with a price is for sale."
+    "size-for-sale": "The shop cannot show this colour: no size with a price is for sale.",
+    "picture": "The shop cannot show this colour: it has no picture."
   },
   "Sizes": {
     "title": "Sizes",

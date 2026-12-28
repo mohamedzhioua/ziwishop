@@ -65,7 +65,7 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 
 | Code                 | It means                                                                                                                                                 |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `missing`            | Nothing was sent, or a save left out names that are there. When staff show a product: it is not there yet, such as a name                                |
+| `missing`            | Nothing was sent, or a save left out names that are there. When staff show a product: it is not there yet, such as a picture                             |
 | `unknown`            | It is not one of those that are allowed, such as a country the shop does not have, or a size or category that is not there                               |
 | `not-a-whole-number` | It must be a number without a fraction                                                                                                                   |
 | `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                                                  |

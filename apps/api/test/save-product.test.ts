@@ -3,7 +3,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES, type Language } from '../src/languages.js'
-import { inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
+import { addPicture, inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 interface Text {
@@ -55,8 +55,8 @@ const facts = {
   origin: null,
 }
 const anId = expect.stringMatching(/^[0-9a-f-]{36}$/) as string
-/** What the answer says of each colour without a size. */
-const missing = ['size-for-sale']
+/** What the answer says of each colour that is new. */
+const missing = ['size-for-sale', 'picture']
 const currencies = ['TND', 'EUR', 'GBP']
 
 // What holds for every save stands in refusals.test.ts.
@@ -763,7 +763,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(await read(stored.id)).toEqual(stored)
     })
 
-    it('shows a new size and a new colour at once when their product is in the shop', async () => {
+    it('shows a new size at once, and a new colour with its first picture, when their product is in the shop', async () => {
       const { rows } = await pool.query<{ id: string }>(
         `SELECT product_id AS id FROM colour WHERE address = 'cap-navy'`,
       )
@@ -773,8 +773,11 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const answer = await save(stored.id, { ...stored, colours: [...withVariants(stored, added), red] })
       expect(answer.statusCode).toBe(200)
 
-      const shop = (await app.inject('/api/shop/products/cap-navy?country=fr&language=en')).json<object>()
-      expect(shop).toMatchObject({
+      const shop = async () =>
+        (await app.inject('/api/shop/products/cap-navy?country=fr&language=en')).json<{ otherColours: object[] }>()
+      expect((await shop()).otherColours).toEqual([])
+      await addPicture(app, answer.json<Product>().colours[1]!.id)
+      expect(await shop()).toMatchObject({
         colour: {
           variants: [{ size: 'M' }, { size: 'XL', code: 'CAP-NAVY-XL', price: { amount: 6490, currency: 'EUR' } }],
         },

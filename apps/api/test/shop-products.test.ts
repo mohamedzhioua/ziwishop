@@ -6,6 +6,7 @@ import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 const eur = (amount: number) => ({ amount, currency: 'EUR' })
+const aPath = expect.stringMatching(/^\/api\/shop\/pictures\/[0-9a-f-]{36}$/) as string
 
 describe('the products of the shop', { tags: ['database'] }, () => {
   const database = useDatabase()
@@ -49,6 +50,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
       colour: {
         address: 'merino-crew-neck-navy',
         name: 'Navy',
+        pictures: [{ path: aPath, width: 800, height: 1000, text: 'Merino crew-neck – Navy' }],
         lowestPrice: eur(5900),
         samePrice: false,
         variants: [
@@ -72,7 +74,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
     expect(french).toMatchObject({ name: 'Pull en mérinos', description: 'Fine knit.', colour: { name: 'Marine' } })
     expect(french.inMainLanguage).toEqual(['/description', '/otherColours/0/name'])
     expect(arabic).toMatchObject({ name: 'Merino crew-neck', description: 'حياكة ناعمة.', colour: { name: 'Navy' } })
-    expect(arabic.inMainLanguage).toEqual(['/name', '/colour/name', '/otherColours/0/name'])
+    expect(arabic.inMainLanguage).toEqual(['/name', '/colour/name', '/colour/pictures/0/text', '/otherColours/0/name'])
   })
 
   it('finds a product at an address with letters of another alphabet', async () => {
@@ -273,12 +275,24 @@ describe('the shop of each country', { tags: ['database'] }, () => {
 
 const ALL = ['tn', 'fr', 'gb']
 
+interface Size {
+  forSale?: false
+  currencies?: string[]
+  fromTomorrow?: true
+}
+/** What it says of a size is about its size M. */
+interface Colour extends Size {
+  sold: string[]
+  address?: false
+  picture?: false
+  large?: Size
+}
 interface Way {
   what: string
   isShown?: boolean
   firstShown?: boolean
   /** The countries that sell each of its colours. */
-  colours: { sold: string[]; address?: false; forSale?: false; currencies?: string[]; fromTomorrow?: true }[]
+  colours: Colour[]
 }
 
 /**
@@ -299,9 +313,15 @@ const WAYS: Way[] = [
       { sold: [], address: false },
     ],
   },
+  { what: 'no picture', colours: [{ sold: [], picture: false }] },
+  { what: 'one colour without a picture', colours: [{ sold: ALL }, { sold: [], picture: false }] },
   { what: 'no price', colours: [{ sold: [], currencies: [] }] },
   { what: 'a price from tomorrow on', colours: [{ sold: [], fromTomorrow: true }] },
   { what: 'a price in pounds alone', colours: [{ sold: ['gb'], currencies: ['GBP'] }] },
+  {
+    what: 'one size for sale without a price, another with a price and not for sale',
+    colours: [{ sold: [], currencies: [], large: { forSale: false } }],
+  },
 ]
 const ROUNDS = 35
 
@@ -319,12 +339,17 @@ describe('a list with many products', { tags: ['database'] }, () => {
       isShown,
       // Not in the order in which they are written, and some at the same moment.
       firstShownAt: firstShown ? new Date(Date.UTC(2026, 0, 1 + ((n * 7) % 90))) : null,
-      colours: colours.map(({ address = true, forSale = true, currencies = ['TND', 'EUR', 'GBP'], ...colour }, at) => ({
-        ...colour,
+      colours: colours.map(({ sold, address = true, picture = true, large, ...medium }, at) => ({
+        sold,
         address: address ? `garment-${n}-${at}` : null,
-        code: `GARMENT-${n}-${at}`,
-        forSale,
-        currencies,
+        picture,
+        variants: Object.entries({ M: medium, ...(large && { L: large }) }).map(([size, variant]) => ({
+          size,
+          code: `GARMENT-${n}-${at}-${size}`,
+          forSale: true,
+          currencies: ['TND', 'EUR', 'GBP'],
+          ...variant,
+        })),
       })),
     }
   })
@@ -342,19 +367,22 @@ describe('a list with many products', { tags: ['database'] }, () => {
       `WITH sent AS (SELECT * FROM jsonb_to_recordset($1::jsonb)
               AS p (n int, name text, "isShown" boolean, "firstShownAt" timestamptz, colours jsonb)),
             p AS MATERIALIZED (SELECT uuidv7() AS id, sent.* FROM (SELECT * FROM sent ORDER BY n) sent),
-            c AS MATERIALIZED (SELECT uuidv7() AS id, uuidv7() AS variant_id, p.id AS product_id, c.* FROM p,
-              jsonb_to_recordset(p.colours)
-              AS c (address text, code text, "forSale" boolean, currencies text[], "fromTomorrow" boolean)),
-            s AS (INSERT INTO size (name, place) VALUES ('M', 1) RETURNING id),
+            c AS MATERIALIZED (SELECT uuidv7() AS id, p.id AS product_id, c.* FROM p,
+              jsonb_to_recordset(p.colours) AS c (address text, picture boolean, variants jsonb)),
+            v AS MATERIALIZED (SELECT uuidv7() AS id, c.id AS colour_id, v.* FROM c,
+              jsonb_to_recordset(c.variants)
+              AS v (size text, code text, "forSale" boolean, currencies text[], "fromTomorrow" boolean)),
+            s AS (INSERT INTO size (name, place) VALUES ('M', 1), ('L', 2) RETURNING id, name),
             ip AS (INSERT INTO product (id, is_shown, first_shown_at) SELECT id, "isShown", "firstShownAt" FROM p),
             ipt AS (INSERT INTO product_text (product_id, language, name) SELECT id, 'en', name FROM p),
             ic AS (INSERT INTO colour (id, product_id, address) SELECT id, product_id, address FROM c),
             ict AS (INSERT INTO colour_text (colour_id, language, name) SELECT id, 'en', 'Navy' FROM c),
+            icp AS (INSERT INTO picture (colour_id, place, width, height) SELECT id, 1, 800, 1000 FROM c WHERE picture),
             iv AS (INSERT INTO variant (id, colour_id, size_id, code, for_sale)
-              SELECT c.variant_id, c.id, s.id, c.code, c."forSale" FROM c, s)
+              SELECT v.id, v.colour_id, s.id, v.code, v."forSale" FROM v JOIN s ON s.name = v.size)
        INSERT INTO price (variant_id, currency, amount, holds_from)
-         SELECT variant_id, currency, 5900, now() + CASE WHEN "fromTomorrow" THEN 1 ELSE -1 END * interval '1 day'
-         FROM c, unnest(currencies) currency`,
+         SELECT id, currency, 5900, now() + CASE WHEN "fromTomorrow" THEN 1 ELSE -1 END * interval '1 day'
+         FROM v, unnest(currencies) currency`,
       [JSON.stringify(products)],
     )
   })
@@ -404,7 +432,7 @@ describe('a list with many products', { tags: ['database'] }, () => {
     }
 
     expect(await page(1)).toEqual({ total: inIt.length, names: inIt.slice(0, 24) })
-    expect(await page(2)).toEqual({ total: inIt.length, names: inIt.slice(24) })
+    expect(await page(2)).toEqual({ total: inIt.length, names: inIt.slice(24, 48) })
     expect(inIt.length).toBeGreaterThan(24)
   })
 

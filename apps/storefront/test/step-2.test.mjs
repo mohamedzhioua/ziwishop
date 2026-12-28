@@ -153,7 +153,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.equal(await stock.locator('button:focus').innerText(), 'History')
   })
 
-  test('a product opens in the shop once staff show it. One that they hide before anybody opened it is "not found"', async () => {
+  test('a product opens in the shop with its picture once staff show it. One that they hide before anybody opened it is "not found"', async () => {
     const [name, hiddenName] = [`Kaftan ${word}`, `Kaftan قفطان ${word}`]
     await api.fill('second', word)
     const page = await staff.newPage()
@@ -164,6 +164,9 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await page.goto(`${admin.origin}/products`)
     await ofProduct(name).getByText('Not shown yet').waitFor()
     await products.getByRole('link', { name, exact: true }).click()
+    // Its colour has the picture that staff kept in the test before. In the shop it lies at the same id.
+    const kept = await page.getByRole('group', { name: 'Pictures' }).getByRole('img').getAttribute('src')
+    const [pictureOfNavy] = /\/pictures\/[^/]+\//.exec(kept)
     await page.getByRole('button', { name: 'Show in the shop' }).click()
     await page.getByText('Shown. It can take a few minutes until everybody sees it.').waitFor()
     await page.getByRole('main').getByRole('link', { name: 'Products' }).click()
@@ -183,6 +186,12 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
       await visitor.getByRole('heading', { level: 1, name }).waitFor()
       await visitor.getByRole('radio', { name: 'M', exact: true }).waitFor()
       assert.equal(await priceOn(visitor), price, home)
+      const picture = visitor.getByRole('main').getByRole('img', { name: `Kaftan ${word} – Navy` })
+      const file = await picture.evaluate(async (image) => {
+        await image.decode()
+        return new URL(image.currentSrc).pathname
+      })
+      assert.ok(file.startsWith(`/api/shop${pictureOfNavy}`), file)
     }
     const { NotFound } = texts('ar')
     const gone = await visitor.goto(`${shop.origin}/fr/ar/products/kaftan-قفطان-${word}-white`)

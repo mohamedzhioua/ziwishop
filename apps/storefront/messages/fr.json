@@ -22,6 +22,7 @@
     "home": "Aller à la page d’accueil"
   },
   "Product": {
+    "pictures": "Photos du produit",
     "from": "À partir de {price}",
     "colour": "Couleur",
     "otherColours": "Autres couleurs",

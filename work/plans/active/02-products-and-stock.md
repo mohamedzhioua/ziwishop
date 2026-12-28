@@ -32,7 +32,7 @@ categories and size guides, each text in three languages. The shop shows them th
 - [x] Sizes and colours are edited in one table, with a code and a price in each currency for each variant. Two variants
       cannot share a code. A variant that is no longer sold leaves the shop and is not deleted. (D1)
 - [x] The buyer chooses the country first, at `/`; each country has its addresses and its prices in its currency. (S23)
-- [ ] Each colour has its own pictures, in an order and each with a text. The shop shows those of the chosen colour. (D2)
+- [x] Each colour has its own pictures, in an order and each with a text. The shop shows those of the chosen colour. (D2)
 - [x] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it,
       empty until plan 07. The stock shown is the sum of the history. (D5, R2) Promised pieces come with plan 03.
 - [x] Each variant has a low level at its place, and the admin lists those under it. (D5)
@@ -100,7 +100,7 @@ time do everything needed urself".
 8. **The store of pictures,** in the API. Built. Done: an SVG, half a file, a small picture and one over 20 MB are refused and leave
    no file; the camera's notes are gone; a picture that was taken away is gone from the disk. Test:
    `apps/api/test/pictures.test.ts`.
-9. **Pictures in the shop.** From here on a colour without a picture is not in the shop, nor in the list of addresses.
+9. **Pictures in the shop.** Built. From here on a colour without a picture is not in the shop, nor in the list of addresses.
    `fillIn()` makes a plain one, and the helpers that start an API for a test give it a folder of pictures of its own.
    Done: a phone fetches a small file and a wide screen a big one; the route of Next.js that makes sizes answers 404.
    Test: `D2-pictures-per-colour`.
@@ -288,6 +288,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 13: the shop learns only "sold out". A size chosen before the script came kept the wrong price.
 - 2026-12-28, slice 10: files go one after the other. The order and texts of pictures go with the save of the product.
 - 2026-12-28, slice 12: only what is for sale in the shop can be low. New products start at 0 and would hide the rest.
+- 2026-12-28, slice 9: a colour needs a picture to be in the shop. Products from before have none: fill in again, or slice 10.
 
 ## Proof
 

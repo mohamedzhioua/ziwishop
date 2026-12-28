@@ -7,13 +7,14 @@ import { StockLine } from '../stock/answers.js'
 import { AdminFacts, Model, ShopFacts, ShopModel } from './facts-answers.js'
 import { ShopSizeGuide } from './size-guide-answers.js'
 import { ColourPicture } from './picture-answers.js'
+import { ShopPicture } from './shop-picture.js'
 
 /** The words for a product (GLOSSARY.md). Once staff have shown it, it is never "not shown yet" again. */
 const PRODUCT_STATES = ['not-shown', 'in-shop', 'hidden'] as const
 export type ProductState = (typeof PRODUCT_STATES)[number]
 
 /** What a colour needs before the shop can show it. */
-const COLOUR_NEEDS = ['size-for-sale'] as const
+const COLOUR_NEEDS = ['size-for-sale', 'picture'] as const
 export type ColourNeed = (typeof COLOUR_NEEDS)[number]
 
 const nullable = { type: String, nullable: true } as const
@@ -92,6 +93,9 @@ export class ShopVariant {
 }
 
 export class ShopColour extends PricedColour {
+  @ApiProperty({ type: [ShopPicture], description: 'In the order of staff. There is always one.' })
+  pictures!: ShopPicture[]
+
   @ApiProperty({ type: [ShopVariant], description: 'From the smallest size to the largest.' })
   variants!: ShopVariant[]
 

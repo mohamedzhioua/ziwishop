@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
-import Image from 'next/image'
 
 import { ProductFacts } from '@/components/product-facts'
+import { ProductPictures } from '@/components/product-pictures'
 import { SizeButtons } from '@/components/size-buttons'
 import { ChosenPrice, SizeChoice } from '@/components/size-choice'
 import { SizeGuide } from '@/components/size-guide'
-import { heroPhoto } from '@/content/sample'
 import { Link } from '@/i18n/navigation'
 import { languages } from '@/i18n/routing'
 import { readProduct } from '@/lib/api'
@@ -44,17 +43,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="grid border-t border-line lg:grid-cols-5">
-      {/* On a phone the photograph is cropped to a square, so it is drawn wider than the screen. */}
-      <Image
-        src={heroPhoto.src}
-        width={heroPhoto.width}
-        height={heroPhoto.height}
-        alt={t('Sample.hero.photo')}
-        sizes="(min-width: 64rem) 60vw, (min-width: 48rem) 100vw, 150vw"
-        loading="eager"
-        fetchPriority="high"
-        className="aspect-square w-full self-start bg-tile object-cover object-[82%_50%] md:aspect-3/2 lg:col-span-3"
-      />
+      <ProductPictures {...product} />
       <SizeChoice className="px-gutter pt-6 lg:col-span-2 lg:pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-h2">{said('/name', product.name)}</h1>

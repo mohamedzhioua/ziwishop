@@ -76,7 +76,7 @@ category gets one at its first save, with the names above it: `women-dresses`. S
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 
 **In the shop or not.** A product keeps whether it is shown now, and when it was first shown. So it is not shown yet, in the
-shop, or hidden. A colour of a shown product is in the shop when it has a size for sale with a price, and a picture (step 2):
+shop, or hidden. A colour of a shown product is in the shop when it has a size for sale with a price, and a picture:
 that is worked out, not kept. A variant that is no longer sold gets a mark and keeps its code, its prices and its stock.
 
 ### How a price is kept

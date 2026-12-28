@@ -8,8 +8,7 @@ Today it shows products to the shop, with the prices of the country that is aske
 change in the admin: a new product, its texts, its categories, its size guide, its fit, fabric, care and origin, its colours,
 the pictures of each and who wears it there, its sizes with a code and a price in each currency, whether it is in the shop,
 the tree of the categories, the size guides themselves, the list of sizes that all products share, and the pieces of each
-size with their history and its low level. It lists what is low. No page of the shop shows a picture yet. Nobody can buy
-yet, and there is no sign-in.
+size with their history and its low level. It lists what is low. Nobody can buy yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                       |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -34,7 +33,7 @@ A module such as order gets a folder of its own when its plan starts: [add a par
 
 `pnpm --filter @ziwishop/api run database:fill` fills in the first product, `database:fill second` another one. Each can be filled
 in once, because its codes are then taken; `database:fill first blue7` makes another one, with that word in its names, codes and
-addresses. Each size comes with ten pieces.
+addresses. Each size comes with ten pieces, and each colour with a plain picture, because the shop shows none without one.
 
 ## What others may use
 

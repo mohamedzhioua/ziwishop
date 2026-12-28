@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fillIn, firstProduct, secondProduct, withWord } from '../src/fill-in.js'
+import { PicturesService } from '../src/modules/catalogue/pictures.service.js'
 import { inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
@@ -14,9 +15,17 @@ describe('filling in a product', { tags: ['database'] }, () => {
   afterAll(() => app.close())
 
   const rows = async () => {
-    const counts = ['product', 'product_text', 'colour', 'colour_text', 'variant', 'price', 'size', 'stock'].map(
-      (table) => `(SELECT count(*)::int FROM ${table}) AS ${table}`,
-    )
+    const counts = [
+      'product',
+      'product_text',
+      'colour',
+      'colour_text',
+      'variant',
+      'price',
+      'size',
+      'stock',
+      'picture',
+    ].map((table) => `(SELECT count(*)::int FROM ${table}) AS ${table}`)
     return (await database.pool.query<Record<string, number>>(`SELECT ${counts.join(', ')}`)).rows[0]
   }
   const variant = (code: string, euros: number, size = 'M') => ({ size, code, prices: inEachCurrency(euros) })
@@ -42,6 +51,14 @@ describe('filling in a product', { tags: ['database'] }, () => {
 
     await expect(fillIn(app, plainProduct('Wrong', { colours: [{ texts, variants }] }))).rejects.toThrow(why)
     expect(await rows()).toEqual(before)
+  })
+
+  it('leaves a product in the admin, not shown yet, when one of its pictures cannot be kept', async () => {
+    vi.spyOn(app.get(PicturesService, { strict: false }), 'add').mockRejectedValueOnce(new Error('the disk is full'))
+    await expect(fillIn(app, plainProduct('Unseen'))).rejects.toThrow('the disk is full')
+
+    const admin = (await app.inject('/api/admin/products')).json<{ products: object[] }>()
+    expect(admin.products[0]).toMatchObject({ state: 'not-shown', colours: [{ missing: ['picture'] }] })
   })
 
   it('keeps a code in capitals, with its price in each currency, and refuses one that is no code', async () => {

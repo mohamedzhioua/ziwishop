@@ -59,7 +59,8 @@ describe(
       api.setConfig({ baseUrl: running!.origin })
       await running!.fill('first', word)
       await running!.fill('second', word)
-    })
+      // The command starts twice, and each start reads all its files. On a busy computer that takes a minute.
+    }, 180_000)
     afterAll(() => running!.close())
 
     describe.each(Object.keys(languages) as Language[])('in %s', (language) => {

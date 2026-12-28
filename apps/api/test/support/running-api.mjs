@@ -9,6 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { copyBuiltDatabase } from './kept-database.mjs'
 import { newPicturesFolder } from './pictures-folder.ts'
+import { plainPicture } from './plain-picture.ts'
 import { addressOf, onServer, SERVER } from './server.ts'
 
 const app = path.resolve(import.meta.dirname, '../..')
@@ -88,5 +89,14 @@ export async function startApi(settings = {}) {
   const fill = async (product, word) => {
     await promisify(execFile)(process.execPath, ['dist/fill.js', product, word], { cwd: app, env })
   }
-  return { origin, fill, run, stop, start, close }
+  const addPicture = async (colourId, width, height) => {
+    const response = await fetch(`${origin}/api/admin/colours/${colourId}/pictures`, {
+      method: 'POST',
+      headers: { 'content-type': 'image/png' },
+      body: await plainPicture(width, height),
+    })
+    if (response.status !== 201) throw new Error(`no picture was added: ${await response.text()}`)
+    return (await response.json()).id
+  }
+  return { origin, fill, addPicture, run, stop, start, close }
 }

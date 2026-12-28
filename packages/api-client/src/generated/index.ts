@@ -207,6 +207,7 @@ export type {
   ShopFacts,
   ShopListedProduct,
   ShopModel,
+  ShopPicture,
   ShopPicturesFileData,
   ShopPicturesFileError,
   ShopPicturesFileErrors,

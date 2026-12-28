@@ -4,9 +4,11 @@ import { cache } from 'react'
 
 import { placeOf, type Locale } from '@/i18n/routing'
 
-/** The one connection to the API. The address is read when the server starts, not at the build. */
+import { apiUrl } from './api-url'
+
+/** The one connection to the API. */
 const client = createClient({
-  baseUrl: process.env.API_URL || 'http://127.0.0.1:3001',
+  baseUrl: apiUrl,
   parseAs: 'json',
   // For questions only: a method and a body are not handed on.
   // A buyer does not wait longer than this for one answer. The limit stands on the address and not on the `Request` of the

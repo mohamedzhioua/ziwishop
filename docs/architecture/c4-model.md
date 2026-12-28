@@ -50,7 +50,7 @@ flowchart LR
   db[("PostgreSQL<br/>today")]
   buyer -->|asks for a page| storefront
   storefront -->|the facts for a page| api
-  buyer -.->|pictures step 2, bag and checkout step 3| api
+  buyer -->|"pictures; bag and checkout from step 3 on"| api
   admin -->|what staff see| api
   api -->|reads and writes| db
 ```
@@ -67,8 +67,8 @@ flowchart LR
 
 - **The shop front asks the API** while it makes the page of a product. Its home page still shows a sample and asks nobody.
   [How the shop front is built](storefront-design.md).
-- **The browser of a buyer asks the API itself** for pictures, from step 2 on, and for the bag and the checkout, from step
-  3 on. The bag belongs to one person, so it is never kept with a page.
+- **The browser of a buyer asks the API itself** for pictures, and from step 3 on for the bag and the checkout. It asks at the
+  address of the shop, and nginx or the shop front passes that on. The bag belongs to one person, so it is never kept with a page.
 - **The admin asks the API** from the browser of staff: for the products, the sizes and the size guides, which it also
   saves there, and on Home whether it runs. [How the admin is built](admin-design.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).

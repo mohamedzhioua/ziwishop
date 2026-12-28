@@ -29,6 +29,7 @@ import { picturesInAllLanguages, wrongPictures, type SentPicture } from './colou
 import { adminFacts, shopFacts, wrongFacts, type Model, type SentFacts } from './facts.js'
 import { FactsRepository } from './facts.repository.js'
 import { PicturesRepository } from './pictures.repository.js'
+import { picturesIn } from './shop-picture.js'
 import { sizeGuideInShop } from './size-guide-in-shop.js'
 import { SizeGuidesRepository } from './size-guides.repository.js'
 import { withoutCapitals, wrongTexts, type SentSize } from './size-names.js'
@@ -156,12 +157,21 @@ export class CatalogueService {
     const canBeBought = await this.stock.canBeBought(sold.map(({ id }) => id))
 
     const text = new TextsIn(language)
+    const name = text.required(product.texts, 'name', '/name')
+    const colourName = text.required(asked.texts, 'name', '/colour/name')
+    const names = `${name} – ${colourName}`
+    const pictures = picturesIn(language, asked.pictures, names)
+    // Both names came from the main language, and so did what stands in for the text of a picture.
+    if (['/name', '/colour/name'].every((path) => text.missing.includes(path))) {
+      text.missing.push(...pictures.flatMap((one, at) => (one.text === names ? [`/colour/pictures/${at}/text`] : [])))
+    }
     return {
-      name: text.required(product.texts, 'name', '/name'),
+      name,
       description: text.optional(product.texts, 'description', '/description'),
       colour: {
         address,
-        name: text.required(asked.texts, 'name', '/colour/name'),
+        name: colourName,
+        pictures,
         ...priceOf(asked, prices),
         variants: sold.map(({ id, sizeId, code, size }) => ({
           size: sizeNames.get(sizeId) ?? sizeName(size),
@@ -583,7 +593,7 @@ function stateOf({ isShown, firstShownAt }: { isShown: boolean; firstShownAt: Da
   return firstShownAt ? 'hidden' : 'not-shown'
 }
 
-type Sellable = { variants: { id: string; forSale: boolean }[] }
+type Sellable = { variants: { id: string; forSale: boolean }[]; pictures: unknown[] }
 
 /**
  * What a colour needs before the shop can show it. This is the one place that says so. `prices` names the variants that have
@@ -592,6 +602,7 @@ type Sellable = { variants: { id: string; forSale: boolean }[] }
 function whatIsMissing(colour: Sellable, prices: ReadonlyMap<string, unknown>): ColourNeed[] {
   const missing: ColourNeed[] = []
   if (soldVariants(colour, prices).length === 0) missing.push('size-for-sale')
+  if (colour.pictures.length === 0) missing.push('picture')
   return missing
 }
 

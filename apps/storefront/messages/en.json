@@ -22,6 +22,7 @@
     "home": "Go to the home page"
   },
   "Product": {
+    "pictures": "Product pictures",
     "from": "From {price}",
     "colour": "Colour",
     "otherColours": "Other colours",

@@ -8,7 +8,9 @@ Real shops, seen as pictures on 2026-12-24: **Les Deux**, **NN07** and **Buck Ma
 their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, Buck Mason bar `#F3F1EF`.
 
 The page of a product follows the concept page. From **ASKET**, seen on 2026-12-26, it takes that each colour has a page of its
-own with the colour in its title.
+own with the colour in its title. Its pictures follow **Les Deux**, seen on 2026-12-28: on a wide screen two columns with a
+hairline gap over three fifths of the page, on a phone one picture over the whole width, swiped sideways, with a thin line
+under it that says where one is. Its arrows are left out: they need a script. The only picture of a colour takes both columns.
 
 Its sizes follow the page of a product of **Les Deux**, seen on 2026-12-28: a row of boxes with a thin line, the chosen one
 filled in green, a sold-out one pale and struck through. Ours are higher, 44 pixels, so that a finger finds them, and a

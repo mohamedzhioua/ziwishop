@@ -14,8 +14,8 @@ missing.
   one place: `src/lib/price.ts`.
 - **It never opens the database** and holds no secret.
 - **It takes one message:** a click on a country, so that "/" leads there from then on. It has no route that could be told
-  that something changed. Two addresses are no pages: the list for search engines and, from step 2 on, `/api/shop/`, which is
-  passed on to the API.
+  that something changed. Two addresses are no pages: the list for search engines, and `/api/shop/`, which is passed on to the
+  API.
 
 ## 2. The addresses
 
@@ -35,7 +35,7 @@ and a language.
 | `…/new`                               | What was first shown in the last 30 days                                                      | at its first visit                                 | 2     |
 | `…/collections/<address>`             | A group of products, made by hand                                                             | at its first visit                                 | 2     |
 | `/2`, `/3` behind each of these three | The next pages of the list. Page 1 has only the short address                                 | at its first visit                                 | 2     |
-| `/api/shop/…`                         | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx      | on each visit                                      | 2     |
+| `/api/shop/…`                         | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx      | on each visit                                      | today |
 | The bag and the checkout              | What one buyer has chosen                                                                     | in the browser, never kept                         | 3     |
 | "Sale"                                | The products with a sale price                                                                | plan 06 says how                                   | 6     |
 
@@ -81,9 +81,13 @@ do `0.0.0.0` and no name at all.
 without a script and also in a page that was kept. It has the sizes that this country can buy, in centimetres, and says that
 they measure the garment. A table that is wider than a phone moves sideways by itself, and the page stays.
 
-**The pictures of a product** (step 2) come from the API, at `/api/shop/pictures/` of the shop's own address, in four
-widths. The page names all four, and the browser takes the one that fits. Next.js makes no sizes
-([decision 0028](../adr/0028-where-pictures-live.md)).
+**The pictures of a product** come from the API, at `/api/shop/pictures/` of the shop's own address, in four widths. The page
+names all four, and the browser takes the one that fits: a phone 390 pixels wide with a fine screen the one of 1200. Only the
+first picture is asked for at once, the others when they are near. Next.js makes no sizes, and its route for that answers 404
+([decision 0028](../adr/0028-where-pictures-live.md)). The sample photograph lies in `public/sample/` in the same four widths.
+
+**Only `/api/shop/` is passed on.** `src/proxy.ts` looks at the address after the dots in it are evened out, so nothing leads
+from there to the routes of staff.
 
 ## 4. How long a page is kept
 

@@ -613,12 +613,17 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
 
     test('says at each colour that is saved why the shop cannot show it', async () => {
       const [first, second] = kaftan.colours
-      const colours = [{ ...first!, missing: [] }, second!]
+      const colours: AdminProduct['colours'] = [
+        { ...first!, missing: [] },
+        { ...second!, missing: ['size-for-sale', 'picture'] },
+      ]
       read.mockImplementation(() => answer({ ...kaftan, state: 'in-shop', colours }))
       await openKaftan()
       press(t('Colours.add'))
-      const reasons = [1, 2, 3].map((place) => within(colour(place)).queryByText(plain(t('ColourNeed.size-for-sale'))))
-      expect(reasons.map((reason) => reason !== null)).toEqual([false, true, false])
+      for (const need of ['size-for-sale', 'picture'] as const) {
+        const reasons = [1, 2, 3].map((place) => within(colour(place)).queryByText(plain(t(`ColourNeed.${need}`))))
+        expect(reasons.map((reason) => reason !== null)).toEqual([false, true, false])
+      }
       // It shows the first one.
       expect(screen.queryByText(t('ProductState.nothingToShow'))).toBeNull()
     })

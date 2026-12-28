@@ -6,6 +6,8 @@ export interface RunningApi {
    * that no run before has asked for them.
    */
   fill(product: 'first' | 'second', word: string): Promise<void>
+  /** Gives a colour one more picture, of one plain colour, and gives back its id. Without a size it is 800 by 1000 pixels. */
+  addPicture(colourId: string, width?: number, height?: number): Promise<string>
   /** Runs one statement in its database, for a state that no command and no page of the admin makes. */
   run(statement: string): Promise<void>
   stop(): Promise<void>

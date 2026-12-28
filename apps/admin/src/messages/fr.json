@@ -67,7 +67,7 @@
     "shown": "Affiché. Il faut parfois quelques minutes avant que tout le monde le voie.",
     "hidden": "Masqué. Il faut parfois quelques minutes avant qu’il disparaisse de la boutique.",
     "needsNames": "Impossible de l’afficher pour l’instant : le produit et chacune de ses couleurs doivent avoir un nom dans la langue principale.",
-    "needsColour": "Impossible de l’afficher pour l’instant : il faut au moins une couleur avec une taille en vente et son prix.",
+    "needsColour": "Impossible de l’afficher pour l’instant : il faut au moins une couleur avec une photo et une taille en vente et son prix.",
     "changed": "L’action n’a pas été effectuée. Cette page a été enregistrée ailleurs entre-temps, peut-être dans un autre onglet. Regardez d’abord la nouvelle version.",
     "openNew": "Ouvrir la nouvelle version",
     "notCertain": "Il n’est pas certain que l’action ait abouti. Appuyez à nouveau sur le bouton."
@@ -82,7 +82,8 @@
     "add": "Ajouter une couleur"
   },
   "ColourNeed": {
-    "size-for-sale": "La boutique ne peut pas afficher cette couleur : aucune taille avec un prix n’est en vente."
+    "size-for-sale": "La boutique ne peut pas afficher cette couleur : aucune taille avec un prix n’est en vente.",
+    "picture": "La boutique ne peut pas afficher cette couleur : elle n’a pas de photo."
   },
   "Sizes": {
     "title": "Tailles",

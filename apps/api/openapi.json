@@ -1356,6 +1356,28 @@
         },
         "required": ["page", "size", "total", "mainLanguage", "products", "inMainLanguage"]
       },
+      "ShopPicture": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "example": "/api/shop/pictures/019b5f0c-7d3e-7c11-9a55-2f6d1b0c8e42",
+            "description": "Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`."
+          },
+          "width": {
+            "type": "integer",
+            "example": 4000,
+            "description": "Of the picture as it was sent, the right way up."
+          },
+          "height": { "type": "integer", "example": 6000 },
+          "text": {
+            "type": "string",
+            "example": "Merino crew-neck – Navy",
+            "description": "What it shows. Where staff wrote nothing in the language asked for: the names of the product and the colour."
+          }
+        },
+        "required": ["path", "width", "height", "text"]
+      },
       "ShopVariant": {
         "type": "object",
         "properties": {
@@ -1394,6 +1416,11 @@
             "type": "boolean",
             "description": "False: the variants differ in price, so a page writes \"from\"."
           },
+          "pictures": {
+            "description": "In the order of staff. There is always one.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopPicture" }
+          },
           "variants": {
             "description": "From the smallest size to the largest.",
             "type": "array",
@@ -1406,7 +1433,7 @@
             "allOf": [{ "$ref": "#/components/schemas/ShopModel" }]
           }
         },
-        "required": ["address", "name", "lowestPrice", "samePrice", "variants", "model"]
+        "required": ["address", "name", "lowestPrice", "samePrice", "pictures", "variants", "model"]
       },
       "Fit": { "type": "string", "enum": ["slim", "regular", "relaxed"] },
       "ShopShare": {
@@ -1553,7 +1580,7 @@
       },
       "ColourNeed": {
         "type": "string",
-        "enum": ["size-for-sale"],
+        "enum": ["size-for-sale", "picture"],
         "description": "What the shop needs before it can show this colour. A size for sale has a price today."
       },
       "ColourText": {

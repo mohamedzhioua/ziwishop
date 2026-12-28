@@ -160,6 +160,10 @@ describe(
       expect((await inSmall(code)).value).toBe('KFT-WHITE-S')
       expect((await inSmall(inDinar)).value).toBe('199.500')
 
+      // Without a picture there is nothing to show. The first one is enough, and the page need not be opened again for it.
+      await press(t('InShop.show'))
+      expect(await screen.findByText(t('InShop.needsColour'))).toBeDefined()
+      await running!.addPicture((await kept()).colours[0]!.id)
       await press(t('InShop.show'))
       expect(await screen.findByText(t('InShop.shown'))).toBeDefined()
       // The page that is open can still save it. This was its last size.
@@ -168,7 +172,10 @@ describe(
       expect(await screen.findByText(t('ProductState.nothingToShow'))).toBeDefined()
       expect(await kept()).toMatchObject({
         state: 'in-shop',
-        colours: [{ missing: ['size-for-sale'], variants: [{ code: 'KFT-WHITE-S', forSale: false }] }, {}],
+        colours: [
+          { missing: ['size-for-sale'], variants: [{ code: 'KFT-WHITE-S', forSale: false }] },
+          { missing: ['size-for-sale', 'picture'] },
+        ],
       })
 
       await press(t('InShop.hide'))

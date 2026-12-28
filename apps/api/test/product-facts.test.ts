@@ -98,14 +98,17 @@ describe('the facts of a product', { tags: ['database'] }, () => {
       colour: { model: { height: 178, size: 'M' } },
     })
     const arabic = words(['صوف', 'بولياميد'], 'فسكوز', 'تنظيف جاف.', 'البرتغال')
-    expect(await inShop('coat-navy', 'ar')).toMatchObject({ ...arabic, inMainLanguage: ['/name', '/colour/name'] })
+    expect(await inShop('coat-navy', 'ar')).toMatchObject({
+      ...arabic,
+      inMainLanguage: ['/name', '/colour/name', '/colour/pictures/0/text'],
+    })
     expect(await inShop('coat-navy', 'en')).toMatchObject(
       words(['wool', 'polyamide'], 'viscose', 'Dry clean only.', 'Portugal'),
     )
     // The care is missing in French, so it comes in the main language, and the answer says so.
     expect(await inShop('coat-navy', 'fr')).toMatchObject({
       ...words(['laine', 'polyamide'], 'viscose', 'Dry clean only.', 'Portugal'),
-      inMainLanguage: ['/name', '/colour/name', '/facts/care'],
+      inMainLanguage: ['/name', '/colour/name', '/colour/pictures/0/text', '/facts/care'],
     })
   })
 
