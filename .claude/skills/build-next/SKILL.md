@@ -23,8 +23,8 @@ Do not end a message with "shall I go on?".
    branch, wherever its folder is. Read it, finish it, bring it in, and build none of its slices a second time. When its
    files change while you look, another session is building there: say so and leave it. The same for a stash and for every
    other folder.
-5. Say in at most five lines: the plan and its branch, the next slices and which of them run side by side, what waits for the
-   owner, and whether the note is there. Then start.
+5. **Now, before you open the code, write to the owner,** in at most five lines: the plan and its branch, the next slices and which of them run side by side, what waits for the
+   owner, and whether the note is there. Then start, without waiting for an answer.
 
 **What makes a tool ask comes first,** while the owner is still there: the yes to a plan that is ready, and the packages and
 settings that the approved plan names for the next slices. That plan is the owner's yes for everything it names.
