@@ -55,7 +55,7 @@ export function ProductPage({ id }: { id: string }) {
                     sizes={sizes.data.sizes}
                   />
                 </div>
-                <ProductInShop product={product} unsaved={form.unsaved} />
+                <ProductInShop product={product} unsaved={form.unsaved} onOpenNew={openAgain} />
               </div>
             )}
           </Form>

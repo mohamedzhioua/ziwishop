@@ -8,8 +8,9 @@
 - Beside the code, test what is hard to see from outside: rules with many cases, dates, money, rights. Do not test the
   framework.
 - Tests check what a caller or a reader sees, not how the inside is built. Some tests of the API ask no route: what the
-  tables refuse by themselves, whether the files that Prisma writes are complete and new, how often a save is done again, and
-  the rules with many cases, such as the price at a moment and the address of a colour.
+  tables refuse by themselves, whether the files that Prisma writes are complete and new, what a migration makes of the rows
+  that are there, how often a save is done again, and the rules with many cases, such as the price at a
+  moment and the address of a colour.
 - A fault gets a test that fails because of it, before it is corrected.
 - Tests share no state and do not depend on their order, the clock or the network.
 - A test that needs a database runs on a real PostgreSQL, never on a stand-in: the rules about stock are the database's. It finds

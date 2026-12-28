@@ -53,7 +53,8 @@ shop and to the admin.
   one is not in that shop, and still is in the others. "Show" and the admin ask with all of them: a price in one is enough,
   because then the shop can show the size where that currency is paid.
 - "Show" and "hide" take the row of the product before they read anything. So they wait for a save of it, and a save for
-  them. They do not raise its version: whoever has the product open can still save it. Pressed twice, nothing changes.
+  them. They do not raise its version: whoever has the product open can still save it. Pressed twice, nothing changes. "Show"
+  sends the version that was opened, and an old one is refused as in a save: nobody makes addresses of names not seen.
 - The address of a colour is made once, from the names in the main language, in `address.ts`. It does not follow a new name.
   "Show" makes one for every colour that has none, and a save for a colour that it adds to a shown product.
 - The list of sizes is always sent whole. Each size has a version, which goes up when its name or its place changes, and a

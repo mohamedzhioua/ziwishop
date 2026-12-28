@@ -195,6 +195,13 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
       },
     ],
     [
+      'a price was changed and typed back, in fewer signs than the page had written',
+      () => {
+        const price = screen.getByRole('textbox', { name: `${t('Variants.price', { currency: 'TND' })} S` })
+        for (const typed of ['189', '199']) type(typed, price)
+      },
+    ],
+    [
       'a size was ticked and unticked again, and the prices that came with it went too',
       () => {
         for (const checked of [true, false]) {
@@ -242,6 +249,13 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
   test('asks for a size that was only ticked. Its prices came by themselves, but somebody ticked it', async () => {
     await openForm('/products/id-kaftan')
     fireEvent.click(screen.getByRole('checkbox', { name: 'M' }))
+    chooseOrders()
+    await question()
+  })
+
+  test('asks for a text that is no price, also where there was none before', async () => {
+    await openForm('/products/id-kaftan')
+    type('1.250', screen.getByRole('textbox', { name: `${t('Variants.price', { currency: 'EUR' })} S` }))
     chooseOrders()
     await question()
   })

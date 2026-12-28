@@ -104,7 +104,7 @@ tree of the categories and one category use both: `ProductPage.tsx`, `SizesPage.
 - **Before typed work is lost, the form asks:** `src/app/LeaveQuestion.tsx`. A link, the menu, "back" and "forward" wait for
   the answer. "Stay on this page" has the keyboard, Escape means the same, and then everything is as it was. At a new load,
   and when the tab is closed, the browser asks in its own words. Nobody is asked who loses nothing: after a save, after
-  "Discard changes", when a text was taken away again, at a link that opens a new tab.
+  "Discard changes", when a text was taken away again, when the same price was typed again, at a link that opens a new tab.
 - **Whoever leaves while a save is on its way** waits for its answer. Once it is kept they go on, also from a new product:
   its own page does not open then. When it is refused, or no answer comes, the form asks.
 - **Texts stand under each other in the three languages,** the main one first. The name in that one must be there. Each field
@@ -128,10 +128,14 @@ tree of the categories and one category use both: `ProductPage.tsx`, `SizesPage.
   keyboard count as well. Nothing is rounded. A text that is no price stays in its field and goes out as "no price", so the
   API names it with every other value that is not well formed. The smallest price is one coin: the API refuses 0, and the
   field says so. A code that is taken comes in the answer after that.
+- **A price that can be meant in two ways** is said in words while somebody types: under `1,250` in dinars stands how it was
+  read, 1 dinar 250 millimes, and what to type for 1250. That is a hint. It refuses nothing, and a price that comes from the
+  store has none.
 - **A wrong value** is named at its own field, in words, and the keyboard goes to the first one. When it is there already, a
   screen reader does not read that field again, so the line of the bar says the reason too. What was typed stays.
 - **When somebody else saved meanwhile,** the page says so, keeps what was typed and offers to open the new version
-  ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
+  ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). "Show in the shop" does the same: the addresses that it makes
+  last, so nobody makes them of names that they have not seen.
 - **Nothing is deleted without a question.** In step 2 only a picture can be. What was added and not saved yet goes at once.
   A category stays for good, and its page says so.
 - **Plain parts of the browser:** field, choice, tick box, table and `<dialog>`. No ready parts and no package for forms.

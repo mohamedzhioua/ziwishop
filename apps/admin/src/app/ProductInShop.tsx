@@ -9,17 +9,26 @@ interface Props {
   product: AdminProduct
   /** Whether something was typed that is not saved yet. */
   unsaved: boolean
+  /** Opens what the API holds now. */
+  onOpenNew: () => void
 }
 
 /**
  * Whether buyers can see the product, and the action that changes it. It stands beside the save. What is typed and not
  * saved would not be shown: so "Show in the shop" waits until nothing is. "Hide" never waits, and touches nothing typed.
  */
-export function ProductInShop({ product, unsaved }: Props) {
+export function ProductInShop({ product, unsaved, onOpenNew }: Props) {
   const t = useTranslations('InShop')
   const { mutate, status, variables, error } = useMutation(productShowOrHide)
   const isShown = product.state === 'in-shop'
-  const needs = wrongFields(error).filter(({ code }) => code === 'missing')
+  const wrong = wrongFields(error)
+  const needs = wrong.filter(({ code }) => code === 'missing')
+  // Somebody else saved it. "Hide" names no version: there the same code means that the API gave up.
+  const changed = variables?.show === true && wrong.some(({ code }) => code === 'changed')
+  // What was refused is over as soon as another version is here.
+  const isSameVersion = variables?.product.version === product.version
+  // What has changed would be refused again.
+  const mustOpenNew = changed && isSameVersion
 
   return (
     <section
@@ -38,20 +47,22 @@ export function ProductInShop({ product, unsaved }: Props) {
           type="button"
           // After the answer the other button stands here. The second click of a double click is not meant for it.
           onClick={({ detail }) => {
-            if (detail < 2 && status !== 'pending') mutate({ product, show: !isShown })
+            if (detail > 1 || status === 'pending') return
+            if (mustOpenNew) onOpenNew()
+            else mutate({ product, show: !isShown })
           }}
-          className={`mt-3 min-h-11 rounded border px-4 text-sm font-medium ${isShown ? 'border-line hover:bg-page' : 'border-ink bg-ink text-panel'}`}
+          className={`mt-3 min-h-11 rounded border px-4 text-sm font-medium ${isShown || mustOpenNew ? 'border-line hover:bg-page' : 'border-ink bg-ink text-panel'}`}
         >
-          {t(isShown ? 'hide' : 'show')}
+          {t(mustOpenNew ? 'openNew' : isShown ? 'hide' : 'show')}
         </button>
       )}
       <div role="status" className={`not-empty:mt-3 ${status === 'error' ? 'text-problem' : 'text-ink-soft'}`}>
         {status === 'pending' && t('working')}
         {status === 'success' && t(isShown ? 'shown' : 'hidden')}
-        {status === 'error' && needs.length === 0 && t('notCertain')}
-        {/* What was missing is over as soon as the product is saved again. */}
-        {variables?.product.version === product.version && (
+        {status === 'error' && needs.length === 0 && !changed && t('notCertain')}
+        {isSameVersion && (
           <>
+            {changed && <p>{t('changed')}</p>}
             {needs.some(({ field }) => field.endsWith('/name')) && <p>{t('needsNames')}</p>}
             {needs.some(({ field }) => field === '/colours') && <p>{t('needsColour')}</p>}
           </>

@@ -241,11 +241,13 @@ export class CatalogueService {
 
   /**
    * Staff show a product in the shop, or it is refused with everything that is missing. Shown a second time, nothing changes.
-   * The version stays, here and in `hideProduct`: whoever has the product open can still save it. Null: none has this id.
+   * It is refused too when somebody else has saved it since `version` was opened: its addresses last, so nobody makes them of
+   * names that they have not seen. The version stays, here and in `hideProduct`: whoever has the product open can still save
+   * it. Null: none has this id.
    */
-  async showProduct(id: string, now: Date): Promise<AdminProduct | null> {
+  async showProduct(id: string, version: number, now: Date): Promise<AdminProduct | null> {
     return await this.database.save('/version', async (tx) => {
-      await this.show(id, now, tx)
+      await this.show({ id, version }, now, tx)
       return await this.adminProduct(id, now, tx)
     })
   }
@@ -258,12 +260,15 @@ export class CatalogueService {
     })
   }
 
-  /** What "show" does, inside a transaction of the caller. */
-  async show(id: string, now: Date, tx: Transaction): Promise<void> {
+  /** What "show" does, inside a transaction of the caller. Who has just written the product names no version. */
+  async show({ id, version }: { id: string; version?: number }, now: Date, tx: Transaction): Promise<void> {
     // This comes first. From here on whoever else shows, hides or saves this product waits, so what is read of it stays true.
     await this.catalogue.mark(id, { isShown: true }, tx)
     const product = await this.catalogue.product(id, tx)
     if (!product) return
+    if (version !== undefined && version !== product.version) {
+      throw new Refusal([{ field: '/version', code: 'changed' }])
+    }
 
     const missing: WrongField[] = []
     const say = (field: string) => missing.push({ field, code: 'missing' })

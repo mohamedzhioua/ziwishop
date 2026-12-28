@@ -36,6 +36,7 @@ const eur = (amount: number) => ({ amount, currency: 'EUR' })
 const named = (name: string) => LANGUAGES.map((language) => ({ language, name: language === 'en' ? name : null }))
 const described = (name: string) => named(name).map((text) => ({ ...text, description: null }))
 const missing = (field: string) => ({ field, code: 'missing' })
+const changed = { field: '/version', code: 'changed' }
 
 describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
@@ -43,9 +44,10 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   let small: string
   let medium: string
 
-  const press = (action: string, id: string) =>
-    app.inject({ method: 'PUT', url: `/api/admin/products/${id}/${action}` })
-  const show = (id: string) => press('show', id)
+  const press = (action: string, id: string, payload?: object) =>
+    app.inject({ method: 'PUT', url: `/api/admin/products/${id}/${action}`, payload })
+  /** As somebody presses it who has the product open in this version. */
+  const show = ({ id, version }: Pick<Product, 'id' | 'version'>) => press('show', id, { version })
   const hide = (id: string) => press('hide', id)
   const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
   const save = (product: Pick<Product, 'id' | 'version' | 'texts'> & { colours: object[] }) =>
@@ -75,8 +77,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
     return await saved({ id, version, texts, colours })
   }
   const shown = async (name: string, ...colours: object[]) => {
-    const { id } = await add(name, ...colours)
-    const answer = await show(id)
+    const answer = await show(await add(name, ...colours))
     expect(answer.statusCode).toBe(200)
     return answer.json<Product>()
   }
@@ -131,7 +132,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       ],
     ])('is refused for a product that %s, and nothing of it is in the shop', async (_, colours) => {
       const stored = await add('Early', ...colours())
-      const answer = await show(stored.id)
+      const answer = await show(stored)
 
       expect(answer.statusCode).toBe(409)
       expect(answer.json()).toMatchObject({ type: '/problems/refused', fields: [missing('/colours')] })
@@ -142,17 +143,18 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
 
     // No save brings such a variant. It is from before each one had a price in each currency.
     it('needs a price in one currency alone, because the shop can show it where that one is paid', async () => {
-      const { id } = await add('Old', colour('Navy', small))
+      const stored = await add('Old', colour('Navy', small))
+      const { id } = stored
       const withoutPrices = async (...currencies: string[]) => {
         const own = 'SELECT v.id FROM variant v JOIN colour c ON c.id = v.colour_id WHERE c.product_id = $1'
         await pool.query(`DELETE FROM price WHERE variant_id IN (${own}) AND currency = ANY($2)`, [id, currencies])
       }
       await withoutPrices('TND', 'GBP')
-      expect((await show(id)).statusCode).toBe(200)
+      expect((await show(stored)).statusCode).toBe(200)
       expect((await page('old-navy')).json()).toMatchObject({ colour: { variants: [{ price: eur(5990) }] } })
 
       await withoutPrices('EUR')
-      const refused = await show(id)
+      const refused = await show(stored)
       expect(refused.statusCode).toBe(409)
       expect(refused.json()).toMatchObject({ fields: [missing('/colours')] })
       expect((await read(id)).colours).toMatchObject([{ missing: ['size-for-sale'] }])
@@ -161,10 +163,11 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
 
     // No save leaves out such a name. It is missing when the shop gets another main language.
     it('names everything that is missing at once, also a name in the main language', async () => {
-      const { id, colours } = await add('Nameless', colour('Navy'), colour('Sand'))
+      const stored = await add('Nameless', colour('Navy'), colour('Sand'))
+      const { id, colours } = stored
       await pool.query(`UPDATE product_text SET name = NULL WHERE product_id = $1 AND language = 'en'`, [id])
       await pool.query(`UPDATE colour_text SET name = '' WHERE colour_id = $1 AND language = 'en'`, [colours[1]!.id])
-      const answer = await show(id)
+      const answer = await show(stored)
 
       expect(answer.statusCode).toBe(409)
       expect(answer.json()).toMatchObject({
@@ -178,7 +181,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       const [blue, sand] = first.colours
       const colours = [{ ...blue, texts: named('Navy') }, sand!]
       const renamed = await saved({ ...first, texts: described('Cape'), colours })
-      const answer = await show(renamed.id)
+      const answer = await show(renamed)
 
       expect(answer.statusCode).toBe(200)
       expect(answer.json()).toEqual({ ...renamed, state: 'in-shop' })
@@ -195,6 +198,35 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       expect((await page('cape-navy')).json()).toMatchObject({ name: 'Long cape' })
     })
 
+    it('is refused when somebody else has saved since the page was opened, and makes no address of names nobody saw', async () => {
+      const opened = await add('Hat', colour('Navy', small))
+      // It could not be shown either. That is not said: whoever pressed has another product before their eyes.
+      const theirs = await saved(forSale({ ...opened, texts: described('Straw hat') }, false))
+      const answer = await show(opened)
+
+      expect(answer.statusCode).toBe(409)
+      expect(answer.json()).toMatchObject({ type: '/problems/refused', fields: [changed] })
+      expect(await read(opened.id)).toEqual(theirs)
+      expect(await kept(opened.id)).toEqual({ first: null, addresses: [null] })
+
+      const right = await saved(forSale(theirs, true))
+      expect((await show(right)).json()).toEqual({ ...right, state: 'in-shop' })
+      const { addresses } = await kept(opened.id)
+      expect(addresses).toEqual(['straw-hat-navy'])
+      // It is in the shop by now. An old version is refused all the same, and the product stays there.
+      expect((await show(opened)).statusCode).toBe(409)
+      expect((await read(opened.id)).state).toBe('in-shop')
+    })
+
+    it('says that the version is missing when it is left out', async () => {
+      const { id } = await add('Glove', colour('Navy', small))
+      const answer = await press('show', id, {})
+
+      expect(answer.statusCode).toBe(400)
+      expect(answer.json()).toMatchObject({ type: '/problems/wrong-value', fields: [missing('/version')] })
+      expect((await read(id)).state).toBe('not-shown')
+    })
+
     it('gives a taken address a number, also inside one product', async () => {
       await shown('Twin', colour('Navy', small))
       const { id } = await shown('Twin', colour('Navy', small), colour('navy!', small))
@@ -205,7 +237,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
     it('changes nothing of a product that is in the shop', async () => {
       const stored = await shown('Twice', colour('Navy', small))
       const before = await kept(stored.id)
-      const answer = await show(stored.id)
+      const answer = await show(stored)
 
       expect(answer.statusCode).toBe(200)
       expect(answer.json()).toEqual(stored)
@@ -232,7 +264,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       for (const address of before.addresses) expect((await page(address!)).statusCode).toBe(404)
       expect(await kept(stored.id)).toEqual(before)
 
-      expect((await show(stored.id)).json()).toEqual(stored)
+      expect((await show(stored)).json()).toEqual(stored)
       expect(await kept(stored.id)).toEqual(before)
       expect([await page('jacket-navy'), await page('jacket-sand')].map((answer) => answer.json<object>())).toEqual(
         found,
@@ -251,18 +283,18 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   })
 
   it.each(['show', 'hide'])('%s: says that no product has this id, and names an id that is none', async (action) => {
-    const unknown = await press(action, randomUUID())
+    const unknown = await press(action, randomUUID(), { version: 1 })
     expect(unknown.statusCode).toBe(404)
     expect(unknown.json()).toMatchObject({ type: 'about:blank', status: 404 })
 
-    const none = await press(action, 'coat')
+    const none = await press(action, 'coat', { version: 1 })
     expect(none.statusCode).toBe(400)
     expect(none.json()).toMatchObject({ fields: [{ field: 'id', code: 'not-valid' }] })
   })
 
   it('keeps its version when it is shown or hidden, so the form that is open can still be saved', async () => {
     const opened = await add('Open', colour('Navy', small))
-    await show(opened.id)
+    await show(opened)
     const first = await saved({ ...opened, texts: described('Open 2') })
     await hide(opened.id)
     const second = await saved({ ...first, texts: described('Open 3') })
@@ -279,7 +311,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
     await hide(stored.id)
     const withSand = await saved({ ...withRed, colours: [colour('Sand', small), ...withRed.colours] })
     expect((await kept(stored.id)).addresses).toEqual([null, 'belt-navy', 'belt-red'])
-    await show(stored.id)
+    await show(withSand)
     expect((await kept(stored.id)).addresses).toEqual(['belt-sand', 'belt-navy', 'belt-red'])
     expect(withSand.colours.map(({ missing }) => missing)).toEqual([[], [], []])
   })
@@ -364,13 +396,14 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
     const heldRow = (id: string) => `SELECT id FROM product WHERE id = '${id}' FOR UPDATE`
 
     it('shows one product once: one first day, and one address for each colour', async () => {
-      const { id } = await add('Meet', colour('Navy', small), colour('Sand', small))
-      const answers = await savesDuring(pool, heldRow(id), [() => show(id), () => show(id)])
+      const opened = await add('Meet', colour('Navy', small), colour('Sand', small))
+      const { id } = opened
+      const answers = await savesDuring(pool, heldRow(id), [() => show(opened), () => show(opened)])
 
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200])
       const stored = await kept(id)
       expect(stored.addresses).toEqual(['meet-navy', 'meet-sand'])
-      expect((await show(id)).statusCode).toBe(200)
+      expect((await show(opened)).statusCode).toBe(200)
       expect(await kept(id)).toEqual(stored)
     })
 
@@ -381,7 +414,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       const first = await add('Pair', ...names.map((name) => colour(name, small)))
       const second = await add('Pair', ...names.toReversed().map((name) => colour(name, small)))
       const hold = `INSERT INTO colour (product_id, address) VALUES ('${first.id}', 'pair-navy')`
-      const answers = await savesDuring(pool, hold, [() => show(first.id), () => show(second.id)], 'ROLLBACK')
+      const answers = await savesDuring(pool, hold, [() => show(first), () => show(second)], 'ROLLBACK')
 
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200])
       const [one, two] = [await kept(first.id), await kept(second.id)]
@@ -393,23 +426,30 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       ])
     })
 
-    it.each([['the save'], ['"Show"']])('keeps both when a save meets "Show", and %s comes first', async (first) => {
+    it('keeps both when "Show" comes first and a save meets it. The save gives its new colour an address', async () => {
       const stored = await add('Both', colour('Navy', small))
-      const sent = { ...stored, texts: described('Both'), colours: [...stored.colours, colour('Red', small)] }
-      const requests = [() => save(sent), () => show(stored.id)]
-      const inOrder = first === 'the save' ? requests : requests.toReversed()
-      const answers = await savesDuring(pool, heldRow(stored.id), inOrder)
+      const sent = { ...stored, colours: [...stored.colours, colour('Red', small)] }
+      const answers = await savesDuring(pool, heldRow(stored.id), [() => show(stored), () => save(sent)])
 
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200])
       expect(await read(stored.id)).toMatchObject({ state: 'in-shop', version: stored.version + 1 })
-      // Whoever comes second gives the new colour its address.
-      const { addresses } = await kept(stored.id)
-      expect(addresses).toEqual([expect.stringMatching(/^both-navy/), expect.stringMatching(/^both-red/)])
+      expect((await kept(stored.id)).addresses).toEqual(['both-navy', 'both-red'])
+    })
+
+    it('refuses "Show" when a save comes first and it meets that: whoever pressed has not seen the new names', async () => {
+      const stored = await add('Before', colour('Navy', small))
+      const sent = { ...stored, texts: described('After') }
+      const answers = await savesDuring(pool, heldRow(stored.id), [() => save(sent), () => show(stored)])
+
+      expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 409])
+      expect(answers[1]!.json()).toMatchObject({ fields: [changed] })
+      expect(await read(stored.id)).toMatchObject({ state: 'not-shown', version: stored.version + 1 })
+      expect(await kept(stored.id)).toEqual({ first: null, addresses: [null] })
     })
 
     it('leaves a product hidden when "Hide" meets "Show" and comes second', async () => {
       const stored = await shown('Last', colour('Navy', small))
-      const answers = await savesDuring(pool, heldRow(stored.id), [() => show(stored.id), () => hide(stored.id)])
+      const answers = await savesDuring(pool, heldRow(stored.id), [() => show(stored), () => hide(stored.id)])
 
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200])
       expect((await read(stored.id)).state).toBe('hidden')

@@ -43,3 +43,14 @@ export function priceFrom(typed: string, currency: string): Money | null {
   if (!whole || behind.length > decimals) return null
   return { amount: Number(whole + behind.padEnd(decimals, '0')), currency }
 }
+
+/**
+ * The parts of a price that can be meant in two ways: "1,250" is 1 dinar and 250 millimes here, and to many people it is
+ * `whole`, 1250 dinars. Null for every other text. Of our currencies only the dinar has three decimals: in one with two, such a
+ * text is no price.
+ */
+export function inTwoWays(typed: string, currency: string) {
+  const [, dinars, millimes] = /^(\d{1,3})[.,](\d{3})$/.exec(withPlainDigits(typed.trim())) ?? []
+  if (!dinars || !millimes || decimalsOf(currency) !== 3) return null
+  return { dinars: Number(dinars), millimes: Number(millimes), whole: Number(dinars + millimes) }
+}

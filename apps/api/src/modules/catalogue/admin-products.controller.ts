@@ -32,6 +32,7 @@ const colour = z.object({
 })
 const texts = z.array(productText).refine(areInEachLanguage, code('not-valid'))
 const newProduct = z.object({ texts })
+const openedProduct = z.object({ version })
 const savedProduct = z.object({
   version,
   texts,
@@ -78,10 +79,14 @@ export class AdminProductsController {
   @Put(':id/show')
   @ApiOkResponse({
     type: AdminProduct,
-    description: 'The product is in the shop. It is refused (409) with everything that is missing.',
+    description:
+      'The product is in the shop. It is refused (409) with everything that is missing, or when it was saved since this version was opened.',
   })
-  async show(@Param({ schema: oneProduct }) { id }: z.infer<typeof oneProduct>): Promise<AdminProduct> {
-    return found(await this.catalogue.showProduct(id, new Date()))
+  async show(
+    @Param({ schema: oneProduct }) { id }: z.infer<typeof oneProduct>,
+    @Body({ schema: openedProduct }) { version }: z.infer<typeof openedProduct>,
+  ): Promise<AdminProduct> {
+    return found(await this.catalogue.showProduct(id, version, new Date()))
   }
 
   @Put(':id/hide')

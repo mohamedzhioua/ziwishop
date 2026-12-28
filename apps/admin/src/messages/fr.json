@@ -68,6 +68,8 @@
     "hidden": "Masqué. Il faut parfois quelques minutes avant qu’il disparaisse de la boutique.",
     "needsNames": "Impossible de l’afficher pour l’instant : le produit et chacune de ses couleurs doivent avoir un nom dans la langue principale.",
     "needsColour": "Impossible de l’afficher pour l’instant : il faut au moins une couleur avec une taille en vente et son prix.",
+    "changed": "L’action n’a pas été effectuée. Cette page a été enregistrée ailleurs entre-temps, peut-être dans un autre onglet. Regardez d’abord la nouvelle version.",
+    "openNew": "Ouvrir la nouvelle version",
     "notCertain": "Il n’est pas certain que l’action ait abouti. Appuyez à nouveau sur le bouton."
   },
   "Colours": {
@@ -98,14 +100,15 @@
     "price": "Prix ({currency})",
     "notACode": "Un code contient des lettres de A à Z, des chiffres et . _ / - mais pas d’espace.",
     "notAPrice": "Ce n’est pas un prix. Écrivez par exemple {example}.",
+    "readAs": "Lu : {dinars, plural, one {# dinar} other {# dinars}} {millimes, plural, one {# millime} other {# millimes}}. Pour des dinars entiers, écrivez {whole}.",
     "smallestPrice": "Le prix doit être d’au moins {smallest}.",
     "noLongerSold": "N’est plus en vente"
   },
   "Categories": {
     "title": "Catégories",
-    "about": "Elles servent à ranger les produits : d’abord la personne, puis le type, puis un groupe plus petit. Par exemple : Femme, Robes, Robes d’été. Dans chaque niveau, l’ordre est celui que vous choisissez ici.",
+    "about": "Elles servent à ranger les produits : d’abord le rayon, puis le type, puis un groupe plus petit. Par exemple : Femme, Robes, Robes d’été. À chaque niveau, l’ordre est celui que vous choisissez ici.",
     "add": "Ajouter une catégorie",
-    "empty": "Il n’y a pas encore de catégorie. Commencez par une personne, par exemple Femme. Ajoutez ensuite les types en dessous, par exemple Robes.",
+    "empty": "Il n’y a pas encore de catégorie. Commencez par un rayon, par exemple Femme. Ajoutez ensuite les types en dessous, par exemple Robes.",
     "up": "Monter {name}",
     "down": "Descendre {name}",
     "new": "Nouvelle catégorie",

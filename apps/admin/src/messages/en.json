@@ -68,6 +68,8 @@
     "hidden": "Hidden. It can take a few minutes until it is gone from the shop.",
     "needsNames": "It cannot be shown yet. The product and each of its colours need a name in the main language.",
     "needsColour": "It cannot be shown yet. It needs at least one colour with a size that is for sale and has a price.",
+    "changed": "Not done. This page was saved elsewhere meanwhile, perhaps in another tab. Look at the new version first.",
+    "openNew": "Open the new version",
     "notCertain": "It is not certain that this was done. Press again."
   },
   "Colours": {
@@ -98,14 +100,15 @@
     "price": "Price ({currency})",
     "notACode": "A code has letters from A to Z, digits and . _ / - but no space.",
     "notAPrice": "This is not a price. Write for example {example}.",
+    "readAs": "Read as {dinars, plural, one {# dinar} other {# dinars}} {millimes, plural, one {# millime} other {# millimes}}. For whole dinars, type {whole}.",
     "smallestPrice": "The price must be at least {smallest}.",
     "noLongerSold": "No longer sold"
   },
   "Categories": {
     "title": "Categories",
-    "about": "They put the products in order for the buyer: first the person, then the type, then a smaller group. For example: Women, Dresses, Summer dresses. Each level has the order that you choose here.",
+    "about": "They put the products in order for the buyer: first who it is for, then the type, then a smaller group. For example: Women, Dresses, Summer dresses. Each level has the order that you choose here.",
     "add": "Add a category",
-    "empty": "There are no categories yet. Begin with a person, such as Women. Then add the types under it, such as Dresses.",
+    "empty": "There are no categories yet. Begin with who the clothes are for, such as Women. Then add the types under it, such as Dresses.",
     "up": "Move {name} up",
     "down": "Move {name} down",
     "new": "New category",

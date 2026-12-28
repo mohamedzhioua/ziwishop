@@ -170,7 +170,7 @@ A **transaction** is a group of changes that the database makes together or not 
 - **Two saves that meet** go through `save()` in `src/database/database.ts`. When the database refuses one, as when both
   bring the same code, that whole transaction is done again, at most three times. It then sees what the other wrote (0029).
 - **What has one version, such as a product, raises it first.** That takes the row: a second save waits, then finds an old
-  number. What a rule reads is read after that. "Show" and "hide" only take the row, so an open page can still be saved.
+  number. What a rule reads is read after that. "Show" (it only compares the number) and "hide" leave it as it is.
 - **A rule about a whole list** is covered by no version. Every save of the sizes asks for PostgreSQL's strictest level,
   `Serializable`, and every save of a category first locks their table. So what was read is still true at the end.
 

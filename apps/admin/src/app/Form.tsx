@@ -35,9 +35,18 @@ interface Props<Values, Kept> {
 /** A place on the same page leaves the form where it is. */
 const isAnotherPage: ShouldBlockFn = ({ current, next }) => current.pathname !== next.pathname
 
-/** The values as one text, to compare them. A field that was emptied again is as good as missing. */
+/** What stands in a field where a text is read as a number, such as a price. */
+type Read = { typed?: string; amount?: number | null }
+
+/**
+ * The values as one text, to compare what a save would send. A field that was emptied again is as good as missing. How a
+ * number was typed counts only where none could be read.
+ */
 const asText = (values: unknown) =>
-  JSON.stringify(values, (_, value: unknown) => (value === null || value === '' ? undefined : value))
+  JSON.stringify(values, (_, value: Read | string | null) => {
+    if (value === null || value === '') return undefined
+    return typeof value === 'object' && typeof value.amount === 'number' ? { ...value, typed: undefined } : value
+  })
 
 /**
  * Every form: a whole copy from the first change on, one save for all of it, the bar at its end, and a question before what

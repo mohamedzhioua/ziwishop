@@ -1,7 +1,7 @@
 import { createFormatter } from 'use-intl/core'
 import { expect, test } from 'vitest'
 import type { Language } from '../app/languages'
-import { priceFrom, priceText, typedPrice } from './price'
+import { inTwoWays, priceFrom, priceText, typedPrice } from './price'
 
 // Arabic puts an invisible sign for the direction in front, and French a space that does not break. Neither is the matter here.
 const text = (locale: Language, amount: number, currency: string) =>
@@ -94,6 +94,25 @@ test.each([
   ['the digits of Persian', '۵۹٫۹۰'],
 ])('takes a price with %s for none', (_, typed) => {
   expect(priceFrom(typed, 'EUR')).toBeNull()
+})
+
+// In dinars "1,250" is a price, and it could also be a thousand two hundred and fifty of them.
+test.each([
+  ['1,250', { dinars: 1, millimes: 250, whole: 1250 }],
+  ['1.250', { dinars: 1, millimes: 250, whole: 1250 }],
+  ['١٫٢٥٠', { dinars: 1, millimes: 250, whole: 1250 }],
+  [' 59.500 ', { dinars: 59, millimes: 500, whole: 59_500 }],
+  ['199,005', { dinars: 199, millimes: 5, whole: 199_005 }],
+  ['1250', null],
+  ['1,25', null],
+  ['1250,000', null],
+  ['1,2500', null],
+  ['1,250,000', null],
+  ['', null],
+])('says how "%s" was read in dinars, only when it can be meant in two ways', (typed, parts) => {
+  expect(inTwoWays(typed, 'TND')).toEqual(parts)
+  // With two decimals it is no price at all, and the field says so.
+  for (const currency of ['EUR', 'GBP']) expect(inTwoWays(typed, currency)).toBeNull()
 })
 
 test('writes a price into its field with the sign of the language, so that it is read as the same price again', () => {

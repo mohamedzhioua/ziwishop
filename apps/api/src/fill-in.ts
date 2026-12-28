@@ -25,7 +25,7 @@ export async function fillIn(app: INestApplicationContext, product: NewProduct):
       Object.entries(prices).map(([currency, amount]) => ({ variantId: variantIds[at]!, amount, currency })),
     )
     await pricing.setPrices(prices, now, tx)
-    await catalogue.show(id, now, tx)
+    await catalogue.show({ id }, now, tx)
   })
 }
 

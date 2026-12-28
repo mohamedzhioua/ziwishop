@@ -648,7 +648,9 @@ export type AdminProductsSaveResponses = {
 export type AdminProductsSaveResponse = AdminProductsSaveResponses[keyof AdminProductsSaveResponses]
 
 export type AdminProductsShowData = {
-  body?: never
+  body: {
+    version: number
+  }
   path: {
     id: string
   }
@@ -667,7 +669,7 @@ export type AdminProductsShowError = AdminProductsShowErrors[keyof AdminProducts
 
 export type AdminProductsShowResponses = {
   /**
-   * The product is in the shop. It is refused (409) with everything that is missing.
+   * The product is in the shop. It is refused (409) with everything that is missing, or when it was saved since this version was opened.
    */
   200: AdminProduct
 }

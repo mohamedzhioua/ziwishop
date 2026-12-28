@@ -111,11 +111,16 @@ export const productSave = mutationOptions({
   networkMode: 'always',
 })
 
-/** "Show in the shop" and "Hide". The API keeps the version, so what is typed on the page can still be saved. */
+/**
+ * "Show in the shop" and "Hide". The API keeps the version, so what is typed on the page can still be saved. "Show" sends the
+ * one that was opened: it makes addresses that last, from names that somebody has seen.
+ */
 export const productShowOrHide = mutationOptions({
-  mutationFn: async ({ product: { id }, show }: { product: AdminProduct; show: boolean }) => {
-    const act = show ? adminProductsShow : adminProductsHide
-    const { data } = await act({ client: api, path: { id }, signal: answerWithin(), throwOnError: true })
+  mutationFn: async ({ product: { id, version }, show }: { product: AdminProduct; show: boolean }) => {
+    const options = { client: api, path: { id }, signal: answerWithin(), throwOnError: true } as const
+    const { data } = show
+      ? await adminProductsShow({ ...options, body: { version } })
+      : await adminProductsHide(options)
     return data
   },
   onSuccess: (kept, _sent, _result, { client }) => keep(kept, client),

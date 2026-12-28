@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { Currency, FieldCode, Size } from '@ziwishop/api-client'
 import type { ReactNode } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
-import { priceFrom, typedPrice } from '../lib/price'
+import { inTwoWays, priceFrom, typedPrice } from '../lib/price'
 import type { SentVariant } from './productQuery'
 
 interface Props {
@@ -163,6 +163,7 @@ export function ColourSizes(props: Props) {
                       const isSent = sentPrice?.typed === typed && sentPrice?.amount === amount
                       const wrong = isSent ? reason(`/${sentAt}/prices/${nth}/amount`) : undefined
                       const written = (amount: number) => typedPrice(format, { amount, currency })
+                      const parts = inTwoWays(typed ?? '', currency)
                       return (
                         <VariantField
                           key={currency}
@@ -170,6 +171,7 @@ export function ColourSizes(props: Props) {
                           labels={`${id}-${currency} ${row}`}
                           currency={currency}
                           value={typed ?? (amount === null ? '' : written(amount))}
+                          hint={parts ? t('Variants.readAs', parts) : undefined}
                           reason={
                             wrong === 'missing' && typed?.trim()
                               ? t('Variants.notAPrice', { example: written(19990) })
@@ -203,13 +205,16 @@ interface FieldProps {
   /** Only a price has one. */
   currency?: Currency
   value: string
+  /** What is good to know about the value, and no fault. */
+  hint?: string
   reason?: string
   onChange: (value: string) => void
   /** What stands beside it, or below it where there is no room. */
   children?: ReactNode
 }
 
-function VariantField({ id, labels, className = '', currency, value, reason, onChange, children }: FieldProps) {
+function VariantField(props: FieldProps) {
+  const { id, labels, className = '', currency, value, hint, reason, onChange, children } = props
   // What the keyboard of a phone does: digits for a price, and for a code capitals and no word in its place.
   const keyboard = currency
     ? ({ inputMode: 'decimal' } as const)
@@ -230,11 +235,17 @@ function VariantField({ id, labels, className = '', currency, value, reason, onC
           onChange={(event) => onChange(event.target.value)}
           aria-labelledby={labels}
           aria-invalid={reason !== undefined}
-          aria-describedby={reason && `${id}-wrong`}
+          aria-describedby={[hint && `${id}-hint`, reason && `${id}-wrong`].filter(Boolean).join(' ') || undefined}
           className="min-h-11 min-w-0 flex-1 basis-36 rounded border border-line bg-panel px-2 aria-invalid:border-problem md:max-w-52 md:px-3"
         />
         {children}
       </div>
+      {/* It comes while somebody types, so a screen reader reads it out. For that it has to be there before its text. */}
+      {currency && (
+        <p id={`${id}-hint`} role="status" className="text-sm text-ink-soft not-empty:mt-1">
+          {hint}
+        </p>
+      )}
       {reason && (
         <p id={`${id}-wrong`} className="mt-1 text-sm text-problem">
           {reason}

@@ -169,6 +169,10 @@ export const adminProductsShow = <ThrowOnError extends boolean = false>(
   (options.client ?? client).put<AdminProductsShowResponses, AdminProductsShowErrors, ThrowOnError>({
     url: '/api/admin/products/{id}/show',
     ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   })
 
 export const adminProductsHide = <ThrowOnError extends boolean = false>(

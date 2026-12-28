@@ -11,6 +11,9 @@ import type {
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
+// The router loads these pages when they open. Loaded here, that costs the first test no time on a busy computer.
+import './ProductPage'
+import './ProductsPage'
 import { createAppRouter } from './router'
 
 type Text = AdminProduct['texts'][number]
@@ -341,7 +344,8 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         en: { name: 'Kaftan', description: 'Cotton.' },
       }
       expect(save.mock.calls).toEqual([
-        ['PUT /id-kaftan/show', ''],
+        // The addresses are made of the names of this version. "Hide" makes nothing that lasts.
+        ['PUT /id-kaftan/show', { version: 4 }],
         ['PUT /id-kaftan/hide', ''],
         ['PUT /id-kaftan', { version: 4, texts: texts(typed), colours: [navy, sand], categories }],
       ])
@@ -382,19 +386,59 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
       expect(screen.queryByText(plain(t('InShop.needsNames')))).toBeNull()
     })
 
-    test.each([
-      ['no answer comes', noAnswer],
-      ['the API gave up', () => problem(409, [{ field: '/version', code: 'changed' }])],
-    ])('says that it is not certain when %s, and can be pressed again', async (_, says) => {
-      save.mockImplementation(says)
+    const changed = () => problem(409, [{ field: '/version', code: 'changed' }])
+
+    test('is not shown when somebody else saved meanwhile. It says so and opens the new version, never over typed work', async () => {
+      save.mockImplementation(changed)
       await openKaftan()
       press(t('InShop.show'))
-      expect(await screen.findByText(t('InShop.notCertain'))).toBeDefined()
+      expect(await screen.findByText(t('InShop.changed'))).toBeDefined()
+      expect(screen.queryByText(t('InShop.notCertain'))).toBeNull()
       expect(word('not-shown')).not.toBeNull()
+      // It would be refused again.
+      expect(button(t('InShop.show'))).toBeNull()
 
-      save.mockImplementation(() => answer({ ...kaftan, state: 'in-shop' }))
+      type('name', 'fr', 'Caftan')
+      expect(button(t('InShop.openNew'))).toBeNull()
+      type('name', 'fr', '')
+
+      const theirs: AdminProduct = {
+        ...kaftan,
+        version: 5,
+        texts: texts({ ar: { name: 'قفطان طويل' }, fr: { name: 'Caftan long' }, en: { name: 'Long kaftan' } }),
+      }
+      read.mockImplementation(() => answer(theirs))
+      press(t('InShop.openNew'))
+      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
+      await title({ ar: 'قفطان طويل', fr: 'Caftan long', en: 'Long kaftan' }[reader])
+      expect(values('name')).toEqual({ ar: 'قفطان طويل', fr: 'Caftan long', en: 'Long kaftan' })
+      expect(screen.queryByText(t('InShop.changed'))).toBeNull()
+
+      save.mockImplementation(() => answer({ ...theirs, state: 'in-shop' }))
       press(t('InShop.show'))
       expect(await screen.findByText(t('InShop.shown'))).toBeDefined()
+      expect(save.mock.calls).toEqual([
+        ['PUT /id-kaftan/show', { version: 4 }],
+        ['PUT /id-kaftan/show', { version: 5 }],
+      ])
+    })
+
+    test.each([
+      ['no answer comes', 'show', noAnswer],
+      // "Hide" names no version. So this only says that the API tried three times.
+      ['the API gave up', 'hide', changed],
+    ] as const)('says that it is not certain when %s, and can be pressed again', async (_, action, says) => {
+      const [before, after] = action === 'show' ? (['not-shown', 'in-shop'] as const) : (['in-shop', 'hidden'] as const)
+      read.mockImplementation(() => answer({ ...kaftan, state: before }))
+      save.mockImplementation(says)
+      await openKaftan()
+      press(t(`InShop.${action}`))
+      expect(await screen.findByText(t('InShop.notCertain'))).toBeDefined()
+      expect(word(before)).not.toBeNull()
+
+      save.mockImplementation(() => answer({ ...kaftan, state: after }))
+      press(t(`InShop.${action}`))
+      expect(await screen.findByText(t(action === 'show' ? 'InShop.shown' : 'InShop.hidden'))).toBeDefined()
       expect(screen.queryByText(t('InShop.notCertain'))).toBeNull()
     })
 
@@ -785,6 +829,43 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         expect(wrong.ariaInvalid).toBe('false')
         press(t('Form.save'))
         await vi.waitFor(() => expect(price(1, 'S', t('FieldCode.missing')).value).toBe(''))
+      })
+
+      test('says how it read a price in dinars that could be meant in two ways. That is a hint, and no fault', async () => {
+        save.mockImplementation(() =>
+          answer({
+            ...sized,
+            colours: answered({ ...navy, variants: [{ ...inSmall, prices: prices(1250, 5990, 5200) }] }),
+          }),
+        )
+        await openKaftan()
+        const notes = (field: HTMLInputElement) =>
+          field
+            .getAttribute('aria-describedby')
+            ?.split(' ')
+            .map((id) => document.getElementById(id)?.textContent)
+        const inDinars = priceIn('TND', 1, 'S')
+        // "199.000" comes from the store.
+        expect(notes(inDinars)).toBeUndefined()
+
+        typeIn(inDinars, '1,250')
+        expect(notes(inDinars)).toEqual([t('Variants.readAs', { dinars: 1, millimes: 250, whole: 1250 })])
+        expect(inDinars.ariaInvalid).toBe('false')
+        // What the next size begins with, nobody has typed there.
+        fireEvent.click(box(1, 'M'))
+        expect(priceIn('TND', 1, 'M').value).toBe(written('1.250'))
+        expect(notes(priceIn('TND', 1, 'M'))).toBeUndefined()
+        fireEvent.click(box(1, 'M'))
+        typeIn(inDinars, '1250')
+        expect(notes(inDinars)).toBeUndefined()
+
+        typeIn(inDinars, '1.250')
+        press(t('Form.save'))
+        expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+        expect(save.mock.lastCall![1]).toMatchObject({
+          colours: [{ variants: [{ prices: prices(1250, 5990, 5200) }] }, {}],
+        })
+        expect(notes(priceIn('TND', 1, 'S'))).toBeUndefined()
       })
 
       test('says what the smallest price is when one is below it, here in dinars, and marks its field', async () => {
