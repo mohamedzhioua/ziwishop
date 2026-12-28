@@ -251,8 +251,8 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     let sending = true
     const answers = Promise.all([sent(), sent(), sent()]).finally(() => (sending = false))
     while (sending) {
-      const { queue, process } = sharp.counters()
-      atOnce = Math.max(atOnce, queue + process)
+      // `queue` still counts a picture for a moment when `process` already does.
+      atOnce = Math.max(atOnce, sharp.counters().process)
       await new Promise(setImmediate)
     }
 
