@@ -25,6 +25,8 @@ interface History {
 }
 
 const LIMIT = 1_000_000
+/** One line more than a product can have variants: 50 colours in 100 sizes. */
+const tooMany = (line: object) => Array.from({ length: 5001 }, () => ({ variantId: randomUUID(), ...line }))
 /** Nobody sets a low level here, so each line has the one that it began with. */
 const lowLevel = 2
 
@@ -92,6 +94,16 @@ describe('the stock', { tags: ['database'] }, () => {
     expect(answer.json()).toEqual({ lines: [now, now] })
     expect(await piecesOf(id)).toEqual([6])
     expect((await history(variantId)).lines.map(({ piecesAfter }) => piecesAfter)).toEqual([6, expect.any(Number), 1])
+  })
+
+  it('knows an id in capital letters too, and answers with that variant', async () => {
+    const { id, ids } = await coat({ S: 1 })
+    const [variantId] = ids
+    const answer = await change('received', [{ variantId: variantId.toUpperCase(), pieces: 2 }])
+
+    expect(answer.statusCode).toBe(200)
+    expect(answer.json()).toEqual({ lines: [{ variantId, pieces: 3, lowLevel }] })
+    expect(await piecesOf(id)).toEqual([3])
   })
 
   it('is no save of the product: its version stays, so a form that is open can still be saved', async () => {
@@ -288,6 +300,13 @@ describe('the stock', { tags: ['database'] }, () => {
     ['no line', { reason: 'received', lines: [] }, '/lines', 'missing'],
     ['no word about the lines', { reason: 'received' }, '/lines', 'not-valid'],
     ['no reason', { lines: [{ variantId: randomUUID(), pieces: 1 }] }, '/reason', 'missing'],
+    [
+      'more lines than a product has variants',
+      { reason: 'received', lines: tooMany({ pieces: 1 }) },
+      '/lines',
+      'too-long',
+    ],
+    ['a count of so many', { reason: 'counted', lines: tooMany({ pieces: 1, seen: 1 }) }, '/lines', 'too-long'],
   ])('refuses %s', async (_, payload, field, code) => {
     const answer = await app.inject({ method: 'POST', url: '/api/admin/stock/changes', payload })
 

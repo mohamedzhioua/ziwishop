@@ -405,6 +405,7 @@
                     "properties": {
                       "fit": { "nullable": true, "type": "string" },
                       "fabric": {
+                        "maxItems": 63,
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -416,6 +417,7 @@
                         }
                       },
                       "lining": {
+                        "maxItems": 63,
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -561,6 +563,7 @@
                 "type": "object",
                 "properties": {
                   "sizes": {
+                    "maxItems": 200,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -808,6 +811,7 @@
                     }
                   },
                   "measures": {
+                    "maxItems": 100,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -829,6 +833,7 @@
                           }
                         },
                         "measurements": {
+                          "maxItems": 200,
                           "type": "array",
                           "items": {
                             "type": "object",
@@ -905,6 +910,7 @@
                     }
                   },
                   "measures": {
+                    "maxItems": 100,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -926,6 +932,7 @@
                           }
                         },
                         "measurements": {
+                          "maxItems": 200,
                           "type": "array",
                           "items": {
                             "type": "object",
@@ -1126,6 +1133,7 @@
                       "reason": { "type": "string", "enum": ["received", "damaged"] },
                       "lines": {
                         "minItems": 1,
+                        "maxItems": 5000,
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -1149,6 +1157,7 @@
                       "reason": { "type": "string", "enum": ["counted"] },
                       "lines": {
                         "minItems": 1,
+                        "maxItems": 5000,
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -1198,6 +1207,7 @@
                 "properties": {
                   "lines": {
                     "minItems": 1,
+                    "maxItems": 5000,
                     "type": "array",
                     "items": {
                       "type": "object",

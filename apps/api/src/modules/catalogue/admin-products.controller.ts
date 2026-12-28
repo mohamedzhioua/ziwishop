@@ -1,7 +1,7 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { code, oneForEach, page, price, textOrNone, version } from '../../check-values.js'
+import { code, MOST_COLOURS, MOST_VARIANTS, oneForEach, page, price, textOrNone, version } from '../../check-values.js'
 import { CURRENCIES } from '../../currencies.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
@@ -21,11 +21,6 @@ const variant = z
   .object({ id: z.uuid().optional(), sizeId: z.uuid(), code: variantCode, prices, forSale: z.boolean().optional() })
   .refine(({ id, forSale }) => !id || forSale !== undefined, { ...code('missing'), path: ['forSale'] })
   .transform(({ forSale = true, ...variant }) => ({ ...variant, forSale }))
-
-// More than any shop has. The prices of a save go to PostgreSQL in one statement, and it takes 65,535 values at a time: four
-// for each price, three prices for each variant.
-const MOST_COLOURS = 50
-const MOST_VARIANTS = 100
 
 const colour = z.object({
   id: z.uuid().optional(),

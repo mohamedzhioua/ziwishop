@@ -28,7 +28,8 @@ export async function ProductFacts({ facts, model, care }: Props) {
       .join(t('Facts.and'))
   const lines = {
     fit: facts.fit && t(`Fit.${facts.fit}`),
-    model: model && t('Facts.wears', { height: String(model.height), size: model.size }),
+    // The two signs keep a size in its own direction: "38-40" stays so in Arabic.
+    model: model && t('Facts.wears', { height: String(model.height), size: `\u2068${model.size}\u2069` }),
     fabric: asOnLabel(facts.fabric),
     lining: asOnLabel(facts.lining),
     care,

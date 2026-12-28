@@ -261,6 +261,7 @@
     "notConfirmedAction": "Il n’est pas certain que tout soit enregistré. Ce que vous avez saisi est toujours là. Regardez l’historique d’une taille avant d’enregistrer à nouveau.",
     "question": "Si vous quittez cette page maintenant, vos modifications non enregistrées seront perdues.",
     "questionAction": "Si vous quittez cette page maintenant, les nombres saisis pour le stock seront perdus.",
+    "questionLevels": "Si vous quittez cette page maintenant, les seuils d’alerte saisis seront perdus.",
     "questionPictures": "Des photos sont encore en cours d’envoi. Si vous quittez cette page maintenant, certaines risquent de manquer.",
     "stay": "Rester sur cette page",
     "leave": "Quitter sans enregistrer",

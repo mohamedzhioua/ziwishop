@@ -12,8 +12,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
 ## 1. Rules for every table
 
 - **Each row has an id** that the database makes with `uuidv7()`. Two are never the same, and nobody can read from one how
-  much we sell. What is known by two things has none: a text, a product in a category, a share of a fabric, a number in a
-  size guide. An order also has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
+  much we sell. What is known by two things has none, only `Stock` has: a text, a product in a category, a share of a fabric,
+  a number in a size guide. An order has a short number for people ([0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
   dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022).
 - **Texts have a table of their own,** one row for each language: `Product` has `ProductText`. The shop asks for one

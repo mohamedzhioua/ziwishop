@@ -58,7 +58,8 @@ the background (from plan 03 on) runs inside the API. [The picture](architecture
   ([why](architecture/storefront-design.md)).
 - nginx writes `Host`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself, over whatever a visitor sent: the shop front
   builds the addresses that it names to search engines from them.
-- nginx sends `/api/shop/` of the shop's address and `/api/admin/` of the admin's address to the API, and nothing else. The
+- nginx sends `/api/shop/` of the shop's address and `/api/admin/` of the admin's address to the API, and nothing else. Of
+  these, only the addresses are not passed on, `/api/shop/addresses`: the shop front alone asks for them, on the server. The
   API has no address of its own, so no cookie has to cross from one address to another
   ([decision 0024](adr/0024-rules-of-the-contract.md)).
 - nginx lets 20 MB through under `/api/admin/` of the admin's address, because a picture comes in there. By itself it stops

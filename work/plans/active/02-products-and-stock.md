@@ -96,7 +96,9 @@ time do everything needed urself".
      `S21-three-languages` and `S22-list-of-pages`, changed.
 7. **A list reads one page.** The admin cuts the page first, then asks for its prices. The shop cuts it by country: only what
    has a price there counts. The list for search engines asks one question, `/api/shop/addresses`, which gives each address
-   with the countries that sell it. Built. Test: `apps/api/test/shop-products.test.ts`.
+   with the countries that sell it. Built. Done: 24 on each page although hidden products stand between them; the list of
+   addresses names every shown colour once, also when there are more than 100, and none of a hidden product; both times with
+   2,000 products and prices in three currencies stand in the log. Test: `apps/api/test/shop-products.test.ts`.
 8. **The store of pictures,** in the API. Built. Done: an SVG, half a file, a small picture and one over 20 MB are refused and leave
    no file; the camera's notes are gone; a picture that was taken away is gone from the disk. Test:
    `apps/api/test/pictures.test.ts`.
@@ -107,8 +109,9 @@ time do everything needed urself".
 10. **Pictures in the admin.** Send several, order them, write a text for each, take one away after a question. Built.
     Done: a file that is refused is named, and the others are kept; a big file is not given up after 5 seconds. Test:
     `apps/admin/src/app/ProductPictures.test.tsx`.
-11. **Stock and its history.** The module `stock`, and the pieces on the page of the product. Built. Test:
-    `D5-R2-stock-history`.
+11. **Stock and its history.** The module `stock`, and the pieces on the page of the product. Built. Done: a count against an
+    old number is refused, and so is taking more than there is; a count that finds the number it saw writes no line and is
+    not refused; the migration gives every variant that exists its line, with 0 pieces. Test: `D5-R2-stock-history`.
 12. **Low stock.** A low level for each variant, and the list of those under it. Built. Done: a variant with fewer pieces
     than its level is on the list, sold-out ones first; one with level 0 never is. Test:
     `apps/api/test/low-stock.test.ts`.
@@ -130,9 +133,10 @@ time do everything needed urself".
     without an API, and a home page that has its menu keeps it when the API goes down. Test: `S1-S7-menu-from-categories`.
 18. **Collections,** made by hand, each with a list page. Done: one product is in two. Test: a case of `D4-categories`.
 19. **Fit, fabric, care, origin and model,** and the fabric of a main lining: as we read the law, France and the United
-    Kingdom ask for it before a purchase (Regulation (EU) 1007/2011, articles 11 and 16). Built. Test:
-    `S13-S14-S15-product-facts`.
-20. **Size guides:** a table of measures for each size, and a product names one. Built. Test: `S12-D16-size-guide`.
+    Kingdom ask for it before a purchase (Regulation (EU) 1007/2011, articles 11 and 16). Built. Done: the shares of each
+    fabric make 100; a fact that is missing is not mentioned. Test: `S13-S14-S15-product-facts`.
+20. **Size guides:** a table of measures for each size, and a product names one. Built. Done: the page shows it in
+    centimetres and says that it measures the garment. Test: `S12-D16-size-guide`.
 21. **Facts for search engines.** Done: every address in them opens. Test: `S22-product-facts`; that no price stands there
     yet is a case of `apps/storefront/test/product-page.test.mjs`.
 22. **The bar on top,** one for each country with a text in each language, because delivery and returns differ. Done: a new
@@ -289,6 +293,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 10: files go one after the other. The order and texts of pictures go with the save of the product.
 - 2026-12-28, slice 12: only what is for sale in the shop can be low. New products start at 0 and would hide the rest.
 - 2026-12-28, slice 9: a colour needs a picture to be in the shop. Products from before have none: fill in again, or slice 10.
+- 2026-12-28, readers of 7 to 13, 19, 20: small repairs. The shop lists what was first shown last at the top, unsaid in 7.
 
 ## Proof
 

@@ -108,7 +108,7 @@ const saying = {
 const setting = {
   change: () => type('Typed', levelField()!),
   shown: () => levelField()?.value,
-  asks: 'Form.question',
+  asks: 'Form.questionLevels',
 } as const
 /** Each form of the admin, the page behind it, and what the API answers when it keeps what was typed there. */
 const forms = [
@@ -392,14 +392,17 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
     expect(showModal).not.toHaveBeenCalled()
   })
 
-  test('asks for each of two forms of one page, in its own words', async () => {
+  test.each([
+    ['the stock', saying],
+    ['the low levels', setting],
+  ])('asks for each of two forms of one page, in its own words: the product and %s', async (_, other) => {
     await openForm('/products/id-kaftan')
     typing.change()
-    saying.change()
+    other.change()
     chooseOrders()
     await question()
     press(t('Form.leave'))
-    await question(saying.asks)
+    await question(other.asks)
     press(t('Form.leave'))
     await title(t('Menu.orders'))
   })

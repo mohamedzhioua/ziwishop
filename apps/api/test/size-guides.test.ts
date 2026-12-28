@@ -212,6 +212,13 @@ describe('a size guide', { tags: ['database'] }, () => {
       '/measures/0/texts/2/name',
       'missing',
     ],
+    ['more measures than any garment has', { measures: Array(101).fill(chest) }, '/measures', 'too-long'],
+    [
+      'more sizes than the shared list can have',
+      { measures: [{ ...chest, measurements: Array(201).fill({ sizeId: randomUUID(), millimetres: 1 }) }] },
+      '/measures/0/measurements',
+      'too-long',
+    ],
     ['half a millimetre', { measures: cell(545.5) }, ofCell, 'not-a-whole-number'],
     ['a number of 0', { measures: cell(0) }, ofCell, 'too-small'],
     ['a number that no column can hold', { measures: cell(2 ** 31) }, ofCell, 'too-large'],
@@ -306,6 +313,31 @@ describe('a size guide', { tags: ['database'] }, () => {
         sizeGuide: { name: 'Maille', measures: ['Chest', 'Length'] },
         inMainLanguage: expect.arrayContaining(['/sizeGuide/measures/0', '/sizeGuide/measures/1']) as string[],
       })
+    })
+
+    it('leaves out a size that nobody can have in this country: no longer sold, or without a price there', async () => {
+      const guide = await add({
+        texts: names({ en: 'Knitwear' }),
+        measures: [measure('Chest', { S: 520, M: 545, L: 570, XL: 620 })],
+      })
+      const { product, address } = await shown('S', 'M', 'L', 'XL')
+      const [navy, sand] = product.colours as { variants: object[] }[]
+      const variants = navy!.variants.map((variant, at) => ({ ...variant, forSale: at !== 1 }))
+      const change = { sizeGuideId: guide.json<SizeGuide>().id, colours: [{ ...navy, variants }, sand] }
+      expect((await saveProduct(product, change)).statusCode).toBe(200)
+      // No save brings a size without a price. It is from before each one had a price in each currency.
+      await pool.query(
+        `DELETE FROM price WHERE currency = 'GBP' AND variant_id = (SELECT id FROM variant WHERE code = $1)`,
+        [`JUMPER-${word}-S`],
+      )
+
+      const sizesIn = async (country: string) => {
+        const answer = await app.inject(`/api/shop/products/${address}?country=${country}&language=en`)
+        const { sizeGuide } = answer.json<{ sizeGuide: { sizes: { size: string }[] } }>()
+        return sizeGuide.sizes.map(({ size }) => size)
+      }
+      expect(await sizesIn('fr')).toEqual(['S', 'L', 'XL'])
+      expect(await sizesIn('gb')).toEqual(['L', 'XL'])
     })
 
     it('leaves out a size and a measure without a number, and is not there when none is left', async () => {

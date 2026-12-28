@@ -42,6 +42,7 @@ export function LowLevels({ product, sizes }: Props) {
         key={opened}
         stored={{ lines: [] }}
         saving={lowLevelsSave(product.id)}
+        asks="questionLevels"
         onDiscard={openAgain}
         className="max-w-2xl"
       >

@@ -44,6 +44,15 @@ export const missingOr = (otherwise: FieldCode) => ({
   error: ({ input }: { input?: unknown }): FieldCode => (input === undefined ? 'missing' : otherwise),
 })
 
+// The longest lists in a body: more than any shop has. The prices of a save go to PostgreSQL in one statement, and it takes
+// 65,535 values at a time: four for each price, three prices for each variant.
+/** The colours of one product. */
+export const MOST_COLOURS = 50
+/** The variants of one colour. */
+export const MOST_VARIANTS = 100
+/** The sizes that all products share. */
+export const MOST_SIZES = 200
+
 const wholeNumber = z.coerce.number(code('not-a-whole-number')).int(code('not-a-whole-number'))
 
 export const country = z.enum(Object.keys(COUNTRIES) as Country[], missingOr('unknown'))

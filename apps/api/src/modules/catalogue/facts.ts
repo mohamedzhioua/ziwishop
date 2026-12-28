@@ -18,8 +18,13 @@ const share = z.object({
     .refine((percent) => percent !== null, code('missing')),
 })
 
+// A list with more shares than there are fibres names some fibre twice.
+const shareList = z
+  .array(share, missingOr('not-valid'))
+  // This ends the check: what follows compares each share with each.
+  .max(fibreCodes.length, { ...code('too-long'), abort: true })
 /** What one part of a product is made of: nothing said yet, or each fibre once and all their shares together 100. */
-const shares = z.array(share, missingOr('not-valid')).superRefine((shares, context) => {
+const shares = shareList.superRefine((shares, context) => {
   const say = (code: FieldCode, ...path: (string | number)[]) =>
     context.addIssue({ code: 'custom', message: code, path })
   const fibres = shares.map(({ fibre }) => fibre)

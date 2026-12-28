@@ -85,7 +85,7 @@ function HistoryWindow({ variantId, children, onClose }: Omit<Props, 'labels'> &
         )}
       </div>
       {/* Stays while it is asked again, so that the keyboard keeps its place. */}
-      {asked.isFetched && !data && (
+      {asked.isFetched && (waits || !data) && (
         <button type="button" onClick={() => void asked.refetch()} className={`mt-3 ${button}`}>
           {t('List.tryAgain')}
         </button>

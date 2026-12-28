@@ -3,7 +3,7 @@ import { useTranslations } from 'use-intl'
 
 interface Props {
   /** What is lost. Each part of a page asks for itself, in its own words. */
-  asks: 'question' | 'questionAction' | 'questionPictures'
+  asks: 'question' | 'questionAction' | 'questionLevels' | 'questionPictures'
   onStay: () => void
   onLeave: () => void
 }

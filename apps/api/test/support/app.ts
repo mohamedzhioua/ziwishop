@@ -1,11 +1,15 @@
 import { rm } from 'node:fs/promises'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import { vi } from 'vitest'
 import { loadConfig } from '../../src/config.js'
 import { createApp } from '../../src/create-app.js'
 import type { Currency } from '../../src/currencies.js'
 import type { NewProduct } from '../../src/fill-in.js'
 import { newPicturesFolder } from './pictures-folder.js'
 import { plainPicture } from './plain-picture.js'
+
+// `fillIn` makes a picture for each colour. On a busy computer that takes longer than the 10 seconds that a hook has.
+vi.setConfig({ hookTimeout: 60_000 })
 
 /** The real API, ready to be asked with `app.inject()`, with a folder of its own for pictures. The caller closes it. */
 export async function startApp(settings: Record<string, string>): Promise<NestFastifyApplication> {

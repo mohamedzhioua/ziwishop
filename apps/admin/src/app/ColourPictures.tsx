@@ -131,11 +131,13 @@ function SavedPictures(props: Props & { productId: string; colourId: string }) {
                             })
                       }
                       reason={code}
-                      onChange={(value) =>
+                      onChange={(value) => {
+                        // A reason opened it, and goes away with this change. The field stays.
+                        setOpened(picture.id)
                         onChange(
                           pictures.with(at, { ...picture, texts: picture.texts.with(nth, { ...text, text: value }) }),
                         )
-                      }
+                      }}
                     />
                   ))}
                 </div>

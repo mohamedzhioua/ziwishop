@@ -8,14 +8,15 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
 1. The first slice of plan 02 that is not marked "Built" in it. The skill `build-next` says how, also several side by side.
-   Slices 1 to 8, 6a, 6b, 11, 14, 19 and 20 are there. A pull request comes about every four slices, when they are read and
-   ready. It is merged as soon as GitHub is green.
+   1 to 14, 6a, 6b, 19 and 20 are there. A pull request comes when several are read and ready, and is merged when GitHub is
+   green.
 2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
 ## Done in the last session
 
-- "Show in the shop" and "Hide" (6), a price in each currency (6a), the country first in every address (6b), the store of
-  pictures (8) and the categories (14) of plan 02. Three fresh readers went through them, and repairs followed.
+- The shop: sizes with "sold out" (13), facts (19), a size guide (20), pictures (9), and lists cut by the database (7).
+- The admin: the stock with its history (11), low stock (12), pictures (10), facts, size guides, and names of sizes.
+- Four fresh readers went through them, and repairs followed.
 - One word from the owner, "go", builds the next slice ([ticket 004](tickets/done/004-build-next.md)). What can wait about the
   keyboard and the words stands in [ticket 003](tickets/backlog/003-keyboard-and-words.md).
 
@@ -26,6 +27,7 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 
 ## Careful
 
+- Every size that was there before the stock came has 0 pieces: all is sold out until somebody types numbers in the admin.
 - The database tests need PostgreSQL: `docker compose up --detach --wait`. Without it they do not run, and one line says so.
 - A product is in the shop only when somebody has shown it. In a test `fillIn()` does that, `addProduct` does not.
 - The version before, `v0.2.0`, runs on the new tables, but it shows a colour without an address, what is hidden, and what
@@ -34,8 +36,8 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 - The tests of the two fronts start the built API, and one opens the built admin and the shop in Chrome or Edge. Build first;
   `pnpm verify` does.
 - The Arabic and French texts are drafts. Nobody who reads them every day has checked them.
-- What the shop asks of a colour stands in two places, for one product in the service and for a list in the database. A new
-  condition goes into both: [the catalogue](../apps/api/src/modules/catalogue/README.md) says where.
+- What the shop asks of a colour stands in two places, and a test compares them. A new condition goes into all three:
+  [the catalogue](../apps/api/src/modules/catalogue/README.md) says where.
 - `scripts/guard.mjs` has its own copy of the rule on unfilled forms, and it still knows only `*`. Only the owner opens that
   file.
 

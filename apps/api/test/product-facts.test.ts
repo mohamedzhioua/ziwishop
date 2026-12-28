@@ -2,6 +2,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES, type Language } from '../src/languages.js'
+import { fibreCodes } from '../src/modules/catalogue/fibres.js'
 import { plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
@@ -25,6 +26,8 @@ interface Choice {
 const care = (given: Partial<Record<Language, string>>) =>
   LANGUAGES.map((language) => ({ language, text: given[language] ?? null }))
 const share = (fibre: string, percent: number) => ({ fibre, percent })
+/** One share more than there are fibres. */
+const tooMany = Array.from({ length: fibreCodes.length + 1 }, () => share('wool', 1))
 const none = { fit: null, fabric: [], lining: [], care: care({}), origin: null }
 
 describe('the facts of a product', { tags: ['database'] }, () => {
@@ -158,6 +161,8 @@ describe('the facts of a product', { tags: ['database'] }, () => {
     ['a share above 100', { fabric: [share('wool', 101)] }, '/fabric/0/percent', 'too-large'],
     ['a share that is no whole number', { fabric: [share('wool', 99.5)] }, '/fabric/0/percent', 'not-a-whole-number'],
     ['a share without a number', { fabric: [{ fibre: 'wool', percent: null }] }, '/fabric/0/percent', 'missing'],
+    ['more fibres than there are', { fabric: tooMany }, '/fabric', 'too-long'],
+    ['more fibres than there are in the lining', { lining: tooMany }, '/lining', 'too-long'],
     ['another fit', { fit: 'tight' }, '/fit', 'unknown'],
     ['letters that are no country', { origin: 'EU' }, '/origin', 'unknown'],
     ['a care that is too long', { care: care({ ar: 'x'.repeat(1_001) }) }, '/care/0/text', 'too-long'],

@@ -224,6 +224,15 @@ describe('low stock', { tags: ['database'] }, () => {
       expect((await read(id)).stock.map(({ lowLevel }) => lowLevel)).toEqual([4, 2, 6])
     })
 
+    it('is refused for more lines than a product has variants', async () => {
+      const answer = await setLevels(
+        Array.from({ length: 5001 }, () => ({ variantId: randomUUID(), lowLevel: 1, seen: 2 })),
+      )
+
+      expect(answer.statusCode).toBe(400)
+      expect(answer.json()).toMatchObject({ fields: [{ field: '/lines', code: 'too-long' }] })
+    })
+
     it('can be sent a second time when no answer came: it is there already, and nobody loses anything', async () => {
       const { ids } = await coat({ S: [0] })
       const lines = [{ variantId: ids[0], lowLevel: 5, seen: 2 }]

@@ -1,19 +1,22 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { code, millimetres, version } from '../../check-values.js'
+import { code, millimetres, MOST_SIZES, version } from '../../check-values.js'
 import { areInEachLanguage, nameText } from './names.js'
 import { SizeGuide, SizeGuideList } from './size-guide-answers.js'
 import { SizeGuidesService } from './size-guides.service.js'
 
 const oneGuide = z.object({ id: z.uuid() })
+/** More than any garment has. */
+const MOST_MEASURES = 100
+
 const texts = z.array(nameText).refine(areInEachLanguage, code('not-valid'))
 const measure = z.object({
   id: z.uuid().optional(),
   texts,
-  measurements: z.array(z.object({ sizeId: z.uuid(), millimetres })),
+  measurements: z.array(z.object({ sizeId: z.uuid(), millimetres })).max(MOST_SIZES, code('too-long')),
 })
-const newGuide = z.object({ texts, measures: z.array(measure) })
+const newGuide = z.object({ texts, measures: z.array(measure).max(MOST_MEASURES, code('too-long')) })
 const savedGuide = newGuide.extend({ version })
 
 @Controller('admin/size-guides')

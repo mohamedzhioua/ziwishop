@@ -81,7 +81,7 @@ describe(
           lining: '100% فسكوز',
           care: 'يُغسل باليد.',
           origin: 'البرتغال',
-          wears: 'الطول 178 سم، والمقاس في الصورة S.',
+          wears: 'الطول 178 سم، والمقاس في الصورة \u2068S\u2069.',
         },
         {
           place: 'fr/fr',
@@ -90,7 +90,7 @@ describe(
           lining: '100 % viscose',
           care: 'Wash by hand. Dry flat.',
           origin: 'Portugal',
-          wears: 'Le mannequin mesure 178 cm et porte la taille S.',
+          wears: 'Le mannequin mesure 178 cm et porte la taille \u2068S\u2069.',
         },
         {
           place: 'gb/en',
@@ -99,7 +99,7 @@ describe(
           lining: '100% viscose',
           care: 'Wash by hand. Dry flat.',
           origin: 'Portugal',
-          wears: 'The model is 178 cm tall and wears size S.',
+          wears: 'The model is 178 cm tall and wears size \u2068S\u2069.',
         },
       ]) {
         const t = textsOf(place.slice(-2))
@@ -121,6 +121,23 @@ describe(
         Object.keys(lines),
         ['fit', 'fabric', 'lining', 'care', 'origin'].map((key) => textsOf('en')[key]),
       )
+    })
+
+    test('a size from one number to another in its own direction, also in an Arabic sentence', async () => {
+      const { sizes: known } = await ask('sizes')
+      const put = (path, body) =>
+        ask(path, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      const { sizes } = await put('sizes', { sizes: [...known, { name: '38-40' }] })
+      const list = await ask('products')
+      const { id } = list.products.find(({ texts }) => texts.some(({ name }) => name === `Merino crew-neck ${word}`))
+      const product = await ask(`products/${id}`)
+      const model = { height: 178, sizeId: sizes.find(({ name }) => name === '38-40').id }
+      const colours = product.colours.map((colour, at) => (at === 1 ? { ...colour, model } : colour))
+      await put(`products/${id}`, { ...product, colours })
+
+      const { lines } = await factsOn(`tn/ar/products/merino-crew-neck-${word}-sand`)
+      // Between these two signs the browser keeps the order. Without them the Arabic letters before it make it "40-38".
+      assert.equal(lines[textsOf('ar').model], 'الطول 178 سم، والمقاس في الصورة \u206838-40\u2069.')
     })
 
     test('nothing, not even a title, about a fact that is missing', async () => {

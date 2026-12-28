@@ -448,8 +448,15 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
     save()
 
     expect(await part().findByText(t('FieldCode.too-long'))).toBeDefined()
-    expect((document.activeElement as HTMLInputElement).lang).toBe('fr')
+    const field = document.activeElement as HTMLInputElement
+    expect(field.lang).toBe('fr')
     expect(files().ariaInvalid).toBe('false')
+
+    // The reason goes with the first key. The field stays, and the keyboard in it.
+    fireEvent.change(field, { target: { value: 'x'.repeat(500) } })
+    expect(part().queryByText(t('FieldCode.too-long'))).toBeNull()
+    expect(field).toBe(document.activeElement)
+    expect(field.value).toHaveLength(500)
   })
 
   describe('and one that is taken away', () => {

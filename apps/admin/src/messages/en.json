@@ -261,6 +261,7 @@
     "notConfirmedAction": "It is not certain that this was saved. What you typed is still here. Look in the history of a size before you save again.",
     "question": "If you leave this page now, your unsaved changes will be lost.",
     "questionAction": "If you leave this page now, the numbers you typed for the stock will be lost.",
+    "questionLevels": "If you leave this page now, the low levels you typed will be lost.",
     "questionPictures": "Pictures are still being sent. If you leave this page now, some of them may be missing.",
     "stay": "Stay on this page",
     "leave": "Leave without saving",

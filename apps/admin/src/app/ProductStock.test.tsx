@@ -117,12 +117,16 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
   const t = createTranslator({ locale: reader, messages: languages[reader].texts })
   const written = (number: number) => createFormatter({ locale: reader }).number(number, { numberingSystem: 'latn' })
 
-  async function openStock() {
+  function openPage() {
     rememberLanguage(reader)
     render(
       <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))} />,
     )
-    return within(await screen.findByRole('region', { name: t('Stock.title') }))
+  }
+  const findStock = () => screen.findByRole('region', { name: t('Stock.title') })
+  async function openStock() {
+    openPage()
+    return within(await findStock())
   }
   type Part = Awaited<ReturnType<typeof openStock>>
 
@@ -137,12 +141,13 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
         if (request.url.endsWith(`/api/admin/${last}`)) await waiting
         return answerAtOnce(request)
       })
-      const opened = openStock()
+      openPage()
       await screen.findByRole('heading', { level: 1, name: 'Kaftan' })
       await expect(screen.findByRole('region', { name: t('Stock.title') }, { timeout: 200 })).rejects.toThrow()
 
       arrive()
-      await opened
+      // Only from here on can it come, so only now somebody begins to wait for it.
+      await findStock()
       expect(document.querySelectorAll('form')).toHaveLength(3)
     },
   )
@@ -460,6 +465,32 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
       press(history, t('List.previous'))
       await history.findByText(t('List.page', { page: 1, pages: 2 }))
       expect(readHistory.mock.calls.map(([, query]) => query)).not.toContain('?page=3&size=10')
+    })
+
+    test('keeps "Try again" while a page that failed is asked again, with the page before it still there', async () => {
+      readHistory.mockImplementation(() => answerHistory({ total: 11, lines: [lines[0]!] }))
+      const history = await openHistory()
+      await history.findByText(t('List.page', { page: 1, pages: 2 }))
+      readHistory.mockImplementation(noAnswer)
+      press(history, t('List.next'))
+      await history.findByText(t('List.failed'))
+
+      let arrive = () => {}
+      readHistory.mockImplementation(
+        () =>
+          new Promise((done) => {
+            arrive = () => void answerHistory({ page: 2, total: 11, lines: [lines[1]!] }).then(done)
+          }),
+      )
+      const again = history.getByRole('button', { name: t('List.tryAgain') })
+      again.focus()
+      fireEvent.click(again)
+      await history.findByText(t('List.loading'))
+      expect(again).toBe(document.activeElement)
+
+      act(arrive)
+      await history.findByText(t('List.page', { page: 2, pages: 2 }))
+      expect(history.queryByRole('button', { name: t('List.tryAgain') })).toBeNull()
     })
 
     test('says that nothing has happened yet, or that it could not be loaded, and is asked again after a change', async () => {

@@ -19,7 +19,8 @@ Owns how many pieces of each variant lie at the stock place, the history of ever
   `stock.repository.ts`, and every reason goes through it. So the number is always the sum of its history.
 - A line of the history is never changed and never deleted. A wrong number is put right by a count.
 - Every variant has a stock line, with 0 pieces at first. The migration gave one to those from before. No line would mean
-  a fault, never "sold out".
+  a fault, never "sold out". It happens where an older version ran on a newer database, and this fills them in:
+  `INSERT INTO stock (variant_id, place_id) SELECT v.id, p.id FROM variant v, stock_place p ON CONFLICT DO NOTHING`.
 - `received` and `damaged` say how many pieces came or went: at least one. `counted` says how many there are, and brings
   the number that the person saw. A count that finds that number writes no line and is not refused.
 - One action is one transaction, with one reason for all its variants: every line is written, or none. The variants come

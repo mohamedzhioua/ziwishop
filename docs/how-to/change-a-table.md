@@ -36,8 +36,14 @@ The database must run: `docker compose up --detach --wait`.
    node scripts/prisma.mjs migration check
    ```
 
+   This step runs once. Until the new version has started, the one before still makes rows without a partner. So from
+   the first version that the server runs, the new code bears a missing row, or the rows are filled in again after its start.
+
 7. Apply it to the database of this laptop: `pnpm --filter @ziwishop/api run database:migrate`.
    Another database is named with `--db <its address>`. The tool does not look at `DATABASE_URL`: without `--db` it writes here.
+   All migrations that wait are one transaction, behind a lock: an error undoes all of them, so repair the cause and run it
+   again. There is no way down. Going back means starting the version before, which still runs because a migration only adds
+   ([decision 0026](../adr/0026-releases-and-tags.md)).
 8. Write the tests, for step 6 one that has rows before the migration comes (`test/stock-migration.test.ts`). Run
    `pnpm verify`, and commit the schema file, its two files and the migration together.
 

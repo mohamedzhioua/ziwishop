@@ -1,15 +1,21 @@
 import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { code, page } from '../../check-values.js'
+import { code, MOST_COLOURS, MOST_VARIANTS, page } from '../../check-values.js'
 import { StockHistory, StockLines } from './answers.js'
 import { pieces } from './pieces.js'
 import { StockService } from './stock.service.js'
 
-const oneVariant = z.object({ variantId: z.uuid() })
+// PostgreSQL answers with small letters, and an id is found in the answer by them.
+const oneVariant = z.object({ variantId: z.uuid().toLowerCase() })
 const historyQuery = z.object(page)
 
-const lines = <Line extends z.ZodType>(line: Line) => z.array(line).min(1, code('missing'))
+/** At most one line for each variant of a product. */
+const lines = <Line extends z.ZodType>(line: Line) =>
+  z
+    .array(line)
+    .min(1, code('missing'))
+    .max(MOST_COLOURS * MOST_VARIANTS, code('too-long'))
 const moved = oneVariant.extend({ pieces: pieces(1) })
 const counted = oneVariant.extend({ pieces: pieces(0), seen: pieces(0) })
 const change = z.discriminatedUnion(

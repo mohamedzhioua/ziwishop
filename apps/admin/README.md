@@ -34,6 +34,11 @@ Home shows whether the API runs. The other five say which step builds them, and 
 | `src/app/ColourSizes.tsx`                                     | The sizes of one colour, ticked in the shared list, each with its code and its prices               |
 | `src/app/SizeTicks.tsx`                                       | The shared list of sizes, to tick: for a colour, and for a size guide                               |
 | `src/app/ColourModel.tsx`                                     | Who wears a colour in its pictures: how tall, and in which size                                     |
+| `src/app/ColourPictures.tsx`                                  | The pictures of one colour, with their order and their texts                                        |
+| `src/app/AddPictures.tsx`                                     | The field for new pictures of a colour. They go out one after the other                             |
+| `src/app/TakeAwayQuestion.tsx`                                | The question before a picture goes for good                                                         |
+| `src/app/PicturesOnTheWay.tsx`                                | The question to whoever leaves while pictures are on their way                                      |
+| `src/app/picturesQuery.ts`, `src/app/pictures.ts`             | What the pictures ask and send; what was typed, with the pictures that are there now                |
 | `src/app/ProductFacts.tsx`, `src/app/factsQuery.ts`           | Fit, fabric, lining, care and origin of a product, and the lists to choose from                     |
 | `src/app/ProductInShop.tsx`                                   | "Show in the shop" and "Hide", beside the form of a product                                         |
 | `src/app/ProductState.tsx`                                    | The word that holds for a product: not shown yet, in the shop, hidden                               |
@@ -43,7 +48,7 @@ Home shows whether the API runs. The other five say which step builds them, and 
 | `src/app/VariantField.tsx`                                    | One value of a size in a table: a code, a price or a number of pieces                               |
 | `src/app/TextField.tsx`                                       | One text in one language, on one line or on several                                                 |
 | `src/app/SelectField.tsx`, `src/app/NumberField.tsx`          | One of a list, and a whole number                                                                   |
-| `src/app/SortedRows.tsx`                                      | Rows that staff add and sort, with their buttons: sizes, colours of a product, categories, measures |
+| `src/app/SortedRows.tsx`                                      | Rows that staff add and sort, with their buttons: sizes, colours and pictures, categories, measures |
 | `src/app/Name.tsx`                                            | A name in the language of the reader, or else in the main one                                       |
 | `src/app/MissingTexts.tsx`                                    | The languages in which a product, a category or a size guide has no text                            |
 | `src/app/SizesPage.tsx`, `src/app/sizesQuery.ts`              | The list of sizes, and what it asks and saves                                                       |
