@@ -35,6 +35,8 @@ Thumbs.db
 # local agent files
 .claude/settings.local.json
 CLAUDE.local.md
+/.claude/worktrees/
+/.ai-os/
 
 # temp
 .temp

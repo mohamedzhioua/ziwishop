@@ -13,6 +13,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 ## Being built
 
 - Plan [02: Products and stock](plans/active/02-products-and-stock.md)
+- Ticket [004: one word from the owner, and the work goes on](tickets/in-progress/004-build-next.md)
 
 ## Not started
 

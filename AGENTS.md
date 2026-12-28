@@ -12,12 +12,23 @@ at `README.md`.
 4. In an app, read its own `AGENTS.md` first: `apps/api/AGENTS.md`, `apps/storefront/AGENTS.md`, `apps/admin/AGENTS.md`. It
    says where our rules win over the makers' skills beside it. Claude Code loads both by itself when it opens a file
    there. **In Codex**, start in the folder of the app, or open the skill's file yourself: from the root it sees only the
-   three skills of the root.
+   skills of the root.
 5. `work/plans/done/` and `docs/research/` are history, never rules.
 6. The glossary is `GLOSSARY.md`, although some skills say `CONTEXT.md`.
 
 If a page and the code disagree, the code is what is true now: say so in your report and correct the page in the same
 change.
+
+## What a message asks for
+
+It may be one word, or one sentence full of typing mistakes. Say in one line how you understood it, then do it. Ask back only
+when a wrong guess could not be undone.
+
+- **"go", "continue", "go on", "build next":** the yes to what you just proposed. If nothing is open: the skill `build-next`.
+- **A question, or "what is next":** answer from the files and change nothing.
+- **A fault, or a wish that one sitting can finish:** build it now. `track-work` says whether it needs a ticket.
+- **A bigger wish, or one that `work/README.md` calls a plan:** write the plan, say in two sentences what it does, and wait.
+- **Something under "Ask first":** get everything else ready, then ask once and say what you advise.
 
 ## Commands
 
@@ -34,9 +45,7 @@ Run from the root of the repository.
 | After a change of the tables                              | [Change a table](docs/how-to/change-a-table.md) has the steps                                                                     |
 | After a change in a folder `.agents/skills/`              | `pnpm run agents:sync`                                                                                                            |
 | Code or packages nobody uses; known holes in the packages | `pnpm run unused`; `pnpm run audit:prod`                                                                                          |
-| Run the API                                               | `pnpm --filter @ziwishop/api run dev` (port 3001)                                                                                 |
-| Run the shop front                                        | `pnpm --filter @ziwishop/storefront run dev` (port 3000)                                                                          |
-| Run the admin                                             | `pnpm --filter @ziwishop/admin run dev` (port 5173)                                                                               |
+| Run one app                                               | `pnpm --filter @ziwishop/api run dev` (port 3001), also `storefront` (3000) and `admin` (5173)                                    |
 
 `pnpm verify` runs every stage in `package.json`, the cheapest first, and stops at the first that fails. `build` runs
 before `test`: the shop front's test starts the built app. A failing check is fixed, not skipped or switched off.
@@ -44,8 +53,10 @@ before `test`: the shop front's test starts the built app. A failing check is fi
 ## How to work
 
 1. Take on a request with the `track-work` skill: small work is a ticket, big work is a plan in `work/plans/active/`.
-2. **Build nothing from a plan whose `Approved:` line is empty.** Only the owner fills that line.
-3. Build one slice at a time. Write its "done means" lines as failing tests first. A slice ends with `pnpm verify` green.
+2. **Build nothing from a plan whose `Approved:` line is empty.** The line holds the owner's own yes, with its date. An agent
+   writes it only after that yes, and the guard asks once more.
+3. Build in slices. Write the "done means" lines of a slice as failing tests first. A slice ends with `pnpm verify` green.
+   Slices that share no file can be built side by side: `build-next` says how.
 4. A choice that is costly to undo, or something the owner decided, gets a record: the `record-decision` skill.
 5. Report what you ran and what it printed. Say what you did not check.
 6. End a session by writing `work/HANDOFF.md` again.
@@ -65,6 +76,7 @@ before `test`: the shop front's test starts the built app. A failing check is fi
 11. **Nothing on a page may look clickable and do nothing.** Why: a skeleton must stay honest.
 12. **Every text a person sees exists in Arabic, French and English**, in the same commit (`docs/conventions/languages.md`). Why: a page that is half translated is broken for that buyer.
 13. **A part uses another part only through what its `README.md` lists** under "What others may use". Why: a check refuses any other import.
+14. **The repository is public.** No name of a client, no address of a server and no path of somebody's machine: in no file, commit message or pull request. Why: what was pushed stays.
 
 ## Limits
 
@@ -74,7 +86,7 @@ to the same result.
 
 - Never read or write a `.env` file. `.env.example` holds the names.
 - Never skip or weaken the git hooks, and never force a push.
-- Never tag and never release: the `release` skill only prepares one.
+- Never tag and never release without the owner's word: the `release` skill prepares one.
 - Never change the guard or the settings of Claude Code.
 - Never put the admin online. It has no sign-in until plan 07.
 
@@ -90,6 +102,10 @@ well. Every dependency is an exact version, at least a day old. pnpm refuses a y
 - Writing anything after `Approved:` in a plan, or changing an approved plan's `Branch:` or its "Tests and settings that change".
 - Deleting a file this task did not create, or rewriting a decision, a finished plan or a file in `docs/research/`.
 - Anything that touches real payments, real customer data or a production database.
+
+An approved plan is the yes for each package, test and setting that it names. A private note on the owner's machine,
+`CLAUDE.local.md`, can hand over more: read it when it is there (Claude Code loads it by itself, Codex does not). Only the
+owner writes it. It lifts no limit, and where a tool asks, the owner still answers.
 
 ## Known gaps
 

@@ -6,7 +6,7 @@ Needs: S0, D0
 
 Branch:
 
-Only the owner fills `Approved:`, with a name and a date. Until then nothing here is built. It stays one line, at the
+`Approved:` holds the owner's own yes, with a name and a date. Until then nothing here is built. It stays one line, at the
 start of a line, once in the file. Replace every line in italics. When each item is ticked and the proof is written,
 move this file to `work/plans/done/`.
 
