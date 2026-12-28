@@ -18,7 +18,7 @@
   "NotFound": {
     "title": "Page not found",
     "heading": "We cannot find this page",
-    "text": "The address may be wrong, or the page may have moved.",
+    "text": "The address may be wrong, the page may have moved, or we do not sell this in your country.",
     "home": "Go to the home page"
   },
   "Product": {

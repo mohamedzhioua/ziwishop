@@ -108,6 +108,7 @@ everyone can use it, and a failure can be recovered from.
 - 2026-12-26, from the review in plan 11: the server runs only a tag; the number of the version is visible; the updates of the server; it waits for Q11 and Q13 too; the library for sign-in is chosen here; the first tag on the server holds the sign-in; the health routes; a registry that gives no answer; and the risks.
 - 2026-12-26, owner decision 0007: the roles (Q13) are built as suggested; the trademark check, the two addresses and the number of visitors are still to come.
 - 2026-12-27, owner decision 0008, three countries: the legal pages, the checklist and the trademark check are for each country, the withdrawal link is in every country, and France also names who makes a garment. New are the contact page (A8), what the shop's two cookies are for, and the nine home pages after a release. nginx limits how often one visitor may ask, as decision 0027 promised.
+- 2026-12-28, from the readers of slices 6 to 14 of plan 02. The sign-in is asked before the body is read (a hook `onRequest` of Fastify), or a stranger can make the API hold 20 MB for each request. A command takes away the folders of pictures that have no row and are older than a day. nginx gives the list for search engines a limit of its own: it asks the API once for each country.
 
 ## Proof
 

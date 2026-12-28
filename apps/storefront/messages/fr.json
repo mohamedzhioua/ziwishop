@@ -18,7 +18,7 @@
   "NotFound": {
     "title": "Page introuvable",
     "heading": "Cette page est introuvable",
-    "text": "L’adresse est peut-être erronée, ou la page a changé de place.",
+    "text": "L’adresse est peut-être erronée, la page a changé de place, ou cet article n’est pas vendu dans votre pays.",
     "home": "Aller à la page d’accueil"
   },
   "Product": {

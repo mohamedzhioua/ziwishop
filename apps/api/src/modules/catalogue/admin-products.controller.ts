@@ -20,17 +20,22 @@ const variant = z
   .refine(({ id, forSale }) => !id || forSale !== undefined, { ...code('missing'), path: ['forSale'] })
   .transform(({ forSale = true, ...variant }) => ({ ...variant, forSale }))
 
+// More than any shop has. The prices of a save go to PostgreSQL in one statement, and it takes 65,535 values at a time: four
+// for each price, three prices for each variant.
+const MOST_COLOURS = 50
+const MOST_VARIANTS = 100
+
 const colour = z.object({
   id: z.uuid().optional(),
   texts: z.array(nameText).refine(areInEachLanguage, code('not-valid')),
-  variants: z.array(variant),
+  variants: z.array(variant).max(MOST_VARIANTS, code('too-long')),
 })
 const texts = z.array(productText).refine(areInEachLanguage, code('not-valid'))
 const newProduct = z.object({ texts })
 const savedProduct = z.object({
   version,
   texts,
-  colours: z.array(colour),
+  colours: z.array(colour).max(MOST_COLOURS, code('too-long')),
   // Only for a product that is in none. Left out of the save of any other one, they were forgotten (409).
   categories: z.array(z.uuid()).optional(),
 })

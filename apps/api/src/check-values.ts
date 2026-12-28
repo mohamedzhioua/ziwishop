@@ -70,17 +70,20 @@ export const textOrNone = (longest: number) =>
 /** A name has a letter or a digit: the address of a colour is made of them. Whether one is missing is another question. */
 export const hasLetterOrDigit = (name: string | null) => !name || /[\p{L}\p{N}]/u.test(name)
 
-/** A whole number that its column can hold. PostgreSQL answers a larger one with an error. */
-const wholeNumberFrom = (smallest: number) =>
+/** The largest whole number of a column. PostgreSQL answers a larger one with an error. */
+const LARGEST = 2 ** 31 - 1
+
+/** A whole number that its column can hold. */
+const wholeNumberFrom = (smallest: number, largest = LARGEST) =>
   z
     .number(missingOr('not-a-whole-number'))
     // This comes first and ends the check: zod takes no number above 2 ** 53 for a whole one.
-    .max(2 ** 31 - 1, { ...code('too-large'), abort: true })
+    .max(largest, { ...code('too-large'), abort: true })
     .min(smallest, code('too-small'))
     .int(code('not-a-whole-number'))
 
-/** The version that was opened. A save sends it back (decision 0029). */
-export const version = wholeNumberFrom(1)
+/** The version that was opened. A save sends it back (decision 0029), and raises it by one: that one needs room too. */
+export const version = wholeNumberFrom(1, LARGEST - 1)
 
 /**
  * A price in one currency of the list: one coin of the smallest kind, or more. An answer says `null` where there is none, so

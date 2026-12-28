@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { Injectable, RequestTimeoutException, ServiceUnavailableException } from '@nestjs/common'
 import { Database } from '../../database/database.js'
 import type { AdminPicture } from './answers.js'
 import { CatalogueRepository } from './catalogue.repository.js'
@@ -6,11 +6,16 @@ import { makeSizes, type Width } from './picture-sizes.js'
 import { PictureStore, type PictureFile } from './picture-store.js'
 import { PicturesRepository } from './pictures.repository.js'
 
+/** Behind the one that is being made. Each of them holds a whole file in the memory. */
+const MOST_WAITING = 5
+
 /** The pictures of the colours: a row in the database, and files in the store. No row is ever there without its files. */
 @Injectable()
 export class PicturesService {
   /** The end of the line in which the pictures wait. */
   private last: Promise<unknown> = Promise.resolve()
+  /** How many are in the line, with the one that is being made. */
+  private inLineNow = 0
 
   constructor(
     private readonly database: Database,
@@ -19,10 +24,16 @@ export class PicturesService {
     private readonly store: PictureStore,
   ) {}
 
-  /** Puts a picture at the end of a colour. It takes the bytes, wherever they come from. Null: no colour has this id. */
-  async add(colourId: string, sent: Buffer): Promise<AdminPicture | null> {
+  /**
+   * Puts a picture at the end of a colour. It takes the bytes, wherever they come from. Null: no colour has this id.
+   * `isAwaited` is asked when its turn comes: whoever has gone meanwhile was told nothing, and sends the picture again.
+   */
+  async add(colourId: string, sent: Buffer, isAwaited = () => true): Promise<AdminPicture | null> {
     if (!(await this.catalogue.hasColour(colourId))) return null
-    const { width, height, files } = await this.inLine(() => makeSizes(sent))
+    const { width, height, files } = await this.inLine(() => {
+      if (!isAwaited()) throw new RequestTimeoutException('Whoever sent this picture has gone.')
+      return makeSizes(sent)
+    })
 
     // First the files, then the row.
     const id = await this.pictures.newId()
@@ -60,11 +71,13 @@ export class PicturesService {
 
   /**
    * One picture is made after the other. Each needs the memory of a whole photograph, and a thread of the few that also
-   * read the files for everybody else.
+   * read the files for everybody else. When the line is full, the next one is refused (503).
    */
-  private inLine<Result>(work: () => Promise<Result>): Promise<Result> {
-    const turn = this.last.then(work)
+  private async inLine<Result>(work: () => Promise<Result>): Promise<Result> {
+    if (this.inLineNow > MOST_WAITING) throw new ServiceUnavailableException('Too many pictures wait.')
+    this.inLineNow += 1
+    const turn = this.last.then(work).finally(() => (this.inLineNow -= 1))
     this.last = turn.catch(() => undefined)
-    return turn
+    return await turn
   }
 }

@@ -375,7 +375,8 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
     })
 
     it('shows two products with the same names at two addresses', async () => {
-      // Each has the colours in an order of its own. Written in that order, the two would wait for each other.
+      // Each has the colours in an order of its own. Written in that order, the two would wait for each other. This does not
+      // prove that they are not: the second try of a save would help them out.
       const names = ['Navy', 'Sand']
       const first = await add('Pair', ...names.map((name) => colour(name, small)))
       const second = await add('Pair', ...names.toReversed().map((name) => colour(name, small)))

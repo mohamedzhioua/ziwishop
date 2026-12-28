@@ -39,7 +39,7 @@ categories and size guides, each text in three languages. The shop shows them th
 - [ ] The menu, with its entry New, and the links to smaller groups come from categories kept in the admin. (S1, S7, D4)
       The entry Sale comes with the sale prices, in plan 06.
 - [ ] Staff put products into collections by hand, and each collection has its page. (D4)
-- [ ] A new product is hidden until somebody presses "Show in the shop", and can be hidden again. (owner decision 0007)
+- [x] A new product is hidden until somebody presses "Show in the shop", and can be hidden again. (owner decision 0007)
 - [ ] Each card shows how many colours there are and, when it is true, "Sold out" or "New". (S8)
 - [ ] The product page shows the size buttons with sold-out sizes still visible, the size guide with garment measurements,
       the height of the model and the size worn, the fit in words, fabric, care and origin. (S11, S12, S13, S14, S15, D16)
@@ -76,7 +76,7 @@ time do everything needed urself".
 3. **A real browser.** Built. Test: `apps/storefront/test/step-2.test.mjs`. It grows with each slice.
 4. **Colours,** in the same save. Built. Test: `apps/api/test/save-product.test.ts`.
 5. **The table of variants:** the sizes of each colour, and a code and a price for each. Built. Test: `D1-variant-table`.
-6. **In the shop, or hidden.** "Show in the shop" and "Hide", and the mark "no longer sold". A colour gets its address when
+6. **In the shop, or hidden.** Built. "Show in the shop" and "Hide", and the mark "no longer sold". A colour gets its address when
    its product is first shown. `fillIn()`, and so the command, shows its products: here the tests of R1 and R4 stay as they
    are. Done: "show" names what is missing; a hidden product is in no answer to the shop. Test:
    `apps/api/test/hidden-products.test.ts`.
@@ -99,7 +99,7 @@ time do everything needed urself".
    with the countries that sell it. Done: 24 on each page although hidden products stand between them; the list of addresses
    names every shown colour once, also when there are more than 100, and none of a hidden product; both times with 2,000
    products and prices in three currencies stand in the log. Test: `apps/api/test/shop-products.test.ts`.
-8. **The store of pictures,** in the API. Done: an SVG, half a file, a small picture and one over 20 MB are refused and leave
+8. **The store of pictures,** in the API. Built. Done: an SVG, half a file, a small picture and one over 20 MB are refused and leave
    no file; the camera's notes are gone; a picture that was taken away is gone from the disk. Test:
    `apps/api/test/pictures.test.ts`.
 9. **Pictures in the shop.** From here on a colour without a picture is not in the shop, nor in the list of addresses.
@@ -118,7 +118,7 @@ time do everything needed urself".
     shared one (M, 42), field by field (0023). Then size buttons with the price of their size. `fillIn()` gives each variant
     pieces. Done: a sold-out size is seen, is read out and cannot be chosen; the page is complete without a script. Tests:
     `S11-sizes`; `D23-texts-per-language`, changed.
-14. **Categories in the admin:** a tree of three levels, and on the page of a product those it is in. Done: a product
+14. **Categories in the admin:** a tree of three levels, and on the page of a product those it is in. Built. Done: a product
     answers under each of them and under those above; a circle and a fourth level are refused, also when two people move
     two categories at once. Test: `D4-categories`.
 15. **List pages:** a category with its smaller groups, its cards and its next pages. Done: each stands in the list for
@@ -283,6 +283,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 14: each save of a category locks their table first. Two moves, each right alone, could make a circle.
 - 2026-12-28, 6a: a price in each currency. A newly ticked size begins with the prices of the nearest one of the product.
 - 2026-12-28, 6b: Next.js asks itself in a circle under `127.0.0.1` and answers 500. Start the shop on `localhost`.
+- 2026-12-28, three readers of 6 to 14: a photograph is opened once, five may wait, "Show" names the version it was opened at.
 
 ## Proof
 

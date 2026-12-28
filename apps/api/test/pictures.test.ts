@@ -5,8 +5,10 @@ import type { AddressInfo } from 'node:net'
 import path from 'node:path'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import sharp from 'sharp'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CONFIG, type Config } from '../src/config.js'
+import { Database } from '../src/database/database.js'
+import { PictureStore } from '../src/modules/catalogue/picture-store.js'
 import { startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring } from './support/meeting.js'
@@ -14,6 +16,7 @@ import { savesDuring } from './support/meeting.js'
 const MB = 1024 * 1024
 const WIDTHS = [400, 800, 1200, 1600]
 const PLACES = ['shop', 'admin']
+const KEPT_BY = { shop: 'public', admin: 'private' } as Record<string, string>
 const nobody = '01900000-0000-7000-8000-000000000000'
 
 interface Picture {
@@ -27,6 +30,9 @@ const plain = (width: number, height: number, background = '#c03030') =>
   sharp({ create: { width, height, channels: 3, background } })
 const jpeg = await plain(900, 600).jpeg().toBuffer()
 const small = await plain(799, 600).jpeg().toBuffer()
+const tall = await plain(800, 16_384).png().toBuffer()
+/** It takes a second or more, so that others have to wait. */
+const slow = await plain(7000, 7000).png().toBuffer()
 const huge = await plain(7500, 8000).png().toBuffer()
 const svg = Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="9" height="9"/></svg>',
@@ -44,6 +50,8 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
 
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
+    // For the two tests that need a real connection. All others ask with `inject`.
+    await app.listen(0, '127.0.0.1')
     folder = app.get<Config>(CONFIG).PICTURES_DIR
   })
   beforeEach(async () => {
@@ -99,7 +107,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
         expect(file.headers).toMatchObject({
           'content-type': 'image/webp',
           'content-length': `${file.rawPayload.length}`,
-          'cache-control': 'public, max-age=31536000, immutable',
+          'cache-control': `${KEPT_BY[place]}, max-age=31536000, immutable`,
           'x-content-type-options': 'nosniff',
         })
         // Never made larger: a photograph of 900 pixels is 900 wide in the two big ones.
@@ -123,6 +131,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     ['one that moves', animated, 'image/webp', 400, 'not-a-picture'],
     ['one of 60 million pixels', huge, 'image/png', 400, 'too-large'],
     ['one that is 799 pixels wide', small, 'image/jpeg', 400, 'too-small'],
+    ['one that is taller than a WebP can be', tall, 'image/png', 400, 'not-a-picture'],
     ['one over 20 MB', Buffer.alloc(20 * MB + 1), 'image/jpeg', 413, null],
     ['an SVG', svg, 'image/svg+xml', 415, null],
     ['a JSON', '{}', 'application/json', 415, null],
@@ -225,6 +234,25 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     }
   })
 
+  it('keeps its colours when one can see through it', async () => {
+    const background = { r: 200, g: 20, b: 20, alpha: 0.5 }
+    const glass = await sharp({ create: { width: 2000, height: 900, channels: 4, background } })
+      .png()
+      .toBuffer()
+
+    for (const file of await inTheShop((await sent(glass)).id)) {
+      const [red, green, blue, alpha] = await sharp(file).raw().toBuffer()
+      for (const [is, was] of [
+        [red, 200],
+        [green, 20],
+        [blue, 20],
+        [alpha, 128],
+      ]) {
+        expect(Math.abs(is! - was!)).toBeLessThan(5)
+      }
+    }
+  })
+
   it('goes to the end of its colour, and the version of the product stays', async () => {
     const [first, second] = [await sent(), await sent()]
     await takeAway(first.id)
@@ -258,6 +286,62 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
 
     expect(await answers).toHaveLength(3)
     expect(atOnce).toBe(1)
+  })
+
+  it('is refused when five wait already, and leaves nothing', async () => {
+    const first = sent(slow)
+    await expect.poll(() => sharp.counters().process, { interval: 5 }).toBe(1)
+    const others = await Promise.all(Array.from({ length: 7 }, () => send(jpeg, 'image/jpeg')))
+
+    await first
+    expect(others.map(({ statusCode }) => statusCode).sort()).toEqual([201, 201, 201, 201, 201, 503, 503])
+    expect(await rows()).toHaveLength(6)
+    // The line is free again.
+    await sent()
+  })
+
+  it('is left out when its sender has gone before its turn', async () => {
+    const { port } = app.getHttpServer().address() as AddressInfo
+    const first = sent(slow)
+    await expect.poll(() => sharp.counters().process, { interval: 5 }).toBe(1)
+    const path = `/api/admin/colours/${colour.id}/pictures`
+    const headers = { 'content-type': 'image/jpeg', 'content-length': jpeg.length }
+    const impatient = request({ host: '127.0.0.1', port, method: 'POST', path, headers })
+    const gone = new Promise((resolve) => impatient.on('error', resolve))
+    impatient.end(jpeg)
+    // Time enough to stand in the line. The slow one is not ready yet.
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(sharp.counters().process).toBe(1)
+    impatient.destroy(new Error('It took too long.'))
+    await gone
+
+    const last = await sent()
+    expect((await rows()).map(({ id }) => id)).toEqual([(await first).id, last.id])
+  })
+
+  it('stays with its files when its row was kept, and only the answer of the database got lost', async () => {
+    const database = app.get(Database)
+    const save = database.save.bind(database)
+    vi.spyOn(database, 'save').mockImplementationOnce(async (field, work) => {
+      await save(field, work)
+      throw new Error('The connection broke.')
+    })
+
+    expect((await send(jpeg, 'image/jpeg')).statusCode).toBe(500)
+    const [kept] = await rows()
+    expect((await inTheShop(kept!.id)).every(({ length }) => length > 0)).toBe(true)
+    expect((await app.inject(`/api/shop/pictures/${kept!.id}/400.webp`)).statusCode).toBe(200)
+  })
+
+  it('loses its row first: when the files cannot go, a second try takes them away', async () => {
+    const { id } = await sent()
+    vi.spyOn(app.get(PictureStore), 'takeAway').mockRejectedValueOnce(new Error('Another program holds the file.'))
+
+    expect((await takeAway(id)).statusCode).toBe(500)
+    expect(await rows()).toEqual([])
+    expect(existsSync(fileOf(id, 'sent'))).toBe(true)
+    expect((await takeAway(id)).statusCode).toBe(404)
+    expect(existsSync(path.join(folder, id))).toBe(false)
   })
 
   it('is gone from the disk and from its addresses once it was taken away', async () => {
@@ -302,7 +386,6 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
   it('gives no other file away, whatever stands in its address', async () => {
     const { id } = await sent()
     const { id: other } = await sent()
-    await app.listen(0, '127.0.0.1')
     const { port } = app.getHttpServer().address() as AddressInfo
     // `inject` and `fetch` make `..` and `%2e%2e` go away before they ask. This sends each address as it stands here.
     const ask = async (method: string, address: string) => {

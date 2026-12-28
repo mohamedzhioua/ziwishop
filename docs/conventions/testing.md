@@ -18,9 +18,9 @@
   pictures, which goes with it. So no test touches what a person filled in, and two files never meet.
 - In the API that is a `describe` with the tag `database` that calls `useDatabase()`. The database is built once per run.
 - In each front one test follows a product the whole way: `startApi()` of `apps/api/test/support/running-api.mjs` starts the
-  built API on such a copy. The database behind these copies stays on the server for the next run. In the admin two more
-  tests follow a size and a product through their forms, with a refusal at its field and a save of somebody else. No answer
-  of the API is written by hand there.
+  built API on such a copy. The database behind these copies stays on the server for the next run. In the admin three more
+  tests follow a size, a category and a product through their forms, with a refusal at its field and a save of somebody
+  else. No answer of the API is written by hand there.
 - One test for each step goes the whole way in a real browser: the built admin, the built API, the built shop. Without
   Chrome or Edge it fails and says what to install ([decision 0031](../adr/0031-a-real-browser-in-the-tests.md)).
 - Without a database those tests do not run, and a line says so: `database tests: NOT RUN`. That is not a pass. On GitHub

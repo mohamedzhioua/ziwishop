@@ -31,8 +31,10 @@ export interface Reply {
 }
 
 /** Sends a file. Only here an answer may be kept for a year: a "not found" may not. */
-export function sendFile(file: PictureFile | null, reply: Reply): StreamableFile {
+export function sendFile(file: PictureFile | null, reply: Reply, whoKeepsIt: 'public' | 'private'): StreamableFile {
   if (!file) throw new NotFoundException('No picture has this address.')
-  reply.header('Cache-Control', 'public, max-age=31536000, immutable').header('X-Content-Type-Options', 'nosniff')
+  reply
+    .header('Cache-Control', `${whoKeepsIt}, max-age=31536000, immutable`)
+    .header('X-Content-Type-Options', 'nosniff')
   return new StreamableFile(file.stream, { type: 'image/webp', length: file.length })
 }

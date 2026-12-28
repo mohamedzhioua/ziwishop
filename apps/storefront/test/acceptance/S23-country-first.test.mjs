@@ -152,6 +152,16 @@ describe('the buyer chooses the country first, each country shows prices in its 
           ['ar: لم نجد هذه الصفحة', 'fr: Cette page est introuvable', 'en: We cannot find this page'],
         ])
         assert.deepEqual(linksOf(html), nineLinks, address)
+        // The links have a title of their own, for the eye and for a screen reader.
+        const [, title = ''] = /<p id="choose"[^>]*>(.*?)<\/p>/s.exec(html) ?? []
+        for (const words of [
+          'اختر بلدك ولغتك',
+          'Choisissez votre pays et votre langue',
+          'Choose your country and language',
+        ]) {
+          assert.ok(title.includes(words), `${address}: ${words}`)
+        }
+        assert.match(html, /<nav aria-labelledby="choose"/)
       }
     })
   })

@@ -34,5 +34,6 @@ critical holes in autumn 2026, both repaired.
 ## What follows
 
 The folder belongs into the backup, and nginx has to let 20 MB through at the address of the admin (plan 07). New sizes
-can be made later from the files that were kept. Whoever has the address of a picture can open it, also when its product
+can be made later from the files that were kept. These still hold the notes of the camera, often the place too, and so does
+the backup. Whoever has the address of a picture can open it, also when its product
 is hidden; nobody can guess one. A second server changes this record.

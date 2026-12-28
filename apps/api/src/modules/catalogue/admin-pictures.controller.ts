@@ -7,6 +7,7 @@ import {
   NotFoundException,
   Param,
   Post,
+  Req,
   Res,
   UnsupportedMediaTypeException,
   type StreamableFile,
@@ -33,9 +34,10 @@ export class AdminPicturesController {
   async add(
     @Param({ schema: oneColour }) { id }: z.infer<typeof oneColour>,
     @Body() sent: unknown,
+    @Req() { socket }: { socket: { destroyed: boolean } },
   ): Promise<AdminPicture> {
     if (!Buffer.isBuffer(sent)) throw new UnsupportedMediaTypeException()
-    const picture = await this.pictures.add(id, sent)
+    const picture = await this.pictures.add(id, sent, () => !socket.destroyed)
     if (!picture) throw new NotFoundException('No colour has this id.')
     return picture
   }
@@ -53,6 +55,7 @@ export class AdminPicturesController {
     @Param({ schema: oneFile }) { id, width }: z.infer<typeof oneFile>,
     @Res({ passthrough: true }) reply: Reply,
   ): Promise<StreamableFile> {
-    return sendFile(await this.pictures.file(id, width), reply)
+    // Once there is a sign-in, a store between the API and the browser must not hand it to anybody else.
+    return sendFile(await this.pictures.file(id, width), reply, 'private')
   }
 }

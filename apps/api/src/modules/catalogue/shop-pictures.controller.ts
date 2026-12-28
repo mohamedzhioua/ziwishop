@@ -13,6 +13,6 @@ export class ShopPicturesController {
     @Param({ schema: oneFile }) { id, width }: z.infer<typeof oneFile>,
     @Res({ passthrough: true }) reply: Reply,
   ): Promise<StreamableFile> {
-    return sendFile(await this.pictures.file(id, width), reply)
+    return sendFile(await this.pictures.file(id, width), reply, 'public')
   }
 }

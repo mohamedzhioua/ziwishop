@@ -89,8 +89,9 @@ shop and to the admin.
   or the database stops in between, a folder without a row can stay. It does no harm: no list names it.
 - A new picture goes to the end of its colour. For that it takes the row of the product, so it waits for a save and a save
   for it, and two pictures never get the same place. It does not raise the version of the product.
-- One picture is made after the other, the others wait. Measured on a busy laptop with photographs of 24 million pixels: 4 to
-  6 seconds for one. Meanwhile every other answer came as fast as before. With five at once the API took 293 MB at most.
+- One picture is made after the other. Five more may wait, the next one is refused (503). Whose sender has gone meanwhile is
+  left out when its turn comes. Each is opened once, and the smaller files come from the widest one. Measured on a busy laptop:
+  1.5 seconds for a photograph of 12 million pixels, 4.6 for the worst that is allowed. Every other answer comes meanwhile.
 - A price is asked from `pricing`, never read from its table.
 - The shop's list first reads the ids of every product and the prices of today, then only the products of its page. Measured
   on a busy laptop with 2,000 products (30,000 variants, 270,000 prices): 1.7 seconds for this list, 0.01 for one product in

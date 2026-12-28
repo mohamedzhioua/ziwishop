@@ -39,11 +39,11 @@ stops an urgent repair of our own:
 
 ## What will run
 
-| Part       | Start                                          | Port | Needs                                                                                                                 |
-| ---------- | ---------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------- |
-| API        | `pnpm --filter @ziwishop/api run start`        | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18 and the folder of the pictures |
-| Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build, and `API_URL`, the address of the API                                                                      |
-| Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                                                                  |
+| Part       | Start                                                               | Port | Needs                                                                                                                 |
+| ---------- | ------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------- |
+| API        | `pnpm --filter @ziwishop/api run start`                             | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18 and the folder of the pictures |
+| Shop front | `pnpm --filter @ziwishop/storefront run start --hostname localhost` | 3000 | The build, and `API_URL`, the address of the API                                                                      |
+| Admin      | Plain files from `apps/admin/dist`                                  | none | `VITE_API_URL`, set when it is built                                                                                  |
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work in
 the background (from plan 03 on) runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom.

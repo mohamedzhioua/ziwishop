@@ -7,17 +7,17 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.2.0` is released: the first product, from the database to both fronts. [Plan 02](plans/active/02-products-and-stock.md),
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
-1. The first slice of plan 02 that its log does not name yet: 1 to 25, with 6a and 6b before 7. Slices 1 to 5 are in `main`,
-   by pull requests 3 and 4. The next one comes after 6b, then there is one about every four slices. It is opened when it is
-   read and ready, and merged as soon as GitHub is green.
+1. The first slice of plan 02 that is not marked "Built" in it. The skill `build-next` says how, also several side by side.
+   Slices 1 to 6, 6a, 6b, 8 and 14 are there. A pull request comes about every four slices, when they are read and ready. It
+   is merged as soon as GitHub is green.
 2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
 ## Done in the last session
 
-- Slices 1 to 6 of plan 02: the list of sizes, the page of a product with its texts and colours, the sizes of each colour
-  with a code and a price, refusals at their field, the browser test of step 2, and "Show in the shop" and "Hide".
-- Two fresh readers went through slices 1 to 5, and repairs followed. What can wait about the keyboard and the words stands in
-  [ticket 003](tickets/backlog/003-keyboard-and-words.md).
+- "Show in the shop" and "Hide" (6), a price in each currency (6a), the country first in every address (6b), the store of
+  pictures (8) and the categories (14) of plan 02. Three fresh readers went through them, and repairs followed.
+- One word from the owner, "go", builds the next slice ([ticket 004](tickets/done/004-build-next.md)). What can wait about the
+  keyboard and the words stands in [ticket 003](tickets/backlog/003-keyboard-and-words.md).
 
 ## Waiting for the owner
 
@@ -34,8 +34,9 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 - The tests of the two fronts start the built API, and one opens the built admin and the shop in Chrome or Edge. Build first;
   `pnpm verify` does.
 - The Arabic and French texts are drafts. Nobody who reads them every day has checked them.
-- Each page of the shop's list reads the prices of all products: 1.7 seconds on a laptop with 2,000 products. The list for
-  search engines asks for all pages, one after the other, and then takes 30 to 48 seconds or fails. Plan 02 repairs it.
+- Each page of the shop's list reads the prices of all products: 1.7 seconds on a laptop with 2,000 products, and 14 lists
+  at once made the API answer 500. The list for search engines asks for all pages, for each country, one after the other: it
+  takes minutes or fails. Slice 7 repairs both.
 - `scripts/guard.mjs` has its own copy of the rule on unfilled forms, and it still knows only `*`. Only the owner opens that
   file.
 

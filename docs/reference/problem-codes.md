@@ -26,7 +26,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | 415    | This route does not take such a body: a text in place of JSON, or an SVG as a picture        | yes    |
 | 431    | The head of the request is too large                                                         | no     |
 | 500    | Something failed inside                                                                      | yes    |
-| 503    | `/api/health/ready` only: the database does not answer                                       | yes    |
+| 503    | `/api/health/ready`: the database does not answer. A picture, when five wait already         | yes    |
 
 ## With a type of their own
 
@@ -56,8 +56,8 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 - Each entry has the field and a **code**. For a parameter the field is its name. For a value in a body it is the path to it,
   written as a JSON Pointer (RFC 6901): `/colours/0/variants/3/code` is the code of the fourth variant of the first colour,
   because counting starts at 0. Inside a name `~` is written `~0` and `/` is written `~1`. An empty field is the body
-  itself. "Show" has no body: its fields are those of a save of this product. The list names every wrong value, not only the
-  first.
+  itself. "Show" sends only a version, and its fields are those of a save of this product. The list names every wrong value,
+  not only the first.
 - The code says why, in one or two English words that never change. A front turns it into a sentence in the reader's language,
   beside the field.
 - The codes are a closed list in the contract, `FieldCode`. A front without words for one of them fails its type check.

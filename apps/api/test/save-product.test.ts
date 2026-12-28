@@ -257,6 +257,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
     ['1.5', 1.5, 'not-a-whole-number'],
     ['zero', 0, 'too-small'],
     ['a number that no column can hold', 2 ** 31, 'too-large'],
+    ['one that no save can raise any more', 2 ** 31 - 1, 'too-large'],
   ])('refuses %s as a version', async (_, version, code) => {
     const { id, texts } = await coat()
     const answer = await save(id, { version, texts })
@@ -289,6 +290,21 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(answer.statusCode).toBe(200)
       return answer.json<Product>()
     }
+
+    it('refuses more colours or sizes than any product has', async () => {
+      const stored = await coat()
+      const navy = colour({ en: 'Navy' })
+      const size = { sizeId: randomUUID(), code: 'NAVY-S', prices: priceList(5990) }
+      const wrong = [
+        { colours: Array.from({ length: 51 }, () => navy), field: '/colours' },
+        { colours: [{ ...navy, variants: Array.from({ length: 101 }, () => size) }], field: '/colours/0/variants' },
+      ]
+      for (const { colours, field } of wrong) {
+        const answer = await save(stored.id, { ...stored, colours })
+        expect(answer.statusCode).toBe(400)
+        expect(answer.json()).toMatchObject({ fields: [{ field, code: 'too-long' }] })
+      }
+    })
 
     it('keeps their names in three languages and their order, and gives a new one its id', async () => {
       const stored = await coat()
