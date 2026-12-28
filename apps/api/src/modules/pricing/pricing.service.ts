@@ -13,7 +13,7 @@ export interface NewPrice extends Money {
 
 @Injectable()
 export class PricingService {
-  /** The one currency of the shop. */
+  /** The one currency that prices are written in so far. */
   readonly currency: string
 
   constructor(
@@ -40,7 +40,7 @@ export class PricingService {
   /** Writes a new price for each variant that costs something else at `now`. For the others nothing is written. */
   async changePrices(prices: Omit<NewPrice, 'holdsFrom'>[], now: Date, tx: Transaction): Promise<void> {
     const ids = prices.map(({ variantId }) => variantId)
-    const today = await this.pricesAt(now, ids, tx)
+    const today = await this.pricesAt(this.currency, now, ids, tx)
     const changed = prices.filter(({ variantId, amount, currency }) => {
       const price = today.get(variantId)
       return price?.amount !== amount || price.currency !== currency
@@ -48,9 +48,9 @@ export class PricingService {
     if (changed.length > 0) await this.setPrices(changed, now, tx)
   }
 
-  /** What each variant costs at `moment`, in the currency of the shop. A variant that has no such price then is not in it. */
-  async pricesAt(moment: Date, variantIds?: string[], tx?: Transaction): Promise<Map<string, Money>> {
-    const rows = await this.prices.inForce(this.currency, moment, variantIds, tx)
+  /** What each variant costs at `moment`, in one currency. A variant that has no such price then is not in it. */
+  async pricesAt(currency: string, moment: Date, variantIds?: string[], tx?: Transaction): Promise<Map<string, Money>> {
+    const rows = await this.prices.inForce(currency, moment, variantIds, tx)
     return new Map(rows.map(({ variantId, amount, currency }) => [variantId, { amount, currency }]))
   }
 }

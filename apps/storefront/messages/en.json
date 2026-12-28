@@ -1,8 +1,10 @@
 {
   "Site": {
     "description": "ZIWI, an online clothes shop.",
-    "skip": "Skip to content",
-    "languages": "Language"
+    "skip": "Skip to content"
+  },
+  "Start": {
+    "title": "Choose your country and language"
   },
   "Header": {
     "menu": "Main menu",
@@ -10,6 +12,7 @@
     "bag": "Bag ({count})"
   },
   "Footer": {
+    "countries": "Country and language",
     "sample": "The pictures and texts on this site are sample content."
   },
   "NotFound": {

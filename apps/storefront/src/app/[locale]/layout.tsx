@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SiteLayout({ children }: LayoutProps<'/[locale]'>) {
-  // These three only: any other first word of an address is a page that does not exist.
+  // These nine only. `proxy.ts` lets no other through.
   if (!hasLocale(routing.locales, await rootParams.locale())) notFound()
   return <SiteFrame>{children}</SiteFrame>
 }

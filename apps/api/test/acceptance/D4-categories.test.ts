@@ -42,7 +42,7 @@ describe(
     }
     /** What the shop lists in a category, the newest first. */
     const listed = async ({ address }: Category) => {
-      const list = await app.get(CatalogueService).shopCategory(address, 'en', 1, 24, new Date())
+      const list = await app.get(CatalogueService).shopCategory(address, 'fr', 'en', 1, 24, new Date())
       return list!.products.map(({ name }) => name)
     }
 

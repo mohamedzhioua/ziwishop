@@ -64,7 +64,7 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
         large: '€64.00',
       },
     ]) {
-      const { response, html, title, words } = await open(`/${language}${navy}`)
+      const { response, html, title, words } = await open(`/fr/${language}${navy}`)
 
       assert.equal(response.status, 200)
       assert.equal(response.headers.get('x-nextjs-cache'), 'MISS', 'a page of an earlier run')
@@ -75,32 +75,35 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
         words.includes(texts(language).Product.from.replace('{price}', from)),
         `${language}: no price with "from"`,
       )
-      assert.match(html, new RegExp(`<a[^>]* href="/${language}${sand}"`), `${language}: no link to the other colour`)
+      assert.match(
+        html,
+        new RegExp(`<a[^>]* href="/fr/${language}${sand}"`),
+        `${language}: no link to the other colour`,
+      )
       assert.ok(words.includes(`S ${from} M ${from} L ${large}`), `${language}: the sizes with their prices`)
-      for (const each of ['ar', 'fr', 'en']) {
-        const link = html.match(/<a [^>]*>/g).find((tag) => tag.includes(` lang="${each}"`))
-        assert.ok(link?.includes(` href="/${each}${navy}"`), `${language}: the switch to ${each} leaves the product`)
+      for (const place of ['/tn/ar', '/tn/fr', '/tn/en', '/fr/fr', '/fr/ar', '/fr/en', '/gb/en', '/gb/ar', '/gb/fr']) {
+        assert.ok(html.includes(` href="${place}${navy}"`), `${language}: no link to this product in ${place}`)
       }
     }
   })
 
   test('has no "from" when all sizes cost the same, and marks a text that is there in English only', async () => {
     await api.fill('second', word)
-    const { response, html, words } = await open(`/fr${white}`)
+    const { response, html, words } = await open(`/fr/fr${white}`)
 
     assert.equal(response.status, 200)
     assert.match(html, new RegExp(`<h1[^>]*><span lang="en" dir="ltr">Kaftan قفطان ${word}</span></h1>`))
     assert.ok(words.includes(`Kaftan قفطان ${word} 89,00 €`), 'the price beside the name, without "from"')
-    assert.match(html, new RegExp(`<a[^>]* href="/ar${white}"`), 'the switch to Arabic leaves the product')
+    assert.match(html, new RegExp(`<a[^>]* href="/fr/ar${white}"`), 'the switch to Arabic leaves the product')
 
-    const arabic = await open(`/ar${white}`)
+    const arabic = await open(`/fr/ar${white}`)
     assert.match(arabic.html, new RegExp(`<h1[^>]*>قفطان ${word}</h1>`))
     assert.ok(arabic.words.includes('A long cotton kaftan.'))
   })
 
   test('is kept for a minute', async () => {
-    await open(`/en${navy}`)
-    const { response } = await open(`/en${navy}`)
+    await open(`/fr/en${navy}`)
+    const { response } = await open(`/fr/en${navy}`)
 
     assert.equal(response.headers.get('x-nextjs-cache'), 'HIT')
     assert.match(response.headers.get('cache-control'), /\bs-maxage=60\b/)
@@ -110,7 +113,7 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
     for (const language of ['ar', 'fr', 'en']) {
       const { NotFound } = texts(language)
       for (const address of [`none-${word}`, 'x'.repeat(101)]) {
-        const { response, html, title } = await open(`/${language}/products/${address}`)
+        const { response, html, title } = await open(`/fr/${language}/products/${address}`)
 
         assert.equal(response.status, 404)
         assert.equal(title, `${NotFound.title} | ZIWI`)
@@ -121,17 +124,17 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
   })
 
   test('opens from what was kept while the API is down; any other page fails, is not kept, and opens when the API is back', async () => {
-    await open(`/en${navy}`)
+    await open(`/fr/en${navy}`)
     await api.stop()
-    assert.equal((await open(`/en${navy}`)).response.status, 200)
+    assert.equal((await open(`/fr/en${navy}`)).response.status, 200)
 
-    const { response, html } = await open(`/fr${sand}`)
+    const { response, html } = await open(`/fr/fr${sand}`)
     assert.equal(response.status, 500)
     assert.match(response.headers.get('cache-control'), /\bno-store\b/)
     assert.ok(html.includes(texts('fr').Unavailable.heading))
 
     await api.start()
-    assert.equal((await open(`/fr${sand}`)).response.status, 200)
+    assert.equal((await open(`/fr/fr${sand}`)).response.status, 200)
   })
 })
 

@@ -114,11 +114,10 @@ writes it from its own code, and the client of both fronts is generated from it
 - **Two groups of routes:** `/api/shop/` for buyers, `/api/admin/` for staff. Step 7 closes everything outside the first
   group, except the health routes, which only the server itself can ask.
 - **No address of its own** on the server. The API answers under `/api/shop/` at the shop and under `/api/admin/` at the admin.
-- **The language is in the question.** The shop asks `GET /api/shop/products/{address}?language=fr`: the address stands in
-  the path, the language is the parameter `language` (`ar`, `fr` or `en`), and a missing or unknown one is a 400 that names
-  it. The shop gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one
-  in the main language, today English, and the admin marks what is missing
-  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
+- **Country and language are in the question** ([decision 0032](../adr/0032-countries-chosen-first.md)). The shop asks
+  `GET /api/shop/products/{address}?country=tn&language=fr`, and a missing or unknown one is a 400 that names it. The shop
+  gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one in the main
+  language and the admin marks it ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
 - **A list** has a page, a size and a total. The sizes and the tree of the categories are one thing each, and come whole.
 - **zod** is the only checker of what comes in.
 - **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
@@ -187,13 +186,13 @@ payment company once a day (step 4), send the e-mail that a parcel is on its way
 table has only what changes the API. What is open about the tables stands in the plan that
 makes them, under "Open points".
 
-| Not known yet                                               | Built meanwhile                                          | Settled by                |
-| ----------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
-| The first country (Q1): ways to pay, tax, rules for returns | Money works in every currency. Plans 03 to 07 wait       | The owner, before plan 03 |
-| Who sends the e-mails                                       | One small interface in front of the sender               | Plan 03, slice 5          |
-| What Reports shows (Q17)                                    | The page says that it is not built                       | The owner, before plan 06 |
-| May a filter read tables of several modules in one query?   | No. Each module asks the owner of the table              | Plan 06, slice 2          |
-| The tool for sign-in ([0010](../adr/0010-sign-in.md))       | Two groups of routes, so that one can be closed          | A test in plan 07         |
-| Who may do what in the admin (Q13)?                         | No roles, and the admin is not online                    | The owner, before plan 07 |
-| How Home of the admin asks "do you run?" on the server      | It asks `/api/health/live`, which nginx will not pass on | Plan 07, slice 2          |
-| How many visitors at once (Q11)?                            | One server, and no protection against a rush             | The owner, before plan 07 |
+| Not known yet                                             | Built meanwhile                                          | Settled by                |
+| --------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
+| Is the tax rate that plan 03 begins with right?           | No tax is built. A country has its currency              | The accountant, plan 03   |
+| Who sends the e-mails                                     | One small interface in front of the sender               | Plan 03, slice 5          |
+| What Reports shows (Q17)                                  | The page says that it is not built                       | The owner, before plan 06 |
+| May a filter read tables of several modules in one query? | No. Each module asks the owner of the table              | Plan 06, slice 2          |
+| The tool for sign-in ([0010](../adr/0010-sign-in.md))     | Two groups of routes, so that one can be closed          | A test in plan 07         |
+| Who may do what in the admin (Q13)?                       | No roles, and the admin is not online                    | The owner, before plan 07 |
+| How Home of the admin asks "do you run?" on the server    | It asks `/api/health/live`, which nginx will not pass on | Plan 07, slice 2          |
+| How many visitors at once (Q11)?                          | One server, and no protection against a rush             | The owner, before plan 07 |

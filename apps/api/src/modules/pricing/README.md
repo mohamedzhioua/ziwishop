@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Owns the prices: what each variant costs at a given moment, in the one currency of the shop.
+Owns the prices: what each variant costs at a given moment, in the currency that is asked for.
 
 ## What others may use
 
 - `./pricing.module.ts`: the module, for `imports`.
 - `./pricing.service.ts`: `setPrices` writes new prices, `changePrices` only those that differ from what holds now,
-  `pricesAt` says what variants cost at a moment, and `currency` is the currency of the shop.
+  `pricesAt` says what variants cost in a currency at a moment, and `currency` is the one that prices are written in.
 - `./money.ts`: `Money`, an amount with its currency, as the contract shows it.
 
 ## Rules for this part
@@ -31,6 +31,6 @@ Owns the prices: what each variant costs at a given moment, in the one currency 
 - **"a price must be in EUR"**: the price has another currency than the setting `CURRENCY`. Nothing is written.
 - **"a price must be a whole number of the smallest coin and at least 1"**: the command that fills in products was given
   another one, such as 0. Nothing is written.
-- **A variant is not in the shop**: no price of it has begun. The admin shows it without a price.
-- **`CURRENCY` is changed while there are prices**: the old rows stay and are not read any more. Until a variant gets a price in
-  the new currency it has none, and it is not in the shop.
+- **A variant is not in the shop of a country**: no price of it in that country's currency has begun.
+- **`CURRENCY` is changed while there are prices**: the old rows stay, and their countries still show them. The admin shows
+  no price until a variant gets one in the new currency.

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { globSync, readdirSync, readFileSync } from 'node:fs'
+import { request } from 'node:http'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 
@@ -12,10 +13,13 @@ before(async () => {
 })
 after(() => shop?.stop())
 
-test('the home page answers with the shell and the hero photograph', async () => {
-  const html = await (await fetch(`${shop.origin}/en`)).text()
+/** Every country and language with the address of its home page: `ar-TN` and `/tn/ar`. */
+const homes = Object.entries(routing.localePrefix.prefixes)
 
-  assert.match(html, /<a[^>]* href="\/en"[^>]*>ZIWI<\/a>/)
+test('the home page answers with the shell and the hero photograph', async () => {
+  const html = await (await fetch(`${shop.origin}/gb/en`)).text()
+
+  assert.match(html, /<a[^>]* href="\/gb\/en"[^>]*>ZIWI<\/a>/)
   assert.match(html, /<a[^>]* href="#content"[^>]*>Skip to content<\/a>/)
   assert.match(html, /<main[^>]* id="content"/)
 
@@ -28,29 +32,47 @@ test('the home page answers with the shell and the hero photograph', async () =>
   assert.match(photo.headers.get('content-type'), /^image\//)
 })
 
-test('a file that does not exist answers 404 with the page that says so', async () => {
-  const response = await fetch(`${shop.origin}/no-such-file.txt`)
-
-  assert.equal(response.status, 404)
-  assert.match(await response.text(), /<h1[^>]*>We cannot find this page<\/h1>/)
-})
-
-test('the page that says "not found" has a link home, in each language', async () => {
-  for (const language of routing.locales) {
-    const { NotFound } = JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
-    const html = await (await fetch(`${shop.origin}/${language}/no-such-page`)).text()
+test('the page that says "not found" has a link home, in each country and language', async () => {
+  for (const [locale, home] of homes) {
+    const texts = readFileSync(new URL(`../messages/${locale.slice(0, 2)}.json`, import.meta.url), 'utf8')
+    const html = await (await fetch(`${shop.origin}${home}/no-such-page`)).text()
     const links = html.match(/<a[^>]*>[^<]*<\/a>/g) ?? []
-    const home = links.find((tag) => tag.includes(`>${NotFound.home}<`))
-    assert.ok(home?.includes(` href="/${language}"`), `${language}: no link home`)
+    const link = links.find((tag) => tag.includes(`>${JSON.parse(texts).NotFound.home}<`))
+    assert.ok(link?.includes(` href="${home}"`), `${locale}: no link home`)
   }
 })
 
-test('only Arabic pages have the two Arabic typefaces, in front of the Latin ones', async () => {
-  const pages = {}
-  for (const language of routing.locales) {
-    pages[language] = await (await fetch(`${shop.origin}/${language}`)).text()
+test('no address leads out of the shop, and none goes round in a circle', async () => {
+  // `fetch` evens out a backslash and two slashes before it asks. This asks for exactly the path that is given.
+  const ask = (address) =>
+    new Promise((resolve, reject) => {
+      const { hostname, port } = new URL(shop.origin)
+      request({ hostname, port, path: address }, (response) => resolve(response.resume()))
+        .on('error', reject)
+        .end()
+    })
+  const starts = String.raw`
+    //evil.example //evil.example/tn /\evil.example /%5Cevil.example /%2F%2Fevil.example /fr-TN//evil.example
+    /tn//evil.example /tn/\evil.example /tn/%5Cevil.example /tn/%2F%2Fevil.example /tn/@evil.example
+    /TN//evil.example /fr/fr//evil.example /fr/../evil /tn/%00
+    //evil.example%D9%8 /%2F%2Fevil.example%D9%8`
+  for (const start of starts.trim().split(/\s+/)) {
+    let address = start
+    for (let steps = 0; address; steps += 1) {
+      const { statusCode, headers } = await ask(address)
+      if (!headers.location) assert.equal(statusCode, 404, start)
+      const next = headers.location && new URL(headers.location, shop.origin)
+      if (next) assert.equal(next.origin, shop.origin, `${start} leads to ${headers.location}`)
+      assert.ok(steps < 5, `${start} goes round in a circle`)
+      address = next && `${next.pathname}${next.search}`
+    }
   }
-  const sheets = [...new Set(pages.ar.match(/[^"]+\.css(?=")/g))]
+})
+
+test('only Arabic pages have the two Arabic typefaces, in front of the Latin ones, and on "/" only the Arabic words', async () => {
+  const pages = { '/': await (await fetch(shop.origin)).text() }
+  for (const [locale, home] of homes) pages[locale] = await (await fetch(`${shop.origin}${home}`)).text()
+  const sheets = [...new Set(pages['ar-TN'].match(/[^"]+\.css(?=")/g))]
   const css = (await Promise.all(sheets.map(async (at) => (await fetch(new URL(at, shop.origin))).text()))).join('\n')
 
   // Next gives each typeface a class of its own, and only an element that carries it can use the typeface.
@@ -64,13 +86,23 @@ test('only Arabic pages have the two Arabic typefaces, in front of the Latin one
 
   // The logo looks the same in every language.
   assert.match(css, /\.font-logo\s*\{\s*font-family:\s*var\(--font-libre-caslon\)/)
-  assert.match(pages.ar, /<a[^>]* class="[^"]*font-logo[^"]*"[^>]*>ZIWI</)
+  assert.match(pages['ar-TN'], /<a[^>]* class="[^"]*font-logo[^"]*"[^>]*>ZIWI</)
 
-  for (const carrier of carriers) assert.ok(pages.ar.match(/<html[^>]*>/)[0].includes(carrier), `ar: no ${carrier}`)
-  for (const language of routing.locales.filter((one) => one !== 'ar')) {
-    const early = [...carriers, ...files].filter((name) => pages[language].includes(name))
-    assert.deepEqual(early, [], `${language}: the page has an Arabic typeface`)
+  for (const [locale, html] of Object.entries(pages)) {
+    const tag = html.match(/<html[^>]*>/)[0]
+    if (locale.startsWith('ar')) {
+      for (const carrier of carriers) assert.ok(tag.includes(carrier), `${locale}: no ${carrier}`)
+      continue
+    }
+    // On "/" the Arabic words carry them, and no other part of the page does. Its scripts say the same words once more.
+    const others = locale === '/' ? html.replaceAll(/<script.*?<\/script>|<\w+ [^>]*lang="ar"[^>]*>/gs, '') : html
+    const carried = carriers.filter((name) => others.includes(name))
+    assert.deepEqual(carried, [], `${locale}: an Arabic typeface where no Arabic stands`)
+    const early = files.filter((name) => html.includes(name))
+    assert.deepEqual(early, [], `${locale}: asks for a file before a word needs it`)
   }
+  const arabic = pages['/'].match(/<h1.*?<\/h1>/s)[0].match(/<\w+ [^>]*lang="ar"[^>]*>/)[0]
+  for (const carrier of carriers) assert.ok(arabic.includes(carrier), `/: the Arabic title has no ${carrier}`)
   assert.match(css, /font-family:\s*var\(--font-amiri,\s*var\(--font-libre-caslon\)\),\s*var\(--font-libre-caslon\)/)
   assert.match(
     css,

@@ -87,8 +87,8 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   }
 
   /** What a buyer can come to. */
-  const list = async () => (await app.inject('/api/shop/products?language=en&size=100')).json<ShopList>()
-  const page = (address: string) => app.inject(`/api/shop/products/${address}?language=en`)
+  const list = async () => (await app.inject('/api/shop/products?country=fr&language=en&size=100')).json<ShopList>()
+  const page = (address: string) => app.inject(`/api/shop/products/${address}?country=fr&language=en`)
   const inTheList = async (name: string) =>
     (await list()).products.filter((product) => product.name === name).map(({ colours }) => colours)
   /** What only the tables say. */

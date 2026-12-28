@@ -82,7 +82,10 @@ describe('the save of a product', { tags: ['database'] }, () => {
     expect(await read(kept.id)).toEqual(kept)
     const listed = { id: kept.id, state: 'not-shown', texts: kept.texts, colours: [] }
     expect((await app.inject('/api/admin/products')).json()).toMatchObject({ total: 1, products: [listed] })
-    expect((await app.inject('/api/shop/products?language=en')).json()).toMatchObject({ total: 0, products: [] })
+    expect((await app.inject('/api/shop/products?country=fr&language=en')).json()).toMatchObject({
+      total: 0,
+      products: [],
+    })
   })
 
   it('keeps each text in its own language, in whatever order they come, and an empty one as missing', async () => {
@@ -187,7 +190,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
     const renamed = [{ ...colours[0], texts: colour({ en: 'Dark blue' }).texts }]
     await save(id, { version, texts: texts({ en: { name: 'Shawl' } }), colours: renamed })
 
-    const shop = await app.inject('/api/shop/products/scarf-navy?language=en')
+    const shop = await app.inject('/api/shop/products/scarf-navy?country=fr&language=en')
     expect(shop.json()).toMatchObject({ name: 'Shawl', colour: { address: 'scarf-navy', name: 'Dark blue' } })
   })
 
@@ -316,7 +319,9 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const { id, colours } = await inThreeColours()
       const listed = colours.map(({ texts }) => ({ address: null, missing, texts, variants: [] }))
       const admin = (await app.inject('/api/admin/products')).json<{ products: { id: string; colours: unknown }[] }>()
-      const shop = (await app.inject('/api/shop/products?language=en')).json<{ products: { name: string }[] }>()
+      const shop = (await app.inject('/api/shop/products?country=fr&language=en')).json<{
+        products: { name: string }[]
+      }>()
 
       expect(admin.products.find((product) => product.id === id)!.colours).toEqual(listed)
       expect(shop.products.map(({ name }) => name)).not.toContain('Coat')
@@ -719,7 +724,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const answer = await save(stored.id, { ...stored, colours: [...withVariants(stored, added), red] })
       expect(answer.statusCode).toBe(200)
 
-      const shop = (await app.inject('/api/shop/products/cap-navy?language=en')).json<object>()
+      const shop = (await app.inject('/api/shop/products/cap-navy?country=fr&language=en')).json<object>()
       expect(shop).toMatchObject({
         colour: { variants: [{ size: 'M' }, { size: 'XL', code: 'CAP-NAVY-XL', price: eur(6490) }] },
         otherColours: [{ address: 'cap-red', name: 'Red' }],

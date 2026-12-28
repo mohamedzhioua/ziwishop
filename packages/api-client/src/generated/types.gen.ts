@@ -415,6 +415,7 @@ export type ShopProductsListData = {
   body?: never
   path?: never
   query: {
+    country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
     page?: number
     size?: number
@@ -433,7 +434,7 @@ export type ShopProductsListError = ShopProductsListErrors[keyof ShopProductsLis
 
 export type ShopProductsListResponses = {
   /**
-   * The products in the shop.
+   * The products in the shop of the country.
    */
   200: ShopProductList
 }
@@ -446,6 +447,7 @@ export type ShopProductsOneData = {
     address: string
   }
   query: {
+    country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
   url: '/api/shop/products/{address}'

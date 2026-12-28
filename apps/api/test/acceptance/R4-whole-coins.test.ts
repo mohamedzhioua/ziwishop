@@ -6,9 +6,10 @@ import { useDatabase } from '../support/database.js'
 
 describe('a price is a whole number and a currency, for two and for three decimals', { tags: ['database'] }, () => {
   describe.each([
-    { currency: 'EUR', amount: 1999, what: 'two decimals: 19.99' },
-    { currency: 'TND', amount: 19990, what: 'three decimals: 19.990' },
-  ])('in $currency', ({ currency, amount, what }) => {
+    { country: 'fr', currency: 'EUR', amount: 1999, what: 'two decimals: 19.99' },
+    { country: 'gb', currency: 'GBP', amount: 1999, what: 'two decimals: 19.99' },
+    { country: 'tn', currency: 'TND', amount: 19990, what: 'three decimals: 19.990' },
+  ])('in $currency', ({ country, currency, amount, what }) => {
     const database = useDatabase()
     let app: NestFastifyApplication
 
@@ -21,7 +22,7 @@ describe('a price is a whole number and a currency, for two and for three decima
 
     it(`with ${what}, in the shop and in the admin`, async () => {
       const price = { amount, currency }
-      const shop = await app.inject('/api/shop/products/coat-navy?language=fr')
+      const shop = await app.inject(`/api/shop/products/coat-navy?country=${country}&language=fr`)
       const admin = await app.inject('/api/admin/products')
 
       expect(shop.json()).toMatchObject({ colour: { lowestPrice: price, variants: [{ price }] } })

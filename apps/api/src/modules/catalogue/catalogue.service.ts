@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common'
+import { COUNTRIES, type Country } from '../../countries.js'
 import { Database, type Transaction } from '../../database/database.js'
 import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
@@ -62,15 +63,19 @@ export class CatalogueService {
 
   // ---- What the shop and the admin are shown ----
 
-  /** The products with a colour that the shop shows at `moment`, in one language. Or only those in one of these categories. */
+  /**
+   * The products with a colour that the shop of a country shows at `moment`, in one language. Or only those in one of these
+   * categories.
+   */
   async shopList(
+    country: Country,
     language: Language,
     page: number,
     size: number,
     moment: Date,
     categoryIds?: string[],
   ): Promise<ShopProductList> {
-    const prices = await this.pricing.pricesAt(moment)
+    const prices = await this.pricing.pricesAt(COUNTRIES[country].currency, moment)
     const shown = (await this.catalogue.outline(categoryIds)).filter((product) =>
       product.colours.some((colour) => isInShop(product, colour, prices)),
     )
@@ -90,6 +95,7 @@ export class CatalogueService {
   /** The same of the products in one category, also of those that are only in one below it. Null: none has this address. */
   async shopCategory(
     address: string,
+    country: Country,
     language: Language,
     page: number,
     size: number,
@@ -98,14 +104,14 @@ export class CatalogueService {
     const through = pathsOf(await this.categories.all()).filter((path) => path.some((one) => one.address === address))
     if (through.length === 0) return null
     const ids = through.map((path) => path.at(-1)!.id)
-    return await this.shopList(language, page, size, moment, ids)
+    return await this.shopList(country, language, page, size, moment, ids)
   }
 
-  /** The product with the colour at `address`, in one language. Null: the shop shows no such colour at `moment`. */
-  async shopProduct(address: string, language: Language, moment: Date): Promise<ShopProduct | null> {
+  /** The product with the colour at `address`, in one language. Null: the country's shop shows no such colour at `moment`. */
+  async shopProduct(address: string, country: Country, language: Language, moment: Date): Promise<ShopProduct | null> {
     const product = await this.catalogue.productAt(address)
     if (!product) return null
-    const prices = await this.pricing.pricesAt(moment, variantIds([product]))
+    const prices = await this.pricing.pricesAt(COUNTRIES[country].currency, moment, variantIds([product]))
     const colours = coloursInShop(product, prices)
     const asked = colours.find((colour) => colour.address === address)
     if (!asked) return null
@@ -136,7 +142,7 @@ export class CatalogueService {
     const all = await this.catalogue.outline()
     const ids = all.slice((page - 1) * size, page * size).map(({ id }) => id)
     const whole = ids.length === 0 ? [] : await this.catalogue.products(ids)
-    const prices = await this.pricing.pricesAt(moment, variantIds(whole))
+    const prices = await this.pricing.pricesAt(this.pricing.currency, moment, variantIds(whole))
     const products = whole.map((product) => ({
       id: product.id,
       state: stateOf(product),
@@ -161,7 +167,7 @@ export class CatalogueService {
   async adminProduct(id: string, moment: Date, tx?: Transaction): Promise<AdminProduct | null> {
     const product = await this.catalogue.product(id, tx)
     if (!product) return null
-    const prices = await this.pricing.pricesAt(moment, variantIds([product]), tx)
+    const prices = await this.pricing.pricesAt(this.pricing.currency, moment, variantIds([product]), tx)
     return {
       id,
       version: product.version,
@@ -263,7 +269,7 @@ export class CatalogueService {
     for (const [at, colour] of product.colours.entries()) {
       if (mainName(colour) === null) say(`/colours/${at}${nameField}`)
     }
-    const prices = await this.pricing.pricesAt(now, variantIds([product]), tx)
+    const prices = await this.pricing.pricesAt(this.pricing.currency, now, variantIds([product]), tx)
     if (product.colours.every((colour) => whatIsMissing(colour, prices).length > 0)) say('/colours')
     if (missing.length > 0) throw new Refusal(missing)
 

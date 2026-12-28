@@ -39,7 +39,7 @@ describe('the price of a variant', { tags: ['database'] }, () => {
         tx,
       ),
     )
-  const at = async (moment: Date, id: string) => (await pricing.pricesAt(moment, [id])).get(id)?.amount
+  const at = async (moment: Date, id: string) => (await pricing.pricesAt('EUR', moment, [id])).get(id)?.amount
 
   it('is the row with the latest start that has begun, and the old row stays', async () => {
     const id = await variant()
@@ -76,7 +76,7 @@ describe('the price of a variant', { tags: ['database'] }, () => {
     await set(january, { variantId: one, amount: 100 }, { variantId: two, amount: 200 })
     await set(february, { variantId: one, amount: 150 })
 
-    const prices = await pricing.pricesAt(march, [one, two, none])
+    const prices = await pricing.pricesAt('EUR', march, [one, two, none])
     expect(prices).toEqual(
       new Map([
         [one, { amount: 150, currency: 'EUR' }],
@@ -91,11 +91,11 @@ describe('the price of a variant', { tags: ['database'] }, () => {
     const dinars = await startApp({ DATABASE_URL: database.url, CURRENCY: 'TND' })
     try {
       const inDinars = dinars.get(PricingService, { strict: false })
-      expect(await inDinars.pricesAt(march, [id])).toEqual(new Map())
+      expect(await inDinars.pricesAt('TND', march, [id])).toEqual(new Map())
       const price = { variantId: id, amount: 199_000, currency: 'TND' }
       await dinars.get(Database).client.transaction((tx) => inDinars.setPrices([price], february, tx))
 
-      expect((await inDinars.pricesAt(march, [id])).get(id)).toEqual({ amount: 199_000, currency: 'TND' })
+      expect((await inDinars.pricesAt('TND', march, [id])).get(id)).toEqual({ amount: 199_000, currency: 'TND' })
       expect(await at(march, id)).toBe(5900)
     } finally {
       await dinars.close()
@@ -142,12 +142,15 @@ describe('a price that has not begun', { tags: ['database'] }, () => {
     const later = `UPDATE price SET holds_from = now() + interval '1 day' FROM variant v WHERE variant_id = v.id AND v.code = ANY($1)`
     await database.pool.query(later, [['SHIRT-RED-M', 'SHIRT-BLUE-S', 'HIDDEN-NAVY-M']])
 
-    const red = await app.inject('/api/shop/products/shirt-red?language=en')
+    const red = await app.inject('/api/shop/products/shirt-red?country=fr&language=en')
     expect(red.json()).toMatchObject({ colour: { variants: [{ size: 'S' }] }, otherColours: [] })
     expect(red.json<{ colour: { variants: unknown[] } }>().colour.variants).toHaveLength(1)
-    expect((await app.inject('/api/shop/products/shirt-blue?language=en')).statusCode).toBe(404)
+    expect((await app.inject('/api/shop/products/shirt-blue?country=fr&language=en')).statusCode).toBe(404)
 
-    const list = (await app.inject('/api/shop/products?language=en')).json<{ total: number; products: unknown[] }>()
+    const list = (await app.inject('/api/shop/products?country=fr&language=en')).json<{
+      total: number
+      products: unknown[]
+    }>()
     expect(list).toMatchObject({ total: 1, products: [{ name: 'Shirt', colours: [{ address: 'shirt-red' }] }] })
     const admin = (await app.inject('/api/admin/products')).json<{ products: { colours: unknown[] }[] }>()
     expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'HIDDEN-NAVY-M', price: null }] }] })

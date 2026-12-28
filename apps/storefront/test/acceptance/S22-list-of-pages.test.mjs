@@ -20,37 +20,56 @@ describe('the list of pages for search engines', { skip: api === null && 'no dat
     await api.close()
   })
 
+  /** Each address of the list, with the same page in the other countries and languages as the list names them. */
   const list = async (headers = {}) => {
     const response = await fetch(`${shop.origin}/sitemap.xml`, { headers })
     assert.equal(response.status, 200)
-    return [...(await response.text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, address]) => address)
+    const entries = [...(await response.text()).matchAll(/<url>(.*?)<\/url>/gs)].map(([, entry]) => [
+      entry.match(/<loc>([^<]*)<\/loc>/)[1],
+      Object.fromEntries([...entry.matchAll(/ hreflang="([^"]*)" href="([^"]*)"/g)].map(([, to, at]) => [to, at])),
+    ])
+    assert.equal(new Set(entries.map(([address]) => address)).size, entries.length, 'an address stands there twice')
+    return Object.fromEntries(entries)
   }
-  const inEachLanguage = (path, origin = shop.origin) =>
-    LANGUAGES.map((language) => `${origin}/${language}${encodeURI(path)}`)
+  /** What the list has for one page: an entry in each language of these countries, and each names all of them. */
+  const everywhere = (path, countries = ['tn', 'fr', 'gb'], origin = shop.origin, extra = {}) => {
+    const places = countries.flatMap((country) =>
+      LANGUAGES.map((language) => [
+        `${language}-${country.toUpperCase()}`,
+        `${origin}/${country}/${language}${encodeURI(path)}`,
+      ]),
+    )
+    const named = { ...Object.fromEntries(places), ...extra }
+    return Object.fromEntries(Object.values(named).map((address) => [address, named]))
+  }
+  // "/" asks for the country, so it is the one for everybody else.
+  const homes = (origin) => everywhere('', undefined, origin, { 'x-default': `${origin}/` })
 
-  test('the list for search engines holds the home page and every product page in three languages, also of a product added after the build, and every address in it opens', async () => {
-    assert.deepEqual(await list(), inEachLanguage(''))
+  test('the list for search engines holds "/", and the home page and every product page in each country and language, also of a product added after the build; each names the others, and every address in it opens', async () => {
+    assert.deepEqual(await list(), homes(shop.origin))
 
     await api.fill('first', word)
     await api.fill('second', word)
-    const addresses = await list()
+    // In the United Kingdom the kaftan has no price, so it has no page there.
+    await api.run(`DELETE FROM price WHERE currency = 'GBP'
+      AND variant_id IN (SELECT id FROM variant WHERE code LIKE 'KAFTAN-%')`)
+    const pages = await list()
 
-    assert.deepEqual(
-      addresses.toSorted(),
-      [
-        ...inEachLanguage(''),
-        ...inEachLanguage(`/products/merino-crew-neck-${word}-navy`),
-        ...inEachLanguage(`/products/merino-crew-neck-${word}-sand`),
-        ...inEachLanguage(`/products/kaftan-قفطان-${word}-white`),
-      ].toSorted(),
-    )
-    for (const address of addresses) assert.equal((await fetch(address)).status, 200, address)
+    assert.deepEqual(pages, {
+      ...homes(shop.origin),
+      ...everywhere(`/products/merino-crew-neck-${word}-navy`),
+      ...everywhere(`/products/merino-crew-neck-${word}-sand`),
+      ...everywhere(`/products/kaftan-قفطان-${word}-white`, ['tn', 'fr']),
+    })
+    for (const address of Object.keys(pages)) assert.equal((await fetch(address)).status, 200, address)
   })
 
   test('each address starts like the one that nginx was asked for', async () => {
-    const addresses = await list({ 'x-forwarded-host': 'shop.example', 'x-forwarded-proto': 'https' })
-    for (const address of inEachLanguage('', 'https://shop.example')) assert.ok(addresses.includes(address), address)
-    assert.ok(addresses.every((address) => address.startsWith('https://shop.example/')))
+    const pages = await list({ 'x-forwarded-host': 'shop.example', 'x-forwarded-proto': 'https' })
+    const wanted = homes('https://shop.example')
+    for (const address of Object.keys(wanted)) assert.deepEqual(pages[address], wanted[address], address)
+    const named = Object.entries(pages).flatMap(([address, others]) => [address, ...Object.values(others)])
+    assert.ok(named.every((address) => address.startsWith('https://shop.example/')))
   })
 
   test('without the API it is an error, not a list that says the shop is empty', async () => {

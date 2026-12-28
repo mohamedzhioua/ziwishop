@@ -39,7 +39,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
   const ask = (path: string) => app.inject(`/api/shop/products${path}`)
 
   it('gives one colour in full, its sizes from small to large, and the other colours by name', async () => {
-    const answer = await ask('/merino-crew-neck-navy?language=en')
+    const answer = await ask('/merino-crew-neck-navy?country=fr&language=en')
 
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toEqual({
@@ -62,8 +62,8 @@ describe('the products of the shop', { tags: ['database'] }, () => {
   })
 
   it('takes a missing text from the main language, field by field, and names the field', async () => {
-    const french = (await ask('/merino-crew-neck-navy?language=fr')).json<Record<string, unknown>>()
-    const arabic = (await ask('/merino-crew-neck-navy?language=ar')).json<Record<string, unknown>>()
+    const french = (await ask('/merino-crew-neck-navy?country=fr&language=fr')).json<Record<string, unknown>>()
+    const arabic = (await ask('/merino-crew-neck-navy?country=fr&language=ar')).json<Record<string, unknown>>()
 
     expect(french).toMatchObject({ name: 'Pull en mérinos', description: 'Fine knit.', colour: { name: 'Marine' } })
     expect(french.inMainLanguage).toEqual(['/description', '/otherColours/0/name'])
@@ -72,14 +72,14 @@ describe('the products of the shop', { tags: ['database'] }, () => {
   })
 
   it('finds a product at an address with letters of another alphabet', async () => {
-    const answer = await ask(`/${encodeURIComponent('kaftan-قفطان-navy')}?language=ar`)
+    const answer = await ask(`/${encodeURIComponent('kaftan-قفطان-navy')}?country=fr&language=ar`)
 
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toMatchObject({ colour: { address: 'kaftan-قفطان-navy', samePrice: true } })
   })
 
   it('lists the newest product first, each colour with its address and its lowest price', async () => {
-    const answer = await ask('?language=fr')
+    const answer = await ask('?country=fr&language=fr')
 
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toEqual({
@@ -105,8 +105,8 @@ describe('the products of the shop', { tags: ['database'] }, () => {
   })
 
   it('cuts the list into pages', async () => {
-    const second = await ask('?language=en&page=2&size=1')
-    const third = await ask('?language=en&page=3&size=1')
+    const second = await ask('?country=fr&language=en&page=2&size=1')
+    const third = await ask('?country=fr&language=en&page=3&size=1')
 
     expect(second.json()).toMatchObject({ page: 2, size: 1, total: 2, products: [{ name: 'Merino crew-neck' }] })
     expect(third.json()).toMatchObject({ page: 3, total: 2, products: [] })
@@ -115,7 +115,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
   it.each(['merino-crew-neck', '%00', 'navy%2Fblue'])(
     'answers 404 for %s, an address that no colour has',
     async (address) => {
-      const answer = await ask(`/${address}?language=en`)
+      const answer = await ask(`/${address}?country=fr&language=en`)
 
       expect(answer.statusCode).toBe(404)
       expect(answer.headers['content-type']).toMatch(/^application\/problem\+json/)
@@ -129,8 +129,8 @@ describe('the products of the shop', { tags: ['database'] }, () => {
       'SELECT address FROM colour ORDER BY id DESC LIMIT 1',
     )
 
-    expect((await ask(`/${encodeURIComponent(rows[0]!.address)}?language=en`)).statusCode).toBe(200)
-    const tooLong = await ask(`/${'x'.repeat(101)}?language=en`)
+    expect((await ask(`/${encodeURIComponent(rows[0]!.address)}?country=fr&language=en`)).statusCode).toBe(200)
+    const tooLong = await ask(`/${'x'.repeat(101)}?country=fr&language=en`)
     expect(tooLong.statusCode).toBe(414)
     expect(tooLong.headers['content-type']).toMatch(/^application\/problem\+json/)
   })
@@ -143,30 +143,43 @@ describe('the products of the shop', { tags: ['database'] }, () => {
     await fillIn(app, plainProduct('Cape', { colours: [colour('Navy'), colour('Sand')] }))
     const takeAddress = (address: string) =>
       database.pool.query('UPDATE colour SET address = NULL WHERE address = $1', [address])
-    const list = async () => (await ask('?language=en&size=1')).json<{ total: number; products: unknown[] }>()
+    const list = async () =>
+      (await ask('?country=fr&language=en&size=1')).json<{ total: number; products: unknown[] }>()
     const { total, products } = await list()
     expect(products).toMatchObject([{ colours: [{ address: 'cape-navy' }, { address: 'cape-sand' }] }])
 
     await takeAddress('cape-sand')
-    expect((await ask('/cape-navy?language=en')).json()).toMatchObject({ colour: { name: 'Navy' }, otherColours: [] })
+    expect((await ask('/cape-navy?country=fr&language=en')).json()).toMatchObject({
+      colour: { name: 'Navy' },
+      otherColours: [],
+    })
     expect(await list()).toMatchObject({ total, products: [{ name: 'Cape', colours: [{ address: 'cape-navy' }] }] })
 
     // Without any address the whole product goes, and the page of the list is filled with the next one.
     await takeAddress('cape-navy')
-    expect((await ask('/cape-navy?language=en')).statusCode).toBe(404)
+    expect((await ask('/cape-navy?country=fr&language=en')).statusCode).toBe(404)
     const without = await list()
     expect(without).toMatchObject({ total: total - 1, products: [{}] })
     expect(without.products).not.toMatchObject([{ name: 'Cape' }])
   })
 
   it.each([
-    { path: '', fields: [{ field: 'language', code: 'missing' }] },
-    { path: '?language=de', fields: [{ field: 'language', code: 'unknown' }] },
-    { path: '/merino-crew-neck-navy', fields: [{ field: 'language', code: 'missing' }] },
-    { path: '?language=en&page=0', fields: [{ field: 'page', code: 'too-small' }] },
-    { path: '?language=en&page=1.5', fields: [{ field: 'page', code: 'not-a-whole-number' }] },
     {
-      path: '?language=de&page=two&size=101',
+      path: '',
+      fields: [
+        { field: 'country', code: 'missing' },
+        { field: 'language', code: 'missing' },
+      ],
+    },
+    { path: '?country=fr&language=de', fields: [{ field: 'language', code: 'unknown' }] },
+    { path: '?country=de&language=en', fields: [{ field: 'country', code: 'unknown' }] },
+    { path: '?country=FR&language=en', fields: [{ field: 'country', code: 'unknown' }] },
+    { path: '/merino-crew-neck-navy?country=fr', fields: [{ field: 'language', code: 'missing' }] },
+    { path: '/merino-crew-neck-navy?language=en', fields: [{ field: 'country', code: 'missing' }] },
+    { path: '?country=fr&language=en&page=0', fields: [{ field: 'page', code: 'too-small' }] },
+    { path: '?country=fr&language=en&page=1.5', fields: [{ field: 'page', code: 'not-a-whole-number' }] },
+    {
+      path: '?country=fr&language=de&page=two&size=101',
       fields: [
         { field: 'language', code: 'unknown' },
         { field: 'page', code: 'not-a-whole-number' },
@@ -179,5 +192,78 @@ describe('the products of the shop', { tags: ['database'] }, () => {
     expect(answer.statusCode).toBe(400)
     expect(answer.headers['content-type']).toMatch(/^application\/problem\+json/)
     expect(answer.json()).toMatchObject({ type: '/problems/wrong-value', title: 'Bad Request', status: 400, fields })
+  })
+})
+
+// On a database of its own: the tests above count the products of theirs.
+describe('the shop of each country', { tags: ['database'] }, () => {
+  const database = useDatabase()
+  let app: NestFastifyApplication
+
+  beforeAll(async () => {
+    app = await startApp({ DATABASE_URL: database.url })
+    const colour = (name: string, ...sizes: string[]) => ({
+      texts: { en: { name } },
+      variants: sizes.map((size) => ({ size, code: `COAT-${name}-${size}`, amount: 5900 })),
+    })
+    await fillIn(app, plainProduct('Cap'))
+    await fillIn(app, plainProduct('Coat', { colours: [colour('Navy', 'S', 'M'), colour('Sand', 'S')] }))
+    await price('TND', 199_000, ['COAT-NAVY-S', 'COAT-NAVY-M', 'COAT-SAND-S', 'CAP-NAVY-M'])
+    await price('GBP', 5200, ['COAT-NAVY-M'])
+  })
+  afterAll(() => app.close())
+
+  const ask = (path: string) => app.inject(`/api/shop/products${path}`)
+  /** Staff type prices in one currency only so far, so the others are written here. */
+  const price = (currency: string, amount: number, codes: string[]) =>
+    database.pool.query(
+      `INSERT INTO price (variant_id, amount, currency, holds_from)
+       SELECT id, $1, $2, now() FROM variant WHERE code = ANY ($3)`,
+      [amount, currency, codes],
+    )
+
+  it.each([
+    { country: 'tn', price: { amount: 199_000, currency: 'TND' } },
+    { country: 'fr', price: eur(5900) },
+    { country: 'gb', price: { amount: 5200, currency: 'GBP' } },
+  ])(
+    'shows each price in the currency of $country, on the page of a product and in the list',
+    async ({ country, price }) => {
+      const one = (await ask(`/coat-navy?country=${country}&language=en`)).json<{ colour: { variants: object[] } }>()
+      expect(one.colour).toMatchObject({ lowestPrice: price })
+      for (const variant of one.colour.variants) expect(variant).toMatchObject({ price })
+
+      const list = (await ask(`?country=${country}&language=en&size=1`)).json<{ products: { colours: object[] }[] }>()
+      expect(list.products[0]?.colours[0]).toMatchObject({ address: 'coat-navy', lowestPrice: price })
+    },
+  )
+
+  it('leaves out what has no price in its currency: a size, a colour and a product, which the other countries still show', async () => {
+    const sizes = async (country: string) => {
+      const answer = await ask(`/coat-navy?country=${country}&language=en`)
+      const { colour, otherColours } = answer.json<{
+        colour: { variants: { size: string }[] }
+        otherColours: object[]
+      }>()
+      return [colour.variants.map(({ size }) => size), otherColours.length]
+    }
+    expect(await sizes('fr')).toEqual([['S', 'M'], 1])
+    expect(await sizes('gb')).toEqual([['M'], 0])
+
+    const statuses = async (country: string) =>
+      Promise.all(
+        ['coat-navy', 'coat-sand', 'cap-navy'].map(
+          async (address) => (await ask(`/${address}?country=${country}&language=en`)).statusCode,
+        ),
+      )
+    expect(await statuses('fr')).toEqual([200, 200, 200])
+    expect(await statuses('gb')).toEqual([200, 404, 404])
+
+    const list = async (country: string) => (await ask(`?country=${country}&language=en`)).json<object>()
+    expect(await list('fr')).toMatchObject({
+      total: 2,
+      products: [{ name: 'Coat', colours: [{}, {}] }, { name: 'Cap' }],
+    })
+    expect(await list('gb')).toMatchObject({ total: 1, products: [{ name: 'Coat', colours: [{ name: 'Navy' }] }] })
   })
 })

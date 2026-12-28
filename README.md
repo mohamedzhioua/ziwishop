@@ -10,9 +10,10 @@ The online clothes shop **ZIWI** and its admin. It replaces the old practice pro
 | [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |
 
 Today **one product travels the whole way**: one command writes it into the database, the API serves it, and the shop shows
-it on its own page, in Arabic, French and English. In the admin staff make categories, add a product, change its texts, its
-categories, its colours, and the sizes of each with a code and a price, and show it in the shop or hide it. The shop does not
-show the categories yet. Nobody can buy yet, and there is no sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
+it on its own page, to buyers in Tunisia, France and the United Kingdom, each in Arabic, French and English. In the admin
+staff make categories, add a product, change its texts, its categories, its colours, and the sizes of each with a code and a
+price, and show it in the shop or hide it. The shop does not show the categories yet. Nobody can buy yet, and there is no
+sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
 
 ## Start
 
@@ -46,7 +47,7 @@ pnpm --filter @ziwishop/api run database:fill
 They use the database of this repository. For another one the first command takes its address behind `--db`, the second reads
 `DATABASE_URL`.
 
-Then look at <http://localhost:3000/en/products/merino-crew-neck-navy> and at "Products" in the admin.
+Then look at <http://localhost:3000/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin.
 
 `docker compose stop` stops the database and keeps what is in it.
 

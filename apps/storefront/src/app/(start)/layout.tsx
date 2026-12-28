@@ -1,0 +1,13 @@
+import type { Metadata } from 'next'
+
+import { StartFrame } from '@/components/start-frame'
+import { inEachLanguage } from '@/lib/texts'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const descriptions = await inEachLanguage('Site.description')
+  return { title: 'ZIWI', description: descriptions.map(({ text }) => text).join(' ') }
+}
+
+export default function StartLayout({ children }: LayoutProps<'/'>) {
+  return <StartFrame>{children}</StartFrame>
+}

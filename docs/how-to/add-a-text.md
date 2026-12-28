@@ -24,5 +24,5 @@ The rules behind these steps are in [three languages](../conventions/languages.m
 
 - A component marked `async` takes `getTranslations` from `next-intl/server`, and waits for it.
 - A component marked `'use client'` gets no texts by itself, so that the browser does not load all of them. Hand it the
-  finished text, as `site-footer.tsx` does for the change of language. When it needs many, wrap it in a
+  finished text, as `site-footer.tsx` does for the names of the countries. When it needs many, wrap it in a
   `NextIntlClientProvider` with only its own part of the file.

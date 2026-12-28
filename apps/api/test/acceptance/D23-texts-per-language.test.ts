@@ -31,7 +31,9 @@ describe(
     let listed: Listed['products'][number]
 
     const inTheShop = async (language: Language) =>
-      (await app.inject(`/api/shop/products/${listed.colours[0]!.address}?language=${language}`)).json<unknown>()
+      (
+        await app.inject(`/api/shop/products/${listed.colours[0]!.address}?language=${language}&country=fr`)
+      ).json<unknown>()
 
     beforeAll(async () => {
       app = await startApp({ DATABASE_URL: database.url })

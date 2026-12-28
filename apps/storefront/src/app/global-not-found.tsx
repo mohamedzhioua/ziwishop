@@ -1,20 +1,33 @@
 import type { Metadata } from 'next'
+import { hasLocale } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
+import { headers } from 'next/headers'
 
+import { CountryChoice } from '@/components/country-choice'
 import { SiteFrame } from '@/components/site-frame'
+import { StartFrame } from '@/components/start-frame'
+import { routing } from '@/i18n/routing'
 
 import NotFound from './[locale]/not-found'
 
+/** `proxy.ts` hands over the country and language of the address, if it has them. */
+const isInACountry = async () => hasLocale(routing.locales, (await headers()).get('x-next-intl-locale'))
+
 export async function generateMetadata(): Promise<Metadata> {
+  if (!(await isInACountry())) return { title: '404 | ZIWI' }
   const t = await getTranslations('NotFound')
   return { title: `${t('title')} | ZIWI` }
 }
 
-/** For every address that no page has. It stands outside `[locale]`, so it brings the frame along. */
-export default function GlobalNotFound() {
-  return (
+/** For every address that no page has. It stands outside the other pages, so it brings a frame along. */
+export default async function GlobalNotFound() {
+  return (await isInACountry()) ? (
     <SiteFrame>
       <NotFound />
     </SiteFrame>
+  ) : (
+    <StartFrame>
+      <CountryChoice title="NotFound.heading" />
+    </StartFrame>
   )
 }

@@ -32,8 +32,8 @@ flowchart LR
 
 - **Buyers** come mostly on a phone. They read Arabic, French or English.
 - **Staff** use the admin in the same three languages. It has no sign-in before step 7, so until then it is never online.
-- **No outside company is connected today, and none is chosen.** The choice depends on the first country the shop sells in,
-  question Q1 of [the open questions](../open-questions.md).
+- **No outside company is connected today, and none is chosen.** The choice depends on the countries the shop sells in:
+  Tunisia, France and the United Kingdom ([decision 0032](../adr/0032-countries-chosen-first.md)).
 - **A card number never reaches us** (step 4). The buyer types it in at the payment company.
 - **The courier's system is not connected in Version 1,** which is step 1 to 7. Staff type in the tracking number of a parcel.
 
@@ -96,11 +96,11 @@ sequenceDiagram
   participant front as Shop front
   participant api as API
   participant db as PostgreSQL
-  buyer->>front: 1. The address of a shirt in blue, in French
+  buyer->>front: 1. The address of a shirt in blue, for Tunisia in French
   alt 2. A kept page
     front-->>buyer: The kept page
   else No page yet
-    front->>api: 3. This product, with its French texts
+    front->>api: 3. This product for Tunisia, with its French texts
     api->>db: 4. Product, colours, sizes, the price of now
     db-->>api: The rows
     api-->>front: 5. The facts, in the agreed form
@@ -108,14 +108,14 @@ sequenceDiagram
   end
 ```
 
-1. A buyer opens the address of a product in one colour. The first word of the address is the language, such as `/fr`.
+1. A buyer opens the address of a product in one colour. It begins with the country and the language, such as `/tn/fr`.
 2. The shop front looks whether it has kept this page. A page is kept for 60 seconds, so that it opens fast
    ([decision 0027](../adr/0027-how-long-a-shop-page-is-kept.md)).
-3. If there is none, the shop front asks the API through the contract client. It names the language and the address of the
-   product, and by that address the API finds it.
+3. If there is none, the shop front asks the API through the contract client. It names the country, the language and the
+   address of the product, and by that address the API finds it.
 4. Inside the API, the module `catalogue` reads the product, its colours and its sizes. It asks the module `pricing` for the
    price, and from step 2 on `stock` whether a piece is free ([the path of a request](backend-design.md)).
-5. The API answers with facts, not with a page: names, sizes, and money as a whole number with its currency.
+5. The API answers with facts, not with a page: names, sizes, and money as a whole number in the currency of the country.
 6. The shop front makes the page in the language of the buyer, sends it and keeps it.
 
 - **A kept page can be a little old.** What staff save does not renew it; time does. When the time is over, the next visitor may

@@ -1,5 +1,6 @@
 import { StandardSchemaValidationPipe, UnsupportedMediaTypeException, type PipeTransform } from '@nestjs/common'
 import { z } from 'zod'
+import { COUNTRIES, type Country } from './countries.js'
 import { LANGUAGES } from './languages.js'
 import { FIELD_CODES, WrongValueException, type FieldCode } from './problem-details.js'
 
@@ -44,6 +45,7 @@ const missingOr = (otherwise: FieldCode) => ({
 
 const wholeNumber = z.coerce.number(code('not-a-whole-number')).int(code('not-a-whole-number'))
 
+export const country = z.enum(Object.keys(COUNTRIES) as Country[], missingOr('unknown'))
 export const language = z.enum(LANGUAGES, missingOr('unknown'))
 
 /** The spaces around a text are taken away. */

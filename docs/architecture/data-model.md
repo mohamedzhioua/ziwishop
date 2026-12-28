@@ -173,7 +173,7 @@ Names only, all from step 3 on. The page on orders and stock will say how they w
   Q13), and what they changed. Staff and buyers never share a table ([decision 0010](../adr/0010-sign-in.md), proposed).
 - **A customer** is a buyer with an order, as staff see them (step 3). Plan 03 says whether that is a table or is read from the
   orders. Version 1 has **no accounts for buyers**.
-- **How long names and addresses are kept** depends on the first country, question Q1.
+- **Names and addresses are kept** as long as the law on accounts asks ([the years](../open-questions.md), plan 03).
 - **The bar on top** is one row in `Bar`, with its text in each language in `BarText` (step 2, module `content`). The home
   page, menus and simple pages (step 6) belong to the same module, and plan 06 names their tables.
 

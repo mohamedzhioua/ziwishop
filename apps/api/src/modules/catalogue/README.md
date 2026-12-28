@@ -30,8 +30,8 @@ shop and to the admin.
   form and for the command, and makes small letters capitals: `abc-1` and `ABC-1` are one code. No two variants of the shop
   share one. A save is refused with every code that another product has, and with both fields where one stands twice in it.
   Two variants of one product can swap theirs.
-- Each variant of a save brings its price, in the currency of the shop. Another one is refused with `changed`: the form was
-  opened before the setting `CURRENCY` was changed.
+- Each variant of a save brings its price, in the currency of the setting `CURRENCY`. Another one is refused with `changed`:
+  the form was opened before that setting was changed.
 - A product has a version. A save sends back the one that was opened, and before anything else one statement compares and
   raises it. When somebody else saved this product meanwhile, the save is refused at `/version` with `changed`, and nothing
   is written. A save of another product is never in its way.
@@ -46,6 +46,9 @@ shop and to the admin.
 - **`isInShop` is the one place that says what the shop shows:** a colour that has an address and misses nothing, of a
   product that is shown. So a product whose last size is no longer for sale leaves the shop by itself, and comes back by
   itself. The admin sees everything.
+- **The shop of a country asks with the prices in its own currency** (decision 0032). A size, a colour or a product without
+  one is not in that shop, and still is in the others. "Show" and the admin ask with the currency of the setting `CURRENCY`,
+  the only one that staff type prices in so far.
 - "Show" and "hide" take the row of the product before they read anything. So they wait for a save of it, and a save for
   them. They do not raise its version: whoever has the product open can still save it. Pressed twice, nothing changes.
 - The address of a colour is made once, from the names in the main language, in `address.ts`. It does not follow a new name.
@@ -96,7 +99,8 @@ shop and to the admin.
 ## What can fail
 
 - **404, or not in the list of the shop, for a colour that the admin shows**: its product is not shown yet or hidden, or none
-  of its sizes is for sale with a price that has begun. The admin says which.
+  of its sizes for sale has a price today in the currency of that country. The admin says which, but so far it looks only at
+  prices in the currency of the setting `CURRENCY`.
 - **"needs a name in the main language"**: the text in that language is missing. Nothing is written.
 - **"no size ... in the list of sizes"**: the size has to be in the shared list first.
 - **"... is no code for a variant"**: it has a space or another sign that no code has. The word of `database:fill` becomes a

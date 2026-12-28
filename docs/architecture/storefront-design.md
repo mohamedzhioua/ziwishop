@@ -13,44 +13,69 @@ missing.
 - **It decides nothing.** The API says what a product costs and from which price on. The shop front turns the number into text, in
   one place: `src/lib/price.ts`.
 - **It never opens the database** and holds no secret.
-- **It takes no message.** It has no route that could be told that something changed. Two addresses are no pages: the list
-  for search engines and, from step 2 on, `/api/shop/`, which is passed on to the API.
+- **It takes one message:** a click on a country, so that "/" leads there from then on. It has no route that could be told
+  that something changed. Two addresses are no pages: the list for search engines and, from step 2 on, `/api/shop/`, which is
+  passed on to the API.
 
 ## 2. The addresses
 
-The first word of every address is the language: `ar`, `fr` or `en`
-([decision 0018](../adr/0018-three-languages.md)). `src/i18n/routing.ts` lists all of them, and the type check refuses a link to
-an address that is not there.
+Every address begins with the country, then the language: `/tn/ar` ([decision 0032](../adr/0032-countries-chosen-first.md)).
+Each of the three countries has all three languages. `src/i18n/routing.ts` lists them and every page. The type check
+refuses a link to an address that is not there, and a country that the API does not have. In the table, `…` is a country
+and a language.
 
 | Address                               | What it shows                                                                            | How it is made                                     | Step  |
 | ------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------- | ----- |
-| `/`                                   | Nothing: it leads to the language of the browser                                         | on each visit                                      | today |
-| `/<language>`                         | Home, with sample content                                                                | at the build, from step 2 on anew after 60 seconds | today |
-| `/<language>/products/<address>`      | One product in one colour                                                                | at its first visit                                 | today |
+| `/`                                   | The question: which country, in which language                                           | at the build                                       | today |
+| `…`                                   | Home, with sample content                                                                | at the build, from step 2 on anew after 60 seconds | today |
+| `…/products/<address>`                | One product in one colour, with its prices in that country                               | at its first visit                                 | today |
 | `/sitemap.xml`                        | The list of all pages, for search engines                                                | on each visit, never kept                          | today |
-| any other                             | "Not found", in the language of the address                                              | on each visit                                      | today |
-| `/<language>/categories/<address>`    | The products of a category and of those below it                                         | at its first visit                                 | 2     |
-| `/<language>/new`                     | What was first shown in the last 30 days                                                 | at its first visit                                 | 2     |
-| `/<language>/collections/<address>`   | A group of products, made by hand                                                        | at its first visit                                 | 2     |
+| any other                             | "Not found", in the language of the address, or in all three when it has none            | on each visit                                      | today |
+| `…/categories/<address>`              | The products of a category and of those below it                                         | at its first visit                                 | 2     |
+| `…/new`                               | What was first shown in the last 30 days                                                 | at its first visit                                 | 2     |
+| `…/collections/<address>`             | A group of products, made by hand                                                        | at its first visit                                 | 2     |
 | `/2`, `/3` behind each of these three | The next pages of the list. Page 1 has only the short address                            | at its first visit                                 | 2     |
 | `/api/shop/…`                         | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx | on each visit                                      | 2     |
 | The bag and the checkout              | What one buyer has chosen                                                                | in the browser, never kept                         | 3     |
 | "Sale"                                | The products with a sale price                                                           | plan 06 says how                                   | 6     |
 
-**A colour has its own address,** the same in all three languages, so a buyer can send exactly what they see. It is made
-once from the names in the main language and does not follow a new name
+**A colour has its own address,** the same in every country and language, so a buyer can send exactly what they see. It is
+made once from the names in the main language and does not follow a new name
 ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). It can hold Arabic letters. The same holds for a
 category and a collection (step 2).
 
+**"/" is one page for everybody,** with nine plain links. The footer of every other page has the same nine, to that page in
+each country and language. A click on one of them is kept for a year. The browser tells `src/proxy.ts`, and that writes the
+cookie: Safari deletes one that a script wrote after seven days without a visit
+([WebKit](https://webkit.org/tracking-prevention/), read on 2026-12-28). From then on "/" leads to that country. No other
+page reads the cookie, so a link shows everybody the same. Without a script the links work, and nothing is kept.
+
+**An address that is not quite right:**
+
+| Asked for                         | What happens                                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `/fr`, `/tn/products/x`, `/gb/de` | A country without one of its languages gets its own: `/fr/fr`, `/tn/ar/products/x`, `/gb/en/de` |
+| `/FR/fr`, `/fr/fr/`               | It is led to `/fr/fr`                                                                           |
+| `/en/products/x`, `/none`         | No country: 404, in all three languages, with the nine links                                    |
+
+**The list for search engines** names a product only in the countries that sell it. One such file may have 50,000 addresses
+and 50 MB. A colour that is sold everywhere has nine addresses and takes about 11 KB, or 16 KB when they are in Arabic
+letters. So the list is full at about 4,900 colours, or at 3,300 with Arabic addresses. Then it must be cut into several
+files.
+
 ## 3. From the question to the page
 
-1. `src/proxy.ts` looks at the language. An address without one is led to the language of the browser.
+1. `src/proxy.ts` looks at the country and the language, and puts an address right that lacks one of them.
 2. Next.js looks whether it has kept the page.
-3. If not, the page asks the API through `src/lib/api.ts`, with the address and the language. One question serves the page and
-   its title.
-4. The API answers with facts in that language. Where a text is missing it sends the one in the main language and names it, and
-   the page marks this text with its own language, so that a screen reader says it right.
+3. If not, the page asks the API through `src/lib/api.ts`, with the address, the country and the language. One question
+   serves the page and its title.
+4. The API answers with the prices of that country and facts in that language. Where a text is missing it sends the one in
+   the main language and names it, and the page marks this text with its own language, so that a screen reader says it right.
 5. The page is sent and kept.
+
+**Next.js never starts with `--hostname 127.0.0.1`.** The proxy then takes our own pages for those of another server, asks
+itself in a circle, and every page of a country answers 500 (version 16.5.3, seen on 2026-12-27). `localhost` works, and so
+do `0.0.0.0` and no name at all.
 
 **The pictures of a product** (step 2) come from the API, at `/api/shop/pictures/` of the shop's own address, in four
 widths. The page names all four, and the browser takes the one that fits. Next.js makes no sizes
@@ -62,21 +87,25 @@ widths. The page names all four, and the browser takes the one that fits. Next.j
 
 - **60 seconds.** Then the next visitor still gets the old page, and with that visit the new one is made. While the API is down
   the old one stays.
+- **Each country and language on its own.** So a product has nine kept pages, each made at its first visit.
 - **"Not found" is kept in the same way.** Somebody who looks at an address before its product is shown has to wait a minute and
   open it again until the new page is made.
 - **The build asks for nothing.** It needs no API and no database, and a product that is added later needs no new build.
 - **From step 2 on the home page and the lists are kept for 60 seconds too.** The build makes the home page without its
-  menu, and a visit brings it. So after a release somebody opens the three home pages once
+  menu, and a visit brings it. So after a release somebody opens the nine home pages once
   ([decision 0030](../adr/0030-lists-menu-and-bar.md)).
 - **A browser keeps a page too,** one that it opened or loaded ahead, for up to five minutes more. A page that is loaded
   again comes from the server.
+- **A cache in front of the shop, if there ever is one, must pass "/" on.** Next.js allows it to keep that page, and then
+  nobody would read the cookie.
 - **Money that is paid never comes from a kept page.** The bag and the checkout ask the API each time (step 3).
 
 ## 5. When something is missing
 
 | What happened                            | What the buyer sees                                   | Status | Kept |
 | ---------------------------------------- | ----------------------------------------------------- | ------ | ---- |
-| No product in the shop has this address  | "Not found", with a link home                         | 404    | yes  |
+| No such product in this country's shop   | "Not found", with a link home                         | 404    | yes  |
+| The address names no country             | "Not found" in three languages, and the nine links    | 404    | no   |
 | The API is down, the page was kept       | The page                                              | 200    | yes  |
 | The API is down, the page was never made | That it does not open now, with a button to try again | 500    | no   |
 | The API needs more than 3 seconds        | The same as when it is down                           | 500    | no   |
@@ -87,7 +116,8 @@ widths. The page names all four, and the browser takes the one that fits. Next.j
   it never loses a menu that it had (0030).
 - The page asks the API before it sends its first part, and nothing above it shows a waiting sign. Otherwise it could not
   answer 404 any more.
-- Both messages are drawn by a script. Without one, the buyer sees an empty page. The status is right all the same.
+- "Not found" for a product and "does not open now" are drawn by a script. Without one, the buyer sees an empty page. The
+  status is right all the same.
 
 ## 6. Not known yet
 

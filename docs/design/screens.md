@@ -5,10 +5,11 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 
 | Screen                                                              | Its addresses                                              | Looked at  | Picture                                                              |
 | ------------------------------------------------------------------- | ---------------------------------------------------------- | ---------- | -------------------------------------------------------------------- |
-| Shop front: home (sample content)                                   | `/ar`, `/fr`, `/en`                                        | 2026-12-26 | [shop-home.jpg](screens/shop-home.jpg)                               |
-| Shop front: an address without a page, and a product that is gone   | any other, such as `/fr/none`                              | 2026-12-26 | [shop-not-found.jpg](screens/shop-not-found.jpg)                     |
-| Shop front: a product                                               | `/en/products/<address of a colour>`, and in `ar` and `fr` | 2026-12-26 | [shop-product.jpg](screens/shop-product.jpg)                         |
-| Shop front: a page while the API is down                            | any page of a product that was not kept                    | 2026-12-26 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                 |
+| Shop front: the question for the country, also as "not found"       | `/`, and any address without a country, such as `/none`    | 2026-12-28 | [shop-start.jpg](screens/shop-start.jpg)                             |
+| Shop front: home (sample content)                                   | `/tn/ar`, `/fr/fr`, `/gb/en`, and six more like them       | 2026-12-28 | [shop-home.jpg](screens/shop-home.jpg)                               |
+| Shop front: an address without a page, and a product that is gone   | any other in a country, such as `/fr/fr/none`              | 2026-12-28 | [shop-not-found.jpg](screens/shop-not-found.jpg)                     |
+| Shop front: a product                                               | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-28 | [shop-product.jpg](screens/shop-product.jpg)                         |
+| Shop front: a page while the API is down                            | any page of a product that was not kept                    | 2026-12-28 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                 |
 | Admin: the frame and Home                                           | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)                             |
 | Admin: the list of products, here with the three words for the shop | `/products`                                                | 2026-12-27 | [admin-products.jpg](screens/admin-products.jpg)                     |
 | Admin: a product, here in the shop, with a size no longer sold      | `/products/<id of a product>`                              | 2026-12-27 | [admin-product.jpg](screens/admin-product.jpg)                       |
@@ -35,5 +36,6 @@ to the categories too, and says that of the rest.
 
 ## The pictures
 
-One sheet per screen: the three languages side by side, wide on top and phone below. JPEG, under 100 KB, in `screens/`.
-They show the shape of a page. They are not compared by a check.
+One sheet per screen: the three languages side by side, wide on top and phone below. In the shop each stands for a country:
+Arabic for Tunisia, French for France, English for the United Kingdom. JPEG, under 100 KB, in `screens/`. They show the shape
+of a page. They are not compared by a check.

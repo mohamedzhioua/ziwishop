@@ -82,13 +82,15 @@ describe('filling in a product', { tags: ['database'] }, () => {
   it('knows two products: one with a price per size, one with one price and an address in Arabic letters', async () => {
     await fillIn(app, firstProduct)
     await fillIn(app, secondProduct)
-    const answer = await app.inject('/api/shop/products?language=en&size=2')
+    const answer = await app.inject('/api/shop/products?country=fr&language=en&size=2')
     const { products } = answer.json<{ products: { colours: { address: string; samePrice: boolean }[] }[] }>()
 
     // The same two again: only with a word of their own, because each code exists once.
     await expect(fillIn(app, secondProduct)).rejects.toThrow(/variant_code_key/)
     await fillIn(app, withWord(secondProduct, 'k3x'))
-    const again = await app.inject(`/api/shop/products/${encodeURIComponent('kaftan-قفطان-k3x-white')}?language=ar`)
+    const again = await app.inject(
+      `/api/shop/products/${encodeURIComponent('kaftan-قفطان-k3x-white')}?country=fr&language=ar`,
+    )
     expect(again.json()).toMatchObject({
       name: 'قفطان k3x',
       colour: { variants: [{ code: 'KAFTAN-WHITE-S-K3X' }, {}] },

@@ -1,4 +1,5 @@
-// S21: the whole shop front in Arabic, French and English, each at its own address; Arabic reads from right to left.
+// S21: the whole shop front in Arabic, French and English, each at its own address; Arabic reads from right to left. Every
+// country offers all three.
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 
@@ -9,6 +10,13 @@ const LANGUAGES = [
   { language: 'fr', dir: 'ltr', title: 'Manteaux d’hiver', notFound: 'Cette page est introuvable' },
   { language: 'en', dir: 'ltr', title: 'Winter coats', notFound: 'We cannot find this page' },
 ]
+const PLACES = ['tn', 'fr', 'gb'].flatMap((country) =>
+  LANGUAGES.map((each) => ({
+    ...each,
+    home: `/${country}/${each.language}`,
+    lang: `${each.language}-${country.toUpperCase()}`,
+  })),
+)
 
 let shop
 before(async () => {
@@ -17,66 +25,50 @@ before(async () => {
 after(() => shop?.stop())
 
 const open = (address, headers = {}, redirect = 'manual') => fetch(`${shop.origin}${address}`, { headers, redirect })
-function hasFrame(html, { language, dir }) {
-  assert.match(html, new RegExp(`<html[^>]* lang="${language}" dir="${dir}"`))
+function hasFrame(html, { lang, dir }) {
+  assert.match(html, new RegExp(`<html[^>]* lang="${lang}" dir="${dir}"`))
   assert.equal(html.match(/<html/g).length, 1, 'the page has more than one <html>')
 }
+/** The same path in every country and language, each link in its own language. The one that is open is marked. */
+function leadsToAll(html, here, path = '') {
+  const links = html.match(/<a [^>]*>/g)
+  for (const { home, language } of PLACES) {
+    const link = links.find((tag) => tag.includes(` href="${home}${path}"`) && tag.includes(` lang="${language}"`))
+    assert.ok(link, `no link to ${home}${path}`)
+    assert.equal(link.includes(' aria-current="true"'), home === here.home, `the mark of ${home}`)
+  }
+}
 
-for (const each of LANGUAGES) {
-  const { language } = each
+for (const place of PLACES) {
+  const { home } = place
 
-  test(`/${language} answers in its language and direction, and leads to the other two`, async () => {
-    const response = await open(`/${language}`)
+  test(`${home} answers in its language and direction, and leads to all the others`, async () => {
+    const response = await open(home)
     const html = await response.text()
 
     assert.equal(response.status, 200)
-    hasFrame(html, each)
-    assert.match(html, new RegExp(`<h1[^>]*>${each.title}</h1>`))
-    for (const other of LANGUAGES) {
-      const link = html.match(/<a [^>]*>/g).find((tag) => tag.includes(` lang="${other.language}"`))
-      assert.ok(link?.includes(` href="/${other.language}"`), `no link to ${other.language}`)
-    }
+    hasFrame(html, place)
+    assert.match(html, new RegExp(`<h1[^>]*>${place.title}</h1>`))
+    leadsToAll(html, place)
   })
 
   // The third one was cut off in the middle of a letter, as happens to an Arabic address in a chat.
   for (const address of ['no-such-page', 'no-such-file.txt', '%D9%8']) {
-    test(`/${language}/${address}: an unknown address answers 404 in its language`, async () => {
-      const response = await open(`/${language}/${address}`, {}, 'follow')
+    test(`${home}/${address}: an unknown address answers 404 in its language`, async () => {
+      const response = await open(`${home}/${address}`, {}, 'follow')
       const html = await response.text()
 
       assert.equal(response.status, 404)
-      hasFrame(html, each)
-      assert.match(html, new RegExp(`<h1[^>]*>${each.notFound}</h1>`))
-      const switches = html.match(/<a [^>]*>/g).filter((tag) => / lang="/.test(tag))
-      assert.deepEqual(
-        switches.map((tag) => tag.match(/ href="\/([^/"]+)\/(?!ar\/|fr\/|en\/)/)?.[1]),
-        LANGUAGES.map((other) => other.language),
-      )
+      hasFrame(html, place)
+      assert.match(html, new RegExp(`<h1[^>]*>${place.notFound}</h1>`))
+      leadsToAll(html, place, `/${address.replaceAll('%', '%25')}`)
     })
   }
 }
 
-test('every page names the three languages to search engines', async () => {
-  const link = (await open('/fr')).headers.get('link') ?? ''
-  for (const { language } of LANGUAGES) {
-    assert.ok(link.includes(`<${shop.origin}/${language}>; rel="alternate"; hreflang="${language}"`), link)
-  }
-})
-
-test('a page in another language than the reader’s own one leaves no cookie', async () => {
-  const response = await open('/fr', { 'accept-language': 'ar' })
-  assert.equal(response.headers.get('set-cookie'), null)
-})
-
-test('an address without a language leads to the reader’s own one, and to English when it is none of the three', async () => {
-  for (const [asked, expected] of [
-    ['ar-TN,ar;q=0.9,en;q=0.5', '/ar'],
-    ['fr-CA,fr;q=0.9', '/fr'],
-    ['de-DE,de;q=0.9', '/en'],
-    ['', '/en'],
-  ]) {
-    const response = await open('/', { 'accept-language': asked })
-    assert.equal(response.status, 307)
-    assert.equal(new URL(response.headers.get('location'), shop.origin).pathname, expected, asked)
-  }
+test('a page in another language than the reader’s own one leaves no cookie, and its head names no other address', async () => {
+  const { headers } = await open('/fr/fr', { 'accept-language': 'ar' })
+  assert.equal(headers.get('set-cookie'), null)
+  // The other countries and languages of a page stand in the list for search engines alone (S22).
+  assert.doesNotMatch(headers.get('link') ?? '', /hreflang/)
 })

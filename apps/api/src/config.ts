@@ -51,7 +51,7 @@ export const envSchema = z.object({
         }),
       ),
     ),
-  // The one currency of the shop, until question Q1 names the first country.
+  // The one currency that staff type prices in so far. In the shop each country has its own (`countries.ts`).
   CURRENCY: z
     .string()
     .regex(/^[A-Z]{3}$/, { error: 'must be three capital letters, such as EUR' })

@@ -53,6 +53,9 @@ the background (from plan 03 on) runs inside the API. [The picture](architecture
 - The admin has no sign-in until plan 07. It is not put online before that.
 - Secrets come from the server's environment. No `.env` file is ever committed.
 - The API listens on `127.0.0.1` unless `HOST` says otherwise. nginx stands in front and speaks HTTPS.
+- The shop front starts with `--hostname localhost`, and nginx asks it at that name too; in a container of its own it starts
+  with `0.0.0.0`. Never with `127.0.0.1`: Next.js would ask itself in a circle, and every page of a country would answer 500
+  ([why](architecture/storefront-design.md)).
 - nginx writes `Host`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself, over whatever a visitor sent: the shop front
   builds the addresses that it names to search engines from them.
 - nginx sends `/api/shop/` of the shop's address and `/api/admin/` of the admin's address to the API, and nothing else. The

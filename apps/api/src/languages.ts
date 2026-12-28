@@ -2,5 +2,5 @@
 export const LANGUAGES = ['ar', 'fr', 'en'] as const
 export type Language = (typeof LANGUAGES)[number]
 
-/** The one whose text must always be there (decision 0023). English until question Q1 is answered. */
+/** The one whose text must always be there (decision 0023): English, in every country. */
 export const MAIN_LANGUAGE: Language = 'en'

@@ -6,6 +6,8 @@ export interface RunningApi {
    * that no run before has asked for them.
    */
   fill(product: 'first' | 'second', word: string): Promise<void>
+  /** Runs one statement in its database, for a state that no command and no page of the admin makes. */
+  run(statement: string): Promise<void>
   stop(): Promise<void>
   start(): Promise<void>
   /** Stops the API, drops its database and removes its pictures. */

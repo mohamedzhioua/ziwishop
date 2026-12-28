@@ -40,6 +40,12 @@
         "operationId": "ShopProducts_list",
         "parameters": [
           {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
             "name": "language",
             "required": true,
             "in": "query",
@@ -60,7 +66,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The products in the shop.",
+            "description": "The products in the shop of the country.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopProductList" } } }
           },
           "default": {
@@ -76,6 +82,12 @@
         "operationId": "ShopProducts_one",
         "parameters": [
           { "name": "address", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
           {
             "name": "language",
             "required": true,

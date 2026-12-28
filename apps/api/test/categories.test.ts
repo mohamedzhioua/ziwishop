@@ -432,7 +432,7 @@ describe('the categories', { tags: ['database'] }, () => {
 
   describe('and what the shop lists in them', () => {
     const listed = (address: string, page = 1, size = 24) =>
-      app.get(CatalogueService).shopCategory(address, 'en', page, size, new Date())
+      app.get(CatalogueService).shopCategory(address, 'fr', 'en', page, size, new Date())
 
     beforeAll(async () => {
       await pool.query('TRUNCATE product CASCADE')

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { after, before, describe, test } from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
 
 import { startApi } from '../../api/test/support/running-api.mjs'
 import { startAdmin } from './admin.mjs'
@@ -96,7 +97,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const products = page.getByRole('table', { name: 'Products' })
     const ofProduct = (name) => products.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
     const visitor = await buyer.newPage()
-    const open = (language, address) => visitor.goto(`${shop.origin}/${language}/products/${address}`)
+    const open = (language, address) => visitor.goto(`${shop.origin}/fr/${language}/products/${address}`)
 
     await page.goto(`${admin.origin}/products`)
     await ofProduct(name).getByText('Not shown yet').waitFor()
@@ -181,7 +182,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const page = await buyer.newPage()
     for (const language of ['ar', 'fr', 'en']) {
       const { NotFound } = texts(language)
-      await page.goto(`${shop.origin}/${language}/products/none-${word}`)
+      await page.goto(`${shop.origin}/fr/${language}/products/none-${word}`)
 
       assert.deepEqual(await read(page, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
       assert.equal(await page.title(), `${NotFound.title} | ZIWI`)
@@ -199,7 +200,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     ]) {
       const { Unavailable } = texts(language)
       const page = await buyer.newPage()
-      await page.goto(`${shop.origin}/${language}/products/merino-crew-neck-${word}-navy`)
+      await page.goto(`${shop.origin}/fr/${language}/products/merino-crew-neck-${word}-navy`)
 
       const words = [Unavailable.heading, Unavailable.text, Unavailable.tryAgain]
       assert.deepEqual(await read(page, Unavailable.heading), words)
@@ -212,6 +213,47 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
       await page.getByRole('button', { name: tryAgain }).click()
       await page.getByRole('heading', { level: 1, name }).waitFor()
     }
+  })
+
+  test('a buyer chooses the country at "/", and another one in the footer: each click is kept, and a link changes nothing', async () => {
+    const person = await browser.newContext()
+    person.setDefaultTimeout(60_000)
+    const page = await person.newPage()
+    /** The message of a click can arrive after the page that it opened. */
+    const keeps = async (choice) => {
+      for (let tries = 0; tries < 100; tries += 1) {
+        const [cookie, ...others] = await person.cookies()
+        assert.deepEqual(others, [])
+        if (cookie?.value === choice) return cookie
+        await sleep(100)
+      }
+      assert.fail(`"${choice}" is not kept`)
+    }
+    const product = `products/merino-crew-neck-${word}-navy`
+
+    await page.goto(shop.origin)
+    assert.deepEqual(await person.cookies(), [])
+    await page.getByRole('link', { name: 'Tunisie · Français' }).click()
+    await page.waitForURL(`${shop.origin}/tn/fr`)
+    const { name, domain, path, sameSite, httpOnly, expires } = await keeps('fr-TN')
+    assert.deepEqual([name, domain, path, sameSite, httpOnly], ['country', 'localhost', '/', 'Lax', true])
+    const days = (expires - Date.now() / 1000) / 86_400
+    assert.ok(days > 364 && days <= 365, `it is kept for ${days} days`)
+
+    // Somebody sends them a link into another country. Then they type the bare address.
+    await page.goto(`${shop.origin}/gb/en/${product}`)
+    await page.getByRole('heading', { level: 1, name: `Merino crew-neck ${word}` }).waitFor()
+    await page.goto(shop.origin)
+    assert.equal(page.url(), `${shop.origin}/tn/fr`)
+
+    // The footer leads from a product to the same one in another country.
+    await page.goto(`${shop.origin}/gb/en/${product}`)
+    await page.getByRole('contentinfo').getByRole('link', { name: 'France · Français' }).click()
+    await page.waitForURL(`${shop.origin}/fr/fr/${product}`)
+    await page.getByRole('heading', { level: 1, name: `Pull col rond en mérinos ${word}` }).waitFor()
+    await keeps('fr-FR')
+    await page.goto(shop.origin)
+    assert.equal(page.url(), `${shop.origin}/fr/fr`)
   })
 })
 
