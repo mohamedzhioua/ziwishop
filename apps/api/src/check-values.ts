@@ -40,7 +40,7 @@ export const checkWithZod: PipeTransform = {
 /** Gives a rule of a schema the code that says why a value is wrong. */
 export const code = (code: FieldCode) => ({ error: code })
 
-const missingOr = (otherwise: FieldCode) => ({
+export const missingOr = (otherwise: FieldCode) => ({
   error: ({ input }: { input?: unknown }): FieldCode => (input === undefined ? 'missing' : otherwise),
 })
 

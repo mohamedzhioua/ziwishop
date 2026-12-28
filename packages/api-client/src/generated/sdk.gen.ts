@@ -15,6 +15,9 @@ import type {
   AdminCategoriesSaveOrderErrors,
   AdminCategoriesSaveOrderResponses,
   AdminCategoriesSaveResponses,
+  AdminFactsListData,
+  AdminFactsListErrors,
+  AdminFactsListResponses,
   AdminPicturesAddData,
   AdminPicturesAddErrors,
   AdminPicturesAddResponses,
@@ -279,6 +282,14 @@ export const adminPicturesFile = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminPicturesFileResponses, AdminPicturesFileErrors, ThrowOnError> =>
   (options.client ?? client).get<AdminPicturesFileResponses, AdminPicturesFileErrors, ThrowOnError>({
     url: '/api/admin/pictures/{id}/{width}.webp',
+    ...options,
+  })
+
+export const adminFactsList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminFactsListData, ThrowOnError>,
+): RequestResult<AdminFactsListResponses, AdminFactsListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminFactsListResponses, AdminFactsListErrors, ThrowOnError>({
+    url: '/api/admin/facts',
     ...options,
   })
 

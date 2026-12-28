@@ -1,0 +1,504 @@
+[
+  {
+    "id": "table.fabric",
+    "label": "Create table \"fabric\"",
+    "summary": "Creates table \"fabric\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "fabric"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"fabric\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"fabric\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"fabric\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"fabric\"",
+        "sql": "CREATE TABLE \"public\".\"fabric\" (\n  \"fibre\" text NOT NULL,\n  \"part\" text NOT NULL,\n  \"percent\" int4 NOT NULL,\n  \"product_id\" uuid NOT NULL,\n  PRIMARY KEY (\"product_id\", \"part\", \"fibre\"),\n  CONSTRAINT \"fabric_percent_9fb5988f\" CHECK (percent BETWEEN 1 AND 100)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"fabric\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"fabric\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"fabric\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.colour.model_height",
+    "label": "Add column \"model_height\" to \"colour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "model_height",
+        "table": "colour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"model_height\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "colour",
+          "model_height"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"model_height\" on \"colour\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"model_height\"",
+        "sql": "ALTER TABLE \"public\".\"colour\" ADD COLUMN \"model_height\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"model_height\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "colour",
+          "model_height"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"model_height\" on \"colour\""
+        }
+      },
+      {
+        "description": "verify column \"model_height\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "colour",
+          "model_height",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.colour.model_size_id",
+    "label": "Add column \"model_size_id\" to \"colour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "model_size_id",
+        "table": "colour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"model_size_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "colour",
+          "model_size_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"model_size_id\" on \"colour\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"model_size_id\"",
+        "sql": "ALTER TABLE \"public\".\"colour\" ADD COLUMN \"model_size_id\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"model_size_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "colour",
+          "model_size_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"model_size_id\" on \"colour\""
+        }
+      },
+      {
+        "description": "verify column \"model_size_id\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "colour",
+          "model_size_id",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.product.fit",
+    "label": "Add column \"fit\" to \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "fit",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fit\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "fit"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"fit\" on \"product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"fit\"",
+        "sql": "ALTER TABLE \"public\".\"product\" ADD COLUMN \"fit\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fit\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "fit"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fit\" on \"product\""
+        }
+      },
+      {
+        "description": "verify column \"fit\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "fit",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.product.origin",
+    "label": "Add column \"origin\" to \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "origin",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"origin\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "origin"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"origin\" on \"product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"origin\"",
+        "sql": "ALTER TABLE \"public\".\"product\" ADD COLUMN \"origin\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"origin\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "origin"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"origin\" on \"product\""
+        }
+      },
+      {
+        "description": "verify column \"origin\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "origin",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.product_text.care",
+    "label": "Add column \"care\" to \"product_text\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "care",
+        "table": "product_text"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"care\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product_text",
+          "care"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"care\" on \"product_text\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"care\"",
+        "sql": "ALTER TABLE \"public\".\"product_text\" ADD COLUMN \"care\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"care\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product_text",
+          "care"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"care\" on \"product_text\""
+        }
+      },
+      {
+        "description": "verify column \"care\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "product_text",
+          "care",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.colour.colour_model_size_id_idx_0d1ed8ae",
+    "label": "Create index \"colour_model_size_id_idx_0d1ed8ae\" on \"colour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "colour_model_size_id_idx_0d1ed8ae",
+        "table": "colour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"colour_model_size_id_idx_0d1ed8ae\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"colour_model_size_id_idx_0d1ed8ae\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"colour_model_size_id_idx_0d1ed8ae\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"colour_model_size_id_idx_0d1ed8ae\"",
+        "sql": "CREATE INDEX \"colour_model_size_id_idx_0d1ed8ae\" ON \"public\".\"colour\" (\"model_size_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"colour_model_size_id_idx_0d1ed8ae\" exists on \"colour\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"colour_model_size_id_idx_0d1ed8ae\"",
+          "i",
+          "I",
+          "\"public\".\"colour\"",
+          "btree",
+          "[\"model_size_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.colour.colour_model_size_id_fkey",
+    "label": "Add foreign key \"colour_model_size_id_fkey\" on \"colour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "colour_model_size_id_fkey",
+        "table": "colour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"colour_model_size_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "colour_model_size_id_fkey",
+          "public",
+          "\"public\".\"colour\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"colour_model_size_id_fkey\" on \"colour\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"colour_model_size_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"colour\"\nADD CONSTRAINT \"colour_model_size_id_fkey\"\nFOREIGN KEY (\"model_size_id\")\nREFERENCES \"public\".\"size\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"colour_model_size_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "colour_model_size_id_fkey",
+          "public",
+          "\"public\".\"colour\"",
+          "f",
+          "[\"model_size_id\"]",
+          "\"public\".\"size\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.fabric.fabric_product_id_fkey",
+    "label": "Add foreign key \"fabric_product_id_fkey\" on \"fabric\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fabric_product_id_fkey",
+        "table": "fabric"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fabric_product_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fabric_product_id_fkey",
+          "public",
+          "\"public\".\"fabric\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fabric_product_id_fkey\" on \"fabric\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fabric_product_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"fabric\"\nADD CONSTRAINT \"fabric_product_id_fkey\"\nFOREIGN KEY (\"product_id\")\nREFERENCES \"public\".\"product\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fabric_product_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fabric_product_id_fkey",
+          "public",
+          "\"public\".\"fabric\"",
+          "f",
+          "[\"product_id\"]",
+          "\"public\".\"product\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

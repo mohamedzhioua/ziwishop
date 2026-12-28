@@ -39,9 +39,11 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
           forSale: true,
         },
       ],
+      model: null,
     },
   ],
   categories: [],
+  facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
   stock: [{ variantId: 'id-1', pieces: 5 }],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
@@ -65,6 +67,7 @@ const tree = (...categories: Category[]): CategoryList => ({ categories, mainLan
 const stored: Record<string, object> = {
   '/api/admin/sizes': sizes(1, 'S'),
   '/api/admin/categories': tree(category('id-women', 1, 'Women'), category('id-girls', 1, 'Girls')),
+  '/api/admin/facts': { fibres: [], countries: [] },
   '/api/admin/products': list,
   '/api/admin/products/id-kaftan': product('id-kaftan', 1, 'Kaftan'),
 }
@@ -300,7 +303,7 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
     type('Typed')
     fireEvent.click(screen.getByRole('link', { name: t('Variants.list') }))
     const other = language === 'fr' ? 'ar' : 'fr'
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: other } })
+    fireEvent.change(screen.getByRole('combobox', { name: t('Shell.language') }), { target: { value: other } })
     await expect(screen.findByRole('alertdialog', undefined, { timeout: 200 })).rejects.toThrow()
     expect(field().value).toBe('Typed')
 

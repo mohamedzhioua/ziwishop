@@ -141,6 +141,34 @@
     "empty": "Nothing has happened yet.",
     "close": "Close"
   },
+  "Model": {
+    "title": "Model in the pictures",
+    "height": "Height in cm",
+    "size": "Wears size",
+    "notAHeight": "Write the height in whole centimetres, for example 178."
+  },
+  "Facts": {
+    "title": "Fabric, fit and care",
+    "about": "The shop shows what is filled in here and says nothing about the rest.",
+    "fit": "Fit",
+    "fabric": "Fabric",
+    "lining": "Main lining",
+    "care": "Care",
+    "origin": "Made in",
+    "fibre": "Fibre {place}",
+    "percent": "Share of fibre {place} in percent",
+    "chooseFibre": "Choose a fibre",
+    "fibreTwice": "This fibre is already in the list.",
+    "notAShare": "Write a whole number from 1 to 100.",
+    "remove": "Remove fibre {place}",
+    "add-fabric": "Add a fibre",
+    "add-lining": "Add a fibre of the lining"
+  },
+  "Fit": {
+    "slim": "Slim",
+    "regular": "Regular",
+    "relaxed": "Relaxed"
+  },
   "List": {
     "loading": "Loading…",
     "failed": "This list could not be loaded.",
@@ -174,6 +202,7 @@
     "too-large": "This value is too large.",
     "too-long": "This value is too long.",
     "taken": "This value is already used.",
+    "not-100-percent": "The shares together must make 100%.",
     "changed": "This value has changed since you opened the page.",
     "not-a-picture": "This file cannot be read as a picture (JPEG, PNG or WebP).",
     "not-enough": "There are fewer pieces than that.",

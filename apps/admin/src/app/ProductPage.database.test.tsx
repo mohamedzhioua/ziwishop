@@ -1,5 +1,5 @@
-// The way of a product from the form into PostgreSQL and back: its texts, its colours, their sizes, its version, a refusal
-// at its field, into the shop and out of it, and its pieces. No answer of the API is written by hand here.
+// The way of a product from the form into PostgreSQL and back: its texts, its colours, their sizes, its facts, its version, a
+// refusal at its field, into the shop and out of it, and its pieces. No answer of the API is written by hand here.
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import {
@@ -206,6 +206,29 @@ describe(
         { reason: 'damaged', change: -2, piecesAfter: 3 },
         { reason: 'received', change: 5, piecesAfter: 5 },
       ])
+    })
+
+    test('keeps the facts of a product, and says at the shares when they do not make 100', async () => {
+      const texts = (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: 'Cape', description: null }))
+      const { id } = (await adminProductsAdd({ client: api, body: { texts }, throwOnError: true })).data
+      rememberLanguage('en')
+      const history = createMemoryHistory({ initialEntries: [`/products/${id}`] })
+      render(<RouterProvider router={createAppRouter(history)} />)
+      await press(t('Facts.add-fabric'))
+      fireEvent.change(screen.getByRole('combobox', { name: t('Facts.fibre', { place: 1 }) }), {
+        target: { value: 'silk' },
+      })
+      const share = (description?: string) =>
+        screen.findByRole('textbox', { name: t('Facts.percent', { place: 1 }), description })
+      fireEvent.change(await share(), { target: { value: '90' } })
+      await press(t('Form.save'))
+      fireEvent.change(await share(t('FieldCode.not-100-percent')), { target: { value: '100' } })
+      fireEvent.change(screen.getByRole('combobox', { name: t('Facts.origin') }), { target: { value: 'TN' } })
+      await press(t('Form.save'))
+
+      expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+      const { data: kept } = await adminProductsOne({ client: api, path: { id }, throwOnError: true })
+      expect(kept.facts).toMatchObject({ fabric: [{ fibre: 'silk', percent: 100 }], lining: [], origin: 'TN' })
     })
   },
 )

@@ -3,7 +3,7 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today the tables of step 1, categories, pictures and stock are there.** One command fills in a product. **Step 2 to step 7**
+**Today step 1, categories, pictures, stock and fabric are there.** One command fills in a product. **Step 2 to step 7**
 are those of [the roadmap](../../work/ROADMAP.md). **(proposed)** marks what the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
@@ -12,8 +12,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
 ## 1. Rules for every table
 
 - **Each row has an id** that the database makes with `uuidv7()`. Two are never the same, and nobody can read from one how
-  much we sell. Only a text has none, known by its thing and its language, and a product in a category. An order also has a
-  short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
+  much we sell. What is known by two things has none: a text, a product in a category, a share of a fabric. An order also
+  has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
   dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022).
 - **Texts have a table of their own,** one row for each language: `Product` has `ProductText`. The shop asks for one
@@ -57,13 +57,13 @@ A line that ends in three toes means "many". A ring means "perhaps none".
 A shirt in two colours and three sizes is one product, two colours and six variants. The **variant** is what is sold. Only
 a variant has a price and a stock number, never a product.
 
-| To the product                                                                                         | To one of its colours                               | To a variant: one colour in one size      |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | ----------------------------------------- |
-| Name and description, in three languages                                                               | Its name, in three languages                        | Its code (SKU)                            |
-| Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language | Its size                                  |
-| The categories it is in; its collections (step 2)                                                      | Its place among the colours of the product          | Its price in each currency                |
-| Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text         | Its stock and its low level at each place |
-| Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)      | Whether it is for sale                    |
+| To the product                                                                                | To one of its colours                               | To a variant: one colour in one size      |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------- |
+| Name and description, in three languages                                                      | Its name, in three languages                        | Its code (SKU)                            |
+| Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) | Its address in the shop, the same in every language | Its size                                  |
+| The categories it is in; its collections (step 2)                                             | Its place among the colours of the product          | Its price in each currency                |
+| Its size guide (step 2)                                                                       | Its pictures, in an order, each with a text         | Its stock and its low level at each place |
+| Whether it is shown now, and when it first was                                                | Height of the model and the size worn               | Whether it is for sale                    |
 
 **An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
 lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each
@@ -94,22 +94,22 @@ February. The old price is still there, and the order has its own copy. A wrong 
 
 ### The tables
 
-| Table                                                 | One row is                                                                                                         | Module      | Step |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- | ---- |
-| `Product`, `ProductText`                              | A garment, such as "Merino crew-neck"; its texts                                                                   | `catalogue` | 1    |
-| `Colour`, `ColourText`                                | One colour of one product, with its place and its address; its name                                                | `catalogue` | 1    |
-| `Size`                                                | One size, such as S, M or 42                                                                                       | `catalogue` | 1    |
-| `Variant`                                             | One product in one colour and one size, with its code                                                              | `catalogue` | 1    |
-| `Price`                                               | What a variant costs in one currency from a day on                                                                 | `pricing`   | 1    |
-| `Picture`, `PictureText`                              | A picture of a colour, with its place, its width and its height; what it shows, in words                           | `catalogue` | 2    |
-| `Fabric`                                              | A fibre of a product and its share, such as 80% cotton. The fibres are those of Annex I of EU Regulation 1007/2011 | `catalogue` | 2    |
-| `Category`, `CategoryText`, `ProductInCategory`       | A place in the menu: person, then type, then a smaller group; its name; one product in it                          | `catalogue` | 2    |
-| `Collection`, `CollectionText`, `ProductInCollection` | A group of products, made by hand; its name; one product in it                                                     | `catalogue` | 2    |
-| `SizeGuide`, `SizeGuideText`, `Measurement`           | A table of garment measurements; its name; one measure of one size, in whole millimetres                           | `catalogue` | 2    |
-| `DeliveryCost`                                        | What a way of delivery costs, and from which amount on it is free                                                  | `pricing`   | 3    |
-| `SalePrice`                                           | A lower price of a variant, for a time                                                                             | `pricing`   | 6    |
-| `Discount`                                            | A discount code: percent, amount or free delivery                                                                  | `pricing`   | 6    |
-| `Look`                                                | A set of products worn together, made by hand                                                                      | `catalogue` | 6    |
+| Table                                                 | One row is                                                                                                                        | Module      | Step |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---- |
+| `Product`, `ProductText`                              | A garment, such as "Merino crew-neck"; its texts                                                                                  | `catalogue` | 1    |
+| `Colour`, `ColourText`                                | One colour of one product, with its place and its address; its name                                                               | `catalogue` | 1    |
+| `Size`                                                | One size, such as S, M or 42                                                                                                      | `catalogue` | 1    |
+| `Variant`                                             | One product in one colour and one size, with its code                                                                             | `catalogue` | 1    |
+| `Price`                                               | What a variant costs in one currency from a day on                                                                                | `pricing`   | 1    |
+| `Picture`, `PictureText`                              | A picture of a colour, with its place, its width and its height; what it shows, in words                                          | `catalogue` | 2    |
+| `Fabric`                                              | A fibre of a product or of its main lining, and its share: 80% cotton. The fibres are those of Annex I of EU Regulation 1007/2011 | `catalogue` | 2    |
+| `Category`, `CategoryText`, `ProductInCategory`       | A place in the menu: person, then type, then a smaller group; its name; one product in it                                         | `catalogue` | 2    |
+| `Collection`, `CollectionText`, `ProductInCollection` | A group of products, made by hand; its name; one product in it                                                                    | `catalogue` | 2    |
+| `SizeGuide`, `SizeGuideText`, `Measurement`           | A table of garment measurements; its name; one measure of one size, in whole millimetres                                          | `catalogue` | 2    |
+| `DeliveryCost`                                        | What a way of delivery costs, and from which amount on it is free                                                                 | `pricing`   | 3    |
+| `SalePrice`                                           | A lower price of a variant, for a time                                                                                            | `pricing`   | 6    |
+| `Discount`                                            | A discount code: percent, amount or free delivery                                                                                 | `pricing`   | 6    |
+| `Look`                                                | A set of products worn together, made by hand                                                                                     | `catalogue` | 6    |
 
 ## 3. Stock
 

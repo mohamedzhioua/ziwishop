@@ -28,7 +28,7 @@ and a language.
 | ------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------- | ----- |
 | `/`                                   | The question: which country, in which language                                           | at the build                                       | today |
 | `…`                                   | Home, with sample content                                                                | at the build, from step 2 on anew after 60 seconds | today |
-| `…/products/<address>`                | One product in one colour, with its prices in that country                               | at its first visit                                 | today |
+| `…/products/<address>`                | One product in one colour, with its prices in that country and its facts                 | at its first visit                                 | today |
 | `/sitemap.xml`                        | The list of all pages, for search engines                                                | on each visit, never kept                          | today |
 | any other                             | "Not found", in the language of the address, or in all three when it has none            | on each visit                                      | today |
 | `…/categories/<address>`              | The products of a category and of those below it                                         | at its first visit                                 | 2     |

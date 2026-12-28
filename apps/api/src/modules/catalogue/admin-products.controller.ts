@@ -5,6 +5,7 @@ import { code, oneForEach, page, price, textOrNone, version } from '../../check-
 import { CURRENCIES } from '../../currencies.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
+import { factsBody, modelBody } from './facts.js'
 import { areInEachLanguage, nameText } from './names.js'
 import { variantCode } from './variant-code.js'
 
@@ -28,6 +29,7 @@ const MOST_VARIANTS = 100
 const colour = z.object({
   id: z.uuid().optional(),
   texts: z.array(nameText).refine(areInEachLanguage, code('not-valid')),
+  model: modelBody.optional(),
   variants: z.array(variant).max(MOST_VARIANTS, code('too-long')),
 })
 const texts = z.array(productText).refine(areInEachLanguage, code('not-valid'))
@@ -37,8 +39,9 @@ const savedProduct = z.object({
   version,
   texts,
   colours: z.array(colour).max(MOST_COLOURS, code('too-long')),
-  // Only for a product that is in none. Left out of the save of any other one, they were forgotten (409).
+  // Both only for a product without any. Left out of the save of another one, they were forgotten (409). So is a model.
   categories: z.array(z.uuid()).optional(),
+  facts: factsBody.optional(),
 })
 
 @Controller('admin/products')

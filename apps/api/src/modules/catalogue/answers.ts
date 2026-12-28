@@ -3,6 +3,7 @@ import { CURRENCIES, type Currency } from '../../currencies.js'
 import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
 import { StockLine } from '../stock/answers.js'
+import { AdminFacts, Model, ShopFacts, ShopModel } from './facts-answers.js'
 
 /** The words for a product (GLOSSARY.md). Once staff have shown it, it is never "not shown yet" again. */
 const PRODUCT_STATES = ['not-shown', 'in-shop', 'hidden'] as const
@@ -83,6 +84,13 @@ export class ShopVariant {
 export class ShopColour extends PricedColour {
   @ApiProperty({ type: [ShopVariant], description: 'From the smallest size to the largest.' })
   variants!: ShopVariant[]
+
+  @ApiProperty({
+    type: ShopModel,
+    nullable: true,
+    description: 'Who wears this colour in its pictures. Null: not known.',
+  })
+  model!: ShopModel | null
 }
 
 export class ShopProduct {
@@ -94,6 +102,9 @@ export class ShopProduct {
 
   @ApiProperty({ type: ShopColour, description: 'The colour at the address asked for.' })
   colour!: ShopColour
+
+  @ApiProperty({ type: ShopFacts })
+  facts!: ShopFacts
 
   @ApiProperty({ type: [ColourLink] })
   otherColours!: ColourLink[]
@@ -233,6 +244,9 @@ export class Colour {
 
   @ApiProperty({ type: [Variant], description: 'From the smallest size to the largest.' })
   variants!: Variant[]
+
+  @ApiProperty({ type: Model, nullable: true, description: 'Who wears this colour in its pictures. Null: not known.' })
+  model!: Model | null
 }
 
 /** What the page of one product shows and saves. */
@@ -255,6 +269,9 @@ export class AdminProduct {
 
   @ApiProperty({ type: [Colour], description: 'In the order in which the shop shows them.' })
   colours!: Colour[]
+
+  @ApiProperty({ type: AdminFacts })
+  facts!: AdminFacts
 
   @ApiProperty({
     type: [String],

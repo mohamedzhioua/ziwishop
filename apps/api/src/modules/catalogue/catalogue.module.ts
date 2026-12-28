@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 import { PricingModule } from '../pricing/pricing.module.js'
 import { StockModule } from '../stock/stock.module.js'
 import { AdminCategoriesController } from './admin-categories.controller.js'
+import { AdminFactsController } from './admin-facts.controller.js'
 import { AdminPicturesController } from './admin-pictures.controller.js'
 import { AdminProductsController } from './admin-products.controller.js'
 import { AdminSizesController } from './admin-sizes.controller.js'
@@ -9,6 +10,7 @@ import { CatalogueRepository } from './catalogue.repository.js'
 import { CatalogueService } from './catalogue.service.js'
 import { CategoriesRepository } from './categories.repository.js'
 import { CategoriesService } from './categories.service.js'
+import { FactsRepository } from './facts.repository.js'
 import { PictureStore } from './picture-store.js'
 import { PicturesRepository } from './pictures.repository.js'
 import { PicturesService } from './pictures.service.js'
@@ -24,12 +26,14 @@ import { ShopProductsController } from './shop-products.controller.js'
     AdminSizesController,
     AdminCategoriesController,
     AdminPicturesController,
+    AdminFactsController,
   ],
   providers: [
     CatalogueRepository,
     CatalogueService,
     CategoriesRepository,
     CategoriesService,
+    FactsRepository,
     PicturesRepository,
     PicturesService,
     PictureStore,

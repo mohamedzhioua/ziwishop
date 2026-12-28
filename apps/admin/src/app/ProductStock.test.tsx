@@ -35,6 +35,7 @@ const colour = (name: string, ...sizes: string[]): AdminProduct['colours'][numbe
     prices: [],
     forSale: name !== 'Sand',
   })),
+  model: null,
 })
 const kaftan: Omit<AdminProduct, 'stock'> = {
   id: 'id-kaftan',
@@ -43,6 +44,7 @@ const kaftan: Omit<AdminProduct, 'stock'> = {
   texts: names('Kaftan').map((text) => ({ ...text, description: null })),
   colours: [colour('Navy', 'S', 'M'), colour('Sand', 'M'), colour('White')],
   categories: [],
+  facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 }
@@ -82,6 +84,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname, search } = new URL(request.url)
     if (pathname === '/api/admin/sizes') return answer(sizes)
+    if (pathname === '/api/admin/facts') return answer({ fibres: [], countries: [] })
     if (pathname === '/api/admin/categories')
       return answer({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
     if (pathname === '/api/admin/stock/changes') return sendChange(await request.json())

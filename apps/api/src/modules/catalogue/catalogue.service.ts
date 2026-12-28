@@ -25,6 +25,8 @@ import type {
 import { CatalogueRepository, type StoredProduct, type WholeProduct } from './catalogue.repository.js'
 import { CategoriesRepository } from './categories.repository.js'
 import { pathsOf } from './category-tree.js'
+import { adminFacts, shopFacts, wrongFacts, type Model, type SentFacts } from './facts.js'
+import { FactsRepository } from './facts.repository.js'
 import { variantCode } from './variant-code.js'
 
 type Texts<Fields extends string> = Partial<Record<Language, Partial<Record<Fields, string>>>>
@@ -41,8 +43,9 @@ export interface NewColour {
 interface SentProduct {
   version: number
   texts: ProductText[]
-  colours: { id?: string; texts: ColourText[]; variants: SentVariant[] }[]
+  colours: { id?: string; texts: ColourText[]; variants: SentVariant[]; model?: Model }[]
   categories?: string[]
+  facts?: SentFacts
 }
 interface SentVariant {
   id?: string
@@ -64,6 +67,7 @@ export class CatalogueService {
     private readonly categories: CategoriesRepository,
     private readonly pricing: PricingService,
     private readonly stock: StockService,
+    private readonly facts: FactsRepository,
   ) {}
 
   // ---- What the shop and the admin are shown ----
@@ -120,6 +124,8 @@ export class CatalogueService {
     const colours = coloursInShop(product, prices)
     const asked = colours.find((colour) => colour.address === address)
     if (!asked) return null
+    const facts = await this.facts.of(product.id)
+    const model = facts.models.get(asked.id)
 
     const text = new TextsIn(language)
     return {
@@ -130,7 +136,9 @@ export class CatalogueService {
         name: text.required(asked.texts, 'name', '/colour/name'),
         ...priceOf(asked, prices),
         variants: pricedVariants(asked, prices),
+        model: model ? { height: model.height, size: model.size } : null,
       },
+      facts: shopFacts(facts, text.optional(product.texts, 'care', '/facts/care'), language),
       otherColours: colours
         .filter((colour) => colour !== asked)
         .map((colour, at) => ({
@@ -174,6 +182,11 @@ export class CatalogueService {
     if (!product) return null
     const ids = variantIds([product])
     const prices = await this.pricing.pricesInEachCurrency(moment, ids, tx)
+    const facts = await this.facts.of(id, tx)
+    const modelOf = (colourId: string) => {
+      const model = facts.models.get(colourId)
+      return model ? { height: model.height, sizeId: model.sizeId } : null
+    }
     return {
       id,
       version: product.version,
@@ -190,8 +203,10 @@ export class CatalogueService {
           prices: inEachCurrency(prices.get(id)),
           forSale,
         })),
+        model: modelOf(colour.id),
       })),
       categories: product.categories.map(({ categoryId }) => categoryId),
+      facts: adminFacts(facts),
       stock: await this.stock.linesOf(ids, tx),
       currencies: CURRENCIES,
       mainLanguage: MAIN_LANGUAGE,
@@ -225,7 +240,12 @@ export class CatalogueService {
       if (!stored) return null
       if (!raised) throw new Refusal([{ field: '/version', code: 'changed' }])
       if (!namesEachOnce(sent.colours, stored.colours)) throw new Refusal([{ field: '/colours', code: 'changed' }])
-      const wrong = [...(await this.wrongVariants(sent, stored, tx)), ...(await this.wrongCategories(sent, stored, tx))]
+      const sizes = new Set((await this.catalogue.sizes(tx)).map(({ id }) => id))
+      const wrong = [
+        ...(await this.wrongVariants(sent, stored, sizes, tx)),
+        ...(await this.wrongCategories(sent, stored, tx)),
+        ...wrongFacts(sent, await this.facts.of(id, tx), sizes),
+      ]
       if (wrong.length > 0) throw new Refusal(wrong)
 
       await this.catalogue.writeProductTexts(id, sent.texts, tx)
@@ -237,6 +257,8 @@ export class CatalogueService {
       const prices = variants.flatMap(({ prices }, at) => prices.map((price) => ({ variantId: ids[at]!, ...price })))
       await this.pricing.changePrices(prices, now, tx)
       if (sent.categories) await this.catalogue.writeCategories(id, sent.categories, tx)
+      const models = sent.colours.map(({ model }, at) => ({ id: colourIds[at]!, model }))
+      await this.facts.write(id, sent.facts, models, tx)
       // A new colour of a product in the shop is there at once. Any other one waits for the next "show".
       if (stored.isShown) await this.giveAddresses((await this.catalogue.product(id, tx))!, tx)
       return await this.adminProduct(id, now, tx)
@@ -307,8 +329,12 @@ export class CatalogueService {
    * Everything that is wrong with the variants of a save. Each colour names those that it has once, and each of them with
    * its size. One size stands once in a colour, and one code once in the shop.
    */
-  private async wrongVariants(sent: SentProduct, stored: StoredProduct, tx: Transaction): Promise<WrongField[]> {
-    const sizes = new Set((await this.catalogue.sizes(tx)).map(({ id }) => id))
+  private async wrongVariants(
+    sent: SentProduct,
+    stored: StoredProduct,
+    sizes: Set<string>,
+    tx: Transaction,
+  ): Promise<WrongField[]> {
     const own = new Set(variantIds([stored]))
     const codes = sent.colours.flatMap(({ variants }) => variants.map(({ code }) => code))
     const others = (await this.catalogue.variantsWith(codes, tx)).filter(({ id }) => !own.has(id))

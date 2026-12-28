@@ -24,11 +24,12 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has twenty-two **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+**Today** it has twenty-three **routes**. A route is one thing to ask for, with its address. Two say how the API is:
 `GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Two show
 products to the shop: a list, and one. Six are for products in the admin: a list, one, a new one with `POST`, and with `PUT`
 a save, "show" and "hide". Four are for categories: the tree, a new one, a save of one, a save of the order. Two read and
-save the sizes, two change and show the stock. Four are for pictures: the admin sends and takes away, each front gets files.
+save the sizes, two change and show the stock, one has the fibres and countries to choose from. Four are for pictures: one
+comes, one goes, each front gets files.
 
 ## 2. Modules: what each owns and may use
 

@@ -72,6 +72,7 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 | `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels                                  |
 | `too-long`           | The text has more letters than fit in this field                                                                           |
 | `taken`              | Another one has it already, such as the name of a size or the code of a variant                                            |
+| `not-100-percent`    | The shares of a fabric, or of its main lining, do not make 100 together                                                    |
 | `changed`            | It is not what it was when the form was opened. Open it again. For a count of pieces: look at the new number first         |
 | `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                          |
 | `not-enough`         | Fewer pieces are there than should go                                                                                      |

@@ -131,8 +131,8 @@ time do everything needed urself".
     without an API, and a home page that has its menu keeps it when the API goes down. Test: `S1-S7-menu-from-categories`.
 18. **Collections,** made by hand, each with a list page. Done: one product is in two. Test: a case of `D4-categories`.
 19. **Fit, fabric, care, origin and model,** and the fabric of a main lining: as we read the law, France and the United
-    Kingdom ask for it before a purchase (Regulation (EU) 1007/2011, articles 11 and 16). Done: the shares of each fabric
-    make 100; a fact that is missing is not mentioned. Test: `S13-S14-S15-product-facts`.
+    Kingdom ask for it before a purchase (Regulation (EU) 1007/2011, articles 11 and 16). Built. Test:
+    `S13-S14-S15-product-facts`.
 20. **Size guides:** a table of measures for each size, and a product names one. Done: the page shows it in centimetres
     and says that it measures the garment. Test: `S12-D16-size-guide`.
 21. **Facts for search engines.** Done: every address in them opens. Test: `S22-product-facts`; that no price stands there
@@ -284,6 +284,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, 6b: Next.js asks itself in a circle under `127.0.0.1` and answers 500. Start the shop on `localhost`.
 - 2026-12-28, three readers of 6 to 14: a photograph is opened once, five may wait, "Show" names the version it was opened at.
 - 2026-12-28, slice 11: one statement changes the pieces and their history. A key hint would have sent a form half typed.
+- 2026-12-28, slice 19: a save that leaves out the facts is refused. The names of fibres and countries stand in the code.
 
 ## Proof
 

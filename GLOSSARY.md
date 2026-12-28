@@ -15,6 +15,11 @@ One word for one thing, in the code, the admin and the docs.
 | For sale         | A variant that we still sell. A sold-out one is for sale: it has no free piece at the moment.   |
 | Size             | S, M, 42: one list for all products, from small to large. Sold-out sizes stay visible.          |
 | Size guide       | A table of garment measurements for a group of products.                                        |
+| Fabric           | What a product is made of: its fibres, each with its share. The main lining has one of its own. |
+| Fibre            | Wool, cotton, polyester: one of the names that a label may use. The list is in the code.        |
+| Fit              | How a piece sits on the body: slim, regular or relaxed.                                         |
+| Origin           | The country where a piece was made.                                                             |
+| Model            | The person who wears a colour in its pictures: how tall, and in which size.                     |
 | Category         | Where a product sits in the menu: person, then type, then a smaller group.                      |
 | Collection       | A hand-made group of products for a page or a campaign.                                         |
 | Look             | A hand-made set of products worn together ("shop the look").                                    |

@@ -10,6 +10,10 @@ their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, 
 The page of a product follows the concept page. From **ASKET**, seen on 2026-12-26, it takes that each colour has a page of its
 own with the colour in its title.
 
+Its facts stand as on the page of **ASKET**, seen again on 2026-12-28: a line for each, its title where the line starts, the
+value beside it, a hairline between two. There a line opens a panel. Ours stands open, because each value is short. The words
+follow **Zara** in Tunisia and in the Emirates, seen on the same day.
+
 The page that asks for the country follows the one of **NN07**, seen on 2026-12-27: a page of its own at the bare address, a
 photograph with the logo on one side, and beside it a title and plain links, one for each country and language. Its flags are
 left out, because of rules 1 and 2. That each link is written in its own language comes from **Nike**, seen on the same day.

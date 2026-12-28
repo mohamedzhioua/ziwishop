@@ -72,6 +72,13 @@ describe('the tables', { tags: ['database'] }, () => {
     await expect(lost).rejects.toMatchObject({ code: '23503', constraint: 'category_parent_id_fkey' })
   })
 
+  it.each([0, 101])('refuse a share of %i percent', async (percent) => {
+    const fabric = 'fabric (product_id, part, fibre, percent) VALUES ($1, $2, $3, $4)'
+    const share = pool.query(`INSERT INTO ${fabric}`, [product, 'main', 'wool', percent])
+
+    await expect(share).rejects.toMatchObject({ code: '23514' })
+  })
+
   it.each([
     { what: 'an amount that is not a whole number', amount: 19.99, currency: 'EUR', code: '22P02' },
     { what: 'a price without an amount', amount: null, currency: 'EUR', code: '23502' },

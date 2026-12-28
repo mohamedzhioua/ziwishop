@@ -51,7 +51,7 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: who begins the work opens the one `transaction` and hands `tx` on as the last argument. Who was handed a `tx` uses only that one, one query after the other, each with `await`. No `Promise.all`.
 - Here: PostgreSQL 18 on this machine. No account at a database company, no branch of one, and no step of the skill that needs one.
 - Here: a test runs on a real PostgreSQL: a `describe` with the tag `database` that calls `useDatabase()`. Not SQLite, not PGlite.
-- Here: money is a whole number of the smallest coin plus a currency, and only a variant has a price. Only `src/countries.ts` names a country.
+- Here: money is a whole number of the smallest coin plus a currency, and only a variant has a price. Only `src/countries.ts` names a country that we sell in.
 - Here: pieces are promised, and stock goes down, with one SQL statement that has a condition. No `SELECT ... FOR UPDATE`, no read and then write.
 - Here: a migration is a step of its own, never at the start of the API. Ask first before SQL that deletes or rewrites data.
 - Here: only the API opens the database. The fronts never do.

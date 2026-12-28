@@ -25,9 +25,20 @@ export type SentVariant = Omit<Variant, 'prices'> & { prices: SentPrice[] }
  * A colour with its sizes. A new one has no id yet, and is known by its key. `missing` is what the shop still needs of the
  * one that is saved. It only stands on the page.
  */
-export type SentColour = Omit<Colour, 'variants'> & { key?: symbol; missing?: ColourNeed[]; variants: SentVariant[] }
+export type SentColour = Omit<Colour, 'variants' | 'model'> & {
+  key?: symbol
+  missing?: ColourNeed[]
+  variants: SentVariant[]
+  model: SentModel | null
+}
+/** `typed` is the height as somebody wrote it, as long as it is no whole number. */
+export type SentModel = NonNullable<Colour['model']> & { typed?: string }
+type Facts = NonNullable<Body['facts']>
+/** The share of a fibre. `typed` as above. */
+export type SentShare = Facts['fabric'][number] & { typed?: string }
+export type SentFacts = Omit<Facts, 'fabric' | 'lining'> & { fabric: SentShare[]; lining: SentShare[] }
 /** A product as its form holds it, with the version that was opened. One without an id is new. */
-export type SentProduct = Pick<Body, 'texts'> & { colours: SentColour[]; categories: string[] } & (
+export type SentProduct = Pick<Body, 'texts'> & { colours: SentColour[]; categories: string[]; facts?: SentFacts } & (
     { id: string; version: number } | { id?: undefined }
   )
 
@@ -84,8 +95,9 @@ function keep(kept: AdminProduct, client: QueryClient) {
 export const productSave = mutationOptions({
   mutationFn: async (product: SentProduct) => {
     const { id, texts, categories } = product
+    const facts = product.facts && withoutTyped(product.facts)
     // Without what only the form needs.
-    const colours = product.colours.map(({ id, texts, variants }) => ({
+    const colours = product.colours.map(({ id, texts, variants, model }) => ({
       id,
       texts,
       variants: variants.map(({ id, sizeId, code, prices, forSale }) => ({
@@ -95,13 +107,14 @@ export const productSave = mutationOptions({
         prices: prices.map(({ currency, amount }) => ({ currency, amount })),
         forSale,
       })),
+      model: model && { height: model.height, sizeId: model.sizeId },
     }))
     const options = { client: api, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
       ? await adminProductsSave({
           ...options,
           path: { id },
-          body: { version: product.version, texts, colours, categories },
+          body: { version: product.version, texts, colours, categories, facts },
         })
       : await adminProductsAdd({ ...options, body: { texts } })
     return data
@@ -110,6 +123,11 @@ export const productSave = mutationOptions({
   scope: oneByOne,
   networkMode: 'always',
 })
+
+const withoutTyped = (facts: SentFacts): Facts => {
+  const plain = (shares: SentShare[]) => shares.map(({ fibre, percent }) => ({ fibre, percent }))
+  return { ...facts, fabric: plain(facts.fabric), lining: plain(facts.lining) }
+}
 
 /**
  * "Show in the shop" and "Hide". The API keeps the version, so what is typed on the page can still be saved. "Show" sends the

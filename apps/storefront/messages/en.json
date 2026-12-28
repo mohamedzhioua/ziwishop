@@ -27,6 +27,23 @@
     "otherColours": "Other colours",
     "sizes": "Sizes"
   },
+  "Facts": {
+    "title": "Fabric, fit and care",
+    "fit": "Fit",
+    "model": "Model",
+    "fabric": "Fabric",
+    "lining": "Lining",
+    "care": "Care",
+    "origin": "Made in",
+    "wears": "The model is {height} cm tall and wears size {size}.",
+    "share": "{percent} {fibre}",
+    "and": ", "
+  },
+  "Fit": {
+    "slim": "Slim fit",
+    "regular": "Regular fit",
+    "relaxed": "Relaxed fit"
+  },
   "Unavailable": {
     "title": "Page not available",
     "heading": "We cannot show this page right now",

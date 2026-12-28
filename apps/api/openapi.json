@@ -294,6 +294,20 @@
                             "required": ["language", "name"]
                           }
                         },
+                        "model": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "height": { "nullable": true, "type": "integer", "minimum": 50, "maximum": 250 },
+                            "sizeId": {
+                              "nullable": true,
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "required": ["height", "sizeId"]
+                        },
                         "variants": {
                           "maxItems": 100,
                           "type": "array",
@@ -343,6 +357,47 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     }
+                  },
+                  "facts": {
+                    "type": "object",
+                    "properties": {
+                      "fit": { "nullable": true, "type": "string" },
+                      "fabric": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fibre": { "type": "string", "minLength": 1, "maxLength": 40 },
+                            "percent": { "nullable": true, "type": "integer", "minimum": 1, "maximum": 100 }
+                          },
+                          "required": ["fibre", "percent"]
+                        }
+                      },
+                      "lining": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fibre": { "type": "string", "minLength": 1, "maxLength": 40 },
+                            "percent": { "nullable": true, "type": "integer", "minimum": 1, "maximum": 100 }
+                          },
+                          "required": ["fibre", "percent"]
+                        }
+                      },
+                      "care": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                            "text": { "nullable": true, "type": "string", "maxLength": 1000 }
+                          },
+                          "required": ["language", "text"]
+                        }
+                      },
+                      "origin": { "nullable": true, "type": "string" }
+                    },
+                    "required": ["fit", "fabric", "lining", "care", "origin"]
                   }
                 },
                 "required": ["version", "texts", "colours"]
@@ -750,6 +805,23 @@
         "tags": ["AdminPictures"]
       }
     },
+    "/api/admin/facts": {
+      "get": {
+        "operationId": "AdminFacts_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "What staff choose from for the facts of a product: the fibres and the countries, in every language.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FactChoices" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminFacts"]
+      }
+    },
     "/api/admin/stock/changes": {
       "post": {
         "operationId": "AdminStock_change",
@@ -958,6 +1030,14 @@
         },
         "required": ["size", "code", "price"]
       },
+      "ShopModel": {
+        "type": "object",
+        "properties": {
+          "height": { "type": "integer", "example": 178, "description": "In centimetres." },
+          "size": { "type": "string", "example": "S", "description": "The size that the model wears." }
+        },
+        "required": ["height", "size"]
+      },
       "ShopColour": {
         "type": "object",
         "properties": {
@@ -975,9 +1055,48 @@
             "description": "From the smallest size to the largest.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/ShopVariant" }
+          },
+          "model": {
+            "nullable": true,
+            "description": "Who wears this colour in its pictures. Null: not known.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/ShopModel" }]
           }
         },
-        "required": ["address", "name", "lowestPrice", "samePrice", "variants"]
+        "required": ["address", "name", "lowestPrice", "samePrice", "variants", "model"]
+      },
+      "Fit": { "type": "string", "enum": ["slim", "regular", "relaxed"] },
+      "ShopShare": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "wool" },
+          "percent": { "type": "integer", "example": 80, "description": "All shares of one list together make 100." }
+        },
+        "required": ["name", "percent"]
+      },
+      "ShopFacts": {
+        "type": "object",
+        "properties": {
+          "fit": { "nullable": true, "allOf": [{ "$ref": "#/components/schemas/Fit" }] },
+          "fabric": {
+            "description": "What it is made of, the biggest share first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopShare" }
+          },
+          "lining": {
+            "description": "The same of its main lining.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopShare" }
+          },
+          "care": { "type": "string", "nullable": true, "example": "Wash by hand." },
+          "origin": {
+            "type": "string",
+            "nullable": true,
+            "example": "Portugal",
+            "description": "The country where it was made."
+          }
+        },
+        "required": ["fit", "fabric", "lining", "care", "origin"]
       },
       "ColourLink": {
         "type": "object",
@@ -996,6 +1115,7 @@
             "description": "The colour at the address asked for.",
             "allOf": [{ "$ref": "#/components/schemas/ShopColour" }]
           },
+          "facts": { "$ref": "#/components/schemas/ShopFacts" },
           "otherColours": { "type": "array", "items": { "$ref": "#/components/schemas/ColourLink" } },
           "mainLanguage": {
             "description": "The language whose text must always be there.",
@@ -1008,7 +1128,7 @@
             "items": { "type": "string" }
           }
         },
-        "required": ["name", "description", "colour", "otherColours", "mainLanguage", "inMainLanguage"]
+        "required": ["name", "description", "colour", "facts", "otherColours", "mainLanguage", "inMainLanguage"]
       },
       "ProductState": {
         "type": "string",
@@ -1153,6 +1273,18 @@
         },
         "required": ["id", "sizeId", "code", "prices", "forSale"]
       },
+      "Model": {
+        "type": "object",
+        "properties": {
+          "height": { "type": "integer", "example": 178, "description": "In centimetres." },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The size that the model wears, from the shared list."
+          }
+        },
+        "required": ["height", "sizeId"]
+      },
       "Colour": {
         "type": "object",
         "properties": {
@@ -1171,9 +1303,59 @@
             "description": "From the smallest size to the largest.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/Variant" }
+          },
+          "model": {
+            "nullable": true,
+            "description": "Who wears this colour in its pictures. Null: not known.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Model" }]
           }
         },
-        "required": ["id", "missing", "texts", "variants"]
+        "required": ["id", "missing", "texts", "variants", "model"]
+      },
+      "Share": {
+        "type": "object",
+        "properties": {
+          "fibre": { "type": "string", "example": "wool", "description": "A code from `GET /api/admin/facts`." },
+          "percent": { "type": "integer", "example": 80, "description": "All shares of one list together make 100." }
+        },
+        "required": ["fibre", "percent"]
+      },
+      "CareText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "text": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "text"]
+      },
+      "AdminFacts": {
+        "type": "object",
+        "properties": {
+          "fit": { "nullable": true, "allOf": [{ "$ref": "#/components/schemas/Fit" }] },
+          "fabric": {
+            "description": "What it is made of, the biggest share first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Share" }
+          },
+          "lining": {
+            "description": "The same of its main lining.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Share" }
+          },
+          "care": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CareText" }
+          },
+          "origin": {
+            "type": "string",
+            "nullable": true,
+            "example": "PT",
+            "description": "The country where it was made: a code from `GET /api/admin/facts`."
+          }
+        },
+        "required": ["fit", "fabric", "lining", "care", "origin"]
       },
       "StockLine": {
         "type": "object",
@@ -1206,6 +1388,7 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Colour" }
           },
+          "facts": { "$ref": "#/components/schemas/AdminFacts" },
           "categories": {
             "description": "The ids of the categories that staff put it in. It is under those above them as well.",
             "type": "array",
@@ -1226,7 +1409,18 @@
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "state", "texts", "colours", "categories", "stock", "currencies", "mainLanguage"]
+        "required": [
+          "id",
+          "version",
+          "state",
+          "texts",
+          "colours",
+          "facts",
+          "categories",
+          "stock",
+          "currencies",
+          "mainLanguage"
+        ]
       },
       "Size": {
         "type": "object",
@@ -1312,6 +1506,42 @@
         },
         "required": ["id", "width", "height"]
       },
+      "ChoiceName": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "example": "wool" }
+        },
+        "required": ["language", "name"]
+      },
+      "Choice": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string", "example": "wool" },
+          "names": {
+            "description": "One for each language.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChoiceName" }
+          }
+        },
+        "required": ["code", "names"]
+      },
+      "FactChoices": {
+        "type": "object",
+        "properties": {
+          "fibres": {
+            "description": "The fibres that a label may name.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Choice" }
+          },
+          "countries": {
+            "description": "Every country, by its two letters.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Choice" }
+          }
+        },
+        "required": ["fibres", "countries"]
+      },
       "StockLines": {
         "type": "object",
         "properties": { "lines": { "type": "array", "items": { "$ref": "#/components/schemas/StockLine" } } },
@@ -1356,6 +1586,7 @@
           "too-large",
           "too-long",
           "taken",
+          "not-100-percent",
           "changed",
           "not-a-picture",
           "not-enough",

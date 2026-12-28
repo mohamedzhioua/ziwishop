@@ -23,6 +23,7 @@ interface Colour {
   missing: string[]
   texts: Pick<Text, 'language' | 'name'>[]
   variants: Variant[]
+  model: null
 }
 interface Product {
   id: string
@@ -30,6 +31,7 @@ interface Product {
   state: string
   texts: Text[]
   colours: Colour[]
+  facts: object
   currencies: string[]
   mainLanguage: Language
 }
@@ -42,7 +44,16 @@ const texts = (given: Partial<Record<Language, Partial<Text>>>): Text[] =>
 const colour = (names: Partial<Record<Language, string>>) => ({
   texts: LANGUAGES.map((language) => ({ language, name: names[language] ?? null })),
   variants: [],
+  model: null,
 })
+/** Nobody has said anything yet. What a save does with facts stands in product-facts.test.ts. */
+const facts = {
+  fit: null,
+  fabric: [],
+  lining: [],
+  care: LANGUAGES.map((language) => ({ language, text: null })),
+  origin: null,
+}
 const anId = expect.stringMatching(/^[0-9a-f-]{36}$/) as string
 /** What the answer says of each colour without a size. */
 const missing = ['size-for-sale']
@@ -77,6 +88,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       texts: texts({ en: { name: 'Kaftan' } }),
       colours: [],
       categories: [],
+      facts,
       stock: [],
       currencies,
       mainLanguage: 'en',
@@ -111,6 +123,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       }),
       colours: [],
       categories: [],
+      facts,
       stock: [],
       currencies,
       mainLanguage: 'en',
@@ -158,6 +171,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
         texts: named[at],
         colours: [],
         categories: [],
+        facts,
         stock: [],
         currencies,
         mainLanguage: 'en',
@@ -179,6 +193,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
         texts: named[at],
         colours: [],
         categories: [],
+        facts,
         stock: [],
         currencies,
         mainLanguage: 'en',

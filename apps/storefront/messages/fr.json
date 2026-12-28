@@ -27,6 +27,23 @@
     "otherColours": "Autres couleurs",
     "sizes": "Tailles"
   },
+  "Facts": {
+    "title": "Matière, coupe et entretien",
+    "fit": "Coupe",
+    "model": "Mannequin",
+    "fabric": "Matière",
+    "lining": "Doublure",
+    "care": "Entretien",
+    "origin": "Pays de fabrication",
+    "wears": "Le mannequin mesure {height} cm et porte la taille {size}.",
+    "share": "{percent} {fibre}",
+    "and": ", "
+  },
+  "Fit": {
+    "slim": "Coupe ajustée",
+    "regular": "Coupe droite",
+    "relaxed": "Coupe ample"
+  },
   "Unavailable": {
     "title": "Page indisponible",
     "heading": "Cette page est indisponible pour le moment",

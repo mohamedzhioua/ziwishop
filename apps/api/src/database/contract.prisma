@@ -14,12 +14,16 @@ capabilities {
 
 // `version` goes up with each save (docs/adr/0029). `firstShownAt` is written once, when staff show the product for the
 // first time, and stays when they hide it.
+// `origin` is the two letters of a country. This one, `fit` and the fibres of the fabric are checked in the code.
 model Product {
   id           Uuid                @id @default(sql`uuidv7()`)
   version      Int                 @default(1)
   isShown      Boolean             @default(false) @map("is_shown")
   firstShownAt DateTime?           @map("first_shown_at")
+  fit          String?
+  origin       String?
   texts        ProductText[]
+  fabric       Fabric[]
   colours      Colour[]
   categories   ProductInCategory[]
 
@@ -32,23 +36,42 @@ model ProductText {
   language    String
   name        String?
   description String?
+  care        String?
   product     Product @relation(fields: [productId], references: [id], index: false)
 
   @@id([productId, language])
   @@map("product_text")
 }
 
+// The share of one fibre in a `part` of the product: `main`, or `lining` for its main lining. The shares of each part make
+// 100: the API checks that sum.
+model Fabric {
+  productId Uuid    @map("product_id")
+  part      String
+  fibre     String
+  percent   Int
+  product   Product @relation(fields: [productId], references: [id], index: false)
+
+  @@id([productId, part, fibre])
+  @@check(expression: sql`percent BETWEEN 1 AND 100`, name: "fabric_percent")
+  @@map("fabric")
+}
+
 // `place` sorts the colours of a product. Those from before it was here all have 0, and then the oldest comes first.
 // `address` is empty until staff show the product. Then it never changes (docs/adr/0023).
+// The model of its pictures is so many centimetres tall and wears this size. Both are there, or none.
 model Colour {
-  id        Uuid         @id @default(sql`uuidv7()`)
-  productId Uuid         @map("product_id")
-  address   String?      @unique
-  place     Int          @default(0)
-  product   Product      @relation(fields: [productId], references: [id])
-  texts     ColourText[]
-  pictures  Picture[]
-  variants  Variant[]
+  id          Uuid         @id @default(sql`uuidv7()`)
+  productId   Uuid         @map("product_id")
+  address     String?      @unique
+  place       Int          @default(0)
+  modelHeight Int?         @map("model_height")
+  modelSizeId Uuid?        @map("model_size_id")
+  product     Product      @relation(fields: [productId], references: [id])
+  modelSize   Size?        @relation(fields: [modelSizeId], references: [id])
+  texts       ColourText[]
+  pictures    Picture[]
+  variants    Variant[]
 
   @@map("colour")
 }
@@ -70,6 +93,7 @@ model Size {
   name     String    @unique
   place    Int
   variants Variant[]
+  models   Colour[]
 
   @@map("size")
 }

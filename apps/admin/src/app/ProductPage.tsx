@@ -5,12 +5,14 @@ import { useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { wrongFields } from '../lib/wrongFields'
 import { categoriesQuery } from './categoriesQuery'
+import { factsQuery } from './factsQuery'
 import { Form } from './Form'
 import { FormPage } from './FormPage'
 import { languages, type Language } from './languages'
 import { Name } from './Name'
 import { ProductCategories } from './ProductCategories'
 import { ProductColours } from './ProductColours'
+import { ProductFacts } from './ProductFacts'
 import { ProductInShop } from './ProductInShop'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
 import { ProductStock } from './ProductStock'
@@ -27,6 +29,7 @@ export function ProductPage({ id }: { id: string }) {
   const asked = useQuery(productQuery(id))
   const sizes = useQuery(sizesQuery)
   const categories = useQuery(categoriesQuery)
+  const choices = useQuery(factsQuery)
   const product = asked.data
   // The stock stays with what was typed there, while the form above it throws its own away and asks again.
   const [known, setKnown] = useState(product)
@@ -37,13 +40,13 @@ export function ProductPage({ id }: { id: string }) {
     <>
       <FormPage
         title={product ? <Name {...product} /> : t('Product.title')}
-        asked={[asked, sizes, categories]}
+        asked={[asked, sizes, categories, choices]}
         queryKey={productQuery(id).queryKey}
         failed={t('Page.failed')}
       >
         {(openAgain) => {
-          if (!product || !sizes.data || !categories.data) return
-          const { id, version, texts, colours, stock, mainLanguage, currencies } = product
+          if (!product || !sizes.data || !categories.data || !choices.data) return
+          const { id, version, texts, colours, facts, stock, mainLanguage, currencies } = product
           return (
             <>
               {stock.length > 0 && (
@@ -53,7 +56,7 @@ export function ProductPage({ id }: { id: string }) {
               )}
               <Form
                 // Only what a save sends. Whether it is in the shop, and its pieces, can change while somebody types.
-                stored={{ id, version, texts, colours, categories: product.categories }}
+                stored={{ id, version, texts, colours, categories: product.categories, facts }}
                 saving={productSave}
                 onDiscard={openAgain}
                 className="max-w-2xl xl:max-w-248"
@@ -69,6 +72,7 @@ export function ProductPage({ id }: { id: string }) {
                         currencies={currencies}
                         sizes={sizes.data.sizes}
                       />
+                      <ProductFacts {...form} mainLanguage={mainLanguage} choices={choices.data} />
                     </div>
                     <ProductInShop product={product} unsaved={form.unsaved} onOpenNew={openAgain} />
                   </div>

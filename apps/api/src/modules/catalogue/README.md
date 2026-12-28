@@ -11,6 +11,7 @@ shop and to the admin.
 - `./catalogue.service.ts`: `addProduct`, `show` and `addSizes` write inside the transaction of the caller, `newProduct`,
   `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `shopCategory`,
   `shopProduct`, `adminList`, `adminProduct` and `sizeList` read.
+- `GET /api/admin/facts`: the fibres and the countries that staff choose from. They stand in the code, not in the database.
 - `./pictures.service.ts`: `add` puts the bytes of a picture at the end of a colour, `takeAway` takes one away, `file` gives
   one of its four files.
 
@@ -93,6 +94,14 @@ shop and to the admin.
 - One picture is made after the other. Five more may wait, the next one is refused (503). Whose sender has gone meanwhile is
   left out when its turn comes. Each is opened once, and the smaller files come from the widest one. Measured on a busy laptop:
   1.5 seconds for a photograph of 12 million pixels, 4.6 for the worst that is allowed. Every other answer comes meanwhile.
+- **The facts of a product** are its fit, its fabric, that of its main lining, its care and its origin, and the model of each
+  colour. Each may be missing. No product is refused because of one, and "show" asks for none of them.
+- A save brings all facts together. One that does not speak of them, or not of the model of a colour, is refused with
+  `missing` when something is stored there: it was forgotten. An empty one takes away what was there.
+- **A fabric** names each fibre once, with a whole share from 1 to 100. Together they make 100, or the save is refused at
+  `/facts/fabric` or `/facts/lining` with `not-100-percent`. A front gets the biggest share first.
+- **A fibre is a code from `fibres.ts`, a country two letters from `origins.ts`.** Their names in three languages come from
+  there too, so both fronts say the same. A code that is in use is never taken out of these lists.
 - A price is asked from `pricing` and the pieces from `stock`, never read from their tables.
 - A variant gets its stock line, with 0 pieces, in the save that adds it: `writeVariants` in the service, for the form and for
   the command. No other save touches the stock. `adminProduct` shows the pieces beside the colours, the shop never does.
@@ -113,5 +122,6 @@ shop and to the admin.
 - **"no size ... in the list of sizes"**: the size has to be in the shared list first.
 - **"... is no code for a variant"**: it has a space or another sign that no code has. The word of `database:fill` becomes a
   part of each code. Nothing is written.
+- **"... is no fibre of the list"**: a code was taken out of `fibres.ts` while a product still had it. Put it back.
 - **`not-a-picture` for a photograph that opens on a computer**: it is of another kind that calls itself a JPEG, such as a
   HEIC of an iPhone, or a part of it is missing. The log has the reason: "A picture was refused: ...".

@@ -80,6 +80,17 @@ export type ShopVariant = {
   price: Money
 }
 
+export type ShopModel = {
+  /**
+   * In centimetres.
+   */
+  height: number
+  /**
+   * The size that the model wears.
+   */
+  size: string
+}
+
 export type ShopColour = {
   address: string
   name: string
@@ -95,6 +106,37 @@ export type ShopColour = {
    * From the smallest size to the largest.
    */
   variants: Array<ShopVariant>
+  /**
+   * Who wears this colour in its pictures. Null: not known.
+   */
+  model: ShopModel | null
+}
+
+export type Fit = 'slim' | 'regular' | 'relaxed'
+
+export type ShopShare = {
+  name: string
+  /**
+   * All shares of one list together make 100.
+   */
+  percent: number
+}
+
+export type ShopFacts = {
+  fit: Fit | null
+  /**
+   * What it is made of, the biggest share first.
+   */
+  fabric: Array<ShopShare>
+  /**
+   * The same of its main lining.
+   */
+  lining: Array<ShopShare>
+  care: string | null
+  /**
+   * The country where it was made.
+   */
+  origin: string | null
 }
 
 export type ColourLink = {
@@ -109,6 +151,7 @@ export type ShopProduct = {
    * The colour at the address asked for.
    */
   colour: ShopColour
+  facts: ShopFacts
   otherColours: Array<ColourLink>
   /**
    * The language whose text must always be there.
@@ -234,6 +277,17 @@ export type Variant = {
   forSale: boolean
 }
 
+export type Model = {
+  /**
+   * In centimetres.
+   */
+  height: number
+  /**
+   * The size that the model wears, from the shared list.
+   */
+  sizeId: string
+}
+
 export type Colour = {
   id: string
   /**
@@ -248,6 +302,46 @@ export type Colour = {
    * From the smallest size to the largest.
    */
   variants: Array<Variant>
+  /**
+   * Who wears this colour in its pictures. Null: not known.
+   */
+  model: Model | null
+}
+
+export type Share = {
+  /**
+   * A code from `GET /api/admin/facts`.
+   */
+  fibre: string
+  /**
+   * All shares of one list together make 100.
+   */
+  percent: number
+}
+
+export type CareText = {
+  language: Language
+  text: string | null
+}
+
+export type AdminFacts = {
+  fit: Fit | null
+  /**
+   * What it is made of, the biggest share first.
+   */
+  fabric: Array<Share>
+  /**
+   * The same of its main lining.
+   */
+  lining: Array<Share>
+  /**
+   * One for each language, also where the text is missing.
+   */
+  care: Array<CareText>
+  /**
+   * The country where it was made: a code from `GET /api/admin/facts`.
+   */
+  origin: string | null
 }
 
 export type StockLine = {
@@ -276,6 +370,7 @@ export type AdminProduct = {
    * In the order in which the shop shows them.
    */
   colours: Array<Colour>
+  facts: AdminFacts
   /**
    * The ids of the categories that staff put it in. It is under those above them as well.
    */
@@ -352,6 +447,30 @@ export type AdminPicture = {
   height: number
 }
 
+export type ChoiceName = {
+  language: Language
+  name: string
+}
+
+export type Choice = {
+  code: string
+  /**
+   * One for each language.
+   */
+  names: Array<ChoiceName>
+}
+
+export type FactChoices = {
+  /**
+   * The fibres that a label may name.
+   */
+  fibres: Array<Choice>
+  /**
+   * Every country, by its two letters.
+   */
+  countries: Array<Choice>
+}
+
 export type StockLines = {
   lines: Array<StockLine>
 }
@@ -395,6 +514,7 @@ export type FieldCode =
   | 'too-large'
   | 'too-long'
   | 'taken'
+  | 'not-100-percent'
   | 'changed'
   | 'not-a-picture'
   | 'not-enough'
@@ -657,6 +777,10 @@ export type AdminProductsSaveData = {
         language: 'ar' | 'fr' | 'en'
         name: string | null
       }>
+      model?: {
+        height: number | null
+        sizeId: string | null
+      } | null
       variants: Array<{
         id?: string
         sizeId: string
@@ -669,6 +793,22 @@ export type AdminProductsSaveData = {
       }>
     }>
     categories?: Array<string>
+    facts?: {
+      fit: string | null
+      fabric: Array<{
+        fibre: string
+        percent: number | null
+      }>
+      lining: Array<{
+        fibre: string
+        percent: number | null
+      }>
+      care: Array<{
+        language: 'ar' | 'fr' | 'en'
+        text: string | null
+      }>
+      origin: string | null
+    }
   }
   path: {
     id: string
@@ -1012,6 +1152,31 @@ export type AdminPicturesFileResponses = {
 }
 
 export type AdminPicturesFileResponse = AdminPicturesFileResponses[keyof AdminPicturesFileResponses]
+
+export type AdminFactsListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/facts'
+}
+
+export type AdminFactsListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminFactsListError = AdminFactsListErrors[keyof AdminFactsListErrors]
+
+export type AdminFactsListResponses = {
+  /**
+   * What staff choose from for the facts of a product: the fibres and the countries, in every language.
+   */
+  200: FactChoices
+}
+
+export type AdminFactsListResponse = AdminFactsListResponses[keyof AdminFactsListResponses]
 
 export type AdminStockChangeData = {
   body:

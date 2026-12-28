@@ -141,6 +141,34 @@
     "empty": "Aucun mouvement pour l’instant.",
     "close": "Fermer"
   },
+  "Model": {
+    "title": "Mannequin sur les photos",
+    "height": "Mesure, en cm",
+    "size": "Porte la taille",
+    "notAHeight": "Écrivez un nombre entier de centimètres, par exemple 178."
+  },
+  "Facts": {
+    "title": "Matière, coupe et entretien",
+    "about": "La boutique affiche ce qui est rempli ici et ne dit rien du reste.",
+    "fit": "Coupe",
+    "fabric": "Matière",
+    "lining": "Doublure principale",
+    "care": "Entretien",
+    "origin": "Pays de fabrication",
+    "fibre": "Fibre {place}",
+    "percent": "Part de la fibre {place} en pourcentage",
+    "chooseFibre": "Choisir une fibre",
+    "fibreTwice": "Cette fibre est déjà dans la liste.",
+    "notAShare": "Écrivez un nombre entier de 1 à 100.",
+    "remove": "Retirer la fibre {place}",
+    "add-fabric": "Ajouter une fibre",
+    "add-lining": "Ajouter une fibre de la doublure"
+  },
+  "Fit": {
+    "slim": "Ajustée",
+    "regular": "Droite",
+    "relaxed": "Ample"
+  },
   "List": {
     "loading": "Chargement…",
     "failed": "Cette liste n’a pas pu être chargée.",
@@ -174,6 +202,7 @@
     "too-large": "Cette valeur est trop grande.",
     "too-long": "Cette valeur est trop longue.",
     "taken": "Cette valeur est déjà utilisée.",
+    "not-100-percent": "Le total des parts doit faire 100 %.",
     "changed": "Cette valeur a changé depuis que vous avez ouvert la page.",
     "not-a-picture": "Ce fichier n’est pas une image lisible (JPEG, PNG ou WebP).",
     "not-enough": "Il y a moins de pièces que cela.",
