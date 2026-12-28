@@ -3,7 +3,7 @@ import Image from 'next/image'
 
 import { heroPhoto } from '@/content/sample'
 
-// This page has no changing part: another first word of the address is a page that does not exist.
+// This page has no changing part: another country or language is a page that does not exist.
 export const dynamicParams = false
 
 export default function HomePage() {

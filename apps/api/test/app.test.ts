@@ -67,6 +67,7 @@ describe('error answers', () => {
     [400, 'is half a JSON', 'application/json', '{"sizes": ['],
     [413, 'is over 1 MB', 'application/json', JSON.stringify({ sizes: 'x'.repeat(1024 * 1024) })],
     [415, 'is no JSON', 'application/xml', '<sizes/>'],
+    [415, 'is a picture, which only the route for pictures takes', 'image/jpeg', 'a picture'],
   ])('answers %i as problem+json when the body %s', async (status, _, type, payload) => {
     await start()
     const answer = await app.inject({

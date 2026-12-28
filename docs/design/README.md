@@ -10,13 +10,18 @@ their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, 
 The page of a product follows the concept page. From **ASKET**, seen on 2026-12-26, it takes that each colour has a page of its
 own with the colour in its title.
 
+The page that asks for the country follows the one of **NN07**, seen on 2026-12-27: a page of its own at the bare address, a
+photograph with the logo on one side, and beside it a title and plain links, one for each country and language. Its flags are
+left out, because of rules 1 and 2. That each link is written in its own language comes from **Nike**, seen on the same day.
+
 ## The rules
 
 1. The page has almost no colour. The photographs bring the colour.
 2. Two typefaces, two more for Arabic, and one green. No other colour in the page.
 3. Small text, large pictures from edge to edge, hairline gaps. No cards, no shadows, no rounded boxes.
 4. Under each photo: the name where the line starts, the price where it ends (left and right in French and English, turned around in Arabic).
-5. Nothing covers the page when someone arrives: no country question, no newsletter window.
+5. Nothing covers the page when someone arrives: no country question, no newsletter window. The country is asked on a page of
+   its own at `/`, never over another page.
 6. Quiet motion. Every action works with the keyboard. Motion stops for people who ask for less motion.
 7. Design for the phone first.
 
@@ -41,9 +46,9 @@ own with the colour in its title.
 
 The values live in one place in the code: `apps/storefront/src/app/globals.css`.
 
-Libre Caslon and Instrument Sans have no Arabic letters, so Arabic pages carry two more typefaces, and only they load
-them. The two stand in front: behind each typeface Next.js puts a stand-in from the reader's device that has Arabic letters
-too, and would win (seen on 2026-12-25).
+Libre Caslon and Instrument Sans have no Arabic letters, so Arabic pages and the Arabic words of `/` carry two more
+typefaces, and no other page loads them. The two stand in front: behind each typeface Next.js puts a stand-in from the
+reader's device that has Arabic letters too, and would win (seen on 2026-12-25).
 
 ## Photographs
 

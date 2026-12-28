@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { categoriesQuery } from '../app/categoriesQuery'
 import { ProductPage } from '../app/ProductPage'
 import { productQuery } from '../app/productQuery'
 import { sizesQuery } from '../app/sizesQuery'
@@ -7,6 +8,7 @@ export const Route = createFileRoute('/products_/$id')({
   loader: ({ context, params }) => {
     void context.queryClient.prefetchQuery(productQuery(params.id))
     void context.queryClient.prefetchQuery(sizesQuery)
+    void context.queryClient.prefetchQuery(categoriesQuery)
   },
   component: function Product() {
     const { id } = Route.useParams()

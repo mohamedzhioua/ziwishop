@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { PlannedPage } from '../app/PlannedPage'
+import { ContentPage } from '../app/ContentPage'
 
 export const Route = createFileRoute('/content')({
-  component: () => <PlannedPage path="/content" />,
+  component: ContentPage,
 })

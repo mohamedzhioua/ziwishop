@@ -26,7 +26,7 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: Fastify, not Express. Look up what the Fastify adapter does before you copy an example.
 - Here: errors leave through `src/problem-details.ts` only. Write no other filter. Test a wrong body or parameter before you rely on it: the filter reads `exception.message`, and a check of Nest may put its list of faults somewhere else.
 - Here: a rule that says no throws a `Refusal` with every field that is wrong (decision 0029).
-- Here: zod checks what comes in: `@Query({ schema })`, `@Param({ schema })` and `@Body({ schema })`, each with an object, so that a wrong value is named, with the pieces of `src/check-values.ts`. The text of an error in a schema is a code of the closed list `FIELD_CODES`. No class-validator, no class-transformer.
+- Here: zod checks what comes in: `@Query({ schema })`, `@Param({ schema })` and `@Body({ schema })`, each with an object, so that a wrong value is named, with the pieces of `src/check-values.ts`. The text of an error in a schema is a code of the closed list `FIELD_CODES`. No class-validator, no class-transformer. A picture is the whole body of one request, as its bytes (decision 0028): no `@fastify/multipart`, no `@nestjs/storage`.
 - Here: a list has a page, a size and a total, not a cursor: the shop and the admin show counts (decision 0024).
 - Here: pipes, guards and filters are bound in `src/create-app.ts` or in the module, not in `src/main.ts`: the tests and the contract writer never run `main.ts`.
 - Here: settings come from `src/config.ts` only. No `@nestjs/config`, no `process.env` anywhere else.
@@ -45,12 +45,13 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: the client is made in `src/database/database.ts` only. `prisma.config.ts` reads no setting; every database but the local one gets `--db`. No `.env`, no `dotenv`.
 - Here: the database makes each id: ``@default(sql`uuidv7()`)``, never `@onCreate`.
 - Here: a save for a route goes through `save()` of `src/database/database.ts`: what PostgreSQL refuses because of another save is done again.
-- Here: what has a form of its own keeps a version (decision 0029). The save of one thing, such as a product, raises it before anything else, with one statement that compares and raises: `raiseVersion` of the catalogue. All that a rule reads of that thing is read after it, so it is what the save before wrote.
+- Here: what has a form of its own keeps a version (decision 0029). The save of one thing, such as a product, raises it before anything else, with one statement that compares and raises: `raiseVersion` of the catalogue. All that a rule reads of that thing is read after it, so it is what the save before wrote. An action beside the form, such as "show", only takes the row and leaves the version: a raised one would refuse the next save of whoever pressed it. "Show" compares it, because the addresses that it makes last.
 - Here: in a list that is saved whole, such as the sizes, each row keeps a version, and only a row that changes is raised. No version covers the list itself, so every save of it asks `save()` for `Serializable`: PostgreSQL compares only such saves with each other.
+- Here: every save of a category first locks their table, then reads the tree: `change` in `categories.service.ts`. Two moves that are each right can together make a circle, and no version shows it.
 - Here: who begins the work opens the one `transaction` and hands `tx` on as the last argument. Who was handed a `tx` uses only that one, one query after the other, each with `await`. No `Promise.all`.
 - Here: PostgreSQL 18 on this machine. No account at a database company, no branch of one, and no step of the skill that needs one.
 - Here: a test runs on a real PostgreSQL: a `describe` with the tag `database` that calls `useDatabase()`. Not SQLite, not PGlite.
-- Here: money is a whole number of the smallest coin plus a currency, and only a variant has a price.
+- Here: money is a whole number of the smallest coin plus a currency, and only a variant has a price. Only `src/countries.ts` names a country.
 - Here: pieces are promised, and stock goes down, with one SQL statement that has a condition. No `SELECT ... FOR UPDATE`, no read and then write.
 - Here: a migration is a step of its own, never at the start of the API. Ask first before SQL that deletes or rewrites data.
 - Here: only the API opens the database. The fronts never do.

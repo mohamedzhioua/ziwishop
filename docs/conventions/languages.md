@@ -9,8 +9,8 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
 | -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
 | The texts, one file per language | `apps/storefront/messages/`                                   | `apps/admin/src/messages/`                                    |
 | The languages and their reading  | `apps/storefront/src/i18n/routing.ts`                         | `apps/admin/src/app/languages.ts`                             |
-| Which language a person gets     | The first word of the address; without one, the browser's own | The one chosen in this browser before, else the browser's own |
-| When a browser asks for no known | English                                                       | English                                                       |
+| Which language a person gets     | The one in the address, behind the country. "/" asks for both | The one chosen in this browser before, else the browser's own |
+| When a browser asks for no known | No browser is asked                                           | English                                                       |
 
 ## Rules
 
@@ -23,7 +23,8 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
 - A word that follows a number uses the plural form of the message format: `{count, plural, one {# piece} other {# pieces}}`.
   French has three such forms and Arabic six: [the list](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html).
 - Dates, numbers and money are written by `useFormatter` of the same package, never put together by hand. All three
-  languages show the digits 0 to 9.
+  languages show the digits 0 to 9. The shop front writes them as the country does: `199,000 DT` in `fr-TN`, `59,90 €` in
+  `fr-FR`.
 - An error of the API is said in our own words, chosen by its `status` and `type`
   ([problem codes](../reference/problem-codes.md)).
 - The names and texts of products are not in these files. They come from the database, once per language (D23).
@@ -49,7 +50,8 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
 - Arabic turns the page around. Only `start` and `end` turn with it: [styling](styling.md).
 - Words on a photograph stand where the photograph has room, on the same side in all three languages. Only there does a
   page say left or right.
-- The name of a language is written in that language and carries its `lang`.
+- The name of a language is written in that language and carries its `lang`. So is the name of a country in the list of
+  countries. It comes from the same data as the prices (`Intl.DisplayNames`), not from the files above.
 
 ## Who checks
 

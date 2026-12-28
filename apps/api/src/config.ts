@@ -1,3 +1,5 @@
+import { accessSync, constants, existsSync, statSync } from 'node:fs'
+import path from 'node:path'
 import { z } from 'zod'
 
 function isWebOrigin(value: string): boolean {
@@ -10,6 +12,23 @@ function isDatabaseAddress(value: string): boolean {
   const { hostname, pathname } = new URL(value)
   return hostname !== '' && pathname.length > 1
 }
+
+/** The path is the same from `src/` and from `dist/`, wherever the API was started. */
+const seenFromTheApp = (folder: string) => path.resolve(import.meta.dirname, '..', folder)
+
+/** A folder that the API can write into, or a place where it can make one. This only looks and makes nothing. */
+function canHoldFiles(folder: string): boolean {
+  const above = path.dirname(folder)
+  if (!existsSync(folder)) return above !== folder && canHoldFiles(above)
+  try {
+    accessSync(folder, constants.W_OK)
+    return statSync(folder).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+const noFolder = { error: 'must be a folder that the API can write into, or a place where it can make one' }
 
 /** Every environment variable the API reads. Nothing else reads `process.env`. */
 export const envSchema = z.object({
@@ -32,15 +51,17 @@ export const envSchema = z.object({
         }),
       ),
     ),
-  // The one currency of the shop, until question Q1 names the first country.
-  CURRENCY: z
-    .string()
-    .regex(/^[A-Z]{3}$/, { error: 'must be three capital letters, such as EUR' })
-    .default('EUR'),
   // The database of `compose.yaml`, which only this machine reaches.
   DATABASE_URL: z.string().default('postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi').refine(isDatabaseAddress, {
     error: 'must be a whole address, with the host and the name of the database, that begins with postgresql://',
   }),
+  // The files of the pictures (docs/adr/0028). The first picture makes the folder.
+  PICTURES_DIR: z
+    .string()
+    .min(1, noFolder)
+    .default('pictures')
+    .transform(seenFromTheApp)
+    .refine(canHoldFiles, noFolder),
 })
 
 export type Config = z.infer<typeof envSchema>

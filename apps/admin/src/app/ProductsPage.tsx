@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import type { AdminProductList, ColourText, Language, ProductText } from '@ziwishop/api-client'
+import type { AdminProductList, ColourText, Language } from '@ziwishop/api-client'
 import { useFormatter, useLocale, useTranslations } from 'use-intl'
 import { priceText } from '../lib/price'
 import { wrongFields } from '../lib/wrongFields'
-import { languages } from './languages'
+import { MissingTexts } from './MissingTexts'
 import { Name } from './Name'
+import { ProductState } from './ProductState'
 import { productsQuery } from './productsQuery'
 
 export function ProductsPage({ page }: { page: number }) {
@@ -76,10 +77,11 @@ const cell = 'px-2 py-2 md:px-4'
 
 function ProductTable({ list: { products, mainLanguage } }: { list: AdminProductList }) {
   const t = useTranslations('Products')
+  const variantWords = useTranslations('Variants')
   const format = useFormatter()
 
   return (
-    <div className="rounded border border-line bg-panel">
+    <div className="@container rounded border border-line bg-panel">
       <table aria-labelledby="products" className="w-full">
         <thead className="text-ink-soft">
           <tr>
@@ -97,13 +99,17 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
             </th>
           </tr>
         </thead>
-        {products.map(({ id, texts, colours }) => (
+        {products.map(({ id, state, texts, colours }) => (
           <tbody key={id} className="align-top">
             <tr className="border-t border-line bg-page">
               <th scope="rowgroup" colSpan={4} className={`${cell} text-start font-semibold`}>
-                <Link to="/products/$id" params={{ id }} className={`${link} wrap-anywhere`}>
-                  <Name texts={texts} mainLanguage={mainLanguage} />
-                </Link>
+                {/* However long these texts are, the widths of the columns come from the rows below. */}
+                <div className="flex flex-wrap items-center justify-end gap-x-4 text-end contain-inline-size">
+                  <Link to="/products/$id" params={{ id }} className={`${link} me-auto text-start wrap-anywhere`}>
+                    <Name texts={texts} mainLanguage={mainLanguage} />
+                  </Link>
+                  <ProductState state={state} colours={colours} />
+                </div>
                 <MissingTexts texts={texts} />
               </th>
             </tr>
@@ -118,7 +124,7 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
                   </td>
                 </tr>
               ) : (
-                variants.map(({ id, size, code, price }, at) => (
+                variants.map(({ id, size, code, prices, forSale }, at) => (
                   <tr key={id} className="border-t border-line">
                     {at === 0 && (
                       <th scope="row" rowSpan={variants.length} className={`${cell} text-start font-normal`}>
@@ -128,9 +134,18 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
                     <td className={cell}>{size}</td>
                     <td className={`${cell} wrap-anywhere`}>
                       <span dir="ltr">{code}</span>
+                      {!forSale && <span className="block text-ink-soft">{variantWords('noLongerSold')}</span>}
                     </td>
                     <td className={`${cell} text-end whitespace-nowrap tabular-nums`}>
-                      {price ? priceText(format, price) : <span className="text-waiting">{t('noPrice')}</span>}
+                      {prices.map(({ currency, amount }) => (
+                        <span key={currency} className="block @2xl:inline-block @2xl:w-28">
+                          {amount === null ? (
+                            <span className="text-waiting">{t('noPrice', { currency })}</span>
+                          ) : (
+                            priceText(format, { amount, currency })
+                          )}
+                        </span>
+                      ))}
                     </td>
                   </tr>
                 ))
@@ -140,24 +155,6 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
         ))}
       </table>
     </div>
-  )
-}
-
-/** The languages in which the name or the description of a product is missing. */
-function MissingTexts({ texts }: { texts: ProductText[] }) {
-  const t = useTranslations('Products')
-  const missing = texts.filter(({ name, description }) => !name || !description)
-  if (missing.length === 0) return null
-
-  return (
-    <p className="flex flex-wrap gap-x-2 pb-2 font-normal text-waiting">
-      <span>{t('missingTexts')}</span>
-      {missing.map(({ language }) => (
-        <span key={language} lang={language}>
-          {languages[language].name}
-        </span>
-      ))}
-    </p>
   )
 }
 

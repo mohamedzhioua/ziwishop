@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Database } from '../src/database/database.js'
 import { fillIn } from '../src/fill-in.js'
 import { PricingService, type NewPrice } from '../src/modules/pricing/pricing.service.js'
-import { plainProduct, startApp } from './support/app.js'
+import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 const january = new Date('2030-01-01T09:00:00Z')
@@ -31,15 +31,16 @@ describe('the price of a variant', { tags: ['database'] }, () => {
     )
     return rows[0]!.id
   }
-  const set = (now: Date, ...prices: Omit<NewPrice, 'currency'>[]) =>
+  /** In euros, when nothing else is said. */
+  const set = (now: Date, ...prices: (Omit<NewPrice, 'currency'> & { currency?: string })[]) =>
     app.get(Database).client.transaction((tx) =>
       pricing.setPrices(
-        prices.map((price) => ({ ...price, currency: 'EUR' })),
+        prices.map((price) => ({ currency: 'EUR', ...price })),
         now,
         tx,
       ),
     )
-  const at = async (moment: Date, id: string) => (await pricing.pricesAt(moment, [id])).get(id)?.amount
+  const at = async (moment: Date, id: string) => (await pricing.pricesAt('EUR', moment, [id])).get(id)?.amount
 
   it('is the row with the latest start that has begun, and the old row stays', async () => {
     const id = await variant()
@@ -76,7 +77,7 @@ describe('the price of a variant', { tags: ['database'] }, () => {
     await set(january, { variantId: one, amount: 100 }, { variantId: two, amount: 200 })
     await set(february, { variantId: one, amount: 150 })
 
-    const prices = await pricing.pricesAt(march, [one, two, none])
+    const prices = await pricing.pricesAt('EUR', march, [one, two, none])
     expect(prices).toEqual(
       new Map([
         [one, { amount: 150, currency: 'EUR' }],
@@ -85,26 +86,29 @@ describe('the price of a variant', { tags: ['database'] }, () => {
     )
   })
 
-  it('is not there when the shop has another currency by now, and the old row stays', async () => {
-    const id = await variant()
-    await set(january, { variantId: id, amount: 5900 })
-    const dinars = await startApp({ DATABASE_URL: database.url, CURRENCY: 'TND' })
-    try {
-      const inDinars = dinars.get(PricingService, { strict: false })
-      expect(await inDinars.pricesAt(march, [id])).toEqual(new Map())
-      const price = { variantId: id, amount: 199_000, currency: 'TND' }
-      await dinars.get(Database).client.transaction((tx) => inDinars.setPrices([price], february, tx))
+  it('is found in each currency by itself, whatever starts or changes in another one', async () => {
+    const [one, two, none] = [await variant(), await variant(), await variant()]
+    await set(january, { variantId: one, amount: 5900 }, { variantId: one, amount: 199_000, currency: 'TND' })
+    await set(february, { variantId: one, amount: 6500 }, { variantId: two, amount: 4900, currency: 'GBP' })
 
-      expect((await inDinars.pricesAt(march, [id])).get(id)).toEqual({ amount: 199_000, currency: 'TND' })
-      expect(await at(march, id)).toBe(5900)
-    } finally {
-      await dinars.close()
-    }
+    const inEach = (moment: Date) => pricing.pricesInEachCurrency(moment, [one, two, none])
+    expect(await inEach(january)).toEqual(new Map([[one, { TND: 199_000, EUR: 5900 }]]))
+    expect(await inEach(march)).toEqual(
+      new Map([
+        [one, { TND: 199_000, EUR: 6500 }],
+        [two, { GBP: 4900 }],
+      ]),
+    )
+    // The shop of a country asks for one of them.
+    expect(await pricing.pricesAt('EUR', march, [one, two])).toEqual(
+      new Map([[one, { amount: 6500, currency: 'EUR' }]]),
+    )
   })
 
   it.each([
-    { what: 'another currency', price: { amount: 100, currency: 'USD' }, why: /must be in EUR, not in USD/ },
+    { what: 'another currency', price: { amount: 100, currency: 'USD' }, why: /in TND, EUR, GBP, not 100 USD/ },
     { what: 'a part of a coin', price: { amount: 19.99, currency: 'EUR' }, why: /whole number/ },
+    { what: 'a price of 0', price: { amount: 0, currency: 'EUR' }, why: /at least 1, .* not 0 EUR/ },
     { what: 'an amount below zero', price: { amount: -1, currency: 'EUR' }, why: /whole number/ },
     { what: 'a start in the past', price: { amount: 100, currency: 'EUR', holdsFrom: january }, why: /future/ },
     { what: 'a start at this moment', price: { amount: 100, currency: 'EUR', holdsFrom: february }, why: /future/ },
@@ -133,7 +137,7 @@ describe('a price that has not begun', { tags: ['database'] }, () => {
     const texts = (name: string) => ({ en: { name } })
     const colour = (name: string, ...sizes: string[]) => ({
       texts: texts(name),
-      variants: sizes.map((size) => ({ size, code: `SHIRT-${name}-${size}`, amount: 3000 })),
+      variants: sizes.map((size) => ({ size, code: `SHIRT-${name}-${size}`, prices: inEachCurrency(3000) })),
     })
     await fillIn(app, plainProduct('Shirt', { colours: [colour('Red', 'S', 'M'), colour('Blue', 'S')] }))
     await fillIn(app, plainProduct('Hidden'))
@@ -141,14 +145,18 @@ describe('a price that has not begun', { tags: ['database'] }, () => {
     const later = `UPDATE price SET holds_from = now() + interval '1 day' FROM variant v WHERE variant_id = v.id AND v.code = ANY($1)`
     await database.pool.query(later, [['SHIRT-RED-M', 'SHIRT-BLUE-S', 'HIDDEN-NAVY-M']])
 
-    const red = await app.inject('/api/shop/products/shirt-red?language=en')
+    const red = await app.inject('/api/shop/products/shirt-red?country=fr&language=en')
     expect(red.json()).toMatchObject({ colour: { variants: [{ size: 'S' }] }, otherColours: [] })
     expect(red.json<{ colour: { variants: unknown[] } }>().colour.variants).toHaveLength(1)
-    expect((await app.inject('/api/shop/products/shirt-blue?language=en')).statusCode).toBe(404)
+    expect((await app.inject('/api/shop/products/shirt-blue?country=fr&language=en')).statusCode).toBe(404)
 
-    const list = (await app.inject('/api/shop/products?language=en')).json<{ total: number; products: unknown[] }>()
+    const list = (await app.inject('/api/shop/products?country=fr&language=en')).json<{
+      total: number
+      products: unknown[]
+    }>()
     expect(list).toMatchObject({ total: 1, products: [{ name: 'Shirt', colours: [{ address: 'shirt-red' }] }] })
     const admin = (await app.inject('/api/admin/products')).json<{ products: { colours: unknown[] }[] }>()
-    expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'HIDDEN-NAVY-M', price: null }] }] })
+    const none = ['TND', 'EUR', 'GBP'].map((currency) => ({ currency, amount: null }))
+    expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'HIDDEN-NAVY-M', prices: none }] }] })
   })
 })

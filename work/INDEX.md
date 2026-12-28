@@ -28,11 +28,12 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 - Plan [10: The check on GitHub, and the plan for our server](plans/done/10-devops-base.md)
 - Plan [11: One structure, the missing pages, and releases](plans/done/11-structure-and-releases.md)
 - Ticket [001: Files the safety guard did not let the agents write](tickets/done/001-guarded-files.md)
+- Ticket [004: one word from the owner, and the work goes on](tickets/done/004-build-next.md)
 
 ## Needs
 
 - Built, with a test: S21, S22, D22, R1, R4.
-- In a ticket or a plan: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, B1, B2, B3, B4, B5, B6, B7, B8, B9, A1, A2, A3, A4, A5, A6, A7, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, R2, R3, R5, R6, R7, R8.
+- In a ticket or a plan: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S23, B1, B2, B3, B4, B5, B6, B7, B8, B9, A1, A2, A3, A4, A5, A6, A7, A8, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, R2, R3, R5, R6, R7, R8.
 - On the roadmap: none.
 - Only in a decision, nothing built or planned: none.
 - Named nowhere: none.

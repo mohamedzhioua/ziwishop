@@ -40,6 +40,12 @@
         "operationId": "ShopProducts_list",
         "parameters": [
           {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
             "name": "language",
             "required": true,
             "in": "query",
@@ -60,7 +66,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The products that have a price today.",
+            "description": "The products in the shop of the country.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopProductList" } } }
           },
           "default": {
@@ -76,6 +82,12 @@
         "operationId": "ShopProducts_one",
         "parameters": [
           { "name": "address", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
           {
             "name": "language",
             "required": true,
@@ -94,6 +106,39 @@
           }
         },
         "tags": ["ShopProducts"]
+      }
+    },
+    "/api/shop/pictures/{id}/{width}.webp": {
+      "get": {
+        "operationId": "ShopPictures_file",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "width",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string", "enum": ["400", "800", "1200", "1600"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One of the four files of a picture. It never changes, so a browser may keep it for a year.",
+            "content": { "image/webp": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopPictures"]
       }
     },
     "/api/admin/products": {
@@ -115,7 +160,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Every product, also one without a price.",
+            "description": "Every product, also one that is not in the shop.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProductList" } } }
           },
           "default": {
@@ -155,7 +200,7 @@
         },
         "responses": {
           "201": {
-            "description": "The new product. The shop does not show it yet.",
+            "description": "The new product. It is not in the shop yet.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
           },
           "default": {
@@ -214,7 +259,7 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 },
                   "texts": {
                     "type": "array",
                     "items": {
@@ -228,6 +273,7 @@
                     }
                   },
                   "colours": {
+                    "maxItems": 50,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -249,6 +295,7 @@
                           }
                         },
                         "variants": {
+                          "maxItems": 100,
                           "type": "array",
                           "items": {
                             "type": "object",
@@ -264,21 +311,37 @@
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
                               "code": { "type": "string", "minLength": 1, "maxLength": 40 },
-                              "price": {
-                                "nullable": true,
-                                "type": "object",
-                                "properties": {
-                                  "amount": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
-                                  "currency": { "type": "string", "minLength": 1, "maxLength": 3 }
-                                },
-                                "required": ["amount", "currency"]
-                              }
+                              "prices": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "currency": { "type": "string", "enum": ["TND", "EUR", "GBP"] },
+                                    "amount": {
+                                      "nullable": true,
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 2147483647
+                                    }
+                                  },
+                                  "required": ["currency", "amount"]
+                                }
+                              },
+                              "forSale": { "type": "boolean" }
                             },
-                            "required": ["sizeId", "code", "price"]
+                            "required": ["sizeId", "code", "prices"]
                           }
                         }
                       },
                       "required": ["texts", "variants"]
+                    }
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     }
                   }
                 },
@@ -290,6 +353,74 @@
         "responses": {
           "200": {
             "description": "The product as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      }
+    },
+    "/api/admin/products/{id}/show": {
+      "put": {
+        "operationId": "AdminProducts_show",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 } },
+                "required": ["version"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The product is in the shop. It is refused (409) with everything that is missing, or when it was saved since this version was opened.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProducts"]
+      }
+    },
+    "/api/admin/products/{id}/hide": {
+      "put": {
+        "operationId": "AdminProducts_hide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The product is in no answer to the shop any more.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminProduct" } } }
           },
           "default": {
@@ -336,7 +467,7 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
-                        "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+                        "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 },
                         "name": { "type": "string", "minLength": 1, "maxLength": 20 }
                       },
                       "required": ["name"]
@@ -359,6 +490,264 @@
           }
         },
         "tags": ["AdminSizes"]
+      }
+    },
+    "/api/admin/categories": {
+      "get": {
+        "operationId": "AdminCategories_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All categories of the shop. None is left out, also no empty one.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCategories"]
+      },
+      "post": {
+        "operationId": "AdminCategories_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parentId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  }
+                },
+                "required": ["parentId", "texts"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new category, the last one in its level.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Category" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCategories"]
+      },
+      "put": {
+        "operationId": "AdminCategories_saveOrder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 }
+                      },
+                      "required": ["id", "version"]
+                    }
+                  }
+                },
+                "required": ["categories"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All categories in their new order. It counts within each level: none moves to another one here.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCategories"]
+      }
+    },
+    "/api/admin/categories/{id}": {
+      "put": {
+        "operationId": "AdminCategories_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parentId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  },
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 }
+                },
+                "required": ["parentId", "texts", "version"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The category as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Category" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCategories"]
+      }
+    },
+    "/api/admin/colours/{id}/pictures": {
+      "post": {
+        "operationId": "AdminPictures_add",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The file itself: at most 20 MB.",
+          "content": {
+            "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+            "image/png": { "schema": { "type": "string", "format": "binary" } },
+            "image/webp": { "schema": { "type": "string", "format": "binary" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new picture, the last one of its colour.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminPicture" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminPictures"]
+      }
+    },
+    "/api/admin/pictures/{id}": {
+      "delete": {
+        "operationId": "AdminPictures_takeAway",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The picture is gone, and so are its files." },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminPictures"]
+      }
+    },
+    "/api/admin/pictures/{id}/{width}.webp": {
+      "get": {
+        "operationId": "AdminPictures_file",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "width",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string", "enum": ["400", "800", "1200", "1600"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One of the four files of a picture. It never changes, so a browser may keep it for a year.",
+            "content": { "image/webp": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminPictures"]
       }
     }
   },
@@ -506,6 +895,11 @@
         },
         "required": ["name", "description", "colour", "otherColours", "mainLanguage", "inMainLanguage"]
       },
+      "ProductState": {
+        "type": "string",
+        "enum": ["not-shown", "in-shop", "hidden"],
+        "description": "What staff said last. In the shop, buyers see each colour that misses nothing."
+      },
       "ProductText": {
         "type": "object",
         "properties": {
@@ -515,6 +909,11 @@
         },
         "required": ["language", "name", "description"]
       },
+      "ColourNeed": {
+        "type": "string",
+        "enum": ["size-for-sale"],
+        "description": "What the shop needs before it can show this colour. A size for sale has a price today."
+      },
       "ColourText": {
         "type": "object",
         "properties": {
@@ -523,20 +922,37 @@
         },
         "required": ["language", "name"]
       },
+      "Currency": { "type": "string", "enum": ["TND", "EUR", "GBP"] },
+      "VariantPrice": {
+        "type": "object",
+        "properties": {
+          "currency": { "allOf": [{ "$ref": "#/components/schemas/Currency" }] },
+          "amount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1999,
+            "description": "In the smallest coin. Null: no price holds today, so the shop does not show the variant in this currency."
+          }
+        },
+        "required": ["currency", "amount"]
+      },
       "AdminVariant": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "size": { "type": "string", "example": "M" },
           "code": { "type": "string", "example": "CREW-NAVY-M" },
-          "price": {
-            "nullable": true,
-            "description": "Null: no price holds today, so the shop does not show it.",
-            "type": "object",
-            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          "prices": {
+            "description": "One for each currency, also where there is none.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/VariantPrice" }
+          },
+          "forSale": {
+            "type": "boolean",
+            "description": "False: it is no longer sold. The shop leaves it out, and nobody else gets its code."
           }
         },
-        "required": ["id", "size", "code", "price"]
+        "required": ["id", "size", "code", "prices", "forSale"]
       },
       "AdminColour": {
         "type": "object",
@@ -545,7 +961,12 @@
             "type": "string",
             "nullable": true,
             "example": "merino-crew-neck-navy",
-            "description": "Null: staff added this colour, and the shop does not show it yet."
+            "description": "Null: nobody has shown the product since this colour was added. The next \"show\" makes one."
+          },
+          "missing": {
+            "type": "array",
+            "description": "What the shop needs before it can show this colour. A size for sale has a price today.",
+            "items": { "$ref": "#/components/schemas/ColourNeed" }
           },
           "texts": {
             "description": "One for each language, also where the text is missing.",
@@ -558,12 +979,16 @@
             "items": { "$ref": "#/components/schemas/AdminVariant" }
           }
         },
-        "required": ["address", "texts", "variants"]
+        "required": ["address", "missing", "texts", "variants"]
       },
       "AdminListedProduct": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
+          "state": {
+            "description": "What staff said last. In the shop, buyers see each colour that misses nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/ProductState" }]
+          },
           "texts": {
             "description": "One for each language, also where a text is missing.",
             "type": "array",
@@ -571,7 +996,7 @@
           },
           "colours": { "type": "array", "items": { "$ref": "#/components/schemas/AdminColour" } }
         },
-        "required": ["id", "texts", "colours"]
+        "required": ["id", "state", "texts", "colours"]
       },
       "AdminProductList": {
         "type": "object",
@@ -601,19 +1026,27 @@
             "description": "Its size in the list that all products share."
           },
           "code": { "type": "string", "example": "CREW-NAVY-M" },
-          "price": {
-            "nullable": true,
-            "description": "Null: none holds today in the currency of the shop.",
-            "type": "object",
-            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          "prices": {
+            "description": "One for each currency, also where there is none.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/VariantPrice" }
+          },
+          "forSale": {
+            "type": "boolean",
+            "description": "False: it is no longer sold. The shop leaves it out, and nobody else gets its code."
           }
         },
-        "required": ["id", "sizeId", "code", "price"]
+        "required": ["id", "sizeId", "code", "prices", "forSale"]
       },
       "Colour": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
+          "missing": {
+            "type": "array",
+            "description": "What the shop needs before it can show this colour. A size for sale has a price today.",
+            "items": { "$ref": "#/components/schemas/ColourNeed" }
+          },
           "texts": {
             "description": "One for each language, also where the text is missing.",
             "type": "array",
@@ -625,7 +1058,7 @@
             "items": { "$ref": "#/components/schemas/Variant" }
           }
         },
-        "required": ["id", "texts", "variants"]
+        "required": ["id", "missing", "texts", "variants"]
       },
       "AdminProduct": {
         "type": "object",
@@ -635,6 +1068,10 @@
             "type": "integer",
             "example": 1,
             "description": "Goes up with each save. A save sends back the one it opened."
+          },
+          "state": {
+            "description": "What staff said last. In the shop, buyers see each colour that misses nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/ProductState" }]
           },
           "texts": {
             "description": "One for each language, also where a text is missing.",
@@ -646,17 +1083,22 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Colour" }
           },
-          "currency": {
-            "type": "string",
-            "example": "EUR",
-            "description": "The one currency of the shop. A save gives each price in it."
+          "categories": {
+            "description": "The ids of the categories that staff put it in. It is under those above them as well.",
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "currencies": {
+            "type": "array",
+            "description": "A save gives each variant a price in each of them.",
+            "items": { "$ref": "#/components/schemas/Currency" }
           },
           "mainLanguage": {
             "description": "The language in which each name must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "texts", "colours", "currency", "mainLanguage"]
+        "required": ["id", "version", "state", "texts", "colours", "categories", "currencies", "mainLanguage"]
       },
       "Size": {
         "type": "object",
@@ -682,6 +1124,66 @@
         },
         "required": ["sizes"]
       },
+      "CategoryText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name"]
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "integer",
+            "example": 1,
+            "description": "Goes up when a save changes it or its place. A save sends back the one it opened."
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "The category that it stands under. Null: it stands at the top."
+          },
+          "address": {
+            "type": "string",
+            "example": "women-dresses",
+            "description": "Made once. It stays when a name changes."
+          },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CategoryText" }
+          }
+        },
+        "required": ["id", "version", "parentId", "address", "texts"]
+      },
+      "CategoryList": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "description": "In the order of the menu, each right after the one that it stands under.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Category" }
+          },
+          "mainLanguage": {
+            "description": "The language in which each name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          }
+        },
+        "required": ["categories", "mainLanguage"]
+      },
+      "AdminPicture": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "width": { "type": "integer", "example": 4000 },
+          "height": { "type": "integer", "example": 6000 }
+        },
+        "required": ["id", "width", "height"]
+      },
       "FieldCode": {
         "type": "string",
         "enum": [
@@ -693,6 +1195,7 @@
           "too-long",
           "taken",
           "changed",
+          "not-a-picture",
           "not-valid"
         ]
       },
@@ -702,7 +1205,7 @@
           "field": {
             "type": "string",
             "example": "language",
-            "description": "The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`."
+            "description": "The name of a parameter, or the JSON Pointer to a value in the body, such as `/colours/0/variants/3/code`."
           },
           "code": { "allOf": [{ "$ref": "#/components/schemas/FieldCode" }] }
         },

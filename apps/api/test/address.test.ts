@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addressFrom } from '../src/modules/catalogue/address.js'
+import { addressFrom, categoryAddressFrom } from '../src/modules/catalogue/address.js'
 
 describe('the address of a colour', () => {
   it.each([
@@ -18,5 +18,19 @@ describe('the address of a colour', () => {
     { names: [`x${'𝐚'.repeat(70)}`, 'Navy'], address: `x${'𝐚'.repeat(29)}-navy` },
   ])('made from $names is "$address"', ({ names: [product, colour], address }) => {
     expect(addressFrom(product!, colour!)).toBe(address)
+  })
+})
+
+describe('the address of a category', () => {
+  it.each([
+    { names: ['Women'], address: 'women' },
+    { names: ['Women', 'Dresses', 'Été & plage'], address: 'women-dresses-ete-plage' },
+    { names: ['نساء', 'فساتين'], address: 'نساء-فساتين' },
+    {
+      names: ['x'.repeat(40), 'y'.repeat(40), 'z'.repeat(40)],
+      address: ['x', 'y', 'z'].map((letter) => letter.repeat(30)).join('-'),
+    },
+  ])('made from $names is "$address"', ({ names, address }) => {
+    expect(categoryAddressFrom(names)).toBe(address)
   })
 })

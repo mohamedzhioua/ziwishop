@@ -1,9 +1,34 @@
 import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
+import { CURRENCIES, type Currency } from '../../currencies.js'
 import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
 
+/** The words for a product (GLOSSARY.md). Once staff have shown it, it is never "not shown yet" again. */
+const PRODUCT_STATES = ['not-shown', 'in-shop', 'hidden'] as const
+export type ProductState = (typeof PRODUCT_STATES)[number]
+
+/** What a colour needs before the shop can show it. */
+const COLOUR_NEEDS = ['size-for-sale'] as const
+export type ColourNeed = (typeof COLOUR_NEEDS)[number]
+
 const nullable = { type: String, nullable: true } as const
 const language = { enum: LANGUAGES, enumName: 'Language' } as const
+const currency = { enum: CURRENCIES, enumName: 'Currency' } as const
+const state: ApiPropertyOptions = {
+  enum: PRODUCT_STATES,
+  enumName: 'ProductState',
+  description: 'What staff said last. In the shop, buyers see each colour that misses nothing.',
+}
+const missing: ApiPropertyOptions = {
+  enum: COLOUR_NEEDS,
+  enumName: 'ColourNeed',
+  isArray: true,
+  description: 'What the shop needs before it can show this colour. A size for sale has a price today.',
+}
+const forSale: ApiPropertyOptions = {
+  type: Boolean,
+  description: 'False: it is no longer sold. The shop leaves it out, and nobody else gets its code.',
+}
 
 class List {
   @ApiProperty({ type: 'integer', example: 1 })
@@ -110,6 +135,20 @@ export class ProductText extends ColourText {
   description!: string | null
 }
 
+export class VariantPrice {
+  @ApiProperty(currency)
+  currency!: Currency
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 1999,
+    description:
+      'In the smallest coin. Null: no price holds today, so the shop does not show the variant in this currency.',
+  })
+  amount!: number | null
+}
+
 export class AdminVariant {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
@@ -120,21 +159,23 @@ export class AdminVariant {
   @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
   code!: string
 
-  @ApiProperty({
-    type: Money,
-    nullable: true,
-    description: 'Null: no price holds today, so the shop does not show it.',
-  })
-  price!: Money | null
+  @ApiProperty({ type: [VariantPrice], description: 'One for each currency, also where there is none.' })
+  prices!: VariantPrice[]
+
+  @ApiProperty(forSale)
+  forSale!: boolean
 }
 
 export class AdminColour {
   @ApiProperty({
     ...nullable,
     example: 'merino-crew-neck-navy',
-    description: 'Null: staff added this colour, and the shop does not show it yet.',
+    description: 'Null: nobody has shown the product since this colour was added. The next "show" makes one.',
   })
   address!: string | null
+
+  @ApiProperty(missing)
+  missing!: ColourNeed[]
 
   @ApiProperty({ type: [ColourText], description: 'One for each language, also where the text is missing.' })
   texts!: ColourText[]
@@ -146,6 +187,9 @@ export class AdminColour {
 export class AdminListedProduct {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
+
+  @ApiProperty(state)
+  state!: ProductState
 
   @ApiProperty({ type: [ProductText], description: 'One for each language, also where a text is missing.' })
   texts!: ProductText[]
@@ -169,13 +213,19 @@ export class Variant {
   @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
   code!: string
 
-  @ApiProperty({ type: Money, nullable: true, description: 'Null: none holds today in the currency of the shop.' })
-  price!: Money | null
+  @ApiProperty({ type: [VariantPrice], description: 'One for each currency, also where there is none.' })
+  prices!: VariantPrice[]
+
+  @ApiProperty(forSale)
+  forSale!: boolean
 }
 
 export class Colour {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
+
+  @ApiProperty(missing)
+  missing!: ColourNeed[]
 
   @ApiProperty({ type: [ColourText], description: 'One for each language, also where the text is missing.' })
   texts!: ColourText[]
@@ -196,6 +246,9 @@ export class AdminProduct {
   })
   version!: number
 
+  @ApiProperty(state)
+  state!: ProductState
+
   @ApiProperty({ type: [ProductText], description: 'One for each language, also where a text is missing.' })
   texts!: ProductText[]
 
@@ -203,11 +256,14 @@ export class AdminProduct {
   colours!: Colour[]
 
   @ApiProperty({
-    type: String,
-    example: 'EUR',
-    description: 'The one currency of the shop. A save gives each price in it.',
+    type: [String],
+    format: 'uuid',
+    description: 'The ids of the categories that staff put it in. It is under those above them as well.',
   })
-  currency!: string
+  categories!: string[]
+
+  @ApiProperty({ ...currency, isArray: true, description: 'A save gives each variant a price in each of them.' })
+  currencies!: Currency[]
 
   @ApiProperty({ ...language, description: 'The language in which each name must always be there.' })
   mainLanguage!: Language
@@ -228,7 +284,57 @@ export class Size {
   name!: string
 }
 
+/** A picture as it was sent, the right way up. Its files are at `/api/admin/pictures/<id>/<width>.webp`. */
+export class AdminPicture {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({ type: 'integer', example: 4000 })
+  width!: number
+
+  @ApiProperty({ type: 'integer', example: 6000 })
+  height!: number
+}
+
 export class SizeList {
   @ApiProperty({ type: [Size], description: 'From the smallest to the largest.' })
   sizes!: Size[]
+}
+
+export class CategoryText extends ColourText {}
+
+export class Category {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({
+    type: 'integer',
+    example: 1,
+    description: 'Goes up when a save changes it or its place. A save sends back the one it opened.',
+  })
+  version!: number
+
+  @ApiProperty({
+    ...nullable,
+    format: 'uuid',
+    description: 'The category that it stands under. Null: it stands at the top.',
+  })
+  parentId!: string | null
+
+  @ApiProperty({ type: String, example: 'women-dresses', description: 'Made once. It stays when a name changes.' })
+  address!: string
+
+  @ApiProperty({ type: [CategoryText], description: 'One for each language, also where the text is missing.' })
+  texts!: CategoryText[]
+}
+
+export class CategoryList {
+  @ApiProperty({
+    type: [Category],
+    description: 'In the order of the menu, each right after the one that it stands under.',
+  })
+  categories!: Category[]
+
+  @ApiProperty({ ...language, description: 'The language in which each name must always be there.' })
+  mainLanguage!: Language
 }

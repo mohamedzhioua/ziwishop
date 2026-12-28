@@ -27,6 +27,9 @@ Thumbs.db
 !.vscode/settings.json
 !.vscode/extensions.json
 
+# the pictures of products on a laptop (PICTURES_DIR)
+apps/api/pictures
+
 # environment files: secrets never enter the repository
 .env
 .env.*
@@ -35,6 +38,8 @@ Thumbs.db
 # local agent files
 .claude/settings.local.json
 CLAUDE.local.md
+/.claude/worktrees/
+/.ai-os/
 
 # temp
 .temp

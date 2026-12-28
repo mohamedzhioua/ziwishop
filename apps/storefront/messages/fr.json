@@ -1,8 +1,10 @@
 {
   "Site": {
     "description": "ZIWI, une boutique de vêtements en ligne.",
-    "skip": "Aller au contenu",
-    "languages": "Langue"
+    "skip": "Aller au contenu"
+  },
+  "Start": {
+    "title": "Choisissez votre pays et votre langue"
   },
   "Header": {
     "menu": "Menu principal",
@@ -10,12 +12,13 @@
     "bag": "Panier ({count})"
   },
   "Footer": {
+    "countries": "Pays et langue",
     "sample": "Les photos et les textes de ce site sont des exemples."
   },
   "NotFound": {
     "title": "Page introuvable",
     "heading": "Cette page est introuvable",
-    "text": "L’adresse est peut-être erronée, ou la page a changé de place.",
+    "text": "L’adresse est peut-être erronée, la page a changé de place, ou cet article n’est pas vendu dans votre pays.",
     "home": "Aller à la page d’accueil"
   },
   "Product": {

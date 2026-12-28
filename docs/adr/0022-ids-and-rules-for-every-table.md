@@ -1,6 +1,6 @@
 # 0022. Ids and rules for every table
 
-- **State:** Accepted ([owner decision 0007](../client-decisions/0007-what-was-recommended.md))
+- **State:** Accepted ([owner decision 0007](../client-decisions/0007-what-was-recommended.md)). 0032 changes two lines. A price includes its country's tax, each country has one rate in the list of countries (plan 03), and the law of any of the countries can ask for prices without tax.
 - **Date:** 2026-12-25
 - **Rests on:** needs A1, R2, R4 and R5; decision 0009; `research/03-architecture-and-build.md`, C2 and "Tax"; `research/02-admin-and-operations.md`, version 1, items 10 and 14
 

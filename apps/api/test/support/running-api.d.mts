@@ -6,15 +6,17 @@ export interface RunningApi {
    * that no run before has asked for them.
    */
   fill(product: 'first' | 'second', word: string): Promise<void>
+  /** Runs one statement in its database, for a state that no command and no page of the admin makes. */
+  run(statement: string): Promise<void>
   stop(): Promise<void>
   start(): Promise<void>
-  /** Stops the API and drops its database. */
+  /** Stops the API, drops its database and removes its pictures. */
   close(): Promise<void>
 }
 
 /**
  * For the tests of the two fronts: the built API on a PostgreSQL database of its own, a copy of the one that the migrations
- * built (`kept-database.mjs`). `settings` are added to its environment. Null, and one line on the screen, when no database
- * answers. On GitHub that is an error.
+ * built (`kept-database.mjs`), with a folder of its own for pictures. `settings` are added to its environment. Null, and
+ * one line on the screen, when no database answers. On GitHub that is an error.
  */
 export function startApi(settings?: Record<string, string>): Promise<RunningApi | null>

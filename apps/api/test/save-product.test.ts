@@ -3,7 +3,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES, type Language } from '../src/languages.js'
-import { plainProduct, startApp } from './support/app.js'
+import { inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 interface Text {
@@ -15,19 +15,22 @@ interface Variant {
   id: string
   sizeId: string
   code: string
-  price: { amount: number; currency: string } | null
+  prices: { currency: string; amount: number | null }[]
+  forSale: boolean
 }
 interface Colour {
   id: string
+  missing: string[]
   texts: Pick<Text, 'language' | 'name'>[]
   variants: Variant[]
 }
 interface Product {
   id: string
   version: number
+  state: string
   texts: Text[]
   colours: Colour[]
-  currency: string
+  currencies: string[]
   mainLanguage: Language
 }
 
@@ -41,6 +44,9 @@ const colour = (names: Partial<Record<Language, string>>) => ({
   variants: [],
 })
 const anId = expect.stringMatching(/^[0-9a-f-]{36}$/) as string
+/** What the answer says of each colour without a size. */
+const missing = ['size-for-sale']
+const currencies = ['TND', 'EUR', 'GBP']
 
 // What holds for every save stands in refusals.test.ts.
 describe('the save of a product', { tags: ['database'] }, () => {
@@ -67,15 +73,20 @@ describe('the save of a product', { tags: ['database'] }, () => {
     expect(kept).toEqual({
       id: anId,
       version: 1,
+      state: 'not-shown',
       texts: texts({ en: { name: 'Kaftan' } }),
       colours: [],
-      currency: 'EUR',
+      categories: [],
+      currencies,
       mainLanguage: 'en',
     })
     expect(await read(kept.id)).toEqual(kept)
-    const listed = { id: kept.id, texts: kept.texts, colours: [] }
+    const listed = { id: kept.id, state: 'not-shown', texts: kept.texts, colours: [] }
     expect((await app.inject('/api/admin/products')).json()).toMatchObject({ total: 1, products: [listed] })
-    expect((await app.inject('/api/shop/products?language=en')).json()).toMatchObject({ total: 0, products: [] })
+    expect((await app.inject('/api/shop/products?country=fr&language=en')).json()).toMatchObject({
+      total: 0,
+      products: [],
+    })
   })
 
   it('keeps each text in its own language, in whatever order they come, and an empty one as missing', async () => {
@@ -91,13 +102,15 @@ describe('the save of a product', { tags: ['database'] }, () => {
     expect(answer.json()).toEqual({
       id,
       version: 2,
+      state: 'not-shown',
       texts: texts({
         en: { name: 'Long coat' },
         ar: { name: 'معطف', description: 'دافئ.' },
         fr: { description: 'Chaud.\nEn laine.' },
       }),
       colours: [],
-      currency: 'EUR',
+      categories: [],
+      currencies,
       mainLanguage: 'en',
     })
     expect(await read(id)).toEqual(answer.json())
@@ -139,9 +152,11 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(await read(id)).toEqual({
         id,
         version: 2,
+        state: 'not-shown',
         texts: named[at],
         colours: [],
-        currency: 'EUR',
+        categories: [],
+        currencies,
         mainLanguage: 'en',
       })
     }
@@ -157,9 +172,11 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(await read(id)).toEqual({
         id,
         version: 1,
+        state: 'not-shown',
         texts: named[at],
         colours: [],
-        currency: 'EUR',
+        categories: [],
+        currencies,
         mainLanguage: 'en',
       })
     }
@@ -174,7 +191,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
     const renamed = [{ ...colours[0], texts: colour({ en: 'Dark blue' }).texts }]
     await save(id, { version, texts: texts({ en: { name: 'Shawl' } }), colours: renamed })
 
-    const shop = await app.inject('/api/shop/products/scarf-navy?language=en')
+    const shop = await app.inject('/api/shop/products/scarf-navy?country=fr&language=en')
     expect(shop.json()).toMatchObject({ name: 'Shawl', colour: { address: 'scarf-navy', name: 'Dark blue' } })
   })
 
@@ -240,6 +257,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
     ['1.5', 1.5, 'not-a-whole-number'],
     ['zero', 0, 'too-small'],
     ['a number that no column can hold', 2 ** 31, 'too-large'],
+    ['one that no save can raise any more', 2 ** 31 - 1, 'too-large'],
   ])('refuses %s as a version', async (_, version, code) => {
     const { id, texts } = await coat()
     const answer = await save(id, { version, texts })
@@ -273,6 +291,21 @@ describe('the save of a product', { tags: ['database'] }, () => {
       return answer.json<Product>()
     }
 
+    it('refuses more colours or sizes than any product has', async () => {
+      const stored = await coat()
+      const navy = colour({ en: 'Navy' })
+      const size = { sizeId: randomUUID(), code: 'NAVY-S', prices: priceList(5990) }
+      const wrong = [
+        { colours: Array.from({ length: 51 }, () => navy), field: '/colours' },
+        { colours: [{ ...navy, variants: Array.from({ length: 101 }, () => size) }], field: '/colours/0/variants' },
+      ]
+      for (const { colours, field } of wrong) {
+        const answer = await save(stored.id, { ...stored, colours })
+        expect(answer.statusCode).toBe(400)
+        expect(answer.json()).toMatchObject({ fields: [{ field, code: 'too-long' }] })
+      }
+    })
+
     it('keeps their names in three languages and their order, and gives a new one its id', async () => {
       const stored = await coat()
       const navy = colour({ ar: 'كحلي', fr: 'Bleu marine', en: ' Navy ' })
@@ -284,25 +317,28 @@ describe('the save of a product', { tags: ['database'] }, () => {
         ...stored,
         version: 2,
         colours: [
-          { id: anId, ...colour({ ar: 'كحلي', fr: 'Bleu marine', en: 'Navy' }) },
-          { id: anId, ...colour({ en: 'Sand' }) },
+          { id: anId, missing, ...colour({ ar: 'كحلي', fr: 'Bleu marine', en: 'Navy' }) },
+          { id: anId, missing, ...colour({ en: 'Sand' }) },
         ],
       })
 
       const [oldNavy, oldSand] = kept.colours
-      const renamed = { id: oldNavy!.id, ...colour({ ar: 'كحلي', en: 'Dark blue' }) }
+      const renamed = { id: oldNavy!.id, missing, ...colour({ ar: 'كحلي', en: 'Dark blue' }) }
       const second = await save(stored.id, { ...kept, colours: [oldSand, colour({ en: 'Black' }), renamed] })
 
       expect(second.statusCode).toBe(200)
-      expect(second.json<Product>().colours).toEqual([oldSand, { id: anId, ...colour({ en: 'Black' }) }, renamed])
+      const black = { id: anId, missing, ...colour({ en: 'Black' }) }
+      expect(second.json<Product>().colours).toEqual([oldSand, black, renamed])
       expect(await read(stored.id)).toEqual(second.json())
     })
 
     it('lists a new one in the admin, without an address and without a size, and not in the shop', async () => {
       const { id, colours } = await inThreeColours()
-      const listed = colours.map(({ texts }) => ({ address: null, texts, variants: [] }))
+      const listed = colours.map(({ texts }) => ({ address: null, missing, texts, variants: [] }))
       const admin = (await app.inject('/api/admin/products')).json<{ products: { id: string; colours: unknown }[] }>()
-      const shop = (await app.inject('/api/shop/products?language=en')).json<{ products: { name: string }[] }>()
+      const shop = (await app.inject('/api/shop/products?country=fr&language=en')).json<{
+        products: { name: string }[]
+      }>()
 
       expect(admin.products.find((product) => product.id === id)!.colours).toEqual(listed)
       expect(shop.products.map(({ name }) => name)).not.toContain('Coat')
@@ -402,9 +438,15 @@ describe('the save of a product', { tags: ['database'] }, () => {
   describe('with the sizes of its colours', () => {
     let size: Record<'S' | 'M' | 'L' | 'XL', string>
 
-    const eur = (amount: number) => ({ amount, currency: 'EUR' })
-    /** One size of a colour. It has no id, so it is a new one. */
-    const variant = (sizeId: string, code: string, amount = 5990) => ({ sizeId, code, price: eur(amount) })
+    /** One size of a colour, with a price in each currency. It has no id, so it is a new one. */
+    const variant = (sizeId: string, code: string, euros = 5990) => ({
+      sizeId,
+      code,
+      prices: priceList(euros),
+      forSale: true,
+    })
+    /** The usual prices with another one at this place of the list. */
+    const pricesWith = (place: number, price: object) => (priceList(5990) as object[]).with(place, price)
 
     /** A coat in navy and sand, each in S and M, with codes that begin with this word. */
     const inTwoSizes = async (word: string) => {
@@ -431,12 +473,17 @@ describe('the save of a product', { tags: ['database'] }, () => {
       size = Object.fromEntries(sizes.map(({ id, name }) => [name, id])) as typeof size
     })
 
-    it('keeps a code in capitals and a price for each, in the order of the sizes, and gives a new one its id', async () => {
+    it('keeps a code in capitals and three prices for each, in the order of the lists, and gives a new one its id', async () => {
       const stored = await coat()
-      const largest = 2 ** 31 - 1
+      // The largest one is 2,147,483.647 dinars.
+      const [smallest, largest] = [1, 2 ** 31 - 1].map((amount) => currencies.map((currency) => ({ currency, amount })))
+      const [inMedium, inSmall] = [variant(size.M, ' kept-m '), variant(size.S, 'Kept_1.0/s')]
       const navy = {
         ...colour({ en: 'Navy' }),
-        variants: [variant(size.M, ' kept-m ', 0), variant(size.S, 'Kept_1.0/s')],
+        variants: [
+          { ...inMedium, prices: smallest },
+          { ...inSmall, prices: inSmall.prices.toReversed() },
+        ],
       }
       const first = await save(stored.id, { ...stored, colours: [navy] })
 
@@ -444,11 +491,11 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const kept = first.json<Product>()
       expect(kept.colours[0]!.variants).toEqual([
         { id: anId, ...variant(size.S, 'KEPT_1.0/S') },
-        { id: anId, ...variant(size.M, 'KEPT-M', 0) },
+        { id: anId, ...variant(size.M, 'KEPT-M'), prices: smallest },
       ])
 
       const [small, medium] = kept.colours[0]!.variants
-      const changed = { ...medium!, code: 'M'.repeat(40), price: eur(largest) }
+      const changed = { ...medium!, code: 'M'.repeat(40), prices: largest }
       const large = variant(size.L, 'KEPT-L')
       const second = await save(stored.id, { ...kept, colours: withVariants(kept, [large, changed, small!]) })
 
@@ -457,15 +504,16 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(await read(stored.id)).toEqual(second.json())
     })
 
-    it('writes a row for a price only when it is another one than today', async () => {
+    it('writes a row for a price only when it is another one than today, and none for the other currencies', async () => {
       const stored = await inTwoSizes('ROWS')
+      const pounds = (amount: number) => ({ currency: 'GBP', amount })
       const [small, medium] = stored.colours[0]!.variants
       const ids = stored.colours.flatMap(({ variants }) => variants.map(({ id }) => id))
       const rows = async () => {
         const question = 'SELECT variant_id, amount, currency FROM price WHERE variant_id = ANY($1) ORDER BY id'
         return (await pool.query<object>(question, [ids])).rows
       }
-      const atFirst = ids.map((id) => ({ variant_id: id, ...eur(5990) }))
+      const atFirst = ids.flatMap((id) => priceList(5990).map((price) => ({ variant_id: id, ...price })))
       expect(await rows()).toEqual(atFirst)
 
       const renamed = withVariants(stored, [{ ...small!, code: 'ROWS-SMALL' }, medium!])
@@ -473,18 +521,37 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(second.version).toBe(stored.version + 1)
       expect(await rows()).toEqual(atFirst)
 
-      const dearer = withVariants(second, [small!, { ...medium!, price: eur(6490) }])
+      const dearer = withVariants(second, [small!, { ...medium!, prices: pricesWith(2, pounds(6490)) }])
       const third = (await save(stored.id, { ...second, colours: dearer })).json<Product>()
-      expect(await rows()).toEqual([...atFirst, { variant_id: medium!.id, ...eur(6490) }])
+      expect(await rows()).toEqual([...atFirst, { variant_id: medium!.id, ...pounds(6490) }])
 
       // The first price again is another one than today's.
       const answer = await save(stored.id, { ...third, colours: withVariants(third, [small!, medium!]) })
       expect(answer.json<Product>().colours).toEqual(stored.colours)
       expect(await rows()).toEqual([
         ...atFirst,
-        { variant_id: medium!.id, ...eur(6490) },
-        { variant_id: medium!.id, ...eur(5990) },
+        { variant_id: medium!.id, ...pounds(6490) },
+        { variant_id: medium!.id, ...pounds(inEachCurrency(5990).GBP) },
       ])
+    })
+
+    // Until the smallest price was one coin, staff could save this one.
+    it('still shows a price of 0 that is stored, and keeps its product once the price is corrected', async () => {
+      const stored = await inTwoSizes('FREE')
+      const [small, medium] = stored.colours[0]!.variants
+      const free = 'INSERT INTO price (variant_id, amount, currency, holds_from) VALUES ($1, 0, $2, now())'
+      await pool.query(free, [small!.id, 'EUR'])
+      const opened = await read(stored.id)
+      const nothing = pricesWith(1, { currency: 'EUR', amount: 0 })
+      expect(opened.colours).toEqual(withVariants(stored, [{ ...small!, prices: nothing }, medium!]))
+
+      const refused = await save(stored.id, opened)
+      expect(refused.statusCode).toBe(400)
+      expect(refused.json()).toMatchObject({
+        fields: [{ field: '/colours/0/variants/0/prices/1/amount', code: 'too-small' }],
+      })
+      const kept = await save(stored.id, { ...opened, colours: stored.colours })
+      expect(kept.json()).toEqual({ ...stored, version: stored.version + 1 })
     })
 
     it('lets variants change codes with each other, also those of two colours', async () => {
@@ -538,7 +605,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const stored = await inTwoSizes('LATE')
       const [navy, sand] = stored.colours as [Colour, Colour]
       const red = { ...colour({ en: 'Red' }), variants: [variant(size.S, 'LATE-RED-S'), variant(size.M, 'LATE-RED-M')] }
-      const cheaper = navy.variants.map((one) => ({ ...one, price: eur(1000) }))
+      const cheaper = navy.variants.map((one) => ({ ...one, prices: priceList(1000) }))
       const written = async () => {
         const counts = ['colour', 'colour_text', 'variant', 'price'].map((table) => `(SELECT count(*) FROM ${table})`)
         return (await pool.query<object>(`SELECT ${counts.map((count, at) => `${count} AS n${at}`).join(', ')}`))
@@ -608,36 +675,29 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(await read(stored.id)).toEqual(stored)
     })
 
-    it('never takes cents for dinars when the shop has another currency by now, and asks for each price again', async () => {
-      const stored = await inTwoSizes('MONEY')
-      const url_ = `/api/admin/products/${stored.id}`
-      const dinars = await startApp({ DATABASE_URL: url, CURRENCY: 'TND' })
-      try {
-        const saveInDinars = (payload: object) => dinars.inject({ method: 'PUT', url: url_, payload })
-        const refused = await saveInDinars(stored)
-        expect(refused.statusCode).toBe(409)
-        expect(refused.json()).toMatchObject({
-          fields: ['0/variants/0', '0/variants/1', '1/variants/0', '1/variants/1'].map((at) => ({
-            field: `/colours/${at}/price/currency`,
-            code: 'changed',
-          })),
-        })
+    // It is from before each variant had a price in each currency, or a currency came into the list since.
+    it('shows where an old variant has no price in a currency, and asks for it at the next save', async () => {
+      const stored = await inTwoSizes('OLD')
+      const [small, medium] = stored.colours[0]!.variants
+      await pool.query(`DELETE FROM price WHERE variant_id = $1 AND currency <> 'EUR'`, [small!.id])
+      const opened = await read(stored.id)
+      const [dinars, euros, pounds] = small!.prices
+      const inEurosAlone = [{ ...dinars!, amount: null }, euros!, { ...pounds!, amount: null }]
+      expect(opened.colours).toEqual(withVariants(stored, [{ ...small!, prices: inEurosAlone }, medium!]))
 
-        const opened = (await dinars.inject(url_)).json<Product>()
-        const priced = (price: object | null) =>
-          stored.colours.map((colour) => ({ ...colour, variants: colour.variants.map((one) => ({ ...one, price })) }))
-        expect(opened).toEqual({ ...stored, currency: 'TND', colours: priced(null) })
+      const refused = await save(stored.id, opened)
+      expect(refused.statusCode).toBe(400)
+      expect(refused.json()).toMatchObject({
+        fields: [0, 2].map((at) => ({ field: `/colours/0/variants/0/prices/${at}/amount`, code: 'missing' })),
+      })
+      expect(await read(stored.id)).toEqual(opened)
 
-        const colours = priced({ amount: 19_990, currency: 'TND' })
-        const kept = await saveInDinars({ ...opened, colours })
-        expect(kept.json()).toEqual({ ...opened, version: stored.version + 1, colours })
-      } finally {
-        await dinars.close()
-      }
-      // The old prices stay. With the old currency they hold again.
-      expect((await read(stored.id)).colours).toEqual(stored.colours)
+      const kept = await save(stored.id, { ...opened, colours: stored.colours })
+      expect(kept.json()).toEqual({ ...stored, version: stored.version + 1 })
     })
 
+    const euros = { currency: 'EUR', amount: 5990 }
+    const inPounds = (amount: unknown) => ({ prices: pricesWith(2, { currency: 'GBP', amount }) })
     it.each<[string, object, string, string]>([
       ['no code', { code: undefined }, 'code', 'missing'],
       ['a code of nothing but spaces', { code: '  ' }, 'code', 'missing'],
@@ -646,13 +706,24 @@ describe('the save of a product', { tags: ['database'] }, () => {
       ['a letter in its code that would become two capitals', { code: 'weiß' }, 'code', 'not-valid'],
       ['a letter of another alphabet in its code', { code: 'معطف' }, 'code', 'not-valid'],
       ['a code that is too long', { code: 'x'.repeat(41) }, 'code', 'too-long'],
-      ['a price that nobody gave', { price: null }, 'price', 'missing'],
-      ['no price', { price: undefined }, 'price', 'missing'],
-      ['a part of a coin', { price: eur(59.9) }, 'price/amount', 'not-a-whole-number'],
-      ['a price below zero', { price: eur(-1) }, 'price/amount', 'too-small'],
-      ['a price that is too large for its column', { price: eur(2 ** 31) }, 'price/amount', 'too-large'],
-      ['a price with more digits than a number can hold', { price: eur(1e22) }, 'price/amount', 'too-large'],
-      ['a price without a currency', { price: { amount: 5990 } }, 'price/currency', 'missing'],
+      ['a price that nobody gave', inPounds(null), 'prices/2/amount', 'missing'],
+      ['a price without an amount', inPounds(undefined), 'prices/2/amount', 'missing'],
+      ['a part of a coin', inPounds(59.9), 'prices/2/amount', 'not-a-whole-number'],
+      ['a price of 0', inPounds(0), 'prices/2/amount', 'too-small'],
+      ['a price below zero', inPounds(-1), 'prices/2/amount', 'too-small'],
+      ['a price that is too large for its column', inPounds(2 ** 31), 'prices/2/amount', 'too-large'],
+      ['a price with more digits than a number can hold', inPounds(1e22), 'prices/2/amount', 'too-large'],
+      ['a price without a currency', { prices: pricesWith(2, { amount: 5990 }) }, 'prices/2/currency', 'missing'],
+      [
+        'a currency that no country has',
+        { prices: pricesWith(2, { ...euros, currency: 'USD' }) },
+        'prices/2/currency',
+        'unknown',
+      ],
+      ['a currency less', { prices: priceList(5990).slice(0, 2) }, 'prices', 'not-valid'],
+      ['a currency twice instead of another', { prices: pricesWith(2, euros) }, 'prices', 'not-valid'],
+      ['a currency twice', { prices: [...priceList(5990), euros] }, 'prices', 'not-valid'],
+      ['no prices', { prices: undefined }, 'prices', 'not-valid'],
       ['no size', { sizeId: undefined }, 'sizeId', 'not-valid'],
       ['a size that is no id', { sizeId: 'L' }, 'sizeId', 'not-valid'],
       ['an id that is none', { id: 'large' }, 'id', 'not-valid'],
@@ -669,7 +740,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(await read(stored.id)).toEqual(stored)
     })
 
-    it('shows a new size in the shop at once when its colour has an address, and none of a colour without one', async () => {
+    it('shows a new size and a new colour at once when their product is in the shop', async () => {
       const { rows } = await pool.query<{ id: string }>(
         `SELECT product_id AS id FROM colour WHERE address = 'cap-navy'`,
       )
@@ -679,10 +750,12 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const answer = await save(stored.id, { ...stored, colours: [...withVariants(stored, added), red] })
       expect(answer.statusCode).toBe(200)
 
-      const shop = (await app.inject('/api/shop/products/cap-navy?language=en')).json<object>()
+      const shop = (await app.inject('/api/shop/products/cap-navy?country=fr&language=en')).json<object>()
       expect(shop).toMatchObject({
-        colour: { variants: [{ size: 'M' }, { size: 'XL', code: 'CAP-NAVY-XL', price: eur(6490) }] },
-        otherColours: [],
+        colour: {
+          variants: [{ size: 'M' }, { size: 'XL', code: 'CAP-NAVY-XL', price: { amount: 6490, currency: 'EUR' } }],
+        },
+        otherColours: [{ address: 'cap-red', name: 'Red' }],
       })
     })
   })

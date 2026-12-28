@@ -2,11 +2,13 @@
 import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { copyBuiltDatabase } from './kept-database.mjs'
+import { newPicturesFolder } from './pictures-folder.ts'
 import { addressOf, onServer, SERVER } from './server.ts'
 
 const app = path.resolve(import.meta.dirname, '../..')
@@ -36,7 +38,8 @@ export async function startApi(settings = {}) {
   }
 
   const name = `ziwi_test_${randomBytes(6).toString('hex')}`
-  const env = { ...process.env, ...settings, DATABASE_URL: addressOf(name), HOST: '127.0.0.1' }
+  const PICTURES_DIR = newPicturesFolder()
+  const env = { ...process.env, ...settings, DATABASE_URL: addressOf(name), HOST: '127.0.0.1', PICTURES_DIR }
   let origin
   let running = null
 
@@ -68,6 +71,7 @@ export async function startApi(settings = {}) {
   async function close() {
     await stop()
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
+    await rm(PICTURES_DIR, { recursive: true, force: true })
   }
 
   await copyBuiltDatabase(name)
@@ -80,8 +84,9 @@ export async function startApi(settings = {}) {
     await close()
     throw error
   }
+  const run = (statement) => onServer(statement, name)
   const fill = async (product, word) => {
     await promisify(execFile)(process.execPath, ['dist/fill.js', product, word], { cwd: app, env })
   }
-  return { origin, fill, stop, start, close }
+  return { origin, fill, run, stop, start, close }
 }

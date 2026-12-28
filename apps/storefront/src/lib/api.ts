@@ -2,7 +2,7 @@ import { createClient, shopProductsList, shopProductsOne } from '@ziwishop/api-c
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { routing, type Language } from '@/i18n/routing'
+import { countries, placeOf, type Country, type Locale } from '@/i18n/routing'
 
 /** The one connection to the API. The address is read when the server starts, not at the build. */
 const client = createClient({
@@ -27,8 +27,9 @@ function readable(address: string) {
 }
 
 // The page and its title both ask. React's `cache` makes one question of it.
-const askProduct = cache(async (address: string, language: Language) => {
-  const { data, error, response } = await shopProductsOne({ client, path: { address }, query: { language } })
+const askProduct = cache(async (address: string, locale: Locale) => {
+  const { country, language } = placeOf(locale)
+  const { data, error, response } = await shopProductsOne({ client, path: { address }, query: { country, language } })
   // 414: longer than the address of any product.
   if (response?.status === 404 || response?.status === 414) notFound()
   if (!data) throw new Error('The API gave no product.', { cause: error })
@@ -36,13 +37,13 @@ const askProduct = cache(async (address: string, language: Language) => {
 })
 
 /** The product in the colour that has this address. Leads to the page "not found" when there is none. */
-export const readProduct = (address: string, language: Language) => askProduct(readable(address), language)
+export const readProduct = (address: string, locale: Locale) => askProduct(readable(address), locale)
 
-/** The address of every colour of every product. It is the same in all languages. */
-export async function readAddresses(): Promise<string[]> {
+/** The address of every colour that a country's shop has. It is the same in all languages. */
+export async function readAddresses(country: Country): Promise<string[]> {
   const addresses: string[] = []
   for (let page = 1, last = 1; page <= last; page += 1) {
-    const query = { language: routing.defaultLocale, page, size: 100 }
+    const query = { country, language: countries[country][0], page, size: 100 }
     const { data, error } = await shopProductsList({ client, query })
     if (!data) throw new Error('The API gave no list of products.', { cause: error })
     addresses.push(...data.products.flatMap(({ colours }) => colours.map(({ address }) => address)))

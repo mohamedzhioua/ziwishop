@@ -120,15 +120,35 @@ export type ShopProduct = {
   inMainLanguage: Array<string>
 }
 
+/**
+ * What staff said last. In the shop, buyers see each colour that misses nothing.
+ */
+export type ProductState = 'not-shown' | 'in-shop' | 'hidden'
+
 export type ProductText = {
   language: Language
   name: string | null
   description: string | null
 }
 
+/**
+ * What the shop needs before it can show this colour. A size for sale has a price today.
+ */
+export type ColourNeed = 'size-for-sale'
+
 export type ColourText = {
   language: Language
   name: string | null
+}
+
+export type Currency = 'TND' | 'EUR' | 'GBP'
+
+export type VariantPrice = {
+  currency: Currency
+  /**
+   * In the smallest coin. Null: no price holds today, so the shop does not show the variant in this currency.
+   */
+  amount: number | null
 }
 
 export type AdminVariant = {
@@ -136,16 +156,24 @@ export type AdminVariant = {
   size: string
   code: string
   /**
-   * Null: no price holds today, so the shop does not show it.
+   * One for each currency, also where there is none.
    */
-  price: Money | null
+  prices: Array<VariantPrice>
+  /**
+   * False: it is no longer sold. The shop leaves it out, and nobody else gets its code.
+   */
+  forSale: boolean
 }
 
 export type AdminColour = {
   /**
-   * Null: staff added this colour, and the shop does not show it yet.
+   * Null: nobody has shown the product since this colour was added. The next "show" makes one.
    */
   address: string | null
+  /**
+   * What the shop needs before it can show this colour. A size for sale has a price today.
+   */
+  missing: Array<ColourNeed>
   /**
    * One for each language, also where the text is missing.
    */
@@ -158,6 +186,10 @@ export type AdminColour = {
 
 export type AdminListedProduct = {
   id: string
+  /**
+   * What staff said last. In the shop, buyers see each colour that misses nothing.
+   */
+  state: ProductState
   /**
    * One for each language, also where a text is missing.
    */
@@ -193,13 +225,21 @@ export type Variant = {
   sizeId: string
   code: string
   /**
-   * Null: none holds today in the currency of the shop.
+   * One for each currency, also where there is none.
    */
-  price: Money | null
+  prices: Array<VariantPrice>
+  /**
+   * False: it is no longer sold. The shop leaves it out, and nobody else gets its code.
+   */
+  forSale: boolean
 }
 
 export type Colour = {
   id: string
+  /**
+   * What the shop needs before it can show this colour. A size for sale has a price today.
+   */
+  missing: Array<ColourNeed>
   /**
    * One for each language, also where the text is missing.
    */
@@ -217,6 +257,10 @@ export type AdminProduct = {
    */
   version: number
   /**
+   * What staff said last. In the shop, buyers see each colour that misses nothing.
+   */
+  state: ProductState
+  /**
    * One for each language, also where a text is missing.
    */
   texts: Array<ProductText>
@@ -225,9 +269,13 @@ export type AdminProduct = {
    */
   colours: Array<Colour>
   /**
-   * The one currency of the shop. A save gives each price in it.
+   * The ids of the categories that staff put it in. It is under those above them as well.
    */
-  currency: string
+  categories: Array<string>
+  /**
+   * A save gives each variant a price in each of them.
+   */
+  currencies: Array<Currency>
   /**
    * The language in which each name must always be there.
    */
@@ -250,6 +298,48 @@ export type SizeList = {
   sizes: Array<Size>
 }
 
+export type CategoryText = {
+  language: Language
+  name: string | null
+}
+
+export type Category = {
+  id: string
+  /**
+   * Goes up when a save changes it or its place. A save sends back the one it opened.
+   */
+  version: number
+  /**
+   * The category that it stands under. Null: it stands at the top.
+   */
+  parentId: string | null
+  /**
+   * Made once. It stays when a name changes.
+   */
+  address: string
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<CategoryText>
+}
+
+export type CategoryList = {
+  /**
+   * In the order of the menu, each right after the one that it stands under.
+   */
+  categories: Array<Category>
+  /**
+   * The language in which each name must always be there.
+   */
+  mainLanguage: Language
+}
+
+export type AdminPicture = {
+  id: string
+  width: number
+  height: number
+}
+
 export type FieldCode =
   | 'missing'
   | 'unknown'
@@ -259,11 +349,12 @@ export type FieldCode =
   | 'too-long'
   | 'taken'
   | 'changed'
+  | 'not-a-picture'
   | 'not-valid'
 
 export type WrongField = {
   /**
-   * The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`.
+   * The name of a parameter, or the JSON Pointer to a value in the body, such as `/colours/0/variants/3/code`.
    */
   field: string
   code: FieldCode
@@ -334,6 +425,7 @@ export type ShopProductsListData = {
   body?: never
   path?: never
   query: {
+    country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
     page?: number
     size?: number
@@ -352,7 +444,7 @@ export type ShopProductsListError = ShopProductsListErrors[keyof ShopProductsLis
 
 export type ShopProductsListResponses = {
   /**
-   * The products that have a price today.
+   * The products in the shop of the country.
    */
   200: ShopProductList
 }
@@ -365,6 +457,7 @@ export type ShopProductsOneData = {
     address: string
   }
   query: {
+    country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
   url: '/api/shop/products/{address}'
@@ -388,6 +481,34 @@ export type ShopProductsOneResponses = {
 
 export type ShopProductsOneResponse = ShopProductsOneResponses[keyof ShopProductsOneResponses]
 
+export type ShopPicturesFileData = {
+  body?: never
+  path: {
+    id: string
+    width: '400' | '800' | '1200' | '1600'
+  }
+  query?: never
+  url: '/api/shop/pictures/{id}/{width}.webp'
+}
+
+export type ShopPicturesFileErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopPicturesFileError = ShopPicturesFileErrors[keyof ShopPicturesFileErrors]
+
+export type ShopPicturesFileResponses = {
+  /**
+   * One of the four files of a picture. It never changes, so a browser may keep it for a year.
+   */
+  200: Blob | File
+}
+
+export type ShopPicturesFileResponse = ShopPicturesFileResponses[keyof ShopPicturesFileResponses]
+
 export type AdminProductsListData = {
   body?: never
   path?: never
@@ -409,7 +530,7 @@ export type AdminProductsListError = AdminProductsListErrors[keyof AdminProducts
 
 export type AdminProductsListResponses = {
   /**
-   * Every product, also one without a price.
+   * Every product, also one that is not in the shop.
    */
   200: AdminProductList
 }
@@ -440,7 +561,7 @@ export type AdminProductsAddError = AdminProductsAddErrors[keyof AdminProductsAd
 
 export type AdminProductsAddResponses = {
   /**
-   * The new product. The shop does not show it yet.
+   * The new product. It is not in the shop yet.
    */
   201: AdminProduct
 }
@@ -492,12 +613,14 @@ export type AdminProductsSaveData = {
         id?: string
         sizeId: string
         code: string
-        price: {
-          amount: number
-          currency: string
-        } | null
+        prices: Array<{
+          currency: 'TND' | 'EUR' | 'GBP'
+          amount: number | null
+        }>
+        forSale?: boolean
       }>
     }>
+    categories?: Array<string>
   }
   path: {
     id: string
@@ -523,6 +646,62 @@ export type AdminProductsSaveResponses = {
 }
 
 export type AdminProductsSaveResponse = AdminProductsSaveResponses[keyof AdminProductsSaveResponses]
+
+export type AdminProductsShowData = {
+  body: {
+    version: number
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/products/{id}/show'
+}
+
+export type AdminProductsShowErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsShowError = AdminProductsShowErrors[keyof AdminProductsShowErrors]
+
+export type AdminProductsShowResponses = {
+  /**
+   * The product is in the shop. It is refused (409) with everything that is missing, or when it was saved since this version was opened.
+   */
+  200: AdminProduct
+}
+
+export type AdminProductsShowResponse = AdminProductsShowResponses[keyof AdminProductsShowResponses]
+
+export type AdminProductsHideData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/products/{id}/hide'
+}
+
+export type AdminProductsHideErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsHideError = AdminProductsHideErrors[keyof AdminProductsHideErrors]
+
+export type AdminProductsHideResponses = {
+  /**
+   * The product is in no answer to the shop any more.
+   */
+  200: AdminProduct
+}
+
+export type AdminProductsHideResponse = AdminProductsHideResponses[keyof AdminProductsHideResponses]
 
 export type AdminSizesListData = {
   body?: never
@@ -579,3 +758,209 @@ export type AdminSizesSaveResponses = {
 }
 
 export type AdminSizesSaveResponse = AdminSizesSaveResponses[keyof AdminSizesSaveResponses]
+
+export type AdminCategoriesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/categories'
+}
+
+export type AdminCategoriesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCategoriesListError = AdminCategoriesListErrors[keyof AdminCategoriesListErrors]
+
+export type AdminCategoriesListResponses = {
+  /**
+   * All categories of the shop. None is left out, also no empty one.
+   */
+  200: CategoryList
+}
+
+export type AdminCategoriesListResponse = AdminCategoriesListResponses[keyof AdminCategoriesListResponses]
+
+export type AdminCategoriesAddData = {
+  body: {
+    parentId: string | null
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/categories'
+}
+
+export type AdminCategoriesAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCategoriesAddError = AdminCategoriesAddErrors[keyof AdminCategoriesAddErrors]
+
+export type AdminCategoriesAddResponses = {
+  /**
+   * The new category, the last one in its level.
+   */
+  201: Category
+}
+
+export type AdminCategoriesAddResponse = AdminCategoriesAddResponses[keyof AdminCategoriesAddResponses]
+
+export type AdminCategoriesSaveOrderData = {
+  body: {
+    categories: Array<{
+      id: string
+      version: number
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/categories'
+}
+
+export type AdminCategoriesSaveOrderErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCategoriesSaveOrderError = AdminCategoriesSaveOrderErrors[keyof AdminCategoriesSaveOrderErrors]
+
+export type AdminCategoriesSaveOrderResponses = {
+  /**
+   * All categories in their new order. It counts within each level: none moves to another one here.
+   */
+  200: CategoryList
+}
+
+export type AdminCategoriesSaveOrderResponse =
+  AdminCategoriesSaveOrderResponses[keyof AdminCategoriesSaveOrderResponses]
+
+export type AdminCategoriesSaveData = {
+  body: {
+    parentId: string | null
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+    version: number
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/categories/{id}'
+}
+
+export type AdminCategoriesSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCategoriesSaveError = AdminCategoriesSaveErrors[keyof AdminCategoriesSaveErrors]
+
+export type AdminCategoriesSaveResponses = {
+  /**
+   * The category as it is now, with its new version.
+   */
+  200: Category
+}
+
+export type AdminCategoriesSaveResponse = AdminCategoriesSaveResponses[keyof AdminCategoriesSaveResponses]
+
+export type AdminPicturesAddData = {
+  /**
+   * The file itself: at most 20 MB.
+   */
+  body: Blob | File
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/colours/{id}/pictures'
+}
+
+export type AdminPicturesAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminPicturesAddError = AdminPicturesAddErrors[keyof AdminPicturesAddErrors]
+
+export type AdminPicturesAddResponses = {
+  /**
+   * The new picture, the last one of its colour.
+   */
+  201: AdminPicture
+}
+
+export type AdminPicturesAddResponse = AdminPicturesAddResponses[keyof AdminPicturesAddResponses]
+
+export type AdminPicturesTakeAwayData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/pictures/{id}'
+}
+
+export type AdminPicturesTakeAwayErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminPicturesTakeAwayError = AdminPicturesTakeAwayErrors[keyof AdminPicturesTakeAwayErrors]
+
+export type AdminPicturesTakeAwayResponses = {
+  /**
+   * The picture is gone, and so are its files.
+   */
+  204: void
+}
+
+export type AdminPicturesTakeAwayResponse = AdminPicturesTakeAwayResponses[keyof AdminPicturesTakeAwayResponses]
+
+export type AdminPicturesFileData = {
+  body?: never
+  path: {
+    id: string
+    width: '400' | '800' | '1200' | '1600'
+  }
+  query?: never
+  url: '/api/admin/pictures/{id}/{width}.webp'
+}
+
+export type AdminPicturesFileErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminPicturesFileError = AdminPicturesFileErrors[keyof AdminPicturesFileErrors]
+
+export type AdminPicturesFileResponses = {
+  /**
+   * One of the four files of a picture. It never changes, so a browser may keep it for a year.
+   */
+  200: Blob | File
+}
+
+export type AdminPicturesFileResponse = AdminPicturesFileResponses[keyof AdminPicturesFileResponses]

@@ -14,7 +14,8 @@ inside every step, never left to the end. Where each plan stands is in [the inde
 | 6    | Find and sell          | Search, filters, offers, looks, home page content                                                         | Filters show only sizes in stock                         | `v0.7.0` | [06](plans/active/06-find-and-sell.md)                                                                                                                                                       |
 | 7    | Safe to open           | Staff roles, second code, legal pages, access for everyone, our own server                                | A backup is really restored                              | `v1.0.0` | [07](plans/active/07-safe-to-open.md)                                                                                                                                                        |
 
-Steps 3 to 7 wait for the first country (question Q1 of [the open questions](../docs/open-questions.md)).
+Step 2 also brings the three countries, each with its own prices
+([decision 0032](../docs/adr/0032-countries-chosen-first.md)). So no step waits for a country any more.
 
 When a step is finished, the owner releases it under its version: [how](../docs/how-to/release.md).
 

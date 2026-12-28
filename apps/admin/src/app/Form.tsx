@@ -1,7 +1,9 @@
 import { useMutation, type UseMutationOptions } from '@tanstack/react-query'
+import { useBlocker, type ShouldBlockFn } from '@tanstack/react-router'
 import type { WrongField } from '@ziwishop/api-client'
-import { useState, type ReactNode, type SubmitEvent } from 'react'
+import { useEffect, useEffectEvent, useState, type ReactNode, type SubmitEvent } from 'react'
 import { wrongFields } from '../lib/wrongFields'
+import { LeaveQuestion } from './LeaveQuestion'
 import { SaveBar } from './SaveBar'
 
 /** What the fields of a form work with. */
@@ -12,6 +14,8 @@ export interface FormFields<Values> {
   /** What was sent with the last save, and what was wrong in it. */
   sent?: Values
   wrong: WrongField[]
+  /** Whether something was typed that the API does not hold yet. */
+  unsaved: boolean
 }
 
 interface Props<Values, Kept> {
@@ -28,12 +32,34 @@ interface Props<Values, Kept> {
   children: (fields: FormFields<Values>) => ReactNode
 }
 
-/** Every form: a whole copy from the first change on, one save for all of it, and the bar at its end. */
+/** A place on the same page leaves the form where it is. */
+const isAnotherPage: ShouldBlockFn = ({ current, next }) => current.pathname !== next.pathname
+
+/** What stands in a field where a text is read as a number, such as a price. */
+type Read = { typed?: string; amount?: number | null }
+
+/**
+ * The values as one text, to compare what a save would send. A field that was emptied again is as good as missing. How a
+ * number was typed counts only where none could be read.
+ */
+const asText = (values: unknown) =>
+  JSON.stringify(values, (_, value: Read | string | null) => {
+    if (value === null || value === '') return undefined
+    return typeof value === 'object' && typeof value.amount === 'number' ? { ...value, typed: undefined } : value
+  })
+
+/**
+ * Every form: a whole copy from the first change on, one save for all of it, the bar at its end, and a question before what
+ * was typed is lost.
+ */
 export function Form<Values, Kept>(props: Props<Values, Kept>) {
   const { stored, saving, isNew, onSaved, onDiscard, className, children } = props
   const save = useMutation(saving)
   // The whole thing as somebody typed it. As long as nobody has, the form shows what the API says.
   const [typed, setTyped] = useState<Values>()
+  const unsaved = typed !== undefined && asText(typed) !== asText(stored)
+  // Holds back whoever leaves the page. At a new load, or when the tab is closed, it makes the browser ask in its own words.
+  const leaving = useBlocker({ shouldBlockFn: isAnotherPage, disabled: !unsaved, withResolver: true })
 
   function change(values: Values, next?: string) {
     // Nothing changes while it is being saved: the answer takes its place.
@@ -45,21 +71,41 @@ export function Form<Values, Kept>(props: Props<Values, Kept>) {
   function send(event: SubmitEvent) {
     event.preventDefault()
     if (typed === undefined || save.isPending) return
-    save.mutate(typed, {
-      onSuccess: (kept) => {
-        setTyped(undefined)
-        onSaved?.(kept)
-      },
-    })
+    save.mutate(typed, { onSuccess: () => setTyped(undefined) })
   }
 
+  // What comes after a save waits until nothing is typed any more, or it would be held back too. The page that somebody
+  // chose while it was being saved comes first.
+  const kept = typed === undefined ? save.data : undefined
+  const afterSave = useEffectEvent((kept: Kept) => {
+    if (leaving.status === 'idle') onSaved?.(kept)
+  })
+  useEffect(() => {
+    if (kept !== undefined) afterSave(kept)
+  }, [kept])
+  useEffect(() => {
+    if (leaving.status === 'blocked' && !unsaved) leaving.proceed()
+  }, [leaving, unsaved])
+
   return (
-    <form onSubmit={send} autoComplete="off" className={`mt-4 ${className}`}>
-      {/* The margin keeps what has the keyboard above the bar, which stands over the end of the page. */}
-      <div aria-busy={save.isPending} className="**:scroll-mb-48 aria-busy:opacity-60">
-        {children({ values: typed ?? stored, change, sent: save.variables, wrong: wrongFields(save.error) })}
-      </div>
-      <SaveBar save={save} typed={typed !== undefined} isNew={isNew} onDiscard={onDiscard} />
-    </form>
+    <>
+      <form onSubmit={send} autoComplete="off" className={`mt-4 ${className}`}>
+        {/* The margin keeps what has the keyboard above the bar, which stands over the end of the page. */}
+        <div aria-busy={save.isPending} className="**:scroll-mb-48 aria-busy:opacity-60">
+          {children({
+            values: typed ?? stored,
+            change,
+            sent: save.variables,
+            wrong: wrongFields(save.error),
+            unsaved,
+          })}
+        </div>
+        <SaveBar save={save} typed={typed !== undefined} isNew={isNew} onDiscard={onDiscard} />
+      </form>
+      {/* A save that is on its way answers first. Once it is kept, nothing is lost and there is nothing to ask. */}
+      {leaving.status === 'blocked' && unsaved && !save.isPending && (
+        <LeaveQuestion onStay={leaving.reset} onLeave={leaving.proceed} />
+      )}
+    </>
   )
 }

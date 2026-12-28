@@ -18,17 +18,27 @@ export class PricingRepository {
   }
 
   /**
-   * For each variant the row in this currency with the latest start that is not after `moment`; of two with one start, the
-   * last written.
+   * For each variant the row in this currency, or in each of these, with the latest start that is not after `moment`; of two
+   * with one start, the last written.
    */
-  async inForce(currency: string, moment: Date, variantIds?: string[], tx?: Transaction): Promise<PriceRow[]> {
+  async inForce(
+    currency: string | readonly string[],
+    moment: Date,
+    variantIds?: string[],
+    tx?: Transaction,
+  ): Promise<PriceRow[]> {
     const { orm } = tx ?? this.database.client
     return await orm.public.Price.where((price) => {
-      const begun = and(price.currency.eq(currency), price.holdsFrom.lte(moment))
+      const begun = and(price.currency.in([currency].flat()), price.holdsFrom.lte(moment))
       return variantIds === undefined ? begun : and(begun, price.variantId.in(variantIds))
     })
-      .orderBy([(price) => price.variantId.asc(), (price) => price.holdsFrom.desc(), (price) => price.id.desc()])
-      .distinctOn('variantId')
+      .orderBy([
+        (price) => price.variantId.asc(),
+        (price) => price.currency.asc(),
+        (price) => price.holdsFrom.desc(),
+        (price) => price.id.desc(),
+      ])
+      .distinctOn('variantId', 'currency')
       .select('variantId', 'amount', 'currency', 'holdsFrom')
       .all()
   }

@@ -13,16 +13,28 @@ const word = 'abc'
 const running = await startApi()
 const ownTexts = {
   en: {
-    first: { name: 'Merino crew-neck', colours: ['Navy', 'Sand'], prices: ['€59.00', '€64.00'] },
-    second: { name: 'Kaftan قفطان abc', colour: 'White', price: '€89.00' },
+    first: {
+      name: 'Merino crew-neck',
+      colours: ['Navy', 'Sand'],
+      prices: ['TND 177.000€59.00£49.00', 'TND 192.000€64.00£54.00'],
+    },
+    second: { name: 'Kaftan قفطان abc', colour: 'White', price: 'TND 267.000€89.00£79.00' },
   },
   fr: {
-    first: { name: 'Pull col rond en mérinos', colours: ['Bleu marine', 'Sable'], prices: ['59,00 €', '64,00 €'] },
-    second: { name: 'Kaftan قفطان abc', colour: 'White', price: '89,00 €' },
+    first: {
+      name: 'Pull col rond en mérinos',
+      colours: ['Bleu marine', 'Sable'],
+      prices: ['177,000 TND59,00 €49,00 £GB', '192,000 TND64,00 €54,00 £GB'],
+    },
+    second: { name: 'Kaftan قفطان abc', colour: 'White', price: '267,000 TND89,00 €79,00 £GB' },
   },
   ar: {
-    first: { name: 'كنزة ميرينو بياقة مستديرة', colours: ['كحلي', 'رملي'], prices: ['59.00 €', '64.00 €'] },
-    second: { name: 'قفطان abc', colour: 'أبيض', price: '89.00 €' },
+    first: {
+      name: 'كنزة ميرينو بياقة مستديرة',
+      colours: ['كحلي', 'رملي'],
+      prices: ['177.000 د.ت.59.00 €49.00 UK£', '192.000 د.ت.64.00 €54.00 UK£'],
+    },
+    second: { name: 'قفطان abc', colour: 'أبيض', price: '267.000 د.ت.89.00 €79.00 UK£' },
   },
 }
 
@@ -68,12 +80,12 @@ describe(
         )
       }
 
-      test('shows the product with its six variants', async () => {
+      test('shows the product with its six variants, each with its three prices', async () => {
         const { name, colours, prices } = own.first
         openList('/products')
 
         expect(await rowsOf(`${name} ${word}`)).toEqual([
-          [`${name} ${word}`],
+          [`${name} ${word}${t('ProductState.in-shop')}`],
           [colours[0], 'S', 'MERINO-NAVY-S-ABC', prices[0]],
           ['M', 'MERINO-NAVY-M-ABC', prices[0]],
           ['L', 'MERINO-NAVY-L-ABC', prices[1]],
@@ -92,7 +104,7 @@ describe(
 
         expect(await rowsOf(name)).toEqual([
           // The description in Arabic is missing, and both texts in French.
-          [`${name}${t('Products.missingTexts').replace('\u00a0', ' ')}العربيةFrançais`],
+          [`${name}${t('ProductState.in-shop')}${t('Products.missingTexts').replace('\u00a0', ' ')}العربيةFrançais`],
           [colour + notTranslated, 'S', 'KAFTAN-WHITE-S-ABC', price],
           ['M', 'KAFTAN-WHITE-M-ABC', price],
         ])

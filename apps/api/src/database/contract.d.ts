@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cdad71fe860d5bfb1d305381935fb3d557ca0f00ad82965bda8fcc85f33c9db9'>;
+  StorageHashBase<'6ea1d28c2c2f206eb102ce281320c92975b4044e00cb2a57d5c3c6bb2106b33a'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -323,15 +323,33 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Category = {
+    address: FieldOutputTypes['public']['Category']['address'];
+    id: FieldOutputTypes['public']['Category']['id'];
+    parentId: FieldOutputTypes['public']['Category']['parentId'];
+    place: FieldOutputTypes['public']['Category']['place'];
+    version: FieldOutputTypes['public']['Category']['version'];
+    parent: public_Category | null;
+    texts: public_CategoryText[];
+    readonly [RelationKeys]?: 'parent' | 'texts';
+  };
+  export type public_CategoryText = {
+    categoryId: FieldOutputTypes['public']['CategoryText']['categoryId'];
+    language: FieldOutputTypes['public']['CategoryText']['language'];
+    name: FieldOutputTypes['public']['CategoryText']['name'];
+    category: public_Category;
+    readonly [RelationKeys]?: 'category';
+  };
   export type public_Colour = {
     address: FieldOutputTypes['public']['Colour']['address'];
     id: FieldOutputTypes['public']['Colour']['id'];
     place: FieldOutputTypes['public']['Colour']['place'];
     productId: FieldOutputTypes['public']['Colour']['productId'];
+    pictures: public_Picture[];
     product: public_Product;
     texts: public_ColourText[];
     variants: public_Variant[];
-    readonly [RelationKeys]?: 'product' | 'texts' | 'variants';
+    readonly [RelationKeys]?: 'pictures' | 'product' | 'texts' | 'variants';
   };
   export type public_ColourText = {
     colourId: FieldOutputTypes['public']['ColourText']['colourId'];
@@ -339,6 +357,23 @@ export namespace Models {
     name: FieldOutputTypes['public']['ColourText']['name'];
     colour: public_Colour;
     readonly [RelationKeys]?: 'colour';
+  };
+  export type public_Picture = {
+    colourId: FieldOutputTypes['public']['Picture']['colourId'];
+    height: FieldOutputTypes['public']['Picture']['height'];
+    id: FieldOutputTypes['public']['Picture']['id'];
+    place: FieldOutputTypes['public']['Picture']['place'];
+    width: FieldOutputTypes['public']['Picture']['width'];
+    colour: public_Colour;
+    texts: public_PictureText[];
+    readonly [RelationKeys]?: 'colour' | 'texts';
+  };
+  export type public_PictureText = {
+    language: FieldOutputTypes['public']['PictureText']['language'];
+    pictureId: FieldOutputTypes['public']['PictureText']['pictureId'];
+    text: FieldOutputTypes['public']['PictureText']['text'];
+    picture: public_Picture;
+    readonly [RelationKeys]?: 'picture';
   };
   export type public_Price = {
     amount: FieldOutputTypes['public']['Price']['amount'];
@@ -350,11 +385,21 @@ export namespace Models {
     readonly [RelationKeys]?: 'variant';
   };
   export type public_Product = {
+    firstShownAt: FieldOutputTypes['public']['Product']['firstShownAt'];
     id: FieldOutputTypes['public']['Product']['id'];
+    isShown: FieldOutputTypes['public']['Product']['isShown'];
     version: FieldOutputTypes['public']['Product']['version'];
+    categories: public_ProductInCategory[];
     colours: public_Colour[];
     texts: public_ProductText[];
-    readonly [RelationKeys]?: 'colours' | 'texts';
+    readonly [RelationKeys]?: 'categories' | 'colours' | 'texts';
+  };
+  export type public_ProductInCategory = {
+    categoryId: FieldOutputTypes['public']['ProductInCategory']['categoryId'];
+    productId: FieldOutputTypes['public']['ProductInCategory']['productId'];
+    category: public_Category;
+    product: public_Product;
+    readonly [RelationKeys]?: 'category' | 'product';
   };
   export type public_ProductText = {
     description: FieldOutputTypes['public']['ProductText']['description'];
@@ -375,6 +420,7 @@ export namespace Models {
   export type public_Variant = {
     code: FieldOutputTypes['public']['Variant']['code'];
     colourId: FieldOutputTypes['public']['Variant']['colourId'];
+    forSale: FieldOutputTypes['public']['Variant']['forSale'];
     id: FieldOutputTypes['public']['Variant']['id'];
     sizeId: FieldOutputTypes['public']['Variant']['sizeId'];
     colour: public_Colour;
@@ -385,10 +431,15 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Category: Models.public_Category;
+    CategoryText: Models.public_CategoryText;
     Colour: Models.public_Colour;
     ColourText: Models.public_ColourText;
+    Picture: Models.public_Picture;
+    PictureText: Models.public_PictureText;
     Price: Models.public_Price;
     Product: Models.public_Product;
+    ProductInCategory: Models.public_ProductInCategory;
     ProductText: Models.public_ProductText;
     Size: Models.public_Size;
     Variant: Models.public_Variant;
@@ -413,6 +464,108 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly category: {
+              columns: {
+                readonly address: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly parent_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly place: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['address'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'category_parent_id_idx_ab33b399';
+                  readonly prefix: 'category_parent_id_idx';
+                  readonly columns: readonly ['parent_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'category';
+                    readonly columns: readonly ['parent_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'category';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly category_text: {
+              columns: {
+                readonly category_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['category_id', 'language'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'category_text';
+                    readonly columns: readonly ['category_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'category';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly colour: {
               columns: {
                 readonly address: {
@@ -509,6 +662,104 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly picture: {
+              columns: {
+                readonly colour_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly height: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly place: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly width: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'picture_colour_id_idx_8d76166f';
+                  readonly prefix: 'picture_colour_id_idx';
+                  readonly columns: readonly ['colour_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'picture';
+                    readonly columns: readonly ['colour_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'colour';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly picture_text: {
+              columns: {
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly picture_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['picture_id', 'language'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'picture_text';
+                    readonly columns: readonly ['picture_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'picture';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly price: {
               columns: {
                 readonly amount: {
@@ -548,10 +799,11 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'price_variant_id_holds_from_id_idx_4ac23a92';
-                  readonly prefix: 'price_variant_id_holds_from_id_idx';
+                  readonly name: 'price_variant_id_currency_holds_from_id_idx_d51f4862';
+                  readonly prefix: 'price_variant_id_currency_holds_from_id_idx';
                   readonly columns: readonly [
                     'variant_id',
+                    'currency',
                     { readonly name: 'holds_from'; readonly direction: 'desc' },
                     { readonly name: 'id'; readonly direction: 'desc' },
                   ];
@@ -575,11 +827,28 @@ type ContractBase = Omit<
             };
             readonly product: {
               columns: {
+                readonly first_shown_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly is_shown: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly version: {
@@ -597,6 +866,58 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly product_in_category: {
+              columns: {
+                readonly category_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly product_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['product_id', 'category_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'product_in_category_category_id_idx_da7213d4';
+                  readonly prefix: 'product_in_category_category_id_idx';
+                  readonly columns: readonly ['category_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product_in_category';
+                    readonly columns: readonly ['category_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'category';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product_in_category';
+                    readonly columns: readonly ['product_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly product_text: {
               columns: {
@@ -694,6 +1015,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly for_sale: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -759,13 +1090,27 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly category: { readonly namespace: 'public' & NamespaceId; readonly model: 'Category' };
+    readonly category_text: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CategoryText';
+    };
     readonly colour: { readonly namespace: 'public' & NamespaceId; readonly model: 'Colour' };
     readonly colour_text: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ColourText';
     };
+    readonly picture: { readonly namespace: 'public' & NamespaceId; readonly model: 'Picture' };
+    readonly picture_text: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PictureText';
+    };
     readonly price: { readonly namespace: 'public' & NamespaceId; readonly model: 'Price' };
     readonly product: { readonly namespace: 'public' & NamespaceId; readonly model: 'Product' };
+    readonly product_in_category: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProductInCategory';
+    };
     readonly product_text: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProductText';
@@ -777,6 +1122,105 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Category: {
+            readonly fields: {
+              readonly address: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly parentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly place: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly parent: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Category';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['parentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly texts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CategoryText';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['categoryId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'category';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly address: { readonly column: 'address' };
+                readonly id: { readonly column: 'id' };
+                readonly parentId: { readonly column: 'parent_id' };
+                readonly place: { readonly column: 'place' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly CategoryText: {
+            readonly fields: {
+              readonly categoryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly category: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Category';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['categoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'category_text';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly categoryId: { readonly column: 'category_id' };
+                readonly language: { readonly column: 'language' };
+                readonly name: { readonly column: 'name' };
+              };
+            };
+          };
           readonly Colour: {
             readonly fields: {
               readonly address: {
@@ -797,6 +1241,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly pictures: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Picture';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['colourId'];
+                };
+              };
               readonly product: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -882,6 +1337,105 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Picture: {
+            readonly fields: {
+              readonly colourId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly height: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly place: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly width: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly colour: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Colour';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['colourId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly texts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PictureText';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['pictureId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'picture';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly colourId: { readonly column: 'colour_id' };
+                readonly height: { readonly column: 'height' };
+                readonly id: { readonly column: 'id' };
+                readonly place: { readonly column: 'place' };
+                readonly width: { readonly column: 'width' };
+              };
+            };
+          };
+          readonly PictureText: {
+            readonly fields: {
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly pictureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly text: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly picture: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Picture';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['pictureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'picture_text';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly language: { readonly column: 'language' };
+                readonly pictureId: { readonly column: 'picture_id' };
+                readonly text: { readonly column: 'text' };
+              };
+            };
+          };
           readonly Price: {
             readonly fields: {
               readonly amount: {
@@ -937,9 +1491,21 @@ type ContractBase = Omit<
           };
           readonly Product: {
             readonly fields: {
+              readonly firstShownAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isShown: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly version: {
                 readonly nullable: false;
@@ -947,6 +1513,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly categories: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProductInCategory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['productId'];
+                };
+              };
               readonly colours: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -974,8 +1551,56 @@ type ContractBase = Omit<
               readonly table: 'product';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly firstShownAt: { readonly column: 'first_shown_at' };
                 readonly id: { readonly column: 'id' };
+                readonly isShown: { readonly column: 'is_shown' };
                 readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly ProductInCategory: {
+            readonly fields: {
+              readonly categoryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly productId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly category: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Category';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['categoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly product: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Product';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['productId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'product_in_category';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly categoryId: { readonly column: 'category_id' };
+                readonly productId: { readonly column: 'product_id' };
               };
             };
           };
@@ -1076,6 +1701,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly forSale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -1114,6 +1743,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly code: { readonly column: 'code' };
                 readonly colourId: { readonly column: 'colour_id' };
+                readonly forSale: { readonly column: 'for_sale' };
                 readonly id: { readonly column: 'id' };
                 readonly sizeId: { readonly column: 'size_id' };
               };

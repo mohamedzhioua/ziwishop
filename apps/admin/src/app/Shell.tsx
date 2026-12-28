@@ -11,13 +11,18 @@ export function Shell({ children }: { children: ReactNode }) {
   const menuButton = useRef<HTMLButtonElement>(null)
   const t = useTranslations()
 
+  /** Its links are hidden then, so the keyboard goes back to its button. */
+  function closeMenu() {
+    if (!menuOpen) return
+    setMenuOpen(false)
+    menuButton.current?.focus()
+  }
+
   return (
     <div
       className="flex min-h-dvh flex-col"
       onKeyDown={(event) => {
-        if (event.key !== 'Escape' || !menuOpen) return
-        setMenuOpen(false)
-        menuButton.current?.focus()
+        if (event.key === 'Escape') closeMenu()
       }}
     >
       <a
@@ -54,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <li key={item.path}>
                 <Link
                   to={item.path}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={closeMenu}
                   className="flex min-h-11 items-center rounded px-3 text-sm hover:bg-page aria-[current=page]:bg-page aria-[current=page]:font-semibold md:min-h-9"
                 >
                   {t(`Menu.${item.name}`)}

@@ -7,8 +7,26 @@
  * Linux takes 255 bytes: enough for Arabic with two bytes a letter, not for Chinese with three.
  */
 export function addressFrom(product: string, colour: string): string {
-  return [part(product, 60), part(colour, 30)].filter((name) => name !== '').join('-')
+  return joined([part(product, 60), part(colour, 30)])
 }
+
+/** The address of a category, from its name and those above it, the first one first: "women-dresses". At most three. */
+export function categoryAddressFrom(names: string[]): string {
+  return joined(names.map((name) => part(name, 30)))
+}
+
+/** The address itself, or with "-2", "-3" at its end when it is taken. */
+export async function freeAddress(
+  address: string,
+  isTaken: (address: string) => boolean | Promise<boolean>,
+): Promise<string> {
+  if (address === '') throw new Error('a name needs a letter or a digit: the address is made from it')
+  let free = address
+  for (let number = 2; await isTaken(free); number += 1) free = `${address}-${number}`
+  return free
+}
+
+const joined = (parts: string[]) => parts.filter((name) => name !== '').join('-')
 
 function part(name: string, longest: number): string {
   const words = name

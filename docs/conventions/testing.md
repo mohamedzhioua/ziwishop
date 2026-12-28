@@ -8,19 +8,20 @@
 - Beside the code, test what is hard to see from outside: rules with many cases, dates, money, rights. Do not test the
   framework.
 - Tests check what a caller or a reader sees, not how the inside is built. Some tests of the API ask no route: what the
-  tables refuse by themselves, whether the files that Prisma writes are complete and new, how often a save is done again, and
-  the rules with many cases, such as the price at a moment and the address of a colour.
+  tables refuse by themselves, whether the files that Prisma writes are complete and new, what a migration makes of the rows
+  that are there, how often a save is done again, and the rules with many cases, such as the price at a
+  moment and the address of a colour.
 - A fault gets a test that fails because of it, before it is corrected.
 - Tests share no state and do not depend on their order, the clock or the network.
 - A test that needs a database runs on a real PostgreSQL, never on a stand-in: the rules about stock are the database's. It finds
   the one of `compose.yaml` at its fixed address, with no setting. The migrations, and nothing else, build a database there.
-  Each test file gets a copy of it and drops the copy at its end. So no test touches what a person filled in, and two files
-  never meet.
+  Each test file gets a copy of it and drops the copy at its end. Each API that a test starts gets a folder of its own for
+  pictures, which goes with it. So no test touches what a person filled in, and two files never meet.
 - In the API that is a `describe` with the tag `database` that calls `useDatabase()`. The database is built once per run.
 - In each front one test follows a product the whole way: `startApi()` of `apps/api/test/support/running-api.mjs` starts the
-  built API on such a copy. The database behind these copies stays on the server for the next run. In the admin two more
-  tests follow a size and a product through their forms, with a refusal at its field and a save of somebody else. No answer
-  of the API is written by hand there.
+  built API on such a copy. The database behind these copies stays on the server for the next run. In the admin three more
+  tests follow a size, a category and a product through their forms, with a refusal at its field and a save of somebody
+  else. No answer of the API is written by hand there.
 - One test for each step goes the whole way in a real browser: the built admin, the built API, the built shop. Without
   Chrome or Edge it fails and says what to install ([decision 0031](../adr/0031-a-real-browser-in-the-tests.md)).
 - Without a database those tests do not run, and a line says so: `database tests: NOT RUN`. That is not a pass. On GitHub

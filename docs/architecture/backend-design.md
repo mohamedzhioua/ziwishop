@@ -24,16 +24,16 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has ten **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+**Today** it has twenty **routes**. A route is one thing to ask for, with its address. Two say how the API is:
 `GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Two show
-products to the shop: a list, and one product. Four are for products in the admin: a list, one product, a new one with
-`POST`, and a save with `PUT`. Two are for the list of sizes: the admin reads it, and saves it with `PUT`. The modules
-`catalogue` and `pricing` have begun.
+products to the shop: a list, and one. Six are for products in the admin: a list, one, a new one with `POST`, and with `PUT`
+a save, "show" and "hide". Four are for categories: the tree, a new one, a save of one, a save of the order. Two read and
+save the sizes. Four are for pictures: the admin sends one and takes one away, and each front gets their files.
 
 ## 2. Modules: what each owns and may use
 
-A **module** is one subject inside the API, in a folder of its own. There will be ten; two are there today. Each is made when its step
-starts, not before. An arrow means "may use":
+A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue` and `pricing` are there
+today. Each is made when its step starts, not before. An arrow means "may use":
 
 ```mermaid
 flowchart TB
@@ -95,7 +95,7 @@ A question passes these stations, in this order:
 | Station            | What happens there                                                                       | When it says no                                                   | Step  |
 | ------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----- |
 | 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer                  | It stops nobody                                                   | today |
-| 2. How big         | More than 1 MB is not read. From step 2 on a picture may have 20 MB, and a CSV file 5 MB | 413                                                               | today |
+| 2. How big         | More than 1 MB is not read. A picture may have 20 MB, and from step 2 on a CSV file 5 MB | 413                                                               | today |
 | 3. Who may         | A route for staff is open only to a role that may use it                                 | "forbidden"                                                       | 7     |
 | 4. Well formed     | zod, one tool for all routes, checks each value                                          | 400, and it names the fields                                      | today |
 | 5. The rule        | The service decides: is there such a product, is a piece free?                           | 404, or an error with its own `type`, such as `/problems/refused` | today |
@@ -114,22 +114,21 @@ writes it from its own code, and the client of both fronts is generated from it
 - **Two groups of routes:** `/api/shop/` for buyers, `/api/admin/` for staff. Step 7 closes everything outside the first
   group, except the health routes, which only the server itself can ask.
 - **No address of its own** on the server. The API answers under `/api/shop/` at the shop and under `/api/admin/` at the admin.
-- **The language is in the question.** The shop asks `GET /api/shop/products/{address}?language=fr`: the address stands in
-  the path, the language is the parameter `language` (`ar`, `fr` or `en`), and a missing or unknown one is a 400 that names
-  it. The shop gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one
-  in the main language, today English, and the admin marks what is missing
-  ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
-- **A list** has a page, a size and a total. What is saved whole, such as the list of sizes, is one thing and comes whole.
+- **Country and language are in the question** ([decision 0032](../adr/0032-countries-chosen-first.md)). The shop asks
+  `GET /api/shop/products/{address}?country=tn&language=fr`, and a missing or unknown one is a 400 that names it. The shop
+  gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one in the main
+  language and the admin marks it ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
+- **A list** has a page, a size and a total. The sizes and the tree of the categories are one thing each, and come whole.
 - **zod** is the only checker of what comes in.
 - **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
   double click cannot buy twice.
 - **No version number in the addresses** while only our own two fronts ask.
-- **A picture** (step 2) comes in as the whole body of one request. It goes out at `/api/shop/pictures/` and
+- **A picture** comes in as the whole body of one request. It goes out at `/api/shop/pictures/` and
   `/api/admin/pictures/`, in four widths that were made when it came in
   ([decision 0028](../adr/0028-where-pictures-live.md)).
 - **A save carries the whole thing.** A part that is missing is refused, never deleted. It also carries the version that was
-  opened, one for a product and one for each size of the shared list, and an old one is refused as well
+  opened: a product has one, a category has one, and so has each size of the shared list. An old one is refused as well
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 
 **An error** always has the same form (RFC 9457). An example with a price:
@@ -139,15 +138,15 @@ writes it from its own code, and the client of both fronts is generated from it
   "type": "/problems/wrong-value",
   "title": "Bad Request",
   "status": 400,
-  "detail": "/colours/0/variants/1/price/amount: not-a-whole-number",
-  "fields": [{ "field": "/colours/0/variants/1/price/amount", "code": "not-a-whole-number" }]
+  "detail": "/colours/0/variants/1/prices/2/amount: not-a-whole-number",
+  "fields": [{ "field": "/colours/0/variants/1/prices/2/amount", "code": "not-a-whole-number" }]
 }
 ```
 
 - **`type` and `status` say what happened.** A page chooses its words from them, in the language of its reader.
 - **`fields` says which values are wrong and why,** each with a code. So a page can put the right words beside the right field.
-  `field` is the path to the value, a JSON Pointer: `/variants/3/price` is the price of the fourth variant, because counting
-  starts at 0. For a parameter it is its name, such as `language`.
+  `field` is the path to the value, a JSON Pointer. Counting starts at 0: here it is the third price of the second variant of
+  the first colour. For a parameter it is its name, such as `language`.
 - **Two errors carry fields.** `/problems/wrong-value` (400): the value is not well formed. `/problems/refused` (409): it is
   well formed, and a rule says no, such as a name that is taken (0029). A service throws a `Refusal`, and names everything
   that is wrong at once.
@@ -170,10 +169,10 @@ A **transaction** is a group of changes that the database makes together or not 
   want five pieces get five ([orders and stock](order-and-stock.md)).
 - **Two saves that meet** go through `save()` in `src/database/database.ts`. When the database refuses one, as when both
   bring the same code, that whole transaction is done again, at most three times. It then sees what the other wrote (0029).
-- **What has one version, such as a product, raises it before anything else.** That takes the row: a second save of the same
-  product waits, and finds an old number then. What a rule reads of it is read after that. No other product is in the way.
-- **A rule about a whole list,** such as the sizes, asks for PostgreSQL's strictest level, `Serializable`: no version covers
-  the list, and what was read of it must still be true at the end. Every save of that list has to ask for it.
+- **What has one version, such as a product, raises it first.** That takes the row: a second save waits, then finds an old
+  number. What a rule reads is read after that. "Show" (it only compares the number) and "hide" leave it as it is.
+- **A rule about a whole list** is covered by no version. Every save of the sizes asks for PostgreSQL's strictest level,
+  `Serializable`, and every save of a category first locks their table. So what was read is still true at the end.
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of
@@ -187,13 +186,13 @@ payment company once a day (step 4), send the e-mail that a parcel is on its way
 table has only what changes the API. What is open about the tables stands in the plan that
 makes them, under "Open points".
 
-| Not known yet                                               | Built meanwhile                                          | Settled by                |
-| ----------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
-| The first country (Q1): ways to pay, tax, rules for returns | Money works in every currency. Plans 03 to 07 wait       | The owner, before plan 03 |
-| Who sends the e-mails                                       | One small interface in front of the sender               | Plan 03, slice 5          |
-| What Reports shows (Q17)                                    | The page says that it is not built                       | The owner, before plan 06 |
-| May a filter read tables of several modules in one query?   | No. Each module asks the owner of the table              | Plan 06, slice 2          |
-| The tool for sign-in ([0010](../adr/0010-sign-in.md))       | Two groups of routes, so that one can be closed          | A test in plan 07         |
-| Who may do what in the admin (Q13)?                         | No roles, and the admin is not online                    | The owner, before plan 07 |
-| How Home of the admin asks "do you run?" on the server      | It asks `/api/health/live`, which nginx will not pass on | Plan 07, slice 2          |
-| How many visitors at once (Q11)?                            | One server, and no protection against a rush             | The owner, before plan 07 |
+| Not known yet                                             | Built meanwhile                                          | Settled by                |
+| --------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
+| Is the tax rate that plan 03 begins with right?           | No tax is built. A country has its currency              | The accountant, plan 03   |
+| Who sends the e-mails                                     | One small interface in front of the sender               | Plan 03, slice 5          |
+| What Reports shows (Q17)                                  | The page says that it is not built                       | The owner, before plan 06 |
+| May a filter read tables of several modules in one query? | No. Each module asks the owner of the table              | Plan 06, slice 2          |
+| The tool for sign-in ([0010](../adr/0010-sign-in.md))     | Two groups of routes, so that one can be closed          | A test in plan 07         |
+| Who may do what in the admin (Q13)?                       | No roles, and the admin is not online                    | The owner, before plan 07 |
+| How Home of the admin asks "do you run?" on the server    | It asks `/api/health/live`, which nginx will not pass on | Plan 07, slice 2          |
+| How many visitors at once (Q11)?                          | One server, and no protection against a rush             | The owner, before plan 07 |

@@ -1,4 +1,4 @@
-import type { Language, Size } from '@ziwishop/api-client'
+import type { Currency, Language, Size } from '@ziwishop/api-client'
 import { useTranslations } from 'use-intl'
 import { ColourSizes } from './ColourSizes'
 import type { FormFields } from './Form'
@@ -11,7 +11,7 @@ interface Props extends FormFields<SentProduct> {
   mainLanguage: Language
   /** The list that all products share, in its order. */
   sizes: Size[]
-  currency: string
+  currencies: Currency[]
 }
 
 /** Nobody has typed yet. */
@@ -25,9 +25,10 @@ const newColour = (): SentColour => ({
  * The colours of a product in the order of the shop: each with its name in the three languages, the main one first, and
  * with its sizes.
  */
-export function ProductColours({ values: product, change, sent, wrong, mainLanguage, sizes, currency }: Props) {
+export function ProductColours({ values: product, change, sent, wrong, mainLanguage, sizes, currencies }: Props) {
   const { colours } = product
   const t = useTranslations('Colours')
+  const need = useTranslations('ColourNeed')
   const changeColours = (colours: SentColour[], next?: string) => change({ ...product, colours }, next)
 
   return (
@@ -51,6 +52,11 @@ export function ProductColours({ values: product, change, sent, wrong, mainLangu
                 </p>
                 {buttons}
               </div>
+              {colour.missing?.map((what) => (
+                <p key={what} className="mt-2 text-sm text-waiting">
+                  {need(what)}
+                </p>
+              ))}
               {mainFirst(colour.texts, mainLanguage).map((text) => {
                 const isMain = text.language === mainLanguage
                 const nth = colour.texts.indexOf(text)
@@ -74,8 +80,9 @@ export function ProductColours({ values: product, change, sent, wrong, mainLangu
               <ColourSizes
                 id={id}
                 sizes={sizes}
-                currency={currency}
+                currencies={currencies}
                 variants={colour.variants}
+                ofProduct={colours.flatMap(({ variants }) => variants)}
                 sent={before?.variants}
                 reason={(path) => reason(`/variants${path}`)}
                 onChange={(variants) => changeColours(colours.with(at, { ...colour, variants }))}

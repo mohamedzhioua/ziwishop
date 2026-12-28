@@ -1,7 +1,8 @@
 # Change a table
 
 The tables stand in the schema file, `apps/api/src/database/contract.prisma`. Prisma writes two files beside it, and each
-change goes to a database as a migration in `apps/api/migrations/`. All of it is committed, and nobody edits what Prisma wrote.
+change goes to a database as a migration in `apps/api/migrations/`. All of it is committed. Nobody edits what Prisma wrote,
+but for a step that fills in values (step 5).
 
 The database must run: `docker compose up --detach --wait`.
 
@@ -17,13 +18,20 @@ The database must run: `docker compose up --detach --wait`.
    empty database, or refuses:
 
    ```sh
-   node scripts/prisma.mjs migration plan --name add_pictures --from 20261227T1652_add_size_version
+   node scripts/prisma.mjs migration plan --name add_stock --from 20261228T1059_price_index_by_currency
    ```
 
 5. **Read the SQL it prints.** From the first version that the server runs, it may only add
    ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)). A new column may be empty or has a default: into a required one
    without a default Prisma writes `''`, `0` or `false` and does not ask. SQL that deletes or rewrites data is ask first.
+   Where one index takes the place of another, the new one is made first: without any, nobody can read the table meanwhile.
+
+   When the rows that exist need a value of their own, write a `dataTransform` into the new `migration.ts`, as
+   `20261227T2056_show_and_hide` has it. Then run that file, `node migrations/app/<its folder>/migration.ts`: it writes its
+   `ops.json` again.
+
 6. Apply it to the database of this laptop: `pnpm --filter @ziwishop/api run database:migrate`.
+   Another database is named with `--db <its address>`. The tool does not look at `DATABASE_URL`: without `--db` it writes here.
 7. Write the tests, run `pnpm verify`, and commit the schema file, its two files and the migration together.
 
 ## What the check says

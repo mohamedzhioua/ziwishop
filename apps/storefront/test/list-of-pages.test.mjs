@@ -21,7 +21,7 @@ test('the list for search engines asks for every page, and names no address twic
   try {
     const xml = await (await fetch(`${shop.origin}/sitemap.xml`)).text()
 
-    const english = [...xml.matchAll(/<loc>[^<]*\/en\/products\/([^<]*)<\/loc>/g)].map(([, address]) => address)
+    const english = [...xml.matchAll(/<loc>[^<]*\/gb\/en\/products\/([^<]*)<\/loc>/g)].map(([, address]) => address)
     assert.deepEqual(english, ['coat-red', 'coat-blue', 'scarf-green', 'hat-black'])
   } finally {
     shop.stop()

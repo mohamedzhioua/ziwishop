@@ -7,12 +7,15 @@ import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const app = path.resolve(import.meta.dirname, '..')
+// Only this machine reaches it. Not 127.0.0.1: started with that one, Next.js takes its own pages for those of another
+// server (docs/architecture/storefront-design.md, part 3).
+const HOST = 'localhost'
 
 function freePort() {
   return new Promise((resolve, reject) => {
     const probe = createServer()
     probe.once('error', reject)
-    probe.listen(0, '127.0.0.1', () => {
+    probe.listen(0, HOST, () => {
       const { port } = probe.address()
       probe.close(() => resolve(port))
     })
@@ -35,9 +38,9 @@ export async function startShop(settings = {}) {
     throw new Error('No build found. Run this first: pnpm --filter @ziwishop/storefront run build')
   }
   const port = await freePort()
-  const origin = `http://127.0.0.1:${port}`
+  const origin = `http://${HOST}:${port}`
   const next = createRequire(import.meta.url).resolve('next/dist/bin/next')
-  const server = spawn(process.execPath, [next, 'start', '--port', String(port), '--hostname', '127.0.0.1'], {
+  const server = spawn(process.execPath, [next, 'start', '--port', String(port), '--hostname', HOST], {
     cwd: app,
     env: { ...process.env, ...settings },
     detached: process.platform !== 'win32',

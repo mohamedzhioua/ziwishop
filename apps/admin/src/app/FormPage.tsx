@@ -1,9 +1,11 @@
 import { useQueryClient, type QueryKey, type UseQueryResult } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, type LinkProps } from '@tanstack/react-router'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 
 interface Props {
+  /** The page from which people come to this one, and its name. When nothing is given: the products. */
+  back?: { to: LinkProps['to']; name: string }
   title: ReactNode
   /** One sentence under the title. */
   about?: string
@@ -18,7 +20,7 @@ interface Props {
 }
 
 /** The page around a form: the way back, the title, and one line that says that it waits or that it failed. */
-export function FormPage({ title, about, asked, queryKey, failed, children }: Props) {
+export function FormPage({ back, title, about, asked, queryKey, failed, children }: Props) {
   const t = useTranslations()
   const queryClient = useQueryClient()
   const [opened, setOpened] = useState(1)
@@ -34,16 +36,16 @@ export function FormPage({ title, about, asked, queryKey, failed, children }: Pr
 
   return (
     <>
-      <Link to="/products" className="inline-flex min-h-11 items-center gap-2">
+      <Link to={back?.to ?? '/products'} className="inline-flex min-h-11 items-center gap-2">
         <span aria-hidden className="rtl:-scale-x-100">
           ←
         </span>
-        <span className="underline underline-offset-4">{t('Menu.products')}</span>
+        <span className="underline underline-offset-4">{back?.name ?? t('Menu.products')}</span>
       </Link>
       <h1 tabIndex={-1} className="text-xl font-semibold wrap-anywhere">
         {title}
       </h1>
-      {about && <p className="mt-2 text-ink-soft">{about}</p>}
+      {about && <p className="mt-2 max-w-2xl text-ink-soft">{about}</p>}
       <div role="status" className="mt-2 text-ink-soft">
         {asked.some(({ isPending }) => isPending)
           ? t('List.loading')

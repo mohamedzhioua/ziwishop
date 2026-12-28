@@ -39,11 +39,11 @@ stops an urgent repair of our own:
 
 ## What will run
 
-| Part       | Start                                          | Port | Needs                                                                                  |
-| ---------- | ---------------------------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| API        | `pnpm --filter @ziwishop/api run start`        | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18 |
-| Shop front | `pnpm --filter @ziwishop/storefront run start` | 3000 | The build, and `API_URL`, the address of the API                                       |
-| Admin      | Plain files from `apps/admin/dist`             | none | `VITE_API_URL`, set when it is built                                                   |
+| Part       | Start                                                               | Port | Needs                                                                                                                 |
+| ---------- | ------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------- |
+| API        | `pnpm --filter @ziwishop/api run start`                             | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18 and the folder of the pictures |
+| Shop front | `pnpm --filter @ziwishop/storefront run start --hostname localhost` | 3000 | The build, and `API_URL`, the address of the API                                                                      |
+| Admin      | Plain files from `apps/admin/dist`                                  | none | `VITE_API_URL`, set when it is built                                                                                  |
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work in
 the background (from plan 03 on) runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom.
@@ -53,11 +53,18 @@ the background (from plan 03 on) runs inside the API. [The picture](architecture
 - The admin has no sign-in until plan 07. It is not put online before that.
 - Secrets come from the server's environment. No `.env` file is ever committed.
 - The API listens on `127.0.0.1` unless `HOST` says otherwise. nginx stands in front and speaks HTTPS.
+- The shop front starts with `--hostname localhost`, and nginx asks it at that name too; in a container of its own it starts
+  with `0.0.0.0`. Never with `127.0.0.1`: Next.js would ask itself in a circle, and every page of a country would answer 500
+  ([why](architecture/storefront-design.md)).
 - nginx writes `Host`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself, over whatever a visitor sent: the shop front
   builds the addresses that it names to search engines from them.
 - nginx sends `/api/shop/` of the shop's address and `/api/admin/` of the admin's address to the API, and nothing else. The
   API has no address of its own, so no cookie has to cross from one address to another
   ([decision 0024](adr/0024-rules-of-the-contract.md)).
+- nginx lets 20 MB through under `/api/admin/` of the admin's address, because a picture comes in there. By itself it stops
+  at 1 MB.
+- The pictures of products lie in a folder outside the folder of a version, so that a new version finds them all.
+  `PICTURES_DIR` names it ([decision 0028](adr/0028-where-pictures-live.md)).
 - The server never runs code from a pull request. It runs only a version with a `v` tag, from its first day on
   ([owner decision 0006](client-decisions/0006-one-structure.md)). The first tag there already holds the sign-in of staff
   ([decision 0026](adr/0026-releases-and-tags.md)). The way back is the tag before:
@@ -66,13 +73,16 @@ the background (from plan 03 on) runs inside the API. [The picture](architecture
 
 ## What step 7 must still prove
 
-- [ ] The server has the free memory and disk for three more programs. It already carries live sites.
+- [ ] The server has the free memory and disk for three more programs, and disk for the pictures: about 4 MB for each
+      photograph. It already carries live sites.
 - [ ] The container recipes build, and the containers start with nothing but their settings.
 - [ ] nginx sends each address to its part and the two groups of routes to the API, with HTTPS, and the certificates renew
       by themselves.
+- [ ] nginx limits how often one visitor may ask ([decision 0027](adr/0027-how-long-a-shop-page-is-kept.md)).
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
-- [ ] A backup is made every night, leaves the server, and **was really restored** on another machine.
+- [ ] A backup of the database and of the folder with the pictures is made every night, leaves the server, and **was really
+      restored** on another machine.
 - [ ] Somebody brings the updates of the server itself, at set times, and the shop comes back by itself after a restart.
 - [ ] Someone is told when the shop is down.
 - [ ] A security review of the workflow and of the server's set-up. The repository is public.

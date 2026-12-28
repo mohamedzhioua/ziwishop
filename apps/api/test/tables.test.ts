@@ -59,6 +59,19 @@ describe('the tables', { tags: ['database'] }, () => {
     await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'colour_address_key' })
   })
 
+  it('refuse two categories at one address', async () => {
+    await add('category (address, place) VALUES ($1, $2)', ['women', 1])
+    const second = add('category (address, place) VALUES ($1, $2)', ['women', 2])
+
+    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'category_address_key' })
+  })
+
+  it('refuse a category under one that is not there', async () => {
+    const lost = add('category (address, place, parent_id) VALUES ($1, $2, $3)', ['women-dresses', 1, product])
+
+    await expect(lost).rejects.toMatchObject({ code: '23503', constraint: 'category_parent_id_fkey' })
+  })
+
   it.each([
     { what: 'an amount that is not a whole number', amount: 19.99, currency: 'EUR', code: '22P02' },
     { what: 'a price without an amount', amount: null, currency: 'EUR', code: '23502' },

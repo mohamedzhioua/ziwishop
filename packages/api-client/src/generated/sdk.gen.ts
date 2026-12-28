@@ -3,9 +3,33 @@
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client'
 import { client } from './client.gen'
 import type {
+  AdminCategoriesAddData,
+  AdminCategoriesAddErrors,
+  AdminCategoriesAddResponses,
+  AdminCategoriesListData,
+  AdminCategoriesListErrors,
+  AdminCategoriesListResponses,
+  AdminCategoriesSaveData,
+  AdminCategoriesSaveErrors,
+  AdminCategoriesSaveOrderData,
+  AdminCategoriesSaveOrderErrors,
+  AdminCategoriesSaveOrderResponses,
+  AdminCategoriesSaveResponses,
+  AdminPicturesAddData,
+  AdminPicturesAddErrors,
+  AdminPicturesAddResponses,
+  AdminPicturesFileData,
+  AdminPicturesFileErrors,
+  AdminPicturesFileResponses,
+  AdminPicturesTakeAwayData,
+  AdminPicturesTakeAwayErrors,
+  AdminPicturesTakeAwayResponses,
   AdminProductsAddData,
   AdminProductsAddErrors,
   AdminProductsAddResponses,
+  AdminProductsHideData,
+  AdminProductsHideErrors,
+  AdminProductsHideResponses,
   AdminProductsListData,
   AdminProductsListErrors,
   AdminProductsListResponses,
@@ -15,6 +39,9 @@ import type {
   AdminProductsSaveData,
   AdminProductsSaveErrors,
   AdminProductsSaveResponses,
+  AdminProductsShowData,
+  AdminProductsShowErrors,
+  AdminProductsShowResponses,
   AdminSizesListData,
   AdminSizesListErrors,
   AdminSizesListResponses,
@@ -27,6 +54,9 @@ import type {
   HealthReadyData,
   HealthReadyErrors,
   HealthReadyResponses,
+  ShopPicturesFileData,
+  ShopPicturesFileErrors,
+  ShopPicturesFileResponses,
   ShopProductsListData,
   ShopProductsListErrors,
   ShopProductsListResponses,
@@ -85,6 +115,14 @@ export const shopProductsOne = <ThrowOnError extends boolean = false>(
     ...options,
   })
 
+export const shopPicturesFile = <ThrowOnError extends boolean = false>(
+  options: Options<ShopPicturesFileData, ThrowOnError>,
+): RequestResult<ShopPicturesFileResponses, ShopPicturesFileErrors, ThrowOnError> =>
+  (options.client ?? client).get<ShopPicturesFileResponses, ShopPicturesFileErrors, ThrowOnError>({
+    url: '/api/shop/pictures/{id}/{width}.webp',
+    ...options,
+  })
+
 export const adminProductsList = <ThrowOnError extends boolean = false>(
   options?: Options<AdminProductsListData, ThrowOnError>,
 ): RequestResult<AdminProductsListResponses, AdminProductsListErrors, ThrowOnError> =>
@@ -125,6 +163,26 @@ export const adminProductsSave = <ThrowOnError extends boolean = false>(
     },
   })
 
+export const adminProductsShow = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsShowData, ThrowOnError>,
+): RequestResult<AdminProductsShowResponses, AdminProductsShowErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminProductsShowResponses, AdminProductsShowErrors, ThrowOnError>({
+    url: '/api/admin/products/{id}/show',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminProductsHide = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsHideData, ThrowOnError>,
+): RequestResult<AdminProductsHideResponses, AdminProductsHideErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminProductsHideResponses, AdminProductsHideErrors, ThrowOnError>({
+    url: '/api/admin/products/{id}/hide',
+    ...options,
+  })
+
 export const adminSizesList = <ThrowOnError extends boolean = false>(
   options?: Options<AdminSizesListData, ThrowOnError>,
 ): RequestResult<AdminSizesListResponses, AdminSizesListErrors, ThrowOnError> =>
@@ -143,4 +201,77 @@ export const adminSizesSave = <ThrowOnError extends boolean = false>(
       'Content-Type': 'application/json',
       ...options.headers,
     },
+  })
+
+export const adminCategoriesList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminCategoriesListData, ThrowOnError>,
+): RequestResult<AdminCategoriesListResponses, AdminCategoriesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminCategoriesListResponses, AdminCategoriesListErrors, ThrowOnError>({
+    url: '/api/admin/categories',
+    ...options,
+  })
+
+export const adminCategoriesAdd = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCategoriesAddData, ThrowOnError>,
+): RequestResult<AdminCategoriesAddResponses, AdminCategoriesAddErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminCategoriesAddResponses, AdminCategoriesAddErrors, ThrowOnError>({
+    url: '/api/admin/categories',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminCategoriesSaveOrder = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCategoriesSaveOrderData, ThrowOnError>,
+): RequestResult<AdminCategoriesSaveOrderResponses, AdminCategoriesSaveOrderErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminCategoriesSaveOrderResponses, AdminCategoriesSaveOrderErrors, ThrowOnError>({
+    url: '/api/admin/categories',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminCategoriesSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCategoriesSaveData, ThrowOnError>,
+): RequestResult<AdminCategoriesSaveResponses, AdminCategoriesSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminCategoriesSaveResponses, AdminCategoriesSaveErrors, ThrowOnError>({
+    url: '/api/admin/categories/{id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminPicturesAdd = <ThrowOnError extends boolean = false>(
+  options: Options<AdminPicturesAddData, ThrowOnError>,
+): RequestResult<AdminPicturesAddResponses, AdminPicturesAddErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminPicturesAddResponses, AdminPicturesAddErrors, ThrowOnError>({
+    bodySerializer: null,
+    url: '/api/admin/colours/{id}/pictures',
+    ...options,
+    headers: {
+      'Content-Type': 'image/jpeg',
+      ...options.headers,
+    },
+  })
+
+export const adminPicturesTakeAway = <ThrowOnError extends boolean = false>(
+  options: Options<AdminPicturesTakeAwayData, ThrowOnError>,
+): RequestResult<AdminPicturesTakeAwayResponses, AdminPicturesTakeAwayErrors, ThrowOnError> =>
+  (options.client ?? client).delete<AdminPicturesTakeAwayResponses, AdminPicturesTakeAwayErrors, ThrowOnError>({
+    url: '/api/admin/pictures/{id}',
+    ...options,
+  })
+
+export const adminPicturesFile = <ThrowOnError extends boolean = false>(
+  options: Options<AdminPicturesFileData, ThrowOnError>,
+): RequestResult<AdminPicturesFileResponses, AdminPicturesFileErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminPicturesFileResponses, AdminPicturesFileErrors, ThrowOnError>({
+    url: '/api/admin/pictures/{id}/{width}.webp',
+    ...options,
   })

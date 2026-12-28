@@ -1,5 +1,7 @@
-import { StandardSchemaValidationPipe, type PipeTransform } from '@nestjs/common'
+import { StandardSchemaValidationPipe, UnsupportedMediaTypeException, type PipeTransform } from '@nestjs/common'
 import { z } from 'zod'
+import { COUNTRIES, type Country } from './countries.js'
+import { CURRENCIES } from './currencies.js'
 import { LANGUAGES } from './languages.js'
 import { FIELD_CODES, WrongValueException, type FieldCode } from './problem-details.js'
 
@@ -22,9 +24,17 @@ const bodies = checkerThatNames((path) =>
   path.map((step) => `/${step.replaceAll('~', '~0').replaceAll('/', '~1')}`).join(''),
 )
 
+/** The types of a body that is a picture. It arrives as its bytes (decision 0028). */
+export const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
 /** The one checker of what comes in: each parameter and each body of a route that names a schema goes through it. */
 export const checkWithZod: PipeTransform = {
-  transform: (value: unknown, metadata) => (metadata.type === 'body' ? bodies : parameters).transform(value, metadata),
+  transform(value: unknown, metadata) {
+    if (metadata.type !== 'body') return parameters.transform(value, metadata)
+    // Who names a schema for the body takes JSON, never the bytes of a picture.
+    if (metadata.schema && Buffer.isBuffer(value)) throw new UnsupportedMediaTypeException()
+    return bodies.transform(value, metadata)
+  },
 }
 
 /** Gives a rule of a schema the code that says why a value is wrong. */
@@ -36,6 +46,7 @@ const missingOr = (otherwise: FieldCode) => ({
 
 const wholeNumber = z.coerce.number(code('not-a-whole-number')).int(code('not-a-whole-number'))
 
+export const country = z.enum(Object.keys(COUNTRIES) as Country[], missingOr('unknown'))
 export const language = z.enum(LANGUAGES, missingOr('unknown'))
 
 /** The spaces around a text are taken away. */
@@ -59,23 +70,40 @@ export const textOrNone = (longest: number) =>
 /** A name has a letter or a digit: the address of a colour is made of them. Whether one is missing is another question. */
 export const hasLetterOrDigit = (name: string | null) => !name || /[\p{L}\p{N}]/u.test(name)
 
-/** A whole number that its column can hold. PostgreSQL answers a larger one with an error. */
-const wholeNumberFrom = (smallest: number) =>
+/** The largest whole number of a column. PostgreSQL answers a larger one with an error. */
+const LARGEST = 2 ** 31 - 1
+
+/** A whole number that its column can hold. */
+const wholeNumberFrom = (smallest: number, largest = LARGEST) =>
   z
     .number(missingOr('not-a-whole-number'))
     // This comes first and ends the check: zod takes no number above 2 ** 53 for a whole one.
-    .max(2 ** 31 - 1, { ...code('too-large'), abort: true })
+    .max(largest, { ...code('too-large'), abort: true })
     .min(smallest, code('too-small'))
     .int(code('not-a-whole-number'))
 
-/** The version that was opened. A save sends it back (decision 0029). */
-export const version = wholeNumberFrom(1)
+/** The version that was opened. A save sends it back (decision 0029), and raises it by one: that one needs room too. */
+export const version = wholeNumberFrom(1, LARGEST - 1)
 
-/** A price. An answer says `null` where there is none yet, so a body may say it too: then the price is missing. */
-export const price = z
-  .object({ amount: wholeNumberFrom(0), currency: text(3) }, missingOr('not-valid'))
-  .nullable()
-  .refine((price) => price !== null, code('missing'))
+/**
+ * A price in one currency of the list: one coin of the smallest kind, or more. An answer says `null` where there is none, so
+ * a body may say it too: then the amount is missing.
+ */
+export const price = z.object(
+  {
+    currency: z.enum(CURRENCIES, missingOr('unknown')),
+    amount: wholeNumberFrom(1)
+      .nullable()
+      .refine((amount) => amount !== null, code('missing')),
+  },
+  missingOr('not-valid'),
+)
+
+/** One entry for each of the list, in any order. One that is left out was forgotten: what is stored is not thrown away. */
+export const oneForEach =
+  <Key extends string, Value extends string>(key: Key, list: readonly Value[]) =>
+  (entries: Record<Key, Value>[]) =>
+    entries.length === list.length && list.every((value) => entries.some((entry) => entry[key] === value))
 
 /** Which part of a list: the page, counted from 1, and how many are on it. */
 export const page = {

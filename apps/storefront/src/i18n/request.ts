@@ -4,21 +4,21 @@ import { headers } from 'next/headers'
 import * as rootParams from 'next/root-params'
 
 import type en from '../../messages/en.json'
-import { routing, type Language } from './routing'
+import { placeOf, routing, type Locale } from './routing'
 
-/** Gives every page the texts of its language, which is the first word of the address. */
+/** Gives every page the texts of its language, which is the second word of the address. */
 export default getRequestConfig(async ({ locale }) => {
-  // The not-found page has no such word. There `proxy.ts` hands over the language that it read from the address.
+  // The not-found page has no part for it. There `proxy.ts` hands over what it read from the address.
   const asked = locale ?? (await rootParams.locale()) ?? (await headers()).get('x-next-intl-locale')
-  const language = hasLocale(routing.locales, asked) ? asked : routing.defaultLocale
+  const known = hasLocale(routing.locales, asked) ? asked : routing.defaultLocale
 
-  return { locale: language, messages: (await import(`../../messages/${language}.json`)).default }
+  return { locale: known, messages: (await import(`../../messages/${placeOf(known).language}.json`)).default }
 })
 
-// A language or a text that does not exist fails the type check.
+// A country, a language or a text that does not exist fails the type check.
 declare module 'next-intl' {
   interface AppConfig {
-    Locale: Language
+    Locale: Locale
     Messages: typeof en
   }
 }

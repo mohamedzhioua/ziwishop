@@ -1,7 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
-import { startApp } from './support/app.js'
+import { inEachCurrency, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 describe('the products of the admin', { tags: ['database'] }, () => {
@@ -12,7 +12,12 @@ describe('the products of the admin', { tags: ['database'] }, () => {
     app = await startApp({ DATABASE_URL: database.url })
     await fillIn(app, {
       texts: { en: { name: 'Coat', description: 'Warm.' }, fr: { name: 'Manteau' } },
-      colours: [{ texts: { en: { name: 'Navy' } }, variants: [{ size: 'M', code: 'COAT-NAVY-M', amount: 19900 }] }],
+      colours: [
+        {
+          texts: { en: { name: 'Navy' } },
+          variants: [{ size: 'M', code: 'COAT-NAVY-M', prices: inEachCurrency(19900) }],
+        },
+      ],
     })
   })
   afterAll(() => app.close())
@@ -28,6 +33,7 @@ describe('the products of the admin', { tags: ['database'] }, () => {
       products: [
         {
           id: expect.any(String) as string,
+          state: 'in-shop',
           texts: [
             { language: 'ar', name: null, description: null },
             { language: 'fr', name: 'Manteau', description: null },
@@ -36,6 +42,7 @@ describe('the products of the admin', { tags: ['database'] }, () => {
           colours: [
             {
               address: 'coat-navy',
+              missing: [],
               texts: [
                 { language: 'ar', name: null },
                 { language: 'fr', name: null },
@@ -46,7 +53,8 @@ describe('the products of the admin', { tags: ['database'] }, () => {
                   id: expect.any(String) as string,
                   size: 'M',
                   code: 'COAT-NAVY-M',
-                  price: { amount: 19900, currency: 'EUR' },
+                  prices: priceList(19900),
+                  forSale: true,
                 },
               ],
             },

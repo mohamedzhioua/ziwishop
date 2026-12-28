@@ -1,6 +1,6 @@
 # 0012. Payments behind one interface
 
-- **State:** Proposed (waits for question Q1, the first country)
+- **State:** Accepted. 0032 changes its lines on the first country. Each country names its ways to pay. Tunisia: cash on delivery first (step 3). France and the United Kingdom: cards through one company (step 4). No library is chosen before the owner has an account there.
 - **Date:** 2026-12-24
 - **Rests on:** the concept page ("Payments: easy to change"); requirements B3 and B9; `research/03`, "Payment reach decides more than features"
 

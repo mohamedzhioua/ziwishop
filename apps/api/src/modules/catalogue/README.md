@@ -2,60 +2,114 @@
 
 ## Purpose
 
-Owns the products with their colours, sizes, variants and texts, and shows them to the shop and to the admin.
+Owns the products with their colours, sizes, variants, pictures and texts, and the tree of the categories. Shows them to the
+shop and to the admin.
 
 ## What others may use
 
 - `./catalogue.module.ts`: the module, for `imports`.
-- `./catalogue.service.ts`: `addProduct` and `addSizes` write inside the transaction of the caller, `newProduct`,
-  `saveProduct` and `saveSizes` in one of their own. `shopList`, `shopProduct`, `adminList`, `adminProduct` and
-  `sizeList` read.
+- `./catalogue.service.ts`: `addProduct`, `show` and `addSizes` write inside the transaction of the caller, `newProduct`,
+  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `shopCategory`,
+  `shopProduct`, `adminList`, `adminProduct` and `sizeList` read.
+- `./pictures.service.ts`: `add` puts the bytes of a picture at the end of a colour, `takeAway` takes one away, `file` gives
+  one of its four files.
 
 ## Rules for this part
 
 - Every product and every colour has a name in the main language (`src/languages.ts`). An empty text counts as missing.
 - A name that staff write has a letter or a digit in it, in each language, and so has the name of a size. The address of a
   colour is made of them.
-- A new product needs its name in the main language and nothing else. It has no colour yet, so the shop does not show it.
+- A new product needs its name in the main language and nothing else. It is not in the shop yet.
 - A save of a product carries all of it, each text in all three languages. What is left out is refused, never emptied or
   deleted. So it names each colour that is stored once: one that is missing, there twice, unknown or of another product is
   refused at `/colours` with `changed`. A colour without an id is new. The same holds for the variants of each colour, at
   `/colours/1/variants`.
-- A variant stays what it is, this colour in this size: only its code and its price change. One size stands once in a
-  colour.
+- A variant stays what it is, this colour in this size. Its code and its prices change, and whether it is for sale. One that
+  is no longer sold keeps its row, its prices and its code, so nobody else can take that. One size stands once in a colour.
 - **The code of a variant** has at most 40 letters from A to Z, digits and `. _ / -`. `variant-code.ts` judges it for the
   form and for the command, and makes small letters capitals: `abc-1` and `ABC-1` are one code. No two variants of the shop
   share one. A save is refused with every code that another product has, and with both fields where one stands twice in it.
   Two variants of one product can swap theirs.
-- Each variant of a save brings its price, in the currency of the shop. Another one is refused with `changed`: the form was
-  opened before the setting `CURRENCY` was changed.
+- Each variant of a save brings a price in each currency (`src/currencies.ts`), in any order, the way its texts come in each
+  language. One that is missing is refused at its own field, such as `/colours/1/variants/0/prices/2/amount`, and a currency
+  that is left out or comes twice at `/colours/1/variants/0/prices`. Then nothing is written.
+- An old variant may lack a price in a currency. The admin gets `null` there, the shop goes on with those it has, and the
+  next save asks for it. Nobody invents one.
 - A product has a version. A save sends back the one that was opened, and before anything else one statement compares and
   raises it. When somebody else saved this product meanwhile, the save is refused at `/version` with `changed`, and nothing
   is written. A save of another product is never in its way.
 - The colours of a product stand in the order of the last save, by their `place`. Those from before it was there all have 0,
   and then the oldest comes first.
+- A product keeps whether it is shown now, and when it was first shown. That day is set once. Out of the two come the words
+  not shown yet, in the shop and hidden (`stateOf`).
+- **"Show"** is refused with everything that is missing, each with the code `missing`: a name in the main language at its own
+  field, such as `/texts/2/name` or `/colours/0/texts/2/name`, and `/colours` when the shop could show none of them.
+- **`whatIsMissing` is the one place that says what a colour needs:** a size for sale with a price today. "Show", the shop
+  and the reason in the admin all ask it.
+- **`isInShop` is the one place that says what the shop shows:** a colour that has an address and misses nothing, of a
+  product that is shown. So a product whose last size is no longer for sale leaves the shop by itself, and comes back by
+  itself. The admin sees everything.
+- **The shop of a country asks with the prices in its own currency** (decision 0032). A size, a colour or a product without
+  one is not in that shop, and still is in the others. "Show" and the admin ask with all of them: a price in one is enough,
+  because then the shop can show the size where that currency is paid.
+- "Show" and "hide" take the row of the product before they read anything. So they wait for a save of it, and a save for
+  them. They do not raise its version: whoever has the product open can still save it. Pressed twice, nothing changes. "Show"
+  sends the version that was opened, and an old one is refused as in a save: nobody makes addresses of names not seen.
 - The address of a colour is made once, from the names in the main language, in `address.ts`. It does not follow a new name.
-  Only `addProduct` makes one today. A colour that staff add has none.
-- The shop shows a colour that has an address, and a price today for one of its variants. It shows a product that has such a
-  colour. The admin sees everything.
+  "Show" makes one for every colour that has none, and a save for a colour that it adds to a shown product.
 - The list of sizes is always sent whole. Each size has a version, which goes up when its name or its place changes, and a
   save sends back the ones that were opened. When one of them is not what is stored any more, or a size is missing that
   somebody else added meanwhile, the save is refused at `/sizes` with `changed`, and nothing is written or deleted.
 - The list as a whole has no version, so its save asks for the strictest level of PostgreSQL. Two sizes never have the same
   name, and capitals do not count: `xl` and `XL` are one.
+- **The categories are a tree** of three levels at most: person, type, smaller group. `isTree` in `category-tree.ts` is the
+  one place that says so. A category under itself, or one that brings something to a fourth level, is refused at `/parentId`
+  with `not-valid`, and a place that is not there with `unknown`.
+- **Every save of a category first locks their table,** and reads the tree after that. Two moves can each be right and make a
+  circle together, and no version shows it. Meanwhile everybody can read, and put a product into a category.
+- A category has a version, as a product has. It also goes up when a new order gives the category another place.
+- The order is saved for the whole tree at once: every category with its version. It counts within each level, and moves none
+  to another one. When anything in the tree has changed meanwhile, it is refused at `/categories` with `changed`. A category
+  that is new or was moved comes last in its level.
+- The address of a category is made once, from the names in the main language from the top down to it, each cut after at most
+  30 letters: `women-dresses`. It follows no new name and no new place.
+- No route deletes a category.
+- A save of a product names every category it is in, and takes it out of the others. One that is not there is refused at its
+  own field, such as `/categories/1`, with `unknown`. A save without the list is refused with `missing` when the product is
+  in a category: they were forgotten.
+- Only the categories into which staff put a product are written down. `shopCategory` finds it under those above them too: it
+  asks for the tree once, then for the products of that whole branch.
+- **A picture** is a JPEG, a PNG or a WebP of 20 MB at most: one still picture, at least 800 pixels wide, with 50 million
+  pixels at most. `picture-sizes.ts` asks its bytes, never the type that the request names. It makes four WebP files, 400,
+  800, 1200 and 1600 pixels wide, but none wider than the picture is. They stand the right way up, in the colours that every
+  screen knows, without the notes of the camera (place, time, serial number).
+- **Only `picture-store.ts` touches the folder of the pictures.** Each picture has a folder in it, named by its id, with
+  the four files and the one that was sent, which no address gives away. No file is written twice: a changed picture is a
+  new one.
+- First the files, then the row. Taking away goes the other way round. So no row is ever without its files. When the program
+  or the database stops in between, a folder without a row can stay. It does no harm: no list names it.
+- A new picture goes to the end of its colour. For that it takes the row of the product, so it waits for a save and a save
+  for it, and two pictures never get the same place. It does not raise the version of the product.
+- One picture is made after the other. Five more may wait, the next one is refused (503). Whose sender has gone meanwhile is
+  left out when its turn comes. Each is opened once, and the smaller files come from the widest one. Measured on a busy laptop:
+  1.5 seconds for a photograph of 12 million pixels, 4.6 for the worst that is allowed. Every other answer comes meanwhile.
 - A price is asked from `pricing`, never read from its table.
-- A list first reads the ids of every product and the prices of today, then only the products of its page. Measured on a
-  laptop with 2,000 products (30,000 variants, 90,000 prices): 0.9 seconds for the shop's list, 0.01 for one product.
+- The shop's list first reads the ids of every product and the prices of today, then only the products of its page. Measured
+  on a busy laptop with 2,000 products (30,000 variants, 270,000 prices): 1.7 seconds for this list, 0.01 for one product in
+  the admin.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product sizes refusals fill-in D1- D23`
+`pnpm --filter @ziwishop/api exec vitest run product categories sizes pictures refusals fill-in D1- D4- D23`
 
 ## What can fail
 
-- **404, or not in the list of the shop, for a colour that the admin shows**: it has no address yet, or none of its variants
-  has a price that has begun.
+- **404, or not in the list of the shop, for a colour that the admin shows**: its product is not shown yet or hidden, or none
+  of its sizes for sale has a price today in the currency of that country. The admin shows the state of the product,
+  and "No price" where one is missing.
 - **"needs a name in the main language"**: the text in that language is missing. Nothing is written.
 - **"no size ... in the list of sizes"**: the size has to be in the shared list first.
 - **"... is no code for a variant"**: it has a space or another sign that no code has. The word of `database:fill` becomes a
   part of each code. Nothing is written.
+- **`not-a-picture` for a photograph that opens on a computer**: it is of another kind that calls itself a JPEG, such as a
+  HEIC of an iPhone, or a part of it is missing. The log has the reason: "A picture was refused: ...".

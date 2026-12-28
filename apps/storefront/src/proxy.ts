@@ -1,9 +1,10 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import { hasLocale } from 'next-intl'
 import createMiddleware from 'next-intl/middleware'
+import { NextResponse, type NextRequest } from 'next/server'
 
-import { routing } from './i18n/routing'
+import { countries, placeOf, routing, type Country } from './i18n/routing'
 
-const chooseLanguage = createMiddleware(routing)
+const showPage = createMiddleware(routing)
 
 /** True for an address that was cut off in the middle of a letter, as happens to a long Arabic one in a chat. */
 function isCutOff(pathname: string) {
@@ -15,22 +16,67 @@ function isCutOff(pathname: string) {
   }
 }
 
-/** Sends an address without a language to the reader's own one, and names all three to search engines. */
+/** Leads every address to its page. It begins with a country and one of its languages; only "/" has neither. */
 export default function proxy(request: NextRequest) {
   const address = request.nextUrl.clone()
-  if (!isCutOff(address.pathname)) return chooseLanguage(request)
+  if (isCutOff(address.pathname)) {
+    // Next.js answers such an address with an error. Written so that it can be read, it leads to the page "not found".
+    address.pathname = address.pathname.replaceAll('%', '%25')
+    return NextResponse.redirect(address)
+  }
+  if (address.pathname === '/') return request.method === 'POST' ? keepChoice(request) : start(request)
 
-  // Next.js answers such an address with an error. Written so that it can be read, it leads to the page "not found".
-  address.pathname = address.pathname.replaceAll('%', '%25')
+  const [, first = '', second = '', ...rest] = address.pathname.split('/')
+  const country = first.toLowerCase()
+  // Without a country, an address with a dot counts as a file, and Next.js says itself whether there is one.
+  if (!isCountry(country) && address.pathname.includes('.')) return NextResponse.next()
+  if (!isCountry(country)) return NextResponse.rewrite(new URL('/_not-found', request.url))
+
+  const known: readonly string[] = countries[country]
+  if (known.includes(second.toLowerCase())) return showPage(request)
+  address.pathname = ['', country, known[0], ...(second ? [second, ...rest] : [])].join('/')
   return NextResponse.redirect(address)
+}
+
+const isCountry = (word: string): word is Country => Object.hasOwn(countries, word)
+
+/** "/" is the page that asks for the country. Whoever chose one before is led there. */
+function start(request: NextRequest) {
+  const chosen = request.cookies.get('country')?.value
+  if (!hasLocale(routing.locales, chosen)) return NextResponse.next()
+
+  const address = request.nextUrl.clone()
+  address.pathname = placeOf(chosen).home
+  return NextResponse.redirect(address)
+}
+
+/**
+ * A click in the list of countries sends its choice here (`country-list.tsx`), and nothing else sets this cookie. The
+ * server writes it: Safari deletes one that a script wrote after seven days without a visit, and no script has to read it.
+ */
+function keepChoice(request: NextRequest) {
+  const chosen = request.nextUrl.searchParams.get('country')
+  const isOurs = request.headers.get('sec-fetch-site') === 'same-origin'
+  if (!isOurs || !hasLocale(routing.locales, chosen)) return new NextResponse(null, { status: 400 })
+
+  const answer = new NextResponse(null, { status: 204 })
+  answer.cookies.set('country', chosen, {
+    maxAge: 365 * 24 * 60 * 60,
+    sameSite: 'lax',
+    httpOnly: true,
+    secure: request.nextUrl.protocol === 'https:',
+  })
+  return answer
 }
 
 export const config = {
   matcher: [
     // Pages only: not the files of Next.js, and not an address with a dot, such as a picture.
     '/((?!_next|.*\\..*).*)',
-    // No file stands under a language, so there an address with a dot is one of a page too. Next.js reads this before it
-    // runs anything, so the three languages are written out here.
-    '/(ar|fr|en)/:path*',
+    // No file stands under a country, so there an address with a dot is one of a page too. Next.js reads this before it
+    // runs anything, so the countries are written out here.
+    '/(tn|fr|gb)/:path*',
+    // Any other address that can be cut off in the middle of a letter, also one with a dot.
+    '/((?!_next).*%.*)',
   ],
 }

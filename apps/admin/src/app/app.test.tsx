@@ -69,9 +69,13 @@ describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
     expect(expanded()).toBe('false')
 
     fireEvent.click(button)
-    fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
+    const orders = screen.getByRole('link', { name: t('Menu.orders') })
+    orders.focus()
+    fireEvent.click(orders)
     await screen.findByRole('heading', { level: 1, name: t('Menu.orders') })
     expect(expanded()).toBe('false')
+    // The link is hidden now. Whoever stays after the question of a form needs the keyboard somewhere.
+    expect(document.activeElement).toBe(button)
   })
 
   test('Home shows the version when the API answers', async () => {

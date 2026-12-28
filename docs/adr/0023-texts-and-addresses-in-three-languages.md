@@ -1,6 +1,6 @@
 # 0023. Texts and addresses in three languages
 
-- **State:** Accepted ([owner decision 0007](../client-decisions/0007-what-was-recommended.md))
+- **State:** Accepted ([owner decision 0007](../client-decisions/0007-what-was-recommended.md)). 0032 changes two lines. The main language is English and does not change with the country. The country and the language stand in front of an address, which is the same in every country. [Owner decision 0008](../client-decisions/0008-three-countries.md) adds: a size has a shared name (M, 42), and may have one in each language that wins over it, field by field, because "One size" cannot be said in Arabic or French otherwise.
 - **Date:** 2026-12-25
 - **Rests on:** needs D23 and S21; [owner decision 0003](../client-decisions/0003-three-languages.md); decision 0018; `research/03-architecture-and-build.md`, C2, C10 and C11
 

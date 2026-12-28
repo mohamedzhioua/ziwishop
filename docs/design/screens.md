@@ -3,19 +3,26 @@
 Every screen that exists, with the picture it was looked at. A screen is done when somebody has opened it in a browser, in
 all three languages, on a phone (390 px) and at 1440 px. A screen that changes gets a new picture in the same commit.
 
-| Screen                                                             | Its addresses                                              | Looked at  | Picture                                                |
-| ------------------------------------------------------------------ | ---------------------------------------------------------- | ---------- | ------------------------------------------------------ |
-| Shop front: home (sample content)                                  | `/ar`, `/fr`, `/en`                                        | 2026-12-26 | [shop-home.jpg](screens/shop-home.jpg)                 |
-| Shop front: an address without a page, and a product that is gone  | any other, such as `/fr/none`                              | 2026-12-26 | [shop-not-found.jpg](screens/shop-not-found.jpg)       |
-| Shop front: a product                                              | `/en/products/<address of a colour>`, and in `ar` and `fr` | 2026-12-26 | [shop-product.jpg](screens/shop-product.jpg)           |
-| Shop front: a page while the API is down                           | any page of a product that was not kept                    | 2026-12-26 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)   |
-| Admin: the frame and Home                                          | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)               |
-| Admin: the list of products, here with two colours without a size  | `/products`                                                | 2026-12-27 | [admin-products.jpg](screens/admin-products.jpg)       |
-| Admin: a product, here a new size whose code and price are refused | `/products/<id of a product>`                              | 2026-12-27 | [admin-product.jpg](screens/admin-product.jpg)         |
-| Admin: a new product                                               | `/products/new`                                            | 2026-12-27 | [admin-product-new.jpg](screens/admin-product-new.jpg) |
-| Admin: the list of sizes, here with a name that is refused         | `/products/sizes`                                          | 2026-12-27 | [admin-sizes.jpg](screens/admin-sizes.jpg)             |
+| Screen                                                              | Its addresses                                              | Looked at  | Picture                                                              |
+| ------------------------------------------------------------------- | ---------------------------------------------------------- | ---------- | -------------------------------------------------------------------- |
+| Shop front: the question for the country, also as "not found"       | `/`, and any address without a country, such as `/none`    | 2026-12-28 | [shop-start.jpg](screens/shop-start.jpg)                             |
+| Shop front: home (sample content)                                   | `/tn/ar`, `/fr/fr`, `/gb/en`, and six more like them       | 2026-12-28 | [shop-home.jpg](screens/shop-home.jpg)                               |
+| Shop front: an address without a page, and a product that is gone   | any other in a country, such as `/fr/fr/none`              | 2026-12-28 | [shop-not-found.jpg](screens/shop-not-found.jpg)                     |
+| Shop front: a product                                               | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-28 | [shop-product.jpg](screens/shop-product.jpg)                         |
+| Shop front: a page while the API is down                            | any page of a product that was not kept                    | 2026-12-28 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                 |
+| Admin: the frame and Home                                           | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)                             |
+| Admin: the list of products, here with the three words for the shop | `/products`                                                | 2026-12-28 | [admin-products.jpg](screens/admin-products.jpg)                     |
+| Admin: a product with a size no longer sold and a price missing     | `/products/<id of a product>`                              | 2026-12-28 | [admin-product.jpg](screens/admin-product.jpg)                       |
+| Admin: the same page further up, with the categories of the product | `/products/<id of a product>`                              | 2026-12-28 | [admin-product-categories.jpg](screens/admin-product-categories.jpg) |
+| Admin: a new product                                                | `/products/new`                                            | 2026-12-27 | [admin-product-new.jpg](screens/admin-product-new.jpg)               |
+| Admin: the list of sizes, here with a name that is refused          | `/products/sizes`                                          | 2026-12-27 | [admin-sizes.jpg](screens/admin-sizes.jpg)                           |
+| Admin: the tree of the categories, here sorted and not saved yet    | `/content/categories`                                      | 2026-12-28 | [admin-categories.jpg](screens/admin-categories.jpg)                 |
+| Admin: a category, here with a place that is refused                | `/content/categories/<id of a category>`                   | 2026-12-28 | [admin-category.jpg](screens/admin-category.jpg)                     |
+| Admin: a new category                                               | `/content/categories/new`                                  | 2026-12-28 | [admin-category-new.jpg](screens/admin-category-new.jpg)             |
+| Admin: the question before typed work is lost                       | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                           |
 
-The other six pages of the admin have the same frame and one sentence that says which step builds them.
+The other six pages of the admin have the same frame and one sentence that says which step builds them. Content has the way
+to the categories too, and says that of the rest.
 
 ## What to look for
 
@@ -29,5 +36,6 @@ The other six pages of the admin have the same frame and one sentence that says 
 
 ## The pictures
 
-One sheet per screen: the three languages side by side, wide on top and phone below. JPEG, under 100 KB, in `screens/`.
-They show the shape of a page. They are not compared by a check.
+One sheet per screen: the three languages side by side, wide on top and phone below. In the shop each stands for a country:
+Arabic for Tunisia, French for France, English for the United Kingdom. JPEG, under 100 KB, in `screens/`. They show the shape
+of a page. They are not compared by a check.

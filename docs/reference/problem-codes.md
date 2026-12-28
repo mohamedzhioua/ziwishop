@@ -16,17 +16,17 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 
 ## By status, today
 
-| Status | When the API sends it                                                                       | Tested |
-| ------ | ------------------------------------------------------------------------------------------- | ------ |
-| 400    | The address or the request itself cannot be read                                            | yes    |
-| 404    | No route has this address, no product that is sold has it, or none in the admin has this id | yes    |
-| 408    | The request did not arrive in time                                                          | no     |
-| 413    | The request carries more than 1 MB                                                          | yes    |
-| 414    | A part of the address is longer than 100 characters. No product has such an address         | yes    |
-| 415    | The body of the request is no JSON                                                          | yes    |
-| 431    | The head of the request is too large                                                        | no     |
-| 500    | Something failed inside                                                                     | yes    |
-| 503    | `/api/health/ready` only: the database does not answer                                      | yes    |
+| Status | When the API sends it                                                                        | Tested |
+| ------ | -------------------------------------------------------------------------------------------- | ------ |
+| 400    | The address or the request itself cannot be read                                             | yes    |
+| 404    | No route has this address, the shop shows nothing at it, or nothing in the admin has this id | yes    |
+| 408    | The request did not arrive in time                                                           | no     |
+| 413    | The body is too big: a picture may have 20 MB, everything else 1 MB                          | yes    |
+| 414    | A part of the address is longer than 100 characters. No product has such an address          | yes    |
+| 415    | This route does not take such a body: a text in place of JSON, or an SVG as a picture        | yes    |
+| 431    | The head of the request is too large                                                         | no     |
+| 500    | Something failed inside                                                                      | yes    |
+| 503    | `/api/health/ready`: the database does not answer. A picture, when five wait already         | yes    |
 
 ## With a type of their own
 
@@ -54,22 +54,24 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 ```
 
 - Each entry has the field and a **code**. For a parameter the field is its name. For a value in a body it is the path to it,
-  written as a JSON Pointer (RFC 6901): `/variants/3/price` is the price of the fourth variant, because counting starts at 0.
-  Inside a name `~` is written `~0` and `/` is written `~1`. An empty field is the body itself. The list names every wrong
-  value, not only the first.
+  written as a JSON Pointer (RFC 6901): `/colours/0/variants/3/code` is the code of the fourth variant of the first colour,
+  because counting starts at 0. Inside a name `~` is written `~0` and `/` is written `~1`. An empty field is the body
+  itself. "Show" sends only a version, and its fields are those of a save of this product. The list names every wrong value,
+  not only the first.
 - The code says why, in one or two English words that never change. A front turns it into a sentence in the reader's language,
   beside the field.
 - The codes are a closed list in the contract, `FieldCode`. A front without words for one of them fails its type check.
 - Each code gets a row here, in the same commit.
 
-| Code                 | It means                                                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `missing`            | Nothing was sent                                                                                                            |
-| `unknown`            | The value is not one of those that are allowed, such as a language the shop does not have or a size that is not in its list |
-| `not-a-whole-number` | It must be a number without a fraction                                                                                      |
-| `too-small`          | The number is below the smallest one allowed                                                                                |
-| `too-large`          | The number is above the largest one allowed                                                                                 |
-| `too-long`           | The text has more letters than fit in this field                                                                            |
-| `taken`              | Another one has it already, such as the name of a size or the code of a variant                                             |
-| `changed`            | It is not what it was when the form was opened. Open it again                                                               |
-| `not-valid`          | Wrong in another way: a number in place of a text, a zero byte in it, a name without letters or digits, a code with a space |
+| Code                 | It means                                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `missing`            | Nothing was sent. When staff show a product: it is not there yet, such as a name or a size for sale                        |
+| `unknown`            | It is not one of those that are allowed, such as a country the shop does not have, or a size or category that is not there |
+| `not-a-whole-number` | It must be a number without a fraction                                                                                     |
+| `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                    |
+| `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels                                  |
+| `too-long`           | The text has more letters than fit in this field                                                                           |
+| `taken`              | Another one has it already, such as the name of a size or the code of a variant                                            |
+| `changed`            | It is not what it was when the form was opened. Open it again                                                              |
+| `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                          |
+| `not-valid`          | Wrong otherwise: a number for a text, a zero byte, a name of signs only, a space in a code, a category on a fourth level   |

@@ -3,16 +3,17 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today the tables of step 1 are there,** and one command fills in a first product. **Step 2 to step 7** are those of
-[the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
+**Today the tables of step 1, categories and pictures are there.** One command fills in a product. **Step 2 to step 7** are
+those of [the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
 here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
 
 ## 1. Rules for every table
 
-- **Each row has an id** that the database makes with `uuidv7()`. Only a text has none: it is known by its thing and its language. Two are never the same, and nobody can read from one how much
-  we sell. An order also has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
+- **Each row has an id** that the database makes with `uuidv7()`. Two are never the same, and nobody can read from one how
+  much we sell. Only a text has none, known by its thing and its language, and a product in a category. An order also has a
+  short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
   dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022).
 - **Texts have a table of their own,** one row for each language: `Product` has `ProductText`. The shop asks for one
@@ -20,9 +21,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
   language,** today English, and the admin marks what is missing. So that one must always be there
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). This is about the texts that staff
   write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
-- **What staff edit on a page of its own keeps a version,** a number that goes up with each save. A save against an older one
-  is refused ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). Today a product has one, and so has each size: that
-  one goes up when the name or the place of the size changes.
+- **What staff edit on a page of its own keeps a version.** It goes up with a save, and with a new place. A save with an
+  older one is refused ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). Products, categories and sizes have one.
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022).
@@ -41,7 +41,7 @@ erDiagram
   Colour ||--o{ Picture : "is shown by"
   Colour ||--o{ Variant : "is sold as"
   Size ||--o{ Variant : "is the size of"
-  Variant ||--|{ Price : "costs, from a day on"
+  Variant ||--|{ Price : "costs in a currency, from a day on"
   Variant ||--o{ SalePrice : "costs less, for a time"
   Category |o--o{ Category : "stands above"
   Category }o--o{ Product : "holds"
@@ -57,41 +57,41 @@ A line that ends in three toes means "many". A ring means "perhaps none".
 A shirt in two colours and three sizes is one product, two colours and six variants. The **variant** is what is sold. Only
 a variant has a price and a stock number, never a product.
 
-| To the product                                                                                         | To one of its colours                                | To a variant: one colour in one size               |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------- |
-| Name and description, in three languages                                                               | Its name, in three languages                         | Its code (SKU)                                     |
-| Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language  | Its size                                           |
-| The categories and collections it is in (step 2)                                                       | Its place among the colours of the product           | Its price                                          |
-| Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text (step 2) | Its stock and its low level at each place (step 2) |
-| Whether it is in the shop, and since when (step 2)                                                     | Height of the model and the size worn (step 2)       | Whether it is still sold (step 2)                  |
+| To the product                                                                                         | To one of its colours                               | To a variant: one colour in one size               |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | -------------------------------------------------- |
+| Name and description, in three languages                                                               | Its name, in three languages                        | Its code (SKU)                                     |
+| Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language | Its size                                           |
+| The categories it is in; its collections (step 2)                                                      | Its place among the colours of the product          | Its price in each currency                         |
+| Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text         | Its stock and its low level at each place (step 2) |
+| Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)      | Whether it is for sale                             |
 
 **An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
 lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each
 run of other signs one `-`, and `-2`, `-3` at its end when it is taken. A long name is cut between two words: the product's after
 at most 60 letters, the colour's after at most 30. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
-a link that somebody saved still works (0023). A colour that staff add has none until its product is first shown in the shop
-(step 2), so a first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says
-more. A category and a collection get theirs at their first save, a category with the names above it: `women-dresses`.
+a link that somebody saved still works (0023). A colour that staff add has none until they show its product in the shop, so a
+first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says more. A
+category gets one at its first save, with the names above it: `women-dresses`. So will a collection (step 2).
 
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 
-**In the shop or not** (step 2). A product keeps whether it is shown now, and when it was first shown. So it is not shown
-yet, in the shop, or hidden. A colour is in the shop when its product is shown and when it has a picture and a size that
-is still sold: that is worked out, not kept. A variant that is no longer sold gets a mark and keeps its code, its prices
-and its stock.
+**In the shop or not.** A product keeps whether it is shown now, and when it was first shown. So it is not shown yet, in the
+shop, or hidden. A colour of a shown product is in the shop when it has a size for sale with a price, and a picture (step 2):
+that is worked out, not kept. A variant that is no longer sold gets a mark and keeps its code, its prices and its stock
+(step 2).
 
 ### How a price is kept
 
-**A price is a row: this variant costs this much, from this day on.** A new price is a new row, and no price is ever
-overwritten. Only the module `pricing` writes one (0022 and 0025).
+**A price is a row: this variant costs this much in this currency, from this day on.** A new price is a new row, and none is
+ever overwritten, or worked out from one in another currency. Only the module `pricing` writes one (0022 and 0025).
 
-**Which row counts:** the price of a moment is the row with the latest start that is not after that moment; of two rows with the
-same start, the one written last. A start is a moment: left out it means now, a given one must lie in the future, and a variant
-with no such row is not shown in the shop. From step 6 on, a sale price that runs goes before it.
+**Which row counts:** in each currency the row with the latest start that is not after the moment; of two rows with the same
+start, the one written last. A start is a moment: left out it means now, a given one must lie in the future, and a variant
+with no such row is not sold in that currency. From step 6 on, a sale price that runs goes before it.
 
-An example. A blue sweater in M costs 59.00 euros from January on, and in March staff raise it to 69.00. Now there are two rows:
-5900 from January, 6900 from March. In April a customer asks about the one they bought in February. The old price is still
-there, and the order has its own copy as well. A wrong price is corrected in the same way, by a new row.
+An example. A blue sweater in M costs 59.00 euros from January on, and in March staff raise that to 69.00. Now euros have two
+rows, 5900 from January and 6900 from March, and pounds still one. In April a customer asks about the one they bought in
+February. The old price is still there, and the order has its own copy. A wrong price is corrected the same way: a new row.
 
 ### The tables
 
@@ -101,7 +101,7 @@ there, and the order has its own copy as well. A wrong price is corrected in the
 | `Colour`, `ColourText`                                | One colour of one product, with its place and its address; its name                                                | `catalogue` | 1    |
 | `Size`                                                | One size, such as S, M or 42                                                                                       | `catalogue` | 1    |
 | `Variant`                                             | One product in one colour and one size, with its code                                                              | `catalogue` | 1    |
-| `Price`                                               | What a variant costs from a day on                                                                                 | `pricing`   | 1    |
+| `Price`                                               | What a variant costs in one currency from a day on                                                                 | `pricing`   | 1    |
 | `Picture`, `PictureText`                              | A picture of a colour, with its place, its width and its height; what it shows, in words                           | `catalogue` | 2    |
 | `Fabric`                                              | A fibre of a product and its share, such as 80% cotton. The fibres are those of Annex I of EU Regulation 1007/2011 | `catalogue` | 2    |
 | `Category`, `CategoryText`, `ProductInCategory`       | A place in the menu: person, then type, then a smaller group; its name; one product in it                          | `catalogue` | 2    |
@@ -173,7 +173,7 @@ Names only, all from step 3 on. The page on orders and stock will say how they w
   Q13), and what they changed. Staff and buyers never share a table ([decision 0010](../adr/0010-sign-in.md), proposed).
 - **A customer** is a buyer with an order, as staff see them (step 3). Plan 03 says whether that is a table or is read from the
   orders. Version 1 has **no accounts for buyers**.
-- **How long names and addresses are kept** depends on the first country, question Q1.
+- **Names and addresses are kept** as long as the law on accounts asks ([the years](../open-questions.md), plan 03).
 - **The bar on top** is one row in `Bar`, with its text in each language in `BarText` (step 2, module `content`). The home
   page, menus and simple pages (step 6) belong to the same module, and plan 06 names their tables.
 
@@ -195,5 +195,5 @@ A rule in the program can be forgotten. These stand in the tables, so nothing ge
 **About the whole number:** the database refuses 19.99 when a program sends it as a value, as ours do. Somebody who types 19.99
 into the SQL itself gets 20: PostgreSQL rounds it before it looks at the column.
 
-The API and its tests hold the rest: the text in the main language is there, no price is overwritten, the shares of a
-fabric make 100, and the tree of the categories has no circle and no fourth level.
+The API and its tests hold the rest: the text in the main language is there, a price is at least one coin and is never
+overwritten, the shares of a fabric make 100, and the tree of the categories has no circle and no fourth level.

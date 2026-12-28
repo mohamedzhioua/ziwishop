@@ -54,7 +54,7 @@
 }
 
 /*
- * The typefaces are loaded by next/font in site-frame.tsx, which sets the inner variables. Only Arabic pages have the ones
+ * The typefaces are loaded by next/font in typefaces.ts, which sets the inner variables. Only what is Arabic has the ones
  * for Amiri and IBM Plex Sans Arabic, and there they come first. The logo is the same in every language.
  */
 @theme inline {
@@ -66,7 +66,7 @@
 
 @layer base {
   /* Arabic letters are joined and carry marks above and below them: no space between letters, more between lines. */
-  html:lang(ar) {
+  [lang|='ar'] {
     --text-h1--letter-spacing: 0;
     --text-h1--line-height: 1.4;
     --text-h2--letter-spacing: 0;

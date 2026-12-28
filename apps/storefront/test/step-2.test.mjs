@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { after, before, describe, test } from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
 
 import { startApi } from '../../api/test/support/running-api.mjs'
 import { startAdmin } from './admin.mjs'
@@ -79,21 +80,123 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
 
     await page.reload()
     await page.getByRole('checkbox', { name: 'M' }).check()
-    const code = page.getByRole('textbox', { name: 'Code M' })
-    const price = page.getByRole('textbox', { name: 'Price (EUR) M' })
-    await code.fill(`kft-${word}`)
-    await price.fill('59,90')
+    const fields = ['Code M', 'Price (TND) M', 'Price (EUR) M', 'Price (GBP) M'].map((name) =>
+      page.getByRole('textbox', { name }),
+    )
+    for (const [at, typed] of [`kft-${word}`, '199,5', '59,90', '52'].entries()) await fields[at].fill(typed)
     await page.getByRole('button', { name: 'Save' }).click()
     await page.getByText('Saved.').waitFor()
     await page.reload()
-    assert.deepEqual([await code.inputValue(), await price.inputValue()], [`KFT-${word.toUpperCase()}`, '59.90'])
+    assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), [
+      `KFT-${word.toUpperCase()}`,
+      '199.500',
+      '59.90',
+      '52.00',
+    ])
+  })
+
+  test('a product opens in the shop once staff show it. One that they hide before anybody opened it is "not found"', async () => {
+    const [name, hiddenName] = [`Kaftan ${word}`, `Kaftan قفطان ${word}`]
+    await api.fill('second', word)
+    const page = await staff.newPage()
+    const products = page.getByRole('table', { name: 'Products' })
+    const ofProduct = (name) => products.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
+    const visitor = await buyer.newPage()
+
+    await page.goto(`${admin.origin}/products`)
+    await ofProduct(name).getByText('Not shown yet').waitFor()
+    await products.getByRole('link', { name, exact: true }).click()
+    await page.getByRole('button', { name: 'Show in the shop' }).click()
+    await page.getByText('Shown. It can take a few minutes until everybody sees it.').waitFor()
+    await page.getByRole('main').getByRole('link', { name: 'Products' }).click()
+    await ofProduct(name).getByText('In the shop').waitFor()
+
+    await products.getByRole('link', { name: hiddenName, exact: true }).click()
+    await page.getByRole('button', { name: 'Hide' }).click()
+    await page.getByText('Hidden. It can take a few minutes until it is gone from the shop.').waitFor()
+
+    // What staff typed in three currencies stands in the shop of each country, in its own.
+    for (const [home, price] of [
+      ['tn/ar', '199,500 د.ت.'],
+      ['fr/fr', '59,90 €'],
+      ['gb/en', '£52.00'],
+    ]) {
+      await visitor.goto(`${shop.origin}/${home}/products/kaftan-${word}-navy`)
+      await visitor.getByRole('heading', { level: 1, name }).waitFor()
+      const size = await visitor.getByRole('main').getByRole('listitem').filter({ hasText: 'M' }).innerText()
+      assert.equal(size.replaceAll(/[\u200e\u200f]/g, '').replaceAll(/\s+/g, ' '), `M ${price}`, home)
+    }
+    const { NotFound } = texts('ar')
+    const gone = await visitor.goto(`${shop.origin}/fr/ar/products/kaftan-قفطان-${word}-white`)
+    assert.equal(gone.status(), 404)
+    assert.deepEqual(await read(visitor, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
+  })
+
+  test('staff who press "back" are asked before typed work is lost, and Escape keeps it as if nothing had happened', async () => {
+    const page = await staff.newPage()
+    const address = `${admin.origin}/products/new`
+    await page.goto(`${admin.origin}/products`)
+    await page.getByRole('link', { name: 'Add a product' }).click()
+    const name = page.getByRole('textbox', { name: 'English' }).first()
+    await name.fill('Half')
+    const question = page.getByRole('alertdialog', { name: 'your unsaved changes will be lost' })
+
+    await page.goBack()
+    await question.waitFor()
+    await page.keyboard.press('Escape')
+    await page.waitForURL(address)
+    await question.waitFor({ state: 'detached' })
+    // The keyboard is in the field again.
+    await page.keyboard.type(' a name')
+    assert.equal(await name.inputValue(), 'Half a name')
+
+    // Whoever closes the tab is asked by the browser itself. This one stays too.
+    const [ofBrowser] = await Promise.all([page.waitForEvent('dialog'), page.close({ runBeforeUnload: true })])
+    assert.equal(ofBrowser.type(), 'beforeunload')
+    await ofBrowser.dismiss()
+    assert.equal(await name.inputValue(), 'Half a name')
+
+    await page.goBack()
+    await question.getByRole('button', { name: 'Leave without saving' }).click()
+    await page.getByRole('heading', { level: 1, name: 'Products' }).waitFor()
+    assert.equal(page.url(), `${admin.origin}/products`)
+  })
+
+  test('staff put a product into a category that they made under another one, and it stays there', async () => {
+    const page = await staff.newPage()
+    const menu = page.getByRole('navigation', { name: 'Main' })
+    await page.goto(admin.origin)
+    await menu.getByRole('link', { name: 'Content' }).click()
+    await page.getByRole('link', { name: 'Categories' }).click()
+    for (const { name, under } of [
+      { name: 'Women', under: 'Nothing: at the top' },
+      { name: 'Dresses', under: 'Women' },
+    ]) {
+      await page.getByRole('link', { name: 'Add a category' }).click()
+      await page.getByRole('textbox', { name: 'English' }).fill(name)
+      await page.getByRole('combobox', { name: 'Placed under' }).selectOption(under)
+      await page.getByRole('button', { name: 'Save' }).click()
+      await page.getByRole('heading', { level: 1, name }).waitFor()
+      await page.getByRole('main').getByRole('link', { name: 'Categories' }).click()
+    }
+
+    await menu.getByRole('link', { name: 'Products' }).click()
+    await page.getByRole('link', { name: `Kaftan ${word}`, exact: true }).click()
+    const categories = page.getByRole('group', { name: 'Categories' })
+    await categories.locator('summary', { hasText: 'Women' }).click()
+    await categories.getByRole('checkbox', { name: 'Women › Dresses' }).check()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByText('Saved.').waitFor()
+    await page.reload()
+    await categories.getByRole('listitem').waitFor()
+    assert.equal(await categories.getByRole('listitem').innerText(), 'Women › Dresses')
   })
 
   test('the shop says "not found" in the language of the address', async () => {
     const page = await buyer.newPage()
     for (const language of ['ar', 'fr', 'en']) {
       const { NotFound } = texts(language)
-      await page.goto(`${shop.origin}/${language}/products/none-${word}`)
+      await page.goto(`${shop.origin}/fr/${language}/products/none-${word}`)
 
       assert.deepEqual(await read(page, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
       assert.equal(await page.title(), `${NotFound.title} | ZIWI`)
@@ -111,7 +214,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     ]) {
       const { Unavailable } = texts(language)
       const page = await buyer.newPage()
-      await page.goto(`${shop.origin}/${language}/products/merino-crew-neck-${word}-navy`)
+      await page.goto(`${shop.origin}/fr/${language}/products/merino-crew-neck-${word}-navy`)
 
       const words = [Unavailable.heading, Unavailable.text, Unavailable.tryAgain]
       assert.deepEqual(await read(page, Unavailable.heading), words)
@@ -124,6 +227,47 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
       await page.getByRole('button', { name: tryAgain }).click()
       await page.getByRole('heading', { level: 1, name }).waitFor()
     }
+  })
+
+  test('a buyer chooses the country at "/", and another one in the footer: each click is kept, and a link changes nothing', async () => {
+    const person = await browser.newContext()
+    person.setDefaultTimeout(60_000)
+    const page = await person.newPage()
+    /** The message of a click can arrive after the page that it opened. */
+    const keeps = async (choice) => {
+      for (let tries = 0; tries < 100; tries += 1) {
+        const [cookie, ...others] = await person.cookies()
+        assert.deepEqual(others, [])
+        if (cookie?.value === choice) return cookie
+        await sleep(100)
+      }
+      assert.fail(`"${choice}" is not kept`)
+    }
+    const product = `products/merino-crew-neck-${word}-navy`
+
+    await page.goto(shop.origin)
+    assert.deepEqual(await person.cookies(), [])
+    await page.getByRole('link', { name: 'Tunisie · Français' }).click()
+    await page.waitForURL(`${shop.origin}/tn/fr`)
+    const { name, domain, path, sameSite, httpOnly, expires } = await keeps('fr-TN')
+    assert.deepEqual([name, domain, path, sameSite, httpOnly], ['country', 'localhost', '/', 'Lax', true])
+    const days = (expires - Date.now() / 1000) / 86_400
+    assert.ok(days > 364 && days <= 365, `it is kept for ${days} days`)
+
+    // Somebody sends them a link into another country. Then they type the bare address.
+    await page.goto(`${shop.origin}/gb/en/${product}`)
+    await page.getByRole('heading', { level: 1, name: `Merino crew-neck ${word}` }).waitFor()
+    await page.goto(shop.origin)
+    assert.equal(page.url(), `${shop.origin}/tn/fr`)
+
+    // The footer leads from a product to the same one in another country.
+    await page.goto(`${shop.origin}/gb/en/${product}`)
+    await page.getByRole('contentinfo').getByRole('link', { name: 'France · Français' }).click()
+    await page.waitForURL(`${shop.origin}/fr/fr/${product}`)
+    await page.getByRole('heading', { level: 1, name: `Pull col rond en mérinos ${word}` }).waitFor()
+    await keeps('fr-FR')
+    await page.goto(shop.origin)
+    assert.equal(page.url(), `${shop.origin}/fr/fr`)
   })
 })
 

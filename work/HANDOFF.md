@@ -7,36 +7,36 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.2.0` is released: the first product, from the database to both fronts. [Plan 02](plans/active/02-products-and-stock.md),
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
-1. The first slice of plan 02 that its log does not name yet. There are 25 of them. Slices 1 to 3 are in `main`. The next
-   pull request brings 4 and 5 with the repairs, then there is one about every four slices. It is opened when it is read and
-   ready, and merged as soon as GitHub is green.
+1. The first slice of plan 02 that is not marked "Built" in it. The skill `build-next` says how, also several side by side.
+   Slices 1 to 6, 6a, 6b, 8 and 14 are there. A pull request comes about every four slices, when they are read and ready. It
+   is merged as soon as GitHub is green.
 2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
 ## Done in the last session
 
-- Slices 1 to 5 of plan 02: the list of sizes, the page of a product with its texts and colours, the sizes of each colour
-  with a code and a price, refusals at their field, and the browser test of step 2.
-- Two fresh readers went through them, and repairs followed. What can wait about the keyboard and the words stands in
-  [ticket 003](tickets/backlog/003-keyboard-and-words.md).
+- "Show in the shop" and "Hide" (6), a price in each currency (6a), the country first in every address (6b), the store of
+  pictures (8) and the categories (14) of plan 02. Three fresh readers went through them, and repairs followed.
+- One word from the owner, "go", builds the next slice ([ticket 004](tickets/done/004-build-next.md)). What can wait about the
+  keyboard and the words stands in [ticket 003](tickets/backlog/003-keyboard-and-words.md).
 
 ## Waiting for the owner
 
 - Before slice 25 of plan 02: a person who is not a developer and tries to add a product. One sitting.
-- Before plan 03: the first country (Q1). Nobody can recommend that one.
 - Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11).
 
 ## Careful
 
 - The database tests need PostgreSQL: `docker compose up --detach --wait`. Without it they do not run, and one line says so.
-- A colour that staff add is not in the shop until slice 6.
-- The version before, `v0.2.0`, shows a colour without an address when it runs on the new tables. So going back below this
-  version is not safe once staff have saved a colour. Plan 07 needs to know it.
+- A product is in the shop only when somebody has shown it. In a test `fillIn()` does that, `addProduct` does not.
+- The version before, `v0.2.0`, runs on the new tables, but it shows a colour without an address, what is hidden, and what
+  is no longer sold. So going back below this version is not safe. Plan 07 needs to know it.
 - A page of the shop is kept for a minute and outlives a restart. A test asks for addresses that nobody has asked for before.
 - The tests of the two fronts start the built API, and one opens the built admin and the shop in Chrome or Edge. Build first;
   `pnpm verify` does.
 - The Arabic and French texts are drafts. Nobody who reads them every day has checked them.
-- Each page of the shop's list reads the prices of all products: 0.9 seconds on a laptop with 2,000 products. The list for
-  search engines asks for all pages, one after the other, and then takes 30 to 48 seconds or fails. Plan 02 repairs it.
+- Each page of the shop's list reads the prices of all products: 1.7 seconds on a laptop with 2,000 products, and 14 lists
+  at once made the API answer 500. The list for search engines asks for all pages, for each country, one after the other: it
+  takes minutes or fails. Slice 7 repairs both.
 - `scripts/guard.mjs` has its own copy of the rule on unfilled forms, and it still knows only `*`. Only the owner opens that
   file.
 

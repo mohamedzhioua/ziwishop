@@ -1,0 +1,234 @@
+[
+  {
+    "id": "column.public.product.first_shown_at",
+    "label": "Add column \"first_shown_at\" to \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "first_shown_at",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"first_shown_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "first_shown_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"first_shown_at\" on \"product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"first_shown_at\"",
+        "sql": "ALTER TABLE \"public\".\"product\" ADD COLUMN \"first_shown_at\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"first_shown_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "first_shown_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"first_shown_at\" on \"product\""
+        }
+      },
+      {
+        "description": "verify column \"first_shown_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "first_shown_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.product.is_shown",
+    "label": "Add column \"is_shown\" to \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "is_shown",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"is_shown\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "is_shown"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"is_shown\" on \"product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"is_shown\"",
+        "sql": "ALTER TABLE \"public\".\"product\" ADD COLUMN \"is_shown\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"is_shown\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "is_shown"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"is_shown\" on \"product\""
+        }
+      },
+      {
+        "description": "verify column \"is_shown\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "is_shown",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"is_shown\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "is_shown",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.variant.for_sale",
+    "label": "Add column \"for_sale\" to \"variant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "for_sale",
+        "table": "variant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"for_sale\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "variant",
+          "for_sale"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"for_sale\" on \"variant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"for_sale\"",
+        "sql": "ALTER TABLE \"public\".\"variant\" ADD COLUMN \"for_sale\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"for_sale\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "variant",
+          "for_sale"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"for_sale\" on \"variant\""
+        }
+      },
+      {
+        "description": "verify column \"for_sale\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "variant",
+          "for_sale",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"for_sale\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "variant",
+          "for_sale",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.show-what-the-shop-shows-today",
+    "label": "Data transform: show-what-the-shop-shows-today",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check show-what-the-shop-shows-today has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"product\" WHERE (\"product\".\"first_shown_at\" IS NULL AND \"product\".\"id\" IN (SELECT \"product_id\" AS \"product_id\" FROM \"public\".\"colour\" WHERE \"colour\".\"address\" IS NOT NULL)) LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run show-what-the-shop-shows-today",
+        "sql": "UPDATE \"public\".\"product\" SET \"is_shown\" = $1, \"first_shown_at\" = $2 WHERE (\"product\".\"first_shown_at\" IS NULL AND \"product\".\"id\" IN (SELECT \"product_id\" AS \"product_id\" FROM \"public\".\"colour\" WHERE \"colour\".\"address\" IS NOT NULL))",
+        "params": [
+          true,
+          "2026-12-27T00:00:00.000Z"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify show-what-the-shop-shows-today resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"product\" WHERE (\"product\".\"first_shown_at\" IS NULL AND \"product\".\"id\" IN (SELECT \"product_id\" AS \"product_id\" FROM \"public\".\"colour\" WHERE \"colour\".\"address\" IS NOT NULL)) LIMIT 1) AS ok",
+        "params": []
+      }
+    ]
+  }
+]
