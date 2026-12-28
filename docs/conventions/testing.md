@@ -14,8 +14,8 @@
 - Tests share no state and do not depend on their order, the clock or the network.
 - A test that needs a database runs on a real PostgreSQL, never on a stand-in: the rules about stock are the database's. It finds
   the one of `compose.yaml` at its fixed address, with no setting. The migrations, and nothing else, build a database there.
-  Each test file gets a copy of it and drops the copy at its end. So no test touches what a person filled in, and two files
-  never meet.
+  Each test file gets a copy of it and drops the copy at its end. Each API that a test starts gets a folder of its own for
+  pictures, which goes with it. So no test touches what a person filled in, and two files never meet.
 - In the API that is a `describe` with the tag `database` that calls `useDatabase()`. The database is built once per run.
 - In each front one test follows a product the whole way: `startApi()` of `apps/api/test/support/running-api.mjs` starts the
   built API on such a copy. The database behind these copies stays on the server for the next run. In the admin two more

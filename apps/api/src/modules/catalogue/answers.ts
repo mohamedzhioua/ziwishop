@@ -269,6 +269,18 @@ export class Size {
   name!: string
 }
 
+/** A picture as it was sent, the right way up. Its files are at `/api/admin/pictures/<id>/<width>.webp`. */
+export class AdminPicture {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({ type: 'integer', example: 4000 })
+  width!: number
+
+  @ApiProperty({ type: 'integer', example: 6000 })
+  height!: number
+}
+
 export class SizeList {
   @ApiProperty({ type: [Size], description: 'From the smallest to the largest.' })
   sizes!: Size[]

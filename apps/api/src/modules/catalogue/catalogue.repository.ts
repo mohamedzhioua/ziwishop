@@ -33,6 +33,16 @@ export class CatalogueRepository {
     await tx.orm.public.Product.where({ id }).updateAndCount(marks)
   }
 
+  async hasColour(id: string): Promise<boolean> {
+    return (await this.database.client.orm.public.Colour.where({ id }).select('id').first()) !== null
+  }
+
+  /** Takes the row of the product that has this colour, as `mark` does, for an action that writes nothing there. */
+  async holdProductOf(colourId: string, tx: Transaction) {
+    const { productId: id } = await tx.orm.public.Colour.where({ id: colourId }).select('productId').firstOrThrow()
+    await tx.orm.public.Product.where({ id }).forNoKeyUpdate().select('id').first()
+  }
+
   /** Writes the texts in these languages and leaves those in every other as they are. */
   async writeProductTexts(productId: string, texts: ProductTexts, tx: Transaction) {
     for (const { language, ...text } of texts) {

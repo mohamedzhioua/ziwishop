@@ -26,7 +26,7 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: Fastify, not Express. Look up what the Fastify adapter does before you copy an example.
 - Here: errors leave through `src/problem-details.ts` only. Write no other filter. Test a wrong body or parameter before you rely on it: the filter reads `exception.message`, and a check of Nest may put its list of faults somewhere else.
 - Here: a rule that says no throws a `Refusal` with every field that is wrong (decision 0029).
-- Here: zod checks what comes in: `@Query({ schema })`, `@Param({ schema })` and `@Body({ schema })`, each with an object, so that a wrong value is named, with the pieces of `src/check-values.ts`. The text of an error in a schema is a code of the closed list `FIELD_CODES`. No class-validator, no class-transformer.
+- Here: zod checks what comes in: `@Query({ schema })`, `@Param({ schema })` and `@Body({ schema })`, each with an object, so that a wrong value is named, with the pieces of `src/check-values.ts`. The text of an error in a schema is a code of the closed list `FIELD_CODES`. No class-validator, no class-transformer. A picture is the whole body of one request, as its bytes (decision 0028): no `@fastify/multipart`, no `@nestjs/storage`.
 - Here: a list has a page, a size and a total, not a cursor: the shop and the admin show counts (decision 0024).
 - Here: pipes, guards and filters are bound in `src/create-app.ts` or in the module, not in `src/main.ts`: the tests and the contract writer never run `main.ts`.
 - Here: settings come from `src/config.ts` only. No `@nestjs/config`, no `process.env` anywhere else.

@@ -96,6 +96,39 @@
         "tags": ["ShopProducts"]
       }
     },
+    "/api/shop/pictures/{id}/{width}.webp": {
+      "get": {
+        "operationId": "ShopPictures_file",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "width",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string", "enum": ["400", "800", "1200", "1600"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One of the four files of a picture. It never changes, so a browser may keep it for a year.",
+            "content": { "image/webp": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopPictures"]
+      }
+    },
     "/api/admin/products": {
       "get": {
         "operationId": "AdminProducts_list",
@@ -416,6 +449,100 @@
           }
         },
         "tags": ["AdminSizes"]
+      }
+    },
+    "/api/admin/colours/{id}/pictures": {
+      "post": {
+        "operationId": "AdminPictures_add",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The file itself: at most 20 MB.",
+          "content": {
+            "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+            "image/png": { "schema": { "type": "string", "format": "binary" } },
+            "image/webp": { "schema": { "type": "string", "format": "binary" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new picture, the last one of its colour.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminPicture" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminPictures"]
+      }
+    },
+    "/api/admin/pictures/{id}": {
+      "delete": {
+        "operationId": "AdminPictures_takeAway",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The picture is gone, and so are its files." },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminPictures"]
+      }
+    },
+    "/api/admin/pictures/{id}/{width}.webp": {
+      "get": {
+        "operationId": "AdminPictures_file",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "width",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string", "enum": ["400", "800", "1200", "1600"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One of the four files of a picture. It never changes, so a browser may keep it for a year.",
+            "content": { "image/webp": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminPictures"]
       }
     }
   },
@@ -775,6 +902,15 @@
         },
         "required": ["sizes"]
       },
+      "AdminPicture": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "width": { "type": "integer", "example": 4000 },
+          "height": { "type": "integer", "example": 6000 }
+        },
+        "required": ["id", "width", "height"]
+      },
       "FieldCode": {
         "type": "string",
         "enum": [
@@ -786,6 +922,7 @@
           "too-long",
           "taken",
           "changed",
+          "not-a-picture",
           "not-valid"
         ]
       },

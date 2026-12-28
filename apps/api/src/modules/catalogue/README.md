@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Owns the products with their colours, sizes, variants and texts, and shows them to the shop and to the admin.
+Owns the products with their colours, sizes, variants, pictures and texts, and shows them to the shop and to the admin.
 
 ## What others may use
 
@@ -10,6 +10,8 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
 - `./catalogue.service.ts`: `addProduct`, `show` and `addSizes` write inside the transaction of the caller, `newProduct`,
   `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `shopProduct`, `adminList`,
   `adminProduct` and `sizeList` read.
+- `./pictures.service.ts`: `add` puts the bytes of a picture at the end of a colour, `takeAway` takes one away, `file` gives
+  one of its four files.
 
 ## Rules for this part
 
@@ -52,13 +54,26 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
   somebody else added meanwhile, the save is refused at `/sizes` with `changed`, and nothing is written or deleted.
 - The list as a whole has no version, so its save asks for the strictest level of PostgreSQL. Two sizes never have the same
   name, and capitals do not count: `xl` and `XL` are one.
+- **A picture** is a JPEG, a PNG or a WebP of 20 MB at most: one still picture, at least 800 pixels wide, with 50 million
+  pixels at most. `picture-sizes.ts` asks its bytes, never the type that the request names. It makes four WebP files, 400,
+  800, 1200 and 1600 pixels wide, but none wider than the picture is. They stand the right way up, in the colours that every
+  screen knows, without the notes of the camera (place, time, serial number).
+- **Only `picture-store.ts` touches the folder of the pictures.** Each picture has a folder in it, named by its id, with
+  the four files and the one that was sent, which no address gives away. No file is written twice: a changed picture is a
+  new one.
+- First the files, then the row. Taking away goes the other way round. So no row is ever without its files. When the program
+  or the database stops in between, a folder without a row can stay. It does no harm: no list names it.
+- A new picture goes to the end of its colour. For that it takes the row of the product, so it waits for a save and a save
+  for it, and two pictures never get the same place. It does not raise the version of the product.
+- One picture is made after the other, the others wait. Measured on a busy laptop with photographs of 24 million pixels: 4 to
+  6 seconds for one. Meanwhile every other answer came as fast as before. With five at once the API took 293 MB at most.
 - A price is asked from `pricing`, never read from its table.
 - A list first reads the ids of every product and the prices of today, then only the products of its page. Measured on a
   laptop with 2,000 products (30,000 variants, 90,000 prices): 0.9 seconds for the shop's list, 0.01 for one product.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product sizes refusals fill-in D1- D23`
+`pnpm --filter @ziwishop/api exec vitest run product sizes pictures refusals fill-in D1- D23`
 
 ## What can fail
 
@@ -68,3 +83,5 @@ Owns the products with their colours, sizes, variants and texts, and shows them 
 - **"no size ... in the list of sizes"**: the size has to be in the shared list first.
 - **"... is no code for a variant"**: it has a space or another sign that no code has. The word of `database:fill` becomes a
   part of each code. Nothing is written.
+- **`not-a-picture` for a photograph that opens on a computer**: it is of another kind that calls itself a JPEG, such as a
+  HEIC of an iPhone, or a part of it is missing. The log has the reason: "A picture was refused: ...".

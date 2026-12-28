@@ -6,7 +6,8 @@ Holds every rule about prices, stock and orders, and answers the shop front and 
 
 Today it shows products to the shop and to the admin, with the price that holds at this moment. It keeps what staff change in
 the admin: a new product, its texts, its colours, the sizes of each with a code and a price, whether it is in the shop, and
-the list of sizes that all products share. Nobody can buy yet, and there is no sign-in.
+the list of sizes that all products share. It keeps the pictures of a colour as well, but no page sends or shows one yet.
+Nobody can buy yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                       |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -34,9 +35,10 @@ addresses.
 ## What others may use
 
 - `./openapi.json`: the contract. The client of both fronts is generated from it. Nobody imports code from here.
-- `./test/support/running-api.mjs`: `startApi()`, for the tests of the two fronts. It starts the built API on a database of its
-  own, a copy of one that the migrations built. That one, `ziwi_test_built_…`, stays on the server, and nobody can open it.
-  When the migrations, the contract of the tables or the version of Prisma change, the next run builds a new one.
+- `./test/support/running-api.mjs`: `startApi()`, for the tests of the two fronts. It starts the built API with a folder for
+  pictures and a database of its own, a copy of one that the migrations built. That one, `ziwi_test_built_…`, stays on the
+  server, and nobody can open it. When the migrations, the contract of the tables or the version of Prisma change, the next
+  run builds a new one.
 
 ## Rules for this part
 

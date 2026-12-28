@@ -132,6 +132,7 @@
     "too-long": "This value is too long.",
     "taken": "This value is already used.",
     "changed": "This value has changed since you opened the page.",
+    "not-a-picture": "This file cannot be read as a picture (JPEG, PNG or WebP).",
     "not-valid": "This value is not valid."
   }
 }

@@ -3,8 +3,8 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today the tables of step 1 are there,** and one command fills in a first product. **Step 2 to step 7** are those of
-[the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
+**Today the tables of step 1 and of pictures are there,** and one command fills in a first product. **Step 2 to step 7** are
+those of [the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
 here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
@@ -57,13 +57,13 @@ A line that ends in three toes means "many". A ring means "perhaps none".
 A shirt in two colours and three sizes is one product, two colours and six variants. The **variant** is what is sold. Only
 a variant has a price and a stock number, never a product.
 
-| To the product                                                                                         | To one of its colours                                | To a variant: one colour in one size               |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------- |
-| Name and description, in three languages                                                               | Its name, in three languages                         | Its code (SKU)                                     |
-| Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language  | Its size                                           |
-| The categories and collections it is in (step 2)                                                       | Its place among the colours of the product           | Its price                                          |
-| Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text (step 2) | Its stock and its low level at each place (step 2) |
-| Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)       | Whether it is for sale                             |
+| To the product                                                                                         | To one of its colours                               | To a variant: one colour in one size               |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | -------------------------------------------------- |
+| Name and description, in three languages                                                               | Its name, in three languages                        | Its code (SKU)                                     |
+| Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language | Its size                                           |
+| The categories and collections it is in (step 2)                                                       | Its place among the colours of the product          | Its price                                          |
+| Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text         | Its stock and its low level at each place (step 2) |
+| Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)      | Whether it is for sale                             |
 
 **An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
 lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each

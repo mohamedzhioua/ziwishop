@@ -26,6 +26,7 @@ export const FIELD_CODES = [
   'too-long',
   'taken',
   'changed',
+  'not-a-picture',
   'not-valid',
 ] as const
 export type FieldCode = (typeof FIELD_CODES)[number]

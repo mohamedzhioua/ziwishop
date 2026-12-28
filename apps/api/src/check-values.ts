@@ -1,4 +1,4 @@
-import { StandardSchemaValidationPipe, type PipeTransform } from '@nestjs/common'
+import { StandardSchemaValidationPipe, UnsupportedMediaTypeException, type PipeTransform } from '@nestjs/common'
 import { z } from 'zod'
 import { LANGUAGES } from './languages.js'
 import { FIELD_CODES, WrongValueException, type FieldCode } from './problem-details.js'
@@ -22,9 +22,17 @@ const bodies = checkerThatNames((path) =>
   path.map((step) => `/${step.replaceAll('~', '~0').replaceAll('/', '~1')}`).join(''),
 )
 
+/** The types of a body that is a picture. It arrives as its bytes (decision 0028). */
+export const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
 /** The one checker of what comes in: each parameter and each body of a route that names a schema goes through it. */
 export const checkWithZod: PipeTransform = {
-  transform: (value: unknown, metadata) => (metadata.type === 'body' ? bodies : parameters).transform(value, metadata),
+  transform(value: unknown, metadata) {
+    if (metadata.type !== 'body') return parameters.transform(value, metadata)
+    // Who names a schema for the body takes JSON, never the bytes of a picture.
+    if (metadata.schema && Buffer.isBuffer(value)) throw new UnsupportedMediaTypeException()
+    return bodies.transform(value, metadata)
+  },
 }
 
 /** Gives a rule of a schema the code that says why a value is wrong. */

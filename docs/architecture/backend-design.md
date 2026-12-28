@@ -24,11 +24,11 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has twelve **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+**Today** it has sixteen **routes**. A route is one thing to ask for, with its address. Two say how the API is:
 `GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Two show
 products to the shop: a list, and one product. Six are for products in the admin: a list, one product, a new one with
-`POST`, and with `PUT` a save, "show" and "hide". Two are for the list of sizes: the admin reads it, and saves it with
-`PUT`. The modules `catalogue` and `pricing` have begun.
+`POST`, and with `PUT` a save, "show" and "hide". Two read and save the list of sizes. Four are for pictures: the admin
+sends one and takes one away, and each front gets their files. The modules `catalogue` and `pricing` have begun.
 
 ## 2. Modules: what each owns and may use
 
@@ -95,7 +95,7 @@ A question passes these stations, in this order:
 | Station            | What happens there                                                                       | When it says no                                                   | Step  |
 | ------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----- |
 | 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer                  | It stops nobody                                                   | today |
-| 2. How big         | More than 1 MB is not read. From step 2 on a picture may have 20 MB, and a CSV file 5 MB | 413                                                               | today |
+| 2. How big         | More than 1 MB is not read. A picture may have 20 MB, and from step 2 on a CSV file 5 MB | 413                                                               | today |
 | 3. Who may         | A route for staff is open only to a role that may use it                                 | "forbidden"                                                       | 7     |
 | 4. Well formed     | zod, one tool for all routes, checks each value                                          | 400, and it names the fields                                      | today |
 | 5. The rule        | The service decides: is there such a product, is a piece free?                           | 404, or an error with its own `type`, such as `/problems/refused` | today |
@@ -125,7 +125,7 @@ writes it from its own code, and the client of both fronts is generated from it
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
   double click cannot buy twice.
 - **No version number in the addresses** while only our own two fronts ask.
-- **A picture** (step 2) comes in as the whole body of one request. It goes out at `/api/shop/pictures/` and
+- **A picture** comes in as the whole body of one request. It goes out at `/api/shop/pictures/` and
   `/api/admin/pictures/`, in four widths that were made when it came in
   ([decision 0028](../adr/0028-where-pictures-live.md)).
 - **A save carries the whole thing.** A part that is missing is refused, never deleted. It also carries the version that was

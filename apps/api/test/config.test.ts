@@ -1,7 +1,10 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { parseEnv } from 'node:util'
 import { describe, expect, it } from 'vitest'
 import { envSchema, loadConfig } from '../src/config.js'
+
+const app = path.resolve(import.meta.dirname, '..')
 
 describe('loadConfig', () => {
   it('has a default for every variable', () => {
@@ -12,6 +15,7 @@ describe('loadConfig', () => {
       CORS_ORIGINS: [],
       CURRENCY: 'EUR',
       DATABASE_URL: 'postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi',
+      PICTURES_DIR: path.join(app, 'pictures'),
     })
   })
 
@@ -52,6 +56,23 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ DATABASE_URL })).toThrow(
       /^Bad environment:\n {2}DATABASE_URL: must be a whole address, [^@]*$/,
     )
+  })
+
+  it.each([
+    ['photographs/of-shirts', path.join(app, 'photographs', 'of-shirts')],
+    ['src', path.join(app, 'src')],
+    [import.meta.dirname, import.meta.dirname],
+  ])('takes PICTURES_DIR=%s, also when it is not there yet, and makes nothing', (PICTURES_DIR, folder) => {
+    expect(loadConfig({ PICTURES_DIR }).PICTURES_DIR).toBe(folder)
+    expect(existsSync(path.join(app, 'photographs'))).toBe(false)
+  })
+
+  it.each([
+    ['that is empty', ''],
+    ['that is a file', 'package.json'],
+    ['inside a file', 'package.json/pictures'],
+  ])('refuses a PICTURES_DIR %s, in words', (_, PICTURES_DIR) => {
+    expect(() => loadConfig({ PICTURES_DIR })).toThrow(/^Bad environment:\n {2}PICTURES_DIR: must be a folder [^\n]*$/)
   })
 })
 

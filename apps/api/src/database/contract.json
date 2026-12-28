@@ -12,6 +12,14 @@
       "model": "ColourText",
       "namespace": "public"
     },
+    "picture": {
+      "model": "Picture",
+      "namespace": "public"
+    },
+    "picture_text": {
+      "model": "PictureText",
+      "namespace": "public"
+    },
     "price": {
       "model": "Price",
       "namespace": "public"
@@ -69,6 +77,21 @@
               }
             },
             "relations": {
+              "pictures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colourId"
+                  ]
+                },
+                "to": {
+                  "model": "Picture",
+                  "namespace": "public"
+                }
+              },
               "product": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -191,6 +214,157 @@
               },
               "namespaceId": "public",
               "table": "colour_text"
+            }
+          },
+          "Picture": {
+            "fields": {
+              "colourId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "height": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "place": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "width": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "colour": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colour",
+                  "namespace": "public"
+                }
+              },
+              "texts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pictureId"
+                  ]
+                },
+                "to": {
+                  "model": "PictureText",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "colourId": {
+                  "column": "colour_id"
+                },
+                "height": {
+                  "column": "height"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "place": {
+                  "column": "place"
+                },
+                "width": {
+                  "column": "width"
+                }
+              },
+              "namespaceId": "public",
+              "table": "picture"
+            }
+          },
+          "PictureText": {
+            "fields": {
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pictureId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "picture": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "pictureId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Picture",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "language": {
+                  "column": "language"
+                },
+                "pictureId": {
+                  "column": "picture_id"
+                },
+                "text": {
+                  "column": "text"
+                }
+              },
+              "namespaceId": "public",
+              "table": "picture_text"
             }
           },
           "Price": {
@@ -717,6 +891,122 @@
               },
               "uniques": []
             },
+            "picture": {
+              "columns": {
+                "colour_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "height": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "uuidv7()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "place": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "width": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "picture_colour_id_idx_8d76166f"
+                  },
+                  "source": {
+                    "columns": [
+                      "colour_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "picture"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "colour"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colour_id"
+                  ],
+                  "name": "picture_colour_id_idx_8d76166f",
+                  "prefix": "picture_colour_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "picture_text": {
+              "columns": {
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "picture_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "picture_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "picture_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "picture"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "picture_id",
+                  "language"
+                ]
+              },
+              "uniques": []
+            },
             "price": {
               "checks": [
                 {
@@ -1053,7 +1343,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e2fe7133ada9232ece846c48a4c439a684110d7ea8b5a0f7d476941e50351831"
+    "storageHash": "8f664e5668add009e167e3aec4c63d62ed545314e88bb1957a74a4df6b048f35"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

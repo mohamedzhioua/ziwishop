@@ -284,6 +284,12 @@ export type SizeList = {
   sizes: Array<Size>
 }
 
+export type AdminPicture = {
+  id: string
+  width: number
+  height: number
+}
+
 export type FieldCode =
   | 'missing'
   | 'unknown'
@@ -293,6 +299,7 @@ export type FieldCode =
   | 'too-long'
   | 'taken'
   | 'changed'
+  | 'not-a-picture'
   | 'not-valid'
 
 export type WrongField = {
@@ -421,6 +428,34 @@ export type ShopProductsOneResponses = {
 }
 
 export type ShopProductsOneResponse = ShopProductsOneResponses[keyof ShopProductsOneResponses]
+
+export type ShopPicturesFileData = {
+  body?: never
+  path: {
+    id: string
+    width: '400' | '800' | '1200' | '1600'
+  }
+  query?: never
+  url: '/api/shop/pictures/{id}/{width}.webp'
+}
+
+export type ShopPicturesFileErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopPicturesFileError = ShopPicturesFileErrors[keyof ShopPicturesFileErrors]
+
+export type ShopPicturesFileResponses = {
+  /**
+   * One of the four files of a picture. It never changes, so a browser may keep it for a year.
+   */
+  200: Blob | File
+}
+
+export type ShopPicturesFileResponse = ShopPicturesFileResponses[keyof ShopPicturesFileResponses]
 
 export type AdminProductsListData = {
   body?: never
@@ -668,3 +703,88 @@ export type AdminSizesSaveResponses = {
 }
 
 export type AdminSizesSaveResponse = AdminSizesSaveResponses[keyof AdminSizesSaveResponses]
+
+export type AdminPicturesAddData = {
+  /**
+   * The file itself: at most 20 MB.
+   */
+  body: Blob | File
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/colours/{id}/pictures'
+}
+
+export type AdminPicturesAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminPicturesAddError = AdminPicturesAddErrors[keyof AdminPicturesAddErrors]
+
+export type AdminPicturesAddResponses = {
+  /**
+   * The new picture, the last one of its colour.
+   */
+  201: AdminPicture
+}
+
+export type AdminPicturesAddResponse = AdminPicturesAddResponses[keyof AdminPicturesAddResponses]
+
+export type AdminPicturesTakeAwayData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/pictures/{id}'
+}
+
+export type AdminPicturesTakeAwayErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminPicturesTakeAwayError = AdminPicturesTakeAwayErrors[keyof AdminPicturesTakeAwayErrors]
+
+export type AdminPicturesTakeAwayResponses = {
+  /**
+   * The picture is gone, and so are its files.
+   */
+  204: void
+}
+
+export type AdminPicturesTakeAwayResponse = AdminPicturesTakeAwayResponses[keyof AdminPicturesTakeAwayResponses]
+
+export type AdminPicturesFileData = {
+  body?: never
+  path: {
+    id: string
+    width: '400' | '800' | '1200' | '1600'
+  }
+  query?: never
+  url: '/api/admin/pictures/{id}/{width}.webp'
+}
+
+export type AdminPicturesFileErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminPicturesFileError = AdminPicturesFileErrors[keyof AdminPicturesFileErrors]
+
+export type AdminPicturesFileResponses = {
+  /**
+   * One of the four files of a picture. It never changes, so a browser may keep it for a year.
+   */
+  200: Blob | File
+}
+
+export type AdminPicturesFileResponse = AdminPicturesFileResponses[keyof AdminPicturesFileResponses]
