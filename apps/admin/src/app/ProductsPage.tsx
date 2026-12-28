@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import type { AdminProductList, ColourText, Language, ProductText } from '@ziwishop/api-client'
+import type { AdminProductList, ColourText, Language } from '@ziwishop/api-client'
 import { useFormatter, useLocale, useTranslations } from 'use-intl'
 import { priceText } from '../lib/price'
 import { wrongFields } from '../lib/wrongFields'
-import { languages } from './languages'
+import { MissingTexts } from './MissingTexts'
 import { Name } from './Name'
 import { ProductState } from './ProductState'
 import { productsQuery } from './productsQuery'
@@ -147,24 +147,6 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
         ))}
       </table>
     </div>
-  )
-}
-
-/** The languages in which the name or the description of a product is missing. */
-function MissingTexts({ texts }: { texts: ProductText[] }) {
-  const t = useTranslations('Products')
-  const missing = texts.filter(({ name, description }) => !name || !description)
-  if (missing.length === 0) return null
-
-  return (
-    <p className="flex flex-wrap gap-x-2 pb-2 font-normal text-waiting">
-      <span>{t('missingTexts')}</span>
-      {missing.map(({ language }) => (
-        <span key={language} lang={language}>
-          {languages[language].name}
-        </span>
-      ))}
-    </p>
   )
 }
 

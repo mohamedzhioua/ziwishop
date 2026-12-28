@@ -244,6 +244,13 @@ export class AdminProduct {
   colours!: Colour[]
 
   @ApiProperty({
+    type: [String],
+    format: 'uuid',
+    description: 'The ids of the categories that staff put it in. It is under those above them as well.',
+  })
+  categories!: string[]
+
+  @ApiProperty({
     type: String,
     example: 'EUR',
     description: 'The one currency of the shop. A save gives each price in it.',
@@ -284,4 +291,42 @@ export class AdminPicture {
 export class SizeList {
   @ApiProperty({ type: [Size], description: 'From the smallest to the largest.' })
   sizes!: Size[]
+}
+
+export class CategoryText extends ColourText {}
+
+export class Category {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({
+    type: 'integer',
+    example: 1,
+    description: 'Goes up when a save changes it or its place. A save sends back the one it opened.',
+  })
+  version!: number
+
+  @ApiProperty({
+    ...nullable,
+    format: 'uuid',
+    description: 'The category that it stands under. Null: it stands at the top.',
+  })
+  parentId!: string | null
+
+  @ApiProperty({ type: String, example: 'women-dresses', description: 'Made once. It stays when a name changes.' })
+  address!: string
+
+  @ApiProperty({ type: [CategoryText], description: 'One for each language, also where the text is missing.' })
+  texts!: CategoryText[]
+}
+
+export class CategoryList {
+  @ApiProperty({
+    type: [Category],
+    description: 'In the order of the menu, each right after the one that it stands under.',
+  })
+  categories!: Category[]
+
+  @ApiProperty({ ...language, description: 'The language in which each name must always be there.' })
+  mainLanguage!: Language
 }

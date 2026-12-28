@@ -147,6 +147,36 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.equal(page.url(), `${admin.origin}/products`)
   })
 
+  test('staff put a product into a category that they made under another one, and it stays there', async () => {
+    const page = await staff.newPage()
+    const menu = page.getByRole('navigation', { name: 'Main' })
+    await page.goto(admin.origin)
+    await menu.getByRole('link', { name: 'Content' }).click()
+    await page.getByRole('link', { name: 'Categories' }).click()
+    for (const { name, under } of [
+      { name: 'Women', under: 'Nothing: at the top' },
+      { name: 'Dresses', under: 'Women' },
+    ]) {
+      await page.getByRole('link', { name: 'Add a category' }).click()
+      await page.getByRole('textbox', { name: 'English' }).fill(name)
+      await page.getByRole('combobox', { name: 'Placed under' }).selectOption(under)
+      await page.getByRole('button', { name: 'Save' }).click()
+      await page.getByRole('heading', { level: 1, name }).waitFor()
+      await page.getByRole('main').getByRole('link', { name: 'Categories' }).click()
+    }
+
+    await menu.getByRole('link', { name: 'Products' }).click()
+    await page.getByRole('link', { name: `Kaftan ${word}`, exact: true }).click()
+    const categories = page.getByRole('group', { name: 'Categories' })
+    await categories.locator('summary', { hasText: 'Women' }).click()
+    await categories.getByRole('checkbox', { name: 'Women › Dresses' }).check()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByText('Saved.').waitFor()
+    await page.reload()
+    await categories.getByRole('listitem').waitFor()
+    assert.equal(await categories.getByRole('listitem').innerText(), 'Women › Dresses')
+  })
+
   test('the shop says "not found" in the language of the address', async () => {
     const page = await buyer.newPage()
     for (const language of ['ar', 'fr', 'en']) {

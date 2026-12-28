@@ -259,6 +259,10 @@ export type AdminProduct = {
    */
   colours: Array<Colour>
   /**
+   * The ids of the categories that staff put it in. It is under those above them as well.
+   */
+  categories: Array<string>
+  /**
    * The one currency of the shop. A save gives each price in it.
    */
   currency: string
@@ -282,6 +286,42 @@ export type SizeList = {
    * From the smallest to the largest.
    */
   sizes: Array<Size>
+}
+
+export type CategoryText = {
+  language: Language
+  name: string | null
+}
+
+export type Category = {
+  id: string
+  /**
+   * Goes up when a save changes it or its place. A save sends back the one it opened.
+   */
+  version: number
+  /**
+   * The category that it stands under. Null: it stands at the top.
+   */
+  parentId: string | null
+  /**
+   * Made once. It stays when a name changes.
+   */
+  address: string
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<CategoryText>
+}
+
+export type CategoryList = {
+  /**
+   * In the order of the menu, each right after the one that it stands under.
+   */
+  categories: Array<Category>
+  /**
+   * The language in which each name must always be there.
+   */
+  mainLanguage: Language
 }
 
 export type AdminPicture = {
@@ -568,6 +608,7 @@ export type AdminProductsSaveData = {
         forSale?: boolean
       }>
     }>
+    categories?: Array<string>
   }
   path: {
     id: string
@@ -703,6 +744,127 @@ export type AdminSizesSaveResponses = {
 }
 
 export type AdminSizesSaveResponse = AdminSizesSaveResponses[keyof AdminSizesSaveResponses]
+
+export type AdminCategoriesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/categories'
+}
+
+export type AdminCategoriesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCategoriesListError = AdminCategoriesListErrors[keyof AdminCategoriesListErrors]
+
+export type AdminCategoriesListResponses = {
+  /**
+   * All categories of the shop. None is left out, also no empty one.
+   */
+  200: CategoryList
+}
+
+export type AdminCategoriesListResponse = AdminCategoriesListResponses[keyof AdminCategoriesListResponses]
+
+export type AdminCategoriesAddData = {
+  body: {
+    parentId: string | null
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/categories'
+}
+
+export type AdminCategoriesAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCategoriesAddError = AdminCategoriesAddErrors[keyof AdminCategoriesAddErrors]
+
+export type AdminCategoriesAddResponses = {
+  /**
+   * The new category, the last one in its level.
+   */
+  201: Category
+}
+
+export type AdminCategoriesAddResponse = AdminCategoriesAddResponses[keyof AdminCategoriesAddResponses]
+
+export type AdminCategoriesSaveOrderData = {
+  body: {
+    categories: Array<{
+      id: string
+      version: number
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/categories'
+}
+
+export type AdminCategoriesSaveOrderErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCategoriesSaveOrderError = AdminCategoriesSaveOrderErrors[keyof AdminCategoriesSaveOrderErrors]
+
+export type AdminCategoriesSaveOrderResponses = {
+  /**
+   * All categories in their new order. It counts within each level: none moves to another one here.
+   */
+  200: CategoryList
+}
+
+export type AdminCategoriesSaveOrderResponse =
+  AdminCategoriesSaveOrderResponses[keyof AdminCategoriesSaveOrderResponses]
+
+export type AdminCategoriesSaveData = {
+  body: {
+    parentId: string | null
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+    version: number
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/categories/{id}'
+}
+
+export type AdminCategoriesSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCategoriesSaveError = AdminCategoriesSaveErrors[keyof AdminCategoriesSaveErrors]
+
+export type AdminCategoriesSaveResponses = {
+  /**
+   * The category as it is now, with its new version.
+   */
+  200: Category
+}
+
+export type AdminCategoriesSaveResponse = AdminCategoriesSaveResponses[keyof AdminCategoriesSaveResponses]
 
 export type AdminPicturesAddData = {
   /**

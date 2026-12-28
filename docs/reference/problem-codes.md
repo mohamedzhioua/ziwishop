@@ -65,7 +65,7 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 | Code                 | It means                                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `missing`            | Nothing was sent. When staff show a product: it is not there yet, such as a name or a size for sale                         |
-| `unknown`            | The value is not one of those that are allowed, such as a language the shop does not have or a size that is not in its list |
+| `unknown`            | It is not one of those that are allowed, such as a language the shop does not have, or a size or category that is not there |
 | `not-a-whole-number` | It must be a number without a fraction                                                                                      |
 | `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                     |
 | `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels                                   |
@@ -73,4 +73,4 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 | `taken`              | Another one has it already, such as the name of a size or the code of a variant                                             |
 | `changed`            | It is not what it was when the form was opened. Open it again                                                               |
 | `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                           |
-| `not-valid`          | Wrong in another way: a number in place of a text, a zero byte in it, a name without letters or digits, a code with a space |
+| `not-valid`          | Wrong otherwise: a number for a text, a zero byte, a name of signs only, a space in a code, a category on a fourth level    |

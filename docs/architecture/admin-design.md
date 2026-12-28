@@ -19,19 +19,20 @@ and the one form that every list and every page of a single thing has.
 
 `src/app/menu.ts` lists the eight entries of the menu, and `src/routes/` has one file for each page.
 
-| Page                                   | What it shows                                                                                                                                                                                                   | Step     |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Home                                   | Whether the API runs. Later the work to do and four numbers                                                                                                                                                     | today    |
-| Products                               | Every product with its colours, sizes, codes and prices, and whether it is in the shop                                                                                                                          | today    |
-| One product, and a new one             | Reached from Products: its name and its description in three languages; once it is saved, its colours in their order, with size, code and price, and "Show in the shop". From step 2 on also pictures and stock | today, 2 |
-| Sizes                                  | Reached from Products: the sizes that all products share, in their order                                                                                                                                        | today    |
-| Low stock, export and import           | Reached from Products: what has too few pieces; a file with all products                                                                                                                                        | 2        |
-| Orders, one order, customers, settings | What a purchase needs                                                                                                                                                                                           | 3        |
-| Content                                | Categories, collections, size guides and the bar on top; later the home page, menus, pages and looks                                                                                                            | 2, 6     |
-| Discounts, reports                     | Codes and sale prices; what Reports shows is open                                                                                                                                                               | 6        |
+| Page                                    | What it shows                                                                                                                                                                                                                       | Step        |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Home                                    | Whether the API runs. Later the work to do and four numbers                                                                                                                                                                         | today       |
+| Products                                | Every product with its colours, sizes, codes and prices, and whether it is in the shop                                                                                                                                              | today       |
+| One product, and a new one              | Reached from Products: its name and its description in three languages; once it is saved, its categories, and its colours in their order, with size, code and price, and "Show in the shop". From step 2 on also pictures and stock | today, 2    |
+| Sizes                                   | Reached from Products: the sizes that all products share, in their order                                                                                                                                                            | today       |
+| Low stock, export and import            | Reached from Products: what has too few pieces; a file with all products                                                                                                                                                            | 2           |
+| Categories, one category, and a new one | Reached from Content: the tree with the order of each level; the name of one category in three languages, and the one it stands under                                                                                               | today       |
+| Orders, one order, customers, settings  | What a purchase needs                                                                                                                                                                                                               | 3           |
+| Content                                 | The way to the categories. Later collections, size guides and the bar on top, then the home page, menus, pages and looks                                                                                                            | today, 2, 6 |
+| Discounts, reports                      | Codes and sale prices; what Reports shows is open                                                                                                                                                                                   | 6           |
 
-A page that is not built yet stands in the menu and says in one sentence which step builds it. A page that is reached from
-another one, such as one product, has no entry in the menu.
+A page that is not built yet stands in the menu and says in one sentence which step builds it. Content says that of the rest
+of it. A page that is reached from another one, such as one product, has no entry in the menu.
 
 ## 3. From the question to the page
 
@@ -39,7 +40,7 @@ another one, such as one product, has no entry in the menu.
    and "back" works.
 2. The route hands the page number on and judges nothing. **Only the API does.**
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked and what is saved:
-   `productsQuery.ts`, `productQuery.ts`, `sizesQuery.ts`.
+   `productsQuery.ts`, `productQuery.ts`, `categoriesQuery.ts`, `sizesQuery.ts`.
 4. Every question and every save goes through the contract client and `src/lib/api.ts`. After five seconds without an answer
    it ends. A picture and a file with products get sixty (step 2).
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
@@ -78,18 +79,21 @@ Tabs with counts, filters and actions on many rows come with the list of orders 
 
 ## 5. Every page of one thing has this form
 
-`src/app/FormPage.tsx` is the page around a form, and `src/app/Form.tsx` the form itself. The list of sizes and a product use
-both, `SizesPage.tsx` and `ProductPage.tsx`. What follows comes from the admin systems we studied:
+`src/app/FormPage.tsx` is the page around a form, and `src/app/Form.tsx` the form itself. A product, the list of sizes, the
+tree of the categories and one category use both: `ProductPage.tsx`, `SizesPage.tsx`, `CategoriesPage.tsx` and
+`CategoryPage.tsx`. What follows comes from the admin systems we studied:
 [the research, part 13](../research/02-admin-and-operations.md).
 
 - **Two columns.** On the main side what can be changed, beside it the state and a summary. On a phone one column, with the main
-  side first. A product has both. A new one and the list of sizes have only the first: there is nothing to put beside it.
-- **A way back** to the list, above the title. An address that names nothing says "Page not found".
-- **A page with several parts has a file for each,** such as `ProductTexts.tsx` and `ProductColours.tsx`. All of them
-  change the same copy, and one save carries them. A page that needs two answers, such as a product and the list of sizes,
-  waits for both.
-- **A new product needs only its name.** The first save keeps it. Then its own page takes the place of the empty form, begins
-  at the title and says what is missing. "Back" leads to the list.
+  side first. A product has both. A new one, the sizes and the categories have only the first: there is nothing to put
+  beside it.
+- **A way back** above the title, to the page that this one is reached from: from a product to the list, from a category to
+  the tree. An address that names nothing says "Page not found".
+- **A page with several parts has a file for each,** such as `ProductTexts.tsx`, `ProductCategories.tsx` and
+  `ProductColours.tsx`. All of them change the same copy, and one save carries them. A page that needs several answers, such
+  as a product, the list of sizes and the categories, waits for all of them.
+- **A new product needs only its name,** and so does a new category. The first save keeps it. Then its own page takes the
+  place of the empty form, begins at the title and says what is missing. "Back" leads to the list, or to the tree.
 - **A bar to save** appears as soon as something was changed, and stays in sight on a long page: `src/app/SaveBar.tsx`. One
   save carries the whole thing. Only what has a moment of its own is an action beside it: "Show in the shop" and "Hide", and
   from step 2 on a picture and a change of stock.
@@ -104,11 +108,16 @@ both, `SizesPage.tsx` and `ProductPage.tsx`. What follows comes from the admin s
   its own page does not open then. When it is refused, or no answer comes, the form asks.
 - **Texts stand under each other in the three languages,** the main one first. The name in that one must be there. Each field
   (`TextField.tsx`) has the language and the direction of its text, and a missing one is marked here and in the list.
-- **Rows whose order staff choose,** such as sizes and colours, have the buttons of `SortedRows.tsx`: one to move the row up,
-  one to move it down, and one to take it away while it is not saved yet. The keyboard goes with the row that moves.
-- **What comes from a shared list,** such as the sizes, is ticked, in the order of that list. What is saved cannot be
-  unticked. A size gets the mark "No longer sold" instead. The way to the list opens a new tab, so nothing that was typed
-  is lost, and what was added there is seen as soon as somebody comes back.
+- **Rows whose order staff choose,** such as sizes, colours and the categories of one level, have the buttons of
+  `SortedRows.tsx`: one to move the row up, one to move it down, and one to take it away while it is not saved yet. The
+  keyboard goes with the row that moves.
+- **A tree is a list inside a list,** so a screen reader says on which level a row stands. A category that is named by itself
+  has those above it in front, "Women › Dresses": there may be Dresses under Girls as well.
+- **What comes from a shared list,** such as the sizes and the categories, is ticked, in the order of that list. A category
+  can be unticked again. A size that is saved cannot: it gets the mark "No longer sold" instead. The way to the list opens
+  a new tab, so nothing that was typed is lost, and what was added there is seen as soon as somebody comes back.
+- **On the page of a product** the categories that it is in stand above the tree. In the tree each person is a fold, so 40
+  categories do not fill a phone. One that is not there any more stands apart with its reason until it is unticked.
 - **A price is a text until it is read:** digits, then a comma or a point and at most the decimals of the currency. The
   digits from ٠ to ٩ and the sign ٫ of an Arabic keyboard count as well. Nothing is rounded. A text that is no price stays in
   its field and goes out as "no price", so the API names it with every other value that is not well formed. The smallest
@@ -118,6 +127,7 @@ both, `SizesPage.tsx` and `ProductPage.tsx`. What follows comes from the admin s
 - **When somebody else saved meanwhile,** the page says so, keeps what was typed and offers to open the new version
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 - **Nothing is deleted without a question.** In step 2 only a picture can be. What was added and not saved yet goes at once.
+  A category stays for good, and its page says so.
 - **Plain parts of the browser:** field, choice, tick box, table and `<dialog>`. No ready parts and no package for forms.
 - **An order** adds two things: one clear next action, and the history of what happened (D8).
 
@@ -137,7 +147,8 @@ both, `SizesPage.tsx` and `ProductPage.tsx`. What follows comes from the admin s
 
 The API answers with the name of each wrong value and a code ([the codes](../reference/problem-codes.md)). The codes are a closed
 list in the contract. `src/messages/` has words for each code in three languages, and the type check stops when a new code has
-none. Where they do not say what to do, a field has a sentence of its own: for a price, a name and the code of a variant.
+none. Where they do not say what to do, a field has a sentence of its own: for a price, a name, the code of a variant and the
+place of a category.
 
 A value that is not well formed and a value that a rule refuses come in the same list of fields. So one small function reads
 both: `src/lib/wrongFields.ts`. A list shows them in its status line, such as the number of the page in its address. A form

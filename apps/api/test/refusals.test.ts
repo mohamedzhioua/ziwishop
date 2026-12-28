@@ -5,6 +5,7 @@ import { checkWithZod } from '../src/check-values.js'
 import { Database } from '../src/database/database.js'
 import { startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
+import { savesDuring } from './support/meeting.js'
 
 interface Size {
   id?: string
@@ -140,22 +141,8 @@ describe('a save', { tags: ['database'] }, () => {
   })
 
   describe('that meets another one at the same moment', () => {
-    /** The other save has written its rows, and ends only when each of ours waits for it. So they meet each time. */
-    async function savesDuring(statement: string, lists: Size[][]) {
-      const other = await pool.connect()
-      try {
-        await other.query('BEGIN')
-        await other.query(statement)
-        const answers = lists.map((sizes) => save(sizes))
-        const waiting = `SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`
-        await expect.poll(async () => (await pool.query(waiting)).rowCount, { timeout: 10_000 }).toBe(lists.length)
-        await other.query('COMMIT')
-        return await Promise.all(answers)
-      } finally {
-        other.release(true)
-      }
-    }
-    const saveDuring = async (statement: string, sizes: Size[]) => (await savesDuring(statement, [sizes]))[0]!
+    const saveDuring = async (statement: string, sizes: Size[]) =>
+      (await savesDuring(pool, statement, [() => save(sizes)]))[0]!
 
     it('is refused at the field of the name that the other one took', async () => {
       const answer = await saveDuring(`INSERT INTO size (name, place) VALUES ('XL', 4)`, [...stored, { name: 'XL' }])
@@ -172,9 +159,9 @@ describe('a save', { tags: ['database'] }, () => {
     })
 
     it('is refused when the other one renamed another part, so one of the two is kept', async () => {
-      const lists = [0, 2].map((at) => stored.with(at, { ...stored[at]!, name: `Size ${at}` }))
+      const saves = [0, 2].map((at) => () => save(stored.with(at, { ...stored[at]!, name: `Size ${at}` })))
       // Each has read the list before the other one writes. The rows that they write are not the same.
-      const answers = await savesDuring('SELECT id FROM size FOR UPDATE', lists)
+      const answers = await savesDuring(pool, 'SELECT id FROM size FOR UPDATE', saves)
 
       expect(answers.map(({ statusCode }) => statusCode).sort()).toEqual([200, 409])
       const [first, second] = answers.toSorted((a, b) => a.statusCode - b.statusCode)

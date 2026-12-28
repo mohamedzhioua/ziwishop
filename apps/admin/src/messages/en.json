@@ -19,6 +19,7 @@
   },
   "Page": {
     "planned": "This page is built in step {step}.",
+    "rest": "The rest of this page is built in step {step}.",
     "notFound": "Page not found",
     "failed": "This page could not be loaded."
   },
@@ -99,6 +100,25 @@
     "notAPrice": "This is not a price. Write for example {example}.",
     "smallestPrice": "The price must be at least {smallest}.",
     "noLongerSold": "No longer sold"
+  },
+  "Categories": {
+    "title": "Categories",
+    "about": "They put the products in order for the buyer: first the person, then the type, then a smaller group. For example: Women, Dresses, Summer dresses. Each level has the order that you choose here.",
+    "add": "Add a category",
+    "empty": "There are no categories yet. Begin with a person, such as Women. Then add the types under it, such as Dresses.",
+    "up": "Move {name} up",
+    "down": "Move {name} down",
+    "new": "New category",
+    "category": "Category",
+    "under": "Placed under",
+    "top": "Nothing: at the top",
+    "levels": "There are three levels at most. What stands under a category moves along with it.",
+    "noPlace": "It cannot stand here: there are three levels at most, and no category stands under itself.",
+    "notDeleted": "A category cannot be deleted. As long as it has no product, it is in no menu and no list of the shop.",
+    "choose": "Tick the smallest group that fits. The product is then in those above it too.",
+    "none": "This product is in no category yet.",
+    "gone": "This category is not there any more. Untick it.",
+    "list": "Open the categories (new tab)"
   },
   "List": {
     "loading": "Loading…",

@@ -23,7 +23,7 @@ export type SentVariant = Colour['variants'][number] & { typed?: string }
  */
 export type SentColour = Omit<Colour, 'variants'> & { key?: symbol; missing?: ColourNeed[]; variants: SentVariant[] }
 /** A product as its form holds it, with the version that was opened. One without an id is new. */
-export type SentProduct = Pick<Body, 'texts'> & { colours: SentColour[] } & (
+export type SentProduct = Pick<Body, 'texts'> & { colours: SentColour[]; categories: string[] } & (
     { id: string; version: number } | { id?: undefined }
   )
 
@@ -79,7 +79,7 @@ function keep(kept: AdminProduct, client: QueryClient) {
 
 export const productSave = mutationOptions({
   mutationFn: async (product: SentProduct) => {
-    const { id, texts } = product
+    const { id, texts, categories } = product
     // Without what only the form needs.
     const colours = product.colours.map(({ id, texts, variants }) => ({
       id,
@@ -88,7 +88,11 @@ export const productSave = mutationOptions({
     }))
     const options = { client: api, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
-      ? await adminProductsSave({ ...options, path: { id }, body: { version: product.version, texts, colours } })
+      ? await adminProductsSave({
+          ...options,
+          path: { id },
+          body: { version: product.version, texts, colours, categories },
+        })
       : await adminProductsAdd({ ...options, body: { texts } })
     return data
   },

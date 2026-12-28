@@ -5,11 +5,12 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it has eleven pages, in Arabic, French and English. Products lists every product with its variants. From there staff
-come to three more: a product, where they write its name and its description in the three languages, add, name and sort its
-colours, give each colour its sizes with a code and a price, and show it in the shop or hide it; a new product; and Sizes,
-where they add, rename and sort the sizes that all products share. Home shows whether the API runs, and the other six say
-which step builds them.
+Today it has fourteen pages, in Arabic, French and English. Products lists every product with its variants. From there staff
+come to three more: a product, where they write its name and its description in the three languages, tick its categories,
+add, name and sort its colours, give each colour its sizes with a code and a price, and show it in the shop or hide it; a new
+product; and Sizes, where they add, rename and sort the sizes that all products share. Content leads to three as well: the
+tree of the categories, where they sort it; one category, where they name and move it; and a new one. Home shows whether the
+API runs. The other five say which step builds them, and Content which one builds the rest of it.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
 | Path                                                     | Job                                                                                       |
@@ -23,13 +24,19 @@ which step builds them.
 | `src/app/ProductsPage.tsx`, `src/app/productsQuery.ts`   | The list of products, and what it asks the API                                            |
 | `src/app/ProductPage.tsx`, `src/app/productQuery.ts`     | A product and a new one, and what these two pages ask and save                            |
 | `src/app/ProductTexts.tsx`, `src/app/ProductColours.tsx` | The texts and the colours of a product. Each part of its page is a file of its own        |
+| `src/app/ProductCategories.tsx`                          | The categories of a product, ticked in the tree                                           |
 | `src/app/ColourSizes.tsx`                                | The sizes of one colour, ticked in the shared list, each with its code and its price      |
 | `src/app/ProductInShop.tsx`                              | "Show in the shop" and "Hide", beside the form of a product                               |
 | `src/app/ProductState.tsx`                               | The word that holds for a product: not shown yet, in the shop, hidden                     |
 | `src/app/TextField.tsx`                                  | One text in one language, on one line or on several                                       |
-| `src/app/SortedRows.tsx`                                 | Rows that staff add and sort, with their buttons: the sizes, and the colours of a product |
+| `src/app/SortedRows.tsx`                                 | Rows that staff add and sort, with their buttons: sizes, colours of a product, categories |
 | `src/app/Name.tsx`                                       | A name in the language of the reader, or else in the main one                             |
+| `src/app/MissingTexts.tsx`                               | The languages in which a product or a category has no text                                |
 | `src/app/SizesPage.tsx`, `src/app/sizesQuery.ts`         | The list of sizes, and what it asks and saves                                             |
+| `src/app/ContentPage.tsx`                                | Content: the way to the categories                                                        |
+| `src/app/CategoriesPage.tsx`, `src/app/CategoryPage.tsx` | The tree of the categories; one category, and a new one                                   |
+| `src/app/categoriesQuery.ts`                             | What these pages and a product ask of the categories, and save                            |
+| `src/app/CategoryPath.tsx`, `src/app/categoryPaths.ts`   | A category with those above it, "Women › Dresses": on the page, and as text               |
 | `src/app/FormPage.tsx`, `src/app/Form.tsx`               | The page around every form, and the form itself                                           |
 | `src/app/SaveBar.tsx`                                    | The end of every form: how the save went, and the buttons                                 |
 | `src/app/LeaveQuestion.tsx`                              | The question of every form before typed work is lost                                      |
@@ -59,7 +66,7 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
-The three files `src/app/*.database.test.tsx` start the built API, each on a database of its own in the PostgreSQL of
+The four files `src/app/*.database.test.tsx` start the built API, each on a database of its own in the PostgreSQL of
 `compose.yaml`. Build the API first, and start the database (`docker compose up --detach --wait`). Without a database they do
 not run and say so.
 
@@ -69,8 +76,8 @@ not run and say so.
   (`CORS_ORIGINS` of the API).
 - **A page says that it, or its list, "could not be loaded"**: the same three, or the API has no database.
 - **A form says "It is not certain that this was saved"**: the API failed, or gave no answer in five seconds. Then it may
-  still have saved. Saving again is safe: when the first try did arrive, the second one is refused. Only a new product would
-  then be there twice, so look in the list first.
+  still have saved. Saving again is safe: when the first try did arrive, the second one is refused. Only a new product or a
+  new category would then be there twice, so look in the list first.
 - **A hidden product still opens in the shop**: a page that was kept shows it until a minute is over and somebody has opened
   that page once more, and a browser that had it for up to five minutes longer
   ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).

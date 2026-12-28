@@ -24,16 +24,16 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has sixteen **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+**Today** it has twenty **routes**. A route is one thing to ask for, with its address. Two say how the API is:
 `GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Two show
-products to the shop: a list, and one product. Six are for products in the admin: a list, one product, a new one with
-`POST`, and with `PUT` a save, "show" and "hide". Two read and save the list of sizes. Four are for pictures: the admin
-sends one and takes one away, and each front gets their files. The modules `catalogue` and `pricing` have begun.
+products to the shop: a list, and one. Six are for products in the admin: a list, one, a new one with `POST`, and with `PUT`
+a save, "show" and "hide". Four are for categories: the tree, a new one, a save of one, a save of the order. Two read and
+save the sizes. Four are for pictures: the admin sends one and takes one away, and each front gets their files.
 
 ## 2. Modules: what each owns and may use
 
-A **module** is one subject inside the API, in a folder of its own. There will be ten; two are there today. Each is made when its step
-starts, not before. An arrow means "may use":
+A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue` and `pricing` are there
+today. Each is made when its step starts, not before. An arrow means "may use":
 
 ```mermaid
 flowchart TB
@@ -119,7 +119,7 @@ writes it from its own code, and the client of both fronts is generated from it
   it. The shop gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one
   in the main language, today English, and the admin marks what is missing
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
-- **A list** has a page, a size and a total. What is saved whole, such as the list of sizes, is one thing and comes whole.
+- **A list** has a page, a size and a total. The sizes and the tree of the categories are one thing each, and come whole.
 - **zod** is the only checker of what comes in.
 - **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
@@ -129,7 +129,7 @@ writes it from its own code, and the client of both fronts is generated from it
   `/api/admin/pictures/`, in four widths that were made when it came in
   ([decision 0028](../adr/0028-where-pictures-live.md)).
 - **A save carries the whole thing.** A part that is missing is refused, never deleted. It also carries the version that was
-  opened, one for a product and one for each size of the shared list, and an old one is refused as well
+  opened: a product has one, a category has one, and so has each size of the shared list. An old one is refused as well
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 
 **An error** always has the same form (RFC 9457). An example with a price:
@@ -172,8 +172,8 @@ A **transaction** is a group of changes that the database makes together or not 
   bring the same code, that whole transaction is done again, at most three times. It then sees what the other wrote (0029).
 - **What has one version, such as a product, raises it first.** That takes the row: a second save waits, then finds an old
   number. What a rule reads is read after that. "Show" and "hide" only take the row, so an open page can still be saved.
-- **A rule about a whole list,** such as the sizes, asks for PostgreSQL's strictest level, `Serializable`: no version covers
-  the list, and what was read of it must still be true at the end. Every save of that list has to ask for it.
+- **A rule about a whole list** is covered by no version. Every save of the sizes asks for PostgreSQL's strictest level,
+  `Serializable`, and every save of a category first locks their table. So what was read is still true at the end.
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of

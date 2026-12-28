@@ -2,14 +2,15 @@
 
 ## Purpose
 
-Owns the products with their colours, sizes, variants, pictures and texts, and shows them to the shop and to the admin.
+Owns the products with their colours, sizes, variants, pictures and texts, and the tree of the categories. Shows them to the
+shop and to the admin.
 
 ## What others may use
 
 - `./catalogue.module.ts`: the module, for `imports`.
 - `./catalogue.service.ts`: `addProduct`, `show` and `addSizes` write inside the transaction of the caller, `newProduct`,
-  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `shopProduct`, `adminList`,
-  `adminProduct` and `sizeList` read.
+  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `shopCategory`,
+  `shopProduct`, `adminList`, `adminProduct` and `sizeList` read.
 - `./pictures.service.ts`: `add` puts the bytes of a picture at the end of a colour, `takeAway` takes one away, `file` gives
   one of its four files.
 
@@ -54,6 +55,23 @@ Owns the products with their colours, sizes, variants, pictures and texts, and s
   somebody else added meanwhile, the save is refused at `/sizes` with `changed`, and nothing is written or deleted.
 - The list as a whole has no version, so its save asks for the strictest level of PostgreSQL. Two sizes never have the same
   name, and capitals do not count: `xl` and `XL` are one.
+- **The categories are a tree** of three levels at most: person, type, smaller group. `isTree` in `category-tree.ts` is the
+  one place that says so. A category under itself, or one that brings something to a fourth level, is refused at `/parentId`
+  with `not-valid`, and a place that is not there with `unknown`.
+- **Every save of a category first locks their table,** and reads the tree after that. Two moves can each be right and make a
+  circle together, and no version shows it. Meanwhile everybody can read, and put a product into a category.
+- A category has a version, as a product has. It also goes up when a new order gives the category another place.
+- The order is saved for the whole tree at once: every category with its version. It counts within each level, and moves none
+  to another one. When anything in the tree has changed meanwhile, it is refused at `/categories` with `changed`. A category
+  that is new or was moved comes last in its level.
+- The address of a category is made once, from the names in the main language from the top down to it, each cut after at most
+  30 letters: `women-dresses`. It follows no new name and no new place.
+- No route deletes a category.
+- A save of a product names every category it is in, and takes it out of the others. One that is not there is refused at its
+  own field, such as `/categories/1`, with `unknown`. A save without the list is refused with `missing` when the product is
+  in a category: they were forgotten.
+- Only the categories into which staff put a product are written down. `shopCategory` finds it under those above them too: it
+  asks for the tree once, then for the products of that whole branch.
 - **A picture** is a JPEG, a PNG or a WebP of 20 MB at most: one still picture, at least 800 pixels wide, with 50 million
   pixels at most. `picture-sizes.ts` asks its bytes, never the type that the request names. It makes four WebP files, 400,
   800, 1200 and 1600 pixels wide, but none wider than the picture is. They stand the right way up, in the colours that every
@@ -73,7 +91,7 @@ Owns the products with their colours, sizes, variants, pictures and texts, and s
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product sizes pictures refusals fill-in D1- D23`
+`pnpm --filter @ziwishop/api exec vitest run product categories sizes pictures refusals fill-in D1- D4- D23`
 
 ## What can fail
 

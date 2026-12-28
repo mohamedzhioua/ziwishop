@@ -1,6 +1,13 @@
 import { createBrowserHistory, createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { AdminProduct, AdminProductList, ProblemDetails, SizeList } from '@ziwishop/api-client'
+import type {
+  AdminProduct,
+  AdminProductList,
+  Category,
+  CategoryList,
+  ProblemDetails,
+  SizeList,
+} from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
@@ -22,23 +29,57 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
       variants: [{ id: 'id-1', sizeId: 'id-s', code: 'KFT-S', price: null, forSale: true }],
     },
   ],
+  categories: [],
   currency: 'EUR',
   mainLanguage: 'en',
 })
 const sizes = (version: number, name: string): SizeList => ({ sizes: [{ id: 'id-s', version, name }] })
 const list: AdminProductList = { products: [], page: 1, size: 24, total: 0, mainLanguage: 'en' }
+const category = (id: string, version: number, name: string): Category => ({
+  id,
+  version,
+  parentId: null,
+  address: id,
+  texts: names(name),
+})
+const tree = (...categories: Category[]): CategoryList => ({ categories, mainLanguage: 'en' })
 
 const stored: Record<string, object> = {
   '/api/admin/sizes': sizes(1, 'S'),
+  '/api/admin/categories': tree(category('id-women', 1, 'Women'), category('id-girls', 1, 'Girls')),
   '/api/admin/products': list,
   '/api/admin/products/id-kaftan': product('id-kaftan', 1, 'Kaftan'),
 }
-/** Each form of the admin, and what the API answers when it keeps what was typed there. */
+/** How somebody changes a form, and what then stands there. */
+const typing = { change: () => type('Typed'), shown: () => field().value }
+const sorting = {
+  change: () => fireEvent.click(screen.getAllByText('↓')[0]!),
+  shown: () => screen.getAllByRole('listitem').map(({ textContent }) => textContent),
+}
+/** Each form of the admin, the page behind it, and what the API answers when it keeps what was typed there. */
 const forms = [
-  { address: '/products/sizes', kept: sizes(2, 'Typed') },
-  { address: '/products/id-kaftan', kept: product('id-kaftan', 2, 'Typed') },
-  { address: '/products/new', kept: product('id-new', 1, 'Typed') },
-]
+  { ...typing, address: '/products/sizes', back: 'Menu.products', kept: sizes(2, 'Typed') },
+  { ...typing, address: '/products/id-kaftan', back: 'Menu.products', kept: product('id-kaftan', 2, 'Typed') },
+  { ...typing, address: '/products/new', back: 'Menu.products', kept: product('id-new', 1, 'Typed') },
+  {
+    ...sorting,
+    address: '/content/categories',
+    back: 'Menu.content',
+    kept: tree(category('id-girls', 2, 'Girls'), category('id-women', 2, 'Women')),
+  },
+  {
+    ...typing,
+    address: '/content/categories/id-women',
+    back: 'Categories.title',
+    kept: category('id-women', 2, 'Typed'),
+  },
+  {
+    ...typing,
+    address: '/content/categories/new',
+    back: 'Categories.title',
+    kept: category('id-new', 1, 'Typed'),
+  },
+] as const
 
 const save = vi.fn<() => Promise<Response>>()
 // jsdom knows the element and neither of its functions. Where the keyboard is, only a real browser shows (step-2.test.mjs).
@@ -79,11 +120,11 @@ function answerLater(answer: object, status = 200) {
 const field = () => screen.getAllByRole<HTMLInputElement>('textbox')[0]!
 const type = (value: string, into: HTMLElement = field()) => fireEvent.change(into, { target: { value } })
 
-/** Opens a form and waits until somebody can type there. */
+/** Opens a form and waits until it is there. */
 async function openForm(address: string, history = createMemoryHistory({ initialEntries: [address] })) {
   const router = createAppRouter(history)
   render(<RouterProvider router={router} />)
-  await screen.findAllByRole('textbox')
+  await vi.waitFor(() => expect(document.querySelector('form')).not.toBeNull())
   return router
 }
 
@@ -92,32 +133,34 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
   const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
   const title = (name: string) => screen.findByRole('heading', { level: 1, name })
   const question = () => screen.findByRole('alertdialog', { name: t('Form.question') })
-  /** The way back to the list, above the title of each form. */
-  const goBackToList = () =>
-    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: t('Menu.products') }))
   const chooseOrders = () => fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
   beforeEach(() => rememberLanguage(language))
 
   test.each(forms)(
     '$address asks at a link and at the menu. Who stays has it still, who leaves goes on',
-    async (form) => {
-      const router = await openForm(form.address)
-      type('Typed')
-      for (const goAway of [goBackToList, chooseOrders]) {
+    async ({ address, back, change, shown }) => {
+      const router = await openForm(address)
+      const before = shown()
+      change()
+      const changed = shown()
+      expect(changed).not.toEqual(before)
+      /** The way back, above the title of each form. */
+      const goBack = () => fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: t(back) }))
+      for (const goAway of [goBack, chooseOrders]) {
         goAway()
         const answers = within(await question()).getAllByRole('button')
         expect(answers.map(({ textContent }) => textContent)).toEqual([t('Form.stay'), t('Form.leave')])
 
         press(t('Form.stay'))
         await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-        expect(router.state.location.pathname).toBe(form.address)
-        expect(field().value).toBe('Typed')
+        expect(router.state.location.pathname).toBe(address)
+        expect(shown()).toEqual(changed)
       }
 
-      goBackToList()
+      goBack()
       await question()
       press(t('Form.leave'))
-      await title(t('Menu.products'))
+      await title(t(back))
     },
   )
 
@@ -171,7 +214,7 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
   })
 
   test('opens the page of a new product after its first save, and asks nothing', async () => {
-    const { address, kept } = forms[2]!
+    const { address, kept } = forms[2]
     save.mockImplementation(() => Promise.resolve(Response.json(kept)))
     stored['/api/admin/products/id-new'] = kept
     const router = await openForm(address)
@@ -196,10 +239,10 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
     await screen.findByRole('alertdialog', { name: Form.question })
   })
 
-  test.each(forms)('$address waits for a save on its way, and goes on once it is kept', async ({ address, kept }) => {
-    const arrive = answerLater(kept)
-    await openForm(address)
-    type('Typed')
+  test.each(forms)('$address waits for a save on its way, and goes on once it is kept', async (form) => {
+    const arrive = answerLater(form.kept)
+    await openForm(form.address)
+    form.change()
     press(t('Form.save'))
     await screen.findByText(t('Form.saving'))
     chooseOrders()

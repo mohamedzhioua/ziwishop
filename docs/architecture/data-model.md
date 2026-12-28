@@ -3,7 +3,7 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today the tables of step 1 and of pictures are there,** and one command fills in a first product. **Step 2 to step 7** are
+**Today the tables of step 1, categories and pictures are there.** One command fills in a product. **Step 2 to step 7** are
 those of [the roadmap](../../work/ROADMAP.md). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
@@ -11,8 +11,9 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
 
 ## 1. Rules for every table
 
-- **Each row has an id** that the database makes with `uuidv7()`. Only a text has none: it is known by its thing and its language. Two are never the same, and nobody can read from one how much
-  we sell. An order also has a short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
+- **Each row has an id** that the database makes with `uuidv7()`. Two are never the same, and nobody can read from one how
+  much we sell. Only a text has none, known by its thing and its language, and a product in a category. An order also has a
+  short number for people ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Money is a whole number of the smallest coin, with its currency.** 1999 with EUR is 19.99 euros, 19990 with TND is 19.990
   dinars ([decision 0009](../adr/0009-core-data-rules.md)). A price includes tax (0022).
 - **Texts have a table of their own,** one row for each language: `Product` has `ProductText`. The shop asks for one
@@ -20,9 +21,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
   language,** today English, and the admin marks what is missing. So that one must always be there
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). This is about the texts that staff
   write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
-- **What staff edit on a page of its own keeps a version,** a number that goes up with each save. A save against an older one
-  is refused ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). Today a product has one, and so has each size: that
-  one goes up when the name or the place of the size changes.
+- **What staff edit on a page of its own keeps a version.** It goes up with a save, and with a new place. A save with an
+  older one is refused ([decision 0029](../adr/0029-refusals-and-two-who-save.md)). Products, categories and sizes have one.
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022).
@@ -61,7 +61,7 @@ a variant has a price and a stock number, never a product.
 | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | -------------------------------------------------- |
 | Name and description, in three languages                                                               | Its name, in three languages                        | Its code (SKU)                                     |
 | Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language | Its size                                           |
-| The categories and collections it is in (step 2)                                                       | Its place among the colours of the product          | Its price                                          |
+| The categories it is in; its collections (step 2)                                                      | Its place among the colours of the product          | Its price                                          |
 | Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text         | Its stock and its low level at each place (step 2) |
 | Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)      | Whether it is for sale                             |
 
@@ -70,8 +70,8 @@ lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters 
 run of other signs one `-`, and `-2`, `-3` at its end when it is taken. A long name is cut between two words: the product's after
 at most 60 letters, the colour's after at most 30. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
 a link that somebody saved still works (0023). A colour that staff add has none until they show its product in the shop, so a
-first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says
-more. A category and a collection get theirs at their first save, a category with the names above it: `women-dresses`.
+first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says more. A
+category gets one at its first save, with the names above it: `women-dresses`. So will a collection (step 2).
 
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 

@@ -3,6 +3,18 @@
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client'
 import { client } from './client.gen'
 import type {
+  AdminCategoriesAddData,
+  AdminCategoriesAddErrors,
+  AdminCategoriesAddResponses,
+  AdminCategoriesListData,
+  AdminCategoriesListErrors,
+  AdminCategoriesListResponses,
+  AdminCategoriesSaveData,
+  AdminCategoriesSaveErrors,
+  AdminCategoriesSaveOrderData,
+  AdminCategoriesSaveOrderErrors,
+  AdminCategoriesSaveOrderResponses,
+  AdminCategoriesSaveResponses,
   AdminPicturesAddData,
   AdminPicturesAddErrors,
   AdminPicturesAddResponses,
@@ -180,6 +192,50 @@ export const adminSizesSave = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminSizesSaveResponses, AdminSizesSaveErrors, ThrowOnError> =>
   (options.client ?? client).put<AdminSizesSaveResponses, AdminSizesSaveErrors, ThrowOnError>({
     url: '/api/admin/sizes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminCategoriesList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminCategoriesListData, ThrowOnError>,
+): RequestResult<AdminCategoriesListResponses, AdminCategoriesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminCategoriesListResponses, AdminCategoriesListErrors, ThrowOnError>({
+    url: '/api/admin/categories',
+    ...options,
+  })
+
+export const adminCategoriesAdd = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCategoriesAddData, ThrowOnError>,
+): RequestResult<AdminCategoriesAddResponses, AdminCategoriesAddErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminCategoriesAddResponses, AdminCategoriesAddErrors, ThrowOnError>({
+    url: '/api/admin/categories',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminCategoriesSaveOrder = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCategoriesSaveOrderData, ThrowOnError>,
+): RequestResult<AdminCategoriesSaveOrderResponses, AdminCategoriesSaveOrderErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminCategoriesSaveOrderResponses, AdminCategoriesSaveOrderErrors, ThrowOnError>({
+    url: '/api/admin/categories',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminCategoriesSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCategoriesSaveData, ThrowOnError>,
+): RequestResult<AdminCategoriesSaveResponses, AdminCategoriesSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminCategoriesSaveResponses, AdminCategoriesSaveErrors, ThrowOnError>({
+    url: '/api/admin/categories/{id}',
     ...options,
     headers: {
       'Content-Type': 'application/json',

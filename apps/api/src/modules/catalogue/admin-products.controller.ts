@@ -1,38 +1,37 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { code, hasLetterOrDigit, language, page, price, textOrNone, version } from '../../check-values.js'
-import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
+import { code, page, price, textOrNone, version } from '../../check-values.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
+import { areInEachLanguage, nameText } from './names.js'
 import { variantCode } from './variant-code.js'
 
 const listQuery = z.object(page)
 const oneProduct = z.object({ id: z.uuid() })
 
-// The name of a product and of a colour. The main language must have one.
-const colourText = z
-  .object({ language, name: textOrNone(200).refine(hasLetterOrDigit, code('not-valid')) })
-  .refine(({ language, name }) => language !== MAIN_LANGUAGE || name, { ...code('missing'), path: ['name'] })
-const productText = colourText.safeExtend({ description: textOrNone(5_000) })
-
-/** One entry for each language, in any order. One that is left out was forgotten: its texts are not thrown away. */
-const areInEachLanguage = (texts: { language: Language }[]) =>
-  texts.length === LANGUAGES.length && LANGUAGES.every((language) => texts.some((text) => text.language === language))
+const productText = nameText.safeExtend({ description: textOrNone(5_000) })
 
 /** A new variant is for sale when nothing else is said. One that is stored says it: what is left out was forgotten. */
 const variant = z
   .object({ id: z.uuid().optional(), sizeId: z.uuid(), code: variantCode, price, forSale: z.boolean().optional() })
   .refine(({ id, forSale }) => !id || forSale !== undefined, { ...code('missing'), path: ['forSale'] })
   .transform(({ forSale = true, ...variant }) => ({ ...variant, forSale }))
+
 const colour = z.object({
   id: z.uuid().optional(),
-  texts: z.array(colourText).refine(areInEachLanguage, code('not-valid')),
+  texts: z.array(nameText).refine(areInEachLanguage, code('not-valid')),
   variants: z.array(variant),
 })
 const texts = z.array(productText).refine(areInEachLanguage, code('not-valid'))
 const newProduct = z.object({ texts })
-const savedProduct = z.object({ version, texts, colours: z.array(colour) })
+const savedProduct = z.object({
+  version,
+  texts,
+  colours: z.array(colour),
+  // Only for a product that is in none. Left out of the save of any other one, they were forgotten (409).
+  categories: z.array(z.uuid()).optional(),
+})
 
 @Controller('admin/products')
 export class AdminProductsController {

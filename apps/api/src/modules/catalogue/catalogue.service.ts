@@ -4,7 +4,7 @@ import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
 import type { Money } from '../pricing/money.js'
 import { PricingService } from '../pricing/pricing.service.js'
-import { addressFrom } from './address.js'
+import { addressFrom, freeAddress } from './address.js'
 import type {
   AdminProduct,
   AdminProductList,
@@ -19,6 +19,8 @@ import type {
   SizeList,
 } from './answers.js'
 import { CatalogueRepository, type StoredProduct, type WholeProduct } from './catalogue.repository.js'
+import { CategoriesRepository } from './categories.repository.js'
+import { pathsOf } from './category-tree.js'
 import { variantCode } from './variant-code.js'
 
 type Texts<Fields extends string> = Partial<Record<Language, Partial<Record<Fields, string>>>>
@@ -36,6 +38,7 @@ interface SentProduct {
   version: number
   texts: ProductText[]
   colours: { id?: string; texts: ColourText[]; variants: SentVariant[] }[]
+  categories?: string[]
 }
 interface SentVariant {
   id?: string
@@ -53,15 +56,22 @@ export class CatalogueService {
   constructor(
     private readonly database: Database,
     private readonly catalogue: CatalogueRepository,
+    private readonly categories: CategoriesRepository,
     private readonly pricing: PricingService,
   ) {}
 
   // ---- What the shop and the admin are shown ----
 
-  /** The products with a colour that the shop shows at `moment`, in one language. */
-  async shopList(language: Language, page: number, size: number, moment: Date): Promise<ShopProductList> {
+  /** The products with a colour that the shop shows at `moment`, in one language. Or only those in one of these categories. */
+  async shopList(
+    language: Language,
+    page: number,
+    size: number,
+    moment: Date,
+    categoryIds?: string[],
+  ): Promise<ShopProductList> {
     const prices = await this.pricing.pricesAt(moment)
-    const shown = (await this.catalogue.outline()).filter((product) =>
+    const shown = (await this.catalogue.outline(categoryIds)).filter((product) =>
       product.colours.some((colour) => isInShop(product, colour, prices)),
     )
     const ids = shown.slice((page - 1) * size, page * size).map(({ id }) => id)
@@ -75,6 +85,20 @@ export class CatalogueService {
       })),
     }))
     return { page, size, total: shown.length, products, mainLanguage: MAIN_LANGUAGE, inMainLanguage: text.missing }
+  }
+
+  /** The same of the products in one category, also of those that are only in one below it. Null: none has this address. */
+  async shopCategory(
+    address: string,
+    language: Language,
+    page: number,
+    size: number,
+    moment: Date,
+  ): Promise<ShopProductList | null> {
+    const through = pathsOf(await this.categories.all()).filter((path) => path.some((one) => one.address === address))
+    if (through.length === 0) return null
+    const ids = through.map((path) => path.at(-1)!.id)
+    return await this.shopList(language, page, size, moment, ids)
   }
 
   /** The product with the colour at `address`, in one language. Null: the shop shows no such colour at `moment`. */
@@ -155,6 +179,7 @@ export class CatalogueService {
           forSale,
         })),
       })),
+      categories: product.categories.map(({ categoryId }) => categoryId),
       currency: this.pricing.currency,
       mainLanguage: MAIN_LANGUAGE,
     }
@@ -187,7 +212,7 @@ export class CatalogueService {
       if (!stored) return null
       if (!raised) throw new Refusal([{ field: '/version', code: 'changed' }])
       if (!namesEachOnce(sent.colours, stored.colours)) throw new Refusal([{ field: '/colours', code: 'changed' }])
-      const wrong = await this.wrongVariants(sent, stored, tx)
+      const wrong = [...(await this.wrongVariants(sent, stored, tx)), ...(await this.wrongCategories(sent, stored, tx))]
       if (wrong.length > 0) throw new Refusal(wrong)
 
       await this.catalogue.writeProductTexts(id, sent.texts, tx)
@@ -198,6 +223,7 @@ export class CatalogueService {
       const ids = await this.catalogue.writeVariants(variants, tx)
       const prices = variants.map(({ price }, at) => ({ variantId: ids[at]!, ...price }))
       await this.pricing.changePrices(prices, now, tx)
+      if (sent.categories) await this.catalogue.writeCategories(id, sent.categories, tx)
       // A new colour of a product in the shop is there at once. Any other one waits for the next "show".
       if (stored.isShown) await this.giveAddresses((await this.catalogue.product(id, tx))!, tx)
       return await this.adminProduct(id, now, tx)
@@ -249,13 +275,10 @@ export class CatalogueService {
   private async giveAddresses(product: StoredProduct, tx: Transaction): Promise<void> {
     const given: { id: string; address: string }[] = []
     for (const colour of product.colours.filter(({ address }) => address === null)) {
-      const wanted = addressFrom(mainName(product)!, mainName(colour)!)
-      if (wanted === '') throw new Error('a name needs a letter or a digit: the address is made from it')
-      let address = wanted
-      // Taken by another colour of the shop, or by one of this product a moment ago: then "-2", "-3" at its end.
-      const isTaken = async () =>
+      // Taken by another colour of the shop, or by one of this product a moment ago.
+      const isTaken = async (address: string) =>
         given.some((other) => other.address === address) || (await this.catalogue.isTaken(address, tx))
-      for (let number = 2; await isTaken(); number += 1) address = `${wanted}-${number}`
+      const address = await freeAddress(addressFrom(mainName(product)!, mainName(colour)!), isTaken)
       given.push({ id: colour.id, address })
     }
     await this.catalogue.writeAddresses(given, tx)
@@ -297,6 +320,18 @@ export class CatalogueService {
       }
     }
     return wrong
+  }
+
+  /**
+   * Each category of a save that is not there. One that the product is in and the save does not name was unticked. But a save
+   * that does not speak of categories at all has forgotten them, and it may not empty them.
+   */
+  private async wrongCategories(sent: SentProduct, stored: StoredProduct, tx: Transaction): Promise<WrongField[]> {
+    if (!sent.categories) return stored.categories.length > 0 ? [{ field: '/categories', code: 'missing' }] : []
+    const known = await this.categories.known(sent.categories, tx)
+    return sent.categories.flatMap((id, at) =>
+      known.has(id) ? [] : [{ field: `/categories/${at}`, code: 'unknown' as const }],
+    )
   }
 
   /**
@@ -392,7 +427,7 @@ const textIn = <Field extends string>(rows: TextRow<Field>[], language: Language
   rows.find((row) => row.language === language)?.[field] || null
 
 /** The name in the main language. Null: it is missing. */
-const mainName = ({ texts }: { texts: TextRow<'name'>[] }) => textIn(texts, MAIN_LANGUAGE, 'name')
+export const mainName = ({ texts }: { texts: TextRow<'name'>[] }) => textIn(texts, MAIN_LANGUAGE, 'name')
 
 const inAllLanguages = (rows: TextRow<'name' | 'description'>[]): ProductText[] =>
   LANGUAGES.map((language) => ({
@@ -401,7 +436,7 @@ const inAllLanguages = (rows: TextRow<'name' | 'description'>[]): ProductText[] 
     description: textIn(rows, language, 'description'),
   }))
 
-const namesInAllLanguages = (rows: TextRow<'name'>[]): ColourText[] =>
+export const namesInAllLanguages = (rows: TextRow<'name'>[]): ColourText[] =>
   LANGUAGES.map((language) => ({ language, name: textIn(rows, language, 'name') }))
 
 /** Reads texts in one language, takes a missing one from the main language and remembers where that happened. */

@@ -17,9 +17,12 @@ import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ContentCategoriesRouteImport } from './routes/content_.categories'
 import { Route as ProductsIdRouteImport } from './routes/products_.$id'
 import { Route as ProductsNewRouteImport } from './routes/products_.new'
 import { Route as ProductsSizesRouteImport } from './routes/products_.sizes'
+import { Route as ContentCategoriesIdRouteImport } from './routes/content_.categories_.$id'
+import { Route as ContentCategoriesNewRouteImport } from './routes/content_.categories_.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -61,6 +64,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContentCategoriesRoute = ContentCategoriesRouteImport.update({
+  id: '/content_/categories',
+  path: '/content/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsIdRoute = ProductsIdRouteImport.update({
   id: '/products_/$id',
   path: '/products/$id',
@@ -76,6 +84,16 @@ const ProductsSizesRoute = ProductsSizesRouteImport.update({
   path: '/products/sizes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContentCategoriesIdRoute = ContentCategoriesIdRouteImport.update({
+  id: '/content_/categories_/$id',
+  path: '/content/categories/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContentCategoriesNewRoute = ContentCategoriesNewRouteImport.update({
+  id: '/content_/categories_/new',
+  path: '/content/categories/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -86,9 +104,12 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/content/categories': typeof ContentCategoriesRoute
   '/products/$id': typeof ProductsIdRoute
   '/products/new': typeof ProductsNewRoute
   '/products/sizes': typeof ProductsSizesRoute
+  '/content/categories/$id': typeof ContentCategoriesIdRoute
+  '/content/categories/new': typeof ContentCategoriesNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -99,9 +120,12 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/content/categories': typeof ContentCategoriesRoute
   '/products/$id': typeof ProductsIdRoute
   '/products/new': typeof ProductsNewRoute
   '/products/sizes': typeof ProductsSizesRoute
+  '/content/categories/$id': typeof ContentCategoriesIdRoute
+  '/content/categories/new': typeof ContentCategoriesNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,9 +137,12 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/content_/categories': typeof ContentCategoriesRoute
   '/products_/$id': typeof ProductsIdRoute
   '/products_/new': typeof ProductsNewRoute
   '/products_/sizes': typeof ProductsSizesRoute
+  '/content_/categories_/$id': typeof ContentCategoriesIdRoute
+  '/content_/categories_/new': typeof ContentCategoriesNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,9 +155,12 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/settings'
+    | '/content/categories'
     | '/products/$id'
     | '/products/new'
     | '/products/sizes'
+    | '/content/categories/$id'
+    | '/content/categories/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -141,9 +171,12 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/settings'
+    | '/content/categories'
     | '/products/$id'
     | '/products/new'
     | '/products/sizes'
+    | '/content/categories/$id'
+    | '/content/categories/new'
   id:
     | '__root__'
     | '/'
@@ -154,9 +187,12 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/settings'
+    | '/content_/categories'
     | '/products_/$id'
     | '/products_/new'
     | '/products_/sizes'
+    | '/content_/categories_/$id'
+    | '/content_/categories_/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -168,9 +204,12 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ReportsRoute: typeof ReportsRoute
   SettingsRoute: typeof SettingsRoute
+  ContentCategoriesRoute: typeof ContentCategoriesRoute
   ProductsIdRoute: typeof ProductsIdRoute
   ProductsNewRoute: typeof ProductsNewRoute
   ProductsSizesRoute: typeof ProductsSizesRoute
+  ContentCategoriesIdRoute: typeof ContentCategoriesIdRoute
+  ContentCategoriesNewRoute: typeof ContentCategoriesNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -231,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/content_/categories': {
+      id: '/content_/categories'
+      path: '/content/categories'
+      fullPath: '/content/categories'
+      preLoaderRoute: typeof ContentCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products_/$id': {
       id: '/products_/$id'
       path: '/products/$id'
@@ -252,6 +298,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSizesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/content_/categories_/$id': {
+      id: '/content_/categories_/$id'
+      path: '/content/categories/$id'
+      fullPath: '/content/categories/$id'
+      preLoaderRoute: typeof ContentCategoriesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/content_/categories_/new': {
+      id: '/content_/categories_/new'
+      path: '/content/categories/new'
+      fullPath: '/content/categories/new'
+      preLoaderRoute: typeof ContentCategoriesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -264,9 +324,12 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRoute,
+  ContentCategoriesRoute: ContentCategoriesRoute,
   ProductsIdRoute: ProductsIdRoute,
   ProductsNewRoute: ProductsNewRoute,
   ProductsSizesRoute: ProductsSizesRoute,
+  ContentCategoriesIdRoute: ContentCategoriesIdRoute,
+  ContentCategoriesNewRoute: ContentCategoriesNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

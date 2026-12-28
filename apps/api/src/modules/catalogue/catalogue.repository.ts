@@ -109,6 +109,13 @@ export class CatalogueRepository {
     return variants.map(({ code }) => ids.get(code)!)
   }
 
+  /** Puts the product into each of these categories, and takes it out of every other. */
+  async writeCategories(productId: string, categoryIds: string[], tx: Transaction) {
+    const { ProductInCategory } = tx.orm.public
+    await ProductInCategory.where({ productId }).deleteAll()
+    await ProductInCategory.createAll([...new Set(categoryIds)].map((categoryId) => ({ productId, categoryId })))
+  }
+
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction) {
     await tx.orm.public.Size.createAll(sizes)
   }
@@ -146,7 +153,7 @@ export class CatalogueRepository {
     return (await tx.orm.public.Colour.where({ address }).select('id').first()) !== null
   }
 
-  /** One product with its texts, its colours and their variants. Null: none has this id. */
+  /** One product with its texts, its colours with their variants, and its categories. Null: none has this id. */
   async product(id: string, tx?: Transaction) {
     const { orm } = tx ?? this.database.client
     return await orm.public.Product.where({ id })
@@ -161,14 +168,19 @@ export class CatalogueRepository {
           )
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
+      .include('categories', (row) => row.select('categoryId').orderBy((row) => row.categoryId.asc()))
       .first()
   }
 
-  /** Every product with what decides whether the shop shows it, the newest first. */
-  async outline() {
+  /** Every product with what decides whether the shop shows it, the newest first. Or only those in one of these categories. */
+  async outline(categoryIds?: string[]) {
     return await this.database.client.orm.public.Product.select('id', 'isShown')
       .include('colours', (colour) =>
         colour.select('id', 'address').include('variants', (variant) => variant.select('id', 'forSale')),
+      )
+      .with(
+        (products) =>
+          categoryIds && products.where(({ categories }) => categories.some((row) => row.categoryId.in(categoryIds))),
       )
       .orderBy((product) => product.id.desc())
       .all()

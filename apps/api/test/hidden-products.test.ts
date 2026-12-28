@@ -5,6 +5,7 @@ import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES } from '../src/languages.js'
 import { plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
+import { savesDuring } from './support/meeting.js'
 
 interface Variant {
   id?: string
@@ -337,35 +338,11 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
 
   // Two that a test sends at once do not meet by themselves. Somebody else holds what both need until each of them waits.
   describe('when two people press at the same moment', () => {
-    type Answer = ReturnType<typeof show>
-    async function whileHeld(statement: string, values: unknown[], ...requests: (() => Answer)[]) {
-      const other = await pool.connect()
-      try {
-        await other.query('BEGIN')
-        await other.query(statement, values)
-        const waiting = `SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`
-        const answers: Answer[] = []
-        // One after the other, so that they stand in line in this order.
-        for (const request of requests) {
-          answers.push(request())
-          await expect.poll(async () => (await pool.query(waiting)).rowCount, { timeout: 10_000 }).toBe(answers.length)
-        }
-        await other.query('ROLLBACK')
-        return await Promise.all(answers)
-      } finally {
-        other.release(true)
-      }
-    }
-    const heldRow = 'SELECT id FROM product WHERE id = $1 FOR UPDATE'
+    const heldRow = (id: string) => `SELECT id FROM product WHERE id = '${id}' FOR UPDATE`
 
     it('shows one product once: one first day, and one address for each colour', async () => {
       const { id } = await add('Meet', colour('Navy', small), colour('Sand', small))
-      const answers = await whileHeld(
-        heldRow,
-        [id],
-        () => show(id),
-        () => show(id),
-      )
+      const answers = await savesDuring(pool, heldRow(id), [() => show(id), () => show(id)])
 
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200])
       const stored = await kept(id)
@@ -379,13 +356,8 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       const names = ['Navy', 'Sand']
       const first = await add('Pair', ...names.map((name) => colour(name, small)))
       const second = await add('Pair', ...names.toReversed().map((name) => colour(name, small)))
-      const hold = `INSERT INTO colour (product_id, address) VALUES ($1, 'pair-navy')`
-      const answers = await whileHeld(
-        hold,
-        [first.id],
-        () => show(first.id),
-        () => show(second.id),
-      )
+      const hold = `INSERT INTO colour (product_id, address) VALUES ('${first.id}', 'pair-navy')`
+      const answers = await savesDuring(pool, hold, [() => show(first.id), () => show(second.id)], 'ROLLBACK')
 
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200])
       const [one, two] = [await kept(first.id), await kept(second.id)]
@@ -402,7 +374,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       const sent = { ...stored, texts: described('Both'), colours: [...stored.colours, colour('Red', small)] }
       const requests = [() => save(sent), () => show(stored.id)]
       const inOrder = first === 'the save' ? requests : requests.toReversed()
-      const answers = await whileHeld(heldRow, [stored.id], ...inOrder)
+      const answers = await savesDuring(pool, heldRow(stored.id), inOrder)
 
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200])
       expect(await read(stored.id)).toMatchObject({ state: 'in-shop', version: stored.version + 1 })
@@ -413,12 +385,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
 
     it('leaves a product hidden when "Hide" meets "Show" and comes second', async () => {
       const stored = await shown('Last', colour('Navy', small))
-      const answers = await whileHeld(
-        heldRow,
-        [stored.id],
-        () => show(stored.id),
-        () => hide(stored.id),
-      )
+      const answers = await savesDuring(pool, heldRow(stored.id), [() => show(stored.id), () => hide(stored.id)])
 
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200])
       expect((await read(stored.id)).state).toBe('hidden')

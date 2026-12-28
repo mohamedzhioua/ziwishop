@@ -19,6 +19,7 @@
   },
   "Page": {
     "planned": "Cette page sera construite à l’étape {step}.",
+    "rest": "Le reste de cette page sera construit à l’étape {step}.",
     "notFound": "Page introuvable",
     "failed": "Cette page n’a pas pu être chargée."
   },
@@ -99,6 +100,25 @@
     "notAPrice": "Ce n’est pas un prix. Écrivez par exemple {example}.",
     "smallestPrice": "Le prix doit être d’au moins {smallest}.",
     "noLongerSold": "N’est plus en vente"
+  },
+  "Categories": {
+    "title": "Catégories",
+    "about": "Elles servent à ranger les produits : d’abord la personne, puis le type, puis un groupe plus petit. Par exemple : Femme, Robes, Robes d’été. Dans chaque niveau, l’ordre est celui que vous choisissez ici.",
+    "add": "Ajouter une catégorie",
+    "empty": "Il n’y a pas encore de catégorie. Commencez par une personne, par exemple Femme. Ajoutez ensuite les types en dessous, par exemple Robes.",
+    "up": "Monter {name}",
+    "down": "Descendre {name}",
+    "new": "Nouvelle catégorie",
+    "category": "Catégorie",
+    "under": "Catégorie parente",
+    "top": "Aucune : premier niveau",
+    "levels": "Trois niveaux au maximum. Ce qui se trouve sous une catégorie se déplace avec elle.",
+    "noPlace": "Impossible de la placer ici : il y a trois niveaux au maximum, et une catégorie ne peut pas se trouver sous elle-même.",
+    "notDeleted": "Une catégorie ne peut pas être supprimée. Tant qu’elle ne contient aucun produit, elle n’apparaît dans aucun menu ni aucune liste de la boutique.",
+    "choose": "Cochez le groupe le plus précis qui convient. Le produit est alors aussi dans les catégories au-dessus.",
+    "none": "Ce produit n’est encore dans aucune catégorie.",
+    "gone": "Cette catégorie n’existe plus. Décochez-la.",
+    "list": "Ouvrir les catégories (nouvel onglet)"
   },
   "List": {
     "loading": "Chargement…",

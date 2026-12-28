@@ -9,6 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { CONFIG, type Config } from '../src/config.js'
 import { startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
+import { savesDuring } from './support/meeting.js'
 
 const MB = 1024 * 1024
 const WIDTHS = [400, 800, 1200, 1600]
@@ -75,22 +76,6 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
   /** Each of the four files as the shop gets it. */
   const inTheShop = (id: string) =>
     Promise.all(WIDTHS.map(async (width) => (await app.inject(`/api/shop/pictures/${id}/${width}.webp`)).rawPayload))
-
-  /** Somebody else holds the rows of this question until each of ours waits for them. So ours meet each time. */
-  async function meeting<Answer>(question: string, ours: (() => Promise<Answer>)[]): Promise<Answer[]> {
-    const other = await pool.connect()
-    try {
-      await other.query('BEGIN')
-      await other.query(question)
-      const answers = ours.map((ask) => ask())
-      const waiting = `SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`
-      await expect.poll(async () => (await pool.query(waiting)).rowCount, { timeout: 10_000 }).toBe(ours.length)
-      await other.query('COMMIT')
-      return await Promise.all(answers)
-    } finally {
-      other.release(true)
-    }
-  }
 
   it('becomes four files, and the shop and the admin get each of them, to keep for a year', async () => {
     const answer = await send(jpeg, 'image/jpeg')
@@ -255,7 +240,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
 
   it('never shares its place with one that arrives at the same moment', async () => {
     const question = `SELECT id FROM product WHERE id = '${colour.product_id}' FOR UPDATE`
-    const answers = await meeting(question, [() => send(jpeg, 'image/jpeg'), () => send(jpeg, 'image/jpeg')])
+    const answers = await savesDuring(pool, question, [() => send(jpeg, 'image/jpeg'), () => send(jpeg, 'image/jpeg')])
 
     expect(answers.map(({ statusCode }) => statusCode)).toEqual([201, 201])
     expect((await rows()).map(({ place }) => place)).toEqual([1, 2])
@@ -308,7 +293,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
   it('is taken away once when two do it at the same moment', async () => {
     const { id } = await sent()
     const question = `SELECT id FROM picture WHERE id = '${id}' FOR UPDATE`
-    const answers = await meeting(question, [() => takeAway(id), () => takeAway(id)])
+    const answers = await savesDuring(pool, question, [() => takeAway(id), () => takeAway(id)])
 
     expect(answers.map(({ statusCode }) => statusCode).sort()).toEqual([204, 404])
     expect(existsSync(path.join(folder, id))).toBe(false)

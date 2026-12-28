@@ -93,7 +93,7 @@ well. Every dependency is an exact version, at least a day old. pnpm refuses a y
 
 ## Known gaps
 
-- Staff can add a product, change its texts, its colours, and the sizes of each with a code and a price, and show or hide
-  it. Pictures and stock follow (plan 02).
+- Staff can make categories, add a product, change its texts, its categories, its colours, and the sizes of each with a code
+  and a price, and show or hide it. Pictures and stock follow (plan 02).
 - Nobody can buy yet (plan 03), and there is no sign-in (plan 07).
 - The accessibility lint rules do not run: ticket 002.

@@ -10,12 +10,12 @@ One word for one thing, in the code, the admin and the docs.
 | Variant          | One product in one colour and one size. The thing that is sold, stocked and priced.             |
 | SKU              | The code of a variant.                                                                          |
 | Colour           | A colour of a product. Pictures belong to a colour.                                             |
-| Address          | The last part of the link to a colour in the shop: `merino-crew-neck-navy`.                     |
+| Address          | The last part of the link to a colour or a category: `merino-crew-neck-navy`.                   |
 | In the shop      | Staff have shown the product. Before that it is not shown yet; later it can be hidden.          |
 | For sale         | A variant that we still sell. A sold-out one is for sale: it has no free piece at the moment.   |
 | Size             | S, M, 42: one list for all products, from small to large. Sold-out sizes stay visible.          |
 | Size guide       | A table of garment measurements for a group of products.                                        |
-| Category         | Where a product sits in the menu: person, then type.                                            |
+| Category         | Where a product sits in the menu: person, then type, then a smaller group.                      |
 | Collection       | A hand-made group of products for a page or a campaign.                                         |
 | Look             | A hand-made set of products worn together ("shop the look").                                    |
 | Stock place      | A place that holds pieces. One at the start.                                                    |
@@ -35,7 +35,7 @@ One word for one thing, in the code, the admin and the docs.
 | Customer         | A buyer with an order, as staff see them in the admin.                                          |
 | Country          | Where we sell: Tunisia, France, the United Kingdom. The first word of each link: `/tn`.         |
 | Main language    | The one whose text must always be there: English, in every country.                             |
-| Version          | Goes up when a product is saved or a size is changed. A save that brings an old one is refused. |
+| Version          | Goes up when a product is saved, or a category or a size changes. Saving an old one is refused. |
 | Staff            | A person who signs in to the admin. Never the same account as a buyer.                          |
 
 ## The code

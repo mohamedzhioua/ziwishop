@@ -3,10 +3,12 @@ import { useNavigate } from '@tanstack/react-router'
 import type { AdminProduct, ProblemDetails } from '@ziwishop/api-client'
 import { useTranslations } from 'use-intl'
 import { wrongFields } from '../lib/wrongFields'
+import { categoriesQuery } from './categoriesQuery'
 import { Form } from './Form'
 import { FormPage } from './FormPage'
 import { languages, type Language } from './languages'
 import { Name } from './Name'
+import { ProductCategories } from './ProductCategories'
 import { ProductColours } from './ProductColours'
 import { ProductInShop } from './ProductInShop'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
@@ -19,23 +21,24 @@ export function ProductPage({ id }: { id: string }) {
   const t = useTranslations()
   const asked = useQuery(productQuery(id))
   const sizes = useQuery(sizesQuery)
+  const categories = useQuery(categoriesQuery)
   const product = asked.data
   if (!product && isUnknown(asked.error)) return <UnknownPage />
 
   return (
     <FormPage
       title={product ? <Name {...product} /> : t('Product.title')}
-      asked={[asked, sizes]}
+      asked={[asked, sizes, categories]}
       queryKey={productQuery(id).queryKey}
       failed={t('Page.failed')}
     >
       {(openAgain) => {
-        if (!product || !sizes.data) return
+        if (!product || !sizes.data || !categories.data) return
         const { id, version, texts, colours, mainLanguage, currency } = product
         return (
           <Form
             // Only what a save sends. Whether it is in the shop can change while somebody types, and is no typed work.
-            stored={{ id, version, texts, colours }}
+            stored={{ id, version, texts, colours, categories: product.categories }}
             saving={productSave}
             onDiscard={openAgain}
             className="max-w-2xl xl:max-w-248"
@@ -44,6 +47,7 @@ export function ProductPage({ id }: { id: string }) {
               <div className="xl:grid xl:grid-cols-[minmax(0,42rem)_18rem] xl:items-start xl:gap-8">
                 <div>
                   <ProductTexts {...form} mainLanguage={mainLanguage} />
+                  <ProductCategories {...form} list={categories.data} />
                   <ProductColours {...form} mainLanguage={mainLanguage} currency={currency} sizes={sizes.data.sizes} />
                 </div>
                 <ProductInShop product={product} unsaved={form.unsaved} />
@@ -56,10 +60,11 @@ export function ProductPage({ id }: { id: string }) {
   )
 }
 
-/** Nobody has typed yet. All three languages stand there, because a save names each of them. Colours come on its own page. */
+/** Nobody has typed yet. All three languages stand there, because a save names each of them. The rest comes on its own page. */
 const newProduct: SentProduct = {
   texts: (Object.keys(languages) as Language[]).map((language) => ({ language, name: null, description: null })),
   colours: [],
+  categories: [],
 }
 
 /** Its name is enough to keep a new product. Then its own page opens. */

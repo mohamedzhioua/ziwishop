@@ -281,6 +281,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-27, slice 6: "show" and "hide" are `PUT`. Any web page may send a `POST` without a body, a `PUT` only our admin.
 - 2026-12-27, owner decision 0008: three countries. 6a and 6b stand before 7, so that no slice gets another number.
 - 2026-12-28, slice 8: one picture is made at a time. A surprise: `sharp` as it comes refuses photographs of some phones.
+- 2026-12-28, slice 14: each save of a category locks their table first. Two moves, each right alone, could make a circle.
 
 ## Proof
 

@@ -15,12 +15,13 @@ capabilities {
 // `version` goes up with each save (docs/adr/0029). `firstShownAt` is written once, when staff show the product for the
 // first time, and stays when they hide it.
 model Product {
-  id           Uuid          @id @default(sql`uuidv7()`)
-  version      Int           @default(1)
-  isShown      Boolean       @default(false) @map("is_shown")
-  firstShownAt DateTime?     @map("first_shown_at")
+  id           Uuid                @id @default(sql`uuidv7()`)
+  version      Int                 @default(1)
+  isShown      Boolean             @default(false) @map("is_shown")
+  firstShownAt DateTime?           @map("first_shown_at")
   texts        ProductText[]
   colours      Colour[]
+  categories   ProductInCategory[]
 
   @@map("product")
 }
@@ -110,6 +111,41 @@ model PictureText {
 
   @@id([pictureId, language])
   @@map("picture_text")
+}
+
+// A tree of at most three levels: person, type, smaller group. `parentId` is empty at the top, and `place` sorts those that
+// stand under the same one. Nothing here keeps it a tree: every save of a category locks this table first, then looks.
+model Category {
+  id       Uuid           @id @default(sql`uuidv7()`)
+  version  Int            @default(1)
+  parentId Uuid?          @map("parent_id")
+  address  String         @unique
+  place    Int
+  parent   Category?      @relation(fields: [parentId], references: [id])
+  texts    CategoryText[]
+
+  @@map("category")
+}
+
+model CategoryText {
+  categoryId Uuid     @map("category_id")
+  language   String
+  name       String?
+  category   Category @relation(fields: [categoryId], references: [id], index: false)
+
+  @@id([categoryId, language])
+  @@map("category_text")
+}
+
+// Only where staff put a product. It is under the categories above these too, and no row says so.
+model ProductInCategory {
+  productId  Uuid     @map("product_id")
+  categoryId Uuid     @map("category_id")
+  product    Product  @relation(fields: [productId], references: [id], index: false)
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  @@id([productId, categoryId])
+  @@map("product_in_category")
 }
 
 // ---- Module pricing ----

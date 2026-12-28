@@ -314,6 +314,14 @@
                       },
                       "required": ["texts", "variants"]
                     }
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
                   }
                 },
                 "required": ["version", "texts", "colours"]
@@ -449,6 +457,170 @@
           }
         },
         "tags": ["AdminSizes"]
+      }
+    },
+    "/api/admin/categories": {
+      "get": {
+        "operationId": "AdminCategories_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All categories of the shop. None is left out, also no empty one.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCategories"]
+      },
+      "post": {
+        "operationId": "AdminCategories_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parentId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  }
+                },
+                "required": ["parentId", "texts"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new category, the last one in its level.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Category" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCategories"]
+      },
+      "put": {
+        "operationId": "AdminCategories_saveOrder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+                      },
+                      "required": ["id", "version"]
+                    }
+                  }
+                },
+                "required": ["categories"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All categories in their new order. It counts within each level: none moves to another one here.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCategories"]
+      }
+    },
+    "/api/admin/categories/{id}": {
+      "put": {
+        "operationId": "AdminCategories_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parentId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  },
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+                },
+                "required": ["parentId", "texts", "version"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The category as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Category" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCategories"]
       }
     },
     "/api/admin/colours/{id}/pictures": {
@@ -866,6 +1038,11 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Colour" }
           },
+          "categories": {
+            "description": "The ids of the categories that staff put it in. It is under those above them as well.",
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
           "currency": {
             "type": "string",
             "example": "EUR",
@@ -876,7 +1053,7 @@
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "state", "texts", "colours", "currency", "mainLanguage"]
+        "required": ["id", "version", "state", "texts", "colours", "categories", "currency", "mainLanguage"]
       },
       "Size": {
         "type": "object",
@@ -901,6 +1078,57 @@
           }
         },
         "required": ["sizes"]
+      },
+      "CategoryText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name"]
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "integer",
+            "example": 1,
+            "description": "Goes up when a save changes it or its place. A save sends back the one it opened."
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "The category that it stands under. Null: it stands at the top."
+          },
+          "address": {
+            "type": "string",
+            "example": "women-dresses",
+            "description": "Made once. It stays when a name changes."
+          },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CategoryText" }
+          }
+        },
+        "required": ["id", "version", "parentId", "address", "texts"]
+      },
+      "CategoryList": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "description": "In the order of the menu, each right after the one that it stands under.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Category" }
+          },
+          "mainLanguage": {
+            "description": "The language in which each name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          }
+        },
+        "required": ["categories", "mainLanguage"]
       },
       "AdminPicture": {
         "type": "object",
