@@ -14,7 +14,7 @@ describe('a price is a whole number and a currency, for two and for three decima
     let app: NestFastifyApplication
 
     beforeAll(async () => {
-      app = await startApp({ DATABASE_URL: database.url, CURRENCY: currency })
+      app = await startApp({ DATABASE_URL: database.url })
       const prices = { ...inEachCurrency(5900), [currency]: amount }
       const colour = { texts: { en: { name: 'Navy' } }, variants: [{ size: 'M', code: 'COAT-NAVY-M', prices }] }
       await fillIn(app, plainProduct('Coat', { colours: [colour] }))

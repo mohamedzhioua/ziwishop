@@ -31,7 +31,7 @@ categories and size guides, each text in three languages. The shop shows them th
       the shop of each country, with no help and no database tool. A browser test does the same.
 - [x] Sizes and colours are edited in one table, with a code and a price in each currency for each variant. Two variants
       cannot share a code. A variant that is no longer sold leaves the shop and is not deleted. (D1)
-- [ ] The buyer chooses the country first, at `/`; each country has its addresses and its prices in its currency. (S23)
+- [x] The buyer chooses the country first, at `/`; each country has its addresses and its prices in its currency. (S23)
 - [ ] Each colour has its own pictures, in an order and each with a text. The shop shows those of the chosen colour. (D2)
 - [ ] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it,
       empty until plan 07. The stock shown is the sum of the history. (D5, R2) Promised pieces come with plan 03.
@@ -81,14 +81,13 @@ time do everything needed urself".
    are. Done: "show" names what is missing; a hidden product is in no answer to the shop. Test:
    `apps/api/test/hidden-products.test.ts`.
    - **6a. A price in each currency.** Built. The countries are a list, `apps/api/src/countries.ts`: `tn`, `fr` and `gb`,
-     each with its currency. A save brings a price in each currency of the list, in any order. The admin has a column for each, and a
-     newly ticked size starts with the prices of the nearest size that has them. `fillIn()` gives each variant all of them.
-     The index of `price` begins with variant and currency. Until 6b `CURRENCY`, one of the list, says what the shop shows.
-     Done: a save without the GBP price of one size, or with a currency that nobody knows, is refused at that field and
-     writes nothing; two colours in five sizes that all cost the same need three typed prices; the list of products shows
-     three for each variant. Test: `D1-variant-table`, changed.
-   - **6b. The country first** (decision 0032). Every address of the shop begins with the country, then the language. `/`
-     asks for both in all three languages, and keeps a choice in one cookie. The footer leads to the same page in each
+     each with its currency. A save brings a price in each currency of the list, in any order. The admin has a column for
+     each, and a newly ticked size starts with the prices of the nearest size that has them. `fillIn()` gives each variant
+     all of them. The index of `price` begins with variant and currency. Done: a save without the GBP price of one size, or
+     with a currency that nobody knows, is refused at that field and writes nothing; two colours in five sizes that all cost
+     the same need three typed prices; the list of products shows three for each variant. Test: `D1-variant-table`, changed.
+   - **6b. The country first** (decision 0032). Built. Every address of the shop begins with the country, then the language.
+     `/` asks for both in all three languages, and keeps a choice in one cookie. The footer leads to the same page in each
      country and language. The shop names its country in each question and gets prices in its currency; `CURRENCY` goes. The
      list for search engines names each page in each country and language, with `hreflang` and `x-default`. Until slice 7 it
      asks for the list of each country. Done: `/tn/ar/products/<address>` shows dinars, `/gb/en/products/<address>` pounds;
@@ -253,8 +252,8 @@ pieces, for all three countries. Both are data, so another answer changes no cod
   - `apps/api/test/acceptance/D1-variant-table.test.ts` (6a): from one price for each variant to one in each currency.
   - `apps/api/test/acceptance/R1-variant-is-sold.test.ts` and `apps/api/test/acceptance/R4-whole-coins.test.ts`: the same in
     the answers of the admin (6a), and the country in each question to the shop (6b). What they prove stays.
-  - `apps/api/test/acceptance/D23-texts-per-language.test.ts`: it writes a price in each currency (6a), and its question to the
-    shop names the country (6b). What it proves stays. The other tests of the API that ask the shop's routes do so too:
+  - `apps/api/test/acceptance/D23-texts-per-language.test.ts`: it writes a price in each currency (6a), and its question to
+    the shop names the country (6b). What it proves stays. The other tests of the API that ask the shop's routes do so too:
     `fill-in`, `pricing`, `save-product` and `shop-products`. In slice 13 it gets a case for the names of sizes.
   - `apps/storefront/test/acceptance/S21-three-languages.test.mjs` (6b): from the language to the country at the front of
     each address, from a `/` that leads to the browser's language to one that asks, and without the header `Link`.
@@ -283,6 +282,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 8: one picture is made at a time. A surprise: `sharp` as it comes refuses photographs of some phones.
 - 2026-12-28, slice 14: each save of a category locks their table first. Two moves, each right alone, could make a circle.
 - 2026-12-28, 6a: a price in each currency. A newly ticked size begins with the prices of the nearest one of the product.
+- 2026-12-28, 6b: Next.js asks itself in a circle under `127.0.0.1` and answers 500. Start the shop on `localhost`.
 
 ## Proof
 

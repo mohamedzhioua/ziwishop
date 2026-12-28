@@ -28,6 +28,10 @@ test('a price has the decimals of its currency, two or for the dinar three, and 
   }
 })
 
+test('in Arabic the sign of the pound stays beside its letters: an unseen mark stands behind it', () => {
+  assert.match(priceText(createFormatter({ locale: 'ar-GB' }), { amount: 5200, currency: 'GBP' }), /UK£\u200e$/)
+})
+
 test('the smallest coin and a large price are right too, and Arabic has the digits 0 to 9', () => {
   assert.equal(text('fr-TN', 1, 'TND'), '0,001 DT')
   assert.equal(text('ar-TN', 1234500, 'TND'), '1.234,500 د.ت.')

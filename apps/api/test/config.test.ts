@@ -13,7 +13,6 @@ describe('loadConfig', () => {
       HOST: '127.0.0.1',
       PORT: 3001,
       CORS_ORIGINS: [],
-      CURRENCY: 'EUR',
       DATABASE_URL: 'postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi',
       PICTURES_DIR: path.join(app, 'pictures'),
     })
@@ -37,10 +36,6 @@ describe('loadConfig', () => {
       expect(() => loadConfig({ CORS_ORIGINS })).toThrow(/\bCORS_ORIGINS\b/)
     },
   )
-
-  it.each(['', 'eur', 'EURO', '€', 'USD'])('refuses CURRENCY=%j, which no country of the list has', (CURRENCY) => {
-    expect(() => loadConfig({ CURRENCY })).toThrow(/\bCURRENCY: must be one of TND, EUR, GBP$/)
-  })
 
   it.each([
     '',

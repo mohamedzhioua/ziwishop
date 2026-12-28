@@ -1,6 +1,5 @@
-import { Inject, Injectable } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 import { price } from '../../check-values.js'
-import { CONFIG, type Config } from '../../config.js'
 import { CURRENCIES } from '../../currencies.js'
 import type { Transaction } from '../../database/database.js'
 import type { Money } from './money.js'
@@ -14,15 +13,7 @@ export interface NewPrice extends Money {
 
 @Injectable()
 export class PricingService {
-  /** The setting `CURRENCY`. Nobody asks for it any more. */
-  readonly currency: string
-
-  constructor(
-    @Inject(CONFIG) config: Config,
-    private readonly prices: PricingRepository,
-  ) {
-    this.currency = config.CURRENCY
-  }
+  constructor(private readonly prices: PricingRepository) {}
 
   /** Writes new prices beside the old ones, which stay. */
   async setPrices(prices: NewPrice[], now: Date, tx: Transaction): Promise<void> {

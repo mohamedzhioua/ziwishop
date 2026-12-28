@@ -102,7 +102,6 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const products = page.getByRole('table', { name: 'Products' })
     const ofProduct = (name) => products.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
     const visitor = await buyer.newPage()
-    const open = (language, address) => visitor.goto(`${shop.origin}/fr/${language}/products/${address}`)
 
     await page.goto(`${admin.origin}/products`)
     await ofProduct(name).getByText('Not shown yet').waitFor()
@@ -116,10 +115,20 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await page.getByRole('button', { name: 'Hide' }).click()
     await page.getByText('Hidden. It can take a few minutes until it is gone from the shop.').waitFor()
 
-    await open('fr', `kaftan-${word}-navy`)
-    await visitor.getByRole('heading', { level: 1, name }).waitFor()
+    // What staff typed in three currencies stands in the shop of each country, in its own.
+    for (const [home, price] of [
+      ['tn/ar', '199,500 د.ت.'],
+      ['fr/fr', '59,90 €'],
+      ['gb/en', '£52.00'],
+    ]) {
+      await visitor.goto(`${shop.origin}/${home}/products/kaftan-${word}-navy`)
+      await visitor.getByRole('heading', { level: 1, name }).waitFor()
+      const size = await visitor.getByRole('main').getByRole('listitem').filter({ hasText: 'M' }).innerText()
+      assert.equal(size.replaceAll(/[\u200e\u200f]/g, '').replaceAll(/\s+/g, ' '), `M ${price}`, home)
+    }
     const { NotFound } = texts('ar')
-    assert.equal((await open('ar', `kaftan-قفطان-${word}-white`)).status(), 404)
+    const gone = await visitor.goto(`${shop.origin}/fr/ar/products/kaftan-قفطان-${word}-white`)
+    assert.equal(gone.status(), 404)
     assert.deepEqual(await read(visitor, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
   })
 

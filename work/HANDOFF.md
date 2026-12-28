@@ -34,7 +34,7 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 - The tests of the two fronts start the built API, and one opens the built admin and the shop in Chrome or Edge. Build first;
   `pnpm verify` does.
 - The Arabic and French texts are drafts. Nobody who reads them every day has checked them.
-- Each page of the shop's list reads the prices of all products: 0.9 seconds on a laptop with 2,000 products. The list for
+- Each page of the shop's list reads the prices of all products: 1.7 seconds on a laptop with 2,000 products. The list for
   search engines asks for all pages, one after the other, and then takes 30 to 48 seconds or fails. Plan 02 repairs it.
 - `scripts/guard.mjs` has its own copy of the rule on unfilled forms, and it still knows only `*`. Only the owner opens that
   file.
