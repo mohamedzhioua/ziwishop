@@ -42,6 +42,12 @@
     "missingTexts": "Textes manquants :",
     "empty": "Il n’y a aucun produit sur cette page."
   },
+  "ProductsFile": {
+    "download": "Télécharger tous les produits",
+    "working": "Le fichier est en préparation…",
+    "done": "{file} a été téléchargé. Si tout s’affiche dans une seule colonne à l’ouverture, choisissez une autre langue en haut de la page et téléchargez-le à nouveau.",
+    "failed": "Le fichier n’a pas pu être créé et rien n’a été téléchargé. Réessayez."
+  },
   "Product": {
     "title": "Produit",
     "new": "Nouveau produit",

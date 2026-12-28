@@ -1128,6 +1128,34 @@ export type AdminProductsHideResponses = {
 
 export type AdminProductsHideResponse = AdminProductsHideResponses[keyof AdminProductsHideResponses]
 
+export type AdminProductsFileDownloadData = {
+  body?: never
+  path?: never
+  query: {
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/admin/products/file'
+}
+
+export type AdminProductsFileDownloadErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsFileDownloadError = AdminProductsFileDownloadErrors[keyof AdminProductsFileDownloadErrors]
+
+export type AdminProductsFileDownloadResponses = {
+  /**
+   * All products for a spreadsheet: a CSV file in UTF-8 with one row for each variant. The language is that of the admin. It decides how the cells are parted and how a price is written; the texts are there in every language.
+   */
+  200: Blob | File
+}
+
+export type AdminProductsFileDownloadResponse =
+  AdminProductsFileDownloadResponses[keyof AdminProductsFileDownloadResponses]
+
 export type AdminSizesListData = {
   body?: never
   path?: never

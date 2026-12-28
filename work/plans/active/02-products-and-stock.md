@@ -8,11 +8,10 @@ Branch: 02-products-and-stock
 
 - **Step:** 2 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plan 01, in `main`
-- **Builds from:** [orders and stock](../../../docs/architecture/order-and-stock.md),
-  [what the database keeps](../../../docs/architecture/data-model.md), and the pages on
-  [the API](../../../docs/architecture/backend-design.md), [the admin](../../../docs/architecture/admin-design.md) and
-  [the shop front](../../../docs/architecture/storefront-design.md). What is marked "step 2" there was decided before the
-  approval
+- **Builds from:** [orders and stock](../../../docs/architecture/order-and-stock.md), [what the database
+  keeps](../../../docs/architecture/data-model.md), and the pages on [the API](../../../docs/architecture/backend-design.md),
+  [the admin](../../../docs/architecture/admin-design.md) and [the shop
+  front](../../../docs/architecture/storefront-design.md). What is marked "step 2" there was decided before the approval
 - **Rests on:** decisions 0009, 0018, 0022 to 0025 and 0027, and five new ones: 0028 to 0032
 
 ## The request, word for word
@@ -140,8 +139,8 @@ time do everything needed urself".
     there yet is a case of `apps/storefront/test/product-page.test.mjs`.
 22. **The bar on top,** one for each country with a text in each language, because delivery and returns differ. Done: a new
     text is there after a minute and one more visit; an empty one takes the bar away. Test: `S3-bar-on-top`.
-23. **Products go out to a file,** a row for each variant, with `price_TND`, `price_EUR`, `price_GBP`, `pieces` and an empty
-    `pieces_new`. Done: a spreadsheet shows the Arabic, and no text runs as a formula. Test: `apps/api/test/export.test.ts`.
+23. **Products go out to a file,** a row per variant, with `price_TND`, `_EUR`, `_GBP`, `pieces` and an empty `pieces_new`.
+    Built. Done: a spreadsheet shows the Arabic, and no text runs as a formula. Test: `apps/api/test/export.test.ts`.
 24. **Products come in from a file** with these columns. First it says what would change, then it saves. For each product it
     reads what is there now, puts the values of the file over it, and saves it through the function of the form, with the
     version it read. A colour, a variant or a column that the file does not name stays as it is. Pieces change only through
@@ -294,6 +293,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 9: a colour needs a picture to be in the shop. Products from before have none: fill in again, or slice 10.
 - 2026-12-28, readers of 7 to 13, 19, 20: small repairs. The shop lists what was first shown last at the top, unsaid in 7.
 - 2026-12-28, slice 21: a kept page takes whole addresses from `SHOP_URL`; the list, never kept, from the question.
+- 2026-12-28, slice 23: Excel turns the size 10-12 into a day. A `'` in front keeps it, and the import takes it away.
 
 ## Proof
 

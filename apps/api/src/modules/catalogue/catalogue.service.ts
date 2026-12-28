@@ -589,7 +589,7 @@ function mustHaveName(texts: ColourTexts, what: string): void {
 
 // ---- In the shop ----
 
-function stateOf({ isShown, firstShownAt }: { isShown: boolean; firstShownAt: Date | null }): ProductState {
+export function stateOf({ isShown, firstShownAt }: { isShown: boolean; firstShownAt: Date | null }): ProductState {
   if (isShown) return 'in-shop'
   return firstShownAt ? 'hidden' : 'not-shown'
 }

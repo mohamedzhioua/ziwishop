@@ -20,6 +20,13 @@ export interface StoredFacts {
 const biggestFirst = (one: Share, other: Share) =>
   other.percent - one.percent || fibreCodes.indexOf(one.fibre) - fibreCodes.indexOf(other.fibre)
 
+/** What this part of a product is made of: `main` or `lining`. */
+export const sharesOf = (fabric: (Share & { part: string })[], asked: string): Share[] =>
+  fabric
+    .filter(({ part }) => part === asked)
+    .map(({ fibre, percent }) => ({ fibre, percent }))
+    .toSorted(biggestFirst)
+
 /** The only code that reads or writes the facts of a product, in the tables of the product, its texts and its colours. */
 @Injectable()
 export class FactsRepository {
@@ -36,17 +43,12 @@ export class FactsRepository {
         colour.select('id', 'modelHeight', 'modelSizeId').include('modelSize', (size) => size.select('name')),
       )
       .firstOrThrow()
-    const madeOf = (asked: string) =>
-      product.fabric
-        .filter(({ part }) => part === asked)
-        .map(({ fibre, percent }) => ({ fibre, percent }))
-        .toSorted(biggestFirst)
     return {
       // Only a checked fit is ever written.
       fit: product.fit as Fit | null,
       origin: product.origin,
-      fabric: madeOf('main'),
-      lining: madeOf('lining'),
+      fabric: sharesOf(product.fabric, 'main'),
+      lining: sharesOf(product.fabric, 'lining'),
       care: new Map(product.texts.flatMap(({ language, care }) => (care ? [[language, care]] : []))),
       models: new Map(
         product.colours.flatMap(({ id, modelHeight: height, modelSizeId: sizeId, modelSize }) =>

@@ -8,7 +8,7 @@ Today it shows products to the shop, with the prices of the country that is aske
 change in the admin: a new product, its texts, its categories, its size guide, its fit, fabric, care and origin, its colours,
 the pictures of each and who wears it there, its sizes with a code and a price in each currency, whether it is in the shop,
 the tree of the categories, the size guides themselves, the list of sizes that all products share, and the pieces of each
-size with their history and its low level. It lists what is low. Nobody can buy yet, and there is no sign-in.
+size with their history and its low level. It lists what is low, and gives all products as a file for a spreadsheet. Nobody can buy yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                       |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |

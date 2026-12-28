@@ -42,6 +42,7 @@ One table, from a question to the one page that answers it. What is asked, plann
 | Which skills of the makers do the agents have, and from where?                      | [reference/agent-skills.md](reference/agent-skills.md)          |
 | Which settings does an app read?                                                    | [reference/env.md](reference/env.md)                            |
 | What does this error of the API mean?                                               | [reference/problem-codes.md](reference/problem-codes.md)        |
+| What does a column of the file with all products mean?                              | [reference/products-file.md](reference/products-file.md)        |
 | What runs where, and what must the server still prove?                              | [devops-ci-note.md](devops-ci-note.md)                          |
 | What did the research find?                                                         | [research/](research/)                                          |
 | **Still to come**                                                                   |                                                                 |

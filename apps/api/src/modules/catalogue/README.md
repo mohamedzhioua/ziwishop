@@ -15,6 +15,8 @@ Shows them to the shop and to the admin, and lists what is low in stock.
 - `./low-stock.service.ts`: `list` gives one page of what is low, with its names.
 - `./pictures.service.ts`: `add` puts the bytes of a picture at the end of a colour, `takeAway` takes one away, `file` gives
   one of its four files.
+- `GET /api/admin/products/file`: all products as a file for a spreadsheet ([its
+  columns](../../../../../docs/reference/products-file.md)).
 
 ## Rules for this part
 
@@ -158,6 +160,10 @@ Shows them to the shop and to the admin, and lists what is low in stock.
   out of the page.
 - The shop lists the product that was first shown last at the top, the admin the newest. Of two with one moment the newer one
   comes first, so none stands on two pages. Shown again after "Hide", a product is back at its old place.
+- **The file with all products** has one row for each variant, and is written while it is sent, 50 products at a time.
+  `products-file.ts` has its columns and puts a `'` in front of each text that a spreadsheet would run or change. What a
+  column means, and how it is read back, stands on [its page](../../../../../docs/reference/products-file.md): change both
+  together.
 - `/api/shop/addresses` gives every colour of the shop once, with the countries that sell it, in one answer without pages
   ([decision 0030](../../../../../docs/adr/0030-lists-menu-and-bar.md)). It asks one question for each country.
 - Measured with 2,000 products (30,000 variants, 90,000 prices in three currencies) on a laptop whose processor was fully
@@ -170,7 +176,7 @@ Shows them to the shop and to the admin, and lists what is low in stock.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product categories size sold-out pictures refusals fill-in low-stock D1- D4- D23`
+`pnpm --filter @ziwishop/api exec vitest run product categories size sold-out pictures refusals fill-in low-stock export D1- D4- D23`
 
 ## What can fail
 
@@ -185,5 +191,7 @@ Shows them to the shop and to the admin, and lists what is low in stock.
 - **"... is no code for a variant"**: it has a space or another sign that no code has. The word of `database:fill` becomes a
   part of each code. Nothing is written.
 - **"... is no fibre of the list"**: a code was taken out of `fibres.ts` while a product still had it. Put it back.
+- **The file with all products opens in one column**: the region of that computer expects the other separator. Choose another
+  language in the admin and download it again.
 - **`not-a-picture` for a photograph that opens on a computer**: it is of another kind that calls itself a JPEG, such as a
   HEIC of an iPhone, or a part of it is missing. The log has the reason: "A picture was refused: ...".

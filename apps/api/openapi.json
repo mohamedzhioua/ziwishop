@@ -536,6 +536,30 @@
         "tags": ["AdminProducts"]
       }
     },
+    "/api/admin/products/file": {
+      "get": {
+        "operationId": "AdminProductsFile_download",
+        "parameters": [
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All products for a spreadsheet: a CSV file in UTF-8 with one row for each variant. The language is that of the admin. It decides how the cells are parted and how a price is written; the texts are there in every language.",
+            "content": { "text/csv": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminProductsFile"]
+      }
+    },
     "/api/admin/sizes": {
       "get": {
         "operationId": "AdminSizes_list",

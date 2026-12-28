@@ -42,6 +42,12 @@
     "missingTexts": "Missing texts:",
     "empty": "There are no products on this page."
   },
+  "ProductsFile": {
+    "download": "Download all products",
+    "working": "The file is being made…",
+    "done": "{file} was downloaded. If everything stands in one column when you open it, choose another language at the top of the page and download it again.",
+    "failed": "The file could not be made, and nothing was downloaded. Try again."
+  },
   "Product": {
     "title": "Product",
     "new": "New product",

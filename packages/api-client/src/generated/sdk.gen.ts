@@ -33,6 +33,9 @@ import type {
   AdminProductsAddData,
   AdminProductsAddErrors,
   AdminProductsAddResponses,
+  AdminProductsFileDownloadData,
+  AdminProductsFileDownloadErrors,
+  AdminProductsFileDownloadResponses,
   AdminProductsHideData,
   AdminProductsHideErrors,
   AdminProductsHideResponses,
@@ -215,6 +218,14 @@ export const adminProductsHide = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminProductsHideResponses, AdminProductsHideErrors, ThrowOnError> =>
   (options.client ?? client).put<AdminProductsHideResponses, AdminProductsHideErrors, ThrowOnError>({
     url: '/api/admin/products/{id}/hide',
+    ...options,
+  })
+
+export const adminProductsFileDownload = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsFileDownloadData, ThrowOnError>,
+): RequestResult<AdminProductsFileDownloadResponses, AdminProductsFileDownloadErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminProductsFileDownloadResponses, AdminProductsFileDownloadErrors, ThrowOnError>({
+    url: '/api/admin/products/file',
     ...options,
   })
 

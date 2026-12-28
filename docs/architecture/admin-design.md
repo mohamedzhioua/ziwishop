@@ -22,11 +22,11 @@ and the one form that every list and every page of a single thing has.
 | Page                                    | What it shows                                                                                                                                                                                                                                                                                                                                                  | Step        |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | Home                                    | Whether the API runs. Later the work to do and four numbers                                                                                                                                                                                                                                                                                                    | today       |
-| Products                                | Every product with its colours, sizes, codes, the prices in each currency, and whether it is in the shop                                                                                                                                                                                                                                                       | today       |
+| Products                                | Every product with its colours, sizes, codes, the prices in each currency, and whether it is in the shop. A button downloads all of them as a file                                                                                                                                                                                                             | today       |
 | One product, and a new one              | Reached from Products: its name and its description in three languages; once it is saved, its categories, and its colours in their order, with size, code, a price in each currency and model; its size guide, fit, fabric, care and origin, whether it is in the shop, how many pieces there are of each size, its low level, and the pictures of each colour | today       |
 | Sizes                                   | Reached from Products: the sizes that all products share, in their order, and what each is called in a language                                                                                                                                                                                                                                                | today       |
 | Low stock                               | Reached from Products: the sizes with fewer pieces than their low level, the sold-out ones first                                                                                                                                                                                                                                                               | today       |
-| Export and import                       | Reached from Products: a file with all products                                                                                                                                                                                                                                                                                                                | 2           |
+| Import                                  | Reached from Products: the file with all products, changed                                                                                                                                                                                                                                                                                                     | 2           |
 | Categories, one category, and a new one | Reached from Content: the tree with the order of each level; the name of one category in three languages, and the one it stands under                                                                                                                                                                                                                          | today       |
 | Size guides, one guide, and a new one   | Reached from Content: every guide; the names of one in three languages, its measures in their order, its sizes, and a number in centimetres for each                                                                                                                                                                                                           | today       |
 | Orders, one order, customers, settings  | What a purchase needs                                                                                                                                                                                                                                                                                                                                          | 3           |
@@ -42,10 +42,10 @@ of it. A page that is reached from another one, such as one product, has no entr
    and "back" works.
 2. The route hands the page number on and judges nothing. **Only the API does.**
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked and what is saved:
-   `productsQuery.ts`, `productQuery.ts`, `picturesQuery.ts`, `categoriesQuery.ts`, `sizeGuidesQuery.ts`, `sizesQuery.ts`,
+   `productsQuery.ts`, `productsFileQuery.ts`, `productQuery.ts`, `picturesQuery.ts`, `categoriesQuery.ts`, `sizeGuidesQuery.ts`, `sizesQuery.ts`,
    `factsQuery.ts`, `stockQuery.ts`, `lowStockQuery.ts`.
 4. Every question and every save goes through the contract client and `src/lib/api.ts`. After five seconds without an answer
-   it ends. A picture gets sixty, and so will a file with products (step 2).
+   it ends. A picture and a file with products get sixty.
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
    After a save it keeps what the API answered, and forgets the list that names the same thing. So nobody sees an old name
    there.
@@ -80,6 +80,10 @@ and `LowStockPage.tsx` put their own title and table around and into it.
 | No answer, or a fault of the API        | This list could not be loaded.                      | "Try again"                          |
 | The API refuses a value, such as page 0 | The same, and the name of the value with the reason | Nothing: asking again would not help |
 | A later refresh in the background fails | Nothing new                                         | What was loaded before stays         |
+
+**The file with all products** has a button above the list, `src/app/ProductsFile.tsx`. The line under it says that the
+file is being made, then its name with the day, such as `products-2026-12-28.csv`, or that nothing was downloaded. The
+browser gets a whole file or none ([its columns](../reference/products-file.md)).
 
 Tabs with counts, filters and actions on many rows come with the list of orders (step 3).
 
