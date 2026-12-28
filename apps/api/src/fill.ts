@@ -22,7 +22,7 @@ if (!product) {
     await fillIn(app, product, 10)
     console.log(`filled in: ${product.texts.en?.name}`)
   } catch (error) {
-    console.error('nothing was filled in:', error instanceof Error ? error.message : error)
+    console.error('not filled in, or only in part:', error instanceof Error ? error.message : error)
     process.exitCode = 1
   } finally {
     await app.close()

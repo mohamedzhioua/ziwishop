@@ -29,6 +29,6 @@ takes another address behind `--db`.
 
 ## Shop front
 
-| Variable  | Default                 | Accepted values                        | What it does                                                                                                                                                          |
-| --------- | ----------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `API_URL` | `http://127.0.0.1:3001` | The address of the API, without `/api` | Where the shop front asks while it makes a page, and where it passes `/api/shop/` on to. It is read when the server starts, not at the build, and no browser sees it. |
+| Variable  | Default                 | Accepted values                        | What it does                                                                                                                                                                                                                                                                                |
+| --------- | ----------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_URL` | `http://127.0.0.1:3001` | The address of the API, without `/api` | Where the shop front asks while it makes a page, and where it passes `/api/shop/` on to. It is read when the server starts, not at the build. Without nginx in front, an answer under `/api/shop/` names it in the header `x-middleware-rewrite`; on the server nginx answers those itself. |

@@ -48,6 +48,15 @@ function changeKept(
   )
 }
 
+/**
+ * Asks for the product again, once a picture came or went. The list names the product too: it forgets what it showed, so that
+ * nobody sees there the word that held before.
+ */
+function askAgain(client: QueryClient, productId: string) {
+  void client.resetQueries({ queryKey: ['products'] })
+  return client.invalidateQueries({ queryKey: productQuery(productId).queryKey })
+}
+
 const noTexts = (Object.keys(languages) as Language[]).map((language) => ({ language, text: null }))
 
 /** What the files of a product, or of one colour, are called while they are on their way, and until the next ones go. */
@@ -75,8 +84,7 @@ export const pictureSend = (productId: string, colourId: string) =>
         id === colourId ? [...pictures, { ...picture, texts: noTexts }] : pictures,
       ),
     // Also when no answer came. Then the picture that did arrive stands there together with the reason.
-    onSettled: (_picture, _error, _file, _result, { client }) =>
-      client.invalidateQueries({ queryKey: productQuery(productId).queryKey }),
+    onSettled: (_picture, _error, _file, _result, { client }) => askAgain(client, productId),
     networkMode: 'always',
     scope: { id: 'pictures' },
     // The page says how it went until somebody sends the next ones, or leaves.
@@ -107,8 +115,7 @@ export const pictureTakeAway = (productId: string) =>
     },
     onSuccess: (_answer, id, _result, { client }) =>
       changeKept(client, productId, (pictures) => pictures.filter((picture) => picture.id !== id)),
-    onSettled: (_answer, _error, _id, _result, { client }) =>
-      client.invalidateQueries({ queryKey: productQuery(productId).queryKey }),
+    onSettled: (_answer, _error, _id, _result, { client }) => askAgain(client, productId),
     networkMode: 'always',
     scope: oneByOne,
   })

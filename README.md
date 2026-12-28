@@ -10,12 +10,12 @@ The online clothes shop **ZIWI** and its admin. It replaces the old practice pro
 | [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |
 
 Today **one product travels the whole way**: one command writes it into the database, the API serves it, and the shop shows
-it on its own page, to buyers in Tunisia, France and the United Kingdom, each in Arabic, French and English. A size that is
-sold out stands there struck through. In the admin staff make categories and size guides, add a product, change its texts,
-its categories, its size guide, its fabric, fit and care, its colours, the pictures of each, and its sizes with a code and a
-price in each currency, and show it in the shop or hide it. They say how many pieces came in, were damaged or were counted,
-and see the history of each size. The shop does not show the categories and the pictures yet. Nobody can buy yet, and there
-is no sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
+it on its own page with its pictures, to buyers in Tunisia, France and the United Kingdom, each in Arabic, French and
+English. A size that is sold out stands there struck through. In the admin staff make categories and size guides, add a
+product, change its texts, its categories, its size guide, its fabric, fit and care, its colours, the pictures of each, and
+its sizes with a code and a price in each currency, and show it in the shop or hide it. They say how many pieces came in,
+were damaged or were counted, and see the history of each size. The shop does not show the categories yet. Nobody can buy
+yet, and there is no sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
 
 ## Start
 

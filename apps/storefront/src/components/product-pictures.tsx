@@ -14,34 +14,37 @@ export function ProductPictures({ colour: { pictures }, inMainLanguage, mainLang
   const isOnly = pictures.length === 1
 
   return (
-    <ul
-      aria-label={t('pictures')}
+    <div
+      // With the keyboard on the row, the arrows move it.
+      {...(!isOnly && { role: 'group', tabIndex: 0, 'aria-label': t('pictures') })}
       style={{ '--pictures': pictures.length } as CSSProperties}
-      className={`flex snap-x snap-mandatory self-start overflow-x-auto md:gap-0.5 lg:col-span-3 lg:grid lg:grid-cols-2 lg:overflow-x-visible ${isOnly ? '' : 'max-lg:swiped'}`}
+      className={`snap-x snap-mandatory self-start overflow-x-auto focus-visible:-outline-offset-2 lg:col-span-3 lg:overflow-x-visible ${isOnly ? '' : 'max-lg:swiped'}`}
     >
-      {pictures.map(({ path, width, height, text }, at) => (
-        <li
-          key={path}
-          className="w-full shrink-0 snap-start bg-tile md:w-[calc(50%-1px)] md:only:w-full lg:w-auto lg:only:col-span-2"
-        >
-          <Image
-            src={path}
-            width={width}
-            height={height}
-            alt={text}
-            {...(inMainLanguage.includes(`/colour/pictures/${at}/text`) && {
-              lang: mainLanguage,
-              dir: languages[mainLanguage].dir,
-            })}
-            sizes={
-              isOnly ? '(min-width: 64rem) 60vw, 100vw' : '(min-width: 64rem) 30vw, (min-width: 48rem) 50vw, 100vw'
-            }
-            loading={at === 0 ? 'eager' : 'lazy'}
-            fetchPriority={at === 0 ? 'high' : undefined}
-            className="size-full object-contain"
-          />
-        </li>
-      ))}
-    </ul>
+      <ul className="flex md:gap-0.5 lg:grid lg:grid-cols-2">
+        {pictures.map(({ path, width, height, text }, at) => (
+          <li
+            key={path}
+            className="w-full shrink-0 snap-start bg-tile md:w-[calc(50%-1px)] md:only:w-full lg:w-auto lg:only:col-span-2"
+          >
+            <Image
+              src={path}
+              width={width}
+              height={height}
+              alt={text}
+              {...(inMainLanguage.includes(`/colour/pictures/${at}/text`) && {
+                lang: mainLanguage,
+                dir: languages[mainLanguage].dir,
+              })}
+              sizes={
+                isOnly ? '(min-width: 64rem) 60vw, 100vw' : '(min-width: 64rem) 30vw, (min-width: 48rem) 50vw, 100vw'
+              }
+              loading={at === 0 ? 'eager' : 'lazy'}
+              fetchPriority={at === 0 ? 'high' : undefined}
+              className="size-full object-contain"
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

@@ -191,6 +191,8 @@ describe(
       for (const [screen, width, file] of [
         [{ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, ...phone }, 360, 800],
         [{ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, ...phone }, 390, 1200],
+        // A tablet shows two beside each other.
+        [{ viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, ...phone }, 409, 1200],
         [{ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, 432, 1200],
         [{ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 2 }, 768, 1600],
       ]) {
@@ -222,13 +224,35 @@ describe(
           pictures.evaluateAll((all) => all.map((image) => Math.round(image.getBoundingClientRect().x)))
         assert.deepEqual(await places(), [0, side * 390, side * 780])
         // A push of a little more than half of the way: it stops at the whole picture.
-        await pictures.first().evaluate((image, by) => image.closest('ul').scrollBy({ left: by }), side * 230)
+        await pictures.first().evaluate((image, by) => image.closest('[role=group]').scrollBy({ left: by }), side * 230)
         for (let tries = 0; tries < 100 && (await places())[1] !== 0; tries += 1) await sleep(100)
         assert.deepEqual(await places(), [side * -390, 0, side * 390])
         const wide = await pictures.first().evaluate((image) => image.ownerDocument.documentElement.scrollWidth)
         assert.equal(wide, 390)
         await close()
       }
+    })
+
+    test('the keyboard stands on the row of pictures, and an arrow leads to the next one', async () => {
+      for (const [home, name, key] of [
+        ['/gb/en', 'Product pictures', 'ArrowRight'],
+        ['/tn/ar', 'صور المنتج', 'ArrowLeft'],
+      ]) {
+        const { pictures, close } = await lookAt(`${home}${navy}`, { viewport: { width: 390, height: 844 } })
+        const page = pictures.page()
+        const row = page.getByRole('group', { name })
+        assert.equal(await row.getAttribute('tabindex', { timeout: 10_000 }), '0')
+        await row.focus()
+        await page.keyboard.press(key)
+        const next = () => pictures.nth(1).evaluate((image) => Math.round(image.getBoundingClientRect().x))
+        for (let tries = 0; tries < 100 && (await next()) !== 0; tries += 1) await sleep(100)
+        assert.equal(await next(), 0, home)
+        await close()
+      }
+      // One picture alone does not move, so the keyboard does not stop there.
+      const { pictures, close } = await lookAt(`/gb/en${sand}`, { viewport: { width: 390, height: 844 } })
+      assert.equal(await pictures.page().getByRole('group', { name: 'Product pictures' }).count(), 0)
+      await close()
     })
   },
 )

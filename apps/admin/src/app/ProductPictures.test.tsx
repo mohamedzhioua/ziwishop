@@ -1,6 +1,13 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { AdminProduct, CategoryList, ProblemDetails, SizeList, WrongField } from '@ziwishop/api-client'
+import type {
+  AdminProduct,
+  AdminProductList,
+  CategoryList,
+  ProblemDetails,
+  SizeList,
+  WrongField,
+} from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { chosenFile } from '../../../api/test/support/chosen-file.mjs'
@@ -35,6 +42,7 @@ const colour = (name: string, ...pictures: Picture[]): AdminProduct['colours'][n
 /** What the API holds now. */
 let stored: AdminProduct
 const readProduct = vi.fn<() => Promise<Response>>()
+const readList = vi.fn<() => Promise<Response>>()
 const saveProduct = vi.fn<(sent: { colours: object[] }) => Promise<Response>>()
 const sendPicture = vi.fn<(colourId: string, type: string | null, signal: AbortSignal) => Promise<Response>>()
 const takeAway = vi.fn<(id: string) => Promise<Response>>()
@@ -95,8 +103,14 @@ beforeEach(() => {
     mainLanguage: 'en',
   }
   readProduct.mockImplementation(() => Promise.resolve(Response.json(stored)))
+  readList.mockImplementation(() => {
+    const products = [{ id: stored.id, state: stored.state, texts: stored.texts, colours: [] }]
+    const list: AdminProductList = { products, page: 1, size: 24, total: 1, mainLanguage: 'en' }
+    return Promise.resolve(Response.json(list))
+  })
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
+    if (pathname === '/api/admin/products') return readList()
     if (pathname === '/api/admin/sizes') return Response.json({ sizes: [] } satisfies SizeList)
     if (pathname === '/api/admin/categories') {
       return Response.json({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
@@ -127,7 +141,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   localStorage.clear()
-  for (const mock of [readProduct, saveProduct, sendPicture, takeAway]) mock.mockReset()
+  for (const mock of [readProduct, readList, saveProduct, sendPicture, takeAway]) mock.mockReset()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -457,6 +471,33 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
     expect(part().queryByText(t('FieldCode.too-long'))).toBeNull()
     expect(field).toBe(document.activeElement)
     expect(field.value).toHaveLength(500)
+  })
+
+  test.each(['comes', 'goes'])('make the list forget the word that held before, when one %s', async (way) => {
+    await openKaftan()
+    const toTheList = () =>
+      fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: t('Menu.products') }))
+    toTheList()
+    fireEvent.click(await screen.findByRole('link', { name: reader === 'ar' ? 'قفطان' : 'Kaftan' }))
+    await screen.findByRole('group', { name: t('Colours.title') })
+    if (way === 'comes') {
+      sendPicture.mockImplementation(() => Promise.resolve(keep('new')))
+      choose(['new.jpg'])
+      await reads(t('Pictures.added', { added: 1, total: 1 }))
+    } else {
+      takeAway.mockImplementation(() => {
+        hold(picture('one'))
+        return Promise.resolve(new Response(null, { status: 204 }))
+      })
+      press(t('Pictures.takeAway', { place: 2 }))
+      fireEvent.click(await screen.findByRole('button', { name: t('Pictures.confirm') }))
+      await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    }
+
+    readList.mockImplementation(() => new Promise(() => {}))
+    toTheList()
+    await screen.findByRole('heading', { level: 1, name: t('Menu.products') })
+    expect(screen.queryByRole('table')).toBeNull()
   })
 
   describe('and one that is taken away', () => {
