@@ -23,8 +23,12 @@ Do not end a message with "shall I go on?".
    branch, wherever its folder is. Read it, finish it, bring it in, and build none of its slices a second time. When its
    files change while you look, another session is building there: say so and leave it. The same for a stash and for every
    other folder.
-5. **Now, before you open the code, write to the owner,** in at most five lines: the plan and its branch, the next slices and which of them run side by side, what waits for the
-   owner, and whether the note is there. Then start, without waiting for an answer.
+5. **Now write this to the owner, before you open one file of the code:**
+
+   > Plan and branch: … · Next slices: … · Side by side: … · Waits for you: … · Your note: there, or not
+
+   Then start, without waiting for an answer. **Read only what the next slice touches,** and do not run the whole check
+   first: the commit that you start from has passed it. The first thing that you write is the slice's failing test.
 
 **What makes a tool ask comes first,** while the owner is still there: the yes to a plan that is ready, and the packages and
 settings that the approved plan names for the next slices. That plan is the owner's yes for everything it names.
@@ -47,8 +51,8 @@ When `Approved:` is empty, get the plan ready, best while the plan before it is 
 A **lane** is a second copy of the project in which one helper builds one slice, or only its admin half or its shop half.
 
 1. For each of the next three or four slices, write down the files it will change and the slice it needs.
-2. Side by side go only slices that share no file and do not need each other. All others go one after the other. For one slice
-   alone make no lane: build it yourself.
+2. Side by side go only slices that share no file and do not need each other. All others go one after the other. For one
+   slice alone make no lane: build it yourself.
 3. **What several lanes need goes in first, and you do it:** tables, the API with its contract, packages, the names of new
    parts in `docs/architecture/`, new words in `GLOSSARY.md`. After that at most one lane changes tables or packages.
    **Write each lane into the handoff:** its folder, its slice, and the commit it started from.
@@ -56,17 +60,19 @@ A **lane** is a second copy of the project in which one helper builds one slice,
 5. At most three helpers at the same time, readers counted, unless the owner's note names another number.
 
 A lane is made once and used again. It has no branch: the work check accepts a changed test only on the plan's own branch, or
-where no branch is open. The packages come by themselves with the first `pnpm run`.
+where no branch is open. Its first command is `pnpm run secrets`: that brings the packages of all apps. A first command with
+`--filter` brings only those of one app, and later checks fail for no reason of yours.
 
 - The first time: `git worktree add --detach .claude/worktrees/lane-1 BRANCH`, also `lane-2` and `lane-3`.
 - Every later time: `git -C .claude/worktrees/lane-1 switch --detach BRANCH`.
-- For a small wish that arrives meanwhile, a lane with a branch of its own: `git -C .claude/worktrees/lane-3 switch -c NAME origin/main`.
-  A wish about something that the plan is just building goes into the plan instead.
+- For a small wish that arrives meanwhile, a lane with a branch of its own:
+  `git -C .claude/worktrees/lane-3 switch -c NAME origin/main`. A wish about something that the plan is just building goes into
+  the plan instead.
 
 A helper starts from what you write, so give it: the plan and the number of the slice, the whole path of its lane, the files
-it may change, part 4 of this page, and what to hand back (the commit, what it ran and what that printed, which shared page is
-no longer true, what surprised it). It works only in its lane, never pushes and starts no helper. Each of its commands begins
-with `cd` into the lane, because its shell starts in the main folder again every time.
+it may change, part 4 of this page, and what to hand back (the commit, what it ran and what that printed, which shared page
+is no longer true, what surprised it). It works only in its lane, never pushes and starts no helper. Each of its commands
+begins with `cd` into the lane, because its shell starts in the main folder again every time.
 
 **One at a time, and only you, in the main folder:** `pnpm verify`, the running apps with their fixed ports, the pictures of
 the screens, the database that people fill in. **The tests of an app and the build of the shop front take turns as well:**
@@ -90,7 +96,8 @@ format need no turn. Push only while no lane runs tests, because the hook runs t
 2. Never merge by hand what a script writes. Write it again: `pnpm run map` for the index and the code map, the commands
    under "After an API change" in `AGENTS.md` for the contract and its client.
 3. **When a lane changed tables,** keep its schema file and take its migration away. Write the two files again and plan the
-   migration from the newest one that is in the branch now (`docs/how-to/change-a-table.md`, steps 3 to 5). Then the next lane.
+   migration from the newest one that is in the branch now (`docs/how-to/change-a-table.md`, steps 3 to 5). Then the next
+   lane.
 4. Run `pnpm verify` once on the joined work. Lanes that are green alone can be red together. Repair that before a new lane
    starts.
 5. Only you write the plan, the handoff, the pages that all parts share, and a test that grows with every slice. Tick what is
@@ -109,8 +116,9 @@ When the plan says that a pull request is due, or when every slice is built:
    reader see the repairs once.
 4. Push, open the pull request, and merge it with a merge commit when the check on GitHub is green. All three are "Ask first"
    unless the note hands them over.
-5. At the end of the plan: the proof, the move to `work/plans/done/` and the handoff (`track-work`), then the `release` skill.
-   Go on with the next plan. It is merged only after that release, because a release takes everything that is on `main`.
+5. At the end of the plan: the proof, the move to `work/plans/done/` and the handoff (`track-work`), then the `release`
+   skill. Go on with the next plan. It is merged only after that release, because a release takes everything that is on
+   `main`.
 
 ## 7. Stops
 
