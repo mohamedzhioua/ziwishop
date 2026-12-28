@@ -55,8 +55,7 @@ The admin has no sign-in yet. Do not put it on the internet.
 ## Asking for work
 
 Say what you want in your own words. Small work becomes a ticket. Big work becomes a plan in `work/plans/active/`, and it
-waits until the owner has written his name and a date after its `Approved:` line. [How work moves](work/README.md) has the
-rest.
+waits for the owner's yes, which stands with its date after `Approved:`. [How work moves](work/README.md) has the rest.
 
 ## Where to read
 

@@ -30,7 +30,8 @@ One piece of work has one file. A ticket that turns out to be big becomes a plan
 3. **A plan waits for the owner's own yes in its `Approved:` line.** Nothing of it is built before. An agent never fills it by
    itself: it writes there only what the owner said, in the chat or in the private note, and the guard asks once more.
 4. The branch has the name of the file. Each commit ends with a line such as `Work: plan-08`.
-5. A plan is built slice by slice. Each slice ends with `pnpm verify` green.
+5. A plan is built slice by slice. Each slice ends with `pnpm verify` green; in a lane with the checks of its app, and
+   `pnpm verify` runs after the join.
 6. When everything passes, the proof goes into the file and the file goes to `done/`. A check refuses `done/` without a
    proof, or a need without its test.
 7. At the end of every session the handoff is written again.

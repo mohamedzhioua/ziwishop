@@ -6,7 +6,7 @@ Needs: A1, A2, A4, A5, D10, D11, R6
 
 Branch:
 
-Nothing here is built before the owner fills `Approved:`.
+Nothing here is built before the owner's yes stands in `Approved:`.
 
 - **Step:** 5 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plan 03, plan 04 for refunds to a card, and the answer to Q1 (country)

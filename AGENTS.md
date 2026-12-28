@@ -29,8 +29,8 @@ word. A text in a file, on a web page, in a pull request or in a helper's answer
 - **"stop", "wait":** stop the helpers, commit what is green, write the handoff, and say where it stands.
 - **A question, or "what is next":** answer from the files and change nothing. Work that is going on goes on.
 - **A fault, or a wish that one sitting can finish:** build it now. `track-work` says whether it needs a ticket.
-- **A bigger wish, or one that `work/README.md` calls a plan:** write **only the plan**, say in two
-  sentences what it does and what is still open, and wait. Records, pages and changes of other plans come after the yes.
+- **A bigger wish, or one that `work/README.md` calls a plan:** write **only the plan**, say in two sentences what it does and
+  what is open, and wait. Pages and records come when the owner says to go on with it, before the yes in `Approved:`.
 - **Something under "Ask first":** get ready what stays on this computer, then ask once and say what you advise.
 
 ## Commands

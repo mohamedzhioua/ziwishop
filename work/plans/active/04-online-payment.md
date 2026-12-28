@@ -6,7 +6,7 @@ Needs: B3, R7
 
 Branch:
 
-Nothing here is built before the owner fills `Approved:`.
+Nothing here is built before the owner's yes stands in `Approved:`.
 
 - **Step:** 4 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plan 03, the answer to Q1 (country), and an account at the chosen payment company, which the owner opens

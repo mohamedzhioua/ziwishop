@@ -22,7 +22,8 @@ Do not end a message with "shall I go on?".
    plan's branch lacks. A lane is each copy in `git worktree list` that has no branch and starts from a commit of the plan's
    branch, wherever its folder is. Read it, finish it, bring it in, and build none of its slices a second time. When its
    files change while you look, another session is building there: say so and leave it. The same for a stash and for every
-   other folder.
+   other folder. In a lane outside this project's folder the guard lets you write nothing: bring in its commits, and name to
+   the owner what is not committed there.
 5. **Now write this to the owner, before you open one file of the code:**
 
    > Plan and branch: … · Next slices: … · Side by side: … · Waits for you: … · Your note: there, or not
@@ -42,9 +43,10 @@ When `Approved:` is empty, get the plan ready, best while the plan before it is 
 2. Let a **fresh reader** go through it against the code: a helper that starts from the files alone and has not seen your
    conversation. Correct what is true, and say in the plan's log what changed.
 3. Tell the owner in two sentences what the plan does. Write the yes after `Approved:` in the owner's own words, from the
-   chat or from the note, with the date. Without such words, ask. The guard asks the owner once more at that moment. Where no
-   guard runs, as in Codex, ask before you write.
-4. Then make the plan's branch (`track-work`, "Work starts"). The work check refuses that branch before the yes.
+   chat or from the note, with the date. Words that the owner gave for this plan before count, while it still does what those
+   two sentences said. Without such words, ask. The guard asks the owner once more at that moment. Where no guard runs, as in
+   Codex, ask before you write.
+4. Fill `Branch:` in the same edit, or the work check refuses every commit. Make the branch from a commit that holds the yes.
 
 ## 3. What runs side by side
 
@@ -66,19 +68,23 @@ where no branch is open. Its first command is `pnpm run secrets`: that brings th
 - The first time: `git worktree add --detach .claude/worktrees/lane-1 BRANCH`, also `lane-2` and `lane-3`.
 - Every later time: `git -C .claude/worktrees/lane-1 switch --detach BRANCH`.
 - For a small wish that arrives meanwhile, a lane with a branch of its own:
-  `git -C .claude/worktrees/lane-3 switch -c NAME origin/main`. A wish about something that the plan is just building goes into
-  the plan instead.
+  `git -C .claude/worktrees/lane-3 switch --no-track -c NAME origin/main`, or when that lane is not there yet
+  `git worktree add --no-track -b NAME .claude/worktrees/lane-3 origin/main`. Its push is `git push -u origin NAME`. A wish
+  about something that the plan is just building goes into the plan instead.
 
 A helper starts from what you write, so give it: the plan and the number of the slice, the whole path of its lane, the files
 it may change, part 4 of this page, and what to hand back (the commit, what it ran and what that printed, which shared page
-is no longer true, what surprised it). It works only in its lane, never pushes and starts no helper. Each of its commands
-begins with `cd` into the lane, because its shell starts in the main folder again every time.
+is no longer true, what surprised it). It works only in its lane, never pushes and starts no helper. **It changes nothing
+that stands under "Ask first" in `AGENTS.md`:** in a lane no tool asks for most of it. Each of its commands begins with `cd`
+into the lane, because its shell starts in the main folder again every time.
 
 **One at a time, and only you, in the main folder:** `pnpm verify`, the running apps with their fixed ports, the pictures of
 the screens, the database that people fill in. **The tests of an app and the build of the shop front take turns as well:**
 each uses the whole computer, and beside another one tests go red for their time alone. So every lane, and you, start them
-with `node .agents/skills/build-next/scripts/turn.mjs pnpm …`, which waits until it is free. One test file, types, lint and
-format need no turn. Push only while no lane runs tests, because the hook runs the whole check.
+with `node .agents/skills/build-next/scripts/turn.mjs` in front, which waits until it is free. It takes `pnpm verify`,
+`pnpm run test` and `pnpm run build`, the last two also with `--filter`, and nothing else. Start it in the background: the
+wait can be long. One test file, types, lint and format need no turn. **A push runs the whole check without a turn:** let the
+lanes finish their tests before it, and start no new ones until it is through.
 
 ## 4. One slice
 
@@ -98,8 +104,8 @@ format need no turn. Push only while no lane runs tests, because the hook runs t
 3. **When a lane changed tables,** keep its schema file and take its migration away. Write the two files again and plan the
    migration from the newest one that is in the branch now (`docs/how-to/change-a-table.md`, steps 3 to 5). Then the next
    lane.
-4. Run `pnpm verify` once on the joined work. Lanes that are green alone can be red together. Repair that before a new lane
-   starts.
+4. Run `pnpm verify` once on the joined work, in its turn (part 3). Lanes that are green alone can be red together. Repair
+   that before a new lane starts.
 5. Only you write the plan, the handoff, the pages that all parts share, and a test that grows with every slice. Tick what is
    true now, and add one line for each slice to the log: the date, what was decided, what was a surprise. Commit.
 
@@ -109,7 +115,9 @@ When the plan says that a pull request is due, or when every slice is built:
 
 1. When `origin/main` has moved, bring it in. Both sides change `work/HANDOFF.md`, and in a merge with a conflict the work
    check refuses what `main` changed. So first put that file back to what the branch started from
-   (`git merge-base HEAD origin/main` names the commit), commit it, and then merge.
+   (`git merge-base HEAD origin/main` names the commit), commit it, and then merge. **After the merge write the handoff
+   again, with the lanes.** Do the same with every other file that both sides changed: `work/INDEX.md` comes from
+   `pnpm run map`, and a line in a list is added again by hand.
 2. A fresh reader goes through the whole difference to `main`, against the plan: what is missing, what did nobody ask for,
    what would break. No remarks on style. Meanwhile the lanes go on; bring them in after the merge.
 3. Look at each finding in the code before you act on it. Repair what is true in one round, run `pnpm verify`, and let the

@@ -6,7 +6,7 @@ Needs: S1, S2, S4, S5, S6, S10, S17, S18, S20, B6, B7, D12, D13, D15, D16, D20, 
 
 Branch:
 
-Nothing here is built before the owner fills `Approved:`.
+Nothing here is built before the owner's yes stands in `Approved:`.
 
 - **Step:** 6 of [the roadmap](../../ROADMAP.md)
 - **Needs first:** plan 03, and the answer to Q1 (country)
