@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common'
 import { Database, type Transaction } from '../../database/database.js'
 import type { Language } from '../../languages.js'
+import type { PricingService } from '../pricing/pricing.service.js'
 
 type NewTexts = { language: Language; name: string | null }[]
 type ProductTexts = { language: Language; name: string | null; description: string | null }[]
+type Priced = ReturnType<PricingService['variantsWithPrice']>
+type Products = Database['client']['orm']['public']['Product']
 
 /** The only code that reads or writes the tables of products, colours, sizes and variants. */
 @Injectable()
@@ -177,25 +180,74 @@ export class CatalogueRepository {
       .first()
   }
 
-  /** Every product with what decides whether the shop shows it, the newest first. Or only those in one of these categories. */
-  async outline(categoryIds?: string[]) {
-    return await this.database.client.orm.public.Product.select('id', 'isShown')
-      .include('colours', (colour) =>
-        colour.select('id', 'address').include('variants', (variant) => variant.select('id', 'forSale')),
-      )
+  /**
+   * One page of the products that the shop shows, and how many there are on all pages. The one that was first shown last comes
+   * first. `priced` are the variants with a price in the currency that is asked for.
+   */
+  async shopPage(priced: Priced, page: number, size: number, categoryIds?: string[]) {
+    const inShop = this.database.client.orm.public.Product.where({ isShown: true })
+      .where((product, { fns }) => {
+        const own = this.sellable(priced).where((colour, fns) => fns.eq(colour.product_id, product.id))
+        // `offset(0)` changes no answer, here and in `sellable`. With it PostgreSQL looks at one product after the other and
+        // stops at its first size, instead of reading every price of the shop. Without the one in `sellable` a page takes
+        // many seconds while PostgreSQL knows nothing of the tables yet, as after a backup is put back.
+        return fns.exists(own.offset(0))
+      })
       .with(
         (products) =>
           categoryIds && products.where(({ categories }) => categories.some((row) => row.categoryId.in(categoryIds))),
       )
-      .orderBy((product) => product.id.desc())
-      .all()
+    const newest = inShop.orderBy([(product) => product.firstShownAt.desc(), (product) => product.id.desc()])
+    return await this.cut(newest, page, size)
   }
 
-  /** The products with these ids and all that belongs to them, the newest first. */
-  async products(ids: string[]) {
-    return await this.whole()
+  /** The address of every colour that the shop shows, each once. `priced` as in `shopPage`. */
+  async shopAddresses(priced: Priced): Promise<string[]> {
+    const { product } = this.database.client.sql.public
+    const shown = product.select('id').where((product, fns) => fns.eq(product.is_shown, true))
+    const inShop = this.sellable(priced).where((colour, fns) => fns.in(colour.product_id, shown))
+    return (await this.database.client.query(inShop.build())).map(({ address }) => address!)
+  }
+
+  /**
+   * The colours that miss nothing: what `whatIsMissing` and `isInShop` of the service say of one colour, as a question to the
+   * database. The product must be shown as well. What the shop asks of a colour from now on goes into both, and into `WAYS`
+   * of `test/shop-products.test.ts`, which sees it when the two do not say the same.
+   */
+  private sellable(priced: Priced) {
+    const { colour, variant } = this.database.client.sql.public
+    return colour.select('address').where((colour, fns) => {
+      const forSale = variant
+        .select('id')
+        .where((variant, fns) =>
+          fns.and(fns.eq(variant.colour_id, colour.id), fns.eq(variant.for_sale, true), fns.in(variant.id, priced)),
+        )
+        .offset(0)
+      return fns.and(fns.ne(colour.address, null), fns.exists(forSale))
+    })
+  }
+
+  /** One page of all products, the newest first, and how many there are. */
+  async adminPage(page: number, size: number) {
+    const { Product } = this.database.client.orm.public
+    return await this.cut(
+      Product.orderBy((product) => product.id.desc()),
+      page,
+      size,
+    )
+  }
+
+  /** First the ids of one page, then these products with all that belongs to them, in the same order. */
+  private async cut(sorted: Products, page: number, size: number) {
+    const { total } = await sorted.aggregate((all) => ({ total: all.count() }))
+    // Prisma takes no larger number. A page that far away is empty in any case.
+    const before = Math.min((page - 1) * size, Number.MAX_SAFE_INTEGER)
+    const ids = (await sorted.select('id').offset(before).limit(size).all()).map(({ id }) => id)
+    if (ids.length === 0) return { total, products: [] }
+    const products = await this.whole()
       .where((product) => product.id.in(ids))
       .all()
+    return { total, products: products.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)) }
   }
 
   /** The product that has a colour at this address, and all that belongs to it. */
@@ -221,9 +273,8 @@ export class CatalogueRepository {
           )
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
-      .orderBy((product) => product.id.desc())
   }
 }
 
-export type WholeProduct = Awaited<ReturnType<CatalogueRepository['products']>>[number]
+export type WholeProduct = NonNullable<Awaited<ReturnType<CatalogueRepository['productAt']>>>
 export type StoredProduct = NonNullable<Awaited<ReturnType<CatalogueRepository['product']>>>

@@ -16,6 +16,7 @@ import type {
   PricedColour,
   ProductState,
   ProductText,
+  ShopAddresses,
   ShopColour,
   ShopProduct,
   ShopProductList,
@@ -77,8 +78,8 @@ export class CatalogueService {
   // ---- What the shop and the admin are shown ----
 
   /**
-   * The products with a colour that the shop of a country shows at `moment`, in one language. Or only those in one of these
-   * categories.
+   * One page of the products with a colour that the shop of a country shows at `moment`, in one language. Or only of those in
+   * one of these categories.
    */
   async shopList(
     country: Country,
@@ -88,13 +89,14 @@ export class CatalogueService {
     moment: Date,
     categoryIds?: string[],
   ): Promise<ShopProductList> {
-    const prices = await this.pricing.pricesAt(COUNTRIES[country].currency, moment)
-    const shown = (await this.catalogue.outline(categoryIds)).filter((product) =>
-      product.colours.some((colour) => isInShop(product, colour, prices)),
-    )
-    const ids = shown.slice((page - 1) * size, page * size).map(({ id }) => id)
+    const { currency } = COUNTRIES[country]
+    const priced = this.pricing.variantsWithPrice(currency, moment)
+    const cut = await this.catalogue.shopPage(priced, page, size, categoryIds)
+    const prices = await this.pricing.pricesAt(currency, moment, variantIds(cut.products))
+    // Somebody may have hidden a product since the page was cut.
+    const shown = cut.products.filter((product) => coloursInShop(product, prices).length > 0)
     const text = new TextsIn(language)
-    const products = (ids.length === 0 ? [] : await this.catalogue.products(ids)).map((product, at) => ({
+    const products = shown.map((product, at) => ({
       name: text.required(product.texts, 'name', `/products/${at}/name`),
       colours: coloursInShop(product, prices).map((colour, place) => ({
         address: colour.address,
@@ -102,7 +104,22 @@ export class CatalogueService {
         ...priceOf(colour, prices),
       })),
     }))
-    return { page, size, total: shown.length, products, mainLanguage: MAIN_LANGUAGE, inMainLanguage: text.missing }
+    return { page, size, total: cut.total, products, mainLanguage: MAIN_LANGUAGE, inMainLanguage: text.missing }
+  }
+
+  /** Every address of a colour in the shop at `moment`, each once, with the countries that sell it. */
+  async shopAddresses(moment: Date): Promise<ShopAddresses> {
+    const countries = Object.keys(COUNTRIES) as Country[]
+    const sold = await Promise.all(
+      countries.map((country) =>
+        this.catalogue.shopAddresses(this.pricing.variantsWithPrice(COUNTRIES[country].currency, moment)),
+      ),
+    )
+    const soldIn = new Map<string, Country[]>()
+    for (const [at, addresses] of sold.entries()) {
+      for (const address of addresses) soldIn.set(address, [...(soldIn.get(address) ?? []), countries[at]!])
+    }
+    return { colours: [...soldIn].map(([address, countries]) => ({ address, countries })) }
   }
 
   /** The same of the products in one category, also of those that are only in one below it. Null: none has this address. */
@@ -158,11 +175,9 @@ export class CatalogueService {
 
   /** Every product, also one that is not in the shop, with its texts in all languages. */
   async adminList(page: number, size: number, moment: Date): Promise<AdminProductList> {
-    const all = await this.catalogue.outline()
-    const ids = all.slice((page - 1) * size, page * size).map(({ id }) => id)
-    const whole = ids.length === 0 ? [] : await this.catalogue.products(ids)
-    const prices = await this.pricing.pricesInEachCurrency(moment, variantIds(whole))
-    const products = whole.map((product) => ({
+    const cut = await this.catalogue.adminPage(page, size)
+    const prices = await this.pricing.pricesInEachCurrency(moment, variantIds(cut.products))
+    const products = cut.products.map((product) => ({
       id: product.id,
       state: stateOf(product),
       texts: inAllLanguages(product.texts),
@@ -179,7 +194,7 @@ export class CatalogueService {
         })),
       })),
     }))
-    return { page, size, total: all.length, products, mainLanguage: MAIN_LANGUAGE }
+    return { page, size, total: cut.total, products, mainLanguage: MAIN_LANGUAGE }
   }
 
   /** One product with what its page in the admin shows and saves. Null: none has this id. */
@@ -564,7 +579,10 @@ function whatIsMissing(colour: Sellable, prices: ReadonlyMap<string, unknown>): 
   return missing
 }
 
-/** The one place that says what the shop shows: a colour that misses nothing, of a product that staff have shown. */
+/**
+ * The one place that says what the shop shows: a colour that misses nothing, of a product that staff have shown. A list is cut
+ * into pages in the database, so `sellable` in the repository asks there for the same as this and `whatIsMissing`.
+ */
 const isInShop = <Colour extends Sellable & { address: string | null }>(
   product: { isShown: boolean },
   colour: Colour,

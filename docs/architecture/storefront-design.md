@@ -58,10 +58,10 @@ page reads the cookie, so a link shows everybody the same. Without a script the 
 | `/FR/fr`, `/fr/fr/`               | It is led to `/fr/fr`                                                                           |
 | `/en/products/x`, `/none`         | No country: 404, in all three languages, with the nine links                                    |
 
-**The list for search engines** names a product only in the countries that sell it. One such file may have 50,000 addresses
-and 50 MB. A colour that is sold everywhere has nine addresses and takes about 11 KB, or 16 KB when they are in Arabic
-letters. So the list is full at about 4,900 colours, or at 3,300 with Arabic addresses. Then it must be cut into several
-files.
+**The list for search engines** names a product only in the countries that sell it. It asks the API one question,
+`/api/shop/addresses`, which gives each address with these countries. One such file may have 50,000 addresses and 50 MB. A
+colour that is sold everywhere has nine addresses and takes about 11 KB, or 16 KB when they are in Arabic letters. So the
+list is full at about 4,900 colours, or at 3,300 with Arabic addresses. Then it must be cut into several files.
 
 ## 3. From the question to the page
 

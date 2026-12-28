@@ -141,6 +141,23 @@
         "tags": ["ShopPictures"]
       }
     },
+    "/api/shop/addresses": {
+      "get": {
+        "operationId": "ShopAddresses_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every address that search engines may read, in one answer.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopAddresses" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopAddresses"]
+      }
+    },
     "/api/admin/products": {
       "get": {
         "operationId": "AdminProducts_list",
@@ -1213,7 +1230,7 @@
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           },
           "products": {
-            "description": "The newest first.",
+            "description": "The one that was first shown last comes first.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/ShopListedProduct" }
           },
@@ -1375,6 +1392,29 @@
           "mainLanguage",
           "inMainLanguage"
         ]
+      },
+      "SoldColour": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "merino-crew-neck-navy" },
+          "countries": {
+            "type": "array",
+            "description": "The countries that sell it.",
+            "items": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          }
+        },
+        "required": ["address", "countries"]
+      },
+      "ShopAddresses": {
+        "type": "object",
+        "properties": {
+          "colours": {
+            "description": "Every colour that a country sells, each once.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SoldColour" }
+          }
+        },
+        "required": ["colours"]
       },
       "ProductState": {
         "type": "string",

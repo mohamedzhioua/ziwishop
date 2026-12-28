@@ -65,7 +65,7 @@ export type ShopProductList = {
    */
   mainLanguage: Language
   /**
-   * The newest first.
+   * The one that was first shown last comes first.
    */
   products: Array<ShopListedProduct>
   /**
@@ -182,6 +182,21 @@ export type ShopProduct = {
    * The paths of the texts that are missing in the language asked for. They came from the main language.
    */
   inMainLanguage: Array<string>
+}
+
+export type SoldColour = {
+  address: string
+  /**
+   * The countries that sell it.
+   */
+  countries: Array<'tn' | 'fr' | 'gb'>
+}
+
+export type ShopAddresses = {
+  /**
+   * Every colour that a country sells, each once.
+   */
+  colours: Array<SoldColour>
 }
 
 /**
@@ -756,6 +771,31 @@ export type ShopPicturesFileResponses = {
 }
 
 export type ShopPicturesFileResponse = ShopPicturesFileResponses[keyof ShopPicturesFileResponses]
+
+export type ShopAddressesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/shop/addresses'
+}
+
+export type ShopAddressesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopAddressesListError = ShopAddressesListErrors[keyof ShopAddressesListErrors]
+
+export type ShopAddressesListResponses = {
+  /**
+   * Every address that search engines may read, in one answer.
+   */
+  200: ShopAddresses
+}
+
+export type ShopAddressesListResponse = ShopAddressesListResponses[keyof ShopAddressesListResponses]
 
 export type AdminProductsListData = {
   body?: never

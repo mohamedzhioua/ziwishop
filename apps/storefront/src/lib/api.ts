@@ -1,8 +1,8 @@
-import { createClient, shopProductsList, shopProductsOne } from '@ziwishop/api-client'
+import { createClient, shopAddressesList, shopProductsOne } from '@ziwishop/api-client'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { countries, placeOf, type Country, type Locale } from '@/i18n/routing'
+import { placeOf, type Locale } from '@/i18n/routing'
 
 /** The one connection to the API. The address is read when the server starts, not at the build. */
 const client = createClient({
@@ -39,16 +39,9 @@ const askProduct = cache(async (address: string, locale: Locale) => {
 /** The product in the colour that has this address. Leads to the page "not found" when there is none. */
 export const readProduct = (address: string, locale: Locale) => askProduct(readable(address), locale)
 
-/** The address of every colour that a country's shop has. It is the same in all languages. */
-export async function readAddresses(country: Country): Promise<string[]> {
-  const addresses: string[] = []
-  for (let page = 1, last = 1; page <= last; page += 1) {
-    const query = { country, language: countries[country][0], page, size: 100 }
-    const { data, error } = await shopProductsList({ client, query })
-    if (!data) throw new Error('The API gave no list of products.', { cause: error })
-    addresses.push(...data.products.flatMap(({ colours }) => colours.map(({ address }) => address)))
-    last = Math.ceil(data.total / data.size)
-  }
-  // Between two pages somebody may have added a product, and the last colour of one page is then the first of the next.
-  return [...new Set(addresses)]
+/** The address of every colour in the shop, each once, with the countries that sell it. It is the same in all languages. */
+export async function readAddresses() {
+  const { data, error } = await shopAddressesList({ client })
+  if (!data) throw new Error('The API gave no list of addresses.', { cause: error })
+  return data.colours
 }

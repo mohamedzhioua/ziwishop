@@ -15,6 +15,7 @@ import { FactsRepository } from './facts.repository.js'
 import { PictureStore } from './picture-store.js'
 import { PicturesRepository } from './pictures.repository.js'
 import { PicturesService } from './pictures.service.js'
+import { ShopAddressesController } from './shop-addresses.controller.js'
 import { ShopPicturesController } from './shop-pictures.controller.js'
 import { ShopProductsController } from './shop-products.controller.js'
 import { SizeGuidesRepository } from './size-guides.repository.js'
@@ -25,6 +26,7 @@ import { SizeGuidesService } from './size-guides.service.js'
   controllers: [
     ShopProductsController,
     ShopPicturesController,
+    ShopAddressesController,
     AdminProductsController,
     AdminSizesController,
     AdminCategoriesController,

@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
+import { CatalogueService } from '../src/modules/catalogue/catalogue.service.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
@@ -268,4 +269,186 @@ describe('the shop of each country', { tags: ['database'] }, () => {
     })
     expect(await list('gb')).toMatchObject({ total: 1, products: [{ name: 'Coat', colours: [{ name: 'Navy' }] }] })
   })
+})
+
+const ALL = ['tn', 'fr', 'gb']
+
+interface Way {
+  what: string
+  isShown?: boolean
+  firstShown?: boolean
+  /** The countries that sell each of its colours. */
+  colours: { sold: string[]; address?: false; forSale?: false; currencies?: string[]; fromTomorrow?: true }[]
+}
+
+/**
+ * A product of the shop, and one for each thing that keeps a product or a colour out of it. When the shop asks for one thing
+ * more, it gets its line here: then the cut of the lists and `isInShop` of the service cannot say two things.
+ */
+const WAYS: Way[] = [
+  { what: 'in the shop, in two colours', colours: [{ sold: ALL }, { sold: ALL }] },
+  { what: 'hidden', isShown: false, colours: [{ sold: [] }, { sold: [] }] },
+  { what: 'never shown', isShown: false, firstShown: false, colours: [{ sold: [], address: false }] },
+  { what: 'no colour', colours: [] },
+  { what: 'no size for sale', colours: [{ sold: [], forSale: false }] },
+  { what: 'one colour without a size for sale', colours: [{ sold: [], forSale: false }, { sold: ALL }] },
+  {
+    what: 'two colours that each miss another thing',
+    colours: [
+      { sold: [], forSale: false },
+      { sold: [], address: false },
+    ],
+  },
+  { what: 'no price', colours: [{ sold: [], currencies: [] }] },
+  { what: 'a price from tomorrow on', colours: [{ sold: [], fromTomorrow: true }] },
+  { what: 'a price in pounds alone', colours: [{ sold: ['gb'], currencies: ['GBP'] }] },
+]
+const ROUNDS = 35
+
+// On a database of its own, with more products than one page takes. The ways take turns, so on every page of the shop those
+// that it does not show stand between the others.
+describe('a list with many products', { tags: ['database'] }, () => {
+  const database = useDatabase()
+  let app: NestFastifyApplication
+
+  const products = Array.from({ length: ROUNDS * WAYS.length }, (_, n) => {
+    const { isShown = true, firstShown = true, colours } = WAYS[n % WAYS.length]!
+    return {
+      n,
+      name: `Garment ${n}`,
+      isShown,
+      // Not in the order in which they are written, and some at the same moment.
+      firstShownAt: firstShown ? new Date(Date.UTC(2026, 0, 1 + ((n * 7) % 90))) : null,
+      colours: colours.map(({ address = true, forSale = true, currencies = ['TND', 'EUR', 'GBP'], ...colour }, at) => ({
+        ...colour,
+        address: address ? `garment-${n}-${at}` : null,
+        code: `GARMENT-${n}-${at}`,
+        forSale,
+        currencies,
+      })),
+    }
+  })
+  /** What a country sells, the one that was first shown last at the top, and of two the one that was written last. */
+  const soldIn = (country: string) =>
+    products
+      .filter(({ colours }) => colours.some(({ sold }) => sold.includes(country)))
+      .toSorted((a, b) => b.firstShownAt!.getTime() - a.firstShownAt!.getTime() || b.n - a.n)
+      .map(({ name }) => name)
+
+  beforeAll(async () => {
+    app = await startApp({ DATABASE_URL: database.url })
+    // One statement for all: through the form this takes minutes.
+    await database.pool.query(
+      `WITH sent AS (SELECT * FROM jsonb_to_recordset($1::jsonb)
+              AS p (n int, name text, "isShown" boolean, "firstShownAt" timestamptz, colours jsonb)),
+            p AS MATERIALIZED (SELECT uuidv7() AS id, sent.* FROM (SELECT * FROM sent ORDER BY n) sent),
+            c AS MATERIALIZED (SELECT uuidv7() AS id, uuidv7() AS variant_id, p.id AS product_id, c.* FROM p,
+              jsonb_to_recordset(p.colours)
+              AS c (address text, code text, "forSale" boolean, currencies text[], "fromTomorrow" boolean)),
+            s AS (INSERT INTO size (name, place) VALUES ('M', 1) RETURNING id),
+            ip AS (INSERT INTO product (id, is_shown, first_shown_at) SELECT id, "isShown", "firstShownAt" FROM p),
+            ipt AS (INSERT INTO product_text (product_id, language, name) SELECT id, 'en', name FROM p),
+            ic AS (INSERT INTO colour (id, product_id, address) SELECT id, product_id, address FROM c),
+            ict AS (INSERT INTO colour_text (colour_id, language, name) SELECT id, 'en', 'Navy' FROM c),
+            iv AS (INSERT INTO variant (id, colour_id, size_id, code, for_sale)
+              SELECT c.variant_id, c.id, s.id, c.code, c."forSale" FROM c, s)
+       INSERT INTO price (variant_id, currency, amount, holds_from)
+         SELECT variant_id, currency, 5900, now() + CASE WHEN "fromTomorrow" THEN 1 ELSE -1 END * interval '1 day'
+         FROM c, unnest(currencies) currency`,
+      [JSON.stringify(products)],
+    )
+  })
+  afterAll(() => app.close())
+
+  /** Every page of a list, until one is empty: how many it says there are in all, and the names on each. */
+  const pagesOf = async <Product>(path: string, nameOf: (product: Product) => string) => {
+    const pages: string[][] = []
+    const totals = new Set<number>()
+    for (let page = 1; pages.at(-1)?.length !== 0; page += 1) {
+      const answer = await app.inject(`${path}page=${page}`)
+      expect(answer.statusCode).toBe(200)
+      const list = answer.json<{ total: number; products: Product[] }>()
+      totals.add(list.total)
+      pages.push(list.products.map(nameOf))
+    }
+    return { totals: [...totals], pages: pages.slice(0, -1) }
+  }
+
+  it.each(ALL)(
+    'fills each page of the shop of %s with 24, whatever is not in it, and names each product once',
+    async (country) => {
+      const path = `/api/shop/products?country=${country}&language=en&`
+      const { totals, pages } = await pagesOf(path, ({ name }: { name: string }) => name)
+
+      const sold = soldIn(country)
+      expect(pages.flat()).toEqual(sold)
+      expect(pages.map(({ length }) => length)).toEqual([...pages.slice(1).map(() => 24), sold.length % 24 || 24])
+      expect(totals).toEqual([sold.length])
+      expect(pages.length).toBeGreaterThan(2)
+    },
+  )
+
+  it('cuts a category in the same way', async () => {
+    // The products of every second round. The category stands under another one, and the products are in both.
+    await database.pool.query(
+      `WITH above AS (INSERT INTO category (address, place) VALUES ('women', 1) RETURNING id),
+            below AS (INSERT INTO category (address, place, parent_id) SELECT 'women-shirts', 1, id FROM above RETURNING id)
+       INSERT INTO product_in_category (product_id, category_id)
+         SELECT product_id, category.id FROM product_text, (TABLE above UNION ALL TABLE below) category
+         WHERE substring(name FROM '[0-9]+')::int / ${WAYS.length} % 2 = 0`,
+    )
+    const inIt = soldIn('fr').filter((name) => Math.floor(Number(name.split(' ')[1]) / WAYS.length) % 2 === 0)
+    const page = async (page: number) => {
+      const list = await app.get(CatalogueService).shopCategory('women', 'fr', 'en', page, 24, new Date())
+      return { total: list!.total, names: list!.products.map(({ name }) => name) }
+    }
+
+    expect(await page(1)).toEqual({ total: inIt.length, names: inIt.slice(0, 24) })
+    expect(await page(2)).toEqual({ total: inIt.length, names: inIt.slice(24) })
+    expect(inIt.length).toBeGreaterThan(24)
+  })
+
+  it('names every colour of the shop once at /api/shop/addresses, with the countries that sell it, and no other', async () => {
+    const answer = await app.inject('/api/shop/addresses')
+
+    expect(answer.statusCode).toBe(200)
+    const { colours, ...rest } = answer.json<{ colours: { address: string; countries: string[] }[] }>()
+    expect(rest).toEqual({})
+    const wanted = products.flatMap(({ colours }) =>
+      colours.filter(({ sold }) => sold.length > 0).map(({ address, sold }) => ({ address, countries: sold })),
+    )
+    const byAddress = (a: { address: string | null }, b: { address: string | null }) =>
+      a.address! < b.address! ? -1 : 1
+    expect(colours.toSorted(byAddress)).toEqual(wanted.toSorted(byAddress))
+    expect(colours.length).toBeGreaterThan(100)
+  })
+
+  it('says the same on the page of each colour as in the lists', async () => {
+    const colours = products.slice(0, WAYS.length).flatMap(({ colours }) => colours.filter(({ address }) => address))
+    for (const { address, sold } of colours) {
+      for (const country of ALL) {
+        const { statusCode } = await app.inject(`/api/shop/products/${address}?country=${country}&language=en`)
+        expect([address, country, statusCode]).toEqual([address, country, sold.includes(country) ? 200 : 404])
+      }
+    }
+  })
+
+  it('gives the admin every product, the newest first and each once', async () => {
+    const nameOf = ({ texts }: { texts: { name: string | null }[] }) => texts.at(-1)!.name!
+    const { totals, pages } = await pagesOf('/api/admin/products?', nameOf)
+
+    expect(pages.flat()).toEqual(products.map(({ name }) => name).toReversed())
+    expect(pages.slice(0, -1).every(({ length }) => length === 24)).toBe(true)
+    expect(totals).toEqual([products.length])
+  })
+
+  it.each(['/api/shop/products?country=fr&language=en&', '/api/admin/products?'])(
+    'has an empty page behind the last one, however far: %s',
+    async (path) => {
+      const answer = await app.inject(`${path}size=100&page=${Number.MAX_SAFE_INTEGER}`)
+
+      expect(answer.statusCode).toBe(200)
+      expect(answer.json()).toMatchObject({ products: [] })
+    },
+  )
 })

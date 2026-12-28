@@ -8,7 +8,7 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
 1. The first slice of plan 02 that is not marked "Built" in it. The skill `build-next` says how, also several side by side.
-   Slices 1 to 6, 6a, 6b, 8, 11, 14, 19 and 20 are there. A pull request comes about every four slices, when they are read and
+   Slices 1 to 8, 6a, 6b, 11, 14, 19 and 20 are there. A pull request comes about every four slices, when they are read and
    ready. It is merged as soon as GitHub is green.
 2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
@@ -34,9 +34,8 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 - The tests of the two fronts start the built API, and one opens the built admin and the shop in Chrome or Edge. Build first;
   `pnpm verify` does.
 - The Arabic and French texts are drafts. Nobody who reads them every day has checked them.
-- Each page of the shop's list reads the prices of all products: 1.7 seconds on a laptop with 2,000 products, and 14 lists
-  at once made the API answer 500. The list for search engines asks for all pages, for each country, one after the other: it
-  takes minutes or fails. Slice 7 repairs both.
+- What the shop asks of a colour stands in two places, for one product in the service and for a list in the database. A new
+  condition goes into both: [the catalogue](../apps/api/src/modules/catalogue/README.md) says where.
 - `scripts/guard.mjs` has its own copy of the rule on unfilled forms, and it still knows only `*`. Only the owner opens that
   file.
 

@@ -2648,6 +2648,22 @@
               "indexes": [
                 {
                   "columns": [
+                    {
+                      "direction": "desc",
+                      "name": "first_shown_at"
+                    },
+                    {
+                      "direction": "desc",
+                      "name": "id"
+                    }
+                  ],
+                  "name": "product_first_shown_at_id_idx_6b8b292d",
+                  "prefix": "product_first_shown_at_id_idx",
+                  "unique": false,
+                  "where": "is_shown"
+                },
+                {
+                  "columns": [
                     "size_guide_id"
                   ],
                   "name": "product_size_guide_id_idx_b4a88de8",
@@ -3272,7 +3288,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "131470a457a7d673a36cb9c68392089eab735621483125b7208effa64b243fb5"
+    "storageHash": "ad9522757b9440220bc876b99810af3817370bf4eec3b92fe7ab44a8aef25644"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

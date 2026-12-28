@@ -24,14 +24,13 @@ export class PricingRepository {
   async inForce(
     currency: string | readonly string[],
     moment: Date,
-    variantIds?: string[],
+    variantIds: string[],
     tx?: Transaction,
   ): Promise<PriceRow[]> {
     const { orm } = tx ?? this.database.client
-    return await orm.public.Price.where((price) => {
-      const begun = and(price.currency.in([currency].flat()), price.holdsFrom.lte(moment))
-      return variantIds === undefined ? begun : and(begun, price.variantId.in(variantIds))
-    })
+    return await orm.public.Price.where((price) =>
+      and(price.currency.in([currency].flat()), price.holdsFrom.lte(moment), price.variantId.in(variantIds)),
+    )
       .orderBy([
         (price) => price.variantId.asc(),
         (price) => price.currency.asc(),
@@ -41,5 +40,12 @@ export class PricingRepository {
       .distinctOn('variantId', 'currency')
       .select('variantId', 'amount', 'currency', 'holdsFrom')
       .all()
+  }
+
+  /** The ids of the variants with such a row. This asks nothing yet: it is a part of the question of another module. */
+  begun(currency: string, moment: Date) {
+    return this.database.client.sql.public.price
+      .select('variant_id')
+      .where((price, fns) => fns.and(fns.eq(price.currency, currency), fns.lte(price.holds_from, moment)))
   }
 }

@@ -10,7 +10,7 @@ Shows them to the shop and to the admin.
 - `./catalogue.module.ts`: the module, for `imports`.
 - `./catalogue.service.ts`: `addProduct`, `show` and `addSizes` write inside the transaction of the caller, `newProduct`,
   `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `shopCategory`,
-  `shopProduct`, `adminList`, `adminProduct` and `sizeList` read.
+  `shopProduct`, `shopAddresses`, `adminList`, `adminProduct` and `sizeList` read.
 - `GET /api/admin/facts`: the fibres and the countries that staff choose from. They stand in the code, not in the database.
 - `./pictures.service.ts`: `add` puts the bytes of a picture at the end of a colour, `takeAway` takes one away, `file` gives
   one of its four files.
@@ -50,6 +50,13 @@ Shows them to the shop and to the admin.
 - **`isInShop` is the one place that says what the shop shows:** a colour that has an address and misses nothing, of a
   product that is shown. So a product whose last size is no longer for sale leaves the shop by itself, and comes back by
   itself. The admin sees everything.
+- **A list is cut into pages by the database,** so there the same rule stands a second time, as a question: `sellable` in
+  `catalogue.repository.ts`, and beside it that the product is shown. **What the shop asks of a colour from now on, such as a
+  picture, goes into three places:** `whatIsMissing`, `sellable`, and a line of `WAYS` in `test/shop-products.test.ts`. That
+  test asks the lists, the addresses and the page of each colour, and fails when they do not say the same.
+- What only chooses among the products of the shop, such as a category, is a condition on the product in `shopPage`: the page
+  and the total then follow. What only marks a product that is shown anyway, such as "sold out", belongs to neither. It is
+  worked out for the products of the page, after the cut.
 - **The shop of a country asks with the prices in its own currency** (decision 0032). A size, a colour or a product without
   one is not in that shop, and still is in the others. "Show" and the admin ask with all of them: a price in one is enough,
   because then the shop can show the size where that currency is paid.
@@ -120,9 +127,18 @@ Shows them to the shop and to the admin.
 - A price is asked from `pricing` and the pieces from `stock`, never read from their tables.
 - A variant gets its stock line, with 0 pieces, in the save that adds it: `writeVariants` in the service, for the form and for
   the command. No other save touches the stock. `adminProduct` shows the pieces beside the colours, the shop never does.
-- The shop's list first reads the ids of every product and the prices of today, then only the products of its page. Measured
-  on a busy laptop with 2,000 products (30,000 variants, 270,000 prices): 1.7 seconds for this list, 0.01 for one product in
-  the admin.
+- For the cut of a list `pricing` gives a part of the question, `variantsWithPrice`: the variants that have a price in this
+  currency today. So each page of a country is full, although other products have no price there.
+- **A list asks the database four questions,** however long it is: how many there are, the ids of one page, these products,
+  and their prices. The total can be older than the page by a moment, and a product that somebody hides in this moment is left
+  out of the page.
+- The shop lists the product that was first shown last at the top, the admin the newest. Of two with one moment the newer one
+  comes first, so none stands on two pages. Shown again after "Hide", a product is back at its old place.
+- `/api/shop/addresses` gives every colour of the shop once, with the countries that sell it, in one answer without pages
+  ([decision 0030](../../../../../docs/adr/0030-lists-menu-and-bar.md)). It asks one question for each country.
+- Measured with 2,000 products (30,000 variants, 90,000 prices in three currencies) on a laptop whose processor was fully
+  busy: a page of the shop 0.3 to 0.6 seconds, a page of the admin 0.2 to 0.6, all addresses 0.4 to 1, `/sitemap.xml` 3.4.
+  With 15 lists at once the slowest came after 1.7 seconds.
 
 ## Check
 

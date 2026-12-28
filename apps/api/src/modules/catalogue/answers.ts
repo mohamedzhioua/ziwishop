@@ -1,4 +1,5 @@
 import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
+import { COUNTRIES, type Country } from '../../countries.js'
 import { CURRENCIES, type Currency } from '../../currencies.js'
 import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
@@ -133,11 +134,24 @@ export class ShopListedProduct {
 }
 
 export class ShopProductList extends List {
-  @ApiProperty({ type: [ShopListedProduct], description: 'The newest first.' })
+  @ApiProperty({ type: [ShopListedProduct], description: 'The one that was first shown last comes first.' })
   products!: ShopListedProduct[]
 
   @ApiProperty(inMainLanguage)
   inMainLanguage!: string[]
+}
+
+export class SoldColour {
+  @ApiProperty({ type: String, example: 'merino-crew-neck-navy' })
+  address!: string
+
+  @ApiProperty({ enum: Object.keys(COUNTRIES), isArray: true, description: 'The countries that sell it.' })
+  countries!: Country[]
+}
+
+export class ShopAddresses {
+  @ApiProperty({ type: [SoldColour], description: 'Every colour that a country sells, each once.' })
+  colours!: SoldColour[]
 }
 
 // ---- The admin: all three languages ----

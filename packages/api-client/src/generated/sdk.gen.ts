@@ -72,6 +72,9 @@ import type {
   HealthReadyData,
   HealthReadyErrors,
   HealthReadyResponses,
+  ShopAddressesListData,
+  ShopAddressesListErrors,
+  ShopAddressesListResponses,
   ShopPicturesFileData,
   ShopPicturesFileErrors,
   ShopPicturesFileResponses,
@@ -138,6 +141,14 @@ export const shopPicturesFile = <ThrowOnError extends boolean = false>(
 ): RequestResult<ShopPicturesFileResponses, ShopPicturesFileErrors, ThrowOnError> =>
   (options.client ?? client).get<ShopPicturesFileResponses, ShopPicturesFileErrors, ThrowOnError>({
     url: '/api/shop/pictures/{id}/{width}.webp',
+    ...options,
+  })
+
+export const shopAddressesList = <ThrowOnError extends boolean = false>(
+  options?: Options<ShopAddressesListData, ThrowOnError>,
+): RequestResult<ShopAddressesListResponses, ShopAddressesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<ShopAddressesListResponses, ShopAddressesListErrors, ThrowOnError>({
+    url: '/api/shop/addresses',
     ...options,
   })
 

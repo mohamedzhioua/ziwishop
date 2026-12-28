@@ -13,7 +13,7 @@ capabilities {
 // ---- Module catalogue ----
 
 // `version` goes up with each save (docs/adr/0029). `firstShownAt` is written once, when staff show the product for the
-// first time, and stays when they hide it.
+// first time, and stays when they hide it. The index gives the shop its list, the one that was first shown last at the top.
 // `origin` is the two letters of a country. This one, `fit` and the fibres of the fabric are checked in the code.
 model Product {
   id           Uuid                @id @default(sql`uuidv7()`)
@@ -29,6 +29,7 @@ model Product {
   colours      Colour[]
   categories   ProductInCategory[]
 
+  @@index([sort(firstShownAt, Desc), sort(id, Desc)], where: sql`is_shown`)
   @@map("product")
 }
 

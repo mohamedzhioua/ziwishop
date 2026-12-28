@@ -9,6 +9,8 @@ Owns the prices: what each variant costs at a given moment, in each currency of 
 - `./pricing.module.ts`: the module, for `imports`.
 - `./pricing.service.ts`: `setPrices` writes new prices, `changePrices` only those that differ from what holds now.
   `pricesAt` says what variants cost at a moment in one currency, and `pricesInEachCurrency` what they cost in every one.
+  `variantsWithPrice` is for a list that is cut into pages by it: a part of a question to the database, the ids of the variants
+  that have a price at a moment in one currency. The catalogue writes `variant.id in (...)` around it.
 - `./money.ts`: `Money`, an amount with its currency, as the contract shows it.
 
 ## Rules for this part
@@ -23,6 +25,7 @@ Owns the prices: what each variant costs at a given moment, in each currency of 
 - In each currency the row with the latest start that has begun counts. Of two with the same start, the one written last.
 - The moment is a value that the caller gives. No code here asks the clock.
 - It knows a variant by its id only, and never looks into the catalogue.
+- Nobody else names the table of the prices, also not in a question that goes across both: that part is written here.
 
 ## Check
 
