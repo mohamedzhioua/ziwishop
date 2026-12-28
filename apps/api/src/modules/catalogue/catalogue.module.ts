@@ -3,6 +3,7 @@ import { PricingModule } from '../pricing/pricing.module.js'
 import { StockModule } from '../stock/stock.module.js'
 import { AdminCategoriesController } from './admin-categories.controller.js'
 import { AdminFactsController } from './admin-facts.controller.js'
+import { AdminLowStockController } from './admin-low-stock.controller.js'
 import { AdminPicturesController } from './admin-pictures.controller.js'
 import { AdminProductsController } from './admin-products.controller.js'
 import { AdminSizeGuidesController } from './admin-size-guides.controller.js'
@@ -12,6 +13,7 @@ import { CatalogueService } from './catalogue.service.js'
 import { CategoriesRepository } from './categories.repository.js'
 import { CategoriesService } from './categories.service.js'
 import { FactsRepository } from './facts.repository.js'
+import { LowStockService } from './low-stock.service.js'
 import { PictureStore } from './picture-store.js'
 import { PicturesRepository } from './pictures.repository.js'
 import { PicturesService } from './pictures.service.js'
@@ -33,6 +35,7 @@ import { SizeGuidesService } from './size-guides.service.js'
     AdminSizeGuidesController,
     AdminPicturesController,
     AdminFactsController,
+    AdminLowStockController,
   ],
   providers: [
     CatalogueRepository,
@@ -40,6 +43,7 @@ import { SizeGuidesService } from './size-guides.service.js'
     CategoriesRepository,
     CategoriesService,
     FactsRepository,
+    LowStockService,
     PicturesRepository,
     PicturesService,
     PictureStore,

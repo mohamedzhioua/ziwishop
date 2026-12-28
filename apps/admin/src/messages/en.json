@@ -197,6 +197,16 @@
     "regular": "Regular",
     "relaxed": "Relaxed"
   },
+  "LowStock": {
+    "title": "Low stock",
+    "about": "Sizes for sale in the shop with fewer pieces than their low level. The sold-out ones come first.",
+    "none": "Nothing is low at the moment.",
+    "empty": "There are no sizes on this page.",
+    "product": "Product",
+    "lowLevel": "Low level",
+    "levelAbout": "With fewer pieces than this, a size is on the list “Low stock”. 0 means never.",
+    "noLevel": "Change the low level of at least one size."
+  },
   "List": {
     "loading": "Loading…",
     "failed": "This list could not be loaded.",

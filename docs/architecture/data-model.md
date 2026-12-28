@@ -120,7 +120,7 @@ Three numbers for each variant at each place:
 - **Promised:** those of them that are held for a checkout that has begun, or for an order that is not sent yet (step 3).
 - **Free:** stock minus promised. Only a free piece can be bought.
 
-Beside them stands the **low level**: with fewer pieces than this, the variant is on the list of low stock (step 2).
+Beside them stands the **low level**: with fewer pieces than this, the variant is on the list of low stock.
 [Orders and stock](order-and-stock.md) says which statement changes which number, and what happens when two people do it
 at once.
 

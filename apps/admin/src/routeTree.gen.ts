@@ -20,6 +20,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ContentCategoriesRouteImport } from './routes/content_.categories'
 import { Route as ContentSizeGuidesRouteImport } from './routes/content_.size-guides'
 import { Route as ProductsIdRouteImport } from './routes/products_.$id'
+import { Route as ProductsLowStockRouteImport } from './routes/products_.low-stock'
 import { Route as ProductsNewRouteImport } from './routes/products_.new'
 import { Route as ProductsSizesRouteImport } from './routes/products_.sizes'
 import { Route as ContentCategoriesIdRouteImport } from './routes/content_.categories_.$id'
@@ -82,6 +83,11 @@ const ProductsIdRoute = ProductsIdRouteImport.update({
   path: '/products/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsLowStockRoute = ProductsLowStockRouteImport.update({
+  id: '/products_/low-stock',
+  path: '/products/low-stock',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsNewRoute = ProductsNewRouteImport.update({
   id: '/products_/new',
   path: '/products/new',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/content/categories': typeof ContentCategoriesRoute
   '/content/size-guides': typeof ContentSizeGuidesRoute
   '/products/$id': typeof ProductsIdRoute
+  '/products/low-stock': typeof ProductsLowStockRoute
   '/products/new': typeof ProductsNewRoute
   '/products/sizes': typeof ProductsSizesRoute
   '/content/categories/$id': typeof ContentCategoriesIdRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/content/categories': typeof ContentCategoriesRoute
   '/content/size-guides': typeof ContentSizeGuidesRoute
   '/products/$id': typeof ProductsIdRoute
+  '/products/low-stock': typeof ProductsLowStockRoute
   '/products/new': typeof ProductsNewRoute
   '/products/sizes': typeof ProductsSizesRoute
   '/content/categories/$id': typeof ContentCategoriesIdRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/content_/categories': typeof ContentCategoriesRoute
   '/content_/size-guides': typeof ContentSizeGuidesRoute
   '/products_/$id': typeof ProductsIdRoute
+  '/products_/low-stock': typeof ProductsLowStockRoute
   '/products_/new': typeof ProductsNewRoute
   '/products_/sizes': typeof ProductsSizesRoute
   '/content_/categories_/$id': typeof ContentCategoriesIdRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/content/categories'
     | '/content/size-guides'
     | '/products/$id'
+    | '/products/low-stock'
     | '/products/new'
     | '/products/sizes'
     | '/content/categories/$id'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/content/categories'
     | '/content/size-guides'
     | '/products/$id'
+    | '/products/low-stock'
     | '/products/new'
     | '/products/sizes'
     | '/content/categories/$id'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/content_/categories'
     | '/content_/size-guides'
     | '/products_/$id'
+    | '/products_/low-stock'
     | '/products_/new'
     | '/products_/sizes'
     | '/content_/categories_/$id'
@@ -243,6 +255,7 @@ export interface RootRouteChildren {
   ContentCategoriesRoute: typeof ContentCategoriesRoute
   ContentSizeGuidesRoute: typeof ContentSizeGuidesRoute
   ProductsIdRoute: typeof ProductsIdRoute
+  ProductsLowStockRoute: typeof ProductsLowStockRoute
   ProductsNewRoute: typeof ProductsNewRoute
   ProductsSizesRoute: typeof ProductsSizesRoute
   ContentCategoriesIdRoute: typeof ContentCategoriesIdRoute
@@ -330,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products_/low-stock': {
+      id: '/products_/low-stock'
+      path: '/products/low-stock'
+      fullPath: '/products/low-stock'
+      preLoaderRoute: typeof ProductsLowStockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products_/new': {
       id: '/products_/new'
       path: '/products/new'
@@ -387,6 +407,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContentCategoriesRoute: ContentCategoriesRoute,
   ContentSizeGuidesRoute: ContentSizeGuidesRoute,
   ProductsIdRoute: ProductsIdRoute,
+  ProductsLowStockRoute: ProductsLowStockRoute,
   ProductsNewRoute: ProductsNewRoute,
   ProductsSizesRoute: ProductsSizesRoute,
   ContentCategoriesIdRoute: ContentCategoriesIdRoute,

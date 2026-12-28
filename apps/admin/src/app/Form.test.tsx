@@ -52,7 +52,7 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
   categories: [],
   facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
   sizeGuideId: null,
-  stock: [{ variantId: 'id-1', pieces: 5 }],
+  stock: [{ variantId: 'id-1', pieces: 5, lowLevel: 2 }],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 })
@@ -98,10 +98,16 @@ const sorting = {
 const saying = {
   change: () => {
     chooseReason()
-    type('Typed', stockField())
+    type('Typed', stockField()!)
   },
-  shown: () => stockField().value,
+  shown: () => stockField()?.value,
   asks: 'Form.questionAction',
+} as const
+/** The low levels are the third form of that page. */
+const setting = {
+  change: () => type('Typed', levelField()!),
+  shown: () => levelField()?.value,
+  asks: 'Form.question',
 } as const
 /** Each form of the admin, the page behind it, and what the API answers when it keeps what was typed there. */
 const forms = [
@@ -142,7 +148,13 @@ const forms = [
     ...saying,
     address: '/products/id-kaftan#stock',
     back: 'Menu.products',
-    kept: { lines: [{ variantId: 'id-1', pieces: 6 }] },
+    kept: { lines: [{ variantId: 'id-1', pieces: 6, lowLevel: 2 }] },
+  },
+  {
+    ...setting,
+    address: '/products/id-kaftan#low-levels',
+    back: 'Menu.products',
+    kept: { lines: [{ variantId: 'id-1', pieces: 5, lowLevel: 7 }] },
   },
 ] as const
 
@@ -185,7 +197,11 @@ function answerLater(answer: object, status = 200) {
 }
 
 const field = () => screen.getAllByRole<HTMLInputElement>('textbox')[0]!
-const stockField = () => screen.getAllByRole<HTMLInputElement>('textbox').at(-1)!
+/** The one field of a part of the page. */
+const fieldIn = (part: string) =>
+  document.querySelector<HTMLInputElement>(`section[aria-labelledby="${part}"] input:not([type="radio"])`)
+const stockField = () => fieldIn('stock')
+const levelField = () => fieldIn('low-levels')
 const type = (value: string, into: HTMLElement = field()) => fireEvent.change(into, { target: { value } })
 const chooseReason = () => fireEvent.click(screen.getAllByRole('radio')[0]!)
 
@@ -253,6 +269,12 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
       () => {
         const price = screen.getByRole('textbox', { name: `${t('Variants.price', { currency: 'TND' })} S` })
         for (const typed of ['189', '199']) type(typed, price)
+      },
+    ],
+    [
+      'a low level was changed and typed back, on a keyboard with Arabic digits',
+      () => {
+        for (const typed of ['٣', '٢']) type(typed, levelField()!)
       },
     ],
     [

@@ -18,6 +18,9 @@ import type {
   AdminFactsListData,
   AdminFactsListErrors,
   AdminFactsListResponses,
+  AdminLowStockListData,
+  AdminLowStockListErrors,
+  AdminLowStockListResponses,
   AdminPicturesAddData,
   AdminPicturesAddErrors,
   AdminPicturesAddResponses,
@@ -66,6 +69,9 @@ import type {
   AdminStockHistoryData,
   AdminStockHistoryErrors,
   AdminStockHistoryResponses,
+  AdminStockSetLowLevelsData,
+  AdminStockSetLowLevelsErrors,
+  AdminStockSetLowLevelsResponses,
   HealthLiveData,
   HealthLiveErrors,
   HealthLiveResponses,
@@ -345,11 +351,31 @@ export const adminFactsList = <ThrowOnError extends boolean = false>(
     ...options,
   })
 
+export const adminLowStockList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminLowStockListData, ThrowOnError>,
+): RequestResult<AdminLowStockListResponses, AdminLowStockListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminLowStockListResponses, AdminLowStockListErrors, ThrowOnError>({
+    url: '/api/admin/low-stock',
+    ...options,
+  })
+
 export const adminStockChange = <ThrowOnError extends boolean = false>(
   options: Options<AdminStockChangeData, ThrowOnError>,
 ): RequestResult<AdminStockChangeResponses, AdminStockChangeErrors, ThrowOnError> =>
   (options.client ?? client).post<AdminStockChangeResponses, AdminStockChangeErrors, ThrowOnError>({
     url: '/api/admin/stock/changes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminStockSetLowLevels = <ThrowOnError extends boolean = false>(
+  options: Options<AdminStockSetLowLevelsData, ThrowOnError>,
+): RequestResult<AdminStockSetLowLevelsResponses, AdminStockSetLowLevelsErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminStockSetLowLevelsResponses, AdminStockSetLowLevelsErrors, ThrowOnError>({
+    url: '/api/admin/stock/low-levels',
     ...options,
     headers: {
       'Content-Type': 'application/json',

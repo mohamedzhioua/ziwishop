@@ -10,6 +10,13 @@ export class StockLine {
 
   @ApiProperty({ type: 'integer', example: 5, description: 'How many pieces of it are there. 0: none.' })
   pieces!: number
+
+  @ApiProperty({
+    type: 'integer',
+    example: 2,
+    description: 'With fewer pieces than this, the variant is low. 0: it never is.',
+  })
+  lowLevel!: number
 }
 
 export class StockLines {

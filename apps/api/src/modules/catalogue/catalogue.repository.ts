@@ -195,6 +195,33 @@ export class CatalogueRepository {
       .first()
   }
 
+  /** The variants that staff have taken off sale: no longer sold, or of a product that is not in the shop. */
+  async offSale(): Promise<string[]> {
+    const variants = this.database.client.orm.public.Variant.select('id')
+    // Two questions. With an "or" between them PostgreSQL plans for the worst and takes a second instead of a moment.
+    const rows = await Promise.all([
+      variants.where({ forSale: false }).all(),
+      variants
+        .where(({ colour }) => colour.some(({ product }) => product.some(({ isShown }) => isShown.eq(false))))
+        .all(),
+    ])
+    return [...new Set(rows.flat().map(({ id }) => id))]
+  }
+
+  /** These variants with the names of their size, their colour and their product, in no order. */
+  async variants(ids: string[]) {
+    return await this.database.client.orm.public.Variant.where((variant) => variant.id.in(ids))
+      .select('id', 'code')
+      .include('size', (size) => size.select('name'))
+      .include('colour', (colour) =>
+        colour
+          .select('id')
+          .include('texts')
+          .include('product', (product) => product.select('id').include('texts')),
+      )
+      .all()
+  }
+
   /**
    * One page of the products that the shop shows, and how many there are on all pages. The one that was first shown last comes
    * first. `priced` are the variants with a price in the currency that is asked for.

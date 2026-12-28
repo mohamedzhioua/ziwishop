@@ -35,7 +35,7 @@ categories and size guides, each text in three languages. The shop shows them th
 - [ ] Each colour has its own pictures, in an order and each with a text. The shop shows those of the chosen colour. (D2)
 - [x] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it,
       empty until plan 07. The stock shown is the sum of the history. (D5, R2) Promised pieces come with plan 03.
-- [ ] Each variant has a low level at its place, and the admin lists those under it. (D5)
+- [x] Each variant has a low level at its place, and the admin lists those under it. (D5)
 - [ ] The menu, with its entry New, and the links to smaller groups come from categories kept in the admin. (S1, S7, D4)
       The entry Sale comes with the sale prices, in plan 06.
 - [ ] Staff put products into collections by hand, and each collection has its page. (D4)
@@ -109,8 +109,9 @@ time do everything needed urself".
     `apps/admin/src/app/ProductPictures.test.tsx`.
 11. **Stock and its history.** The module `stock`, and the pieces on the page of the product. Built. Test:
     `D5-R2-stock-history`.
-12. **Low stock.** A low level for each variant, and the list of those under it. Done: a variant with fewer pieces than
-    its level is on the list, sold-out ones first; one with level 0 never is. Test: `apps/api/test/low-stock.test.ts`.
+12. **Low stock.** A low level for each variant, and the list of those under it. Built. Done: a variant with fewer pieces
+    than its level is on the list, sold-out ones first; one with level 0 never is. Test:
+    `apps/api/test/low-stock.test.ts`.
 13. **Sold-out sizes in the shop.** First a size may get a name in each language, such as "One size", which wins over its
     shared one (M, 42), field by field (0023). Then size buttons with the price of their size. `fillIn()` gives each variant
     pieces. Built. Done: a sold-out size is seen, is read out and cannot be chosen; the page is complete without a script.
@@ -285,6 +286,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 20: measures in whole millimetres. The shop shows only the product's sizes, opened without a script.
 - 2026-12-28, slice 7: 2,000 products, a busy laptop: a page of the shop 0.3 to 0.6 s, the list for search engines 3.4 s.
 - 2026-12-28, slice 13: the shop learns only "sold out". A size chosen before the script came kept the wrong price.
+- 2026-12-28, slice 12: only what is for sale in the shop can be low. New products start at 0 and would hide the rest.
 
 ## Proof
 

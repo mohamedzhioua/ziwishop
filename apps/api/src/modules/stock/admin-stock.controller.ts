@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { code, page } from '../../check-values.js'
@@ -20,6 +20,7 @@ const change = z.discriminatedUnion(
   ],
   { error: ({ input }) => ((Object(input) as { reason?: unknown }).reason === undefined ? 'missing' : 'unknown') },
 )
+const levels = z.object({ lines: lines(oneVariant.extend({ lowLevel: pieces(0), seen: pieces(0) })) })
 
 @Controller('admin/stock')
 export class AdminStockController {
@@ -40,6 +41,18 @@ export class AdminStockController {
           ? await this.stock.count(sent.lines)
           : await this.stock.addOrTake(sent.reason, sent.lines),
     }
+  }
+
+  // `PUT`, because the same one a second time changes nothing.
+  @Put('low-levels')
+  @ApiOkResponse({
+    type: StockLines,
+    description:
+      'The variants that were sent, with their new low level. No piece moves, so the history gets no line. `seen` is the ' +
+      'low level that was on the screen.',
+  })
+  async setLowLevels(@Body({ schema: levels }) sent: z.infer<typeof levels>): Promise<StockLines> {
+    return { lines: await this.stock.setLowLevels(sent.lines) }
   }
 
   @Get(':variantId/history')

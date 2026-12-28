@@ -197,6 +197,16 @@
     "regular": "Droite",
     "relaxed": "Ample"
   },
+  "LowStock": {
+    "title": "Stock faible",
+    "about": "Les tailles en vente dans la boutique qui ont moins de pièces que leur seuil d’alerte. Les tailles épuisées viennent en premier.",
+    "none": "Aucun stock n’est faible pour le moment.",
+    "empty": "Il n’y a aucune taille sur cette page.",
+    "product": "Produit",
+    "lowLevel": "Seuil d’alerte",
+    "levelAbout": "Avec moins de pièces que ce seuil, une taille figure dans la liste « Stock faible ». 0 signifie jamais.",
+    "noLevel": "Modifiez le seuil d’alerte d’au moins une taille."
+  },
   "List": {
     "loading": "Chargement…",
     "failed": "Cette liste n’a pas pu être chargée.",

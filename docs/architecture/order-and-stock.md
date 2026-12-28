@@ -4,9 +4,9 @@ This page says what happens to the pieces of the shop: where a number comes from
 two people change it at once. [What the database keeps](data-model.md) names the tables, and
 [how the API is built](backend-design.md) says what a transaction is.
 
-**Today** staff change the pieces on the page of a product, and parts 1 to 6 hold. **Step 2** marks what plan 02 still adds.
-**With plan 03** marks what needs the bag: promised pieces, and the way of an order. The rest of this page is written before
-that plan starts.
+**Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. **Step 2**
+marks what plan 02 still adds. **With plan 03** marks what needs the bag: promised pieces, and the way of an order. The rest
+of this page is written before that plan starts.
 
 ## 1. The stock of a variant at a place
 
@@ -14,8 +14,12 @@ A **place** holds pieces. There is one at the start (question Q4 of [the open qu
 migration that brought these tables made it. A **stock line** is one variant at one place, with two numbers:
 
 - **Pieces:** what lies there. This number changes only together with a line in the history.
-- **Low level:** with fewer pieces than this, the variant stands on the list of low stock (step 2). It starts at 2, and 0
-  means: never warn. Staff set it (step 2). No piece moves then, so the history gets no line.
+- **Low level:** with fewer pieces than this, the variant stands on the list of low stock. It starts at 2, and 0 means:
+  never warn. Staff set it. No piece moves then, so the history gets no line. When two people set the same one, the second
+  is refused with `changed`, as with a count.
+- **The list of low stock** begins with what is sold out. It names only what buyers could find: a variant for sale, of a
+  product that is in the shop. A new product has 0 pieces everywhere until its first delivery, and would hide the real
+  warnings. One that is hidden is on the list again as soon as it is shown.
 - **The line is made together with the variant,** with 0 pieces, in the same transaction. So a missing line never means
   "sold out". A variant from before these tables got its line from the migration.
 - **A variant that is no longer sold keeps its line,** its pieces and its history. The shop no longer shows it.

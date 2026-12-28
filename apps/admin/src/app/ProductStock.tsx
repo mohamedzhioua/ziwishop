@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useLocation } from '@tanstack/react-router'
 import type { AdminProduct, Size, WrongField } from '@ziwishop/api-client'
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
 import { piecesText } from '../lib/pieces'
 import { Form, type FormFields } from './Form'
@@ -30,6 +31,16 @@ export function ProductStock({ product, sizes }: Props) {
   const [opened, setOpened] = useState(1)
   // Stands beside what was typed: whoever has only chosen loses nothing.
   const [reason, setReason] = useState<StockChange['reason']>()
+
+  // The list of low stock leads here. When the page opened this part was not there yet, so the router did not find it.
+  const { hash } = useLocation()
+  const goHere = useEffectEvent(() => {
+    if (hash !== 'stock') return
+    const title = document.getElementById(hash)
+    title?.focus()
+    title?.scrollIntoView()
+  })
+  useEffect(() => goHere(), [])
 
   /** A new form with the numbers of now. What was typed for the product stays. */
   function openAgain() {

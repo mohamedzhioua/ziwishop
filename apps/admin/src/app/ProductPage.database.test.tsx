@@ -180,7 +180,7 @@ describe(
       // Its last size is no longer sold, and its pieces are still there. What happens to them is no save of the product.
       const { version: saved, stock: lines } = await kept()
       const { variantId } = lines[0]!
-      expect(lines).toEqual([{ variantId, pieces: 0 }])
+      expect(lines).toEqual([{ variantId, pieces: 0, lowLevel: 2 }])
       const stock = within(await screen.findByRole('region', { name: t('Stock.title') }))
       const say = (reason: 'received' | 'counted', pieces: string) => {
         fireEvent.click(stock.getByRole('radio', { name: t(`Stock.${reason}`) }))

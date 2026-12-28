@@ -18,8 +18,36 @@ export class StockRepository {
   async lines(variantIds: string[], tx?: Transaction) {
     const { orm } = tx ?? this.database.client
     return await orm.public.Stock.where((line) => line.variantId.in(variantIds))
-      .select('variantId', 'pieces')
+      .select('variantId', 'pieces', 'lowLevel')
       .all()
+  }
+
+  /**
+   * One page of the lines with fewer pieces than their low level, and how many there are in all. The fewest pieces come
+   * first. `leftOut` are the variants that do not count.
+   */
+  async low(leftOut: string[], page: number, size: number) {
+    const { client } = this.database
+    const { sql } = client.raw
+    // One value, however many ids there are: a question takes at most 65,535 values. `NOT IN (SELECT ...)` puts them into a
+    // table in memory first. With `<> ALL` each line would be compared with each id: seconds instead of a moment.
+    const ids = param(`{${leftOut.join(',')}}`, { codecId: 'pg/text@1' })
+    const low = sql`pieces < low_level AND variant_id NOT IN (SELECT unnest(CAST(${ids} AS uuid[])))`.returns(
+      'pg/bool@1',
+    )
+    const count = sql`SELECT count(*)::int AS total FROM stock WHERE ${low}`.returnsRow({ total: 'pg/int4@1' })
+    const [{ total }] = (await client.query(count.build())) as [{ total: number }]
+    const before = (page - 1) * size
+    // A page beyond the end has nothing. Its number may be too large for the database.
+    if (before >= total) return { total, lines: [] }
+    const lines = sql`
+      SELECT variant_id AS "variantId", pieces, low_level AS "lowLevel" FROM stock WHERE ${low}
+      ORDER BY pieces, variant_id LIMIT ${int(size)} OFFSET ${int(before)}`.returnsRow({
+      variantId: 'pg/uuid@1',
+      pieces: 'pg/int4@1',
+      lowLevel: 'pg/int4@1',
+    })
+    return { total, lines: await client.query(lines.build()) }
   }
 
   /** Writes a line with 0 pieces for each of these variants that has none. */
@@ -31,22 +59,33 @@ export class StockRepository {
     await tx.orm.public.Stock.createAll(added.map((variantId) => ({ variantId, placeId: place!.id })))
   }
 
-  /** Adds pieces, or takes them when the number is below zero. Null: too few would be left, or too many. */
-  async add(variantId: string, pieces: number, reason: StockReason, tx: Transaction): Promise<number | null> {
+  /**
+   * Puts a low level in the place of the one that somebody saw. False: another one is there by now. When that is the new one
+   * already, nobody loses anything.
+   */
+  async setLowLevel(variantId: string, seen: number, lowLevel: number, tx: Transaction): Promise<boolean> {
+    const changed = await tx.orm.public.Stock.where({ variantId })
+      .where((line) => line.lowLevel.in([seen, lowLevel]))
+      .updateAndCount({ lowLevel })
+    return changed === 1
+  }
+
+  /** Adds pieces, or takes them when the number is below zero. False: too few would be left, or too many. */
+  async add(variantId: string, pieces: number, reason: StockReason, tx: Transaction): Promise<boolean> {
     const { sql } = tx.raw
     const sum = sql`pieces + ${int(pieces)}`.returns('pg/int4@1')
     return await this.change(variantId, sum, sql`${sum} BETWEEN 0 AND ${int(MOST_PIECES)}`, reason, tx)
   }
 
-  /** Puts a number in the place of the one that somebody saw. Null: that one is not there any more. */
+  /** Puts a number in the place of the one that somebody saw. False: that one is not there any more. */
   async set(variantId: string, seen: number, pieces: number, reason: StockReason, tx: Transaction) {
     return await this.change(variantId, int(pieces), tx.raw.sql`pieces = ${int(seen)}`, reason, tx)
   }
 
   /**
    * Changes the number and writes its line of the history, in one statement (docs/architecture/order-and-stock.md, part 3).
-   * Gives back how many pieces are there now. When that is the number from before, there is no line to write. Null: the
-   * condition does not hold, or the variant has no stock line. Then nothing was changed.
+   * When the number stays as it was, there is no line to write. False: the condition does not hold, or the variant has no
+   * stock line. Then nothing was changed.
    */
   private async change(
     variantId: string,
@@ -54,7 +93,7 @@ export class StockRepository {
     condition: ReturnType<Transaction['raw']['sql']>,
     reason: StockReason,
     tx: Transaction,
-  ): Promise<number | null> {
+  ): Promise<boolean> {
     const statement = tx.raw.sql`
       WITH changed AS (
         UPDATE stock SET pieces = ${pieces}
@@ -67,8 +106,7 @@ export class StockRepository {
         FROM changed WHERE after <> before
       )
       SELECT after AS pieces FROM changed`.returnsRow({ pieces: 'pg/int4@1' })
-    const [row] = await tx.query(statement.build())
-    return row?.pieces ?? null
+    return (await tx.query(statement.build())).length === 1
   }
 
   /** One page of what happened to a variant, the newest line first, and how many lines there are in all. */

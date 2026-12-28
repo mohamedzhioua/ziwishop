@@ -201,6 +201,34 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await phone.close()
   })
 
+  test('a size with fewer pieces than its low level is on the list of low stock, which leads to where its pieces are typed', async () => {
+    const page = await staff.newPage()
+    const main = page.getByRole('main')
+    const name = `Kaftan ${word}`
+    await page.goto(`${admin.origin}/products`)
+    await main.getByRole('link', { name: 'Low stock' }).click()
+    await page.getByText('Nothing is low at the moment.').waitFor()
+
+    await main.getByRole('link', { name: 'Products' }).click()
+    await main.getByRole('link', { name, exact: true }).click()
+    const lowLevels = page.getByRole('region', { name: 'Low level' })
+    await lowLevels.getByRole('textbox', { name: 'Low level Navy M' }).fill('13')
+    await lowLevels.getByRole('button', { name: 'Save' }).click()
+    await lowLevels.getByText('Saved.').waitFor()
+
+    // The product that is hidden has no pieces at all, and is not there.
+    await main.getByRole('link', { name: 'Products' }).click()
+    await main.getByRole('link', { name: 'Low stock' }).click()
+    const low = page.getByRole('table', { name: 'Low stock' })
+    await low.getByRole('link', { name, exact: true }).waitFor()
+    const [, ...lines] = await low.getByRole('row').all()
+    const cells = await lines[0].getByRole('cell').allInnerTexts()
+    assert.deepEqual([lines.length, ...cells], [1, 'M', `KFT-${word.toUpperCase()}`, '12', '13'])
+
+    await low.getByRole('link', { name, exact: true }).click()
+    await page.locator('h2:focus', { hasText: 'Stock' }).waitFor()
+  })
+
   test('a sold-out size cannot be chosen, and any other one shows its price', async () => {
     await api.fill('first', `sizes-${word}`)
     const page = await staff.newPage()

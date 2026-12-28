@@ -19,18 +19,19 @@ and the one form that every list and every page of a single thing has.
 
 `src/app/menu.ts` lists the eight entries of the menu, and `src/routes/` has one file for each page.
 
-| Page                                    | What it shows                                                                                                                                                                                                                                                                                                                                    | Step        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| Home                                    | Whether the API runs. Later the work to do and four numbers                                                                                                                                                                                                                                                                                      | today       |
-| Products                                | Every product with its colours, sizes, codes, the prices in each currency, and whether it is in the shop                                                                                                                                                                                                                                         | today       |
-| One product, and a new one              | Reached from Products: its name and its description in three languages; once it is saved, its categories, and its colours in their order, with size, code, a price in each currency and model; its size guide, fit, fabric, care and origin, whether it is in the shop, and how many pieces there are of each size. From step 2 on also pictures | today, 2    |
-| Sizes                                   | Reached from Products: the sizes that all products share, in their order, and what each is called in a language                                                                                                                                                                                                                                  | today       |
-| Low stock, export and import            | Reached from Products: what has too few pieces; a file with all products                                                                                                                                                                                                                                                                         | 2           |
-| Categories, one category, and a new one | Reached from Content: the tree with the order of each level; the name of one category in three languages, and the one it stands under                                                                                                                                                                                                            | today       |
-| Size guides, one guide, and a new one   | Reached from Content: every guide; the names of one in three languages, its measures in their order, its sizes, and a number in centimetres for each                                                                                                                                                                                             | today       |
-| Orders, one order, customers, settings  | What a purchase needs                                                                                                                                                                                                                                                                                                                            | 3           |
-| Content                                 | The ways to the categories and to the size guides. Later collections and the bar on top, then the home page, menus, pages and looks                                                                                                                                                                                                              | today, 2, 6 |
-| Discounts, reports                      | Codes and sale prices; what Reports shows is open                                                                                                                                                                                                                                                                                                | 6           |
+| Page                                    | What it shows                                                                                                                                                                                                                                                                                                                                                   | Step        |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Home                                    | Whether the API runs. Later the work to do and four numbers                                                                                                                                                                                                                                                                                                     | today       |
+| Products                                | Every product with its colours, sizes, codes, the prices in each currency, and whether it is in the shop                                                                                                                                                                                                                                                        | today       |
+| One product, and a new one              | Reached from Products: its name and its description in three languages; once it is saved, its categories, and its colours in their order, with size, code, a price in each currency and model; its size guide, fit, fabric, care and origin, whether it is in the shop, how many pieces there are of each size, and its low level. From step 2 on also pictures | today, 2    |
+| Sizes                                   | Reached from Products: the sizes that all products share, in their order, and what each is called in a language                                                                                                                                                                                                                                                 | today       |
+| Low stock                               | Reached from Products: the sizes with fewer pieces than their low level, the sold-out ones first                                                                                                                                                                                                                                                                | today       |
+| Export and import                       | Reached from Products: a file with all products                                                                                                                                                                                                                                                                                                                 | 2           |
+| Categories, one category, and a new one | Reached from Content: the tree with the order of each level; the name of one category in three languages, and the one it stands under                                                                                                                                                                                                                           | today       |
+| Size guides, one guide, and a new one   | Reached from Content: every guide; the names of one in three languages, its measures in their order, its sizes, and a number in centimetres for each                                                                                                                                                                                                            | today       |
+| Orders, one order, customers, settings  | What a purchase needs                                                                                                                                                                                                                                                                                                                                           | 3           |
+| Content                                 | The ways to the categories and to the size guides. Later collections and the bar on top, then the home page, menus, pages and looks                                                                                                                                                                                                                             | today, 2, 6 |
+| Discounts, reports                      | Codes and sale prices; what Reports shows is open                                                                                                                                                                                                                                                                                                               | 6           |
 
 A page that is not built yet stands in the menu and says in one sentence which step builds it. Content says that of the rest
 of it. A page that is reached from another one, such as one product, has no entry in the menu.
@@ -42,7 +43,7 @@ of it. A page that is reached from another one, such as one product, has no entr
 2. The route hands the page number on and judges nothing. **Only the API does.**
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked and what is saved:
    `productsQuery.ts`, `productQuery.ts`, `categoriesQuery.ts`, `sizeGuidesQuery.ts`, `sizesQuery.ts`, `factsQuery.ts`,
-   `stockQuery.ts`.
+   `stockQuery.ts`, `lowStockQuery.ts`.
 4. Every question and every save goes through the contract client and `src/lib/api.ts`. After five seconds without an answer
    it ends. A picture and a file with products get sixty (step 2).
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
@@ -54,15 +55,15 @@ of it. A page that is reached from another one, such as one product, has no entr
 
 ## 4. Every list has this form
 
-`src/app/ProductsPage.tsx` is the first one. The next list takes the same form. What two lists share gets a file of its own when
-the second one is built, not before.
+`src/app/List.tsx` is what every list has: the status line, "Try again" and the links to the other pages. `ProductsPage.tsx`
+and `LowStockPage.tsx` put their own title and table around and into it.
 
 | Part          | How                                                                                                                                                                                     |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Title         | The word of the menu                                                                                                                                                                    |
+| Title         | The word of the menu. A list that is reached from another page has a word of its own, and the way back above it                                                                         |
 | Status line   | One line under the title says where the list stands, and a screen reader reads it out                                                                                                   |
 | Table         | A real table with column heads. On a phone it is the same table: nothing is hidden and nothing scrolls sideways                                                                         |
-| Pages         | 24 products on a page. "Previous page" and "Next page" are links, and stand only where there is such a page                                                                             |
+| Pages         | 24 rows on a page: products, or sizes that are low. "Previous page" and "Next page" are links, and stand only where there is such a page                                                |
 | Missing words | A name that is not there in the reader's language comes in the main language. Under a product stand the languages in which one of its texts is missing, under a colour "Not translated" |
 | In the shop   | Beside the name one word: not shown yet, in the shop, hidden. A product in the shop of which buyers can see nothing says so. Under the code of a size "No longer sold"                  |
 | Prices        | One cell holds the price in each currency: side by side, on a phone under each other. A missing one says so with its currency, "No price (GBP)"                                         |
@@ -75,6 +76,7 @@ the second one is built, not before.
 | It waits                                | Loading…                                            | The rows of the page before, if any  |
 | It is there                             | Page 2 of 3                                         | The table and the links              |
 | Nothing on this page                    | There are no products on this page.                 | Nothing                              |
+| Nothing is low, on that list            | Nothing is low at the moment.                       | Nothing                              |
 | No answer, or a fault of the API        | This list could not be loaded.                      | "Try again"                          |
 | The API refuses a value, such as page 0 | The same, and the name of the value with the reason | Nothing: asking again would not help |
 | A later refresh in the background fails | Nothing new                                         | What was loaded before stays         |
@@ -101,23 +103,15 @@ systems we studied: [the research, part 13](../research/02-admin-and-operations.
 - **A bar to save** appears as soon as something was changed, and stays in sight on a long page: `src/app/SaveBar.tsx`. One
   save carries the whole thing. Only what has a moment of its own is an action beside it: "Show in the shop" and "Hide", a
   change of stock, and from step 2 on a picture.
-- **An action where something is typed is a form of its own** under the first one, with its own bar and its own answer:
-  `ProductStock.tsx`. It leaves alone what is typed in the first form, and "Discard changes" of the one keeps what stands in
-  the other. What a page sends goes out one after the other. A link at the top leads to it, because on a phone the first
-  form is long.
-- **A change of stock** begins with what happened: received, damaged or counted. Then each size of each colour has a field,
-  also one that is no longer sold. It says so, and its pieces are still there. One save writes all the numbers that were
-  typed. So a delivery in five sizes is one reason and five numbers. A count is compared with the number that stood there
-  when it was typed. When that one has changed, its field says the new number, the others stay, and a second save counts
-  against it.
-- **What happened to one size** opens in a window over the page, ten lines at a time: when, what, the change, the pieces after.
+- **The page of a product** has more than one form, and fields for stock and prices:
+  [the page of a product](admin-product-page.md) says how they work.
 - **What was typed** is a whole copy that begins with the first change. Until then the page shows what the API says. While it
   is being saved nothing can be changed. "Discard changes" throws the copy away and asks the API again, and the keyboard
   begins again at the title.
 - **Before typed work is lost, the form asks:** `src/app/LeaveQuestion.tsx`. A link, the menu, "back" and "forward" wait for
   the answer. "Stay on this page" has the keyboard, Escape means the same, and then everything is as it was. At a new load,
   and when the tab is closed, the browser asks in its own words. Nobody is asked who loses nothing: after a save, after
-  "Discard changes", when a text was taken away again, when the same price or measure was typed again, at a link that opens a
+  "Discard changes", when a text was taken away again, when the same price, measure or low level was typed again, at a link that opens a
   new tab.
 - **Whoever leaves while a save is on its way** waits for its answer. Once it is kept they go on, also from a new product:
   its own page does not open then. When it is refused, or no answer comes, the form asks. Two forms of one page ask one
@@ -135,21 +129,7 @@ systems we studied: [the research, part 13](../research/02-admin-and-operations.
   can be unticked again. A size that is saved cannot: it gets the mark "No longer sold" instead, and in a size guide its
   numbers are emptied. The way to the list opens a new tab, so nothing that was typed is lost, and what was added there is
   seen as soon as somebody comes back.
-- **On the page of a product** the categories that it is in stand above the tree. In the tree each person is a fold, so 40
-  categories do not fill a phone. One that is not there any more stands apart with its reason until it is unticked.
-- **A price in each currency** has a column of its own, with the currency in its head. Where there is no room, as on a phone,
-  a size takes two lines: its code, then its prices, each under its currency. A size that somebody ticks begins with the
-  prices of the nearest one ([the rule](../../apps/admin/README.md)). They are seen before anything is saved, and whoever
-  leaves then is asked, as after every change.
-- **A price is a text until it is read:** digits, then a comma or a point and at most the decimals of the currency. So
-  `59.500` is 59 dinars and 500 millimes, and in euros it is no price. The digits from ٠ to ٩ and the sign ٫ of an Arabic
-  keyboard count as well. Nothing is rounded. A text that is no price stays in its field and goes out as "no price", so the
-  API names it with every other value that is not well formed. The smallest price is one coin: the API refuses 0, and the
-  field says so. A code that is taken comes in the answer after that.
-- **A price that can be meant in two ways** is said in words while somebody types: under `1,250` in dinars stands how it was
-  read, 1 dinar 250 millimes, and what to type for 1250. That is a hint. It refuses nothing, and a price that comes from the
-  store has none.
-- **A measure is typed in centimetres** and read as a price is, with one decimal at most. An empty field is allowed: nobody has
+- **A measure is typed in centimetres** and read as [a price](admin-product-page.md) is, with one decimal at most. An empty field is allowed: nobody has
   measured it. So a text that is no number goes out as 0, which the API refuses, and is never lost as an empty field.
 - **A table with a field in each cell,** as in a size guide, moves sideways by itself when it is wider than a phone. The page
   does not. The column and the row together are the name of each field.

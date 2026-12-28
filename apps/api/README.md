@@ -8,8 +8,8 @@ Today it shows products to the shop, with the prices of the country that is aske
 change in the admin: a new product, its texts, its categories, its size guide, its fit, fabric, care and origin, its colours,
 who wears each of them, the sizes of each with a code and a price in each currency, whether it is in the shop, the tree of
 the categories, the size guides themselves, the list of sizes that all products share, and the pieces of each size with their
-history. It keeps the pictures of a colour as well, but no page sends or shows one yet. Nobody can buy yet, and there is no
-sign-in.
+history and its low level. It lists what is low. It keeps the pictures of a colour as well, but no page sends or shows one yet.
+Nobody can buy yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                       |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |

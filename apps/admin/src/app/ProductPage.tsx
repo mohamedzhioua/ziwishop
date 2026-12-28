@@ -9,6 +9,7 @@ import { factsQuery } from './factsQuery'
 import { Form } from './Form'
 import { FormPage } from './FormPage'
 import { languages, type Language } from './languages'
+import { LowLevels } from './LowLevels'
 import { Name } from './Name'
 import { ProductCategories } from './ProductCategories'
 import { ProductColours } from './ProductColours'
@@ -23,8 +24,8 @@ import { sizesQuery } from './sizesQuery'
 import { UnknownPage } from './UnknownPage'
 
 /**
- * The page of one product. Each part of it is a component of its own, and one save carries them all. Only the stock is an
- * action beside it.
+ * The page of one product. Each part of it is a component of its own, and one save carries them all. Only the stock and
+ * its low levels have a form of their own.
  */
 export function ProductPage({ id }: { id: string }) {
   const t = useTranslations()
@@ -86,7 +87,13 @@ export function ProductPage({ id }: { id: string }) {
           )
         }}
       </FormPage>
-      {known && known.stock.length > 0 && sizes.data && <ProductStock product={known} sizes={sizes.data.sizes} />}
+      {/* Not before the form above is there, or it would push them away from whoever came for them. */}
+      {known && known.stock.length > 0 && sizes.data && categories.data && choices.data && guides.data && (
+        <>
+          <ProductStock product={known} sizes={sizes.data.sizes} />
+          <LowLevels product={known} sizes={sizes.data.sizes} />
+        </>
+      )}
     </>
   )
 }

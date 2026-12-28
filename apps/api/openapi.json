@@ -1055,6 +1055,36 @@
         "tags": ["AdminFacts"]
       }
     },
+    "/api/admin/low-stock": {
+      "get": {
+        "operationId": "AdminLowStock_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every variant with fewer pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LowStockList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminLowStock"]
+      }
+    },
     "/api/admin/stock/changes": {
       "post": {
         "operationId": "AdminStock_change",
@@ -1120,6 +1150,53 @@
         "responses": {
           "200": {
             "description": "The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StockLines" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminStock"]
+      }
+    },
+    "/api/admin/stock/low-levels": {
+      "put": {
+        "operationId": "AdminStock_setLowLevels",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lines": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "variantId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "lowLevel": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                        "seen": { "type": "integer", "minimum": 0, "maximum": 1000000 }
+                      },
+                      "required": ["variantId", "lowLevel", "seen"]
+                    }
+                  }
+                },
+                "required": ["lines"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The variants that were sent, with their new low level. No piece moves, so the history gets no line. `seen` is the low level that was on the screen.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StockLines" } } }
           },
           "default": {
@@ -1666,9 +1743,14 @@
         "type": "object",
         "properties": {
           "variantId": { "type": "string", "format": "uuid" },
-          "pieces": { "type": "integer", "example": 5, "description": "How many pieces of it are there. 0: none." }
+          "pieces": { "type": "integer", "example": 5, "description": "How many pieces of it are there. 0: none." },
+          "lowLevel": {
+            "type": "integer",
+            "example": 2,
+            "description": "With fewer pieces than this, the variant is low. 0: it never is."
+          }
         },
-        "required": ["variantId", "pieces"]
+        "required": ["variantId", "pieces", "lowLevel"]
       },
       "AdminProduct": {
         "type": "object",
@@ -1949,6 +2031,54 @@
           }
         },
         "required": ["fibres", "countries"]
+      },
+      "LowStockVariant": {
+        "type": "object",
+        "properties": {
+          "variantId": { "type": "string", "format": "uuid" },
+          "pieces": { "type": "integer", "example": 5, "description": "How many pieces of it are there. 0: none." },
+          "lowLevel": {
+            "type": "integer",
+            "example": 2,
+            "description": "With fewer pieces than this, the variant is low. 0: it never is."
+          },
+          "productId": { "type": "string", "format": "uuid" },
+          "productTexts": {
+            "description": "The name of its product, one for each language.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ColourText" }
+          },
+          "colourTexts": {
+            "description": "The name of its colour, one for each language.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ColourText" }
+          },
+          "size": { "type": "string", "example": "M" },
+          "code": { "type": "string", "example": "CREW-NAVY-M" }
+        },
+        "required": ["variantId", "pieces", "lowLevel", "productId", "productTexts", "colourTexts", "size", "code"]
+      },
+      "LowStockList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most variants on a page." },
+          "total": {
+            "type": "integer",
+            "example": 60,
+            "description": "The variants on all pages together. 0: nothing is low."
+          },
+          "mainLanguage": {
+            "description": "The language whose name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "variants": {
+            "description": "The fewest pieces first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LowStockVariant" }
+          }
+        },
+        "required": ["page", "size", "total", "mainLanguage", "variants"]
       },
       "StockLines": {
         "type": "object",

@@ -3,7 +3,7 @@
 ## Purpose
 
 Owns the products with their colours, sizes, variants, pictures and texts, the tree of the categories, and the size guides.
-Shows them to the shop and to the admin.
+Shows them to the shop and to the admin, and lists what is low in stock.
 
 ## What others may use
 
@@ -12,6 +12,7 @@ Shows them to the shop and to the admin.
   `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `shopCategory`,
   `shopProduct`, `shopAddresses`, `adminList`, `adminProduct` and `sizeList` read.
 - `GET /api/admin/facts`: the fibres and the countries that staff choose from. They stand in the code, not in the database.
+- `./low-stock.service.ts`: `list` gives one page of what is low, with its names.
 - `./pictures.service.ts`: `add` puts the bytes of a picture at the end of a colour, `takeAway` takes one away, `file` gives
   one of its four files.
 
@@ -54,6 +55,9 @@ Shows them to the shop and to the admin.
   `catalogue.repository.ts`, and beside it that the product is shown. **What the shop asks of a colour from now on, such as a
   picture, goes into three places:** `whatIsMissing`, `sellable`, and a line of `WAYS` in `test/shop-products.test.ts`. That
   test asks the lists, the addresses and the page of each colour, and fails when they do not say the same.
+- The list of low stock asks for less, from the other side: `offSale` in `catalogue.repository.ts` names the variants that are
+  not for sale or whose product is not shown. Whether a new condition of the shop goes there too is decided each time: a size
+  that only waits for a price or a picture can be ordered again all the same.
 - What only chooses among the products of the shop, such as a category, is a condition on the product in `shopPage`: the page
   and the total then follow. What only marks a product that is shown anyway, such as "sold out", belongs to neither. It is
   worked out for the products of the page, after the cut.
@@ -150,10 +154,14 @@ Shows them to the shop and to the admin.
 - Measured with 2,000 products (30,000 variants, 90,000 prices in three currencies) on a laptop whose processor was fully
   busy: a page of the shop 0.3 to 0.6 seconds, a page of the admin 0.2 to 0.6, all addresses 0.4 to 1, `/sitemap.xml` 3.4.
   With 15 lists at once the slowest came after 1.7 seconds.
+- **The list of low stock** is a route of this part, because it needs names. It tells `stock` which variants to leave out:
+  those no longer for sale, and those of a product that is not in the shop now. `stock` answers with one page of ids and
+  numbers, and only those get their names. Measured on a busy laptop with as many products: 0.2 seconds, and at most 2 when
+  half of them or all are hidden. Nothing is kept beside the tables for it, and no index was needed.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product categories size sold-out pictures refusals fill-in D1- D4- D23`
+`pnpm --filter @ziwishop/api exec vitest run product categories size sold-out pictures refusals fill-in low-stock D1- D4- D23`
 
 ## What can fail
 

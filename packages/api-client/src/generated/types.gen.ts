@@ -393,6 +393,10 @@ export type StockLine = {
    * How many pieces of it are there. 0: none.
    */
   pieces: number
+  /**
+   * With fewer pieces than this, the variant is low. 0: it never is.
+   */
+  lowLevel: number
 }
 
 export type AdminProduct = {
@@ -583,6 +587,49 @@ export type FactChoices = {
    * Every country, by its two letters.
    */
   countries: Array<Choice>
+}
+
+export type LowStockVariant = {
+  variantId: string
+  /**
+   * How many pieces of it are there. 0: none.
+   */
+  pieces: number
+  /**
+   * With fewer pieces than this, the variant is low. 0: it never is.
+   */
+  lowLevel: number
+  productId: string
+  /**
+   * The name of its product, one for each language.
+   */
+  productTexts: Array<ColourText>
+  /**
+   * The name of its colour, one for each language.
+   */
+  colourTexts: Array<ColourText>
+  size: string
+  code: string
+}
+
+export type LowStockList = {
+  page: number
+  /**
+   * The most variants on a page.
+   */
+  size: number
+  /**
+   * The variants on all pages together. 0: nothing is low.
+   */
+  total: number
+  /**
+   * The language whose name must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The fewest pieces first.
+   */
+  variants: Array<LowStockVariant>
 }
 
 export type StockLines = {
@@ -1432,6 +1479,34 @@ export type AdminFactsListResponses = {
 
 export type AdminFactsListResponse = AdminFactsListResponses[keyof AdminFactsListResponses]
 
+export type AdminLowStockListData = {
+  body?: never
+  path?: never
+  query?: {
+    page?: number
+    size?: number
+  }
+  url: '/api/admin/low-stock'
+}
+
+export type AdminLowStockListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminLowStockListError = AdminLowStockListErrors[keyof AdminLowStockListErrors]
+
+export type AdminLowStockListResponses = {
+  /**
+   * Every variant with fewer pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.
+   */
+  200: LowStockList
+}
+
+export type AdminLowStockListResponse = AdminLowStockListResponses[keyof AdminLowStockListResponses]
+
 export type AdminStockChangeData = {
   body:
     | {
@@ -1471,6 +1546,37 @@ export type AdminStockChangeResponses = {
 }
 
 export type AdminStockChangeResponse = AdminStockChangeResponses[keyof AdminStockChangeResponses]
+
+export type AdminStockSetLowLevelsData = {
+  body: {
+    lines: Array<{
+      variantId: string
+      lowLevel: number
+      seen: number
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/stock/low-levels'
+}
+
+export type AdminStockSetLowLevelsErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminStockSetLowLevelsError = AdminStockSetLowLevelsErrors[keyof AdminStockSetLowLevelsErrors]
+
+export type AdminStockSetLowLevelsResponses = {
+  /**
+   * The variants that were sent, with their new low level. No piece moves, so the history gets no line. `seen` is the low level that was on the screen.
+   */
+  200: StockLines
+}
+
+export type AdminStockSetLowLevelsResponse = AdminStockSetLowLevelsResponses[keyof AdminStockSetLowLevelsResponses]
 
 export type AdminStockHistoryData = {
   body?: never

@@ -77,9 +77,9 @@ const keep = (pieces: Record<string, number>) => () => {
 
 beforeEach(() => {
   stock = [
-    { variantId: 'Navy-S', pieces: 5 },
-    { variantId: 'Navy-M', pieces: 0 },
-    { variantId: 'Sand-M', pieces: 1200 },
+    { variantId: 'Navy-S', pieces: 5, lowLevel: 2 },
+    { variantId: 'Navy-M', pieces: 0, lowLevel: 2 },
+    { variantId: 'Sand-M', pieces: 1200, lowLevel: 2 },
   ]
   readProduct.mockImplementation(() => answer({ ...kaftan, stock }))
   vi.stubGlobal('fetch', async (request: Request) => {
@@ -124,6 +124,27 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
     return within(await screen.findByRole('region', { name: t('Stock.title') }))
   }
   type Part = Awaited<ReturnType<typeof openStock>>
+
+  // It would stand there first, and the form would then push it away from whoever came for it.
+  test.each(['sizes', 'categories', 'facts', 'size-guides'])(
+    'comes with the form above it: both wait for the %s',
+    async (last) => {
+      const answerAtOnce = fetch
+      let arrive = () => {}
+      const waiting = new Promise<void>((done) => (arrive = done))
+      vi.stubGlobal('fetch', async (request: Request) => {
+        if (request.url.endsWith(`/api/admin/${last}`)) await waiting
+        return answerAtOnce(request)
+      })
+      const opened = openStock()
+      await screen.findByRole('heading', { level: 1, name: 'Kaftan' })
+      await expect(screen.findByRole('region', { name: t('Stock.title') }, { timeout: 200 })).rejects.toThrow()
+
+      arrive()
+      await opened
+      expect(document.querySelectorAll('form')).toHaveLength(3)
+    },
+  )
 
   /** The first two cells of each row, and the name of a colour alone. */
   const rows = (part: Part) =>
