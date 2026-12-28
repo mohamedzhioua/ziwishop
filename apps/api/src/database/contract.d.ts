@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ad9522757b9440220bc876b99810af3817370bf4eec3b92fe7ab44a8aef25644'>;
+  StorageHashBase<'8d3f33793bcc2564bf2282164155c5273b9f095d58545aed1ea122e03e96af47'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -477,8 +477,9 @@ export namespace Models {
     version: FieldOutputTypes['public']['Size']['version'];
     measurements: public_Measurement[];
     models: public_Colour[];
+    texts: public_SizeText[];
     variants: public_Variant[];
-    readonly [RelationKeys]?: 'measurements' | 'models' | 'variants';
+    readonly [RelationKeys]?: 'measurements' | 'models' | 'texts' | 'variants';
   };
   export type public_SizeGuide = {
     id: FieldOutputTypes['public']['SizeGuide']['id'];
@@ -493,6 +494,13 @@ export namespace Models {
     sizeGuideId: FieldOutputTypes['public']['SizeGuideText']['sizeGuideId'];
     sizeGuide: public_SizeGuide;
     readonly [RelationKeys]?: 'sizeGuide';
+  };
+  export type public_SizeText = {
+    language: FieldOutputTypes['public']['SizeText']['language'];
+    name: FieldOutputTypes['public']['SizeText']['name'];
+    sizeId: FieldOutputTypes['public']['SizeText']['sizeId'];
+    size: public_Size;
+    readonly [RelationKeys]?: 'size';
   };
   export type public_Stock = {
     id: FieldOutputTypes['public']['Stock']['id'];
@@ -551,6 +559,7 @@ export declare const models: {
     Size: Models.public_Size;
     SizeGuide: Models.public_SizeGuide;
     SizeGuideText: Models.public_SizeGuideText;
+    SizeText: Models.public_SizeText;
     Stock: Models.public_Stock;
     StockHistory: Models.public_StockHistory;
     StockPlace: Models.public_StockPlace;
@@ -1450,6 +1459,45 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly size_text: {
+              columns: {
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly size_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['size_id', 'language'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size_text';
+                    readonly columns: readonly ['size_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly stock: {
               columns: {
                 readonly id: {
@@ -1765,6 +1813,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SizeGuideText';
     };
+    readonly size_text: { readonly namespace: 'public' & NamespaceId; readonly model: 'SizeText' };
     readonly stock: { readonly namespace: 'public' & NamespaceId; readonly model: 'Stock' };
     readonly stock_history: {
       readonly namespace: 'public' & NamespaceId;
@@ -2602,6 +2651,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['modelSizeId'];
                 };
               };
+              readonly texts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SizeText';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sizeId'];
+                };
+              };
               readonly variants: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2705,6 +2765,42 @@ type ContractBase = Omit<
                 readonly language: { readonly column: 'language' };
                 readonly name: { readonly column: 'name' };
                 readonly sizeGuideId: { readonly column: 'size_guide_id' };
+              };
+            };
+          };
+          readonly SizeText: {
+            readonly fields: {
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sizeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly size: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Size' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sizeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'size_text';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly language: { readonly column: 'language' };
+                readonly name: { readonly column: 'name' };
+                readonly sizeId: { readonly column: 'size_id' };
               };
             };
           };

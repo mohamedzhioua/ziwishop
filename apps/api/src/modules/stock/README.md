@@ -8,7 +8,8 @@ Owns how many pieces of each variant lie at the stock place, and the history of 
 
 - `./stock.module.ts`: the module, for `imports`.
 - `./stock.service.ts`: `addLines` gives new variants their stock line inside the transaction of the caller, and `linesOf`
-  says how many pieces there are.
+  says how many pieces there are. `canBeBought` says only which variants a buyer can have now: that is all the shop may know.
+  `receive` lets the first pieces come in with a product that the command fills in.
 - `./answers.ts`: `StockLine`, a variant with its pieces, as the contract shows it.
 
 ## Rules for this part

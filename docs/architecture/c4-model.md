@@ -114,7 +114,7 @@ sequenceDiagram
 3. If there is none, the shop front asks the API through the contract client. It names the country, the language and the
    address of the product, and by that address the API finds it.
 4. Inside the API, the module `catalogue` reads the product, its colours and its sizes. It asks the module `pricing` for the
-   price, and from step 2 on `stock` whether a piece is free ([the path of a request](backend-design.md)).
+   price, and `stock` which sizes are sold out ([the path of a request](backend-design.md)).
 5. The API answers with facts, not with a page: names, sizes, and money as a whole number in the currency of the country.
 6. The shop front makes the page in the language of the buyer, sends it and keeps it.
 

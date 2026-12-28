@@ -22,7 +22,8 @@ migration that brought these tables made it. A **stock line** is one variant at 
 - **Only the module `stock` reads and writes these tables,** and it knows a variant only by its id
   ([decision 0025](../adr/0025-modules-and-their-tables.md)). So a list with names is a route of `catalogue`, which asks
   `stock` for the numbers.
-- **The shop learns only whether a size can be bought** (step 2), never how many pieces there are.
+- **The shop learns only whether a size can be bought,** never how many pieces there are. One without a piece stays on the
+  page of its product and is struck through.
 
 ## 2. The history, and the reasons
 

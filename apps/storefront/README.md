@@ -4,25 +4,26 @@
 
 Shows the shop to buyers. Built with Next.js and Tailwind CSS, in the Atelier look.
 
-Today it asks for the country first, and then shows one product on its own page, with facts from the API and the prices of
-that country, in Arabic, French and English. Around it stand the bar on top, the header, one sample home page and the footer.
+Today it asks for the country first, and then shows one product on its own page, with facts from the API, its sizes and the
+prices of that country, in Arabic, French and English. Around it stand the bar on top, the header, one sample home page and
+the footer.
 [How it is built](../../docs/architecture/storefront-design.md).
 
-| Path                           | Job                                                                                                                                                         |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/(start)/`             | The page at `/`, which asks for the country                                                                                                                 |
-| `src/app/[locale]/`            | The pages of a country, "not found" for a product, and the page when the API is down                                                                        |
-| `src/app/sitemap.ts`           | The list of all pages for search engines                                                                                                                    |
-| `src/lib/`                     | The questions to the API, the one place that writes a price and the one that writes a measure, and a text in all three languages at once                    |
-| `src/app/global-not-found.tsx` | The page for an address that no page has. It speaks three languages when the address names no country                                                       |
-| `src/app/globals.css`          | The values of the look, in one place                                                                                                                        |
-| `src/components/`              | The frame around the pages of a country, the one for a page without a country, the list of countries in both, and the facts and the size guide of a product |
-| `src/i18n/`                    | The countries with their languages, the list of addresses, and the links that keep both                                                                     |
-| `src/proxy.ts`                 | Puts an address right that lacks a part, leads "/" to the country that was chosen, and keeps a choice                                                       |
-| `messages/`                    | The texts, one file per language                                                                                                                            |
-| `src/content/sample.ts`        | The sample menu and photograph, until the admin supplies them                                                                                               |
-| `public/sample/`               | Sample photographs and their credits                                                                                                                        |
-| `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. One test uses them, and the admin, in a real browser                      |
+| Path                           | Job                                                                                                                                                                           |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/(start)/`             | The page at `/`, which asks for the country                                                                                                                                   |
+| `src/app/[locale]/`            | The pages of a country, "not found" for a product, and the page when the API is down                                                                                          |
+| `src/app/sitemap.ts`           | The list of all pages for search engines                                                                                                                                      |
+| `src/lib/`                     | The questions to the API, the one place that writes a price and the one that writes a measure, and a text in all three languages at once                                      |
+| `src/app/global-not-found.tsx` | The page for an address that no page has. It speaks three languages when the address names no country                                                                         |
+| `src/app/globals.css`          | The values of the look, in one place                                                                                                                                          |
+| `src/components/`              | The frame around the pages of a country, the one for a page without a country, the list of countries in both, and the size buttons, the facts and the size guide of a product |
+| `src/i18n/`                    | The countries with their languages, the list of addresses, and the links that keep both                                                                                       |
+| `src/proxy.ts`                 | Puts an address right that lacks a part, leads "/" to the country that was chosen, and keeps a choice                                                                         |
+| `messages/`                    | The texts, one file per language                                                                                                                                              |
+| `src/content/sample.ts`        | The sample menu and photograph, until the admin supplies them                                                                                                                 |
+| `public/sample/`               | Sample photographs and their credits                                                                                                                                          |
+| `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. One test uses them, and the admin, in a real browser                                        |
 
 ## What others may use
 
@@ -36,6 +37,11 @@ that country, in Arabic, French and English. Around it stand the bar on top, the
   [the rules](../../docs/conventions/languages.md).
 - A country stands in three places: `apps/api/src/countries.ts`, `countries` in `src/i18n/routing.ts` and the `matcher` in
   `src/proxy.ts`. The type check notices when the second is missing, and S21 when the third is.
+- **A size that is sold out stays visible** and cannot be chosen. The page works without a script: each size stands there, with
+  its price where they differ. A script only puts the price of the chosen one beside the name.
+- **The page is kept, so what it says of a size can be old:** for a minute, and then until somebody has opened it once more. In
+  that time a buyer can choose a size whose last piece is gone, or still sees one as sold out that is back. The page promises
+  nothing. The bag asks the API again (plan 03).
 - What is not built yet is plain text: nothing looks clickable and does nothing.
 - [AGENTS.md](AGENTS.md) says what an agent must know before it follows the makers' skills in this folder.
 

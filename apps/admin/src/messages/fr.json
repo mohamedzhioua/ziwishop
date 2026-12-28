@@ -91,7 +91,9 @@
     "up": "Monter la taille {place}",
     "down": "Descendre la taille {place}",
     "remove": "Retirer la taille {place}",
-    "add": "Ajouter une taille"
+    "add": "Ajouter une taille",
+    "names": "Taille {place} dans chaque langue",
+    "emptyName": "Si un champ est vide, la boutique affiche le nom ci-dessus."
   },
   "SizeGuides": {
     "title": "Guides des tailles",

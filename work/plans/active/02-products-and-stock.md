@@ -41,7 +41,7 @@ categories and size guides, each text in three languages. The shop shows them th
 - [ ] Staff put products into collections by hand, and each collection has its page. (D4)
 - [x] A new product is hidden until somebody presses "Show in the shop", and can be hidden again. (owner decision 0007)
 - [ ] Each card shows how many colours there are and, when it is true, "Sold out" or "New". (S8)
-- [ ] The product page shows the size buttons with sold-out sizes still visible, the size guide with garment measurements,
+- [x] The product page shows the size buttons with sold-out sizes still visible, the size guide with garment measurements,
       the height of the model and the size worn, the fit in words, fabric, care and origin. (S11, S12, S13, S14, S15, D16)
 - [ ] The product page carries the facts for search engines: name, pictures, colours, sizes. Price and "in stock" come in
       plan 03. The list of pages names each page in each country and language, also the list pages. (S22, second part)
@@ -113,8 +113,8 @@ time do everything needed urself".
     its level is on the list, sold-out ones first; one with level 0 never is. Test: `apps/api/test/low-stock.test.ts`.
 13. **Sold-out sizes in the shop.** First a size may get a name in each language, such as "One size", which wins over its
     shared one (M, 42), field by field (0023). Then size buttons with the price of their size. `fillIn()` gives each variant
-    pieces. Done: a sold-out size is seen, is read out and cannot be chosen; the page is complete without a script. Tests:
-    `S11-sizes`; `D23-texts-per-language`, changed.
+    pieces. Built. Done: a sold-out size is seen, is read out and cannot be chosen; the page is complete without a script.
+    Tests: `S11-sizes`; `D23-texts-per-language`, changed.
 14. **Categories in the admin:** a tree of three levels, and on the page of a product those it is in. Built. Done: a product
     answers under each of them and under those above; a circle and a fourth level are refused, also when two people move
     two categories at once. Test: `D4-categories`.
@@ -284,6 +284,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 19: a save that leaves out the facts is refused. The names of fibres and countries stand in the code.
 - 2026-12-28, slice 20: measures in whole millimetres. The shop shows only the product's sizes, opened without a script.
 - 2026-12-28, slice 7: 2,000 products, a busy laptop: a page of the shop 0.3 to 0.6 s, the list for search engines 3.4 s.
+- 2026-12-28, slice 13: the shop learns only "sold out". A size chosen before the script came kept the wrong price.
 
 ## Proof
 

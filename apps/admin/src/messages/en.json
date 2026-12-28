@@ -91,7 +91,9 @@
     "up": "Move size {place} up",
     "down": "Move size {place} down",
     "remove": "Remove size {place}",
-    "add": "Add a size"
+    "add": "Add a size",
+    "names": "Size {place} in each language",
+    "emptyName": "Where a field is empty, the shop shows the name above."
   },
   "SizeGuides": {
     "title": "Size guides",

@@ -327,7 +327,9 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       const first = await saved(forSale(stored, false, true, true))
       const { colour: navy } = (await page('shirt-navy')).json<{ colour: { variants: object[] } }>()
       expect(navy).toMatchObject({ lowestPrice: eur(6990), samePrice: true })
-      expect(navy.variants).toEqual([{ size: 'M', code: stored.colours[0]!.variants[1]!.code, price: eur(6990) }])
+      expect(navy.variants).toEqual([
+        { size: 'M', code: stored.colours[0]!.variants[1]!.code, price: eur(6990), soldOut: true },
+      ])
       expect(await inTheList('Shirt')).toMatchObject([
         [{ address: 'shirt-navy', lowestPrice: eur(6990), samePrice: true }, { address: 'shirt-sand' }],
       ])

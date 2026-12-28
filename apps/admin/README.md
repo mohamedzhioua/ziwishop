@@ -9,10 +9,11 @@ Today it has seventeen pages, in Arabic, French and English. Products lists ever
 come to three more: a product, where they write its name and its description in the three languages, tick its categories,
 add, name and sort its colours, give each colour its model and its sizes with a code and a price in each currency, choose its
 size guide, write its fit, fabric, care and origin, show it in the shop or hide it, and say which pieces came in, were
-damaged or were counted; a new product; and Sizes, where they add, rename and sort the sizes that all products share. Content
-leads to six more: the tree of the categories, where they sort it; one category, where they name and move it; the list of
-the size guides; one guide, where they name it and its measures and type the numbers; and a new one of each. Home shows
-whether the API runs. The other five say which step builds them, and Content which one builds the rest of it.
+damaged or were counted; a new product; and Sizes, where they add, rename and sort the sizes that all products share, and
+give one a name in each language. Content leads to six more: the tree of the categories, where they sort it; one category,
+where they name and move it; the list of the size guides; one guide, where they name it and its measures and type the
+numbers; and a new one of each. Home shows whether the API runs. The other five say which step builds them, and Content which
+one builds the rest of it.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
 | Path                                                          | Job                                                                                                 |
@@ -43,6 +44,7 @@ whether the API runs. The other five say which step builds them, and Content whi
 | `src/app/Name.tsx`                                            | A name in the language of the reader, or else in the main one                                       |
 | `src/app/MissingTexts.tsx`                                    | The languages in which a product, a category or a size guide has no text                            |
 | `src/app/SizesPage.tsx`, `src/app/sizesQuery.ts`              | The list of sizes, and what it asks and saves                                                       |
+| `src/app/SizeNames.tsx`                                       | The names of one size in each language, folded away                                                 |
 | `src/app/ContentPage.tsx`                                     | Content: the ways to the categories and to the size guides                                          |
 | `src/app/CategoriesPage.tsx`, `src/app/CategoryPage.tsx`      | The tree of the categories; one category, and a new one                                             |
 | `src/app/categoriesQuery.ts`                                  | What these pages and a product ask of the categories, and save                                      |

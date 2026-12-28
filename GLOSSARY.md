@@ -13,7 +13,8 @@ One word for one thing, in the code, the admin and the docs.
 | Address          | The last part of the link to a colour or a category: `merino-crew-neck-navy`.                          |
 | In the shop      | Staff have shown the product. Before that it is not shown yet; later it can be hidden.                 |
 | For sale         | A variant that we still sell. A sold-out one is for sale: it has no free piece at the moment.          |
-| Size             | S, M, 42: one list for all products, from small to large. Sold-out sizes stay visible.                 |
+| Size             | S, M, 42: one list for all products. It may have a name in a language, such as "Taille unique".        |
+| Sold out         | No piece of a size can be bought now. It stays visible, and the shop never says how many.              |
 | Size guide       | A table of garment measurements, not of the body. Each product names one or none.                      |
 | Measure          | One column of a size guide, such as chest width. Its numbers are kept in whole millimetres.            |
 | Fabric           | What a product is made of: its fibres, each with its share. The main lining has one of its own.        |

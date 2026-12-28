@@ -98,7 +98,7 @@ February. The old price is still there, and the order has its own copy. A wrong 
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---- |
 | `Product`, `ProductText`                              | A garment, such as "Merino crew-neck"; its texts                                                                                  | `catalogue` | 1    |
 | `Colour`, `ColourText`                                | One colour of one product, with its place and its address; its name                                                               | `catalogue` | 1    |
-| `Size`                                                | One size, such as S, M or 42                                                                                                      | `catalogue` | 1    |
+| `Size`, `SizeText`                                    | One size, such as S, M or 42; the name it may have in a language, such as "Taille unique"                                         | `catalogue` | 1, 2 |
 | `Variant`                                             | One product in one colour and one size, with its code                                                                             | `catalogue` | 1    |
 | `Price`                                               | What a variant costs in one currency from a day on                                                                                | `pricing`   | 1    |
 | `Picture`, `PictureText`                              | A picture of a colour, with its place, its width and its height; what it shows, in words                                          | `catalogue` | 2    |

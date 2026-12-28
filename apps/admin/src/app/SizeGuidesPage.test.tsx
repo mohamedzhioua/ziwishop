@@ -19,9 +19,9 @@ const names = (given: Partial<Record<Language, string>>) =>
 const cells = (given: Record<string, number | null>) =>
   Object.entries(given).map(([size, millimetres]) => ({ sizeId: `id-${size}`, millimetres }))
 
-const small = { id: 'id-S', version: 1, name: 'S' }
-const medium = { id: 'id-M', version: 1, name: 'M' }
-const large = { id: 'id-L', version: 1, name: 'L' }
+const small = { id: 'id-S', version: 1, name: 'S', texts: [] }
+const medium = { id: 'id-M', version: 1, name: 'M', texts: [] }
+const large = { id: 'id-L', version: 1, name: 'L', texts: [] }
 
 const chest = { id: 'id-chest', texts: names({ ar: 'الصدر', fr: 'Poitrine', en: 'Chest' }) }
 const length = { id: 'id-length', texts: names({ ar: 'الطول', fr: 'Longueur', en: 'Length' }) }

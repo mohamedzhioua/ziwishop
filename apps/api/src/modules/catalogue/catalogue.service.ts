@@ -17,7 +17,6 @@ import type {
   ProductState,
   ProductText,
   ShopAddresses,
-  ShopColour,
   ShopProduct,
   ShopProductList,
   SizeList,
@@ -30,6 +29,7 @@ import { adminFacts, shopFacts, wrongFacts, type Model, type SentFacts } from '.
 import { FactsRepository } from './facts.repository.js'
 import { sizeGuideInShop } from './size-guide-in-shop.js'
 import { SizeGuidesRepository } from './size-guides.repository.js'
+import { withoutCapitals, wrongTexts, type SentSize } from './size-names.js'
 import { variantCode } from './variant-code.js'
 
 type Texts<Fields extends string> = Partial<Record<Language, Partial<Record<Fields, string>>>>
@@ -148,6 +148,9 @@ export class CatalogueService {
     const facts = await this.facts.of(product.id)
     const model = facts.models.get(asked.id)
     const guide = product.sizeGuideId === null ? null : await this.sizeGuides.one(product.sizeGuideId)
+    const sold = soldVariants(asked, prices)
+    const sizeNames = await this.catalogue.sizeNamesIn(language)
+    const canBeBought = await this.stock.canBeBought(sold.map(({ id }) => id))
 
     const text = new TextsIn(language)
     return {
@@ -157,8 +160,13 @@ export class CatalogueService {
         address,
         name: text.required(asked.texts, 'name', '/colour/name'),
         ...priceOf(asked, prices),
-        variants: pricedVariants(asked, prices),
-        model: model ? { height: model.height, size: model.size } : null,
+        variants: sold.map(({ id, sizeId, code, size }) => ({
+          size: sizeNames.get(sizeId) ?? sizeName(size),
+          code,
+          price: prices.get(id)!,
+          soldOut: !canBeBought.has(id),
+        })),
+        model: model ? { height: model.height, size: sizeNames.get(model.sizeId) ?? model.size } : null,
       },
       facts: shopFacts(facts, text.optional(product.texts, 'care', '/facts/care'), language),
       otherColours: colours
@@ -167,7 +175,7 @@ export class CatalogueService {
           address: colour.address,
           name: text.required(colour.texts, 'name', `/otherColours/${at}/name`),
         })),
-      sizeGuide: guide && sizeGuideInShop(guide, sizesOf(colours, prices), text),
+      sizeGuide: guide && sizeGuideInShop(guide, sizesOf(colours, prices, sizeNames), text),
       mainLanguage: MAIN_LANGUAGE,
       inMainLanguage: text.missing,
     }
@@ -236,8 +244,9 @@ export class CatalogueService {
   }
 
   /** The sizes that all products share, from the smallest to the largest. */
-  async sizeList(): Promise<SizeList> {
-    return { sizes: await this.catalogue.sizes() }
+  async sizeList(tx?: Transaction): Promise<SizeList> {
+    const sizes = await this.catalogue.sizes(tx)
+    return { sizes: sizes.map(({ texts, ...size }) => ({ ...size, texts: namesInAllLanguages(texts) })) }
   }
 
   // ---- What is written ----
@@ -414,7 +423,7 @@ export class CatalogueService {
    * without an id is new. None is deleted: the list is always sent whole, so one that is missing in it was added by somebody
    * else meanwhile. The versions belong to the sizes, not to the list, so what was read of it must still be so at the end.
    */
-  async saveSizes(sent: { id?: string; version?: number; name: string }[]): Promise<SizeList> {
+  async saveSizes(sent: SentSize[]): Promise<SizeList> {
     return await this.database.save(
       '/sizes',
       async (tx) => {
@@ -427,6 +436,7 @@ export class CatalogueService {
           if (taken.has(withoutCapitals(name))) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
           taken.add(withoutCapitals(name))
         }
+        wrong.push(...wrongTexts(sent, stored))
         const isAsOpened = stored.every(({ id, version }) =>
           sent.some((size) => size.id === id && size.version === version),
         )
@@ -434,7 +444,7 @@ export class CatalogueService {
         if (wrong.length > 0) throw new Refusal(wrong)
 
         await this.catalogue.writeSizes(sent, tx)
-        return { sizes: await this.catalogue.sizes(tx) }
+        return await this.sizeList(tx)
       },
       'Serializable',
     )
@@ -595,9 +605,6 @@ const coloursInShop = (product: WholeProduct, prices: Prices) =>
 
 // ---- Sizes and prices ----
 
-/** Two names of sizes that differ only in capitals are one name. */
-const withoutCapitals = (name: string) => name.toLowerCase()
-
 /** Prisma's types allow for no size. The table does not: each variant must have one. */
 const sizeName = (size: WholeColour['variants'][number]['size']) => size!.name
 
@@ -614,15 +621,16 @@ const soldVariants = <Variant extends { id: string; forSale: boolean }>(
 const inEachCurrency = (amounts: Record<string, number> = {}): VariantPrice[] =>
   CURRENCIES.map((currency) => ({ currency, amount: amounts[currency] ?? null }))
 
-const pricedVariants = (colour: WholeColour, prices: Prices): ShopColour['variants'] =>
-  soldVariants(colour, prices).map(({ id, code, size }) => ({ size: sizeName(size), code, price: prices.get(id)! }))
-
-/** The name of each size in which a buyer can have one of these colours, by its id. */
-const sizesOf = (colours: WholeColour[], prices: Prices) =>
-  new Map(colours.flatMap((colour) => soldVariants(colour, prices).map(({ sizeId, size }) => [sizeId, sizeName(size)])))
+/** The name in one language of each size in which a buyer can have one of these colours, by its id. */
+const sizesOf = (colours: WholeColour[], prices: Prices, names: Map<string, string>) =>
+  new Map(
+    colours.flatMap((colour) =>
+      soldVariants(colour, prices).map(({ sizeId, size }) => [sizeId, names.get(sizeId) ?? sizeName(size)]),
+    ),
+  )
 
 function priceOf(colour: WholeColour, prices: Prices): Pick<PricedColour, 'lowestPrice' | 'samePrice'> {
-  const all = pricedVariants(colour, prices).map(({ price }) => price)
+  const all = soldVariants(colour, prices).map(({ id }) => prices.get(id)!)
   const lowestPrice = all.reduce((lowest, price) => (price.amount < lowest.amount ? price : lowest))
   return { lowestPrice, samePrice: all.every(({ amount }) => amount === lowestPrice.amount) }
 }

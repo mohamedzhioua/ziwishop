@@ -22,6 +22,19 @@ export class StockService {
     return variantIds.flatMap((id) => lines.get(id) ?? [])
   }
 
+  /** Those of these variants that a buyer can have now. The others are sold out. */
+  async canBeBought(variantIds: string[]): Promise<Set<string>> {
+    const lines = await this.stock.lines(variantIds)
+    return new Set(lines.filter(({ pieces }) => pieces > 0).map(({ variantId }) => variantId))
+  }
+
+  /** So many new pieces of each of these variants came in, inside the transaction of the caller. */
+  async receive(variantIds: string[], pieces: number, tx: Transaction): Promise<void> {
+    for (const id of variantIds.toSorted()) {
+      if (!(await this.stock.add(id, pieces, 'received', tx))) throw new Error(`${pieces} pieces cannot come in`)
+    }
+  }
+
   /** So many new pieces of each variant came in, or so many of them are damaged. */
   async addOrTake(reason: 'received' | 'damaged', lines: StockLine[]): Promise<StockLine[]> {
     const refusedWith = reason === 'damaged' ? 'not-enough' : 'too-large'

@@ -65,6 +65,17 @@ describe('filling in a product', { tags: ['database'] }, () => {
     expect(lines).toEqual(['LINE-M', 'LINE-S'].map((code) => ({ code, pieces: 0 })))
   })
 
+  it('gives each variant so many pieces, with a line in the history, when it is told how many', async () => {
+    const variants = [variant('FULL-S', 100, 'S'), variant('FULL-M', 100)]
+    await fillIn(app, plainProduct('Full', { colours: [{ texts, variants }] }), 10)
+
+    const { rows: lines } = await database.pool.query<object>(
+      `SELECT code, pieces, change, reason FROM variant JOIN stock ON stock.variant_id = variant.id
+       JOIN stock_history ON stock_history.variant_id = variant.id WHERE code LIKE 'FULL-%' ORDER BY code`,
+    )
+    expect(lines).toEqual(['FULL-M', 'FULL-S'].map((code) => ({ code, pieces: 10, change: 10, reason: 'received' })))
+  })
+
   it('finds a size that staff wrote in other capitals, and adds no second one', async () => {
     await fillIn(app, plainProduct('Scarf'))
     await database.pool.query("UPDATE size SET name = 'm' WHERE name = 'M'")

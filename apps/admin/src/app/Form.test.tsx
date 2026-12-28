@@ -58,8 +58,8 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
 })
 const sizes = (version: number, name: string): SizeList => ({
   sizes: [
-    { id: 'id-s', version, name },
-    { id: 'id-m', version: 1, name: 'M' },
+    { id: 'id-s', version, name, texts: [] },
+    { id: 'id-m', version: 1, name: 'M', texts: [] },
   ],
 })
 const list: AdminProductList = { products: [], page: 1, size: 24, total: 0, mainLanguage: 'en' }

@@ -72,6 +72,10 @@
       "model": "SizeGuideText",
       "namespace": "public"
     },
+    "size_text": {
+      "model": "SizeText",
+      "namespace": "public"
+    },
     "stock": {
       "model": "Stock",
       "namespace": "public"
@@ -1359,6 +1363,21 @@
                   "namespace": "public"
                 }
               },
+              "texts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sizeId"
+                  ]
+                },
+                "to": {
+                  "model": "SizeText",
+                  "namespace": "public"
+                }
+              },
               "variants": {
                 "cardinality": "1:N",
                 "on": {
@@ -1512,6 +1531,64 @@
               },
               "namespaceId": "public",
               "table": "size_guide_text"
+            }
+          },
+          "SizeText": {
+            "fields": {
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sizeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "size": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sizeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Size",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "language": {
+                  "column": "language"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "sizeId": {
+                  "column": "size_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "size_text"
             }
           },
           "Stock": {
@@ -2922,6 +2999,51 @@
               },
               "uniques": []
             },
+            "size_text": {
+              "columns": {
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "size_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "size_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "size_id",
+                  "language"
+                ]
+              },
+              "uniques": []
+            },
             "stock": {
               "checks": [
                 {
@@ -3288,7 +3410,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ad9522757b9440220bc876b99810af3817370bf4eec3b92fe7ab44a8aef25644"
+    "storageHash": "8d3f33793bcc2564bf2282164155c5273b9f095d58545aed1ea122e03e96af47"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

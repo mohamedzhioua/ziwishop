@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { Database, type Transaction } from '../../database/database.js'
 import type { Language } from '../../languages.js'
 import type { PricingService } from '../pricing/pricing.service.js'
+import type { SentSize } from './size-names.js'
 
 type NewTexts = { language: Language; name: string | null }[]
 type ProductTexts = { language: Language; name: string | null; description: string | null }[]
@@ -129,32 +130,46 @@ export class CatalogueRepository {
   }
 
   /**
-   * Gives each size its name, and its place in the order of this list. Where one of the two changes, the version goes up.
-   * One without an id is new.
+   * Gives each size its names, and its place in the order of this list. Where one of them changes, the version goes up. One
+   * without an id is new.
    */
-  async writeSizes(sizes: { id?: string; name: string }[], tx: Transaction) {
-    const { Size } = tx.orm.public
-    const rows = await Size.select('id', 'version', 'name', 'place').all()
-    const changed = sizes.flatMap(({ id, name }, at) => {
+  async writeSizes(sizes: SentSize[], tx: Transaction) {
+    const { Size, SizeText } = tx.orm.public
+    const rows = await Size.select('id', 'version', 'name', 'place').include('texts').all()
+    const changed = sizes.flatMap(({ id, name, texts = [] }, at) => {
       const row = rows.find((row) => row.id === id)
       const place = at + 1
-      return row && (row.name !== name || row.place !== place)
-        ? [{ id: row.id, version: row.version + 1, name, place }]
-        : []
+      if (!row) return []
+      const own = (language: string) => row.texts.find((text) => text.language === language)?.name ?? null
+      const isNew = row.name !== name || row.place !== place || texts.some((text) => own(text.language) !== text.name)
+      return isNew ? [{ id: row.id, version: row.version + 1, name, place }] : []
     })
     // Two sizes may change names with each other, and the table takes no name twice, not even for a moment. So first
     // every old name goes away.
     for (const { id } of changed) await Size.where({ id }).updateFirst({ name: id })
     for (const { id, ...size } of changed) await Size.where({ id }).updateFirst(size)
-    for (const [at, { id, name }] of sizes.entries()) if (!id) await Size.create({ name, place: at + 1 })
+    for (const [at, { id, name, texts = [] }] of sizes.entries()) {
+      const sizeId = id ?? (await Size.create({ name, place: at + 1 })).id
+      if (id && !changed.some((size) => size.id === id)) continue
+      for (const { language, name } of texts) {
+        await SizeText.upsert({ create: { sizeId, language, name }, update: { name } })
+      }
+    }
   }
 
   /** From the smallest to the largest. */
   async sizes(tx?: Transaction) {
     const { orm } = tx ?? this.database.client
     return await orm.public.Size.select('id', 'version', 'name')
+      .include('texts')
       .orderBy([(size) => size.place.asc(), (size) => size.id.asc()])
       .all()
+  }
+
+  /** The names that sizes have in this language alone, by the id of the size. Without one, the shared name holds. */
+  async sizeNamesIn(language: Language): Promise<Map<string, string>> {
+    const rows = await this.database.client.orm.public.SizeText.where({ language }).select('sizeId', 'name').all()
+    return new Map(rows.flatMap(({ sizeId, name }) => (name ? [[sizeId, name] as const] : [])))
   }
 
   async isTaken(address: string, tx: Transaction): Promise<boolean> {

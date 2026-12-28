@@ -1,0 +1,48 @@
+import type { ShopProduct } from '@ziwishop/api-client'
+import { getFormatter, getTranslations } from 'next-intl/server'
+import type { ReactNode } from 'react'
+
+import { priceText } from '@/lib/price'
+
+import { SizeRadio } from './size-choice'
+
+interface Props extends Pick<ShopProduct['colour'], 'variants' | 'samePrice'> {
+  /** What belongs under the sizes: the size guide. */
+  children?: ReactNode
+}
+
+/** The sizes of a colour, one button each. Where they differ in price, each says its own. */
+export async function SizeButtons({ variants, samePrice, children }: Props) {
+  const t = await getTranslations('Product')
+  const format = await getFormatter()
+
+  return (
+    <section className="mt-4 border-t border-line pt-4">
+      <h2 id="sizes" className="font-text text-body">
+        {t('sizes')}
+      </h2>
+      {variants.every(({ soldOut }) => soldOut) && <p className="mt-1 text-muted">{t('allSoldOut')}</p>}
+      <div role="radiogroup" aria-labelledby="sizes" className="mt-3 flex flex-wrap gap-1">
+        {variants.map(({ size, code, price, soldOut }) => (
+          <label
+            key={code}
+            className="relative grid min-h-11 min-w-16 place-content-center justify-items-center px-3 py-1.5"
+          >
+            <SizeRadio code={code} price={priceText(format, price)} soldOut={soldOut} />
+            {/* A size is read in its own direction: "38-40" stays so in Arabic. */}
+            <bdi className="relative peer-checked:text-on-accent peer-disabled:text-muted peer-disabled:line-through">
+              {size}
+            </bdi>{' '}
+            {!samePrice && (
+              <span className="relative text-small text-muted peer-checked:text-on-accent">
+                {priceText(format, price)}
+              </span>
+            )}{' '}
+            {soldOut && <span className="sr-only">{t('soldOut')}</span>}
+          </label>
+        ))}
+      </div>
+      {children && <div className="mt-4 border-t border-line">{children}</div>}
+    </section>
+  )
+}

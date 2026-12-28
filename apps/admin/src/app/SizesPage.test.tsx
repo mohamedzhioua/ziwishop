@@ -12,9 +12,10 @@ const list = vi.fn<() => Promise<Response>>()
 const listProducts = vi.fn<() => Promise<Response>>()
 const save = vi.fn<(sent: unknown) => Promise<Response>>()
 
-const small = { id: 'id-small', version: 1, name: 'S' }
-const medium = { id: 'id-medium', version: 3, name: 'M' }
-const large = { id: 'id-large', version: 1, name: 'L' }
+const texts = (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: null }))
+const small = { id: 'id-small', version: 1, name: 'S', texts }
+const medium = { id: 'id-medium', version: 3, name: 'M', texts }
+const large = { id: 'id-large', version: 1, name: 'L', texts }
 
 const sizes = (...sizes: SizeList['sizes']) => Promise.resolve(Response.json({ sizes } satisfies SizeList))
 const noAnswer = () => Promise.reject(new TypeError('Failed to fetch'))
@@ -58,7 +59,12 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
   const field = (place: number, description?: string) =>
     screen.getByRole('textbox', { name: t('Sizes.size', { place }), description })
   const type = (place: number, name: string) => fireEvent.change(field(place), { target: { value: name } })
-  const names = () => screen.queryAllByRole<HTMLInputElement>('textbox').map(({ value }) => value)
+  // A browser hides the fields of a closed part, jsdom does not.
+  const names = () =>
+    screen
+      .queryAllByRole<HTMLInputElement>('textbox')
+      .filter((field) => !field.closest('details:not([open])'))
+      .map(({ value }) => value)
   const button = (name: string) => screen.queryByRole('button', { name })
   function press(name: string) {
     button(name)!.focus()
@@ -92,7 +98,7 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
     const kept = [
       small,
       { ...medium, version: 4, name: 'Medium' },
-      { id: 'id-new', version: 1, name: 'XL' },
+      { id: 'id-new', version: 1, name: 'XL', texts },
       { ...large, version: 2 },
     ]
     save.mockImplementation(() => new Promise((done) => (arrive = () => done(sizes(...kept)))))
@@ -190,7 +196,7 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
     // It would be refused again.
     expect(button(t('Form.save'))).toBeNull()
 
-    list.mockImplementation(() => sizes(small, medium, large, { id: 'id-other', version: 1, name: 'XL' }))
+    list.mockImplementation(() => sizes(small, medium, large, { id: 'id-other', version: 1, name: 'XL', texts }))
     press(t('Form.openNew'))
     expect(await screen.findByDisplayValue('XL')).toBeDefined()
     expect(names()).toEqual(['S', 'M', 'L', 'XL'])

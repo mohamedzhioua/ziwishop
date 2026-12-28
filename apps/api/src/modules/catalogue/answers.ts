@@ -73,7 +73,11 @@ export class PricedColour extends ColourLink {
 }
 
 export class ShopVariant {
-  @ApiProperty({ type: String, example: 'M' })
+  @ApiProperty({
+    type: String,
+    example: 'M',
+    description: 'The name of its size in the language asked for: its own there, or the one that all languages share.',
+  })
   size!: string
 
   @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
@@ -81,6 +85,9 @@ export class ShopVariant {
 
   @ApiProperty({ type: Money })
   price!: Money
+
+  @ApiProperty({ type: Boolean, description: 'True: nobody can buy it now. How many pieces there are is not said.' })
+  soldOut!: boolean
 }
 
 export class ShopColour extends PricedColour {
@@ -318,6 +325,8 @@ export class AdminProduct {
   mainLanguage!: Language
 }
 
+export class SizeText extends ColourText {}
+
 export class Size {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
@@ -325,12 +334,18 @@ export class Size {
   @ApiProperty({
     type: 'integer',
     example: 1,
-    description: 'Goes up when a save changes its name or its place. A save sends back the one it opened.',
+    description: 'Goes up when a save changes its names or its place. A save sends back the one it opened.',
   })
   version!: number
 
-  @ApiProperty({ type: String, example: 'M' })
+  @ApiProperty({ type: String, example: 'M', description: 'It holds in each language in which the size has no other.' })
   name!: string
+
+  @ApiProperty({
+    type: [SizeText],
+    description: 'One for each language, also where the size has no name of its own there.',
+  })
+  texts!: SizeText[]
 }
 
 /** A picture as it was sent, the right way up. Its files are at `/api/admin/pictures/<id>/<width>.webp`. */

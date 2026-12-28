@@ -65,9 +65,18 @@ Shows them to the shop and to the admin.
   sends the version that was opened, and an old one is refused as in a save: nobody makes addresses of names not seen.
 - The address of a colour is made once, from the names in the main language, in `address.ts`. It does not follow a new name.
   "Show" makes one for every colour that has none, and a save for a colour that it adds to a shown product.
-- The list of sizes is always sent whole. Each size has a version, which goes up when its name or its place changes, and a
-  save sends back the ones that were opened. When one of them is not what is stored any more, or a size is missing that
+- The list of sizes is always sent whole. Each size has a version, which goes up when one of its names or its place changes,
+  and a save sends back the ones that were opened. When one of them is not what is stored any more, or a size is missing that
   somebody else added meanwhile, the save is refused at `/sizes` with `changed`, and nothing is written or deleted.
+- **A size has a shared name,** such as M or 42, and may have one of its own in each language, such as "Taille unique". In a
+  language without one the shared name holds, so none is ever missing and the shop names no language for it. The shop gets the
+  name of the language it asks for, for the sizes, in the size guide and in the words on the model. The admin works
+  with the shared one, and shows all of them in the list of sizes.
+- A save brings the own names of a size in all three languages, or none at all for one that has none. When it leaves out names
+  that are stored, it is refused at `/sizes/2/texts` with `missing`: they were forgotten.
+- No two sizes look the same in one language, whether the name there is shared or their own: `wrongTexts` in `size-names.ts`.
+  Capitals do not count there either. The own name is refused, at `/sizes/2/texts/1/name`, with `taken`. Of two own names it
+  is the later one.
 - The list as a whole has no version, so its save asks for the strictest level of PostgreSQL. Two sizes never have the same
   name, and capitals do not count: `xl` and `XL` are one.
 - **The categories are a tree** of three levels at most: person, type, smaller group. `isTree` in `category-tree.ts` is the
@@ -127,6 +136,8 @@ Shows them to the shop and to the admin.
 - A price is asked from `pricing` and the pieces from `stock`, never read from their tables.
 - A variant gets its stock line, with 0 pieces, in the save that adds it: `writeVariants` in the service, for the form and for
   the command. No other save touches the stock. `adminProduct` shows the pieces beside the colours, the shop never does.
+- **The shop learns only whether a size is sold out.** `shopProduct` asks `stock` once, for all sizes of the page. A sold-out
+  size, and a colour in which all of them are, stay in the shop with their prices: `isInShop` does not look at the pieces.
 - For the cut of a list `pricing` gives a part of the question, `variantsWithPrice`: the variants that have a price in this
   currency today. So each page of a country is full, although other products have no price there.
 - **A list asks the database four questions,** however long it is: how many there are, the ids of one page, these products,
@@ -142,7 +153,7 @@ Shows them to the shop and to the admin.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product categories size pictures refusals fill-in D1- D4- D23`
+`pnpm --filter @ziwishop/api exec vitest run product categories size sold-out pictures refusals fill-in D1- D4- D23`
 
 ## What can fail
 

@@ -75,9 +75,16 @@ export type ShopProductList = {
 }
 
 export type ShopVariant = {
+  /**
+   * The name of its size in the language asked for: its own there, or the one that all languages share.
+   */
   size: string
   code: string
   price: Money
+  /**
+   * True: nobody can buy it now. How many pieces there are is not said.
+   */
+  soldOut: boolean
 }
 
 export type ShopModel = {
@@ -429,13 +436,25 @@ export type AdminProduct = {
   mainLanguage: Language
 }
 
+export type SizeText = {
+  language: Language
+  name: string | null
+}
+
 export type Size = {
   id: string
   /**
-   * Goes up when a save changes its name or its place. A save sends back the one it opened.
+   * Goes up when a save changes its names or its place. A save sends back the one it opened.
    */
   version: number
+  /**
+   * It holds in each language in which the size has no other.
+   */
   name: string
+  /**
+   * One for each language, also where the size has no name of its own there.
+   */
+  texts: Array<SizeText>
 }
 
 export type SizeList = {
@@ -1043,6 +1062,10 @@ export type AdminSizesSaveData = {
       id?: string
       version?: number
       name: string
+      texts?: Array<{
+        language: 'ar' | 'fr' | 'en'
+        name: string | null
+      }>
     }>
   }
   path?: never

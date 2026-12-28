@@ -65,13 +65,13 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 
 | Code                 | It means                                                                                                                   |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `missing`            | Nothing was sent. When staff show a product: it is not there yet, such as a name or a size for sale                        |
+| `missing`            | Nothing was sent, or a save left out names that are there. When staff show a product: it is not there yet, such as a name  |
 | `unknown`            | It is not one of those that are allowed, such as a country the shop does not have, or a size or category that is not there |
 | `not-a-whole-number` | It must be a number without a fraction                                                                                     |
 | `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                    |
 | `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels                                  |
 | `too-long`           | The text has more letters than fit in this field                                                                           |
-| `taken`              | Another one has it already, such as the name of a size or the code of a variant                                            |
+| `taken`              | Another one has it already, such as the name of a size, also in one language, or the code of a variant                     |
 | `not-100-percent`    | The shares of a fabric, or of its main lining, do not make 100 together                                                    |
 | `changed`            | It is not what it was when the form was opened. Open it again. For a count of pieces: look at the new number first         |
 | `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                          |

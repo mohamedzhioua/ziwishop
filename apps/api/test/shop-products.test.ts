@@ -52,8 +52,8 @@ describe('the products of the shop', { tags: ['database'] }, () => {
         lowestPrice: eur(5900),
         samePrice: false,
         variants: [
-          { size: 'S', code: 'CREW-NAVY-S', price: eur(6400) },
-          { size: 'L', code: 'CREW-NAVY-L', price: eur(5900) },
+          { size: 'S', code: 'CREW-NAVY-S', price: eur(6400), soldOut: true },
+          { size: 'L', code: 'CREW-NAVY-L', price: eur(5900), soldOut: true },
         ],
         model: null,
       },

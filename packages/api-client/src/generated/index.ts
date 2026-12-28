@@ -216,6 +216,7 @@ export type {
   SizeGuideList,
   SizeGuideText,
   SizeList,
+  SizeText,
   SoldColour,
   StockHistory,
   StockHistoryLine,

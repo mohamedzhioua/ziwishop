@@ -34,7 +34,7 @@ A module such as order gets a folder of its own when its plan starts: [add a par
 
 `pnpm --filter @ziwishop/api run database:fill` fills in the first product, `database:fill second` another one. Each can be filled
 in once, because its codes are then taken; `database:fill first blue7` makes another one, with that word in its names, codes and
-addresses.
+addresses. Each size comes with ten pieces.
 
 ## What others may use
 

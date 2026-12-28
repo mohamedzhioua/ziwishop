@@ -546,7 +546,18 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 },
-                        "name": { "type": "string", "minLength": 1, "maxLength": 20 }
+                        "name": { "type": "string", "minLength": 1, "maxLength": 20 },
+                        "texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                              "name": { "nullable": true, "type": "string", "maxLength": 20 }
+                            },
+                            "required": ["language", "name"]
+                          }
+                        }
                       },
                       "required": ["name"]
                     }
@@ -1246,11 +1257,19 @@
       "ShopVariant": {
         "type": "object",
         "properties": {
-          "size": { "type": "string", "example": "M" },
+          "size": {
+            "type": "string",
+            "example": "M",
+            "description": "The name of its size in the language asked for: its own there, or the one that all languages share."
+          },
           "code": { "type": "string", "example": "CREW-NAVY-M" },
-          "price": { "$ref": "#/components/schemas/Money" }
+          "price": { "$ref": "#/components/schemas/Money" },
+          "soldOut": {
+            "type": "boolean",
+            "description": "True: nobody can buy it now. How many pieces there are is not said."
+          }
         },
-        "required": ["size", "code", "price"]
+        "required": ["size", "code", "price", "soldOut"]
       },
       "ShopModel": {
         "type": "object",
@@ -1715,6 +1734,14 @@
           "mainLanguage"
         ]
       },
+      "SizeText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name"]
+      },
       "Size": {
         "type": "object",
         "properties": {
@@ -1722,11 +1749,20 @@
           "version": {
             "type": "integer",
             "example": 1,
-            "description": "Goes up when a save changes its name or its place. A save sends back the one it opened."
+            "description": "Goes up when a save changes its names or its place. A save sends back the one it opened."
           },
-          "name": { "type": "string", "example": "M" }
+          "name": {
+            "type": "string",
+            "example": "M",
+            "description": "It holds in each language in which the size has no other."
+          },
+          "texts": {
+            "description": "One for each language, also where the size has no name of its own there.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SizeText" }
+          }
         },
-        "required": ["id", "version", "name"]
+        "required": ["id", "version", "name", "texts"]
       },
       "SizeList": {
         "type": "object",

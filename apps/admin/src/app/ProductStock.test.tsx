@@ -21,7 +21,7 @@ import { createAppRouter } from './router'
 
 const names = (name: string) => (['ar', 'fr', 'en'] as const).map((language) => ({ language, name }))
 const sizes: SizeList = {
-  sizes: ['S', 'M', 'L'].map((name) => ({ id: `id-${name}`, version: 1, name })),
+  sizes: ['S', 'M', 'L'].map((name) => ({ id: `id-${name}`, version: 1, name, texts: [] })),
 }
 /** Sand is no longer sold. Its pieces are still there. */
 const colour = (name: string, ...sizes: string[]): AdminProduct['colours'][number] => ({

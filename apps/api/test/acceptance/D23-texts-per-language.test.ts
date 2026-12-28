@@ -11,6 +11,9 @@ interface Listed {
 interface Product {
   texts: { language: Language; name: string | null; description: string | null }[]
 }
+interface Sizes {
+  sizes: { id: string; name: string; texts: { language: Language; name: string | null }[] }[]
+}
 
 const product = {
   ar: { name: 'كنزة ميرينو', description: 'حياكة ناعمة.' },
@@ -75,6 +78,49 @@ describe(
       expect(await inTheShop('fr')).toMatchObject({ ...product.fr, name: 'Pull col rond' })
       expect(await inTheShop('en')).toMatchObject(product.en)
       expect(await inTheShop('ar')).toMatchObject(product.ar)
+    })
+
+    it('a size has the name that staff wrote in the language asked for, and its shared name in every other', async () => {
+      const url = '/api/admin/sizes'
+      const { sizes } = (await app.inject(url)).json<Sizes>()
+      const names = { ar: 'مقاس واحد', fr: 'Taille unique', en: null }
+      const texts = LANGUAGES.map((language) => ({ language, name: names[language] }))
+      const payload = { sizes: sizes.map((size) => (size.name === 'M' ? { ...size, texts } : size)) }
+      const saved = await app.inject({ method: 'PUT', url, payload })
+
+      expect(saved.statusCode).toBe(200)
+      expect(saved.json<Sizes>().sizes.find(({ name }) => name === 'M')).toMatchObject({ texts })
+      expect(await inTheShop('fr')).toMatchObject({ colour: { variants: [{ size: 'Taille unique' }] } })
+      expect(await inTheShop('ar')).toMatchObject({ colour: { variants: [{ size: 'مقاس واحد' }] } })
+      // The shared name holds in every language, so it is no text from another one.
+      expect(await inTheShop('en')).toMatchObject({ colour: { variants: [{ size: 'M' }] }, inMainLanguage: [] })
+
+      // The same name stands where the page says what the model wears, and in the size guide.
+      const medium = sizes.find(({ name }) => name === 'M')!.id
+      const measure = {
+        texts: inAllThree({ ar: { name: 'الطول' }, fr: { name: 'Longueur' }, en: { name: 'Length' } }),
+        measurements: [{ sizeId: medium, millimetres: 700 }],
+      }
+      const guide = { texts: inAllThree(navy), measures: [measure] }
+      const made = await app.inject({ method: 'POST', url: '/api/admin/size-guides', payload: guide })
+      const opened = (await app.inject(`/api/admin/products/${listed.id}`)).json<{ colours: object[] }>()
+      const colours = opened.colours.with(0, { ...opened.colours[0], model: { height: 178, sizeId: medium } })
+      const named = await app.inject({
+        method: 'PUT',
+        url: `/api/admin/products/${listed.id}`,
+        payload: { ...opened, colours, sizeGuideId: made.json<{ id: string }>().id },
+      })
+      expect(named.statusCode).toBe(200)
+      for (const [language, size] of [
+        ['fr', 'Taille unique'],
+        ['ar', 'مقاس واحد'],
+        ['en', 'M'],
+      ] as const) {
+        expect(await inTheShop(language)).toMatchObject({
+          colour: { model: { height: 178, size } },
+          sizeGuide: { sizes: [{ size, millimetres: [700] }] },
+        })
+      }
     })
   },
 )

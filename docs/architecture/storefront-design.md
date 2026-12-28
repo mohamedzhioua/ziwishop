@@ -24,20 +24,20 @@ Each of the three countries has all three languages. `src/i18n/routing.ts` lists
 refuses a link to an address that is not there, and a country that the API does not have. In the table, `…` is a country
 and a language.
 
-| Address                               | What it shows                                                                            | How it is made                                     | Step  |
-| ------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------- | ----- |
-| `/`                                   | The question: which country, in which language                                           | at the build                                       | today |
-| `…`                                   | Home, with sample content                                                                | at the build, from step 2 on anew after 60 seconds | today |
-| `…/products/<address>`                | One product in one colour, with its prices in that country and its facts                 | at its first visit                                 | today |
-| `/sitemap.xml`                        | The list of all pages, for search engines                                                | on each visit, never kept                          | today |
-| any other                             | "Not found", in the language of the address, or in all three when it has none            | on each visit                                      | today |
-| `…/categories/<address>`              | The products of a category and of those below it                                         | at its first visit                                 | 2     |
-| `…/new`                               | What was first shown in the last 30 days                                                 | at its first visit                                 | 2     |
-| `…/collections/<address>`             | A group of products, made by hand                                                        | at its first visit                                 | 2     |
-| `/2`, `/3` behind each of these three | The next pages of the list. Page 1 has only the short address                            | at its first visit                                 | 2     |
-| `/api/shop/…`                         | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx | on each visit                                      | 2     |
-| The bag and the checkout              | What one buyer has chosen                                                                | in the browser, never kept                         | 3     |
-| "Sale"                                | The products with a sale price                                                           | plan 06 says how                                   | 6     |
+| Address                               | What it shows                                                                                 | How it is made                                     | Step  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----- |
+| `/`                                   | The question: which country, in which language                                                | at the build                                       | today |
+| `…`                                   | Home, with sample content                                                                     | at the build, from step 2 on anew after 60 seconds | today |
+| `…/products/<address>`                | One product in one colour, with its sizes, sold out or not, their prices there, and its facts | at its first visit                                 | today |
+| `/sitemap.xml`                        | The list of all pages, for search engines                                                     | on each visit, never kept                          | today |
+| any other                             | "Not found", in the language of the address, or in all three when it has none                 | on each visit                                      | today |
+| `…/categories/<address>`              | The products of a category and of those below it                                              | at its first visit                                 | 2     |
+| `…/new`                               | What was first shown in the last 30 days                                                      | at its first visit                                 | 2     |
+| `…/collections/<address>`             | A group of products, made by hand                                                             | at its first visit                                 | 2     |
+| `/2`, `/3` behind each of these three | The next pages of the list. Page 1 has only the short address                                 | at its first visit                                 | 2     |
+| `/api/shop/…`                         | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx      | on each visit                                      | 2     |
+| The bag and the checkout              | What one buyer has chosen                                                                     | in the browser, never kept                         | 3     |
+| "Sale"                                | The products with a sale price                                                                | plan 06 says how                                   | 6     |
 
 **A colour has its own address,** the same in every country and language, so a buyer can send exactly what they see. It is
 made once from the names in the main language and does not follow a new name

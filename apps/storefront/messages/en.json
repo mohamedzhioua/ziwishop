@@ -26,6 +26,8 @@
     "colour": "Colour",
     "otherColours": "Other colours",
     "sizes": "Sizes",
+    "soldOut": "Sold out",
+    "allSoldOut": "This colour is sold out in every size.",
     "size": "Size",
     "sizeGuide": "Size guide",
     "sizeGuideAbout": "These are the measurements of the garment itself, in centimetres. They are not body measurements.",

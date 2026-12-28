@@ -10,6 +10,11 @@ their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, 
 The page of a product follows the concept page. From **ASKET**, seen on 2026-12-26, it takes that each colour has a page of its
 own with the colour in its title.
 
+Its sizes follow the page of a product of **Les Deux**, seen on 2026-12-28: a row of boxes with a thin line, the chosen one
+filled in green, a sold-out one pale and struck through. Ours are higher, 44 pixels, so that a finger finds them, and a
+sold-out one is as dark as the second-level text, so that it can be read. Where the sizes differ in
+price, each box has its own: on the pages that we saw, one price held for all sizes.
+
 Its facts stand as on the page of **ASKET**, seen again on 2026-12-28: a line for each, its title where the line starts, the
 value beside it, a hairline between two. There a line opens a panel. Ours stands open, because each value is short. The words
 follow **Zara** in Tunisia and in the Emirates, seen on the same day.

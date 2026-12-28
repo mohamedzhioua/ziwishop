@@ -145,8 +145,8 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     ]) {
       await visitor.goto(`${shop.origin}/${home}/products/kaftan-${word}-navy`)
       await visitor.getByRole('heading', { level: 1, name }).waitFor()
-      const size = await visitor.getByRole('main').getByRole('listitem').filter({ hasText: 'M' }).innerText()
-      assert.equal(size.replaceAll(/[\u200e\u200f]/g, '').replaceAll(/\s+/g, ' '), `M ${price}`, home)
+      await visitor.getByRole('radio', { name: 'M', exact: true }).waitFor()
+      assert.equal(await priceOn(visitor), price, home)
     }
     const { NotFound } = texts('ar')
     const gone = await visitor.goto(`${shop.origin}/fr/ar/products/kaftan-قفطان-${word}-white`)
@@ -199,6 +199,66 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.ok((await area.evaluate(overflow)) > 0, 'the table fits, so this proves nothing')
     assert.equal(await visitor.locator('html').evaluate(overflow), 0)
     await phone.close()
+  })
+
+  test('a sold-out size cannot be chosen, and any other one shows its price', async () => {
+    await api.fill('first', `sizes-${word}`)
+    const page = await staff.newPage()
+    await page.goto(`${admin.origin}/products`)
+    await page.getByRole('link', { name: `Merino crew-neck sizes-${word}`, exact: true }).click()
+    const stock = page.getByRole('region', { name: 'Stock' })
+    await stock.getByRole('radio', { name: 'Counted' }).check()
+    await stock.getByRole('textbox', { name: 'Counted Navy S' }).fill('0')
+    await stock.getByRole('button', { name: 'Save' }).click()
+    await stock.getByText('Saved.').waitFor()
+
+    const visitor = await buyer.newPage()
+    const navy = `${shop.origin}/gb/en/products/merino-crew-neck-sizes-${word}-navy`
+    await visitor.goto(navy)
+    // A finger meets the letter, which stands over the radio button.
+    const letter = (page, name) => page.getByRole('main').getByText(name, { exact: true })
+    const chosen = () =>
+      visitor.getByRole('radio', { checked: true }).evaluateAll((all) => all.map(({ value }) => value))
+    assert.equal(await priceOn(visitor), 'From £49.00')
+    assert.equal(await visitor.getByRole('radio', { name: /^S £49\.00.* Sold out$/ }).isDisabled(), true)
+    assert.equal(
+      await letter(visitor, 'S').evaluate(
+        (element) => element.ownerDocument.defaultView.getComputedStyle(element).textDecorationLine,
+      ),
+      'line-through',
+    )
+
+    await letter(visitor, 'S').click({ force: true })
+    assert.deepEqual([await chosen(), await priceOn(visitor)], [[], 'From £49.00'])
+    await letter(visitor, 'L').click()
+    assert.deepEqual(
+      [await chosen(), await priceOn(visitor)],
+      [[`MERINO-NAVY-L-SIZES-${word.toUpperCase()}`], '£54.00'],
+    )
+    // The keyboard goes round from the last size to the first one that can be bought.
+    await visitor.keyboard.press('ArrowRight')
+    assert.deepEqual(
+      [await chosen(), await priceOn(visitor)],
+      [[`MERINO-NAVY-M-SIZES-${word.toUpperCase()}`], '£49.00'],
+    )
+    // The other colour begins without a choice.
+    await visitor.getByRole('main').getByRole('link', { name: 'Sand' }).click()
+    await visitor.waitForURL(/-sand$/)
+    assert.deepEqual([await chosen(), await priceOn(visitor)], [[], 'From £49.00'])
+
+    // On a slow line a buyer can choose before the script is there. The price then follows when it comes.
+    const early = await buyer.newPage()
+    let arrive
+    const arrived = new Promise((resolve) => (arrive = resolve))
+    await early.route('**/*.js*', async (route) => {
+      await arrived
+      await route.continue()
+    })
+    await early.goto(navy, { waitUntil: 'commit' })
+    await letter(early, 'L').click()
+    assert.equal(await priceOn(early), 'From £49.00')
+    arrive()
+    await early.locator('h1 + p', { hasText: '£54.00' }).waitFor()
   })
 
   test('staff who press "back" are asked before typed work is lost, and Escape keeps it as if nothing had happened', async () => {
@@ -339,6 +399,12 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.equal(page.url(), `${shop.origin}/fr/fr`)
   })
 })
+
+/** The price beside the name of a product, without the invisible signs for the direction. */
+async function priceOn(page) {
+  const price = await page.getByRole('main').locator('h1 + p').innerText()
+  return price.replaceAll(/[\u200e\u200f]/g, '').replaceAll(/\s+/g, ' ')
+}
 
 /** What a person reads between the top and the foot of a page of the shop, line by line, once its title stands there. */
 async function read(page, title) {

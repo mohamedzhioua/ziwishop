@@ -26,6 +26,8 @@
     "colour": "Couleur",
     "otherColours": "Autres couleurs",
     "sizes": "Tailles",
+    "soldOut": "Épuisé",
+    "allSoldOut": "Cette couleur est épuisée dans toutes les tailles.",
     "size": "Taille",
     "sizeGuide": "Guide des tailles",
     "sizeGuideAbout": "Ce sont les mesures du vêtement lui-même, en centimètres, et non celles du corps.",

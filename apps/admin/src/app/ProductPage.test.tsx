@@ -63,9 +63,9 @@ const kaftan: AdminProduct = {
 }
 const coat: AdminProduct = { ...kaftan, id: 'id-coat', version: 1, texts: texts({ en: { name: 'Coat' } }), colours: [] }
 
-const small = { id: 'id-s', version: 1, name: 'S' }
-const medium = { id: 'id-m', version: 1, name: 'M' }
-const large = { id: 'id-l', version: 1, name: 'L' }
+const small = { id: 'id-s', version: 1, name: 'S', texts: [] }
+const medium = { id: 'id-m', version: 1, name: 'M', texts: [] }
+const large = { id: 'id-l', version: 1, name: 'L', texts: [] }
 
 const answer = (product: AdminProduct) => Promise.resolve(Response.json(product))
 const answerSizes = (...sizes: SizeList['sizes']) => Promise.resolve(Response.json({ sizes } satisfies SizeList))
@@ -747,7 +747,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
       test('needs three typed prices for two colours in five sizes that cost the same everywhere', async () => {
         const sizes = ['S', 'M', 'L', 'XL', 'XXL']
         readSizes.mockImplementation(() =>
-          answerSizes(...sizes.map((name) => ({ id: `id-${name}`, version: 1, name }))),
+          answerSizes(...sizes.map((name) => ({ id: `id-${name}`, version: 1, name, texts: [] }))),
         )
         read.mockImplementation(() => answer(kaftan))
         save.mockImplementation(() => answer({ ...kaftan, version: 5 }))
@@ -776,8 +776,8 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
 
       test('begins a ticked size with the prices of the nearest one, in the whole product and in each currency', async () => {
         const [extraSmall, extraLarge] = [
-          { id: 'id-xs', version: 1, name: 'XS' },
-          { id: 'id-xl', version: 1, name: 'XL' },
+          { id: 'id-xs', version: 1, name: 'XS', texts: [] },
+          { id: 'id-xl', version: 1, name: 'XL', texts: [] },
         ]
         readSizes.mockImplementation(() => answerSizes(extraSmall, small, medium, large, extraLarge))
         const dear = {

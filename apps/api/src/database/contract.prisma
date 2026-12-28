@@ -89,17 +89,30 @@ model ColourText {
   @@map("colour_text")
 }
 
-// One list for the whole shop. `place` sorts it from small to large. `version` goes up when a save changes the row.
+// One list for the whole shop. `place` sorts it from small to large. `version` goes up when a save changes the row or one of
+// its texts. `name` is the shared one, such as M or 42: it holds in each language that has no text.
 model Size {
   id           Uuid          @id @default(sql`uuidv7()`)
   version      Int           @default(1)
   name         String        @unique
   place        Int
+  texts        SizeText[]
   variants     Variant[]
   models       Colour[]
   measurements Measurement[]
 
   @@map("size")
+}
+
+// "One size" and its like. That no two sizes look the same in one language is a rule of the save: the shared names count too.
+model SizeText {
+  sizeId   Uuid    @map("size_id")
+  language String
+  name     String?
+  size     Size    @relation(fields: [sizeId], references: [id], index: false)
+
+  @@id([sizeId, language])
+  @@map("size_text")
 }
 
 // `forSale` is false for one that is no longer sold. Nothing deletes it, and nobody else gets its code.

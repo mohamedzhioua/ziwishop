@@ -3,6 +3,7 @@ import type { Currency } from './currencies.js'
 import { Database } from './database/database.js'
 import { CatalogueService, type ColourTexts, type ProductTexts } from './modules/catalogue/catalogue.service.js'
 import { PricingService } from './modules/pricing/pricing.service.js'
+import { StockService } from './modules/stock/stock.service.js'
 
 export interface NewProduct {
   texts: ProductTexts
@@ -11,10 +12,14 @@ export interface NewProduct {
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'].map((name, at) => ({ name, place: at + 1 }))
 
-/** Writes a product through the two modules that own its rows, and shows it. All of it is kept, or nothing. */
-export async function fillIn(app: INestApplicationContext, product: NewProduct): Promise<void> {
+/**
+ * Writes a product through the modules that own its rows, and shows it, with so many pieces of each variant. All of it is kept,
+ * or nothing. A test that counts pieces begins with none.
+ */
+export async function fillIn(app: INestApplicationContext, product: NewProduct, pieces = 0): Promise<void> {
   const catalogue = app.get(CatalogueService, { strict: false })
   const pricing = app.get(PricingService, { strict: false })
+  const stock = app.get(StockService, { strict: false })
   const variants = product.colours.flatMap((colour) => colour.variants)
   const now = new Date()
 
@@ -25,6 +30,7 @@ export async function fillIn(app: INestApplicationContext, product: NewProduct):
       Object.entries(prices).map(([currency, amount]) => ({ variantId: variantIds[at]!, amount, currency })),
     )
     await pricing.setPrices(prices, now, tx)
+    if (pieces > 0) await stock.receive(variantIds, pieces, tx)
     await catalogue.show({ id }, now, tx)
   })
 }
