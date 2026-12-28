@@ -4,6 +4,9 @@ import type { ProblemDetails, SizeGuide, SizeGuideList, SizeList, WrongField } f
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
+// The router loads these pages when they open. Loaded here, that costs the first test no time on a busy computer.
+import './SizeGuidePage'
+import './SizeGuidesPage'
 import { createAppRouter } from './router'
 
 // The question before typed work is lost stands in Form.test.tsx.

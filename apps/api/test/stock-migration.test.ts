@@ -18,8 +18,8 @@ describe('the migration that brings the stock', { tags: ['database'] }, () => {
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
   }, 60_000)
 
-  // Prisma's tool starts twice, and each start takes seconds.
-  it('gives each variant that exists its line, with 0 pieces, at the one place', { timeout: 60_000 }, async () => {
+  // Prisma's tool runs twice. That takes some seconds, and on a busy computer a minute.
+  it('gives each variant that exists its line, with 0 pieces, at the one place', { timeout: 180_000 }, async () => {
     const folders = await readdir(new URL('../migrations/app/', import.meta.url))
     const brings = folders.find((folder) => folder.endsWith('_add_stock'))!
     await migrate(`${brings}^`)

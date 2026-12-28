@@ -5,6 +5,8 @@ import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { priceText } from '../lib/price'
 import { languages, rememberLanguage, type Language } from './languages'
+// The router loads this page when it opens. Loaded here, that costs the first test no time on a busy computer.
+import './ProductsPage'
 import { createAppRouter } from './router'
 
 const fetchStub = vi.fn<(request: Request) => Promise<Response>>()

@@ -4,6 +4,8 @@ import type { AdminProduct, ProblemDetails, SizeGuide, SizeGuideList, SizeList }
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
+// The router loads this page when it opens. Loaded here, that costs the first test no time on a busy computer.
+import './ProductPage'
 import { createAppRouter } from './router'
 
 const read = vi.fn<() => Promise<Response>>()
