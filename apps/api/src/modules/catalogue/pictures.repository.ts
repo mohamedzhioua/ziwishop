@@ -1,5 +1,14 @@
 import { Injectable } from '@nestjs/common'
 import { Database, type Transaction } from '../../database/database.js'
+import type { Language } from '../../languages.js'
+
+/** A picture of a colour as the database has it. Only the texts that somebody wrote have a row. */
+export interface StoredPicture {
+  id: string
+  width: number
+  height: number
+  texts: { language: string; text: string | null }[]
+}
 
 /** The only code that reads or writes the table of pictures. */
 @Injectable()
@@ -27,8 +36,26 @@ export class PicturesRepository {
     return (await tx.orm.public.Picture.where({ id }).select('id').first()) !== null
   }
 
+  /** The colour of a picture. Nothing: no picture has this id. */
+  async colourOf(id: string, tx: Transaction): Promise<string | undefined> {
+    return (await tx.orm.public.Picture.where({ id }).select('colourId').first())?.colourId
+  }
+
   /** False: no picture has this id. The texts of a picture go with it. */
-  async takeAway(id: string): Promise<boolean> {
-    return (await this.database.client.orm.public.Picture.where({ id }).deleteAndCount()) === 1
+  async takeAway(id: string, tx: Transaction): Promise<boolean> {
+    return (await tx.orm.public.Picture.where({ id }).deleteAndCount()) === 1
+  }
+
+  /** Gives the pictures of one colour the order of this list, and each of them these texts. */
+  async write(
+    pictures: { id: string; texts: { language: Language; text: string | null }[] }[],
+    tx: Transaction,
+  ): Promise<void> {
+    if (pictures.length === 0) return
+    const { Picture, PictureText } = tx.orm.public
+    for (const [at, { id }] of pictures.entries()) await Picture.where({ id }).updateFirst({ place: at + 1 })
+    await PictureText.where((row) => row.pictureId.in(pictures.map(({ id }) => id))).deleteAll()
+    const written = pictures.flatMap(({ id, texts }) => texts.map((text) => ({ pictureId: id, ...text })))
+    await PictureText.createAll(written.filter(({ text }) => text !== null))
   }
 }

@@ -1,6 +1,7 @@
 import type { Currency, Language, Size } from '@ziwishop/api-client'
 import { useTranslations } from 'use-intl'
 import { ColourModel } from './ColourModel'
+import { ColourPictures } from './ColourPictures'
 import { ColourSizes } from './ColourSizes'
 import type { FormFields } from './Form'
 import { languages, mainFirst } from './languages'
@@ -24,8 +25,8 @@ const newColour = (): SentColour => ({
 })
 
 /**
- * The colours of a product in the order of the shop: each with its name in the three languages, the main one first, and
- * with its sizes and who wears it in the pictures.
+ * The colours of a product in the order of the shop: each with its name in the three languages, the main one first, with
+ * its sizes, with its pictures and with who wears it there.
  */
 export function ProductColours({ values: product, change, sent, wrong, mainLanguage, sizes, currencies }: Props) {
   const { colours } = product
@@ -88,6 +89,15 @@ export function ProductColours({ values: product, change, sent, wrong, mainLangu
                 sent={before?.variants}
                 reason={(path) => reason(`/variants${path}`)}
                 onChange={(variants) => changeColours(colours.with(at, { ...colour, variants }))}
+              />
+              <ColourPictures
+                id={id}
+                product={product}
+                colour={colour}
+                mainLanguage={mainLanguage}
+                sent={before?.pictures}
+                reason={(path) => reason(`/pictures${path}`)}
+                onChange={(pictures, next) => changeColours(colours.with(at, { ...colour, pictures }), next)}
               />
               <ColourModel
                 id={id}

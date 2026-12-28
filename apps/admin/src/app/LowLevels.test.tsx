@@ -40,6 +40,7 @@ const kaftan: Omit<AdminProduct, 'stock'> = {
         prices: [],
         forSale: size === 'S',
       })),
+      pictures: [],
       model: null,
     },
   ],

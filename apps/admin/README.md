@@ -7,13 +7,13 @@ TanStack Query.
 
 Today it has eighteen pages, in Arabic, French and English. Products lists every product with its variants. From there staff
 come to four more: a product, where they write its name and its description in the three languages, tick its categories,
-add, name and sort its colours, give each colour its model and its sizes with a code and a price in each currency, choose its
-size guide, write its fit, fabric, care and origin, show it in the shop or hide it, say which pieces came in, were damaged
-or were counted, and set with how many a size is low; a new product; Low stock, the list of the sizes that are; and Sizes,
-where they add, rename and sort the sizes that all products share, and give one a name in each language. Content leads to six
-more: the tree of the categories, where they sort it; one category, where they name and move it; the list of the size guides;
-one guide, where they name it and its measures and type the numbers; and a new one of each. Home shows whether the API runs.
-The other five say which step builds them, and Content which one builds the rest of it.
+add, name and sort its colours, give each colour its pictures, its model and its sizes with a code and a price in each
+currency, choose its size guide, write its fit, fabric, care and origin, show it in the shop or hide it, say which pieces
+came in, were damaged or were counted, and set with how many a size is low; a new product; Low stock, the list of the sizes
+that are; and Sizes, where they add, rename and sort the sizes that all products share, and give one a name in each
+language. Content leads to six more: the tree of the categories, where they sort it; one category, where they name and move
+it; the list of the size guides; one guide, where they name it and its measures and type the numbers; and a new one of each.
+Home shows whether the API runs. The other five say which step builds them, and Content which one builds the rest of it.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
 | Path                                                          | Job                                                                                                 |
@@ -93,7 +93,7 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
-The four files `src/app/*.database.test.tsx` start the built API, each on a database of its own in the PostgreSQL of
+The six files `src/app/*.database.test.tsx` start the built API, each on a database of its own in the PostgreSQL of
 `compose.yaml`. Build the API first, and start the database (`docker compose up --detach --wait`). Without a database they do
 not run and say so.
 

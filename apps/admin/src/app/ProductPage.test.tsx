@@ -33,17 +33,23 @@ const texts = (given: Partial<Record<Language, Partial<Text>>>): Text[] =>
 const names = (given: Partial<Record<Language, string>>) =>
   (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: given[language] ?? null }))
 
-/** Colours as the API answers them: with what the shop still needs of each. */
-const answered = (...colours: Omit<AdminProduct['colours'][number], 'missing'>[]): AdminProduct['colours'] =>
-  colours.map((colour) => ({ ...colour, missing: colour.variants.length > 0 ? [] : ['size-for-sale'] }))
+/** Colours as the API answers them: with what the shop still needs of each. Pictures stand in ProductPictures.test.tsx. */
+const answered = (
+  ...colours: Omit<AdminProduct['colours'][number], 'missing' | 'pictures'>[]
+): AdminProduct['colours'] =>
+  colours.map((colour) => ({
+    ...colour,
+    missing: colour.variants.length > 0 ? [] : ['size-for-sale'],
+    pictures: [],
+  }))
 
 // What staff do with the categories has its own tests. Here every save sends along the one that is there.
 const women = { id: 'id-women', version: 1, parentId: null, address: 'women', texts: names({ en: 'Women' }) }
 const tree: CategoryList = { categories: [women], mainLanguage: 'en' }
 const categories = [women.id]
 
-const navy = { id: 'id-navy', texts: names({ ar: 'كحلي', en: 'Navy' }), variants: [], model: null }
-const sand = { id: 'id-sand', texts: names({ en: 'Sand' }), variants: [], model: null }
+const navy = { id: 'id-navy', texts: names({ ar: 'كحلي', en: 'Navy' }), variants: [], pictures: [], model: null }
+const sand = { id: 'id-sand', texts: names({ en: 'Sand' }), variants: [], pictures: [], model: null }
 const care = (['ar', 'fr', 'en'] as const).map((language) => ({ language, text: null }))
 /** Nobody has said anything yet. What the page does with facts stands in ProductFacts.test.tsx. */
 const facts: AdminProduct['facts'] = { fit: null, fabric: [], lining: [], care, origin: null }

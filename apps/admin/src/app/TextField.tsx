@@ -12,16 +12,23 @@ interface Props {
   autoFocus?: boolean
   isMain: boolean
   isMissing: boolean
+  /** What happens without this text, when it is no duty. */
+  hint?: string
   reason?: FieldCode
   onChange: (value: string) => void
 }
 
 /** One text in one language, written in the direction of that language, whatever the language of the admin is. */
 export function TextField(props: Props) {
-  const { id, language, value, isLong, autoFocus, isMain, isMissing, reason, onChange } = props
+  const { id, language, value, isLong, autoFocus, isMain, isMissing, hint, reason, onChange } = props
   const t = useTranslations()
   const { name, dir } = languages[language]
-  const notes = [isMain && `${id}-main`, isMissing && `${id}-missing`, reason && `${id}-wrong`].filter(Boolean)
+  const notes = [
+    isMain && `${id}-main`,
+    isMissing && `${id}-missing`,
+    hint && `${id}-hint`,
+    reason && `${id}-wrong`,
+  ].filter(Boolean)
   const field = {
     id,
     lang: language,
@@ -48,6 +55,11 @@ export function TextField(props: Props) {
         {isMissing && (
           <span id={`${id}-missing`} className="text-waiting">
             {t('Product.missing')}
+          </span>
+        )}
+        {hint && (
+          <span id={`${id}-hint`} className="text-ink-soft">
+            {hint}
           </span>
         )}
       </div>

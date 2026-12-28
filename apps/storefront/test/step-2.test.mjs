@@ -13,6 +13,7 @@ import { startShop } from './shop.mjs'
 
 // A kept page outlives a restart of the shop. A new word in each run gives addresses that nobody has asked for.
 const word = randomBytes(4).toString('hex')
+const photograph = readFileSync(new URL('../public/sample/hero.jpg', import.meta.url))
 const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
 
 // The API answers only the web pages that it knows by their address, so the admin comes first.
@@ -47,7 +48,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await api.close()
   })
 
-  test('a product that staff type in the admin stands in its list, and keeps its colour, its size, code, price and pieces', async () => {
+  test('a product that staff type in the admin stands in its list, and keeps its colour, its size, code, price, pictures and pieces', async () => {
     const name = `Kaftan ${word}`
     const page = await staff.newPage()
 
@@ -93,6 +94,41 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
       '59.90',
       '52.00',
     ])
+
+    const price = fields[2]
+    // Two photographs at once. What is typed meanwhile goes with the next save, and so does their order.
+    const pictures = page.getByRole('group', { name: 'Pictures' })
+    const files = ['front.jpg', 'back.jpg'].map((name) => ({ name, mimeType: 'image/jpeg', buffer: photograph }))
+    await pictures.getByLabel('Add pictures').setInputFiles(files)
+    await price.fill('69,90')
+    await pictures.getByText('Added: 2 of 2.').waitFor()
+    const shown = () =>
+      pictures.getByRole('img').evaluateAll((all) =>
+        Promise.all(
+          all.map(async (image) => {
+            await image.decode()
+            return { src: image.src, naturalWidth: image.naturalWidth }
+          }),
+        ),
+      )
+    const [first, second] = await shown()
+    await pictures.getByRole('button', { name: 'Move picture 2 forward' }).click()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByText('Saved.').waitFor()
+    await page.reload()
+    await pictures.getByRole('img').nth(1).scrollIntoViewIfNeeded()
+    // The smallest file of each, in the order that staff chose.
+    const [small, other] = [second, first].map(({ src }) => ({ src, naturalWidth: 400 }))
+    assert.deepEqual([await shown(), await price.inputValue()], [[small, other], '69.90'])
+
+    await pictures.getByRole('button', { name: 'Take picture 1 away' }).click()
+    const question = page.getByRole('alertdialog', { name: 'Take this picture away for good?' })
+    // The keyboard is on the safe answer.
+    assert.equal(await question.locator('button:focus').innerText(), 'Keep the picture')
+    await question.getByRole('button', { name: 'Take it away' }).click()
+    await question.waitFor({ state: 'detached' })
+    assert.deepEqual(await shown(), [other])
+    await pictures.locator('input[type=file]:focus').waitFor()
 
     await page.getByRole('link', { name: 'Stock' }).click()
     const stock = page.getByRole('region', { name: 'Stock' })
@@ -140,7 +176,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     // What staff typed in three currencies stands in the shop of each country, in its own.
     for (const [home, price] of [
       ['tn/ar', '199,500 د.ت.'],
-      ['fr/fr', '59,90 €'],
+      ['fr/fr', '69,90 €'],
       ['gb/en', '£52.00'],
     ]) {
       await visitor.goto(`${shop.origin}/${home}/products/kaftan-${word}-navy`)

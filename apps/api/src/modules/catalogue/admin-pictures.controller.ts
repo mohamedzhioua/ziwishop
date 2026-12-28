@@ -15,8 +15,8 @@ import {
 import { ApiBody, ApiConsumes, ApiCreatedResponse, ApiNoContentResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { PICTURE_TYPES } from '../../check-values.js'
-import { AdminPicture } from './answers.js'
 import { ApiPictureFile, oneFile, pictureId, sendFile, type Reply } from './picture-answer.js'
+import { AdminPicture } from './picture-answers.js'
 import { PicturesService } from './pictures.service.js'
 
 const oneColour = z.object({ id: z.uuid() })

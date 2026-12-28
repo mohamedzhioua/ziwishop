@@ -39,3 +39,22 @@ of one thing: [how the admin is built](admin-design.md), part 5, says it. This p
 - **A price that can be meant in two ways** is said in words while somebody types: under `1,250` in dinars stands how it was
   read, 1 dinar 250 millimes, and what to type for 1250. That is a hint. It refuses nothing, and a price that comes from the
   store has none.
+
+## 4. Pictures
+
+- **The pictures of a colour** (`ColourPictures.tsx`) stand two beside each other on a phone, in the order of the shop. A colour
+  that is not saved yet says that it has to be. What is chosen in the field, or dropped onto it, goes out at once.
+  - **One file after the other,** because the API makes one picture at a time. A line says "Sending picture 2 of 5…", and a
+    screen reader reads it. A file that is refused is named with its reason, and the others stay.
+    When too many wait for the API already, the reason says to send it again in a moment: nothing was made of it.
+  - **When no answer comes,** nothing is sent again by itself. The page asks what is there by now, and says to look first.
+  - **Their order and their texts** go with the one save of the product. A text is no duty: the field says what the shop says
+    without one. A picture that comes or goes while somebody types joins what was typed. When a save is refused because
+    somebody else added one, it stands there too, and the next save is kept.
+  - **To take one away** asks first, with the picture beside the question, and is done at once. When the shop then no longer
+    shows the colour, the question says so.
+  - **Whoever leaves while they are on their way is asked.** The one on its way still arrives, the others are not sent.
+  - Makers whose admins we follow, read on 2026-12-28:
+    [WooCommerce](https://woocommerce.com/document/adding-product-images-and-galleries/) keeps the order with "Update",
+    [PrestaShop](https://docs.prestashop-project.org/v.8-documentation/user-guide/selling/managing-catalog/managing-products)
+    takes several files with a text for each, [Medusa](https://docs.medusajs.com/user-guide/products/edit) asks first.

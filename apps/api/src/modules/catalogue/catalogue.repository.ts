@@ -189,6 +189,12 @@ export class CatalogueRepository {
           .include('variants', (variant) =>
             variant.select('id', 'sizeId', 'code', 'forSale').orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
           )
+          .include('pictures', (picture) =>
+            picture
+              .select('id', 'width', 'height')
+              .include('texts')
+              .orderBy([(p) => p.place.asc(), (p) => p.id.asc()]),
+          )
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
       .include('categories', (row) => row.select('categoryId').orderBy((row) => row.categoryId.asc()))

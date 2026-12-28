@@ -109,8 +109,13 @@ Shows them to the shop and to the admin, and lists what is low in stock.
   new one.
 - First the files, then the row. Taking away goes the other way round. So no row is ever without its files. When the program
   or the database stops in between, a folder without a row can stay. It does no harm: no list names it.
-- A new picture goes to the end of its colour. For that it takes the row of the product, so it waits for a save and a save
-  for it, and two pictures never get the same place. It does not raise the version of the product.
+- A new picture goes to the end of its colour. To add one and to take one away hold the row of the product, so they wait for a
+  save and a save for them, and two pictures never get the same place. Neither raises the version of the product.
+- **The order of the pictures and their texts belong to the save of the product,** under its version. So two people never
+  overwrite each other in silence. A save names each picture that a colour has, once. When one is missing, unknown or of another
+  colour, it is refused at `/colours/1/pictures` with `changed`: somebody added one or took one away meanwhile. Left out where
+  there are some, they were forgotten: `missing`. `colour-pictures.ts` says so.
+- What a picture shows may be said in each language, in at most 500 letters. No text is a duty.
 - One picture is made after the other. Five more may wait, the next one is refused (503). Whose sender has gone meanwhile is
   left out when its turn comes. Each is opened once, and the smaller files come from the widest one. Measured on a busy laptop:
   1.5 seconds for a photograph of 12 million pixels, 4.6 for the worst that is allowed. Every other answer comes meanwhile.

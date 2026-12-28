@@ -15,6 +15,8 @@ import { ProductCategories } from './ProductCategories'
 import { ProductColours } from './ProductColours'
 import { ProductFacts } from './ProductFacts'
 import { ProductInShop } from './ProductInShop'
+import { withPicturesOfNow } from './pictures'
+import { PicturesOnTheWay } from './PicturesOnTheWay'
 import { mainLanguageQuery, productQuery, productSave, type SentProduct } from './productQuery'
 import { ProductSizeGuide } from './ProductSizeGuide'
 import { ProductStock } from './ProductStock'
@@ -24,8 +26,8 @@ import { sizesQuery } from './sizesQuery'
 import { UnknownPage } from './UnknownPage'
 
 /**
- * The page of one product. Each part of it is a component of its own, and one save carries them all. Only the stock and
- * its low levels have a form of their own.
+ * The page of one product. Each part of it is a component of its own, and one save carries them all. The stock and
+ * its low levels have a form of their own, and a picture that comes or goes is an action beside it.
  */
 export function ProductPage({ id }: { id: string }) {
   const t = useTranslations()
@@ -62,6 +64,7 @@ export function ProductPage({ id }: { id: string }) {
                 // Only what a save sends. Whether it is in the shop, and its pieces, can change while somebody types.
                 stored={{ id, version, texts, colours, categories: product.categories, facts, sizeGuideId }}
                 saving={productSave}
+                withNow={withPicturesOfNow}
                 onDiscard={openAgain}
                 className="max-w-2xl xl:max-w-248"
               >
@@ -87,6 +90,7 @@ export function ProductPage({ id }: { id: string }) {
           )
         }}
       </FormPage>
+      <PicturesOnTheWay productId={id} />
       {/* Not before the form above is there, or it would push them away from whoever came for them. */}
       {known && known.stock.length > 0 && sizes.data && categories.data && choices.data && guides.data && (
         <>

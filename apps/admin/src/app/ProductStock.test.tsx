@@ -35,6 +35,7 @@ const colour = (name: string, ...sizes: string[]): AdminProduct['colours'][numbe
     prices: [],
     forSale: name !== 'Sand',
   })),
+  pictures: [],
   model: null,
 })
 const kaftan: Omit<AdminProduct, 'stock'> = {

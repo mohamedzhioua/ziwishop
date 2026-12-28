@@ -46,6 +46,7 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
           forSale: true,
         },
       ],
+      pictures: [],
       model: null,
     },
   ],

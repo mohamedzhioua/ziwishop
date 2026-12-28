@@ -6,6 +6,7 @@ import { Money } from '../pricing/money.js'
 import { StockLine } from '../stock/answers.js'
 import { AdminFacts, Model, ShopFacts, ShopModel } from './facts-answers.js'
 import { ShopSizeGuide } from './size-guide-answers.js'
+import { ColourPicture } from './picture-answers.js'
 
 /** The words for a product (GLOSSARY.md). Once staff have shown it, it is never "not shown yet" again. */
 const PRODUCT_STATES = ['not-shown', 'in-shop', 'hidden'] as const
@@ -276,6 +277,11 @@ export class Colour {
 
   @ApiProperty({ type: Model, nullable: true, description: 'Who wears this colour in its pictures. Null: not known.' })
   model!: Model | null
+  @ApiProperty({
+    type: [ColourPicture],
+    description: 'In the order in which the shop shows them. Each comes and goes with a route of its own.',
+  })
+  pictures!: ColourPicture[]
 }
 
 /** What the page of one product shows and saves. */
@@ -346,18 +352,6 @@ export class Size {
     description: 'One for each language, also where the size has no name of its own there.',
   })
   texts!: SizeText[]
-}
-
-/** A picture as it was sent, the right way up. Its files are at `/api/admin/pictures/<id>/<width>.webp`. */
-export class AdminPicture {
-  @ApiProperty({ type: String, format: 'uuid' })
-  id!: string
-
-  @ApiProperty({ type: 'integer', example: 4000 })
-  width!: number
-
-  @ApiProperty({ type: 'integer', example: 6000 })
-  height!: number
 }
 
 export class SizeList {

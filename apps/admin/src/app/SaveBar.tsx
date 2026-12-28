@@ -25,7 +25,8 @@ export function SaveBar({ save: { status, error }, typed, isNew, isAction, onDis
   const line = useRef<HTMLParagraphElement>(null)
   const reason = useRef<HTMLSpanElement>(null)
   const wrong = wrongFields(error)
-  const changed = !isAction && wrong.some(({ code }) => code === 'changed')
+  // The pictures of now stand on the page already, together with what was typed. So that can be saved again.
+  const changed = !isAction && wrong.some(({ code, field }) => code === 'changed' && !field.endsWith('/pictures'))
   const notConfirmed = isNew ? 'notConfirmedNew' : isAction ? 'notConfirmedAction' : 'notConfirmed'
 
   // After an answer the keyboard goes to the first field that is wrong, and a screen reader reads it with its reason. When

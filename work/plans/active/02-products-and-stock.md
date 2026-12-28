@@ -104,8 +104,8 @@ time do everything needed urself".
    `fillIn()` makes a plain one, and the helpers that start an API for a test give it a folder of pictures of its own.
    Done: a phone fetches a small file and a wide screen a big one; the route of Next.js that makes sizes answers 404.
    Test: `D2-pictures-per-colour`.
-10. **Pictures in the admin.** Send several, order them, write a text for each, take one away after a question. Done: a
-    file that is refused is named, and the others are kept; a big file is not given up after 5 seconds. Test:
+10. **Pictures in the admin.** Send several, order them, write a text for each, take one away after a question. Built.
+    Done: a file that is refused is named, and the others are kept; a big file is not given up after 5 seconds. Test:
     `apps/admin/src/app/ProductPictures.test.tsx`.
 11. **Stock and its history.** The module `stock`, and the pieces on the page of the product. Built. Test:
     `D5-R2-stock-history`.
@@ -286,6 +286,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 20: measures in whole millimetres. The shop shows only the product's sizes, opened without a script.
 - 2026-12-28, slice 7: 2,000 products, a busy laptop: a page of the shop 0.3 to 0.6 s, the list for search engines 3.4 s.
 - 2026-12-28, slice 13: the shop learns only "sold out". A size chosen before the script came kept the wrong price.
+- 2026-12-28, slice 10: files go one after the other. The order and texts of pictures go with the save of the product.
 - 2026-12-28, slice 12: only what is for sale in the shop can be low. New products start at 0 and would hide the rest.
 
 ## Proof

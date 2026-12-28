@@ -25,8 +25,10 @@ import type {
 import { CatalogueRepository, type StoredProduct, type WholeProduct } from './catalogue.repository.js'
 import { CategoriesRepository } from './categories.repository.js'
 import { pathsOf } from './category-tree.js'
+import { picturesInAllLanguages, wrongPictures, type SentPicture } from './colour-pictures.js'
 import { adminFacts, shopFacts, wrongFacts, type Model, type SentFacts } from './facts.js'
 import { FactsRepository } from './facts.repository.js'
+import { PicturesRepository } from './pictures.repository.js'
 import { sizeGuideInShop } from './size-guide-in-shop.js'
 import { SizeGuidesRepository } from './size-guides.repository.js'
 import { withoutCapitals, wrongTexts, type SentSize } from './size-names.js'
@@ -46,7 +48,7 @@ export interface NewColour {
 interface SentProduct {
   version: number
   texts: ProductText[]
-  colours: { id?: string; texts: ColourText[]; variants: SentVariant[]; model?: Model }[]
+  colours: { id?: string; texts: ColourText[]; variants: SentVariant[]; pictures?: SentPicture[]; model?: Model }[]
   categories?: string[]
   facts?: SentFacts
   sizeGuideId?: string | null
@@ -69,6 +71,7 @@ export class CatalogueService {
     private readonly database: Database,
     private readonly catalogue: CatalogueRepository,
     private readonly categories: CategoriesRepository,
+    private readonly pictures: PicturesRepository,
     private readonly pricing: PricingService,
     private readonly stock: StockService,
     private readonly facts: FactsRepository,
@@ -232,6 +235,7 @@ export class CatalogueService {
           prices: inEachCurrency(prices.get(id)),
           forSale,
         })),
+        pictures: picturesInAllLanguages(colour.pictures),
         model: modelOf(colour.id),
       })),
       categories: product.categories.map(({ categoryId }) => categoryId),
@@ -274,6 +278,7 @@ export class CatalogueService {
       const sizes = new Set((await this.catalogue.sizes(tx)).map(({ id }) => id))
       const wrong = [
         ...(await this.wrongVariants(sent, stored, sizes, tx)),
+        ...wrongPictures(sent.colours, stored.colours),
         ...(await this.wrongCategories(sent, stored, tx)),
         ...wrongFacts(sent, await this.facts.of(id, tx), sizes),
         ...(await this.wrongSizeGuide(sent, stored, tx)),
@@ -288,6 +293,7 @@ export class CatalogueService {
       const ids = await this.writeVariants(variants, tx)
       const prices = variants.flatMap(({ prices }, at) => prices.map((price) => ({ variantId: ids[at]!, ...price })))
       await this.pricing.changePrices(prices, now, tx)
+      for (const { pictures = [] } of sent.colours) await this.pictures.write(pictures, tx)
       if (sent.categories) await this.catalogue.writeCategories(id, sent.categories, tx)
       const models = sent.colours.map(({ model }, at) => ({ id: colourIds[at]!, model }))
       await this.facts.write(id, sent.facts, models, tx)

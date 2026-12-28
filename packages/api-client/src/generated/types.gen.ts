@@ -331,6 +331,21 @@ export type Model = {
   sizeId: string
 }
 
+export type PictureText = {
+  language: Language
+  text: string | null
+}
+
+export type ColourPicture = {
+  id: string
+  width: number
+  height: number
+  /**
+   * What it shows. One for each language, also where it is missing.
+   */
+  texts: Array<PictureText>
+}
+
 export type Colour = {
   id: string
   /**
@@ -349,6 +364,10 @@ export type Colour = {
    * Who wears this colour in its pictures. Null: not known.
    */
   model: Model | null
+  /**
+   * In the order in which the shop shows them. Each comes and goes with a route of its own.
+   */
+  pictures: Array<ColourPicture>
 }
 
 export type Share = {
@@ -976,6 +995,13 @@ export type AdminProductsSaveData = {
           amount: number | null
         }>
         forSale?: boolean
+      }>
+      pictures?: Array<{
+        id: string
+        texts: Array<{
+          language: 'ar' | 'fr' | 'en'
+          text: string | null
+        }>
       }>
     }>
     categories?: Array<string>

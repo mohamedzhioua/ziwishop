@@ -1,8 +1,9 @@
 import { useMutation, type UseMutationOptions } from '@tanstack/react-query'
-import { useBlocker, type ShouldBlockFn } from '@tanstack/react-router'
+import { useBlocker } from '@tanstack/react-router'
 import type { WrongField } from '@ziwishop/api-client'
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { wrongFields } from '../lib/wrongFields'
+import { isAnotherPage } from './isAnotherPage'
 import { LeaveQuestion } from './LeaveQuestion'
 import { SaveBar } from './SaveBar'
 
@@ -29,15 +30,14 @@ interface Props<Values, Kept> {
   onSaved?: (kept: Kept) => void
   /** Puts what the API holds by now into what was typed, after it refused that. */
   renew?: (typed: Values, refused: WrongField[]) => Values
+  /** Puts into what was typed what changes beside this form, such as the pictures of a product. */
+  withNow?: (typed: Values, stored: Values) => Values
   /** Throws away what was typed and opens what the API holds now. */
   onDiscard: () => void
   /** How wide the form is. */
   className: string
   children: (fields: FormFields<Values>) => ReactNode
 }
-
-/** A place on the same page leaves the form where it is. */
-const isAnotherPage: ShouldBlockFn = ({ current, next }) => current.pathname !== next.pathname
 
 /** What stands in a field where a text is read as a number: a price, or a measure in a size guide. */
 type Read = { typed?: string; amount?: number | null; millimetres?: number | null }
@@ -58,12 +58,13 @@ const asText = (values: unknown) =>
  * was typed is lost.
  */
 export function Form<Values, Kept>(props: Props<Values, Kept>) {
-  const { stored, saving, isNew, isAction, onSaved, renew, onDiscard, className, children } = props
+  const { stored, saving, isNew, isAction, onSaved, renew, withNow, onDiscard, className, children } = props
   const save = useMutation(saving)
   // True from the press on. `save` says so only at the next drawing, and a double click can be faster than that.
   const sending = useRef(false)
   // The whole thing as somebody typed it. As long as nobody has, the form shows what the API says.
-  const [typed, setTyped] = useState<Values>()
+  const [copy, setTyped] = useState<Values>()
+  const typed = copy !== undefined && withNow ? withNow(copy, stored) : copy
   const unsaved = typed !== undefined && asText(typed) !== asText(stored)
   // Holds back whoever leaves the page. At a new load, or when the tab is closed, it makes the browser ask in its own words.
   const leaving = useBlocker({ shouldBlockFn: isAnotherPage, disabled: !unsaved, withResolver: true })
@@ -120,7 +121,11 @@ export function Form<Values, Kept>(props: Props<Values, Kept>) {
       </form>
       {/* A save that is on its way answers first. Once it is kept, nothing is lost and there is nothing to ask. */}
       {leaving.status === 'blocked' && unsaved && !save.isPending && (
-        <LeaveQuestion isAction={isAction} onStay={leaving.reset} onLeave={leaving.proceed} />
+        <LeaveQuestion
+          asks={isAction ? 'questionAction' : 'question'}
+          onStay={leaving.reset}
+          onLeave={leaving.proceed}
+        />
       )}
     </>
   )

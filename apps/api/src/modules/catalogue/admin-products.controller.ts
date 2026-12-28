@@ -5,6 +5,7 @@ import { code, oneForEach, page, price, textOrNone, version } from '../../check-
 import { CURRENCIES } from '../../currencies.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
+import { sentPictures } from './colour-pictures.js'
 import { factsBody, modelBody } from './facts.js'
 import { areInEachLanguage, nameText } from './names.js'
 import { variantCode } from './variant-code.js'
@@ -31,6 +32,8 @@ const colour = z.object({
   texts: z.array(nameText).refine(areInEachLanguage, code('not-valid')),
   model: modelBody.optional(),
   variants: z.array(variant).max(MOST_VARIANTS, code('too-long')),
+  // Only for a colour that has none. Left out of any other one, they were forgotten (409).
+  pictures: sentPictures.optional(),
 })
 const texts = z.array(productText).refine(areInEachLanguage, code('not-valid'))
 const newProduct = z.object({ texts })

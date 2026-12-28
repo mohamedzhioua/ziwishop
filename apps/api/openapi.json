@@ -362,6 +362,31 @@
                             },
                             "required": ["sizeId", "code", "prices"]
                           }
+                        },
+                        "pictures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "texts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                                    "text": { "nullable": true, "type": "string", "maxLength": 500 }
+                                  },
+                                  "required": ["language", "text"]
+                                }
+                              }
+                            },
+                            "required": ["id", "texts"]
+                          }
                         }
                       },
                       "required": ["texts", "variants"]
@@ -1667,6 +1692,28 @@
         },
         "required": ["height", "sizeId"]
       },
+      "PictureText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "text": { "type": "string", "nullable": true, "example": "From behind" }
+        },
+        "required": ["language", "text"]
+      },
+      "ColourPicture": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "width": { "type": "integer", "example": 4000 },
+          "height": { "type": "integer", "example": 6000 },
+          "texts": {
+            "description": "What it shows. One for each language, also where it is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PictureText" }
+          }
+        },
+        "required": ["id", "width", "height", "texts"]
+      },
       "Colour": {
         "type": "object",
         "properties": {
@@ -1691,9 +1738,14 @@
             "description": "Who wears this colour in its pictures. Null: not known.",
             "type": "object",
             "allOf": [{ "$ref": "#/components/schemas/Model" }]
+          },
+          "pictures": {
+            "description": "In the order in which the shop shows them. Each comes and goes with a route of its own.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ColourPicture" }
           }
         },
-        "required": ["id", "missing", "texts", "variants", "model"]
+        "required": ["id", "missing", "texts", "variants", "model", "pictures"]
       },
       "Share": {
         "type": "object",

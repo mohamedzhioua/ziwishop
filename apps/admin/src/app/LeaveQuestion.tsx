@@ -2,14 +2,14 @@ import { useEffect, useId, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 
 interface Props {
-  /** Whether numbers of an action are lost. The form beside it asks for itself, in other words. */
-  isAction?: boolean
+  /** What is lost. Each part of a page asks for itself, in its own words. */
+  asks: 'question' | 'questionAction' | 'questionPictures'
   onStay: () => void
   onLeave: () => void
 }
 
-/** Asks before typed work is lost. To stay is the safe answer: it gets the keyboard, and Escape means it too. */
-export function LeaveQuestion({ isAction, onStay, onLeave }: Props) {
+/** Asks before typed work, or a picture on its way, is lost. To stay is the safe answer: it gets the keyboard, and Escape means it too. */
+export function LeaveQuestion({ asks, onStay, onLeave }: Props) {
   const t = useTranslations('Form')
   const sentence = useId()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -31,7 +31,7 @@ export function LeaveQuestion({ isAction, onStay, onLeave }: Props) {
       className="m-auto max-w-[min(26rem,100%-2rem)] rounded border border-line bg-panel p-4 text-ink backdrop:bg-ink/40 md:p-6"
     >
       <p id={sentence} className="text-balance">
-        {t(isAction ? 'questionAction' : 'question')}
+        {t(asks)}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button
@@ -46,7 +46,7 @@ export function LeaveQuestion({ isAction, onStay, onLeave }: Props) {
           onClick={() => dialog.current?.close('leave')}
           className={`${button} border-line hover:bg-page`}
         >
-          {t('leave')}
+          {t(asks === 'questionPictures' ? 'leaveNow' : 'leave')}
         </button>
       </div>
     </dialog>

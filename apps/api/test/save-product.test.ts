@@ -340,17 +340,17 @@ describe('the save of a product', { tags: ['database'] }, () => {
         ...stored,
         version: 2,
         colours: [
-          { id: anId, missing, ...colour({ ar: 'كحلي', fr: 'Bleu marine', en: 'Navy' }) },
-          { id: anId, missing, ...colour({ en: 'Sand' }) },
+          { id: anId, missing, pictures: [], ...colour({ ar: 'كحلي', fr: 'Bleu marine', en: 'Navy' }) },
+          { id: anId, missing, pictures: [], ...colour({ en: 'Sand' }) },
         ],
       })
 
       const [oldNavy, oldSand] = kept.colours
-      const renamed = { id: oldNavy!.id, missing, ...colour({ ar: 'كحلي', en: 'Dark blue' }) }
+      const renamed = { id: oldNavy!.id, missing, pictures: [], ...colour({ ar: 'كحلي', en: 'Dark blue' }) }
       const second = await save(stored.id, { ...kept, colours: [oldSand, colour({ en: 'Black' }), renamed] })
 
       expect(second.statusCode).toBe(200)
-      const black = { id: anId, missing, ...colour({ en: 'Black' }) }
+      const black = { id: anId, missing, pictures: [], ...colour({ en: 'Black' }) }
       expect(second.json<Product>().colours).toEqual([oldSand, black, renamed])
       expect(await read(stored.id)).toEqual(second.json())
     })

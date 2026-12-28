@@ -1,7 +1,7 @@
 import { Injectable, RequestTimeoutException, ServiceUnavailableException } from '@nestjs/common'
 import { Database } from '../../database/database.js'
-import type { AdminPicture } from './answers.js'
 import { CatalogueRepository } from './catalogue.repository.js'
+import type { AdminPicture } from './picture-answers.js'
 import { makeSizes, type Width } from './picture-sizes.js'
 import { PictureStore, type PictureFile } from './picture-store.js'
 import { PicturesRepository } from './pictures.repository.js'
@@ -63,7 +63,13 @@ export class PicturesService {
 
   /** First the row, then the files. False: no picture has this id. */
   async takeAway(id: string): Promise<boolean> {
-    const wasThere = await this.pictures.takeAway(id)
+    const wasThere = await this.database.save('', async (tx) => {
+      const colourId = await this.pictures.colourOf(id, tx)
+      if (!colourId) return false
+      // It waits for a save of the product, and a save for it. So no save writes to a picture that is gone.
+      await this.catalogue.holdProductOf(colourId, tx)
+      return await this.pictures.takeAway(id, tx)
+    })
     // Also without a row: when the files could not go the first time, a second try takes them away.
     await this.store.takeAway(id)
     return wasThere

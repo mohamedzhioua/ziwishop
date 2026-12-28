@@ -114,7 +114,7 @@ owner writes it. It lifts no limit, and where a tool asks, the owner still answe
 
 ## Known gaps
 
-- Staff can make categories and size guides, and a product with its texts, facts, colours, sizes, a price in each currency and
-  its stock, and show or hide it. Pictures follow (plan 02).
+- Staff can make categories and size guides, and a product with its texts, facts, colours, pictures, sizes, a price in each
+  currency and its stock, and show or hide it. The shop shows no picture yet (plan 02).
 - Nobody can buy yet (plan 03), and there is no sign-in (plan 07).
 - The accessibility lint rules do not run: ticket 002.

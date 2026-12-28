@@ -28,7 +28,7 @@ const choices: FactChoices = {
 const care = (given: Partial<Record<Language, string>>) =>
   (['ar', 'fr', 'en'] as const).map((language) => ({ language, text: given[language] ?? null }))
 const none: AdminProduct['facts'] = { fit: null, fabric: [], lining: [], care: care({}), origin: null }
-const navy = { id: 'id-navy', texts: inAll('كحلي', 'Marine', 'Navy'), variants: [], model: null }
+const navy = { id: 'id-navy', texts: inAll('كحلي', 'Marine', 'Navy'), variants: [], pictures: [], model: null }
 const bare: AdminProduct = {
   id: 'id-coat',
   version: 4,
