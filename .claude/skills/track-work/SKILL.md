@@ -19,11 +19,13 @@ description: Keep the work folder true. Use when a request arrives, when work st
    correct or shorten it.
 6. Write what "done" means so that it can fail. What you do not know is a question for the owner. A word that an outsider
    would misread goes into `GLOSSARY.md`.
-7. A plan stops here. Show it, say in two sentences what it will do, and wait for the owner's `Approved:` line.
+7. A plan stops here, and steps 2 and 6 wait too: write only the plan, with `Needs: none yet`, the new needs in its text and
+   the open points with your advice. Say in two sentences what it will do, and wait for the owner's yes.
 
 ## Work starts
 
-1. Make a branch with the name of the file and write it after `Branch:`. Move a ticket to `work/tickets/in-progress/`.
+1. Make a branch with the name of the file, from `origin/main`, and write it after `Branch:`. While a plan is being built, a
+   ticket gets a folder of its own (`build-next`, part 3). Move a ticket to `work/tickets/in-progress/`.
 2. When the file names a need, write the test of that need first, in the `acceptance` folder of the app that serves it, and
    see it fail.
 

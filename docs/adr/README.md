@@ -37,6 +37,7 @@ recomended"), and 0022 to 0026 on 2026-12-26 ([owner decision 0007](../client-de
 | 0029 | [Refusals, and two who save at once](0029-refusals-and-two-who-save.md)                  | Accepted |
 | 0030 | [Lists, menu and bar of the shop](0030-lists-menu-and-bar.md)                            | Accepted |
 | 0031 | [A real browser in the tests](0031-a-real-browser-in-the-tests.md)                       | Accepted |
+| 0033 | [The owner's yes in a plan](0033-the-yes-in-a-plan.md)                                   | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
 [owner decisions](../client-decisions/).

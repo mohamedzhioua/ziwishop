@@ -11,15 +11,18 @@ Do not end a message with "shall I go on?".
 
 ## 1. Where the work stands
 
-1. Read `CLAUDE.local.md` at the root when it is there. It is the owner's private note: what the owner hands over, which
-   helpers and models to use, how to ask. Without it, "Ask first" in `AGENTS.md` holds as it is written.
+1. Read the owner's private note, `CLAUDE.local.md`, when it is there: what the owner hands over, which helpers and models to
+   use, how to ask.
 2. Read `work/HANDOFF.md` and `work/ROADMAP.md`. The plan to build is the first one on the roadmap that is not in
    `work/plans/done/`.
 3. Run `git fetch` where there is a network, then `git status --short`, `git branch --all`, `git stash list` and
    `git worktree list`. **When the plan has a branch, its newest text and handoff are there, not on `main`.** When the
    handoff and git disagree, git is right.
-4. Changes that are not committed, here or in a lane, and commits of a lane that the plan's branch lacks, are work that was
-   cut off: read it and finish it first. A stash, or a folder that is no lane, belongs to another session: name it, leave it.
+4. **Work that was cut off comes first:** changes that are not committed, here or in a lane, and commits of a lane that the
+   plan's branch lacks. A lane is each copy in `git worktree list` that has no branch and starts from a commit of the plan's
+   branch, wherever its folder is. Read it, finish it, bring it in, and build none of its slices a second time. When its
+   files change while you look, another session is building there: say so and leave it. The same for a stash and for every
+   other folder.
 5. Say in at most five lines: the plan and its branch, the next slices and which of them run side by side, what waits for the
    owner, and whether the note is there. Then start.
 
@@ -48,6 +51,7 @@ A **lane** is a second copy of the project in which one helper builds one slice,
    alone make no lane: build it yourself.
 3. **What several lanes need goes in first, and you do it:** tables, the API with its contract, packages, the names of new
    parts in `docs/architecture/`, new words in `GLOSSARY.md`. After that at most one lane changes tables or packages.
+   **Write each lane into the handoff:** its folder, its slice, and the commit it started from.
 4. Two more things fit beside a slice, because they change no code: the reader of finished slices, and the next plan.
 5. At most three helpers at the same time, readers counted, unless the owner's note names another number.
 
@@ -56,7 +60,8 @@ where no branch is open. The packages come by themselves with the first `pnpm ru
 
 - The first time: `git worktree add --detach .claude/worktrees/lane-1 BRANCH`, also `lane-2` and `lane-3`.
 - Every later time: `git -C .claude/worktrees/lane-1 switch --detach BRANCH`.
-- For a small wish that arrives meanwhile, a lane with a branch of its own: `git -C .claude/worktrees/lane-3 switch -c NAME main`.
+- For a small wish that arrives meanwhile, a lane with a branch of its own: `git -C .claude/worktrees/lane-3 switch -c NAME origin/main`.
+  A wish about something that the plan is just building goes into the plan instead.
 
 A helper starts from what you write, so give it: the plan and the number of the slice, the whole path of its lane, the files
 it may change, part 4 of this page, and what to hand back (the commit, what it ran and what that printed, which shared page is
@@ -64,9 +69,10 @@ no longer true, what surprised it). It works only in its lane, never pushes and 
 with `cd` into the lane, because its shell starts in the main folder again every time.
 
 **One at a time, and only you, in the main folder:** `pnpm verify`, the running apps with their fixed ports, the pictures of
-the screens, the database that people fill in. **The tests of an app and the build of the shop front take turns as well,** one
-group at a time for all lanes together: each uses the whole computer, and beside another one tests go red for their time alone.
-Types, lint and format may run in every lane at once.
+the screens, the database that people fill in. **The tests of an app and the build of the shop front take turns as well:**
+each uses the whole computer, and beside another one tests go red for their time alone. So every lane, and you, start them
+with `node .agents/skills/build-next/scripts/turn.mjs pnpm …`, which waits until it is free. One test file, types, lint and
+format need no turn. Push only while no lane runs tests, because the hook runs the whole check.
 
 ## 4. One slice
 
@@ -83,9 +89,11 @@ Types, lint and format may run in every lane at once.
    lost then.
 2. Never merge by hand what a script writes. Write it again: `pnpm run map` for the index and the code map, the commands
    under "After an API change" in `AGENTS.md` for the contract and its client.
-3. Run `pnpm verify` once on the joined work. Lanes that are green alone can be red together. Repair that before a new lane
+3. **When a lane changed tables,** keep its schema file and take its migration away. Write the two files again and plan the
+   migration from the newest one that is in the branch now (`docs/how-to/change-a-table.md`, steps 3 to 5). Then the next lane.
+4. Run `pnpm verify` once on the joined work. Lanes that are green alone can be red together. Repair that before a new lane
    starts.
-4. Only you write the plan, the handoff, the pages that all parts share, and a test that grows with every slice. Tick what is
+5. Only you write the plan, the handoff, the pages that all parts share, and a test that grows with every slice. Tick what is
    true now, and add one line for each slice to the log: the date, what was decided, what was a surprise. Commit.
 
 ## 6. A pull request, and the end of a plan
@@ -105,6 +113,8 @@ When the plan says that a pull request is due, or when every slice is built:
    Go on with the next plan. It is merged only after that release, because a release takes everything that is on `main`.
 
 ## 7. Stops
+
+The owner's "stop" ends everything at once. Another message in between does not: answer it, or take it in, and go on.
 
 Stop a slice, and go on with what does not need it, when
 
