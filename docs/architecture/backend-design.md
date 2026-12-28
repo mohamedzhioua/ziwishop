@@ -138,15 +138,15 @@ writes it from its own code, and the client of both fronts is generated from it
   "type": "/problems/wrong-value",
   "title": "Bad Request",
   "status": 400,
-  "detail": "/colours/0/variants/1/price/amount: not-a-whole-number",
-  "fields": [{ "field": "/colours/0/variants/1/price/amount", "code": "not-a-whole-number" }]
+  "detail": "/colours/0/variants/1/prices/2/amount: not-a-whole-number",
+  "fields": [{ "field": "/colours/0/variants/1/prices/2/amount", "code": "not-a-whole-number" }]
 }
 ```
 
 - **`type` and `status` say what happened.** A page chooses its words from them, in the language of its reader.
 - **`fields` says which values are wrong and why,** each with a code. So a page can put the right words beside the right field.
-  `field` is the path to the value, a JSON Pointer: `/variants/3/price` is the price of the fourth variant, because counting
-  starts at 0. For a parameter it is its name, such as `language`.
+  `field` is the path to the value, a JSON Pointer. Counting starts at 0: here it is the third price of the second variant of
+  the first colour. For a parameter it is its name, such as `language`.
 - **Two errors carry fields.** `/problems/wrong-value` (400): the value is not well formed. `/problems/refused` (409): it is
   well formed, and a rule says no, such as a name that is taken (0029). A service throws a `Refusal`, and names everything
   that is wrong at once.

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "dropIndex.price.price_variant_id_holds_from_id_idx_4ac23a92",
+    "label": "Drop index \"price_variant_id_holds_from_id_idx_4ac23a92\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "price_variant_id_holds_from_id_idx_4ac23a92",
+        "table": "price"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"price_variant_id_holds_from_id_idx_4ac23a92\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"price_variant_id_holds_from_id_idx_4ac23a92\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"price_variant_id_holds_from_id_idx_4ac23a92\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"price_variant_id_holds_from_id_idx_4ac23a92\"",
+        "sql": "DROP INDEX \"public\".\"price_variant_id_holds_from_id_idx_4ac23a92\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"price_variant_id_holds_from_id_idx_4ac23a92\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"price_variant_id_holds_from_id_idx_4ac23a92\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"price_variant_id_holds_from_id_idx_4ac23a92\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.price.price_variant_id_currency_holds_from_id_idx_d51f4862",
+    "label": "Create index \"price_variant_id_currency_holds_from_id_idx_d51f4862\" on \"price\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "price_variant_id_currency_holds_from_id_idx_d51f4862",
+        "table": "price"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"price_variant_id_currency_holds_from_id_idx_d51f4862\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"price_variant_id_currency_holds_from_id_idx_d51f4862\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"price_variant_id_currency_holds_from_id_idx_d51f4862\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"price_variant_id_currency_holds_from_id_idx_d51f4862\"",
+        "sql": "CREATE INDEX \"price_variant_id_currency_holds_from_id_idx_d51f4862\" ON \"public\".\"price\" (\"variant_id\", \"currency\", \"holds_from\" DESC, \"id\" DESC)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"price_variant_id_currency_holds_from_id_idx_d51f4862\" exists on \"price\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"price_variant_id_currency_holds_from_id_idx_d51f4862\"",
+          "i",
+          "I",
+          "\"public\".\"price\"",
+          "btree",
+          "[\"variant_id\",\"currency\",\"holds_from\",\"id\"]",
+          "[0,0,3,3]"
+        ]
+      }
+    ]
+  }
+]

@@ -35,7 +35,8 @@ export class WrongField {
   @ApiProperty({
     type: String,
     example: 'language',
-    description: 'The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`.',
+    description:
+      'The name of a parameter, or the JSON Pointer to a value in the body, such as `/colours/0/variants/3/code`.',
   })
   field!: string
 

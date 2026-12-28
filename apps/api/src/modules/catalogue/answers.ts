@@ -1,4 +1,5 @@
 import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
+import { CURRENCIES, type Currency } from '../../currencies.js'
 import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
 
@@ -12,6 +13,7 @@ export type ColourNeed = (typeof COLOUR_NEEDS)[number]
 
 const nullable = { type: String, nullable: true } as const
 const language = { enum: LANGUAGES, enumName: 'Language' } as const
+const currency = { enum: CURRENCIES, enumName: 'Currency' } as const
 const state: ApiPropertyOptions = {
   enum: PRODUCT_STATES,
   enumName: 'ProductState',
@@ -133,6 +135,20 @@ export class ProductText extends ColourText {
   description!: string | null
 }
 
+export class VariantPrice {
+  @ApiProperty(currency)
+  currency!: Currency
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 1999,
+    description:
+      'In the smallest coin. Null: no price holds today, so the shop does not show the variant in this currency.',
+  })
+  amount!: number | null
+}
+
 export class AdminVariant {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
@@ -143,12 +159,8 @@ export class AdminVariant {
   @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
   code!: string
 
-  @ApiProperty({
-    type: Money,
-    nullable: true,
-    description: 'Null: no price holds today, so the shop does not show it.',
-  })
-  price!: Money | null
+  @ApiProperty({ type: [VariantPrice], description: 'One for each currency, also where there is none.' })
+  prices!: VariantPrice[]
 
   @ApiProperty(forSale)
   forSale!: boolean
@@ -201,8 +213,8 @@ export class Variant {
   @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
   code!: string
 
-  @ApiProperty({ type: Money, nullable: true, description: 'Null: none holds today in the currency of the shop.' })
-  price!: Money | null
+  @ApiProperty({ type: [VariantPrice], description: 'One for each currency, also where there is none.' })
+  prices!: VariantPrice[]
 
   @ApiProperty(forSale)
   forSale!: boolean
@@ -250,12 +262,8 @@ export class AdminProduct {
   })
   categories!: string[]
 
-  @ApiProperty({
-    type: String,
-    example: 'EUR',
-    description: 'The one currency of the shop. A save gives each price in it.',
-  })
-  currency!: string
+  @ApiProperty({ ...currency, isArray: true, description: 'A save gives each variant a price in each of them.' })
+  currencies!: Currency[]
 
   @ApiProperty({ ...language, description: 'The language in which each name must always be there.' })
   mainLanguage!: Language

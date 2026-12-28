@@ -1,11 +1,12 @@
 import type { INestApplicationContext } from '@nestjs/common'
+import type { Currency } from './currencies.js'
 import { Database } from './database/database.js'
 import { CatalogueService, type ColourTexts, type ProductTexts } from './modules/catalogue/catalogue.service.js'
 import { PricingService } from './modules/pricing/pricing.service.js'
 
 export interface NewProduct {
   texts: ProductTexts
-  colours: { texts: ColourTexts; variants: { size: string; code: string; amount: number; currency?: string }[] }[]
+  colours: { texts: ColourTexts; variants: { size: string; code: string; prices: Record<Currency, number> }[] }[]
 }
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'].map((name, at) => ({ name, place: at + 1 }))
@@ -20,11 +21,9 @@ export async function fillIn(app: INestApplicationContext, product: NewProduct):
   await app.get(Database, { strict: false }).client.transaction(async (tx) => {
     await catalogue.addSizes(SIZES, tx)
     const { id, variantIds } = await catalogue.addProduct(product.texts, product.colours, tx)
-    const prices = variants.map(({ amount, currency = pricing.currency }, at) => ({
-      variantId: variantIds[at]!,
-      amount,
-      currency,
-    }))
+    const prices = variants.flatMap(({ prices }, at) =>
+      Object.entries(prices).map(([currency, amount]) => ({ variantId: variantIds[at]!, amount, currency })),
+    )
     await pricing.setPrices(prices, now, tx)
     await catalogue.show(id, now, tx)
   })
@@ -45,6 +44,11 @@ export function withWord(product: NewProduct, word: string): NewProduct {
   }
 }
 
+// In the smallest coin of each currency: a dinar has 1,000 of them, a euro and a pound have 100.
+const crewNeck = { TND: 177_000, EUR: 5900, GBP: 4900 }
+const largeCrewNeck = { TND: 192_000, EUR: 6400, GBP: 5400 }
+const kaftan = { TND: 267_000, EUR: 8900, GBP: 7900 }
+
 /** Two colours in three sizes. The large one costs more. */
 export const firstProduct: NewProduct = {
   texts: {
@@ -56,17 +60,17 @@ export const firstProduct: NewProduct = {
     {
       texts: { en: { name: 'Navy' }, fr: { name: 'Bleu marine' }, ar: { name: 'كحلي' } },
       variants: [
-        { size: 'S', code: 'MERINO-NAVY-S', amount: 5900 },
-        { size: 'M', code: 'MERINO-NAVY-M', amount: 5900 },
-        { size: 'L', code: 'MERINO-NAVY-L', amount: 6400 },
+        { size: 'S', code: 'MERINO-NAVY-S', prices: crewNeck },
+        { size: 'M', code: 'MERINO-NAVY-M', prices: crewNeck },
+        { size: 'L', code: 'MERINO-NAVY-L', prices: largeCrewNeck },
       ],
     },
     {
       texts: { en: { name: 'Sand' }, fr: { name: 'Sable' }, ar: { name: 'رملي' } },
       variants: [
-        { size: 'S', code: 'MERINO-SAND-S', amount: 5900 },
-        { size: 'M', code: 'MERINO-SAND-M', amount: 5900 },
-        { size: 'L', code: 'MERINO-SAND-L', amount: 6400 },
+        { size: 'S', code: 'MERINO-SAND-S', prices: crewNeck },
+        { size: 'M', code: 'MERINO-SAND-M', prices: crewNeck },
+        { size: 'L', code: 'MERINO-SAND-L', prices: largeCrewNeck },
       ],
     },
   ],
@@ -79,8 +83,8 @@ export const secondProduct: NewProduct = {
     {
       texts: { en: { name: 'White' }, ar: { name: 'أبيض' } },
       variants: [
-        { size: 'S', code: 'KAFTAN-WHITE-S', amount: 8900 },
-        { size: 'M', code: 'KAFTAN-WHITE-M', amount: 8900 },
+        { size: 'S', code: 'KAFTAN-WHITE-S', prices: kaftan },
+        { size: 'M', code: 'KAFTAN-WHITE-M', prices: kaftan },
       ],
     },
   ],

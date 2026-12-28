@@ -87,11 +87,6 @@ export async function startApi(settings = {}) {
   const run = (statement) => onServer(statement, name)
   const fill = async (product, word) => {
     await promisify(execFile)(process.execPath, ['dist/fill.js', product, word], { cwd: app, env })
-    // The command writes euros only, until slice 6a. 59.00 EUR is here 177.000 TND and 49.00 GBP.
-    await run(`INSERT INTO price (variant_id, amount, currency, holds_from)
-      SELECT p.variant_id, other.amount, other.currency, p.holds_from
-      FROM price p, LATERAL (VALUES (p.amount * 30, 'TND'), (p.amount - 1000, 'GBP')) AS other (amount, currency)
-      WHERE NOT EXISTS (SELECT FROM price WHERE variant_id = p.variant_id AND currency <> 'EUR')`)
   }
   return { origin, fill, run, stop, start, close }
 }

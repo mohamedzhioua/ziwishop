@@ -36,7 +36,7 @@
     "size": "المقاس",
     "code": "الرمز",
     "price": "السعر",
-    "noPrice": "لا يوجد سعر",
+    "noPrice": "لا يوجد سعر ({currency})",
     "noSizes": "لا توجد مقاسات بعد",
     "notTranslated": "غير مترجَم",
     "missingTexts": "نصوص ناقصة:",

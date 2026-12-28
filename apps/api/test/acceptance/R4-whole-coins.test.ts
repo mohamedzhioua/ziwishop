@@ -1,7 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../../src/fill-in.js'
-import { plainProduct, startApp } from '../support/app.js'
+import { inEachCurrency, plainProduct, startApp } from '../support/app.js'
 import { useDatabase } from '../support/database.js'
 
 describe('a price is a whole number and a currency, for two and for three decimals', { tags: ['database'] }, () => {
@@ -15,7 +15,8 @@ describe('a price is a whole number and a currency, for two and for three decima
 
     beforeAll(async () => {
       app = await startApp({ DATABASE_URL: database.url, CURRENCY: currency })
-      const colour = { texts: { en: { name: 'Navy' } }, variants: [{ size: 'M', code: 'COAT-NAVY-M', amount }] }
+      const prices = { ...inEachCurrency(5900), [currency]: amount }
+      const colour = { texts: { en: { name: 'Navy' } }, variants: [{ size: 'M', code: 'COAT-NAVY-M', prices }] }
       await fillIn(app, plainProduct('Coat', { colours: [colour] }))
     })
     afterAll(() => app.close())
@@ -26,7 +27,8 @@ describe('a price is a whole number and a currency, for two and for three decima
       const admin = await app.inject('/api/admin/products')
 
       expect(shop.json()).toMatchObject({ colour: { lowestPrice: price, variants: [{ price }] } })
-      expect(admin.json()).toMatchObject({ products: [{ colours: [{ variants: [{ price }] }] }] })
+      const prices = expect.arrayContaining([price]) as object[]
+      expect(admin.json()).toMatchObject({ products: [{ colours: [{ variants: [{ prices }] }] }] })
     })
   })
 })

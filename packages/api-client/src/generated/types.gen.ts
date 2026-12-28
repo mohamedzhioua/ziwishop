@@ -141,14 +141,24 @@ export type ColourText = {
   name: string | null
 }
 
+export type Currency = 'TND' | 'EUR' | 'GBP'
+
+export type VariantPrice = {
+  currency: Currency
+  /**
+   * In the smallest coin. Null: no price holds today, so the shop does not show the variant in this currency.
+   */
+  amount: number | null
+}
+
 export type AdminVariant = {
   id: string
   size: string
   code: string
   /**
-   * Null: no price holds today, so the shop does not show it.
+   * One for each currency, also where there is none.
    */
-  price: Money | null
+  prices: Array<VariantPrice>
   /**
    * False: it is no longer sold. The shop leaves it out, and nobody else gets its code.
    */
@@ -215,9 +225,9 @@ export type Variant = {
   sizeId: string
   code: string
   /**
-   * Null: none holds today in the currency of the shop.
+   * One for each currency, also where there is none.
    */
-  price: Money | null
+  prices: Array<VariantPrice>
   /**
    * False: it is no longer sold. The shop leaves it out, and nobody else gets its code.
    */
@@ -263,9 +273,9 @@ export type AdminProduct = {
    */
   categories: Array<string>
   /**
-   * The one currency of the shop. A save gives each price in it.
+   * A save gives each variant a price in each of them.
    */
-  currency: string
+  currencies: Array<Currency>
   /**
    * The language in which each name must always be there.
    */
@@ -344,7 +354,7 @@ export type FieldCode =
 
 export type WrongField = {
   /**
-   * The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`.
+   * The name of a parameter, or the JSON Pointer to a value in the body, such as `/colours/0/variants/3/code`.
    */
   field: string
   code: FieldCode
@@ -603,10 +613,10 @@ export type AdminProductsSaveData = {
         id?: string
         sizeId: string
         code: string
-        price: {
-          amount: number
-          currency: string
-        } | null
+        prices: Array<{
+          currency: 'TND' | 'EUR' | 'GBP'
+          amount: number | null
+        }>
         forSale?: boolean
       }>
     }>

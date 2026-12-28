@@ -38,8 +38,8 @@ describe('loadConfig', () => {
     },
   )
 
-  it.each(['', 'eur', 'EURO', '€'])('refuses CURRENCY=%j', (CURRENCY) => {
-    expect(() => loadConfig({ CURRENCY })).toThrow(/\bCURRENCY\b/)
+  it.each(['', 'eur', 'EURO', '€', 'USD'])('refuses CURRENCY=%j, which no country of the list has', (CURRENCY) => {
+    expect(() => loadConfig({ CURRENCY })).toThrow(/\bCURRENCY: must be one of TND, EUR, GBP$/)
   })
 
   it.each([

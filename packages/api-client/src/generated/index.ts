@@ -113,6 +113,7 @@ export type {
   ColourLink,
   ColourNeed,
   ColourText,
+  Currency,
   FieldCode,
   HealthLive,
   HealthLiveData,
@@ -155,5 +156,6 @@ export type {
   Size,
   SizeList,
   Variant,
+  VariantPrice,
   WrongField,
 } from './types.gen'

@@ -2,7 +2,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../../src/fill-in.js'
 import { LANGUAGES, type Language } from '../../src/languages.js'
-import { startApp } from '../support/app.js'
+import { inEachCurrency, startApp } from '../support/app.js'
 import { useDatabase } from '../support/database.js'
 
 interface Listed {
@@ -40,8 +40,8 @@ describe(
       await fillIn(app, {
         texts: product,
         colours: [
-          { texts: navy, variants: [{ size: 'M', code: 'CREW-NAVY-M', amount: 5900 }] },
-          { texts: sand, variants: [{ size: 'M', code: 'CREW-SAND-M', amount: 5900 }] },
+          { texts: navy, variants: [{ size: 'M', code: 'CREW-NAVY-M', prices: inEachCurrency(5900) }] },
+          { texts: sand, variants: [{ size: 'M', code: 'CREW-SAND-M', prices: inEachCurrency(5900) }] },
         ],
       })
       listed = (await app.inject('/api/admin/products')).json<Listed>().products[0]!

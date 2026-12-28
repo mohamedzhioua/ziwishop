@@ -1,7 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn, firstProduct, secondProduct, withWord } from '../src/fill-in.js'
-import { plainProduct, startApp } from './support/app.js'
+import { inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 describe('filling in a product', { tags: ['database'] }, () => {
@@ -19,7 +19,7 @@ describe('filling in a product', { tags: ['database'] }, () => {
     )
     return (await database.pool.query<Record<string, number>>(`SELECT ${counts.join(', ')}`)).rows[0]
   }
-  const variant = (code: string, amount: number, size = 'M') => ({ size, code, amount })
+  const variant = (code: string, euros: number, size = 'M') => ({ size, code, prices: inEachCurrency(euros) })
   const texts = { en: { name: 'Navy' } }
 
   it('keeps nothing of a product when the database refuses one of its rows', async () => {
@@ -31,21 +31,24 @@ describe('filling in a product', { tags: ['database'] }, () => {
   })
 
   it.each([
-    { what: 'in another currency', wrong: { currency: 'USD' }, why: /EUR/ },
-    { what: 'of 0', wrong: { amount: 0 }, why: /at least 1, not 0/ },
+    { what: 'in another currency', wrong: { USD: 100 }, why: /in TND, EUR, GBP, not 100 USD/ },
+    { what: 'of 0', wrong: { GBP: 0 }, why: /at least 1, .* not 0 GBP/ },
   ])('keeps nothing of a product when pricing refuses its last price, one $what', async ({ wrong, why }) => {
     const before = await rows()
-    const variants = [variant('GOOD', 100, 'S'), { ...variant('BAD', 100), ...wrong }]
+    const variants = [
+      variant('GOOD', 100, 'S'),
+      { size: 'M', code: 'BAD', prices: { ...inEachCurrency(100), ...wrong } },
+    ]
 
     await expect(fillIn(app, plainProduct('Wrong', { colours: [{ texts, variants }] }))).rejects.toThrow(why)
     expect(await rows()).toEqual(before)
   })
 
-  it('keeps a code in capitals, with its price, and refuses one that is no code', async () => {
+  it('keeps a code in capitals, with its price in each currency, and refuses one that is no code', async () => {
     const named = (code: string) => plainProduct('Cap', { colours: [{ texts, variants: [variant(code, 100)] }] })
     await fillIn(app, named('cap-1'))
     const admin = (await app.inject('/api/admin/products')).json<{ products: object[] }>()
-    expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'CAP-1', price: { amount: 100 } }] }] })
+    expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'CAP-1', prices: priceList(100) }] }] })
 
     const before = await rows()
     await expect(fillIn(app, named('Cap 2'))).rejects.toThrow(/"Cap 2" is no code/)

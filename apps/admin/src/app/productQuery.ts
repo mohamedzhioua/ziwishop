@@ -15,8 +15,12 @@ import { answerWithin, api } from '../lib/api'
 type Body = AdminProductsSaveData['body']
 type Colour = Body['colours'][number]
 
-/** A size of a colour. `typed` is its price as somebody wrote it, and `price` what was read there: null when it is none. */
-export type SentVariant = Colour['variants'][number] & { typed?: string }
+type Variant = Colour['variants'][number]
+
+/** A price in one currency. `typed` is how somebody wrote it, and `amount` what was read there: null when it is no price. */
+type SentPrice = Variant['prices'][number] & { typed?: string }
+/** A size of a colour, with a price in each currency. */
+export type SentVariant = Omit<Variant, 'prices'> & { prices: SentPrice[] }
 /**
  * A colour with its sizes. A new one has no id yet, and is known by its key. `missing` is what the shop still needs of the
  * one that is saved. It only stands on the page.
@@ -84,7 +88,13 @@ export const productSave = mutationOptions({
     const colours = product.colours.map(({ id, texts, variants }) => ({
       id,
       texts,
-      variants: variants.map(({ id, sizeId, code, price, forSale }) => ({ id, sizeId, code, price, forSale })),
+      variants: variants.map(({ id, sizeId, code, prices, forSale }) => ({
+        id,
+        sizeId,
+        code,
+        prices: prices.map(({ currency, amount }) => ({ currency, amount })),
+        forSale,
+      })),
     }))
     const options = { client: api, signal: answerWithin(), throwOnError: true } as const
     const { data } = id

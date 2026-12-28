@@ -7,10 +7,10 @@ TanStack Query.
 
 Today it has fourteen pages, in Arabic, French and English. Products lists every product with its variants. From there staff
 come to three more: a product, where they write its name and its description in the three languages, tick its categories,
-add, name and sort its colours, give each colour its sizes with a code and a price, and show it in the shop or hide it; a new
-product; and Sizes, where they add, rename and sort the sizes that all products share. Content leads to three as well: the
-tree of the categories, where they sort it; one category, where they name and move it; and a new one. Home shows whether the
-API runs. The other five say which step builds them, and Content which one builds the rest of it.
+add, name and sort its colours, give each colour its sizes with a code and a price in each currency, and show it in the shop
+or hide it; a new product; and Sizes, where they add, rename and sort the sizes that all products share. Content leads to
+three as well: the tree of the categories, where they sort it; one category, where they name and move it; and a new one. Home
+shows whether the API runs. The other five say which step builds them, and Content which one builds the rest of it.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
 | Path                                                     | Job                                                                                       |
@@ -25,7 +25,7 @@ API runs. The other five say which step builds them, and Content which one build
 | `src/app/ProductPage.tsx`, `src/app/productQuery.ts`     | A product and a new one, and what these two pages ask and save                            |
 | `src/app/ProductTexts.tsx`, `src/app/ProductColours.tsx` | The texts and the colours of a product. Each part of its page is a file of its own        |
 | `src/app/ProductCategories.tsx`                          | The categories of a product, ticked in the tree                                           |
-| `src/app/ColourSizes.tsx`                                | The sizes of one colour, ticked in the shared list, each with its code and its price      |
+| `src/app/ColourSizes.tsx`                                | The sizes of one colour, ticked in the shared list, each with its code and its prices     |
 | `src/app/ProductInShop.tsx`                              | "Show in the shop" and "Hide", beside the form of a product                               |
 | `src/app/ProductState.tsx`                               | The word that holds for a product: not shown yet, in the shop, hidden                     |
 | `src/app/TextField.tsx`                                  | One text in one language, on one line or on several                                       |
@@ -45,6 +45,11 @@ API runs. The other five say which step builds them, and Content which one build
 | `src/lib/price.ts`                                       | The one place that turns a price into text, and reads the one that staff type             |
 | `src/routes/`                                            | One file per page                                                                         |
 | `src/routeTree.gen.ts`                                   | Written by the router's plugin. Never edited by hand                                      |
+
+**A newly ticked size begins with the prices of the nearest size** of the whole product, as they stand in the list of sizes:
+in each currency with the price of the nearest one that has it. Of two that are as near, the one of the same colour comes
+first, then the smaller one. So a product that costs the same everywhere needs its prices typed once: for its first size,
+before the others are ticked.
 
 **How Home asks the API:** when somebody opens Home, comes back to its tab or presses "Try again", `ApiStatus.tsx` calls
 `healthLive()` of the contract client, which sends `GET /api/health/live`. After five seconds without an answer it gives up, and

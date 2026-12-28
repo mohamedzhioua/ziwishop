@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { FieldCode, Size } from '@ziwishop/api-client'
+import type { Currency, FieldCode, Size } from '@ziwishop/api-client'
 import type { ReactNode } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
 import { priceFrom, typedPrice } from '../lib/price'
@@ -10,24 +10,47 @@ interface Props {
   id: string
   /** The list that all products share, in its order. */
   sizes: Size[]
-  currency: string
+  currencies: Currency[]
   variants: SentVariant[]
-  /** The same ones, as the last save sent them. */
+  /** Those of every colour of the product. */
+  ofProduct: SentVariant[]
+  /** The ones of this colour, as the last save sent them. */
   sent?: SentVariant[]
   /** What was wrong in them at a path such as `/1/code`. */
   reason: (path: string) => FieldCode | undefined
   onChange: (variants: SentVariant[]) => void
 }
 
-/** The sizes of one colour: ticked in the list that all products share, each with its code and its price. */
-export function ColourSizes({ id, sizes, currency, variants, sent, reason, onChange }: Props) {
+/**
+ * Where there is no room for a column of each price, a size takes two lines: its code, then its prices. There the currency
+ * stands above each price, because the head of the table is soon out of sight.
+ */
+const line = 'grid grid-cols-3 gap-x-2 @xl:grid-flow-col @xl:auto-cols-[6.5rem] @xl:grid-cols-[3.5rem_minmax(0,1fr)]'
+const codeCell = 'col-span-2 @xl:col-span-1'
+
+/** The sizes of one colour: ticked in the list that all products share, each with its code and a price in each currency. */
+export function ColourSizes(props: Props) {
+  const { id, sizes, currencies, variants, ofProduct, sent, reason, onChange } = props
   const t = useTranslations()
   const format = useFormatter()
-  const placeOf = ({ sizeId }: SentVariant) => sizes.findIndex((size) => size.id === sizeId)
+  const placeOf = (sizeId: string) => sizes.findIndex((size) => size.id === sizeId)
+  const bySize = (one: SentVariant, other: SentVariant) => placeOf(one.sizeId) - placeOf(other.sizeId)
 
+  /**
+   * It begins with the prices of the nearest size of the product, in each currency of the nearest that has one. Of two that
+   * are as near, the one of this colour comes first, then the smaller one.
+   */
   function tick(sizeId: string) {
-    const added = { sizeId, code: '', price: null }
-    onChange([...variants, added].toSorted((one, other) => placeOf(one) - placeOf(other)))
+    const distance = (variant: SentVariant) => Math.abs(placeOf(variant.sizeId) - placeOf(sizeId))
+    const nearest = [...variants, ...ofProduct.toSorted(bySize)].toSorted(
+      (one, other) => distance(one) - distance(other),
+    )
+    const prices = currencies.map((currency) => {
+      const inCurrency = nearest.flatMap(({ prices }) => prices.filter((price) => price.currency === currency))
+      return { currency, amount: inCurrency.find(({ amount }) => amount)?.amount ?? null }
+    })
+    const added = { sizeId, code: '', prices }
+    onChange([...variants, added].toSorted(bySize))
   }
 
   return (
@@ -73,79 +96,100 @@ export function ColourSizes({ id, sizes, currency, variants, sent, reason, onCha
         {t('Variants.list')}
       </Link>
       {variants.length > 0 && (
-        <table className="mt-1 w-full table-fixed">
-          <thead className="text-sm text-ink-soft">
-            <tr>
-              <th scope="col" className="w-14 text-start font-normal md:w-28">
-                {t('Products.size')}
-              </th>
-              <th scope="col" id={`${id}-code`} className="ps-2 text-start font-normal">
-                {t('Products.code')}
-              </th>
-              <th scope="col" id={`${id}-price`} className="w-26 ps-2 text-start font-normal md:w-36">
-                {t('Variants.price', { currency })}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {variants.map((variant, at) => {
-              const { sizeId, code, price, typed, forSale } = variant
-              const row = `${id}-${sizeId}`
-              // A reason belongs to the value that was sent, and goes away when that one is changed.
-              const sentAt = sent?.findIndex((one) => one.sizeId === sizeId) ?? -1
-              const before = sent?.[sentAt]
-              const wrongCode = before?.code === code ? reason(`/${sentAt}/code`) : undefined
-              const wrongPrice = before?.typed === typed ? reason(`/${sentAt}/price`) : undefined
-              return (
-                <tr key={sizeId} className="align-top">
-                  <th scope="row" id={row} className="text-start font-normal">
-                    <span className="flex min-h-13 items-center wrap-anywhere">
-                      <bdi>{sizes[placeOf(variant)]?.name}</bdi>
-                    </span>
-                  </th>
-                  <VariantField
-                    id={`${row}-code`}
-                    labels={`${id}-code ${row}`}
-                    value={code}
-                    reason={
-                      wrongCode === 'not-valid' ? t('Variants.notACode') : wrongCode && t(`FieldCode.${wrongCode}`)
-                    }
-                    onChange={(code) => onChange(variants.with(at, { ...variant, code }))}
+        <div className="@container mt-1">
+          <table className="block">
+            <thead className="block text-sm text-ink-soft">
+              <tr className={line}>
+                <th scope="col" className="text-start font-normal">
+                  {t('Products.size')}
+                </th>
+                <th scope="col" id={`${id}-code`} className={`${codeCell} text-start font-normal`}>
+                  {t('Products.code')}
+                </th>
+                {currencies.map((currency) => (
+                  <th
+                    key={currency}
+                    scope="col"
+                    id={`${id}-${currency}`}
+                    className="sr-only text-start font-normal @xl:not-sr-only"
                   >
-                    {variant.id && (
-                      <label className="flex min-h-11 items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={!forSale}
-                          onChange={() => onChange(variants.with(at, { ...variant, forSale: !forSale }))}
-                          aria-labelledby={`${row}-gone ${row}`}
-                          className="size-5 shrink-0 accent-ink"
+                    {t('Variants.price', { currency })}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="block">
+              {variants.map((variant, at) => {
+                const { sizeId, code, prices, forSale } = variant
+                const row = `${id}-${sizeId}`
+                const change = (changed: Partial<SentVariant>) =>
+                  onChange(variants.with(at, { ...variant, ...changed }))
+                // A reason belongs to the value that was sent, and goes away when that one is changed.
+                const sentAt = sent?.findIndex((one) => one.sizeId === sizeId) ?? -1
+                const before = sent?.[sentAt]
+                const wrongCode = before?.code === code ? reason(`/${sentAt}/code`) : undefined
+                return (
+                  <tr key={sizeId} className={`${line} border-t border-line py-1`}>
+                    <th scope="row" id={row} className="text-start font-normal">
+                      <span className="flex min-h-13 items-center wrap-anywhere">
+                        <bdi>{sizes[placeOf(sizeId)]?.name}</bdi>
+                      </span>
+                    </th>
+                    <VariantField
+                      id={`${row}-code`}
+                      labels={`${id}-code ${row}`}
+                      className={codeCell}
+                      value={code}
+                      reason={
+                        wrongCode === 'not-valid' ? t('Variants.notACode') : wrongCode && t(`FieldCode.${wrongCode}`)
+                      }
+                      onChange={(code) => change({ code })}
+                    >
+                      {variant.id && (
+                        <label className="flex min-h-11 items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={!forSale}
+                            onChange={() => change({ forSale: !forSale })}
+                            aria-labelledby={`${row}-gone ${row}`}
+                            className="size-5 shrink-0 accent-ink"
+                          />
+                          <span id={`${row}-gone`}>{t('Variants.noLongerSold')}</span>
+                        </label>
+                      )}
+                    </VariantField>
+                    {prices.map(({ currency, amount, typed }, nth) => {
+                      const sentPrice = before?.prices[nth]
+                      const isSent = sentPrice?.typed === typed && sentPrice?.amount === amount
+                      const wrong = isSent ? reason(`/${sentAt}/prices/${nth}/amount`) : undefined
+                      const written = (amount: number) => typedPrice(format, { amount, currency })
+                      return (
+                        <VariantField
+                          key={currency}
+                          id={`${row}-${currency}`}
+                          labels={`${id}-${currency} ${row}`}
+                          currency={currency}
+                          value={typed ?? (amount === null ? '' : written(amount))}
+                          reason={
+                            wrong === 'missing' && typed?.trim()
+                              ? t('Variants.notAPrice', { example: written(19990) })
+                              : wrong === 'too-small'
+                                ? t('Variants.smallestPrice', { smallest: written(1) })
+                                : wrong && t(`FieldCode.${wrong}`)
+                          }
+                          onChange={(typed) => {
+                            const amount = priceFrom(typed, currency)?.amount ?? null
+                            change({ prices: prices.with(nth, { currency, typed, amount }) })
+                          }}
                         />
-                        <span id={`${row}-gone`}>{t('Variants.noLongerSold')}</span>
-                      </label>
-                    )}
-                  </VariantField>
-                  <VariantField
-                    id={`${row}-price`}
-                    labels={`${id}-price ${row}`}
-                    isPrice
-                    value={typed ?? (price ? typedPrice(format, price) : '')}
-                    reason={
-                      wrongPrice === 'missing' && typed?.trim()
-                        ? t('Variants.notAPrice', { example: typedPrice(format, { amount: 19990, currency }) })
-                        : wrongPrice === 'too-small'
-                          ? t('Variants.smallestPrice', { smallest: typedPrice(format, { amount: 1, currency }) })
-                          : wrongPrice && t(`FieldCode.${wrongPrice}`)
-                    }
-                    onChange={(typed) =>
-                      onChange(variants.with(at, { ...variant, typed, price: priceFrom(typed, currency) }))
-                    }
-                  />
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+                      )
+                    })}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </fieldset>
   )
@@ -155,7 +199,9 @@ interface FieldProps {
   id: string
   /** The ids of its column and its row. Together they are its name. */
   labels: string
-  isPrice?: boolean
+  className?: string
+  /** Only a price has one. */
+  currency?: Currency
   value: string
   reason?: string
   onChange: (value: string) => void
@@ -163,14 +209,19 @@ interface FieldProps {
   children?: ReactNode
 }
 
-function VariantField({ id, labels, isPrice, value, reason, onChange, children }: FieldProps) {
+function VariantField({ id, labels, className = '', currency, value, reason, onChange, children }: FieldProps) {
   // What the keyboard of a phone does: digits for a price, and for a code capitals and no word in its place.
-  const keyboard = isPrice
+  const keyboard = currency
     ? ({ inputMode: 'decimal' } as const)
     : { autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false }
 
   return (
-    <td className="py-1 ps-2">
+    <td className={`min-w-0 py-1 ${className}`}>
+      {currency && (
+        <span aria-hidden className="text-xs text-ink-soft @xl:hidden">
+          {currency}
+        </span>
+      )}
       <div className="flex flex-wrap items-center gap-x-4">
         <input
           {...keyboard}

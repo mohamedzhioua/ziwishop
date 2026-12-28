@@ -36,7 +36,7 @@
     "size": "Taille",
     "code": "Code",
     "price": "Prix",
-    "noPrice": "Aucun prix",
+    "noPrice": "Aucun prix ({currency})",
     "noSizes": "Pas encore de taille",
     "notTranslated": "Non traduit",
     "missingTexts": "Textes manquants :",

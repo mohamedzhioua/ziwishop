@@ -3,7 +3,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES } from '../src/languages.js'
-import { plainProduct, startApp } from './support/app.js'
+import { plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring } from './support/meeting.js'
 
@@ -11,7 +11,7 @@ interface Variant {
   id?: string
   sizeId: string
   code: string
-  price: { amount: number; currency: string }
+  prices: { currency: string; amount: number | null }[]
   forSale?: boolean
 }
 interface Colour {
@@ -61,7 +61,11 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   /** A colour that staff add, in these sizes. Each costs a little more than the one before. */
   const colour = (name: string, ...sizes: string[]) => ({
     texts: named(name),
-    variants: sizes.map((sizeId, at) => ({ sizeId, code: `HIDDEN-${(codes += 1)}`, price: eur(5990 + 1000 * at) })),
+    variants: sizes.map((sizeId, at) => ({
+      sizeId,
+      code: `HIDDEN-${(codes += 1)}`,
+      prices: priceList(5990 + 1000 * at),
+    })),
   })
   /** A product that staff save. Nobody has shown it yet. */
   const add = async (name: string, ...colours: object[]) => {
@@ -134,6 +138,25 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       expect(await read(stored.id)).toEqual({ ...stored, state: 'not-shown' })
       expect(await kept(stored.id)).toEqual({ first: null, addresses: stored.colours.map(() => null) })
       expect(await inTheList('Early')).toEqual([])
+    })
+
+    // No save brings such a variant. It is from before each one had a price in each currency.
+    it('needs a price in one currency alone, because the shop can show it where that one is paid', async () => {
+      const { id } = await add('Old', colour('Navy', small))
+      const withoutPrices = async (...currencies: string[]) => {
+        const own = 'SELECT v.id FROM variant v JOIN colour c ON c.id = v.colour_id WHERE c.product_id = $1'
+        await pool.query(`DELETE FROM price WHERE variant_id IN (${own}) AND currency = ANY($2)`, [id, currencies])
+      }
+      await withoutPrices('TND', 'GBP')
+      expect((await show(id)).statusCode).toBe(200)
+      expect((await page('old-navy')).json()).toMatchObject({ colour: { variants: [{ price: eur(5990) }] } })
+
+      await withoutPrices('EUR')
+      const refused = await show(id)
+      expect(refused.statusCode).toBe(409)
+      expect(refused.json()).toMatchObject({ fields: [missing('/colours')] })
+      expect((await read(id)).colours).toMatchObject([{ missing: ['size-for-sale'] }])
+      expect((await page('old-navy')).statusCode).toBe(404)
     })
 
     // No save leaves out such a name. It is missing when the shop gets another main language.

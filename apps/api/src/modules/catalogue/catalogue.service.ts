@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { COUNTRIES, type Country } from '../../countries.js'
+import { CURRENCIES } from '../../currencies.js'
 import { Database, type Transaction } from '../../database/database.js'
 import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
@@ -18,6 +19,7 @@ import type {
   ShopProduct,
   ShopProductList,
   SizeList,
+  VariantPrice,
 } from './answers.js'
 import { CatalogueRepository, type StoredProduct, type WholeProduct } from './catalogue.repository.js'
 import { CategoriesRepository } from './categories.repository.js'
@@ -45,7 +47,8 @@ interface SentVariant {
   id?: string
   sizeId: string
   code: string
-  price: Money
+  /** One for each currency, in any order. */
+  prices: Money[]
   forSale: boolean
 }
 
@@ -142,7 +145,7 @@ export class CatalogueService {
     const all = await this.catalogue.outline()
     const ids = all.slice((page - 1) * size, page * size).map(({ id }) => id)
     const whole = ids.length === 0 ? [] : await this.catalogue.products(ids)
-    const prices = await this.pricing.pricesAt(this.pricing.currency, moment, variantIds(whole))
+    const prices = await this.pricing.pricesInEachCurrency(moment, variantIds(whole))
     const products = whole.map((product) => ({
       id: product.id,
       state: stateOf(product),
@@ -155,7 +158,7 @@ export class CatalogueService {
           id,
           size: sizeName(size),
           code,
-          price: prices.get(id) ?? null,
+          prices: inEachCurrency(prices.get(id)),
           forSale,
         })),
       })),
@@ -167,7 +170,7 @@ export class CatalogueService {
   async adminProduct(id: string, moment: Date, tx?: Transaction): Promise<AdminProduct | null> {
     const product = await this.catalogue.product(id, tx)
     if (!product) return null
-    const prices = await this.pricing.pricesAt(this.pricing.currency, moment, variantIds([product]), tx)
+    const prices = await this.pricing.pricesInEachCurrency(moment, variantIds([product]), tx)
     return {
       id,
       version: product.version,
@@ -181,12 +184,12 @@ export class CatalogueService {
           id,
           sizeId,
           code,
-          price: prices.get(id) ?? null,
+          prices: inEachCurrency(prices.get(id)),
           forSale,
         })),
       })),
       categories: product.categories.map(({ categoryId }) => categoryId),
-      currency: this.pricing.currency,
+      currencies: CURRENCIES,
       mainLanguage: MAIN_LANGUAGE,
     }
   }
@@ -227,7 +230,7 @@ export class CatalogueService {
         colour.variants.map((variant) => ({ ...variant, colourId: colourIds[at]! })),
       )
       const ids = await this.catalogue.writeVariants(variants, tx)
-      const prices = variants.map(({ price }, at) => ({ variantId: ids[at]!, ...price }))
+      const prices = variants.flatMap(({ prices }, at) => prices.map((price) => ({ variantId: ids[at]!, ...price })))
       await this.pricing.changePrices(prices, now, tx)
       if (sent.categories) await this.catalogue.writeCategories(id, sent.categories, tx)
       // A new colour of a product in the shop is there at once. Any other one waits for the next "show".
@@ -269,7 +272,8 @@ export class CatalogueService {
     for (const [at, colour] of product.colours.entries()) {
       if (mainName(colour) === null) say(`/colours/${at}${nameField}`)
     }
-    const prices = await this.pricing.pricesAt(this.pricing.currency, now, variantIds([product]), tx)
+    // A price in one currency is enough: then the shop can show it where that one is paid.
+    const prices = await this.pricing.pricesInEachCurrency(now, variantIds([product]), tx)
     if (product.colours.every((colour) => whatIsMissing(colour, prices).length > 0)) say('/colours')
     if (missing.length > 0) throw new Refusal(missing)
 
@@ -292,8 +296,7 @@ export class CatalogueService {
 
   /**
    * Everything that is wrong with the variants of a save. Each colour names those that it has once, and each of them with
-   * its size. One size stands once in a colour, and one code once in the shop. A price in another currency than the shop
-   * has now was typed before that changed: its number means something else today.
+   * its size. One size stands once in a colour, and one code once in the shop.
    */
   private async wrongVariants(sent: SentProduct, stored: StoredProduct, tx: Transaction): Promise<WrongField[]> {
     const sizes = new Set((await this.catalogue.sizes(tx)).map(({ id }) => id))
@@ -315,13 +318,12 @@ export class CatalogueService {
       }
 
       const takenSizes = new Set<string>()
-      for (const [nth, { sizeId, code, price }] of variants.entries()) {
+      for (const [nth, { sizeId, code }] of variants.entries()) {
         const say = (part: string, code: FieldCode) =>
           wrong.push({ field: `/colours/${at}/variants/${nth}/${part}`, code })
         if (!sizes.has(sizeId)) say('sizeId', 'unknown')
         if (takenSizes.has(sizeId)) say('sizeId', 'taken')
         if (takenCodes.has(code)) say('code', 'taken')
-        if (price.currency !== this.pricing.currency) say('price/currency', 'changed')
         takenSizes.add(sizeId)
       }
     }
@@ -490,8 +492,11 @@ function stateOf({ isShown, firstShownAt }: { isShown: boolean; firstShownAt: Da
 
 type Sellable = { variants: { id: string; forSale: boolean }[] }
 
-/** What a colour needs before the shop can show it. This is the one place that says so. */
-function whatIsMissing(colour: Sellable, prices: Prices): ColourNeed[] {
+/**
+ * What a colour needs before the shop can show it. This is the one place that says so. `prices` names the variants that have
+ * one: in the currency that is asked for, or in any when the admin asks.
+ */
+function whatIsMissing(colour: Sellable, prices: ReadonlyMap<string, unknown>): ColourNeed[] {
   const missing: ColourNeed[] = []
   if (soldVariants(colour, prices).length === 0) missing.push('size-for-sale')
   return missing
@@ -522,8 +527,12 @@ const variantIds = (products: { colours: { variants: { id: string }[] }[] }[]) =
 /** The variants that a buyer sees: those for sale that have a price today. */
 const soldVariants = <Variant extends { id: string; forSale: boolean }>(
   { variants }: { variants: Variant[] },
-  prices: Prices,
+  prices: ReadonlyMap<string, unknown>,
 ) => variants.filter(({ id, forSale }) => forSale && prices.has(id))
+
+/** One entry for each currency, also where a variant has no price. */
+const inEachCurrency = (amounts: Record<string, number> = {}): VariantPrice[] =>
+  CURRENCIES.map((currency) => ({ currency, amount: amounts[currency] ?? null }))
 
 const pricedVariants = (colour: WholeColour, prices: Prices): ShopColour['variants'] =>
   soldVariants(colour, prices).map(({ id, code, size }) => ({ size: sizeName(size), code, price: prices.get(id)! }))

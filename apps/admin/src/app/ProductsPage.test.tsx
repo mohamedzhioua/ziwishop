@@ -1,8 +1,9 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { AdminProductList } from '@ziwishop/api-client'
-import { createTranslator } from 'use-intl/core'
+import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { priceText } from '../lib/price'
 import { languages, rememberLanguage, type Language } from './languages'
 import { createAppRouter } from './router'
 
@@ -19,6 +20,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const currencies = ['TND', 'EUR', 'GBP'] as const
+
 /** The page asked for, out of three, with one product that has no price. Staff have shown it all the same. */
 function answer(request: Request) {
   const page = Number(new URL(request.url).searchParams.get('page'))
@@ -28,7 +31,8 @@ function answer(request: Request) {
       name: language === 'en' ? name : null,
       description: null,
     }))
-  const variants = [{ id: `variant-${page}`, size: 'M', code: `CODE-${page}`, price: null, forSale: true }]
+  const prices = currencies.map((currency) => ({ currency, amount: null }))
+  const variants = [{ id: `variant-${page}`, size: 'M', code: `CODE-${page}`, prices, forSale: true }]
   const missing: AdminProductList['products'][number]['colours'][number]['missing'] = ['size-for-sale']
   const colours = [{ address: `product-${page}-navy`, missing, texts: texts('Navy'), variants }]
   const products = [{ id: `product-${page}`, state: 'in-shop' as const, texts: texts(`Product ${page}`), colours }]
@@ -39,18 +43,32 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
   const t = createTranslator({ locale: language, messages: languages[language].texts })
   const status = () => screen.getByRole('status').textContent
   const link = (name: 'previous' | 'next') => screen.queryByRole('link', { name: t(`List.${name}`) })
+  const noPrices = currencies.map((currency) => t('Products.noPrice', { currency })).join('')
 
   function openList(address = '/products') {
     rememberLanguage(language)
     render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
   }
 
-  test('opens from the menu, and says that a variant has no price', async () => {
-    fetchStub.mockImplementation((request) => Promise.resolve(answer(request)))
+  test('opens from the menu, and shows the price of a variant in each currency, or says that it has none', async () => {
+    fetchStub.mockImplementation(async (request) => {
+      const list = (await answer(request).json()) as AdminProductList
+      list.products[0]!.colours[0]!.variants[0]!.prices = [
+        { currency: 'TND', amount: 199_000 },
+        { currency: 'EUR', amount: 5990 },
+        { currency: 'GBP', amount: null },
+      ]
+      return Response.json(list)
+    })
     openList('/orders')
     fireEvent.click(await screen.findByRole('link', { name: t('Menu.products') }))
 
-    expect((await screen.findByText('CODE-1')).closest('tr')?.lastElementChild?.textContent).toBe(t('Products.noPrice'))
+    const format = createFormatter({ locale: language })
+    const dinars = priceText(format, { currency: 'TND', amount: 199_000 })
+    const euros = priceText(format, { currency: 'EUR', amount: 5990 })
+    expect((await screen.findByText('CODE-1')).closest('tr')?.lastElementChild?.textContent).toBe(
+      `${dinars}${euros}${t('Products.noPrice', { currency: 'GBP' })}`,
+    )
   })
 
   test('has one row for a colour without a size, and says so', async () => {
@@ -67,7 +85,7 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
     const rows = (await screen.findAllByRole('rowheader', { name: /^Navy/ })).map((head) => head.closest('tr')!)
     expect(rows.map(({ textContent }) => textContent)).toEqual([
       `${name}${t('Products.noSizes')}`,
-      `${name}MCODE-1${t('Products.noPrice')}`,
+      `${name}MCODE-1${noPrices}`,
     ])
     // It is as wide as the others.
     expect([...rows[0]!.cells].reduce((width, { colSpan }) => width + colSpan, 0)).toBe(4)
@@ -100,8 +118,8 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
     ])
     const name = language === 'en' ? 'Navy' : `Navy${t('Products.notTranslated')}`
     expect(products[0]!.slice(1)).toEqual([
-      `${name}MCODE-1${t('Variants.noLongerSold')}${t('Products.noPrice')}`,
-      `${name}MCODE-1${t('Products.noPrice')}`,
+      `${name}MCODE-1${t('Variants.noLongerSold')}${noPrices}`,
+      `${name}MCODE-1${noPrices}`,
     ])
   })
 

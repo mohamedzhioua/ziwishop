@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d0720c2582856c2bfa4ffa31ee9876adfd306fb9b8b6dffbb47b7eca695f3824'>;
+  StorageHashBase<'6ea1d28c2c2f206eb102ce281320c92975b4044e00cb2a57d5c3c6bb2106b33a'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -799,10 +799,11 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'price_variant_id_holds_from_id_idx_4ac23a92';
-                  readonly prefix: 'price_variant_id_holds_from_id_idx';
+                  readonly name: 'price_variant_id_currency_holds_from_id_idx_d51f4862';
+                  readonly prefix: 'price_variant_id_currency_holds_from_id_idx';
                   readonly columns: readonly [
                     'variant_id',
+                    'currency',
                     { readonly name: 'holds_from'; readonly direction: 'desc' },
                     { readonly name: 'id'; readonly direction: 'desc' },
                   ];

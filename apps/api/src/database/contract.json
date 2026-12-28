@@ -1438,6 +1438,7 @@
                 {
                   "columns": [
                     "variant_id",
+                    "currency",
                     {
                       "direction": "desc",
                       "name": "holds_from"
@@ -1447,8 +1448,8 @@
                       "name": "id"
                     }
                   ],
-                  "name": "price_variant_id_holds_from_id_idx_4ac23a92",
-                  "prefix": "price_variant_id_holds_from_id_idx",
+                  "name": "price_variant_id_currency_holds_from_id_idx_d51f4862",
+                  "prefix": "price_variant_id_currency_holds_from_id_idx",
                   "unique": false
                 }
               ],
@@ -1778,7 +1779,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d0720c2582856c2bfa4ffa31ee9876adfd306fb9b8b6dffbb47b7eca695f3824"
+    "storageHash": "6ea1d28c2c2f206eb102ce281320c92975b4044e00cb2a57d5c3c6bb2106b33a"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -309,18 +309,25 @@
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
                               "code": { "type": "string", "minLength": 1, "maxLength": 40 },
-                              "price": {
-                                "nullable": true,
-                                "type": "object",
-                                "properties": {
-                                  "amount": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
-                                  "currency": { "type": "string", "minLength": 1, "maxLength": 3 }
-                                },
-                                "required": ["amount", "currency"]
+                              "prices": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "currency": { "type": "string", "enum": ["TND", "EUR", "GBP"] },
+                                    "amount": {
+                                      "nullable": true,
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 2147483647
+                                    }
+                                  },
+                                  "required": ["currency", "amount"]
+                                }
                               },
                               "forSale": { "type": "boolean" }
                             },
-                            "required": ["sizeId", "code", "price"]
+                            "required": ["sizeId", "code", "prices"]
                           }
                         }
                       },
@@ -901,24 +908,37 @@
         },
         "required": ["language", "name"]
       },
+      "Currency": { "type": "string", "enum": ["TND", "EUR", "GBP"] },
+      "VariantPrice": {
+        "type": "object",
+        "properties": {
+          "currency": { "allOf": [{ "$ref": "#/components/schemas/Currency" }] },
+          "amount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1999,
+            "description": "In the smallest coin. Null: no price holds today, so the shop does not show the variant in this currency."
+          }
+        },
+        "required": ["currency", "amount"]
+      },
       "AdminVariant": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "size": { "type": "string", "example": "M" },
           "code": { "type": "string", "example": "CREW-NAVY-M" },
-          "price": {
-            "nullable": true,
-            "description": "Null: no price holds today, so the shop does not show it.",
-            "type": "object",
-            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          "prices": {
+            "description": "One for each currency, also where there is none.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/VariantPrice" }
           },
           "forSale": {
             "type": "boolean",
             "description": "False: it is no longer sold. The shop leaves it out, and nobody else gets its code."
           }
         },
-        "required": ["id", "size", "code", "price", "forSale"]
+        "required": ["id", "size", "code", "prices", "forSale"]
       },
       "AdminColour": {
         "type": "object",
@@ -992,18 +1012,17 @@
             "description": "Its size in the list that all products share."
           },
           "code": { "type": "string", "example": "CREW-NAVY-M" },
-          "price": {
-            "nullable": true,
-            "description": "Null: none holds today in the currency of the shop.",
-            "type": "object",
-            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          "prices": {
+            "description": "One for each currency, also where there is none.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/VariantPrice" }
           },
           "forSale": {
             "type": "boolean",
             "description": "False: it is no longer sold. The shop leaves it out, and nobody else gets its code."
           }
         },
-        "required": ["id", "sizeId", "code", "price", "forSale"]
+        "required": ["id", "sizeId", "code", "prices", "forSale"]
       },
       "Colour": {
         "type": "object",
@@ -1055,17 +1074,17 @@
             "type": "array",
             "items": { "type": "string", "format": "uuid" }
           },
-          "currency": {
-            "type": "string",
-            "example": "EUR",
-            "description": "The one currency of the shop. A save gives each price in it."
+          "currencies": {
+            "type": "array",
+            "description": "A save gives each variant a price in each of them.",
+            "items": { "$ref": "#/components/schemas/Currency" }
           },
           "mainLanguage": {
             "description": "The language in which each name must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "state", "texts", "colours", "categories", "currency", "mainLanguage"]
+        "required": ["id", "version", "state", "texts", "colours", "categories", "currencies", "mainLanguage"]
       },
       "Size": {
         "type": "object",
@@ -1172,7 +1191,7 @@
           "field": {
             "type": "string",
             "example": "language",
-            "description": "The name of a parameter, or the JSON Pointer to a value in the body, such as `/variants/3/price`."
+            "description": "The name of a parameter, or the JSON Pointer to a value in the body, such as `/colours/0/variants/3/code`."
           },
           "code": { "allOf": [{ "$ref": "#/components/schemas/FieldCode" }] }
         },

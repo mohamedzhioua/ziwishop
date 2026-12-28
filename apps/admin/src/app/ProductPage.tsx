@@ -34,7 +34,7 @@ export function ProductPage({ id }: { id: string }) {
     >
       {(openAgain) => {
         if (!product || !sizes.data || !categories.data) return
-        const { id, version, texts, colours, mainLanguage, currency } = product
+        const { id, version, texts, colours, mainLanguage, currencies } = product
         return (
           <Form
             // Only what a save sends. Whether it is in the shop can change while somebody types, and is no typed work.
@@ -48,7 +48,12 @@ export function ProductPage({ id }: { id: string }) {
                 <div>
                   <ProductTexts {...form} mainLanguage={mainLanguage} />
                   <ProductCategories {...form} list={categories.data} />
-                  <ProductColours {...form} mainLanguage={mainLanguage} currency={currency} sizes={sizes.data.sizes} />
+                  <ProductColours
+                    {...form}
+                    mainLanguage={mainLanguage}
+                    currencies={currencies}
+                    sizes={sizes.data.sizes}
+                  />
                 </div>
                 <ProductInShop product={product} unsaved={form.unsaved} />
               </div>

@@ -1,7 +1,8 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { code, page, price, textOrNone, version } from '../../check-values.js'
+import { code, oneForEach, page, price, textOrNone, version } from '../../check-values.js'
+import { CURRENCIES } from '../../currencies.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
 import { areInEachLanguage, nameText } from './names.js'
@@ -11,10 +12,11 @@ const listQuery = z.object(page)
 const oneProduct = z.object({ id: z.uuid() })
 
 const productText = nameText.safeExtend({ description: textOrNone(5_000) })
+const prices = z.array(price).refine(oneForEach('currency', CURRENCIES), code('not-valid'))
 
 /** A new variant is for sale when nothing else is said. One that is stored says it: what is left out was forgotten. */
 const variant = z
-  .object({ id: z.uuid().optional(), sizeId: z.uuid(), code: variantCode, price, forSale: z.boolean().optional() })
+  .object({ id: z.uuid().optional(), sizeId: z.uuid(), code: variantCode, prices, forSale: z.boolean().optional() })
   .refine(({ id, forSale }) => !id || forSale !== undefined, { ...code('missing'), path: ['forSale'] })
   .transform(({ forSale = true, ...variant }) => ({ ...variant, forSale }))
 

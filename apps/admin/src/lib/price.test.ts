@@ -9,13 +9,20 @@ const text = (locale: Language, amount: number, currency: string) =>
     .replaceAll(/[\u200e\u200f]/g, '')
     .replaceAll(/\s/g, ' ')
 
-test('a price has the decimals of its currency: two for the euro, three for the Tunisian dinar', () => {
+test('a price has the decimals of its currency: two for the euro and the pound, three for the Tunisian dinar', () => {
   expect(text('en', 1999, 'EUR')).toBe('€19.99')
   expect(text('fr', 1999, 'EUR')).toBe('19,99 €')
   expect(text('ar', 1999, 'EUR')).toBe('19.99 €')
+  expect(text('en', 1999, 'GBP')).toBe('£19.99')
+  expect(text('fr', 1999, 'GBP')).toBe('19,99 £GB')
+  expect(text('ar', 1999, 'GBP')).toBe('19.99 UK£')
   expect(text('en', 19990, 'TND')).toBe('TND 19.990')
   expect(text('fr', 19990, 'TND')).toBe('19,990 TND')
   expect(text('ar', 19990, 'TND')).toBe('19.990 د.ت.')
+})
+
+test('in Arabic the sign of the pound stays beside its letters: an unseen mark stands behind it', () => {
+  expect(priceText(createFormatter({ locale: 'ar' }), { amount: 1999, currency: 'GBP' })).toMatch(/UK£\u200e$/)
 })
 
 test.each([
@@ -27,6 +34,12 @@ test.each([
   ['59', 'EUR', 5900],
   ['59,9', 'EUR', 5990],
   ['59,9', 'TND', 59900],
+  ['59,5', 'EUR', 5950],
+  ['59,5', 'GBP', 5950],
+  ['59,5', 'TND', 59500],
+  // 59 dinars and 500 millimes, which the field and the list then show. Never 59 thousand dinars.
+  ['59.500', 'TND', 59500],
+  ['59500', 'TND', 59_500_000],
   ['1250', 'JPY', 1250],
   ['0', 'EUR', 0],
   ['0,05', 'EUR', 5],
@@ -43,6 +56,8 @@ test.each([
   ['1.250', 'EUR'],
   ['1,250', 'EUR'],
   ['59.999', 'EUR'],
+  ['59.500', 'EUR'],
+  ['59.500', 'GBP'],
   ['19.9900', 'TND'],
   ['1250.0', 'JPY'],
   ['1.250,00', 'EUR'],
@@ -65,6 +80,8 @@ test.each([
 test.each([
   ['٥٩٫٩٠', 'EUR', 5990],
   ['١٩٫٩٩٠', 'TND', 19990],
+  ['٥٩٫٥', 'TND', 59500],
+  ['٥٩٫٥', 'GBP', 5950],
   ['٠١٢٣٤٥٦٧٨٩', 'JPY', 123_456_789],
   ['٥٩.٩٠', 'EUR', 5990],
 ])('reads "%s", in Arabic digits, in %s as %i of its smallest coins', (typed, currency, amount) => {
@@ -87,7 +104,7 @@ test('writes a price into its field with the sign of the language, so that it is
   expect(inField('ar', 19990, 'TND')).toBe('19.990')
 
   for (const locale of ['ar', 'fr', 'en'] as const) {
-    for (const currency of ['EUR', 'TND', 'JPY']) {
+    for (const currency of ['EUR', 'GBP', 'TND', 'JPY']) {
       for (const amount of [0, 5, 115, 123_456_789, 2 ** 31 - 1]) {
         expect(priceFrom(inField(locale, amount, currency), currency)).toEqual({ amount, currency })
       }

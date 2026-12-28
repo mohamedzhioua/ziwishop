@@ -1,6 +1,7 @@
 import { StandardSchemaValidationPipe, UnsupportedMediaTypeException, type PipeTransform } from '@nestjs/common'
 import { z } from 'zod'
 import { COUNTRIES, type Country } from './countries.js'
+import { CURRENCIES } from './currencies.js'
 import { LANGUAGES } from './languages.js'
 import { FIELD_CODES, WrongValueException, type FieldCode } from './problem-details.js'
 
@@ -82,13 +83,24 @@ const wholeNumberFrom = (smallest: number) =>
 export const version = wholeNumberFrom(1)
 
 /**
- * A price: one coin of the smallest kind, or more. An answer says `null` where there is none yet, so a body may say it too:
- * then the price is missing.
+ * A price in one currency of the list: one coin of the smallest kind, or more. An answer says `null` where there is none, so
+ * a body may say it too: then the amount is missing.
  */
-export const price = z
-  .object({ amount: wholeNumberFrom(1), currency: text(3) }, missingOr('not-valid'))
-  .nullable()
-  .refine((price) => price !== null, code('missing'))
+export const price = z.object(
+  {
+    currency: z.enum(CURRENCIES, missingOr('unknown')),
+    amount: wholeNumberFrom(1)
+      .nullable()
+      .refine((amount) => amount !== null, code('missing')),
+  },
+  missingOr('not-valid'),
+)
+
+/** One entry for each of the list, in any order. One that is left out was forgotten: what is stored is not thrown away. */
+export const oneForEach =
+  <Key extends string, Value extends string>(key: Key, list: readonly Value[]) =>
+  (entries: Record<Key, Value>[]) =>
+    entries.length === list.length && list.every((value) => entries.some((entry) => entry[key] === value))
 
 /** Which part of a list: the page, counted from 1, and how many are on it. */
 export const page = {

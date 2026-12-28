@@ -27,7 +27,7 @@ beforeEach(() => {
   list.mockImplementation(() => sizes(small, medium, large))
   // One product, in the size S.
   const names = (name: string) => (['ar', 'fr', 'en'] as const).map((language) => ({ language, name }))
-  const variants = [{ id: 'id-variant', size: 'S', code: 'COAT-S', price: null, forSale: true }]
+  const variants = [{ id: 'id-variant', size: 'S', code: 'COAT-S', prices: [], forSale: true }]
   const coat: AdminProductList['products'][number] = {
     id: 'id-coat',
     state: 'not-shown',

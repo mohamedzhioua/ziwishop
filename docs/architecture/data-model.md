@@ -41,7 +41,7 @@ erDiagram
   Colour ||--o{ Picture : "is shown by"
   Colour ||--o{ Variant : "is sold as"
   Size ||--o{ Variant : "is the size of"
-  Variant ||--|{ Price : "costs, from a day on"
+  Variant ||--|{ Price : "costs in a currency, from a day on"
   Variant ||--o{ SalePrice : "costs less, for a time"
   Category |o--o{ Category : "stands above"
   Category }o--o{ Product : "holds"
@@ -61,7 +61,7 @@ a variant has a price and a stock number, never a product.
 | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | -------------------------------------------------- |
 | Name and description, in three languages                                                               | Its name, in three languages                        | Its code (SKU)                                     |
 | Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) (step 2) | Its address in the shop, the same in every language | Its size                                           |
-| The categories it is in; its collections (step 2)                                                      | Its place among the colours of the product          | Its price                                          |
+| The categories it is in; its collections (step 2)                                                      | Its place among the colours of the product          | Its price in each currency                         |
 | Its size guide (step 2)                                                                                | Its pictures, in an order, each with a text         | Its stock and its low level at each place (step 2) |
 | Whether it is shown now, and when it first was                                                         | Height of the model and the size worn (step 2)      | Whether it is for sale                             |
 
@@ -82,16 +82,16 @@ that is worked out, not kept. A variant that is no longer sold gets a mark and k
 
 ### How a price is kept
 
-**A price is a row: this variant costs this much, from this day on.** A new price is a new row, and no price is ever
-overwritten. Only the module `pricing` writes one (0022 and 0025).
+**A price is a row: this variant costs this much in this currency, from this day on.** A new price is a new row, and none is
+ever overwritten, or worked out from one in another currency. Only the module `pricing` writes one (0022 and 0025).
 
-**Which row counts:** the price of a moment is the row with the latest start that is not after that moment; of two rows with the
-same start, the one written last. A start is a moment: left out it means now, a given one must lie in the future, and a variant
-with no such row is not shown in the shop. From step 6 on, a sale price that runs goes before it.
+**Which row counts:** in each currency the row with the latest start that is not after the moment; of two rows with the same
+start, the one written last. A start is a moment: left out it means now, a given one must lie in the future, and a variant
+with no such row is not sold in that currency. From step 6 on, a sale price that runs goes before it.
 
-An example. A blue sweater in M costs 59.00 euros from January on, and in March staff raise it to 69.00. Now there are two rows:
-5900 from January, 6900 from March. In April a customer asks about the one they bought in February. The old price is still
-there, and the order has its own copy as well. A wrong price is corrected in the same way, by a new row.
+An example. A blue sweater in M costs 59.00 euros from January on, and in March staff raise that to 69.00. Now euros have two
+rows, 5900 from January and 6900 from March, and pounds still one. In April a customer asks about the one they bought in
+February. The old price is still there, and the order has its own copy. A wrong price is corrected the same way: a new row.
 
 ### The tables
 
@@ -101,7 +101,7 @@ there, and the order has its own copy as well. A wrong price is corrected in the
 | `Colour`, `ColourText`                                | One colour of one product, with its place and its address; its name                                                | `catalogue` | 1    |
 | `Size`                                                | One size, such as S, M or 42                                                                                       | `catalogue` | 1    |
 | `Variant`                                             | One product in one colour and one size, with its code                                                              | `catalogue` | 1    |
-| `Price`                                               | What a variant costs from a day on                                                                                 | `pricing`   | 1    |
+| `Price`                                               | What a variant costs in one currency from a day on                                                                 | `pricing`   | 1    |
 | `Picture`, `PictureText`                              | A picture of a colour, with its place, its width and its height; what it shows, in words                           | `catalogue` | 2    |
 | `Fabric`                                              | A fibre of a product and its share, such as 80% cotton. The fibres are those of Annex I of EU Regulation 1007/2011 | `catalogue` | 2    |
 | `Category`, `CategoryText`, `ProductInCategory`       | A place in the menu: person, then type, then a smaller group; its name; one product in it                          | `catalogue` | 2    |

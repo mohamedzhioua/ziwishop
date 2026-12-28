@@ -1,6 +1,7 @@
 import { accessSync, constants, existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
+import { CURRENCIES } from './currencies.js'
 
 function isWebOrigin(value: string): boolean {
   return /^https?:\/\//.test(value) && !value.includes('*') && URL.canParse(value) && new URL(value).origin === value
@@ -51,11 +52,8 @@ export const envSchema = z.object({
         }),
       ),
     ),
-  // The one currency that staff type prices in so far. In the shop each country has its own (`countries.ts`).
-  CURRENCY: z
-    .string()
-    .regex(/^[A-Z]{3}$/, { error: 'must be three capital letters, such as EUR' })
-    .default('EUR'),
+  // Nothing asks for it any more: the shop shows the currency of the country, and the admin every one.
+  CURRENCY: z.enum(CURRENCIES, { error: `must be one of ${CURRENCIES.join(', ')}` }).default('EUR'),
   // The database of `compose.yaml`, which only this machine reaches.
   DATABASE_URL: z.string().default('postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi').refine(isDatabaseAddress, {
     error: 'must be a whole address, with the host and the name of the database, that begins with postgresql://',

@@ -4,8 +4,13 @@ import { firstProduct, fillIn } from '../../src/fill-in.js'
 import { startApp } from '../support/app.js'
 import { useDatabase } from '../support/database.js'
 
+interface Variant {
+  size: string
+  code: string
+  prices: { currency: string; amount: number }[]
+}
 interface Listed {
-  products: { colours: { address: string; variants: { size: string; code: string; price: unknown }[] }[] }[]
+  products: { colours: { address: string; variants: Variant[] }[] }[]
 }
 
 describe(
@@ -33,8 +38,9 @@ describe(
       ])
       const variants = colours.flatMap((colour) => colour.variants)
       expect(new Set(variants.map(({ code }) => code)).size).toBe(6)
-      for (const { price } of variants) {
-        expect(price).toEqual({ amount: expect.any(Number) as number, currency: 'EUR' })
+      const amount = expect.any(Number) as number
+      for (const { prices } of variants) {
+        expect(prices).toEqual(['TND', 'EUR', 'GBP'].map((currency) => ({ currency, amount })))
       }
     })
 
@@ -46,7 +52,7 @@ describe(
       expect(answer.statusCode).toBe(200)
       expect(answer.json<{ colour: unknown }>().colour).toMatchObject({
         address,
-        variants: variants.map(({ size, code, price }) => ({ size, code, price })),
+        variants: variants.map(({ size, code, prices: [, inEuros] }) => ({ size, code, price: inEuros })),
       })
     })
   },

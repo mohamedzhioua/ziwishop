@@ -80,14 +80,19 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
 
     await page.reload()
     await page.getByRole('checkbox', { name: 'M' }).check()
-    const code = page.getByRole('textbox', { name: 'Code M' })
-    const price = page.getByRole('textbox', { name: 'Price (EUR) M' })
-    await code.fill(`kft-${word}`)
-    await price.fill('59,90')
+    const fields = ['Code M', 'Price (TND) M', 'Price (EUR) M', 'Price (GBP) M'].map((name) =>
+      page.getByRole('textbox', { name }),
+    )
+    for (const [at, typed] of [`kft-${word}`, '199,5', '59,90', '52'].entries()) await fields[at].fill(typed)
     await page.getByRole('button', { name: 'Save' }).click()
     await page.getByText('Saved.').waitFor()
     await page.reload()
-    assert.deepEqual([await code.inputValue(), await price.inputValue()], [`KFT-${word.toUpperCase()}`, '59.90'])
+    assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), [
+      `KFT-${word.toUpperCase()}`,
+      '199.500',
+      '59.90',
+      '52.00',
+    ])
   })
 
   test('a product opens in the shop once staff show it. One that they hide before anybody opened it is "not found"', async () => {

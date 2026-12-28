@@ -81,7 +81,7 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
   const format = useFormatter()
 
   return (
-    <div className="rounded border border-line bg-panel">
+    <div className="@container rounded border border-line bg-panel">
       <table aria-labelledby="products" className="w-full">
         <thead className="text-ink-soft">
           <tr>
@@ -124,7 +124,7 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
                   </td>
                 </tr>
               ) : (
-                variants.map(({ id, size, code, price, forSale }, at) => (
+                variants.map(({ id, size, code, prices, forSale }, at) => (
                   <tr key={id} className="border-t border-line">
                     {at === 0 && (
                       <th scope="row" rowSpan={variants.length} className={`${cell} text-start font-normal`}>
@@ -137,7 +137,15 @@ function ProductTable({ list: { products, mainLanguage } }: { list: AdminProduct
                       {!forSale && <span className="block text-ink-soft">{variantWords('noLongerSold')}</span>}
                     </td>
                     <td className={`${cell} text-end whitespace-nowrap tabular-nums`}>
-                      {price ? priceText(format, price) : <span className="text-waiting">{t('noPrice')}</span>}
+                      {prices.map(({ currency, amount }) => (
+                        <span key={currency} className="block @2xl:inline-block @2xl:w-28">
+                          {amount === null ? (
+                            <span className="text-waiting">{t('noPrice', { currency })}</span>
+                          ) : (
+                            priceText(format, { amount, currency })
+                          )}
+                        </span>
+                      ))}
                     </td>
                   </tr>
                 ))

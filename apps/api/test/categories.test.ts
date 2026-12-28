@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES, type Language } from '../src/languages.js'
 import { CatalogueService } from '../src/modules/catalogue/catalogue.service.js'
-import { plainProduct, startApp } from './support/app.js'
+import { plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring } from './support/meeting.js'
 
@@ -384,8 +384,8 @@ describe('the categories', { tags: ['database'] }, () => {
     })
 
     it('are refused at the field of each one that is not there, with everything else that is wrong', async () => {
-      const price = { amount: 100, currency: 'XXX' }
-      const colours = [{ texts: names({ en: 'Navy' }), variants: [{ sizeId: randomUUID(), code: 'COAT', price }] }]
+      const variants = [{ sizeId: randomUUID(), code: 'COAT', prices: priceList(100) }]
+      const colours = [{ texts: names({ en: 'Navy' }), variants }]
       const categories = [randomUUID(), gifts.id, randomUUID()]
       const answer = await saveProduct(coat, { texts: named('Jacket'), colours, categories })
 
@@ -394,7 +394,6 @@ describe('the categories', { tags: ['database'] }, () => {
         type: '/problems/refused',
         fields: [
           { field: '/colours/0/variants/0/sizeId', code: 'unknown' },
-          { field: '/colours/0/variants/0/price/currency', code: 'changed' },
           { field: '/categories/0', code: 'unknown' },
           { field: '/categories/2', code: 'unknown' },
         ],

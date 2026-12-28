@@ -114,8 +114,8 @@ describe(
       const list = await adminSizesSave({ client: api, body: { sizes: [{ name: 'S' }] }, throwOnError: true })
       const sizeId = list.data.sizes[0]!.id
       const { data: coat } = await adminProductsAdd({ client: api, body: { texts: opened.texts }, throwOnError: true })
-      const price = { amount: 19990, currency: coat.currency }
-      const taken = { texts: opened.texts, variants: [{ sizeId, code: 'KFT-S', price }] }
+      const prices = coat.currencies.map((currency) => ({ currency, amount: 19990 }))
+      const taken = { texts: opened.texts, variants: [{ sizeId, code: 'KFT-S', prices }] }
       const body = { version: coat.version, texts: coat.texts, colours: [taken] }
       await adminProductsSave({ client: api, path: { id: coat.id }, body, throwOnError: true })
 
@@ -125,9 +125,20 @@ describe(
       fireEvent.click(await white.findByRole('checkbox', { name: 'S' }))
       const inSmall = (column: string, description?: string) =>
         white.findByRole<HTMLInputElement>('textbox', { name: `${column} S`, description })
-      const [code, inEuro] = [t('Products.code'), t('Variants.price', { currency: 'EUR' })]
-      fireEvent.change(await inSmall(code), { target: { value: ' kft-s ' } })
+      const code = t('Products.code')
+      const [inDinar, inEuro, inPound] = [
+        t('Variants.price', { currency: 'TND' }),
+        t('Variants.price', { currency: 'EUR' }),
+        t('Variants.price', { currency: 'GBP' }),
+      ]
+      fireEvent.change(await inSmall(code), { target: { value: ' kft-white-s ' } })
+      fireEvent.change(await inSmall(inDinar), { target: { value: '199,5' } })
       fireEvent.change(await inSmall(inEuro), { target: { value: '59,90' } })
+      await press(t('Form.save'))
+      expect((await inSmall(inPound, t('FieldCode.missing'))).ariaInvalid).toBe('true')
+
+      fireEvent.change(await inSmall(inPound), { target: { value: '52' } })
+      fireEvent.change(await inSmall(code), { target: { value: ' kft-s ' } })
       await press(t('Form.save'))
       expect((await inSmall(code, t('FieldCode.taken'))).ariaInvalid).toBe('true')
       expect((await inSmall(inEuro)).value).toBe('59,90')
@@ -135,12 +146,17 @@ describe(
       fireEvent.change(await inSmall(code), { target: { value: 'kft-white-s' } })
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+      const keptPrices = [
+        { currency: 'TND', amount: 199_500 },
+        { currency: 'EUR', amount: 5990 },
+        { currency: 'GBP', amount: 5200 },
+      ]
       expect((await kept()).colours.map(({ variants }) => variants)).toMatchObject([
-        [{ sizeId, code: 'KFT-WHITE-S', price: { amount: 5990, currency: 'EUR' } }],
+        [{ sizeId, code: 'KFT-WHITE-S', prices: keptPrices }],
         [],
       ])
       expect((await inSmall(code)).value).toBe('KFT-WHITE-S')
-      expect((await inSmall(inEuro)).value).toBe('59.90')
+      expect((await inSmall(inDinar)).value).toBe('199.500')
 
       await press(t('InShop.show'))
       expect(await screen.findByText(t('InShop.shown'))).toBeDefined()

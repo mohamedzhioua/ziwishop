@@ -9,9 +9,13 @@ type Format = ReturnType<typeof createFormatter>
 const decimalsOf = (currency: string) =>
   new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2
 
+/** The unseen mark U+200E. In Arabic the pound is "UK£": without a mark behind it, its sign would fall before the letters. */
+const keepsSign = '\u200e'
+
 /** A price to read. All three languages show the digits 0 to 9 (docs/conventions/languages.md). */
 export const priceText = (format: Format, { amount, currency }: Money): string =>
-  format.number(amount / 10 ** decimalsOf(currency), { style: 'currency', currency, numberingSystem: 'latn' })
+  format.number(amount / 10 ** decimalsOf(currency), { style: 'currency', currency, numberingSystem: 'latn' }) +
+  keepsSign
 
 /** A price in the field where it can be changed: the number alone, without a sign for thousands. */
 export function typedPrice(format: Format, { amount, currency }: Money): string {

@@ -1,7 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
-import { plainProduct, startApp } from './support/app.js'
+import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 const eur = (amount: number) => ({ amount, currency: 'EUR' })
@@ -22,13 +22,13 @@ describe('the products of the shop', { tags: ['database'] }, () => {
         {
           texts: { en: { name: 'Navy' }, fr: { name: 'Marine' } },
           variants: [
-            { size: 'L', code: 'CREW-NAVY-L', amount: 5900 },
-            { size: 'S', code: 'CREW-NAVY-S', amount: 6400 },
+            { size: 'L', code: 'CREW-NAVY-L', prices: inEachCurrency(5900) },
+            { size: 'S', code: 'CREW-NAVY-S', prices: inEachCurrency(6400) },
           ],
         },
         {
           texts: { en: { name: 'Sand' }, fr: { name: '  ' } },
-          variants: [{ size: 'S', code: 'CREW-SAND-S', amount: 5500 }],
+          variants: [{ size: 'S', code: 'CREW-SAND-S', prices: inEachCurrency(5500) }],
         },
       ],
     })
@@ -138,7 +138,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
   it('shows no colour without an address, although it has a price: not on a page, and not in the list', async () => {
     const colour = (name: string) => ({
       texts: { en: { name } },
-      variants: [{ size: 'M', code: `CAPE-${name}`, amount: 5900 }],
+      variants: [{ size: 'M', code: `CAPE-${name}`, prices: inEachCurrency(5900) }],
     })
     await fillIn(app, plainProduct('Cape', { colours: [colour('Navy'), colour('Sand')] }))
     const takeAddress = (address: string) =>
@@ -204,23 +204,22 @@ describe('the shop of each country', { tags: ['database'] }, () => {
     app = await startApp({ DATABASE_URL: database.url })
     const colour = (name: string, ...sizes: string[]) => ({
       texts: { en: { name } },
-      variants: sizes.map((size) => ({ size, code: `COAT-${name}-${size}`, amount: 5900 })),
+      variants: sizes.map((size) => ({
+        size,
+        code: `COAT-${name}-${size}`,
+        prices: { TND: 199_000, EUR: 5900, GBP: 5200 },
+      })),
     })
     await fillIn(app, plainProduct('Cap'))
     await fillIn(app, plainProduct('Coat', { colours: [colour('Navy', 'S', 'M'), colour('Sand', 'S')] }))
-    await price('TND', 199_000, ['COAT-NAVY-S', 'COAT-NAVY-M', 'COAT-SAND-S', 'CAP-NAVY-M'])
-    await price('GBP', 5200, ['COAT-NAVY-M'])
+    // No save brings such a variant. It is from before each one had a price in each currency.
+    await database.pool.query(
+      `DELETE FROM price WHERE currency = 'GBP' AND variant_id IN (SELECT id FROM variant WHERE code <> 'COAT-NAVY-M')`,
+    )
   })
   afterAll(() => app.close())
 
   const ask = (path: string) => app.inject(`/api/shop/products${path}`)
-  /** Staff type prices in one currency only so far, so the others are written here. */
-  const price = (currency: string, amount: number, codes: string[]) =>
-    database.pool.query(
-      `INSERT INTO price (variant_id, amount, currency, holds_from)
-       SELECT id, $1, $2, now() FROM variant WHERE code = ANY ($3)`,
-      [amount, currency, codes],
-    )
 
   it.each([
     { country: 'tn', price: { amount: 199_000, currency: 'TND' } },

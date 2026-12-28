@@ -26,14 +26,31 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
       id: 'id-navy',
       missing: ['size-for-sale'],
       texts: names('Navy'),
-      variants: [{ id: 'id-1', sizeId: 'id-s', code: 'KFT-S', price: null, forSale: true }],
+      variants: [
+        {
+          id: 'id-1',
+          sizeId: 'id-s',
+          code: 'KFT-S',
+          prices: [
+            { currency: 'TND', amount: 199_000 },
+            { currency: 'EUR', amount: null },
+            { currency: 'GBP', amount: 5200 },
+          ],
+          forSale: true,
+        },
+      ],
     },
   ],
   categories: [],
-  currency: 'EUR',
+  currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 })
-const sizes = (version: number, name: string): SizeList => ({ sizes: [{ id: 'id-s', version, name }] })
+const sizes = (version: number, name: string): SizeList => ({
+  sizes: [
+    { id: 'id-s', version, name },
+    { id: 'id-m', version: 1, name: 'M' },
+  ],
+})
 const list: AdminProductList = { products: [], page: 1, size: 24, total: 0, mainLanguage: 'en' }
 const category = (id: string, version: number, name: string): Category => ({
   id,
@@ -178,6 +195,15 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
       },
     ],
     [
+      'a size was ticked and unticked again, and the prices that came with it went too',
+      () => {
+        for (const checked of [true, false]) {
+          fireEvent.click(screen.getByRole('checkbox', { name: 'M' }))
+          expect(screen.queryAllByDisplayValue(/^199[.,]000$/)).toHaveLength(checked ? 2 : 1)
+        }
+      },
+    ],
+    [
       'what was typed was taken away again, and the product was hidden meanwhile',
       async () => {
         const hidden: AdminProduct = { ...product('id-kaftan', 1, 'Kaftan'), state: 'hidden' }
@@ -211,6 +237,13 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
     chooseOrders()
     await title(t('Menu.orders'))
     expect(showModal).not.toHaveBeenCalled()
+  })
+
+  test('asks for a size that was only ticked. Its prices came by themselves, but somebody ticked it', async () => {
+    await openForm('/products/id-kaftan')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'M' }))
+    chooseOrders()
+    await question()
   })
 
   test('opens the page of a new product after its first save, and asks nothing', async () => {
