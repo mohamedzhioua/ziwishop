@@ -24,16 +24,17 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has twenty **routes**. A route is one thing to ask for, with its address. Two say how the API is:
-`GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Two show
-products to the shop: a list, and one. Six are for products in the admin: a list, one, a new one with `POST`, and with `PUT`
-a save, "show" and "hide". Four are for categories: the tree, a new one, a save of one, a save of the order. Two read and
-save the sizes. Four are for pictures: the admin sends one and takes one away, and each front gets their files.
+**Today** it has twenty-nine **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+`GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Three are for
+the shop: a list of products, one, and all addresses for search engines. Six are for products in the admin: a list, one, a
+new one with `POST`, and with `PUT` a save, "show" and "hide". Four are for categories: the tree, a new one, a save of one, a
+save of the order. Three are for size guides: the list, a new one, a save. Two read and save the sizes. Three are for the
+stock: a change, the low levels, the history. One lists what is low, one has fibres and countries. Four are for pictures.
 
 ## 2. Modules: what each owns and may use
 
-A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue` and `pricing` are there
-today. Each is made when its step starts, not before. An arrow means "may use":
+A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue`, `pricing` and `stock` are
+there today. Each is made when its step starts, not before. An arrow means "may use":
 
 ```mermaid
 flowchart TB
@@ -118,7 +119,7 @@ writes it from its own code, and the client of both fronts is generated from it
   `GET /api/shop/products/{address}?country=tn&language=fr`, and a missing or unknown one is a 400 that names it. The shop
   gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one in the main
   language and the admin marks it ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
-- **A list** has a page, a size and a total. The sizes and the tree of the categories are one thing each, and come whole.
+- **A list** has a page, a size and a total. Sizes, size guides, categories and the addresses for search engines come whole.
 - **zod** is the only checker of what comes in.
 - **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
@@ -128,7 +129,7 @@ writes it from its own code, and the client of both fronts is generated from it
   `/api/admin/pictures/`, in four widths that were made when it came in
   ([decision 0028](../adr/0028-where-pictures-live.md)).
 - **A save carries the whole thing.** A part that is missing is refused, never deleted. It also carries the version that was
-  opened: a product has one, a category has one, and so has each size of the shared list. An old one is refused as well
+  opened: a product, a category, a size guide and each size of the shared list has one. An old one is refused as well
   ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 
 **An error** always has the same form (RFC 9457). An example with a price:
@@ -191,7 +192,7 @@ makes them, under "Open points".
 | Is the tax rate that plan 03 begins with right?           | No tax is built. A country has its currency              | The accountant, plan 03   |
 | Who sends the e-mails                                     | One small interface in front of the sender               | Plan 03, slice 5          |
 | What Reports shows (Q17)                                  | The page says that it is not built                       | The owner, before plan 06 |
-| May a filter read tables of several modules in one query? | No. Each module asks the owner of the table              | Plan 06, slice 2          |
+| May a filter read tables of several modules in one query? | No. `pricing` gives one list a part of its question      | Plan 06, slice 2          |
 | The tool for sign-in ([0010](../adr/0010-sign-in.md))     | Two groups of routes, so that one can be closed          | A test in plan 07         |
 | Who may do what in the admin (Q13)?                       | No roles, and the admin is not online                    | The owner, before plan 07 |
 | How Home of the admin asks "do you run?" on the server    | It asks `/api/health/live`, which nginx will not pass on | Plan 07, slice 2          |

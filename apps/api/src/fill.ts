@@ -1,5 +1,6 @@
 // The command that fills a product into the database: `node dist/fill.js first`, or `second`. With a word behind it the
-// product gets this word in its names, codes and addresses, and so it can be filled in more than once.
+// product gets this word in its names, codes and addresses, and so it can be filled in more than once. Ten pieces of each size
+// come with it.
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from './app.module.js'
 import { loadConfig } from './config.js'
@@ -18,10 +19,10 @@ if (!product) {
     logger: ['error', 'warn'],
   })
   try {
-    await fillIn(app, product)
+    await fillIn(app, product, 10)
     console.log(`filled in: ${product.texts.en?.name}`)
   } catch (error) {
-    console.error('nothing was filled in:', error instanceof Error ? error.message : error)
+    console.error('not filled in, or only in part:', error instanceof Error ? error.message : error)
     process.exitCode = 1
   } finally {
     await app.close()

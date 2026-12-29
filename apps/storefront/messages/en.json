@@ -22,10 +22,34 @@
     "home": "Go to the home page"
   },
   "Product": {
+    "pictures": "Product pictures",
     "from": "From {price}",
     "colour": "Colour",
     "otherColours": "Other colours",
-    "sizes": "Sizes"
+    "sizes": "Sizes",
+    "soldOut": "Sold out",
+    "allSoldOut": "This colour is sold out in every size.",
+    "size": "Size",
+    "sizeGuide": "Size guide",
+    "sizeGuideAbout": "These are the measurements of the garment itself, in centimetres. They are not body measurements.",
+    "notMeasured": "No measurement"
+  },
+  "Facts": {
+    "title": "Fabric, fit and care",
+    "fit": "Fit",
+    "model": "Model",
+    "fabric": "Fabric",
+    "lining": "Lining",
+    "care": "Care",
+    "origin": "Made in",
+    "wears": "The model is {height} cm tall and wears size {size}.",
+    "share": "{percent} {fibre}",
+    "and": ", "
+  },
+  "Fit": {
+    "slim": "Slim fit",
+    "regular": "Regular fit",
+    "relaxed": "Relaxed fit"
   },
   "Unavailable": {
     "title": "Page not available",

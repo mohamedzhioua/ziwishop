@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import type { AdminProductList, ColourText, Language } from '@ziwishop/api-client'
 import { useFormatter, useLocale, useTranslations } from 'use-intl'
 import { priceText } from '../lib/price'
-import { wrongFields } from '../lib/wrongFields'
+import { List } from './List'
 import { MissingTexts } from './MissingTexts'
 import { Name } from './Name'
 import { ProductState } from './ProductState'
@@ -12,12 +12,6 @@ import { productsQuery } from './productsQuery'
 export function ProductsPage({ page }: { page: number }) {
   const t = useTranslations()
   const list = useQuery(productsQuery(page))
-  const { data } = list
-  // While the next page is on its way, `data` still holds the one before.
-  const waits = list.isPending || list.isPlaceholderData
-  // Stays true while it is asked again, so that the button stays and the keyboard keeps its place.
-  const failed = list.isFetched && (waits || !data)
-  const wrong = wrongFields(list.error)
 
   return (
     <>
@@ -31,47 +25,18 @@ export function ProductsPage({ page }: { page: number }) {
         <Link to="/products/sizes" className={link}>
           {t('Sizes.title')}
         </Link>
+        <Link to="/products/low-stock" className={link}>
+          {t('LowStock.title')}
+        </Link>
       </div>
-      <div role="status" className="mt-2 text-ink-soft">
-        {waits ? (
-          t('List.loading')
-        ) : !data ? (
-          <>
-            <p className="text-problem">{t('List.failed')}</p>
-            {wrong.map(({ field, code }) => (
-              <p key={field}>
-                <code dir="ltr">{field}</code> – {t(`FieldCode.${code}`)}
-              </p>
-            ))}
-          </>
-        ) : data.products.length === 0 ? (
-          t('Products.empty')
-        ) : (
-          t('List.page', { page: data.page, pages: pagesOf(data) })
-        )}
-      </div>
-      {failed && wrong.length === 0 && (
-        <button
-          type="button"
-          onClick={() => void list.refetch()}
-          className="mt-3 min-h-11 rounded border border-line px-4 text-sm font-medium hover:bg-panel"
-        >
-          {t('List.tryAgain')}
-        </button>
-      )}
-      {data && data.products.length > 0 && (
-        <div className="mt-4 max-w-3xl text-sm">
-          <ProductTable list={data} />
-          <PageLinks list={data} />
-        </div>
-      )}
+      <List list={list} to="/products" empty={list.data?.products.length === 0 ? t('Products.empty') : undefined}>
+        {(answer) => <ProductTable list={answer} />}
+      </List>
     </>
   )
 }
 
 const link = 'flex min-h-11 items-center underline underline-offset-4'
-
-const pagesOf = ({ total, size }: AdminProductList) => Math.ceil(total / size)
 
 const cell = 'px-2 py-2 md:px-4'
 
@@ -168,24 +133,5 @@ function ColourName({ texts, mainLanguage }: { texts: ColourText[]; mainLanguage
       <Name texts={texts} mainLanguage={mainLanguage} />
       {!translated && <span className="block text-waiting">{t('notTranslated')}</span>}
     </>
-  )
-}
-
-function PageLinks({ list }: { list: AdminProductList }) {
-  const t = useTranslations('List')
-
-  return (
-    <div className="mt-2 flex justify-between">
-      {list.page > 1 && (
-        <Link to="/products" search={{ page: list.page - 1 }} className={link}>
-          {t('previous')}
-        </Link>
-      )}
-      {list.page < pagesOf(list) && (
-        <Link to="/products" search={{ page: list.page + 1 }} className={`${link} ms-auto`}>
-          {t('next')}
-        </Link>
-      )}
-    </div>
   )
 }

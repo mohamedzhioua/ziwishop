@@ -3,6 +3,7 @@ import createMiddleware from 'next-intl/middleware'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { countries, placeOf, routing, type Country } from './i18n/routing'
+import { apiUrl } from './lib/api-url'
 
 const showPage = createMiddleware(routing)
 
@@ -19,6 +20,10 @@ function isCutOff(pathname: string) {
 /** Leads every address to its page. It begins with a country and one of its languages; only "/" has neither. */
 export default function proxy(request: NextRequest) {
   const address = request.nextUrl.clone()
+  // What the browser of a buyer asks the API itself, such as a picture. On the server nginx passes it on, here nobody else does.
+  if (address.pathname.startsWith('/api/shop/')) {
+    return NextResponse.rewrite(new URL(address.pathname + address.search, apiUrl))
+  }
   if (isCutOff(address.pathname)) {
     // Next.js answers such an address with an error. Written so that it can be read, it leads to the page "not found".
     address.pathname = address.pathname.replaceAll('%', '%25')
@@ -76,6 +81,8 @@ export const config = {
     // No file stands under a country, so there an address with a dot is one of a page too. Next.js reads this before it
     // runs anything, so the countries are written out here.
     '/(tn|fr|gb)/:path*',
+    // The routes of the API for buyers. A picture has a dot. Nothing of `/api/admin/` ever comes through here.
+    '/api/shop/:path*',
     // Any other address that can be cut off in the middle of a letter, also one with a dot.
     '/((?!_next).*%.*)',
   ],

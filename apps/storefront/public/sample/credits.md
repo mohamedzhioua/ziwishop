@@ -6,3 +6,6 @@ picture. They were cropped, resized and lightly colour-corrected. They are stand
 | File     | Photographer        | Page                                                                                |
 | -------- | ------------------- | ----------------------------------------------------------------------------------- |
 | hero.jpg | Ali Karimiboroujeni | <https://unsplash.com/photos/a-woman-standing-in-a-field-of-tall-grass-VO4GnT7_dAA> |
+
+The files in `hero/` are made of `hero.jpg`: WebP at quality 75, 400, 800, 1200 and 1400 pixels wide. The last one is called
+`1600.webp`, because no picture is made wider than it is.

@@ -1,0 +1,480 @@
+[
+  {
+    "id": "table.stock",
+    "label": "Create table \"stock\"",
+    "summary": "Creates table \"stock\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "stock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"stock\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"stock\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"stock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"stock\"",
+        "sql": "CREATE TABLE \"public\".\"stock\" (\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  \"low_level\" int4 DEFAULT 2 NOT NULL,\n  \"pieces\" int4 DEFAULT 0 NOT NULL,\n  \"place_id\" uuid NOT NULL,\n  \"variant_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"stock_low_level_ac5445e6\" CHECK (low_level >= 0),\n  CONSTRAINT \"stock_pieces_f81a2dc3\" CHECK (pieces >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"stock\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"stock\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"stock\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.stock_history",
+    "label": "Create table \"stock_history\"",
+    "summary": "Creates table \"stock_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "stock_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"stock_history\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"stock_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"stock_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"stock_history\"",
+        "sql": "CREATE TABLE \"public\".\"stock_history\" (\n  \"change\" int4 NOT NULL,\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  \"moment\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"pieces_after\" int4 NOT NULL,\n  \"place_id\" uuid NOT NULL,\n  \"reason\" text NOT NULL,\n  \"variant_id\" uuid NOT NULL,\n  \"who\" uuid,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"stock_history_change_5b48aa04\" CHECK (change <> 0),\n  CONSTRAINT \"stock_history_reason_check_5d942833\" CHECK (\"reason\" IN ('received', 'damaged', 'counted', 'imported'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"stock_history\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"stock_history\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"stock_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.stock_place",
+    "label": "Create table \"stock_place\"",
+    "summary": "Creates table \"stock_place\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "stock_place"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"stock_place\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"stock_place\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"stock_place\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"stock_place\"",
+        "sql": "CREATE TABLE \"public\".\"stock_place\" (\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"stock_place\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"stock_place\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"stock_place\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.stock.stock_variant_id_place_id_key",
+    "label": "Add unique constraint on \"stock\" (variant_id, place_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "stock_variant_id_place_id_key",
+        "table": "stock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"stock_variant_id_place_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "stock_variant_id_place_id_key",
+          "public",
+          "\"public\".\"stock\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"stock_variant_id_place_id_key\" on \"stock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"stock_variant_id_place_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"stock\" ADD CONSTRAINT \"stock_variant_id_place_id_key\" UNIQUE (\"variant_id\", \"place_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"stock_variant_id_place_id_key\" exists on (variant_id, place_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "stock_variant_id_place_id_key",
+          "public",
+          "\"public\".\"stock\"",
+          "u",
+          "[\"variant_id\",\"place_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.stock.stock_place_id_idx_54455a3e",
+    "label": "Create index \"stock_place_id_idx_54455a3e\" on \"stock\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "stock_place_id_idx_54455a3e",
+        "table": "stock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"stock_place_id_idx_54455a3e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"stock_place_id_idx_54455a3e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"stock_place_id_idx_54455a3e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"stock_place_id_idx_54455a3e\"",
+        "sql": "CREATE INDEX \"stock_place_id_idx_54455a3e\" ON \"public\".\"stock\" (\"place_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"stock_place_id_idx_54455a3e\" exists on \"stock\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"stock_place_id_idx_54455a3e\"",
+          "i",
+          "I",
+          "\"public\".\"stock\"",
+          "btree",
+          "[\"place_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.stock_history.stock_history_variant_id_id_idx_e3ba093a",
+    "label": "Create index \"stock_history_variant_id_id_idx_e3ba093a\" on \"stock_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "stock_history_variant_id_id_idx_e3ba093a",
+        "table": "stock_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"stock_history_variant_id_id_idx_e3ba093a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"stock_history_variant_id_id_idx_e3ba093a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"stock_history_variant_id_id_idx_e3ba093a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"stock_history_variant_id_id_idx_e3ba093a\"",
+        "sql": "CREATE INDEX \"stock_history_variant_id_id_idx_e3ba093a\" ON \"public\".\"stock_history\" (\"variant_id\", \"id\" DESC)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"stock_history_variant_id_id_idx_e3ba093a\" exists on \"stock_history\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"stock_history_variant_id_id_idx_e3ba093a\"",
+          "i",
+          "I",
+          "\"public\".\"stock_history\"",
+          "btree",
+          "[\"variant_id\",\"id\"]",
+          "[0,3]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.stock.stock_place_id_fkey",
+    "label": "Add foreign key \"stock_place_id_fkey\" on \"stock\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "stock_place_id_fkey",
+        "table": "stock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"stock_place_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "stock_place_id_fkey",
+          "public",
+          "\"public\".\"stock\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"stock_place_id_fkey\" on \"stock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"stock_place_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"stock\"\nADD CONSTRAINT \"stock_place_id_fkey\"\nFOREIGN KEY (\"place_id\")\nREFERENCES \"public\".\"stock_place\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"stock_place_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "stock_place_id_fkey",
+          "public",
+          "\"public\".\"stock\"",
+          "f",
+          "[\"place_id\"]",
+          "\"public\".\"stock_place\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.stock.stock_variant_id_fkey",
+    "label": "Add foreign key \"stock_variant_id_fkey\" on \"stock\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "stock_variant_id_fkey",
+        "table": "stock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"stock_variant_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "stock_variant_id_fkey",
+          "public",
+          "\"public\".\"stock\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"stock_variant_id_fkey\" on \"stock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"stock_variant_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"stock\"\nADD CONSTRAINT \"stock_variant_id_fkey\"\nFOREIGN KEY (\"variant_id\")\nREFERENCES \"public\".\"variant\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"stock_variant_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "stock_variant_id_fkey",
+          "public",
+          "\"public\".\"stock\"",
+          "f",
+          "[\"variant_id\"]",
+          "\"public\".\"variant\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.stock_history.stock_history_variant_id_place_id_fkey",
+    "label": "Add foreign key \"stock_history_variant_id_place_id_fkey\" on \"stock_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "stock_history_variant_id_place_id_fkey",
+        "table": "stock_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"stock_history_variant_id_place_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "stock_history_variant_id_place_id_fkey",
+          "public",
+          "\"public\".\"stock_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"stock_history_variant_id_place_id_fkey\" on \"stock_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"stock_history_variant_id_place_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"stock_history\"\nADD CONSTRAINT \"stock_history_variant_id_place_id_fkey\"\nFOREIGN KEY (\"variant_id\", \"place_id\")\nREFERENCES \"public\".\"stock\" (\"variant_id\", \"place_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"stock_history_variant_id_place_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "stock_history_variant_id_place_id_fkey",
+          "public",
+          "\"public\".\"stock_history\"",
+          "f",
+          "[\"variant_id\",\"place_id\"]",
+          "\"public\".\"stock\"",
+          "[\"variant_id\",\"place_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.the-first-place-and-a-line-for-each-variant",
+    "label": "Data transform: the-first-place-and-a-line-for-each-variant",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check the-first-place-and-a-line-for-each-variant has work to do",
+        "sql": "SELECT EXISTS (SELECT 1 AS missing WHERE NOT EXISTS (SELECT 1 FROM stock_place)\n            UNION ALL\n            SELECT 1 FROM variant WHERE NOT EXISTS (SELECT 1 FROM stock WHERE variant_id = variant.id)) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run the-first-place-and-a-line-for-each-variant",
+        "sql": "WITH place AS (INSERT INTO stock_place DEFAULT VALUES RETURNING id)\n            INSERT INTO stock (variant_id, place_id) SELECT variant.id, place.id FROM variant, place",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify the-first-place-and-a-line-for-each-variant resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS missing WHERE NOT EXISTS (SELECT 1 FROM stock_place)\n            UNION ALL\n            SELECT 1 FROM variant WHERE NOT EXISTS (SELECT 1 FROM stock WHERE variant_id = variant.id)) AS ok",
+        "params": []
+      }
+    ]
+  }
+]

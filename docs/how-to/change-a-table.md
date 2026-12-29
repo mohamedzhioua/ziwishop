@@ -2,7 +2,7 @@
 
 The tables stand in the schema file, `apps/api/src/database/contract.prisma`. Prisma writes two files beside it, and each
 change goes to a database as a migration in `apps/api/migrations/`. All of it is committed. Nobody edits what Prisma wrote,
-but for a step that fills in values (step 5).
+but for a step that writes rows (step 6).
 
 The database must run: `docker compose up --detach --wait`.
 
@@ -18,27 +18,40 @@ The database must run: `docker compose up --detach --wait`.
    empty database, or refuses:
 
    ```sh
-   node scripts/prisma.mjs migration plan --name add_stock --from 20261228T1059_price_index_by_currency
+   node scripts/prisma.mjs migration plan --name add_low_level --from 20261228T1752_add_size_names
    ```
 
 5. **Read the SQL it prints.** From the first version that the server runs, it may only add
    ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)). A new column may be empty or has a default: into a required one
    without a default Prisma writes `''`, `0` or `false` and does not ask. SQL that deletes or rewrites data is ask first.
    Where one index takes the place of another, the new one is made first: without any, nobody can read the table meanwhile.
+6. **Do the rows that are there already need something?** A value of their own, as in `20261227T2056_show_and_hide`, or a row
+   in the new table for each of them, such as a stock line for each variant, as in `20261228T1217_add_stock`. Then the
+   migration writes it. Add one step to the end of the new `migration.ts`, a `dataTransform`: `run` writes, and `check` finds
+   what is missing. It is SQL only where Prisma's builder cannot say it, and the reason stands beside it. Then the file writes
+   the others in its folder again:
 
-   When the rows that exist need a value of their own, write a `dataTransform` into the new `migration.ts`, as
-   `20261227T2056_show_and_hide` has it. Then run that file, `node migrations/app/<its folder>/migration.ts`: it writes its
-   `ops.json` again.
+   ```sh
+   node migrations/app/20261228T1217_add_stock/migration.ts
+   node scripts/prisma.mjs migration check
+   ```
 
-6. Apply it to the database of this laptop: `pnpm --filter @ziwishop/api run database:migrate`.
+   This step runs once. Until the new version has started, the one before still makes rows without a partner. So from
+   the first version that the server runs, the new code bears a missing row, or the rows are filled in again after its start.
+
+7. Apply it to the database of this laptop: `pnpm --filter @ziwishop/api run database:migrate`.
    Another database is named with `--db <its address>`. The tool does not look at `DATABASE_URL`: without `--db` it writes here.
-7. Write the tests, run `pnpm verify`, and commit the schema file, its two files and the migration together.
+   All migrations that wait are one transaction, behind a lock: an error undoes all of them, so repair the cause and run it
+   again. There is no way down. Going back means starting the version before, which still runs because a migration only adds
+   ([decision 0026](../adr/0026-releases-and-tags.md)).
+8. Write the tests, for step 6 one that has rows before the migration comes (`test/stock-migration.test.ts`). Run
+   `pnpm verify`, and commit the schema file, its two files and the migration together.
 
 ## What the check says
 
 | The test prints                  | It means                                   | Do                                              |
 | -------------------------------- | ------------------------------------------ | ----------------------------------------------- |
 | `contract.json is old`           | The schema file changed, its files did not | Step 3                                          |
-| `Stored hash ... does not match` | Somebody changed a migration by hand       | Take the file back from git, or plan it again   |
+| `Stored hash ... does not match` | Somebody changed a migration by hand       | Take it back from git, plan it again, or step 6 |
 | `MIGRATION.PATH_UNREACHABLE`     | The schema file has no migration yet       | Step 4                                          |
 | `database tests: NOT RUN`        | No PostgreSQL answers                      | Start it, line above. On GitHub this is a fault |

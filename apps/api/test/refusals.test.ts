@@ -125,6 +125,17 @@ describe('a save', { tags: ['database'] }, () => {
     expect(await kept()).toEqual(stored)
   })
 
+  it('is refused when it has more parts than any shop has', async () => {
+    const answer = await save([...stored, ...Array.from({ length: 198 }, (_, at) => ({ name: `Size ${at}` }))])
+
+    expect(answer.statusCode).toBe(400)
+    expect(answer.json()).toMatchObject({
+      type: '/problems/wrong-value',
+      fields: [{ field: '/sizes', code: 'too-long' }],
+    })
+    expect(await kept()).toEqual(stored)
+  })
+
   it.each([
     ['is not there', {}, 'missing'],
     ['has only spaces', { name: '  ' }, 'missing'],

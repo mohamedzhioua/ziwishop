@@ -15,6 +15,12 @@ import type {
   AdminCategoriesSaveOrderErrors,
   AdminCategoriesSaveOrderResponses,
   AdminCategoriesSaveResponses,
+  AdminFactsListData,
+  AdminFactsListErrors,
+  AdminFactsListResponses,
+  AdminLowStockListData,
+  AdminLowStockListErrors,
+  AdminLowStockListResponses,
   AdminPicturesAddData,
   AdminPicturesAddErrors,
   AdminPicturesAddResponses,
@@ -42,18 +48,39 @@ import type {
   AdminProductsShowData,
   AdminProductsShowErrors,
   AdminProductsShowResponses,
+  AdminSizeGuidesAddData,
+  AdminSizeGuidesAddErrors,
+  AdminSizeGuidesAddResponses,
+  AdminSizeGuidesListData,
+  AdminSizeGuidesListErrors,
+  AdminSizeGuidesListResponses,
+  AdminSizeGuidesSaveData,
+  AdminSizeGuidesSaveErrors,
+  AdminSizeGuidesSaveResponses,
   AdminSizesListData,
   AdminSizesListErrors,
   AdminSizesListResponses,
   AdminSizesSaveData,
   AdminSizesSaveErrors,
   AdminSizesSaveResponses,
+  AdminStockChangeData,
+  AdminStockChangeErrors,
+  AdminStockChangeResponses,
+  AdminStockHistoryData,
+  AdminStockHistoryErrors,
+  AdminStockHistoryResponses,
+  AdminStockSetLowLevelsData,
+  AdminStockSetLowLevelsErrors,
+  AdminStockSetLowLevelsResponses,
   HealthLiveData,
   HealthLiveErrors,
   HealthLiveResponses,
   HealthReadyData,
   HealthReadyErrors,
   HealthReadyResponses,
+  ShopAddressesListData,
+  ShopAddressesListErrors,
+  ShopAddressesListResponses,
   ShopPicturesFileData,
   ShopPicturesFileErrors,
   ShopPicturesFileResponses,
@@ -120,6 +147,14 @@ export const shopPicturesFile = <ThrowOnError extends boolean = false>(
 ): RequestResult<ShopPicturesFileResponses, ShopPicturesFileErrors, ThrowOnError> =>
   (options.client ?? client).get<ShopPicturesFileResponses, ShopPicturesFileErrors, ThrowOnError>({
     url: '/api/shop/pictures/{id}/{width}.webp',
+    ...options,
+  })
+
+export const shopAddressesList = <ThrowOnError extends boolean = false>(
+  options?: Options<ShopAddressesListData, ThrowOnError>,
+): RequestResult<ShopAddressesListResponses, ShopAddressesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<ShopAddressesListResponses, ShopAddressesListErrors, ThrowOnError>({
+    url: '/api/shop/addresses',
     ...options,
   })
 
@@ -247,6 +282,38 @@ export const adminCategoriesSave = <ThrowOnError extends boolean = false>(
     },
   })
 
+export const adminSizeGuidesList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminSizeGuidesListData, ThrowOnError>,
+): RequestResult<AdminSizeGuidesListResponses, AdminSizeGuidesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminSizeGuidesListResponses, AdminSizeGuidesListErrors, ThrowOnError>({
+    url: '/api/admin/size-guides',
+    ...options,
+  })
+
+export const adminSizeGuidesAdd = <ThrowOnError extends boolean = false>(
+  options: Options<AdminSizeGuidesAddData, ThrowOnError>,
+): RequestResult<AdminSizeGuidesAddResponses, AdminSizeGuidesAddErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminSizeGuidesAddResponses, AdminSizeGuidesAddErrors, ThrowOnError>({
+    url: '/api/admin/size-guides',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminSizeGuidesSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminSizeGuidesSaveData, ThrowOnError>,
+): RequestResult<AdminSizeGuidesSaveResponses, AdminSizeGuidesSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminSizeGuidesSaveResponses, AdminSizeGuidesSaveErrors, ThrowOnError>({
+    url: '/api/admin/size-guides/{id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
 export const adminPicturesAdd = <ThrowOnError extends boolean = false>(
   options: Options<AdminPicturesAddData, ThrowOnError>,
 ): RequestResult<AdminPicturesAddResponses, AdminPicturesAddErrors, ThrowOnError> =>
@@ -273,5 +340,53 @@ export const adminPicturesFile = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminPicturesFileResponses, AdminPicturesFileErrors, ThrowOnError> =>
   (options.client ?? client).get<AdminPicturesFileResponses, AdminPicturesFileErrors, ThrowOnError>({
     url: '/api/admin/pictures/{id}/{width}.webp',
+    ...options,
+  })
+
+export const adminFactsList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminFactsListData, ThrowOnError>,
+): RequestResult<AdminFactsListResponses, AdminFactsListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminFactsListResponses, AdminFactsListErrors, ThrowOnError>({
+    url: '/api/admin/facts',
+    ...options,
+  })
+
+export const adminLowStockList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminLowStockListData, ThrowOnError>,
+): RequestResult<AdminLowStockListResponses, AdminLowStockListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminLowStockListResponses, AdminLowStockListErrors, ThrowOnError>({
+    url: '/api/admin/low-stock',
+    ...options,
+  })
+
+export const adminStockChange = <ThrowOnError extends boolean = false>(
+  options: Options<AdminStockChangeData, ThrowOnError>,
+): RequestResult<AdminStockChangeResponses, AdminStockChangeErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminStockChangeResponses, AdminStockChangeErrors, ThrowOnError>({
+    url: '/api/admin/stock/changes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminStockSetLowLevels = <ThrowOnError extends boolean = false>(
+  options: Options<AdminStockSetLowLevelsData, ThrowOnError>,
+): RequestResult<AdminStockSetLowLevelsResponses, AdminStockSetLowLevelsErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminStockSetLowLevelsResponses, AdminStockSetLowLevelsErrors, ThrowOnError>({
+    url: '/api/admin/stock/low-levels',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminStockHistory = <ThrowOnError extends boolean = false>(
+  options: Options<AdminStockHistoryData, ThrowOnError>,
+): RequestResult<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError>({
+    url: '/api/admin/stock/{variantId}/history',
     ...options,
   })

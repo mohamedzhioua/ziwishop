@@ -65,7 +65,7 @@ export type ShopProductList = {
    */
   mainLanguage: Language
   /**
-   * The newest first.
+   * The one that was first shown last comes first.
    */
   products: Array<ShopListedProduct>
   /**
@@ -74,10 +74,44 @@ export type ShopProductList = {
   inMainLanguage: Array<string>
 }
 
+export type ShopPicture = {
+  /**
+   * Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`.
+   */
+  path: string
+  /**
+   * Of the picture as it was sent, the right way up.
+   */
+  width: number
+  height: number
+  /**
+   * What it shows. Where staff wrote nothing in the language asked for: the names of the product and the colour.
+   */
+  text: string
+}
+
 export type ShopVariant = {
+  /**
+   * The name of its size in the language asked for: its own there, or the one that all languages share.
+   */
   size: string
   code: string
   price: Money
+  /**
+   * True: nobody can buy it now. How many pieces there are is not said.
+   */
+  soldOut: boolean
+}
+
+export type ShopModel = {
+  /**
+   * In centimetres.
+   */
+  height: number
+  /**
+   * The size that the model wears.
+   */
+  size: string
 }
 
 export type ShopColour = {
@@ -92,14 +126,66 @@ export type ShopColour = {
    */
   samePrice: boolean
   /**
+   * In the order of staff. There is always one.
+   */
+  pictures: Array<ShopPicture>
+  /**
    * From the smallest size to the largest.
    */
   variants: Array<ShopVariant>
+  /**
+   * Who wears this colour in its pictures. Null: not known.
+   */
+  model: ShopModel | null
+}
+
+export type Fit = 'slim' | 'regular' | 'relaxed'
+
+export type ShopShare = {
+  name: string
+  /**
+   * All shares of one list together make 100.
+   */
+  percent: number
+}
+
+export type ShopFacts = {
+  fit: Fit | null
+  /**
+   * What it is made of, the biggest share first.
+   */
+  fabric: Array<ShopShare>
+  /**
+   * The same of its main lining.
+   */
+  lining: Array<ShopShare>
+  care: string | null
+  /**
+   * The country where it was made.
+   */
+  origin: string | null
 }
 
 export type ColourLink = {
   address: string
   name: string
+}
+
+export type MeasuredSize = {
+  size: string
+  /**
+   * One for each measure, in their order, in whole millimetres. Null: nobody has measured it.
+   */
+  millimetres: Array<number | null>
+}
+
+export type ShopSizeGuide = {
+  name: string
+  measures: Array<string>
+  /**
+   * From the smallest to the largest.
+   */
+  sizes: Array<MeasuredSize>
 }
 
 export type ShopProduct = {
@@ -109,7 +195,12 @@ export type ShopProduct = {
    * The colour at the address asked for.
    */
   colour: ShopColour
+  facts: ShopFacts
   otherColours: Array<ColourLink>
+  /**
+   * The measures of the garment, for the sizes that it has here. Null: there are none.
+   */
+  sizeGuide: ShopSizeGuide | null
   /**
    * The language whose text must always be there.
    */
@@ -118,6 +209,21 @@ export type ShopProduct = {
    * The paths of the texts that are missing in the language asked for. They came from the main language.
    */
   inMainLanguage: Array<string>
+}
+
+export type SoldColour = {
+  address: string
+  /**
+   * The countries that sell it.
+   */
+  countries: Array<'tn' | 'fr' | 'gb'>
+}
+
+export type ShopAddresses = {
+  /**
+   * Every colour that a country sells, each once.
+   */
+  colours: Array<SoldColour>
 }
 
 /**
@@ -134,7 +240,7 @@ export type ProductText = {
 /**
  * What the shop needs before it can show this colour. A size for sale has a price today.
  */
-export type ColourNeed = 'size-for-sale'
+export type ColourNeed = 'size-for-sale' | 'picture'
 
 export type ColourText = {
   language: Language
@@ -234,6 +340,32 @@ export type Variant = {
   forSale: boolean
 }
 
+export type Model = {
+  /**
+   * In centimetres.
+   */
+  height: number
+  /**
+   * The size that the model wears, from the shared list.
+   */
+  sizeId: string
+}
+
+export type PictureText = {
+  language: Language
+  text: string | null
+}
+
+export type ColourPicture = {
+  id: string
+  width: number
+  height: number
+  /**
+   * What it shows. One for each language, also where it is missing.
+   */
+  texts: Array<PictureText>
+}
+
 export type Colour = {
   id: string
   /**
@@ -248,6 +380,62 @@ export type Colour = {
    * From the smallest size to the largest.
    */
   variants: Array<Variant>
+  /**
+   * Who wears this colour in its pictures. Null: not known.
+   */
+  model: Model | null
+  /**
+   * In the order in which the shop shows them. Each comes and goes with a route of its own.
+   */
+  pictures: Array<ColourPicture>
+}
+
+export type Share = {
+  /**
+   * A code from `GET /api/admin/facts`.
+   */
+  fibre: string
+  /**
+   * All shares of one list together make 100.
+   */
+  percent: number
+}
+
+export type CareText = {
+  language: Language
+  text: string | null
+}
+
+export type AdminFacts = {
+  fit: Fit | null
+  /**
+   * What it is made of, the biggest share first.
+   */
+  fabric: Array<Share>
+  /**
+   * The same of its main lining.
+   */
+  lining: Array<Share>
+  /**
+   * One for each language, also where the text is missing.
+   */
+  care: Array<CareText>
+  /**
+   * The country where it was made: a code from `GET /api/admin/facts`.
+   */
+  origin: string | null
+}
+
+export type StockLine = {
+  variantId: string
+  /**
+   * How many pieces of it are there. 0: none.
+   */
+  pieces: number
+  /**
+   * With fewer pieces than this, the variant is low. 0: it never is.
+   */
+  lowLevel: number
 }
 
 export type AdminProduct = {
@@ -268,10 +456,19 @@ export type AdminProduct = {
    * In the order in which the shop shows them.
    */
   colours: Array<Colour>
+  facts: AdminFacts
+  /**
+   * Null: it names no size guide.
+   */
+  sizeGuideId: string | null
   /**
    * The ids of the categories that staff put it in. It is under those above them as well.
    */
   categories: Array<string>
+  /**
+   * The pieces of each variant above. They change with a route of their own, never with a save.
+   */
+  stock: Array<StockLine>
   /**
    * A save gives each variant a price in each of them.
    */
@@ -282,13 +479,25 @@ export type AdminProduct = {
   mainLanguage: Language
 }
 
+export type SizeText = {
+  language: Language
+  name: string | null
+}
+
 export type Size = {
   id: string
   /**
-   * Goes up when a save changes its name or its place. A save sends back the one it opened.
+   * Goes up when a save changes its names or its place. A save sends back the one it opened.
    */
   version: number
+  /**
+   * It holds in each language in which the size has no other.
+   */
   name: string
+  /**
+   * One for each language, also where the size has no name of its own there.
+   */
+  texts: Array<SizeText>
 }
 
 export type SizeList = {
@@ -334,10 +543,167 @@ export type CategoryList = {
   mainLanguage: Language
 }
 
+export type SizeGuideText = {
+  language: Language
+  name: string | null
+}
+
+export type Measurement = {
+  /**
+   * A size in the list that all products share.
+   */
+  sizeId: string
+  /**
+   * Whole millimetres: 545 is 54.5 cm. Null: nobody has measured it.
+   */
+  millimetres: number | null
+}
+
+export type Measure = {
+  id: string
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<SizeGuideText>
+  /**
+   * From the smallest size to the largest. Every measure of a guide has the same sizes.
+   */
+  measurements: Array<Measurement>
+}
+
+export type SizeGuide = {
+  id: string
+  /**
+   * Goes up with each save. A save sends back the one it opened.
+   */
+  version: number
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<SizeGuideText>
+  /**
+   * In the order in which the shop shows them.
+   */
+  measures: Array<Measure>
+}
+
+export type SizeGuideList = {
+  /**
+   * The newest first.
+   */
+  sizeGuides: Array<SizeGuide>
+  /**
+   * The language in which each name must always be there.
+   */
+  mainLanguage: Language
+}
+
 export type AdminPicture = {
   id: string
   width: number
   height: number
+}
+
+export type ChoiceName = {
+  language: Language
+  name: string
+}
+
+export type Choice = {
+  code: string
+  /**
+   * One for each language.
+   */
+  names: Array<ChoiceName>
+}
+
+export type FactChoices = {
+  /**
+   * The fibres that a label may name.
+   */
+  fibres: Array<Choice>
+  /**
+   * Every country, by its two letters.
+   */
+  countries: Array<Choice>
+}
+
+export type LowStockVariant = {
+  variantId: string
+  /**
+   * How many pieces of it are there. 0: none.
+   */
+  pieces: number
+  /**
+   * With fewer pieces than this, the variant is low. 0: it never is.
+   */
+  lowLevel: number
+  productId: string
+  /**
+   * The name of its product, one for each language.
+   */
+  productTexts: Array<ColourText>
+  /**
+   * The name of its colour, one for each language.
+   */
+  colourTexts: Array<ColourText>
+  size: string
+  code: string
+}
+
+export type LowStockList = {
+  page: number
+  /**
+   * The most variants on a page.
+   */
+  size: number
+  /**
+   * The variants on all pages together. 0: nothing is low.
+   */
+  total: number
+  /**
+   * The language whose name must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The fewest pieces first.
+   */
+  variants: Array<LowStockVariant>
+}
+
+export type StockLines = {
+  lines: Array<StockLine>
+}
+
+export type StockReason = 'received' | 'damaged' | 'counted' | 'imported'
+
+export type StockHistoryLine = {
+  moment: string
+  reason: StockReason
+  /**
+   * How many more, or with a minus how many fewer. Never 0.
+   */
+  change: number
+  /**
+   * How many pieces there were after it.
+   */
+  piecesAfter: number
+}
+
+export type StockHistory = {
+  page: number
+  /**
+   * The most lines on a page.
+   */
+  size: number
+  /**
+   * The lines on all pages together.
+   */
+  total: number
+  /**
+   * The newest first.
+   */
+  lines: Array<StockHistoryLine>
 }
 
 export type FieldCode =
@@ -348,8 +714,10 @@ export type FieldCode =
   | 'too-large'
   | 'too-long'
   | 'taken'
+  | 'not-100-percent'
   | 'changed'
   | 'not-a-picture'
+  | 'not-enough'
   | 'not-valid'
 
 export type WrongField = {
@@ -509,6 +877,31 @@ export type ShopPicturesFileResponses = {
 
 export type ShopPicturesFileResponse = ShopPicturesFileResponses[keyof ShopPicturesFileResponses]
 
+export type ShopAddressesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/shop/addresses'
+}
+
+export type ShopAddressesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopAddressesListError = ShopAddressesListErrors[keyof ShopAddressesListErrors]
+
+export type ShopAddressesListResponses = {
+  /**
+   * Every address that search engines may read, in one answer.
+   */
+  200: ShopAddresses
+}
+
+export type ShopAddressesListResponse = ShopAddressesListResponses[keyof ShopAddressesListResponses]
+
 export type AdminProductsListData = {
   body?: never
   path?: never
@@ -609,6 +1002,10 @@ export type AdminProductsSaveData = {
         language: 'ar' | 'fr' | 'en'
         name: string | null
       }>
+      model?: {
+        height: number | null
+        sizeId: string | null
+      } | null
       variants: Array<{
         id?: string
         sizeId: string
@@ -619,8 +1016,32 @@ export type AdminProductsSaveData = {
         }>
         forSale?: boolean
       }>
+      pictures?: Array<{
+        id: string
+        texts: Array<{
+          language: 'ar' | 'fr' | 'en'
+          text: string | null
+        }>
+      }>
     }>
     categories?: Array<string>
+    facts?: {
+      fit: string | null
+      fabric: Array<{
+        fibre: string
+        percent: number | null
+      }>
+      lining: Array<{
+        fibre: string
+        percent: number | null
+      }>
+      care: Array<{
+        language: 'ar' | 'fr' | 'en'
+        text: string | null
+      }>
+      origin: string | null
+    }
+    sizeGuideId?: string | null
   }
   path: {
     id: string
@@ -734,6 +1155,10 @@ export type AdminSizesSaveData = {
       id?: string
       version?: number
       name: string
+      texts?: Array<{
+        language: 'ar' | 'fr' | 'en'
+        name: string | null
+      }>
     }>
   }
   path?: never
@@ -880,6 +1305,116 @@ export type AdminCategoriesSaveResponses = {
 
 export type AdminCategoriesSaveResponse = AdminCategoriesSaveResponses[keyof AdminCategoriesSaveResponses]
 
+export type AdminSizeGuidesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/size-guides'
+}
+
+export type AdminSizeGuidesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizeGuidesListError = AdminSizeGuidesListErrors[keyof AdminSizeGuidesListErrors]
+
+export type AdminSizeGuidesListResponses = {
+  /**
+   * All size guides, each with its whole table.
+   */
+  200: SizeGuideList
+}
+
+export type AdminSizeGuidesListResponse = AdminSizeGuidesListResponses[keyof AdminSizeGuidesListResponses]
+
+export type AdminSizeGuidesAddData = {
+  body: {
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+    measures: Array<{
+      id?: string
+      texts: Array<{
+        language: 'ar' | 'fr' | 'en'
+        name: string | null
+      }>
+      measurements: Array<{
+        sizeId: string
+        millimetres: number | null
+      }>
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/size-guides'
+}
+
+export type AdminSizeGuidesAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizeGuidesAddError = AdminSizeGuidesAddErrors[keyof AdminSizeGuidesAddErrors]
+
+export type AdminSizeGuidesAddResponses = {
+  /**
+   * The new size guide. No product names it yet.
+   */
+  201: SizeGuide
+}
+
+export type AdminSizeGuidesAddResponse = AdminSizeGuidesAddResponses[keyof AdminSizeGuidesAddResponses]
+
+export type AdminSizeGuidesSaveData = {
+  body: {
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+    measures: Array<{
+      id?: string
+      texts: Array<{
+        language: 'ar' | 'fr' | 'en'
+        name: string | null
+      }>
+      measurements: Array<{
+        sizeId: string
+        millimetres: number | null
+      }>
+    }>
+    version: number
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/size-guides/{id}'
+}
+
+export type AdminSizeGuidesSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminSizeGuidesSaveError = AdminSizeGuidesSaveErrors[keyof AdminSizeGuidesSaveErrors]
+
+export type AdminSizeGuidesSaveResponses = {
+  /**
+   * The size guide as it is now, with its new version.
+   */
+  200: SizeGuide
+}
+
+export type AdminSizeGuidesSaveResponse = AdminSizeGuidesSaveResponses[keyof AdminSizeGuidesSaveResponses]
+
 export type AdminPicturesAddData = {
   /**
    * The file itself: at most 20 MB.
@@ -964,3 +1499,157 @@ export type AdminPicturesFileResponses = {
 }
 
 export type AdminPicturesFileResponse = AdminPicturesFileResponses[keyof AdminPicturesFileResponses]
+
+export type AdminFactsListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/facts'
+}
+
+export type AdminFactsListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminFactsListError = AdminFactsListErrors[keyof AdminFactsListErrors]
+
+export type AdminFactsListResponses = {
+  /**
+   * What staff choose from for the facts of a product: the fibres and the countries, in every language.
+   */
+  200: FactChoices
+}
+
+export type AdminFactsListResponse = AdminFactsListResponses[keyof AdminFactsListResponses]
+
+export type AdminLowStockListData = {
+  body?: never
+  path?: never
+  query?: {
+    page?: number
+    size?: number
+  }
+  url: '/api/admin/low-stock'
+}
+
+export type AdminLowStockListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminLowStockListError = AdminLowStockListErrors[keyof AdminLowStockListErrors]
+
+export type AdminLowStockListResponses = {
+  /**
+   * Every variant with fewer pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.
+   */
+  200: LowStockList
+}
+
+export type AdminLowStockListResponse = AdminLowStockListResponses[keyof AdminLowStockListResponses]
+
+export type AdminStockChangeData = {
+  body:
+    | {
+        reason: 'received' | 'damaged'
+        lines: Array<{
+          variantId: string
+          pieces: number
+        }>
+      }
+    | {
+        reason: 'counted'
+        lines: Array<{
+          variantId: string
+          pieces: number
+          seen: number
+        }>
+      }
+  path?: never
+  query?: never
+  url: '/api/admin/stock/changes'
+}
+
+export type AdminStockChangeErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminStockChangeError = AdminStockChangeErrors[keyof AdminStockChangeErrors]
+
+export type AdminStockChangeResponses = {
+  /**
+   * The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`).
+   */
+  200: StockLines
+}
+
+export type AdminStockChangeResponse = AdminStockChangeResponses[keyof AdminStockChangeResponses]
+
+export type AdminStockSetLowLevelsData = {
+  body: {
+    lines: Array<{
+      variantId: string
+      lowLevel: number
+      seen: number
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/stock/low-levels'
+}
+
+export type AdminStockSetLowLevelsErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminStockSetLowLevelsError = AdminStockSetLowLevelsErrors[keyof AdminStockSetLowLevelsErrors]
+
+export type AdminStockSetLowLevelsResponses = {
+  /**
+   * The variants that were sent, with their new low level. No piece moves, so the history gets no line. `seen` is the low level that was on the screen.
+   */
+  200: StockLines
+}
+
+export type AdminStockSetLowLevelsResponse = AdminStockSetLowLevelsResponses[keyof AdminStockSetLowLevelsResponses]
+
+export type AdminStockHistoryData = {
+  body?: never
+  path: {
+    variantId: string
+  }
+  query?: {
+    page?: number
+    size?: number
+  }
+  url: '/api/admin/stock/{variantId}/history'
+}
+
+export type AdminStockHistoryErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminStockHistoryError = AdminStockHistoryErrors[keyof AdminStockHistoryErrors]
+
+export type AdminStockHistoryResponses = {
+  /**
+   * What happened to the stock of one variant.
+   */
+  200: StockHistory
+}
+
+export type AdminStockHistoryResponse = AdminStockHistoryResponses[keyof AdminStockHistoryResponses]

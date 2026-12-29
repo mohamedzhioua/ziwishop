@@ -1,10 +1,12 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
-import { code, oneForEach, page, price, textOrNone, version } from '../../check-values.js'
+import { code, MOST_COLOURS, MOST_VARIANTS, oneForEach, page, price, textOrNone, version } from '../../check-values.js'
 import { CURRENCIES } from '../../currencies.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
+import { sentPictures } from './colour-pictures.js'
+import { factsBody, modelBody } from './facts.js'
 import { areInEachLanguage, nameText } from './names.js'
 import { variantCode } from './variant-code.js'
 
@@ -20,15 +22,13 @@ const variant = z
   .refine(({ id, forSale }) => !id || forSale !== undefined, { ...code('missing'), path: ['forSale'] })
   .transform(({ forSale = true, ...variant }) => ({ ...variant, forSale }))
 
-// More than any shop has. The prices of a save go to PostgreSQL in one statement, and it takes 65,535 values at a time: four
-// for each price, three prices for each variant.
-const MOST_COLOURS = 50
-const MOST_VARIANTS = 100
-
 const colour = z.object({
   id: z.uuid().optional(),
   texts: z.array(nameText).refine(areInEachLanguage, code('not-valid')),
+  model: modelBody.optional(),
   variants: z.array(variant).max(MOST_VARIANTS, code('too-long')),
+  // Only for a colour that has none. Left out of any other one, they were forgotten (409).
+  pictures: sentPictures.optional(),
 })
 const texts = z.array(productText).refine(areInEachLanguage, code('not-valid'))
 const newProduct = z.object({ texts })
@@ -37,8 +37,10 @@ const savedProduct = z.object({
   version,
   texts,
   colours: z.array(colour).max(MOST_COLOURS, code('too-long')),
-  // Only for a product that is in none. Left out of the save of any other one, they were forgotten (409).
+  // These only for a product without any. Left out of the save of another one, they were forgotten (409). So is a model.
   categories: z.array(z.uuid()).optional(),
+  facts: factsBody.optional(),
+  sizeGuideId: z.uuid().nullable().optional(),
 })
 
 @Controller('admin/products')

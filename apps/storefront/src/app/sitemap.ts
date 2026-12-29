@@ -21,10 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return urls.map(([, url]) => ({ url, alternates }))
   }
 
-  const soldIn = new Map<string, Country[]>()
-  for (const country of Object.keys(countries) as Country[]) {
-    for (const address of await readAddresses(country)) soldIn.set(address, [...(soldIn.get(address) ?? []), country])
-  }
+  const colours = await readAddresses()
 
   // "/" asks for the country, so it is the page for everybody whom no other one fits.
   const start = `${origin}/`
@@ -32,6 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: start, alternates: homes[0]!.alternates },
     ...homes,
-    ...[...soldIn].flatMap(([address, sold]) => everywhere(`/products/${address}`, sold)),
+    ...colours.flatMap(({ address, countries: sold }) => everywhere(`/products/${address}`, sold)),
   ]
 }

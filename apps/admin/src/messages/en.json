@@ -67,7 +67,7 @@
     "shown": "Shown. It can take a few minutes until everybody sees it.",
     "hidden": "Hidden. It can take a few minutes until it is gone from the shop.",
     "needsNames": "It cannot be shown yet. The product and each of its colours need a name in the main language.",
-    "needsColour": "It cannot be shown yet. It needs at least one colour with a size that is for sale and has a price.",
+    "needsColour": "It cannot be shown yet. It needs at least one colour that has a picture and a size for sale with a price.",
     "changed": "Not done. This page was saved elsewhere meanwhile, perhaps in another tab. Look at the new version first.",
     "openNew": "Open the new version",
     "notCertain": "It is not certain that this was done. Press again."
@@ -82,7 +82,8 @@
     "add": "Add a colour"
   },
   "ColourNeed": {
-    "size-for-sale": "The shop cannot show this colour: no size with a price is for sale."
+    "size-for-sale": "The shop cannot show this colour: no size with a price is for sale.",
+    "picture": "The shop cannot show this colour: it has no picture."
   },
   "Sizes": {
     "title": "Sizes",
@@ -91,7 +92,35 @@
     "up": "Move size {place} up",
     "down": "Move size {place} down",
     "remove": "Remove size {place}",
-    "add": "Add a size"
+    "add": "Add a size",
+    "names": "Size {place} in each language",
+    "emptyName": "Where a field is empty, the shop shows the name above."
+  },
+  "SizeGuides": {
+    "title": "Size guides",
+    "about": "A size guide shows the measurements of the garment itself, not of the body. Each product names the one it uses.",
+    "add": "Add a size guide",
+    "empty": "There are no size guides yet.",
+    "new": "New size guide",
+    "guide": "Size guide",
+    "sizes": "All products share this list of sizes. The guide shows them in the order of that list.",
+    "saved": "A saved size cannot be unticked. Empty its numbers instead: the shop then leaves it out.",
+    "numbers": "Measurements in centimetres",
+    "half": "At most one digit after the point. An empty field shows a dash in the shop.",
+    "notANumber": "Write centimetres with at most one digit after the point, for example {example}.",
+    "notDeleted": "A size guide cannot be deleted. The shop shows it only with the products that name it.",
+    "choose": "The shop shows it on the page of the product, with the sizes that the product has there.",
+    "none": "No size guide",
+    "list": "Open the size guides (new tab)"
+  },
+  "Measures": {
+    "title": "Measures",
+    "about": "For example chest width, waist width and length. The shop shows them in this order, and leaves out one that has no number at all.",
+    "measure": "Measure {place}",
+    "up": "Move measure {place} up",
+    "down": "Move measure {place} down",
+    "remove": "Remove measure {place}",
+    "add": "Add a measure"
   },
   "Variants": {
     "saved": "A saved size cannot be unticked. Tick “No longer sold” in the table instead.",
@@ -103,6 +132,37 @@
     "readAs": "Read as {dinars, plural, one {# dinar} other {# dinars}} {millimes, plural, one {# millime} other {# millimes}}. For whole dinars, type {whole}.",
     "smallestPrice": "The price must be at least {smallest}.",
     "noLongerSold": "No longer sold"
+  },
+  "Pictures": {
+    "title": "Pictures",
+    "about": "The shop shows the pictures of this colour in this order.",
+    "saveFirst": "Save this colour first. Then you can add its pictures.",
+    "add": "Add pictures",
+    "kinds": "JPEG, PNG or WebP, at least 800 pixels wide, 20 MB at most. Choose several at once, or drop them here.",
+    "waiting": "Waiting. The pictures of another colour are sent first.",
+    "sending": "Sending picture {nth} of {total}…",
+    "added": "Added: {added} of {total}.",
+    "picture": "Picture {place}",
+    "up": "Move picture {place} forward",
+    "down": "Move picture {place} back",
+    "text": "Text",
+    "textOf": "Text: picture {place}",
+    "textAbout": "Say what the picture shows. Screen readers say it, and search engines read it.",
+    "withoutText": "Without a text the shop says “{name}”.",
+    "takeAway": "Take picture {place} away",
+    "question": "Take this picture away for good?",
+    "questionLast": "Take this picture away for good? It is the last one of this colour. The shop then no longer shows the colour.",
+    "keep": "Keep the picture",
+    "confirm": "Take it away",
+    "notCertain": "It is not certain that the picture is gone. Press again.",
+    "not-a-picture": "{name} was not added. It cannot be read as a picture (JPEG, PNG or WebP).",
+    "too-small": "{name} was not added. It is less than 800 pixels wide.",
+    "too-large": "{name} was not added. It has more than 50 million pixels.",
+    "too-big": "{name} was not added. It is bigger than 20 MB.",
+    "busy": "{name} was not added. Too many pictures are waiting right now. Send it again in a moment.",
+    "lost": "No answer came for {name}. It may be there already, or still come. Look at the pictures above before you send it again.",
+    "changed": "The pictures of this colour were changed elsewhere meanwhile. Here they stand as they are now. Look at them, then save again.",
+    "old": "The pictures above could not be loaded again. They may be out of date."
   },
   "Categories": {
     "title": "Categories",
@@ -123,6 +183,62 @@
     "gone": "This category is not there any more. Untick it.",
     "list": "Open the categories (new tab)"
   },
+  "Stock": {
+    "title": "Stock",
+    "whatHappened": "What happened?",
+    "received": "Received",
+    "damaged": "Damaged",
+    "counted": "Counted",
+    "imported": "Imported",
+    "pieces": "Pieces",
+    "changed": "The number is {pieces} now. Check your count, then save again.",
+    "noNumber": "Type a number for at least one size.",
+    "history": "History",
+    "day": "Day",
+    "event": "What happened",
+    "change": "Change",
+    "piecesAfter": "Pieces after",
+    "empty": "Nothing has happened yet.",
+    "close": "Close"
+  },
+  "Model": {
+    "title": "Model in the pictures",
+    "height": "Height in cm",
+    "size": "Wears size",
+    "notAHeight": "Write the height in whole centimetres, for example 178."
+  },
+  "Facts": {
+    "title": "Fabric, fit and care",
+    "about": "The shop shows what is filled in here and says nothing about the rest.",
+    "fit": "Fit",
+    "fabric": "Fabric",
+    "lining": "Main lining",
+    "care": "Care",
+    "origin": "Made in",
+    "fibre": "Fibre {place}",
+    "percent": "Share of fibre {place} in percent",
+    "chooseFibre": "Choose a fibre",
+    "fibreTwice": "This fibre is already in the list.",
+    "notAShare": "Write a whole number from 1 to 100.",
+    "remove": "Remove fibre {place}",
+    "add-fabric": "Add a fibre",
+    "add-lining": "Add a fibre of the lining"
+  },
+  "Fit": {
+    "slim": "Slim",
+    "regular": "Regular",
+    "relaxed": "Relaxed"
+  },
+  "LowStock": {
+    "title": "Low stock",
+    "about": "Sizes for sale in the shop with fewer pieces than their low level. The sold-out ones come first.",
+    "none": "Nothing is low at the moment.",
+    "empty": "There are no sizes on this page.",
+    "product": "Product",
+    "lowLevel": "Low level",
+    "levelAbout": "With fewer pieces than this, a size is on the list “Low stock”. 0 means never.",
+    "noLevel": "Change the low level of at least one size."
+  },
   "List": {
     "loading": "Loading…",
     "failed": "This list could not be loaded.",
@@ -142,9 +258,14 @@
     "notAName": "A name needs a letter or a digit.",
     "notConfirmed": "It is not certain that this was saved. What you typed is still here. Save again.",
     "notConfirmedNew": "It is not certain that this was saved. What you typed is still here. Look in the list before you save again.",
+    "notConfirmedAction": "It is not certain that this was saved. What you typed is still here. Look in the history of a size before you save again.",
     "question": "If you leave this page now, your unsaved changes will be lost.",
+    "questionAction": "If you leave this page now, the numbers you typed for the stock will be lost.",
+    "questionLevels": "If you leave this page now, the low levels you typed will be lost.",
+    "questionPictures": "Pictures are still being sent. If you leave this page now, some of them may be missing.",
     "stay": "Stay on this page",
-    "leave": "Leave without saving"
+    "leave": "Leave without saving",
+    "leaveNow": "Leave this page"
   },
   "FieldCode": {
     "missing": "This value is required.",
@@ -154,8 +275,10 @@
     "too-large": "This value is too large.",
     "too-long": "This value is too long.",
     "taken": "This value is already used.",
+    "not-100-percent": "The shares together must make 100%.",
     "changed": "This value has changed since you opened the page.",
     "not-a-picture": "This file cannot be read as a picture (JPEG, PNG or WebP).",
+    "not-enough": "There are fewer pieces than that.",
     "not-valid": "This value is not valid."
   }
 }

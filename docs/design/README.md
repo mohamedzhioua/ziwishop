@@ -8,7 +8,23 @@ Real shops, seen as pictures on 2026-12-24: **Les Deux**, **NN07** and **Buck Ma
 their pages: Les Deux tile `#F1F1E9` and button `#123B34`, NN07 page `#F9F4EF`, Buck Mason bar `#F3F1EF`.
 
 The page of a product follows the concept page. From **ASKET**, seen on 2026-12-26, it takes that each colour has a page of its
-own with the colour in its title.
+own with the colour in its title. Its pictures follow **Les Deux**, seen on 2026-12-28: on a wide screen two columns with a
+hairline gap over three fifths of the page, on a phone one picture over the whole width, swiped sideways, with a thin line
+under it that says where one is. Its arrows are left out: they need a script. The only picture of a colour takes both columns.
+
+Its sizes follow the page of a product of **Les Deux**, seen on 2026-12-28: a row of boxes with a thin line, the chosen one
+filled in green, a sold-out one pale and struck through. Ours are higher, 44 pixels, so that a finger finds them, and a
+sold-out one is as dark as the second-level text, so that it can be read. Where the sizes differ in
+price, each box has its own: on the pages that we saw, one price held for all sizes.
+
+Its facts stand as on the page of **ASKET**, seen again on 2026-12-28: a line for each, its title where the line starts, the
+value beside it, a hairline between two. There a line opens a panel. Ours stands open, because each value is short. The words
+follow **Zara** in Tunisia and in the Emirates, seen on the same day.
+
+The size guide follows three shops, seen on 2026-12-28. From **ASKET**: a line with a "+" between two hairlines, which opens
+in its place, and a table without boxes. From **Buck Mason**: a size in each row, a measure in each column. Both say that
+they measure the garment, and on a phone their table moves sideways by itself. At Buck Mason and **Les Deux** the guide has
+just the sizes of that product. None of the three marks a size, so ours does not either.
 
 The page that asks for the country follows the one of **NN07**, seen on 2026-12-27: a page of its own at the bare address, a
 photograph with the logo on one side, and beside it a title and plain links, one for each country and language. Its flags are

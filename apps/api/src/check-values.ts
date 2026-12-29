@@ -40,9 +40,18 @@ export const checkWithZod: PipeTransform = {
 /** Gives a rule of a schema the code that says why a value is wrong. */
 export const code = (code: FieldCode) => ({ error: code })
 
-const missingOr = (otherwise: FieldCode) => ({
+export const missingOr = (otherwise: FieldCode) => ({
   error: ({ input }: { input?: unknown }): FieldCode => (input === undefined ? 'missing' : otherwise),
 })
+
+// The longest lists in a body: more than any shop has. The prices of a save go to PostgreSQL in one statement, and it takes
+// 65,535 values at a time: four for each price, three prices for each variant.
+/** The colours of one product. */
+export const MOST_COLOURS = 50
+/** The variants of one colour. */
+export const MOST_VARIANTS = 100
+/** The sizes that all products share. */
+export const MOST_SIZES = 200
 
 const wholeNumber = z.coerce.number(code('not-a-whole-number')).int(code('not-a-whole-number'))
 
@@ -73,8 +82,8 @@ export const hasLetterOrDigit = (name: string | null) => !name || /[\p{L}\p{N}]/
 /** The largest whole number of a column. PostgreSQL answers a larger one with an error. */
 const LARGEST = 2 ** 31 - 1
 
-/** A whole number that its column can hold. */
-const wholeNumberFrom = (smallest: number, largest = LARGEST) =>
+/** A whole number. Without a largest one: any that its column can hold. */
+export const wholeNumberFrom = (smallest: number, largest = LARGEST) =>
   z
     .number(missingOr('not-a-whole-number'))
     // This comes first and ends the check: zod takes no number above 2 ** 53 for a whole one.
@@ -104,6 +113,9 @@ export const oneForEach =
   <Key extends string, Value extends string>(key: Key, list: readonly Value[]) =>
   (entries: Record<Key, Value>[]) =>
     entries.length === list.length && list.every((value) => entries.some((entry) => entry[key] === value))
+
+/** A measure of a garment. `null`: nobody has measured it. To leave it out is a mistake. */
+export const millimetres = wholeNumberFrom(1).nullable()
 
 /** Which part of a list: the page, counted from 1, and how many are on it. */
 export const page = {

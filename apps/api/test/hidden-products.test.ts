@@ -3,7 +3,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES } from '../src/languages.js'
-import { plainProduct, priceList, startApp } from './support/app.js'
+import { addPicture, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring } from './support/meeting.js'
 
@@ -52,11 +52,13 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
   const save = (product: Pick<Product, 'id' | 'version' | 'texts'> & { colours: object[] }) =>
     app.inject({ method: 'PUT', url: `/api/admin/products/${product.id}`, payload: product })
-  /** A save that must be kept. */
+  /** A save that must be kept. Each colour that has no picture yet gets one, as staff would do before they show it. */
   const saved = async (product: Parameters<typeof save>[0]) => {
     const answer = await save(product)
     expect(answer.statusCode).toBe(200)
-    return answer.json<Product>()
+    for (const { id, missing } of answer.json<Product>().colours)
+      if (missing.includes('picture')) await addPicture(app, id)
+    return await read(product.id)
   }
 
   let codes = 0
@@ -139,6 +141,24 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       expect(await read(stored.id)).toEqual({ ...stored, state: 'not-shown' })
       expect(await kept(stored.id)).toEqual({ first: null, addresses: stored.colours.map(() => null) })
       expect(await inTheList('Early')).toEqual([])
+    })
+
+    it('is refused for a product whose only colour with a size has no picture. The first picture is enough', async () => {
+      const { id, version, texts } = await add('Unseen')
+      const [navy, sand] = [colour('Navy', small), colour('Sand', small)]
+      expect((await save({ id, version, texts, colours: [navy, sand] })).statusCode).toBe(200)
+      const opened = await read(id)
+      const { colours } = opened
+      expect(colours.map(({ missing }) => missing)).toEqual([['picture'], ['picture']])
+      const refused = await show(opened)
+      expect(refused.statusCode).toBe(409)
+      expect(refused.json()).toMatchObject({ fields: [missing('/colours')] })
+
+      await addPicture(app, colours[1]!.id)
+      expect((await show(opened)).statusCode).toBe(200)
+      expect(await inTheList('Unseen')).toMatchObject([[{ address: 'unseen-sand' }]])
+      expect((await page('unseen-navy')).statusCode).toBe(404)
+      expect((await page('unseen-sand')).json()).toMatchObject({ otherColours: [] })
     })
 
     // No save brings such a variant. It is from before each one had a price in each currency.
@@ -316,6 +336,25 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
     expect(withSand.colours.map(({ missing }) => missing)).toEqual([[], [], []])
   })
 
+  it('leaves the shop with its last picture, and comes back with the next one', async () => {
+    const stored = await shown('Gloves', colour('Navy', small))
+    const pictureId = await addPicture(app, stored.colours[0]!.id)
+    const { colour: navy } = (await page('gloves-navy')).json<{ colour: { pictures: { path: string }[] } }>()
+    const ids = navy.pictures.map(({ path }) => path.split('/').at(-1)!)
+    expect(ids).toEqual([expect.any(String), pictureId])
+
+    const takeAway = (id: string) => app.inject({ method: 'DELETE', url: `/api/admin/pictures/${id}` })
+    await takeAway(ids[0]!)
+    expect(await inTheList('Gloves')).toMatchObject([[{ address: 'gloves-navy' }]])
+    await takeAway(pictureId)
+    expect(await read(stored.id)).toMatchObject({ state: 'in-shop', colours: [{ missing: ['picture'] }] })
+    expect(await inTheList('Gloves')).toEqual([])
+    expect((await page('gloves-navy')).statusCode).toBe(404)
+
+    await addPicture(app, stored.colours[0]!.id)
+    expect(await inTheList('Gloves')).toMatchObject([[{ address: 'gloves-navy' }]])
+  })
+
   describe('with a variant that is no longer for sale', () => {
     it('shows it in no answer, and leaves the shop and comes back by itself with its last size', async () => {
       const stored = await shown('Shirt', colour('Navy', small, medium), colour('Sand', small))
@@ -327,7 +366,9 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
       const first = await saved(forSale(stored, false, true, true))
       const { colour: navy } = (await page('shirt-navy')).json<{ colour: { variants: object[] } }>()
       expect(navy).toMatchObject({ lowestPrice: eur(6990), samePrice: true })
-      expect(navy.variants).toEqual([{ size: 'M', code: stored.colours[0]!.variants[1]!.code, price: eur(6990) }])
+      expect(navy.variants).toEqual([
+        { size: 'M', code: stored.colours[0]!.variants[1]!.code, price: eur(6990), soldOut: true },
+      ])
       expect(await inTheList('Shirt')).toMatchObject([
         [{ address: 'shirt-navy', lowestPrice: eur(6990), samePrice: true }, { address: 'shirt-sand' }],
       ])

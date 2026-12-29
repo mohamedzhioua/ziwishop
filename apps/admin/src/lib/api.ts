@@ -8,7 +8,9 @@ export const api = createClient({
 })
 
 const ANSWER_WITHIN_MS = 5_000
+/** A file is on its way for longer, and the API works on it. */
+export const FILE_WITHIN_MS = 60_000
 
 /** Ends a question that nobody needs any more, and one that takes too long. A save has no `signal`: it is always needed. */
-export const answerWithin = (signal?: AbortSignal) =>
-  AbortSignal.any([AbortSignal.timeout(ANSWER_WITHIN_MS), ...(signal ? [signal] : [])])
+export const answerWithin = (signal?: AbortSignal, milliseconds = ANSWER_WITHIN_MS) =>
+  AbortSignal.any([AbortSignal.timeout(milliseconds), ...(signal ? [signal] : [])])

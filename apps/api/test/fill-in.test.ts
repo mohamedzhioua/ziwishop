@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fillIn, firstProduct, secondProduct, withWord } from '../src/fill-in.js'
+import { PicturesService } from '../src/modules/catalogue/pictures.service.js'
 import { inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
@@ -14,9 +15,17 @@ describe('filling in a product', { tags: ['database'] }, () => {
   afterAll(() => app.close())
 
   const rows = async () => {
-    const counts = ['product', 'product_text', 'colour', 'colour_text', 'variant', 'price', 'size'].map(
-      (table) => `(SELECT count(*)::int FROM ${table}) AS ${table}`,
-    )
+    const counts = [
+      'product',
+      'product_text',
+      'colour',
+      'colour_text',
+      'variant',
+      'price',
+      'size',
+      'stock',
+      'picture',
+    ].map((table) => `(SELECT count(*)::int FROM ${table}) AS ${table}`)
     return (await database.pool.query<Record<string, number>>(`SELECT ${counts.join(', ')}`)).rows[0]
   }
   const variant = (code: string, euros: number, size = 'M') => ({ size, code, prices: inEachCurrency(euros) })
@@ -44,6 +53,14 @@ describe('filling in a product', { tags: ['database'] }, () => {
     expect(await rows()).toEqual(before)
   })
 
+  it('leaves a product in the admin, not shown yet, when one of its pictures cannot be kept', async () => {
+    vi.spyOn(app.get(PicturesService, { strict: false }), 'add').mockRejectedValueOnce(new Error('the disk is full'))
+    await expect(fillIn(app, plainProduct('Unseen'))).rejects.toThrow('the disk is full')
+
+    const admin = (await app.inject('/api/admin/products')).json<{ products: object[] }>()
+    expect(admin.products[0]).toMatchObject({ state: 'not-shown', colours: [{ missing: ['picture'] }] })
+  })
+
   it('keeps a code in capitals, with its price in each currency, and refuses one that is no code', async () => {
     const named = (code: string) => plainProduct('Cap', { colours: [{ texts, variants: [variant(code, 100)] }] })
     await fillIn(app, named('cap-1'))
@@ -53,6 +70,27 @@ describe('filling in a product', { tags: ['database'] }, () => {
     const before = await rows()
     await expect(fillIn(app, named('Cap 2'))).rejects.toThrow(/"Cap 2" is no code/)
     expect(await rows()).toEqual(before)
+  })
+
+  it('gives each variant its stock line, with 0 pieces', async () => {
+    const variants = [variant('LINE-S', 100, 'S'), variant('LINE-M', 100)]
+    await fillIn(app, plainProduct('Line', { colours: [{ texts, variants }] }))
+
+    const { rows: lines } = await database.pool.query<object>(
+      `SELECT code, pieces FROM variant LEFT JOIN stock ON variant_id = variant.id WHERE code LIKE 'LINE-%' ORDER BY code`,
+    )
+    expect(lines).toEqual(['LINE-M', 'LINE-S'].map((code) => ({ code, pieces: 0 })))
+  })
+
+  it('gives each variant so many pieces, with a line in the history, when it is told how many', async () => {
+    const variants = [variant('FULL-S', 100, 'S'), variant('FULL-M', 100)]
+    await fillIn(app, plainProduct('Full', { colours: [{ texts, variants }] }), 10)
+
+    const { rows: lines } = await database.pool.query<object>(
+      `SELECT code, pieces, change, reason FROM variant JOIN stock ON stock.variant_id = variant.id
+       JOIN stock_history ON stock_history.variant_id = variant.id WHERE code LIKE 'FULL-%' ORDER BY code`,
+    )
+    expect(lines).toEqual(['FULL-M', 'FULL-S'].map((code) => ({ code, pieces: 10, change: 10, reason: 'received' })))
   })
 
   it('finds a size that staff wrote in other capitals, and adds no second one', async () => {

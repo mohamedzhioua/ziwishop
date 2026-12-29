@@ -38,9 +38,17 @@ export class PricingService {
   }
 
   /** What each variant costs at `moment`, in one currency. A variant that has no such price then is not in it. */
-  async pricesAt(currency: string, moment: Date, variantIds?: string[], tx?: Transaction): Promise<Map<string, Money>> {
+  async pricesAt(currency: string, moment: Date, variantIds: string[], tx?: Transaction): Promise<Map<string, Money>> {
     const rows = await this.prices.inForce(currency, moment, variantIds, tx)
     return new Map(rows.map(({ variantId, amount, currency }) => [variantId, { amount, currency }]))
+  }
+
+  /**
+   * The variants that `pricesAt` would have a price for, as a part of a question to the database: `variant.id in (...)`. For
+   * a list that is cut into pages by it. Whoever puts it into theirs never names the table of the prices.
+   */
+  variantsWithPrice(currency: string, moment: Date) {
+    return this.prices.begun(currency, moment)
   }
 
   /**

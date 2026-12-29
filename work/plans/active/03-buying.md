@@ -110,6 +110,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 - 2026-12-26, from the review in plan 11: an order promises pieces and sending lowers the stock; the discount of a line; the days and the fee of a return, moved here from plan 05; staff cancel an order (Q14); accounts for buyers wait for Q15; and the risks.
 - 2026-12-26, owner decision 0007: Q14 and Q15 are answered, so staff cancel and slice 8 is gone; Q2 is built as a real shop; price and stock for search engines (S22) come here.
 - 2026-12-27, owner decision 0008, three countries: the bag, the tax rate, the delivery, the return rule and the ways to pay belong to a country. Cash on delivery is for Tunisia. Open point 1 is gone, and the duties at the border are a new one. S9 stands in slice 1 and S19 in slice 2.
+- 2026-12-28, from a reader of slice 9 of plan 02: the answers about a bag say `no-store`, because no browser and nothing in between may keep them.
 
 ## Proof
 

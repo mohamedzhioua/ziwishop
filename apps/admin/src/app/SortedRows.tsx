@@ -3,7 +3,7 @@ import { useTranslations } from 'use-intl'
 
 interface Props<Row> {
   /** Which texts name the buttons. */
-  texts: 'Sizes' | 'Colours' | 'Categories'
+  texts: 'Sizes' | 'Colours' | 'Categories' | 'Measures' | 'Pictures'
   /** What the ids of the buttons begin with. Rows that stand on one page more than once need one each. */
   id?: string
   rows: Row[]
@@ -13,13 +13,15 @@ interface Props<Row> {
   nameOf?: (row: Row) => string
   /** Takes the rows as they are now. `next` gets the keyboard. */
   change: (rows: Row[], next?: string) => void
+  /** How the rows stand. Without it: under each other. */
+  className?: string
   /** What stands in one row, with its buttons where they belong. */
   children: (row: Row, at: number, buttons: ReactNode) => ReactNode
 }
 
 /** Rows in an order that staff choose. One without an id is not saved yet, and only that one can be taken away again. */
 export function SortedRows<Row extends { id?: string }>(props: Props<Row>) {
-  const { texts, id = texts, rows, newRow, nameOf, change, children } = props
+  const { texts, id = texts, rows, newRow, nameOf, change, className, children } = props
   const t = useTranslations(texts)
 
   function move(from: number, to: number) {
@@ -32,7 +34,7 @@ export function SortedRows<Row extends { id?: string }>(props: Props<Row>) {
   return (
     <>
       {/* Safari hides from a screen reader that a list without numbers is one. The role says it again. */}
-      <ol role="list" className="space-y-3">
+      <ol role="list" className={className ?? 'space-y-3'}>
         {rows.map((row, at) => {
           const place = at + 1
           const called = { place, name: nameOf?.(row) ?? '' }

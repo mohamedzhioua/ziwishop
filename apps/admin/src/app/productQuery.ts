@@ -8,9 +8,12 @@ import {
   adminProductsShow,
   type AdminProduct,
   type AdminProductsSaveData,
+  type ColourPicture,
   type ColourNeed,
 } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { wrongFields } from '../lib/wrongFields'
+import { haveSamePictures } from './pictures'
 
 type Body = AdminProductsSaveData['body']
 type Colour = Body['colours'][number]
@@ -25,13 +28,28 @@ export type SentVariant = Omit<Variant, 'prices'> & { prices: SentPrice[] }
  * A colour with its sizes. A new one has no id yet, and is known by its key. `missing` is what the shop still needs of the
  * one that is saved. It only stands on the page.
  */
-export type SentColour = Omit<Colour, 'variants'> & { key?: symbol; missing?: ColourNeed[]; variants: SentVariant[] }
+export type SentColour = Omit<Colour, 'variants' | 'pictures' | 'model'> & {
+  key?: symbol
+  missing?: ColourNeed[]
+  variants: SentVariant[]
+  pictures?: ColourPicture[]
+  model: SentModel | null
+}
+/** `typed` is the height as somebody wrote it, as long as it is no whole number. */
+export type SentModel = NonNullable<Colour['model']> & { typed?: string }
+type Facts = NonNullable<Body['facts']>
+/** The share of a fibre. `typed` as above. */
+export type SentShare = Facts['fabric'][number] & { typed?: string }
+export type SentFacts = Omit<Facts, 'fabric' | 'lining'> & { fabric: SentShare[]; lining: SentShare[] }
 /** A product as its form holds it, with the version that was opened. One without an id is new. */
-export type SentProduct = Pick<Body, 'texts'> & { colours: SentColour[]; categories: string[] } & (
-    { id: string; version: number } | { id?: undefined }
-  )
+export type SentProduct = Pick<Body, 'texts'> & {
+  colours: SentColour[]
+  categories: string[]
+  facts?: SentFacts
+  sizeGuideId: string | null
+} & ({ id: string; version: number } | { id?: undefined })
 
-const asking = {
+export const asking = {
   // Say at once what is true now; the person can try again.
   retry: false,
   // The API may run on this machine, so ask even when the browser is offline.
@@ -69,23 +87,27 @@ export const mainLanguageQuery = queryOptions({
 })
 
 /** What a page sends about a product goes out one after the other. So the answer that comes last is the newest one. */
-const scope = { id: 'product' }
+export const oneByOne = { id: 'product' }
 
 /** Keeps what the API answered after a change. */
 function keep(kept: AdminProduct, client: QueryClient) {
   const { queryKey } = productQuery(kept.id)
   // An answer from before the change may still be on its way, with what held then.
   void client.cancelQueries({ queryKey })
+  const before = client.getQueryData(queryKey)
   client.setQueryData(queryKey, kept)
+  // A picture that came in while this was on its way can be missing in the answer.
+  if (before && !haveSamePictures(before, kept)) void client.invalidateQueries({ queryKey })
   // The list names the product too. It forgets what it showed, so that nobody sees the old name or the old word there.
   void client.resetQueries({ queryKey: ['products'] })
 }
 
 export const productSave = mutationOptions({
   mutationFn: async (product: SentProduct) => {
-    const { id, texts, categories } = product
+    const { id, texts, categories, sizeGuideId } = product
+    const facts = product.facts && withoutTyped(product.facts)
     // Without what only the form needs.
-    const colours = product.colours.map(({ id, texts, variants }) => ({
+    const colours = product.colours.map(({ id, texts, variants, pictures, model }) => ({
       id,
       texts,
       variants: variants.map(({ id, sizeId, code, prices, forSale }) => ({
@@ -95,21 +117,34 @@ export const productSave = mutationOptions({
         prices: prices.map(({ currency, amount }) => ({ currency, amount })),
         forSale,
       })),
+      pictures: pictures?.map(({ id, texts }) => ({ id, texts })),
+      model: model && { height: model.height, sizeId: model.sizeId },
     }))
     const options = { client: api, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
       ? await adminProductsSave({
           ...options,
           path: { id },
-          body: { version: product.version, texts, colours, categories },
+          body: { version: product.version, texts, colours, categories, facts, sizeGuideId },
         })
       : await adminProductsAdd({ ...options, body: { texts } })
     return data
   },
   onSuccess: (kept, _sent, _result, { client }) => keep(kept, client),
-  scope,
+  // Somebody else added a picture meanwhile, or took one away. The pictures of now then stand there with the reason.
+  onError: async (error, { id }, _result, { client }) => {
+    if (id && wrongFields(error).some(({ field }) => field.endsWith('/pictures'))) {
+      await client.invalidateQueries({ queryKey: productQuery(id).queryKey })
+    }
+  },
+  scope: oneByOne,
   networkMode: 'always',
 })
+
+const withoutTyped = (facts: SentFacts): Facts => {
+  const plain = (shares: SentShare[]) => shares.map(({ fibre, percent }) => ({ fibre, percent }))
+  return { ...facts, fabric: plain(facts.fabric), lining: plain(facts.lining) }
+}
 
 /**
  * "Show in the shop" and "Hide". The API keeps the version, so what is typed on the page can still be saved. "Show" sends the
@@ -124,6 +159,6 @@ export const productShowOrHide = mutationOptions({
     return data
   },
   onSuccess: (kept, _sent, _result, { client }) => keep(kept, client),
-  scope,
+  scope: oneByOne,
   networkMode: 'always',
 })

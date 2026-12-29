@@ -1,37 +1,54 @@
 import { Module } from '@nestjs/common'
 import { PricingModule } from '../pricing/pricing.module.js'
+import { StockModule } from '../stock/stock.module.js'
 import { AdminCategoriesController } from './admin-categories.controller.js'
+import { AdminFactsController } from './admin-facts.controller.js'
+import { AdminLowStockController } from './admin-low-stock.controller.js'
 import { AdminPicturesController } from './admin-pictures.controller.js'
 import { AdminProductsController } from './admin-products.controller.js'
+import { AdminSizeGuidesController } from './admin-size-guides.controller.js'
 import { AdminSizesController } from './admin-sizes.controller.js'
 import { CatalogueRepository } from './catalogue.repository.js'
 import { CatalogueService } from './catalogue.service.js'
 import { CategoriesRepository } from './categories.repository.js'
 import { CategoriesService } from './categories.service.js'
+import { FactsRepository } from './facts.repository.js'
+import { LowStockService } from './low-stock.service.js'
 import { PictureStore } from './picture-store.js'
 import { PicturesRepository } from './pictures.repository.js'
 import { PicturesService } from './pictures.service.js'
+import { ShopAddressesController } from './shop-addresses.controller.js'
 import { ShopPicturesController } from './shop-pictures.controller.js'
 import { ShopProductsController } from './shop-products.controller.js'
+import { SizeGuidesRepository } from './size-guides.repository.js'
+import { SizeGuidesService } from './size-guides.service.js'
 
 @Module({
-  imports: [PricingModule],
+  imports: [PricingModule, StockModule],
   controllers: [
     ShopProductsController,
     ShopPicturesController,
+    ShopAddressesController,
     AdminProductsController,
     AdminSizesController,
     AdminCategoriesController,
+    AdminSizeGuidesController,
     AdminPicturesController,
+    AdminFactsController,
+    AdminLowStockController,
   ],
   providers: [
     CatalogueRepository,
     CatalogueService,
     CategoriesRepository,
     CategoriesService,
+    FactsRepository,
+    LowStockService,
     PicturesRepository,
     PicturesService,
     PictureStore,
+    SizeGuidesRepository,
+    SizeGuidesService,
   ],
   exports: [CatalogueService],
 })

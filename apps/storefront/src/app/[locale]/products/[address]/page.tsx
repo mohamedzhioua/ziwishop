@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
-import Image from 'next/image'
 
-import { heroPhoto } from '@/content/sample'
+import { ProductFacts } from '@/components/product-facts'
+import { ProductPictures } from '@/components/product-pictures'
+import { SizeButtons } from '@/components/size-buttons'
+import { ChosenPrice, SizeChoice } from '@/components/size-choice'
+import { SizeGuide } from '@/components/size-guide'
 import { Link } from '@/i18n/navigation'
 import { languages } from '@/i18n/routing'
 import { readProduct } from '@/lib/api'
@@ -23,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const product = await readProduct((await params).address, await getLocale())
-  const { colour, description, inMainLanguage, mainLanguage, otherColours } = product
+  const { colour, description, facts, inMainLanguage, mainLanguage, otherColours, sizeGuide } = product
   const t = await getTranslations()
   const format = await getFormatter()
   const lowest = priceText(format, colour.lowestPrice)
@@ -40,22 +43,12 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="grid border-t border-line lg:grid-cols-5">
-      {/* On a phone the photograph is cropped to a square, so it is drawn wider than the screen. */}
-      <Image
-        src={heroPhoto.src}
-        width={heroPhoto.width}
-        height={heroPhoto.height}
-        alt={t('Sample.hero.photo')}
-        sizes="(min-width: 64rem) 60vw, (min-width: 48rem) 100vw, 150vw"
-        loading="eager"
-        fetchPriority="high"
-        className="aspect-square w-full self-start bg-tile object-cover object-[82%_50%] md:aspect-3/2 lg:col-span-3"
-      />
-      <div className="px-gutter pt-6 lg:col-span-2 lg:pt-10">
+      <ProductPictures {...product} />
+      <SizeChoice className="px-gutter pt-6 lg:col-span-2 lg:pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-h2">{said('/name', product.name)}</h1>
           <p className="text-lead whitespace-nowrap">
-            {colour.samePrice ? lowest : t('Product.from', { price: lowest })}
+            <ChosenPrice>{colour.samePrice ? lowest : t('Product.from', { price: lowest })}</ChosenPrice>
           </p>
         </div>
         {description && <p className="mt-2 max-w-[60ch] text-muted">{said('/description', description)}</p>}
@@ -86,18 +79,12 @@ export default async function ProductPage({ params }: Props) {
           )}
         </section>
 
-        <section className="mt-4 border-t border-line pt-4">
-          <h2 className="font-text text-body">{t('Product.sizes')}</h2>
-          <ul className="mt-3">
-            {colour.variants.map(({ size, code, price }) => (
-              <li key={code} className="flex justify-between gap-4 border-t border-line py-2.5 last:border-b">
-                <span>{size}</span>
-                <span>{priceText(format, price)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+        <SizeButtons variants={colour.variants} samePrice={colour.samePrice}>
+          {sizeGuide && <SizeGuide guide={sizeGuide} said={said} />}
+        </SizeButtons>
+
+        <ProductFacts facts={facts} model={colour.model} care={facts.care && said('/facts/care', facts.care)} />
+      </SizeChoice>
     </div>
   )
 }

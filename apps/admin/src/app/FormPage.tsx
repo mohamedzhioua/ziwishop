@@ -1,7 +1,8 @@
 import { useQueryClient, type QueryKey, type UseQueryResult } from '@tanstack/react-query'
-import { Link, type LinkProps } from '@tanstack/react-router'
+import type { LinkProps } from '@tanstack/react-router'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
+import { BackLink } from './BackLink'
 
 interface Props {
   /** The page from which people come to this one, and its name. When nothing is given: the products. */
@@ -36,12 +37,7 @@ export function FormPage({ back, title, about, asked, queryKey, failed, children
 
   return (
     <>
-      <Link to={back?.to ?? '/products'} className="inline-flex min-h-11 items-center gap-2">
-        <span aria-hidden className="rtl:-scale-x-100">
-          ←
-        </span>
-        <span className="underline underline-offset-4">{back?.name ?? t('Menu.products')}</span>
-      </Link>
+      <BackLink to={back?.to ?? '/products'} name={back?.name ?? t('Menu.products')} />
       <h1 tabIndex={-1} className="text-xl font-semibold wrap-anywhere">
         {title}
       </h1>

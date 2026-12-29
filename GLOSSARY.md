@@ -4,39 +4,48 @@ One word for one thing, in the code, the admin and the docs.
 
 ## The shop
 
-| Word             | Meaning                                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------------------- |
-| Product          | A garment as the buyer thinks of it: "Merino crew-neck". It is not sold directly.               |
-| Variant          | One product in one colour and one size. The thing that is sold, stocked and priced.             |
-| SKU              | The code of a variant.                                                                          |
-| Colour           | A colour of a product. Pictures belong to a colour.                                             |
-| Address          | The last part of the link to a colour or a category: `merino-crew-neck-navy`.                   |
-| In the shop      | Staff have shown the product. Before that it is not shown yet; later it can be hidden.          |
-| For sale         | A variant that we still sell. A sold-out one is for sale: it has no free piece at the moment.   |
-| Size             | S, M, 42: one list for all products, from small to large. Sold-out sizes stay visible.          |
-| Size guide       | A table of garment measurements for a group of products.                                        |
-| Category         | Where a product sits in the menu: person, then type, then a smaller group.                      |
-| Collection       | A hand-made group of products for a page or a campaign.                                         |
-| Look             | A hand-made set of products worn together ("shop the look").                                    |
-| Stock place      | A place that holds pieces. One at the start.                                                    |
-| Stock            | Pieces of a variant at a stock place.                                                           |
-| Promised         | Pieces held for a bag being paid or an order not yet sent. Not free to sell.                    |
-| Free             | Stock minus promised: the pieces that can still be bought.                                      |
-| Stock history    | Every change of stock with its reason.                                                          |
-| Bag              | What a buyer has chosen before paying. Shops call it cart or basket; we say bag.                |
-| Order            | A bag that was bought. It keeps its own copy of names, prices, tax and address.                 |
-| Payment state    | Where the money is: waiting, paid, refunded in part, refunded.                                  |
-| Delivery state   | Where the pieces are: not sent, sent in part, sent, delivered.                                  |
-| Return           | Pieces coming back, with a reason, a fee and a refund total.                                    |
-| Minor units      | Money as a whole number of the smallest coin: 1999 for 19.99 EUR, 19990 for 19.990 TND.         |
-| Sale price       | A lower price for a time. The old price stays beside it.                                        |
-| Announcement bar | The bar on top of the shop: delivery, returns, end dates.                                       |
-| Buyer            | Whoever uses the shop front, with or without an order.                                          |
-| Customer         | A buyer with an order, as staff see them in the admin.                                          |
-| Country          | Where we sell: Tunisia, France, the United Kingdom. The first word of each link: `/tn`.         |
-| Main language    | The one whose text must always be there: English, in every country.                             |
-| Version          | Goes up when a product is saved, or a category or a size changes. Saving an old one is refused. |
-| Staff            | A person who signs in to the admin. Never the same account as a buyer.                          |
+| Word             | Meaning                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| Product          | A garment as the buyer thinks of it: "Merino crew-neck". It is not sold directly.                      |
+| Variant          | One product in one colour and one size. The thing that is sold, stocked and priced.                    |
+| SKU              | The code of a variant.                                                                                 |
+| Colour           | A colour of a product. Pictures belong to a colour.                                                    |
+| Address          | The last part of the link to a colour or a category: `merino-crew-neck-navy`.                          |
+| In the shop      | Staff have shown the product. Before that it is not shown yet; later it can be hidden.                 |
+| For sale         | A variant that we still sell. A sold-out one is for sale: it has no free piece at the moment.          |
+| Size             | S, M, 42: one list for all products. It may have a name in a language, such as "Taille unique".        |
+| Sold out         | No piece of a size can be bought now. It stays visible, and the shop never says how many.              |
+| Size guide       | A table of garment measurements, not of the body. Each product names one or none.                      |
+| Measure          | One column of a size guide, such as chest width. Its numbers are kept in whole millimetres.            |
+| Fabric           | What a product is made of: its fibres, each with its share. The main lining has one of its own.        |
+| Fibre            | Wool, cotton, polyester: one of the names that a label may use. The list is in the code.               |
+| Fit              | How a piece sits on the body: slim, regular or relaxed.                                                |
+| Origin           | The country where a piece was made.                                                                    |
+| Model            | The person who wears a colour in its pictures: how tall, and in which size.                            |
+| Category         | Where a product sits in the menu: person, then type, then a smaller group.                             |
+| Collection       | A hand-made group of products for a page or a campaign.                                                |
+| Look             | A hand-made set of products worn together ("shop the look").                                           |
+| Stock place      | A place that holds pieces. One at the start.                                                           |
+| Stock            | Pieces of a variant at a stock place.                                                                  |
+| Stock line       | One variant at one stock place, with its pieces and its low level.                                     |
+| Low level        | With fewer pieces than this, a variant sold in the shop stands on the list of low stock.               |
+| Promised         | Pieces held for a bag being paid or an order not yet sent. Not free to sell.                           |
+| Free             | Stock minus promised: the pieces that can still be bought.                                             |
+| Stock history    | Every change of stock with its reason.                                                                 |
+| Bag              | What a buyer has chosen before paying. Shops call it cart or basket; we say bag.                       |
+| Order            | A bag that was bought. It keeps its own copy of names, prices, tax and address.                        |
+| Payment state    | Where the money is: waiting, paid, refunded in part, refunded.                                         |
+| Delivery state   | Where the pieces are: not sent, sent in part, sent, delivered.                                         |
+| Return           | Pieces coming back, with a reason, a fee and a refund total.                                           |
+| Minor units      | Money as a whole number of the smallest coin: 1999 for 19.99 EUR, 19990 for 19.990 TND.                |
+| Sale price       | A lower price for a time. The old price stays beside it.                                               |
+| Announcement bar | The bar on top of the shop: delivery, returns, end dates.                                              |
+| Buyer            | Whoever uses the shop front, with or without an order.                                                 |
+| Customer         | A buyer with an order, as staff see them in the admin.                                                 |
+| Country          | Where we sell: Tunisia, France, the United Kingdom. The first word of each link: `/tn`.                |
+| Main language    | The one whose text must always be there: English, in every country.                                    |
+| Version          | Goes up when a product, a category or a size guide is saved, or a size changes. An old one is refused. |
+| Staff            | A person who signs in to the admin. Never the same account as a buyer.                                 |
 
 ## The code
 

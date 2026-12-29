@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { Database, type Transaction } from '../../database/database.js'
 import type { Language } from '../../languages.js'
+import type { PricingService } from '../pricing/pricing.service.js'
+import type { SentSize } from './size-names.js'
 
 type NewTexts = { language: Language; name: string | null }[]
 type ProductTexts = { language: Language; name: string | null; description: string | null }[]
+type Priced = ReturnType<PricingService['variantsWithPrice']>
+type Products = Database['client']['orm']['public']['Product']
 
 /** The only code that reads or writes the tables of products, colours, sizes and variants. */
 @Injectable()
@@ -116,37 +120,56 @@ export class CatalogueRepository {
     await ProductInCategory.createAll([...new Set(categoryIds)].map((categoryId) => ({ productId, categoryId })))
   }
 
+  /** Null: from now on it names none. */
+  async nameSizeGuide(id: string, sizeGuideId: string | null, tx: Transaction) {
+    await tx.orm.public.Product.where({ id }).updateFirst({ sizeGuideId })
+  }
+
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction) {
     await tx.orm.public.Size.createAll(sizes)
   }
 
   /**
-   * Gives each size its name, and its place in the order of this list. Where one of the two changes, the version goes up.
-   * One without an id is new.
+   * Gives each size its names, and its place in the order of this list. Where one of them changes, the version goes up. One
+   * without an id is new.
    */
-  async writeSizes(sizes: { id?: string; name: string }[], tx: Transaction) {
-    const { Size } = tx.orm.public
-    const rows = await Size.select('id', 'version', 'name', 'place').all()
-    const changed = sizes.flatMap(({ id, name }, at) => {
+  async writeSizes(sizes: SentSize[], tx: Transaction) {
+    const { Size, SizeText } = tx.orm.public
+    const rows = await Size.select('id', 'version', 'name', 'place').include('texts').all()
+    const changed = sizes.flatMap(({ id, name, texts = [] }, at) => {
       const row = rows.find((row) => row.id === id)
       const place = at + 1
-      return row && (row.name !== name || row.place !== place)
-        ? [{ id: row.id, version: row.version + 1, name, place }]
-        : []
+      if (!row) return []
+      const own = (language: string) => row.texts.find((text) => text.language === language)?.name ?? null
+      const isNew = row.name !== name || row.place !== place || texts.some((text) => own(text.language) !== text.name)
+      return isNew ? [{ id: row.id, version: row.version + 1, name, place }] : []
     })
     // Two sizes may change names with each other, and the table takes no name twice, not even for a moment. So first
     // every old name goes away.
     for (const { id } of changed) await Size.where({ id }).updateFirst({ name: id })
     for (const { id, ...size } of changed) await Size.where({ id }).updateFirst(size)
-    for (const [at, { id, name }] of sizes.entries()) if (!id) await Size.create({ name, place: at + 1 })
+    for (const [at, { id, name, texts = [] }] of sizes.entries()) {
+      const sizeId = id ?? (await Size.create({ name, place: at + 1 })).id
+      if (id && !changed.some((size) => size.id === id)) continue
+      for (const { language, name } of texts) {
+        await SizeText.upsert({ create: { sizeId, language, name }, update: { name } })
+      }
+    }
   }
 
   /** From the smallest to the largest. */
   async sizes(tx?: Transaction) {
     const { orm } = tx ?? this.database.client
     return await orm.public.Size.select('id', 'version', 'name')
+      .include('texts')
       .orderBy([(size) => size.place.asc(), (size) => size.id.asc()])
       .all()
+  }
+
+  /** The names that sizes have in this language alone, by the id of the size. Without one, the shared name holds. */
+  async sizeNamesIn(language: Language): Promise<Map<string, string>> {
+    const rows = await this.database.client.orm.public.SizeText.where({ language }).select('sizeId', 'name').all()
+    return new Map(rows.flatMap(({ sizeId, name }) => (name ? [[sizeId, name] as const] : [])))
   }
 
   async isTaken(address: string, tx: Transaction): Promise<boolean> {
@@ -157,7 +180,7 @@ export class CatalogueRepository {
   async product(id: string, tx?: Transaction) {
     const { orm } = tx ?? this.database.client
     return await orm.public.Product.where({ id })
-      .select('version', 'isShown', 'firstShownAt')
+      .select('version', 'isShown', 'firstShownAt', 'sizeGuideId')
       .include('texts')
       .include('colours', (colour) =>
         colour
@@ -166,31 +189,117 @@ export class CatalogueRepository {
           .include('variants', (variant) =>
             variant.select('id', 'sizeId', 'code', 'forSale').orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
           )
+          .include('pictures', (picture) =>
+            picture
+              .select('id', 'width', 'height')
+              .include('texts')
+              .orderBy([(p) => p.place.asc(), (p) => p.id.asc()]),
+          )
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
       .include('categories', (row) => row.select('categoryId').orderBy((row) => row.categoryId.asc()))
       .first()
   }
 
-  /** Every product with what decides whether the shop shows it, the newest first. Or only those in one of these categories. */
-  async outline(categoryIds?: string[]) {
-    return await this.database.client.orm.public.Product.select('id', 'isShown')
-      .include('colours', (colour) =>
-        colour.select('id', 'address').include('variants', (variant) => variant.select('id', 'forSale')),
+  /** The variants that staff have taken off sale: no longer sold, or of a product that is not in the shop. */
+  async offSale(): Promise<string[]> {
+    const variants = this.database.client.orm.public.Variant.select('id')
+    // Two questions. With an "or" between them PostgreSQL plans for the worst and takes a second instead of a moment.
+    const rows = await Promise.all([
+      variants.where({ forSale: false }).all(),
+      variants
+        .where(({ colour }) => colour.some(({ product }) => product.some(({ isShown }) => isShown.eq(false))))
+        .all(),
+    ])
+    return [...new Set(rows.flat().map(({ id }) => id))]
+  }
+
+  /** These variants with the names of their size, their colour and their product, in no order. */
+  async variants(ids: string[]) {
+    return await this.database.client.orm.public.Variant.where((variant) => variant.id.in(ids))
+      .select('id', 'code')
+      .include('size', (size) => size.select('name'))
+      .include('colour', (colour) =>
+        colour
+          .select('id')
+          .include('texts')
+          .include('product', (product) => product.select('id').include('texts')),
       )
+      .all()
+  }
+
+  /**
+   * One page of the products that the shop shows, and how many there are on all pages. The one that was first shown last comes
+   * first. `priced` are the variants with a price in the currency that is asked for.
+   */
+  async shopPage(priced: Priced, page: number, size: number, categoryIds?: string[]) {
+    const inShop = this.database.client.orm.public.Product.where({ isShown: true })
+      .where((product, { fns }) => {
+        const own = this.sellable(priced).where((colour, fns) => fns.eq(colour.product_id, product.id))
+        // `offset(0)` changes no answer, here and in `sellable`. With it PostgreSQL looks at one product after the other and
+        // stops at its first size, instead of reading every price of the shop. Without the one in `sellable` a page takes
+        // many seconds while PostgreSQL knows nothing of the tables yet, as after a backup is put back.
+        return fns.exists(own.offset(0))
+      })
       .with(
         (products) =>
           categoryIds && products.where(({ categories }) => categories.some((row) => row.categoryId.in(categoryIds))),
       )
-      .orderBy((product) => product.id.desc())
-      .all()
+    const newest = inShop.orderBy([(product) => product.firstShownAt.desc(), (product) => product.id.desc()])
+    return await this.cut(newest, page, size)
   }
 
-  /** The products with these ids and all that belongs to them, the newest first. */
-  async products(ids: string[]) {
-    return await this.whole()
+  /** The address of every colour that the shop shows, each once. `priced` as in `shopPage`. */
+  async shopAddresses(priced: Priced): Promise<string[]> {
+    const { product } = this.database.client.sql.public
+    const shown = product.select('id').where((product, fns) => fns.eq(product.is_shown, true))
+    const inShop = this.sellable(priced).where((colour, fns) => fns.in(colour.product_id, shown))
+    return (await this.database.client.query(inShop.build())).map(({ address }) => address!)
+  }
+
+  /**
+   * The colours that miss nothing: what `whatIsMissing` and `isInShop` of the service say of one colour, as a question to the
+   * database. The product must be shown as well. What the shop asks of a colour from now on goes into both, and into `WAYS`
+   * of `test/shop-products.test.ts`, which sees it when the two do not say the same.
+   */
+  private sellable(priced: Priced) {
+    const { colour, picture, variant } = this.database.client.sql.public
+    return colour.select('address').where((colour, fns) => {
+      const forSale = variant
+        .select('id')
+        .where((variant, fns) =>
+          fns.and(fns.eq(variant.colour_id, colour.id), fns.eq(variant.for_sale, true), fns.in(variant.id, priced)),
+        )
+        .offset(0)
+      const seen = picture
+        .select('id')
+        .where((picture, fns) => fns.eq(picture.colour_id, colour.id))
+        .offset(0)
+      return fns.and(fns.ne(colour.address, null), fns.exists(seen), fns.exists(forSale))
+    })
+  }
+
+  /** One page of all products, the newest first, and how many there are. */
+  async adminPage(page: number, size: number) {
+    const { Product } = this.database.client.orm.public
+    return await this.cut(
+      Product.orderBy((product) => product.id.desc()),
+      page,
+      size,
+    )
+  }
+
+  /** First the ids of one page, then these products with all that belongs to them, in the same order. */
+  private async cut(sorted: Products, page: number, size: number) {
+    const { total } = await sorted.aggregate((all) => ({ total: all.count() }))
+    // Prisma takes no larger number. A page that far away is empty in any case.
+    const before = Math.min((page - 1) * size, Number.MAX_SAFE_INTEGER)
+    const ids = (await sorted.select('id').offset(before).limit(size).all()).map(({ id }) => id)
+    if (ids.length === 0) return { total, products: [] }
+    const products = await this.whole()
       .where((product) => product.id.in(ids))
       .all()
+    return { total, products: products.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)) }
   }
 
   /** The product that has a colour at this address, and all that belongs to it. */
@@ -202,7 +311,7 @@ export class CatalogueRepository {
   }
 
   private whole() {
-    return this.database.client.orm.public.Product.select('id', 'isShown', 'firstShownAt')
+    return this.database.client.orm.public.Product.select('id', 'isShown', 'firstShownAt', 'sizeGuideId')
       .include('texts')
       .include('colours', (colour) =>
         colour
@@ -210,15 +319,20 @@ export class CatalogueRepository {
           .include('texts')
           .include('variants', (variant) =>
             variant
-              .select('id', 'code', 'forSale')
+              .select('id', 'sizeId', 'code', 'forSale')
               .include('size', (size) => size.select('name'))
               .orderBy([(v) => v.size.place.asc(), (v) => v.id.asc()]),
           )
+          .include('pictures', (picture) =>
+            picture
+              .select('id', 'width', 'height')
+              .include('texts')
+              .orderBy([(p) => p.place.asc(), (p) => p.id.asc()]),
+          )
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
-      .orderBy((product) => product.id.desc())
   }
 }
 
-export type WholeProduct = Awaited<ReturnType<CatalogueRepository['products']>>[number]
+export type WholeProduct = NonNullable<Awaited<ReturnType<CatalogueRepository['productAt']>>>
 export type StoredProduct = NonNullable<Awaited<ReturnType<CatalogueRepository['product']>>>

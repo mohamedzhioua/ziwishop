@@ -14,8 +14,8 @@ missing.
   one place: `src/lib/price.ts`.
 - **It never opens the database** and holds no secret.
 - **It takes one message:** a click on a country, so that "/" leads there from then on. It has no route that could be told
-  that something changed. Two addresses are no pages: the list for search engines and, from step 2 on, `/api/shop/`, which is
-  passed on to the API.
+  that something changed. Two addresses are no pages: the list for search engines, and `/api/shop/`, which is passed on to the
+  API.
 
 ## 2. The addresses
 
@@ -24,20 +24,20 @@ Each of the three countries has all three languages. `src/i18n/routing.ts` lists
 refuses a link to an address that is not there, and a country that the API does not have. In the table, `…` is a country
 and a language.
 
-| Address                               | What it shows                                                                            | How it is made                                     | Step  |
-| ------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------- | ----- |
-| `/`                                   | The question: which country, in which language                                           | at the build                                       | today |
-| `…`                                   | Home, with sample content                                                                | at the build, from step 2 on anew after 60 seconds | today |
-| `…/products/<address>`                | One product in one colour, with its prices in that country                               | at its first visit                                 | today |
-| `/sitemap.xml`                        | The list of all pages, for search engines                                                | on each visit, never kept                          | today |
-| any other                             | "Not found", in the language of the address, or in all three when it has none            | on each visit                                      | today |
-| `…/categories/<address>`              | The products of a category and of those below it                                         | at its first visit                                 | 2     |
-| `…/new`                               | What was first shown in the last 30 days                                                 | at its first visit                                 | 2     |
-| `…/collections/<address>`             | A group of products, made by hand                                                        | at its first visit                                 | 2     |
-| `/2`, `/3` behind each of these three | The next pages of the list. Page 1 has only the short address                            | at its first visit                                 | 2     |
-| `/api/shop/…`                         | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx | on each visit                                      | 2     |
-| The bag and the checkout              | What one buyer has chosen                                                                | in the browser, never kept                         | 3     |
-| "Sale"                                | The products with a sale price                                                           | plan 06 says how                                   | 6     |
+| Address                               | What it shows                                                                                 | How it is made                                     | Step  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----- |
+| `/`                                   | The question: which country, in which language                                                | at the build                                       | today |
+| `…`                                   | Home, with sample content                                                                     | at the build, from step 2 on anew after 60 seconds | today |
+| `…/products/<address>`                | One product in one colour, with its sizes, sold out or not, their prices there, and its facts | at its first visit                                 | today |
+| `/sitemap.xml`                        | The list of all pages, for search engines                                                     | on each visit, never kept                          | today |
+| any other                             | "Not found", in the language of the address, or in all three when it has none                 | on each visit                                      | today |
+| `…/categories/<address>`              | The products of a category and of those below it                                              | at its first visit                                 | 2     |
+| `…/new`                               | What was first shown in the last 30 days                                                      | at its first visit                                 | 2     |
+| `…/collections/<address>`             | A group of products, made by hand                                                             | at its first visit                                 | 2     |
+| `/2`, `/3` behind each of these three | The next pages of the list. Page 1 has only the short address                                 | at its first visit                                 | 2     |
+| `/api/shop/…`                         | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx      | on each visit                                      | today |
+| The bag and the checkout              | What one buyer has chosen                                                                     | in the browser, never kept                         | 3     |
+| "Sale"                                | The products with a sale price                                                                | plan 06 says how                                   | 6     |
 
 **A colour has its own address,** the same in every country and language, so a buyer can send exactly what they see. It is
 made once from the names in the main language and does not follow a new name
@@ -58,10 +58,10 @@ page reads the cookie, so a link shows everybody the same. Without a script the 
 | `/FR/fr`, `/fr/fr/`               | It is led to `/fr/fr`                                                                           |
 | `/en/products/x`, `/none`         | No country: 404, in all three languages, with the nine links                                    |
 
-**The list for search engines** names a product only in the countries that sell it. One such file may have 50,000 addresses
-and 50 MB. A colour that is sold everywhere has nine addresses and takes about 11 KB, or 16 KB when they are in Arabic
-letters. So the list is full at about 4,900 colours, or at 3,300 with Arabic addresses. Then it must be cut into several
-files.
+**The list for search engines** names a product only in the countries that sell it. It asks the API one question,
+`/api/shop/addresses`, which gives each address with these countries. One such file may have 50,000 addresses and 50 MB. A
+colour that is sold everywhere has nine addresses and takes about 11 KB, or 16 KB when they are in Arabic letters. So the
+list is full at about 4,900 colours, or at 3,300 with Arabic addresses. Then it must be cut into several files.
 
 ## 3. From the question to the page
 
@@ -77,9 +77,17 @@ files.
 itself in a circle, and every page of a country answers 500 (version 16.5.3, seen on 2026-12-27). `localhost` works, and so
 do `0.0.0.0` and no name at all.
 
-**The pictures of a product** (step 2) come from the API, at `/api/shop/pictures/` of the shop's own address, in four
-widths. The page names all four, and the browser takes the one that fits. Next.js makes no sizes
-([decision 0028](../adr/0028-where-pictures-live.md)).
+**The size guide of a product** is a part of its page, folded under one line. The browser itself opens it, so it works
+without a script and also in a page that was kept. It has the sizes that this country can buy, in centimetres, and says that
+they measure the garment. A table that is wider than a phone moves sideways by itself, and the page stays.
+
+**The pictures of a product** come from the API, at `/api/shop/pictures/` of the shop's own address, in four widths. The page
+names all four, and the browser takes the one that fits: a phone 390 pixels wide with a fine screen the one of 1200. Only the
+first picture is asked for at once, the others when they are near. Next.js makes no sizes, and its route for that answers 404
+([decision 0028](../adr/0028-where-pictures-live.md)). The sample photograph lies in `public/sample/` in the same four widths.
+
+**Only `/api/shop/` is passed on.** `src/proxy.ts` looks at the address after the dots in it are evened out, so nothing leads
+from there to the routes of staff.
 
 ## 4. How long a page is kept
 

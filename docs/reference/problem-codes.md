@@ -63,15 +63,17 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 - The codes are a closed list in the contract, `FieldCode`. A front without words for one of them fails its type check.
 - Each code gets a row here, in the same commit.
 
-| Code                 | It means                                                                                                                   |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `missing`            | Nothing was sent. When staff show a product: it is not there yet, such as a name or a size for sale                        |
-| `unknown`            | It is not one of those that are allowed, such as a country the shop does not have, or a size or category that is not there |
-| `not-a-whole-number` | It must be a number without a fraction                                                                                     |
-| `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                    |
-| `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels                                  |
-| `too-long`           | The text has more letters than fit in this field                                                                           |
-| `taken`              | Another one has it already, such as the name of a size or the code of a variant                                            |
-| `changed`            | It is not what it was when the form was opened. Open it again                                                              |
-| `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                          |
-| `not-valid`          | Wrong otherwise: a number for a text, a zero byte, a name of signs only, a space in a code, a category on a fourth level   |
+| Code                 | It means                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `missing`            | Nothing was sent, or a save left out names that are there. When staff show a product: it is not there yet, such as a picture                             |
+| `unknown`            | It is not one of those that are allowed, such as a country the shop does not have, or a size or category that is not there                               |
+| `not-a-whole-number` | It must be a number without a fraction                                                                                                                   |
+| `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                                                  |
+| `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels                                                                |
+| `too-long`           | The text has more letters than fit in this field                                                                                                         |
+| `taken`              | Another one has it already, such as the name of a size, also in one language, or the code of a variant                                                   |
+| `not-100-percent`    | The shares of a fabric, or of its main lining, do not make 100 together                                                                                  |
+| `changed`            | It is not what it was when the form was opened. Open it again. For a count of pieces, or the pictures of a colour: look at those of now, then save again |
+| `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                                                        |
+| `not-enough`         | Fewer pieces are there than should go                                                                                                                    |
+| `not-valid`          | Wrong otherwise: a number for a text, a zero byte, a name of signs only, a space in a code, a category on a fourth level                                 |

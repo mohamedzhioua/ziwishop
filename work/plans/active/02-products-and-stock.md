@@ -32,16 +32,16 @@ categories and size guides, each text in three languages. The shop shows them th
 - [x] Sizes and colours are edited in one table, with a code and a price in each currency for each variant. Two variants
       cannot share a code. A variant that is no longer sold leaves the shop and is not deleted. (D1)
 - [x] The buyer chooses the country first, at `/`; each country has its addresses and its prices in its currency. (S23)
-- [ ] Each colour has its own pictures, in an order and each with a text. The shop shows those of the chosen colour. (D2)
-- [ ] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it,
+- [x] Each colour has its own pictures, in an order and each with a text. The shop shows those of the chosen colour. (D2)
+- [x] Every change of stock is in the history with its reason, per variant and place. Each line has room for who did it,
       empty until plan 07. The stock shown is the sum of the history. (D5, R2) Promised pieces come with plan 03.
-- [ ] Each variant has a low level at its place, and the admin lists those under it. (D5)
+- [x] Each variant has a low level at its place, and the admin lists those under it. (D5)
 - [ ] The menu, with its entry New, and the links to smaller groups come from categories kept in the admin. (S1, S7, D4)
       The entry Sale comes with the sale prices, in plan 06.
 - [ ] Staff put products into collections by hand, and each collection has its page. (D4)
 - [x] A new product is hidden until somebody presses "Show in the shop", and can be hidden again. (owner decision 0007)
 - [ ] Each card shows how many colours there are and, when it is true, "Sold out" or "New". (S8)
-- [ ] The product page shows the size buttons with sold-out sizes still visible, the size guide with garment measurements,
+- [x] The product page shows the size buttons with sold-out sizes still visible, the size guide with garment measurements,
       the height of the model and the size worn, the fit in words, fabric, care and origin. (S11, S12, S13, S14, S15, D16)
 - [ ] The product page carries the facts for search engines: name, pictures, colours, sizes. Price and "in stock" come in
       plan 03. The list of pages names each page in each country and language, also the list pages. (S22, second part)
@@ -53,7 +53,7 @@ categories and size guides, each text in three languages. The shop shows them th
       and names the row. (D3)
 - [ ] What a rule refuses is said beside its field, in the reader's language. When somebody else saved the same thing
       meanwhile, the second save is refused, and what was typed stays on the page.
-- [ ] A page of a list reads only the products of that page, and the list for search engines asks one question for the
+- [x] A page of a list reads only the products of that page, and the list for search engines asks one question for the
       addresses. Measured with 2,000 products, both times stand in the log beside today's 0.9 and 30 to 48 seconds.
 
 ## Slices
@@ -96,28 +96,29 @@ time do everything needed urself".
      `S21-three-languages` and `S22-list-of-pages`, changed.
 7. **A list reads one page.** The admin cuts the page first, then asks for its prices. The shop cuts it by country: only what
    has a price there counts. The list for search engines asks one question, `/api/shop/addresses`, which gives each address
-   with the countries that sell it. Done: 24 on each page although hidden products stand between them; the list of addresses
-   names every shown colour once, also when there are more than 100, and none of a hidden product; both times with 2,000
-   products and prices in three currencies stand in the log. Test: `apps/api/test/shop-products.test.ts`.
+   with the countries that sell it. Built. Done: 24 on each page although hidden products stand between them; the list of
+   addresses names every shown colour once, also when there are more than 100, and none of a hidden product; both times with
+   2,000 products and prices in three currencies stand in the log. Test: `apps/api/test/shop-products.test.ts`.
 8. **The store of pictures,** in the API. Built. Done: an SVG, half a file, a small picture and one over 20 MB are refused and leave
    no file; the camera's notes are gone; a picture that was taken away is gone from the disk. Test:
    `apps/api/test/pictures.test.ts`.
-9. **Pictures in the shop.** From here on a colour without a picture is not in the shop, nor in the list of addresses.
+9. **Pictures in the shop.** Built. From here on a colour without a picture is not in the shop, nor in the list of addresses.
    `fillIn()` makes a plain one, and the helpers that start an API for a test give it a folder of pictures of its own.
    Done: a phone fetches a small file and a wide screen a big one; the route of Next.js that makes sizes answers 404.
    Test: `D2-pictures-per-colour`.
-10. **Pictures in the admin.** Send several, order them, write a text for each, take one away after a question. Done: a
-    file that is refused is named, and the others are kept; a big file is not given up after 5 seconds. Test:
+10. **Pictures in the admin.** Send several, order them, write a text for each, take one away after a question. Built.
+    Done: a file that is refused is named, and the others are kept; a big file is not given up after 5 seconds. Test:
     `apps/admin/src/app/ProductPictures.test.tsx`.
-11. **Stock and its history.** The module `stock`, and the pieces on the page of the product. Done: a count against an old
-    number is refused, and so is taking more than there is; a count that finds the number it saw writes no line and is
+11. **Stock and its history.** The module `stock`, and the pieces on the page of the product. Built. Done: a count against an
+    old number is refused, and so is taking more than there is; a count that finds the number it saw writes no line and is
     not refused; the migration gives every variant that exists its line, with 0 pieces. Test: `D5-R2-stock-history`.
-12. **Low stock.** A low level for each variant, and the list of those under it. Done: a variant with fewer pieces than
-    its level is on the list, sold-out ones first; one with level 0 never is. Test: `apps/api/test/low-stock.test.ts`.
+12. **Low stock.** A low level for each variant, and the list of those under it. Built. Done: a variant with fewer pieces
+    than its level is on the list, sold-out ones first; one with level 0 never is. Test:
+    `apps/api/test/low-stock.test.ts`.
 13. **Sold-out sizes in the shop.** First a size may get a name in each language, such as "One size", which wins over its
     shared one (M, 42), field by field (0023). Then size buttons with the price of their size. `fillIn()` gives each variant
-    pieces. Done: a sold-out size is seen, is read out and cannot be chosen; the page is complete without a script. Tests:
-    `S11-sizes`; `D23-texts-per-language`, changed.
+    pieces. Built. Done: a sold-out size is seen, is read out and cannot be chosen; the page is complete without a script.
+    Tests: `S11-sizes`; `D23-texts-per-language`, changed.
 14. **Categories in the admin:** a tree of three levels, and on the page of a product those it is in. Built. Done: a product
     answers under each of them and under those above; a circle and a fourth level are refused, also when two people move
     two categories at once. Test: `D4-categories`.
@@ -132,10 +133,10 @@ time do everything needed urself".
     without an API, and a home page that has its menu keeps it when the API goes down. Test: `S1-S7-menu-from-categories`.
 18. **Collections,** made by hand, each with a list page. Done: one product is in two. Test: a case of `D4-categories`.
 19. **Fit, fabric, care, origin and model,** and the fabric of a main lining: as we read the law, France and the United
-    Kingdom ask for it before a purchase (Regulation (EU) 1007/2011, articles 11 and 16). Done: the shares of each fabric
-    make 100; a fact that is missing is not mentioned. Test: `S13-S14-S15-product-facts`.
-20. **Size guides:** a table of measures for each size, and a product names one. Done: the page shows it in centimetres
-    and says that it measures the garment. Test: `S12-D16-size-guide`.
+    Kingdom ask for it before a purchase (Regulation (EU) 1007/2011, articles 11 and 16). Built. Done: the shares of each
+    fabric make 100; a fact that is missing is not mentioned. Test: `S13-S14-S15-product-facts`.
+20. **Size guides:** a table of measures for each size, and a product names one. Built. Done: the page shows it in
+    centimetres and says that it measures the garment. Test: `S12-D16-size-guide`.
 21. **Facts for search engines.** Done: every address in them opens. Test: `S22-product-facts`; that no price stands there
     yet is a case of `apps/storefront/test/product-page.test.mjs`.
 22. **The bar on top,** one for each country with a text in each language, because delivery and returns differ. Done: a new
@@ -284,6 +285,15 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, 6a: a price in each currency. A newly ticked size begins with the prices of the nearest one of the product.
 - 2026-12-28, 6b: Next.js asks itself in a circle under `127.0.0.1` and answers 500. Start the shop on `localhost`.
 - 2026-12-28, three readers of 6 to 14: a photograph is opened once, five may wait, "Show" names the version it was opened at.
+- 2026-12-28, slice 11: one statement changes the pieces and their history. A key hint would have sent a form half typed.
+- 2026-12-28, slice 19: a save that leaves out the facts is refused. The names of fibres and countries stand in the code.
+- 2026-12-28, slice 20: measures in whole millimetres. The shop shows only the product's sizes, opened without a script.
+- 2026-12-28, slice 7: 2,000 products, a busy laptop: a page of the shop 0.3 to 0.6 s, the list for search engines 3.4 s.
+- 2026-12-28, slice 13: the shop learns only "sold out". A size chosen before the script came kept the wrong price.
+- 2026-12-28, slice 10: files go one after the other. The order and texts of pictures go with the save of the product.
+- 2026-12-28, slice 12: only what is for sale in the shop can be low. New products start at 0 and would hide the rest.
+- 2026-12-28, slice 9: a colour needs a picture to be in the shop. Products from before have none: fill in again, or slice 10.
+- 2026-12-28, readers of 7 to 13, 19, 20: small repairs. The shop lists what was first shown last at the top, unsaid in 7.
 
 ## Proof
 

@@ -37,7 +37,12 @@ describe(
 
     const field = (place: number, description?: string) =>
       screen.findByRole('textbox', { name: t('Sizes.size', { place }), description })
-    const names = () => screen.queryAllByRole<HTMLInputElement>('textbox').map(({ value }) => value)
+    // A browser hides the fields of a closed part, jsdom does not.
+    const names = () =>
+      screen
+        .queryAllByRole<HTMLInputElement>('textbox')
+        .filter((field) => !field.closest('details:not([open])'))
+        .map(({ value }) => value)
     const press = async (name: string) => fireEvent.click(await screen.findByRole('button', { name }))
     const type = async (place: number, name: string) =>
       fireEvent.change(await field(place), { target: { value: name } })
@@ -84,6 +89,35 @@ describe(
       await type(2, 'Large')
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+    })
+
+    test('keeps the name of a size in one language, and names it at its field when another size is called so there', async () => {
+      const sizes = [
+        ...(await adminSizesList({ client: api, throwOnError: true })).data.sizes,
+        { name: '40' },
+        { name: '42' },
+      ]
+      await adminSizesSave({ client: api, body: { sizes }, throwOnError: true })
+      rememberLanguage('en')
+      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/sizes'] }))} />)
+      const french = async (place: number) =>
+        (await field(place)).parentElement!.querySelector<HTMLInputElement>('details input[lang="fr"]')!
+      const typeFrench = async (place: number, name: string) =>
+        fireEvent.change(await french(place), { target: { value: name } })
+
+      await typeFrench(sizes.length - 1, 'Quarante')
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+      const { data: kept } = await adminSizesList({ client: api, throwOnError: true })
+      expect(kept.sizes.at(-2)).toMatchObject({
+        name: '40',
+        texts: [{ name: null }, { name: 'Quarante' }, { name: null }],
+      })
+
+      await typeFrench(sizes.length, 'QUARANTE')
+      await press(t('Form.save'))
+      expect(await screen.findByText(t('FieldCode.taken'))).toBeDefined()
+      expect(document.activeElement).toBe(await french(sizes.length))
     })
   },
 )

@@ -3,7 +3,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES, type Language } from '../src/languages.js'
-import { inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
+import { addPicture, inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 interface Text {
@@ -23,6 +23,7 @@ interface Colour {
   missing: string[]
   texts: Pick<Text, 'language' | 'name'>[]
   variants: Variant[]
+  model: null
 }
 interface Product {
   id: string
@@ -30,6 +31,7 @@ interface Product {
   state: string
   texts: Text[]
   colours: Colour[]
+  facts: object
   currencies: string[]
   mainLanguage: Language
 }
@@ -42,10 +44,19 @@ const texts = (given: Partial<Record<Language, Partial<Text>>>): Text[] =>
 const colour = (names: Partial<Record<Language, string>>) => ({
   texts: LANGUAGES.map((language) => ({ language, name: names[language] ?? null })),
   variants: [],
+  model: null,
 })
+/** Nobody has said anything yet. What a save does with facts stands in product-facts.test.ts. */
+const facts = {
+  fit: null,
+  fabric: [],
+  lining: [],
+  care: LANGUAGES.map((language) => ({ language, text: null })),
+  origin: null,
+}
 const anId = expect.stringMatching(/^[0-9a-f-]{36}$/) as string
-/** What the answer says of each colour without a size. */
-const missing = ['size-for-sale']
+/** What the answer says of each colour that is new. */
+const missing = ['size-for-sale', 'picture']
 const currencies = ['TND', 'EUR', 'GBP']
 
 // What holds for every save stands in refusals.test.ts.
@@ -77,6 +88,9 @@ describe('the save of a product', { tags: ['database'] }, () => {
       texts: texts({ en: { name: 'Kaftan' } }),
       colours: [],
       categories: [],
+      facts,
+      sizeGuideId: null,
+      stock: [],
       currencies,
       mainLanguage: 'en',
     })
@@ -110,6 +124,9 @@ describe('the save of a product', { tags: ['database'] }, () => {
       }),
       colours: [],
       categories: [],
+      facts,
+      sizeGuideId: null,
+      stock: [],
       currencies,
       mainLanguage: 'en',
     })
@@ -156,6 +173,9 @@ describe('the save of a product', { tags: ['database'] }, () => {
         texts: named[at],
         colours: [],
         categories: [],
+        facts,
+        sizeGuideId: null,
+        stock: [],
         currencies,
         mainLanguage: 'en',
       })
@@ -176,6 +196,9 @@ describe('the save of a product', { tags: ['database'] }, () => {
         texts: named[at],
         colours: [],
         categories: [],
+        facts,
+        sizeGuideId: null,
+        stock: [],
         currencies,
         mainLanguage: 'en',
       })
@@ -317,17 +340,17 @@ describe('the save of a product', { tags: ['database'] }, () => {
         ...stored,
         version: 2,
         colours: [
-          { id: anId, missing, ...colour({ ar: 'كحلي', fr: 'Bleu marine', en: 'Navy' }) },
-          { id: anId, missing, ...colour({ en: 'Sand' }) },
+          { id: anId, missing, pictures: [], ...colour({ ar: 'كحلي', fr: 'Bleu marine', en: 'Navy' }) },
+          { id: anId, missing, pictures: [], ...colour({ en: 'Sand' }) },
         ],
       })
 
       const [oldNavy, oldSand] = kept.colours
-      const renamed = { id: oldNavy!.id, missing, ...colour({ ar: 'كحلي', en: 'Dark blue' }) }
+      const renamed = { id: oldNavy!.id, missing, pictures: [], ...colour({ ar: 'كحلي', en: 'Dark blue' }) }
       const second = await save(stored.id, { ...kept, colours: [oldSand, colour({ en: 'Black' }), renamed] })
 
       expect(second.statusCode).toBe(200)
-      const black = { id: anId, missing, ...colour({ en: 'Black' }) }
+      const black = { id: anId, missing, pictures: [], ...colour({ en: 'Black' }) }
       expect(second.json<Product>().colours).toEqual([oldSand, black, renamed])
       expect(await read(stored.id)).toEqual(second.json())
     })
@@ -740,7 +763,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(await read(stored.id)).toEqual(stored)
     })
 
-    it('shows a new size and a new colour at once when their product is in the shop', async () => {
+    it('shows a new size at once, and a new colour with its first picture, when their product is in the shop', async () => {
       const { rows } = await pool.query<{ id: string }>(
         `SELECT product_id AS id FROM colour WHERE address = 'cap-navy'`,
       )
@@ -750,8 +773,11 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const answer = await save(stored.id, { ...stored, colours: [...withVariants(stored, added), red] })
       expect(answer.statusCode).toBe(200)
 
-      const shop = (await app.inject('/api/shop/products/cap-navy?country=fr&language=en')).json<object>()
-      expect(shop).toMatchObject({
+      const shop = async () =>
+        (await app.inject('/api/shop/products/cap-navy?country=fr&language=en')).json<{ otherColours: object[] }>()
+      expect((await shop()).otherColours).toEqual([])
+      await addPicture(app, answer.json<Product>().colours[1]!.id)
+      expect(await shop()).toMatchObject({
         colour: {
           variants: [{ size: 'M' }, { size: 'XL', code: 'CAP-NAVY-XL', price: { amount: 6490, currency: 'EUR' } }],
         },

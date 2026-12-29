@@ -17,6 +17,7 @@ One table, from a question to the one page that answers it. What is asked, plann
 | Where does a stock number come from, and what happens when two people change it?    | [order-and-stock.md](architecture/order-and-stock.md)           |
 | How is the shop front built: its addresses, how long it keeps a page, its errors?   | [storefront-design.md](architecture/storefront-design.md)       |
 | How is the admin built: its lists, its pages, its states?                           | [admin-design.md](architecture/admin-design.md)                 |
+| How does the page of a product work there: stock, prices, pictures?                 | [admin-product-page.md](architecture/admin-product-page.md)     |
 | Where is the code for this, and who uses it?                                        | [CODEBASE_MAP.md](CODEBASE_MAP.md)                              |
 | Why was it built this way, and what was not taken?                                  | [adr/](adr/README.md)                                           |
 | How should it look?                                                                 | [design/README.md](design/README.md)                            |

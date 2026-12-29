@@ -64,6 +64,39 @@
     var(--font-plex-arabic, var(--font-instrument-sans)), var(--font-instrument-sans), 'Segoe UI', Arial, sans-serif;
 }
 
+/*
+ * A row that is swiped sideways, with a thin line under it that says where one is, as Les Deux has it. The line follows the
+ * finger without a script. `--pictures` is how many there are, and from 48rem on two are seen at once. A browser that cannot
+ * bind the line to the finger shows none.
+ */
+@utility swiped {
+  @supports (animation-timeline: scroll()) {
+    --seen: 1;
+    padding-bottom: 2px;
+    background: linear-gradient(var(--color-ink) 0 0) 0 100% / calc(min(var(--seen) / var(--pictures), 1) * 100%) 2px
+      no-repeat var(--color-line);
+    animation: swiped linear both;
+    animation-timeline: scroll(self inline);
+
+    &:dir(rtl) {
+      animation-direction: reverse;
+    }
+
+    @media (width >= 48rem) {
+      --seen: 2;
+    }
+  }
+}
+
+@keyframes swiped {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+
 @layer base {
   /* Arabic letters are joined and carry marks above and below them: no space between letters, more between lines. */
   [lang|='ar'] {

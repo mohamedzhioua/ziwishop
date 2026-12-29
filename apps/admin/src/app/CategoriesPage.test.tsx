@@ -4,6 +4,9 @@ import type { Category, CategoryList, ProblemDetails, WrongField } from '@ziwish
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
+// The router loads these pages when they open. Loaded here, that costs the first test no time on a busy computer.
+import './CategoriesPage'
+import './CategoryPage'
 import { createAppRouter } from './router'
 
 const list = vi.fn<() => Promise<Response>>()

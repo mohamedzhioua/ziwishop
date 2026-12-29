@@ -29,7 +29,7 @@ export function typedPrice(format: Format, { amount, currency }: Money): string 
 }
 
 /** Some phones that are set to Arabic give only the digits from ٠ to ٩, and ٫ in front of the decimals. */
-const withPlainDigits = (typed: string) =>
+export const withPlainDigits = (typed: string) =>
   typed.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660)).replace('\u066b', '.')
 
 /**

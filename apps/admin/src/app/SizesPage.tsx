@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'use-intl'
 import { Form, type FormFields } from './Form'
 import { FormPage } from './FormPage'
+import { SizeNames } from './SizeNames'
 import { sizesQuery, sizesSave, type SentSizes } from './sizesQuery'
 import { SortedRows } from './SortedRows'
 
@@ -35,7 +36,9 @@ function SizeRows({ values: sizes, change, sent, wrong }: FormFields<SentSizes>)
     <SortedRows texts="Sizes" rows={sizes} newRow={() => ({ name: '' })} change={change}>
       {(size, at, buttons) => {
         // A reason belongs to the size that was sent. It goes with it to another place, and away when it is changed.
-        const code = wrong.find(({ field }) => field === `/sizes/${sent?.indexOf(size)}/name`)?.code
+        const reason = (path: string) =>
+          wrong.find(({ field }) => field === `/sizes/${sent?.indexOf(size)}${path}`)?.code
+        const code = reason('/name')
         return (
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor={`size-${at}`} className="min-w-18 text-sm">
@@ -57,6 +60,15 @@ function SizeRows({ values: sizes, change, sent, wrong }: FormFields<SentSizes>)
                 {t(code === 'not-valid' ? 'Form.notAName' : `FieldCode.${code}`)}
               </p>
             )}
+            {/* The key: when a size moves, the one that takes its place does not stand there open. */}
+            <SizeNames
+              key={size.id}
+              id={`size-${at}`}
+              place={at + 1}
+              texts={size.texts}
+              reason={(path) => reason(`/texts${path}`)}
+              onChange={(texts) => change(sizes.with(at, { ...size, texts }))}
+            />
           </div>
         )
       }}

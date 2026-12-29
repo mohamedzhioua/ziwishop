@@ -1,14 +1,20 @@
 import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
+import { COUNTRIES, type Country } from '../../countries.js'
 import { CURRENCIES, type Currency } from '../../currencies.js'
 import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
+import { StockLine } from '../stock/answers.js'
+import { AdminFacts, Model, ShopFacts, ShopModel } from './facts-answers.js'
+import { ShopSizeGuide } from './size-guide-answers.js'
+import { ColourPicture } from './picture-answers.js'
+import { ShopPicture } from './shop-picture.js'
 
 /** The words for a product (GLOSSARY.md). Once staff have shown it, it is never "not shown yet" again. */
 const PRODUCT_STATES = ['not-shown', 'in-shop', 'hidden'] as const
 export type ProductState = (typeof PRODUCT_STATES)[number]
 
 /** What a colour needs before the shop can show it. */
-const COLOUR_NEEDS = ['size-for-sale'] as const
+const COLOUR_NEEDS = ['size-for-sale', 'picture'] as const
 export type ColourNeed = (typeof COLOUR_NEEDS)[number]
 
 const nullable = { type: String, nullable: true } as const
@@ -69,7 +75,11 @@ export class PricedColour extends ColourLink {
 }
 
 export class ShopVariant {
-  @ApiProperty({ type: String, example: 'M' })
+  @ApiProperty({
+    type: String,
+    example: 'M',
+    description: 'The name of its size in the language asked for: its own there, or the one that all languages share.',
+  })
   size!: string
 
   @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
@@ -77,11 +87,24 @@ export class ShopVariant {
 
   @ApiProperty({ type: Money })
   price!: Money
+
+  @ApiProperty({ type: Boolean, description: 'True: nobody can buy it now. How many pieces there are is not said.' })
+  soldOut!: boolean
 }
 
 export class ShopColour extends PricedColour {
+  @ApiProperty({ type: [ShopPicture], description: 'In the order of staff. There is always one.' })
+  pictures!: ShopPicture[]
+
   @ApiProperty({ type: [ShopVariant], description: 'From the smallest size to the largest.' })
   variants!: ShopVariant[]
+
+  @ApiProperty({
+    type: ShopModel,
+    nullable: true,
+    description: 'Who wears this colour in its pictures. Null: not known.',
+  })
+  model!: ShopModel | null
 }
 
 export class ShopProduct {
@@ -94,8 +117,18 @@ export class ShopProduct {
   @ApiProperty({ type: ShopColour, description: 'The colour at the address asked for.' })
   colour!: ShopColour
 
+  @ApiProperty({ type: ShopFacts })
+  facts!: ShopFacts
+
   @ApiProperty({ type: [ColourLink] })
   otherColours!: ColourLink[]
+
+  @ApiProperty({
+    type: ShopSizeGuide,
+    nullable: true,
+    description: 'The measures of the garment, for the sizes that it has here. Null: there are none.',
+  })
+  sizeGuide!: ShopSizeGuide | null
 
   @ApiProperty({ ...language, description: 'The language whose text must always be there.' })
   mainLanguage!: Language
@@ -113,11 +146,24 @@ export class ShopListedProduct {
 }
 
 export class ShopProductList extends List {
-  @ApiProperty({ type: [ShopListedProduct], description: 'The newest first.' })
+  @ApiProperty({ type: [ShopListedProduct], description: 'The one that was first shown last comes first.' })
   products!: ShopListedProduct[]
 
   @ApiProperty(inMainLanguage)
   inMainLanguage!: string[]
+}
+
+export class SoldColour {
+  @ApiProperty({ type: String, example: 'merino-crew-neck-navy' })
+  address!: string
+
+  @ApiProperty({ enum: Object.keys(COUNTRIES), isArray: true, description: 'The countries that sell it.' })
+  countries!: Country[]
+}
+
+export class ShopAddresses {
+  @ApiProperty({ type: [SoldColour], description: 'Every colour that a country sells, each once.' })
+  colours!: SoldColour[]
 }
 
 // ---- The admin: all three languages ----
@@ -232,6 +278,14 @@ export class Colour {
 
   @ApiProperty({ type: [Variant], description: 'From the smallest size to the largest.' })
   variants!: Variant[]
+
+  @ApiProperty({ type: Model, nullable: true, description: 'Who wears this colour in its pictures. Null: not known.' })
+  model!: Model | null
+  @ApiProperty({
+    type: [ColourPicture],
+    description: 'In the order in which the shop shows them. Each comes and goes with a route of its own.',
+  })
+  pictures!: ColourPicture[]
 }
 
 /** What the page of one product shows and saves. */
@@ -255,12 +309,24 @@ export class AdminProduct {
   @ApiProperty({ type: [Colour], description: 'In the order in which the shop shows them.' })
   colours!: Colour[]
 
+  @ApiProperty({ type: AdminFacts })
+  facts!: AdminFacts
+
+  @ApiProperty({ ...nullable, format: 'uuid', description: 'Null: it names no size guide.' })
+  sizeGuideId!: string | null
+
   @ApiProperty({
     type: [String],
     format: 'uuid',
     description: 'The ids of the categories that staff put it in. It is under those above them as well.',
   })
   categories!: string[]
+
+  @ApiProperty({
+    type: [StockLine],
+    description: 'The pieces of each variant above. They change with a route of their own, never with a save.',
+  })
+  stock!: StockLine[]
 
   @ApiProperty({ ...currency, isArray: true, description: 'A save gives each variant a price in each of them.' })
   currencies!: Currency[]
@@ -269,6 +335,8 @@ export class AdminProduct {
   mainLanguage!: Language
 }
 
+export class SizeText extends ColourText {}
+
 export class Size {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string
@@ -276,24 +344,18 @@ export class Size {
   @ApiProperty({
     type: 'integer',
     example: 1,
-    description: 'Goes up when a save changes its name or its place. A save sends back the one it opened.',
+    description: 'Goes up when a save changes its names or its place. A save sends back the one it opened.',
   })
   version!: number
 
-  @ApiProperty({ type: String, example: 'M' })
+  @ApiProperty({ type: String, example: 'M', description: 'It holds in each language in which the size has no other.' })
   name!: string
-}
 
-/** A picture as it was sent, the right way up. Its files are at `/api/admin/pictures/<id>/<width>.webp`. */
-export class AdminPicture {
-  @ApiProperty({ type: String, format: 'uuid' })
-  id!: string
-
-  @ApiProperty({ type: 'integer', example: 4000 })
-  width!: number
-
-  @ApiProperty({ type: 'integer', example: 6000 })
-  height!: number
+  @ApiProperty({
+    type: [SizeText],
+    description: 'One for each language, also where the size has no name of its own there.',
+  })
+  texts!: SizeText[]
 }
 
 export class SizeList {

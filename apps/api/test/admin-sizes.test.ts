@@ -7,6 +7,7 @@ interface Size {
   id: string
   version: number
   name: string
+  texts: object[]
 }
 interface List {
   sizes: Size[]
@@ -41,7 +42,7 @@ describe('the list of sizes', { tags: ['database'] }, () => {
 
     const second = await save([{ name: 'XS' }, large!, small!, medium!])
     expect(second.sizes).toEqual([
-      { id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string, version: 1, name: 'XS' },
+      { id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string, version: 1, name: 'XS', texts: small!.texts },
       { ...large, version: 2 },
       { ...small, version: 2 },
       { ...medium, version: 2 },

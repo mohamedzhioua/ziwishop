@@ -37,6 +37,9 @@ const kaftan: AdminProduct = {
   texts: names({ ar: 'قفطان', fr: 'Caftan', en: 'Kaftan' }).map((text) => ({ ...text, description: null })),
   colours: [],
   categories: [summer.id],
+  facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
+  sizeGuideId: null,
+  stock: [],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 }
@@ -51,6 +54,8 @@ beforeEach(() => {
     if (request.method === 'PUT') return save(await request.json())
     const { pathname } = new URL(request.url)
     if (pathname === '/api/admin/sizes') return answer({ sizes: [] } satisfies SizeList)
+    if (pathname === '/api/admin/facts') return answer({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/size-guides') return answer({ sizeGuides: [], mainLanguage: 'en' })
     return pathname === '/api/admin/categories' ? list() : read()
   })
   vi.stubGlobal('scrollTo', vi.fn())
@@ -127,7 +132,8 @@ describe.each(Object.keys(languages) as Language[])('the categories of a product
 
     await screen.findByText(t('Form.saved'))
     const { version, texts, colours } = kaftan
-    expect(save.mock.calls).toEqual([[{ version, texts, colours, categories: [girlsDresses.id, gifts.id] }]])
+    const categories = [girlsDresses.id, gifts.id]
+    expect(save.mock.calls).toEqual([[{ version, texts, colours, categories, facts: kaftan.facts, sizeGuideId: null }]])
     expect(chosen()).toEqual(['Girls › Dresses', 'Gifts'])
   })
 

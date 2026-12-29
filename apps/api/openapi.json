@@ -141,6 +141,23 @@
         "tags": ["ShopPictures"]
       }
     },
+    "/api/shop/addresses": {
+      "get": {
+        "operationId": "ShopAddresses_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every address that search engines may read, in one answer.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopAddresses" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopAddresses"]
+      }
+    },
     "/api/admin/products": {
       "get": {
         "operationId": "AdminProducts_list",
@@ -294,6 +311,20 @@
                             "required": ["language", "name"]
                           }
                         },
+                        "model": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "height": { "nullable": true, "type": "integer", "minimum": 50, "maximum": 250 },
+                            "sizeId": {
+                              "nullable": true,
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "required": ["height", "sizeId"]
+                        },
                         "variants": {
                           "maxItems": 100,
                           "type": "array",
@@ -331,6 +362,31 @@
                             },
                             "required": ["sizeId", "code", "prices"]
                           }
+                        },
+                        "pictures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "texts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                                    "text": { "nullable": true, "type": "string", "maxLength": 500 }
+                                  },
+                                  "required": ["language", "text"]
+                                }
+                              }
+                            },
+                            "required": ["id", "texts"]
+                          }
                         }
                       },
                       "required": ["texts", "variants"]
@@ -343,6 +399,55 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     }
+                  },
+                  "facts": {
+                    "type": "object",
+                    "properties": {
+                      "fit": { "nullable": true, "type": "string" },
+                      "fabric": {
+                        "maxItems": 63,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fibre": { "type": "string", "minLength": 1, "maxLength": 40 },
+                            "percent": { "nullable": true, "type": "integer", "minimum": 1, "maximum": 100 }
+                          },
+                          "required": ["fibre", "percent"]
+                        }
+                      },
+                      "lining": {
+                        "maxItems": 63,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fibre": { "type": "string", "minLength": 1, "maxLength": 40 },
+                            "percent": { "nullable": true, "type": "integer", "minimum": 1, "maximum": 100 }
+                          },
+                          "required": ["fibre", "percent"]
+                        }
+                      },
+                      "care": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                            "text": { "nullable": true, "type": "string", "maxLength": 1000 }
+                          },
+                          "required": ["language", "text"]
+                        }
+                      },
+                      "origin": { "nullable": true, "type": "string" }
+                    },
+                    "required": ["fit", "fabric", "lining", "care", "origin"]
+                  },
+                  "sizeGuideId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": ["version", "texts", "colours"]
@@ -458,6 +563,7 @@
                 "type": "object",
                 "properties": {
                   "sizes": {
+                    "maxItems": 200,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -468,7 +574,18 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 },
-                        "name": { "type": "string", "minLength": 1, "maxLength": 20 }
+                        "name": { "type": "string", "minLength": 1, "maxLength": 20 },
+                        "texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                              "name": { "nullable": true, "type": "string", "maxLength": 20 }
+                            },
+                            "required": ["language", "name"]
+                          }
+                        }
                       },
                       "required": ["name"]
                     }
@@ -656,6 +773,209 @@
         "tags": ["AdminCategories"]
       }
     },
+    "/api/admin/size-guides": {
+      "get": {
+        "operationId": "AdminSizeGuides_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All size guides, each with its whole table.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeGuideList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizeGuides"]
+      },
+      "post": {
+        "operationId": "AdminSizeGuides_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  },
+                  "measures": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                              "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                            },
+                            "required": ["language", "name"]
+                          }
+                        },
+                        "measurements": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sizeId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "millimetres": {
+                                "nullable": true,
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2147483647
+                              }
+                            },
+                            "required": ["sizeId", "millimetres"]
+                          }
+                        }
+                      },
+                      "required": ["texts", "measurements"]
+                    }
+                  }
+                },
+                "required": ["texts", "measures"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new size guide. No product names it yet.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeGuide" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizeGuides"]
+      }
+    },
+    "/api/admin/size-guides/{id}": {
+      "put": {
+        "operationId": "AdminSizeGuides_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  },
+                  "measures": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                              "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                            },
+                            "required": ["language", "name"]
+                          }
+                        },
+                        "measurements": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sizeId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "millimetres": {
+                                "nullable": true,
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2147483647
+                              }
+                            },
+                            "required": ["sizeId", "millimetres"]
+                          }
+                        }
+                      },
+                      "required": ["texts", "measurements"]
+                    }
+                  },
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 }
+                },
+                "required": ["texts", "measures", "version"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The size guide as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SizeGuide" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminSizeGuides"]
+      }
+    },
     "/api/admin/colours/{id}/pictures": {
       "post": {
         "operationId": "AdminPictures_add",
@@ -749,6 +1069,218 @@
         },
         "tags": ["AdminPictures"]
       }
+    },
+    "/api/admin/facts": {
+      "get": {
+        "operationId": "AdminFacts_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "What staff choose from for the facts of a product: the fibres and the countries, in every language.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FactChoices" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminFacts"]
+      }
+    },
+    "/api/admin/low-stock": {
+      "get": {
+        "operationId": "AdminLowStock_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every variant with fewer pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LowStockList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminLowStock"]
+      }
+    },
+    "/api/admin/stock/changes": {
+      "post": {
+        "operationId": "AdminStock_change",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "reason": { "type": "string", "enum": ["received", "damaged"] },
+                      "lines": {
+                        "minItems": 1,
+                        "maxItems": 5000,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "variantId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "pieces": { "type": "integer", "minimum": 1, "maximum": 1000000 }
+                          },
+                          "required": ["variantId", "pieces"]
+                        }
+                      }
+                    },
+                    "required": ["reason", "lines"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "reason": { "type": "string", "enum": ["counted"] },
+                      "lines": {
+                        "minItems": 1,
+                        "maxItems": 5000,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "variantId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "pieces": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                            "seen": { "type": "integer", "minimum": 0, "maximum": 1000000 }
+                          },
+                          "required": ["variantId", "pieces", "seen"]
+                        }
+                      }
+                    },
+                    "required": ["reason", "lines"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StockLines" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminStock"]
+      }
+    },
+    "/api/admin/stock/low-levels": {
+      "put": {
+        "operationId": "AdminStock_setLowLevels",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lines": {
+                    "minItems": 1,
+                    "maxItems": 5000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "variantId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "lowLevel": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                        "seen": { "type": "integer", "minimum": 0, "maximum": 1000000 }
+                      },
+                      "required": ["variantId", "lowLevel", "seen"]
+                    }
+                  }
+                },
+                "required": ["lines"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The variants that were sent, with their new low level. No piece moves, so the history gets no line. `seen` is the low level that was on the screen.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StockLines" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminStock"]
+      }
+    },
+    "/api/admin/stock/{variantId}/history": {
+      "get": {
+        "operationId": "AdminStock_history",
+        "parameters": [
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What happened to the stock of one variant.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StockHistory" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminStock"]
+      }
     }
   },
   "info": { "title": "ZiwiShop API", "description": "", "version": "0.2.0", "contact": {} },
@@ -821,7 +1353,7 @@
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           },
           "products": {
-            "description": "The newest first.",
+            "description": "The one that was first shown last comes first.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/ShopListedProduct" }
           },
@@ -834,14 +1366,52 @@
         },
         "required": ["page", "size", "total", "mainLanguage", "products", "inMainLanguage"]
       },
+      "ShopPicture": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "example": "/api/shop/pictures/019b5f0c-7d3e-7c11-9a55-2f6d1b0c8e42",
+            "description": "Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`."
+          },
+          "width": {
+            "type": "integer",
+            "example": 4000,
+            "description": "Of the picture as it was sent, the right way up."
+          },
+          "height": { "type": "integer", "example": 6000 },
+          "text": {
+            "type": "string",
+            "example": "Merino crew-neck – Navy",
+            "description": "What it shows. Where staff wrote nothing in the language asked for: the names of the product and the colour."
+          }
+        },
+        "required": ["path", "width", "height", "text"]
+      },
       "ShopVariant": {
         "type": "object",
         "properties": {
-          "size": { "type": "string", "example": "M" },
+          "size": {
+            "type": "string",
+            "example": "M",
+            "description": "The name of its size in the language asked for: its own there, or the one that all languages share."
+          },
           "code": { "type": "string", "example": "CREW-NAVY-M" },
-          "price": { "$ref": "#/components/schemas/Money" }
+          "price": { "$ref": "#/components/schemas/Money" },
+          "soldOut": {
+            "type": "boolean",
+            "description": "True: nobody can buy it now. How many pieces there are is not said."
+          }
         },
-        "required": ["size", "code", "price"]
+        "required": ["size", "code", "price", "soldOut"]
+      },
+      "ShopModel": {
+        "type": "object",
+        "properties": {
+          "height": { "type": "integer", "example": 178, "description": "In centimetres." },
+          "size": { "type": "string", "example": "S", "description": "The size that the model wears." }
+        },
+        "required": ["height", "size"]
       },
       "ShopColour": {
         "type": "object",
@@ -856,13 +1426,57 @@
             "type": "boolean",
             "description": "False: the variants differ in price, so a page writes \"from\"."
           },
+          "pictures": {
+            "description": "In the order of staff. There is always one.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopPicture" }
+          },
           "variants": {
             "description": "From the smallest size to the largest.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/ShopVariant" }
+          },
+          "model": {
+            "nullable": true,
+            "description": "Who wears this colour in its pictures. Null: not known.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/ShopModel" }]
           }
         },
-        "required": ["address", "name", "lowestPrice", "samePrice", "variants"]
+        "required": ["address", "name", "lowestPrice", "samePrice", "pictures", "variants", "model"]
+      },
+      "Fit": { "type": "string", "enum": ["slim", "regular", "relaxed"] },
+      "ShopShare": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "wool" },
+          "percent": { "type": "integer", "example": 80, "description": "All shares of one list together make 100." }
+        },
+        "required": ["name", "percent"]
+      },
+      "ShopFacts": {
+        "type": "object",
+        "properties": {
+          "fit": { "nullable": true, "allOf": [{ "$ref": "#/components/schemas/Fit" }] },
+          "fabric": {
+            "description": "What it is made of, the biggest share first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopShare" }
+          },
+          "lining": {
+            "description": "The same of its main lining.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopShare" }
+          },
+          "care": { "type": "string", "nullable": true, "example": "Wash by hand." },
+          "origin": {
+            "type": "string",
+            "nullable": true,
+            "example": "Portugal",
+            "description": "The country where it was made."
+          }
+        },
+        "required": ["fit", "fabric", "lining", "care", "origin"]
       },
       "ColourLink": {
         "type": "object",
@@ -871,6 +1485,32 @@
           "name": { "type": "string", "example": "Navy" }
         },
         "required": ["address", "name"]
+      },
+      "MeasuredSize": {
+        "type": "object",
+        "properties": {
+          "size": { "type": "string", "example": "M" },
+          "millimetres": {
+            "type": "array",
+            "items": { "type": "integer", "nullable": true },
+            "example": [545, null],
+            "description": "One for each measure, in their order, in whole millimetres. Null: nobody has measured it."
+          }
+        },
+        "required": ["size", "millimetres"]
+      },
+      "ShopSizeGuide": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Knitwear" },
+          "measures": { "example": ["Chest width", "Length"], "type": "array", "items": { "type": "string" } },
+          "sizes": {
+            "description": "From the smallest to the largest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MeasuredSize" }
+          }
+        },
+        "required": ["name", "measures", "sizes"]
       },
       "ShopProduct": {
         "type": "object",
@@ -881,7 +1521,14 @@
             "description": "The colour at the address asked for.",
             "allOf": [{ "$ref": "#/components/schemas/ShopColour" }]
           },
+          "facts": { "$ref": "#/components/schemas/ShopFacts" },
           "otherColours": { "type": "array", "items": { "$ref": "#/components/schemas/ColourLink" } },
+          "sizeGuide": {
+            "nullable": true,
+            "description": "The measures of the garment, for the sizes that it has here. Null: there are none.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/ShopSizeGuide" }]
+          },
           "mainLanguage": {
             "description": "The language whose text must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
@@ -893,7 +1540,39 @@
             "items": { "type": "string" }
           }
         },
-        "required": ["name", "description", "colour", "otherColours", "mainLanguage", "inMainLanguage"]
+        "required": [
+          "name",
+          "description",
+          "colour",
+          "facts",
+          "otherColours",
+          "sizeGuide",
+          "mainLanguage",
+          "inMainLanguage"
+        ]
+      },
+      "SoldColour": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "merino-crew-neck-navy" },
+          "countries": {
+            "type": "array",
+            "description": "The countries that sell it.",
+            "items": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          }
+        },
+        "required": ["address", "countries"]
+      },
+      "ShopAddresses": {
+        "type": "object",
+        "properties": {
+          "colours": {
+            "description": "Every colour that a country sells, each once.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SoldColour" }
+          }
+        },
+        "required": ["colours"]
       },
       "ProductState": {
         "type": "string",
@@ -911,7 +1590,7 @@
       },
       "ColourNeed": {
         "type": "string",
-        "enum": ["size-for-sale"],
+        "enum": ["size-for-sale", "picture"],
         "description": "What the shop needs before it can show this colour. A size for sale has a price today."
       },
       "ColourText": {
@@ -1038,6 +1717,40 @@
         },
         "required": ["id", "sizeId", "code", "prices", "forSale"]
       },
+      "Model": {
+        "type": "object",
+        "properties": {
+          "height": { "type": "integer", "example": 178, "description": "In centimetres." },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The size that the model wears, from the shared list."
+          }
+        },
+        "required": ["height", "sizeId"]
+      },
+      "PictureText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "text": { "type": "string", "nullable": true, "example": "From behind" }
+        },
+        "required": ["language", "text"]
+      },
+      "ColourPicture": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "width": { "type": "integer", "example": 4000 },
+          "height": { "type": "integer", "example": 6000 },
+          "texts": {
+            "description": "What it shows. One for each language, also where it is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PictureText" }
+          }
+        },
+        "required": ["id", "width", "height", "texts"]
+      },
       "Colour": {
         "type": "object",
         "properties": {
@@ -1056,9 +1769,77 @@
             "description": "From the smallest size to the largest.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/Variant" }
+          },
+          "model": {
+            "nullable": true,
+            "description": "Who wears this colour in its pictures. Null: not known.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Model" }]
+          },
+          "pictures": {
+            "description": "In the order in which the shop shows them. Each comes and goes with a route of its own.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ColourPicture" }
           }
         },
-        "required": ["id", "missing", "texts", "variants"]
+        "required": ["id", "missing", "texts", "variants", "model", "pictures"]
+      },
+      "Share": {
+        "type": "object",
+        "properties": {
+          "fibre": { "type": "string", "example": "wool", "description": "A code from `GET /api/admin/facts`." },
+          "percent": { "type": "integer", "example": 80, "description": "All shares of one list together make 100." }
+        },
+        "required": ["fibre", "percent"]
+      },
+      "CareText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "text": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "text"]
+      },
+      "AdminFacts": {
+        "type": "object",
+        "properties": {
+          "fit": { "nullable": true, "allOf": [{ "$ref": "#/components/schemas/Fit" }] },
+          "fabric": {
+            "description": "What it is made of, the biggest share first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Share" }
+          },
+          "lining": {
+            "description": "The same of its main lining.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Share" }
+          },
+          "care": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CareText" }
+          },
+          "origin": {
+            "type": "string",
+            "nullable": true,
+            "example": "PT",
+            "description": "The country where it was made: a code from `GET /api/admin/facts`."
+          }
+        },
+        "required": ["fit", "fabric", "lining", "care", "origin"]
+      },
+      "StockLine": {
+        "type": "object",
+        "properties": {
+          "variantId": { "type": "string", "format": "uuid" },
+          "pieces": { "type": "integer", "example": 5, "description": "How many pieces of it are there. 0: none." },
+          "lowLevel": {
+            "type": "integer",
+            "example": 2,
+            "description": "With fewer pieces than this, the variant is low. 0: it never is."
+          }
+        },
+        "required": ["variantId", "pieces", "lowLevel"]
       },
       "AdminProduct": {
         "type": "object",
@@ -1083,10 +1864,22 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Colour" }
           },
+          "facts": { "$ref": "#/components/schemas/AdminFacts" },
+          "sizeGuideId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Null: it names no size guide."
+          },
           "categories": {
             "description": "The ids of the categories that staff put it in. It is under those above them as well.",
             "type": "array",
             "items": { "type": "string", "format": "uuid" }
+          },
+          "stock": {
+            "description": "The pieces of each variant above. They change with a route of their own, never with a save.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StockLine" }
           },
           "currencies": {
             "type": "array",
@@ -1098,7 +1891,27 @@
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           }
         },
-        "required": ["id", "version", "state", "texts", "colours", "categories", "currencies", "mainLanguage"]
+        "required": [
+          "id",
+          "version",
+          "state",
+          "texts",
+          "colours",
+          "facts",
+          "sizeGuideId",
+          "categories",
+          "stock",
+          "currencies",
+          "mainLanguage"
+        ]
+      },
+      "SizeText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name"]
       },
       "Size": {
         "type": "object",
@@ -1107,11 +1920,20 @@
           "version": {
             "type": "integer",
             "example": 1,
-            "description": "Goes up when a save changes its name or its place. A save sends back the one it opened."
+            "description": "Goes up when a save changes its names or its place. A save sends back the one it opened."
           },
-          "name": { "type": "string", "example": "M" }
+          "name": {
+            "type": "string",
+            "example": "M",
+            "description": "It holds in each language in which the size has no other."
+          },
+          "texts": {
+            "description": "One for each language, also where the size has no name of its own there.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SizeText" }
+          }
         },
-        "required": ["id", "version", "name"]
+        "required": ["id", "version", "name", "texts"]
       },
       "SizeList": {
         "type": "object",
@@ -1175,6 +1997,85 @@
         },
         "required": ["categories", "mainLanguage"]
       },
+      "SizeGuideText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name"]
+      },
+      "Measurement": {
+        "type": "object",
+        "properties": {
+          "sizeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A size in the list that all products share."
+          },
+          "millimetres": {
+            "type": "integer",
+            "nullable": true,
+            "example": 545,
+            "description": "Whole millimetres: 545 is 54.5 cm. Null: nobody has measured it."
+          }
+        },
+        "required": ["sizeId", "millimetres"]
+      },
+      "Measure": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SizeGuideText" }
+          },
+          "measurements": {
+            "description": "From the smallest size to the largest. Every measure of a guide has the same sizes.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measurement" }
+          }
+        },
+        "required": ["id", "texts", "measurements"]
+      },
+      "SizeGuide": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "integer",
+            "example": 1,
+            "description": "Goes up with each save. A save sends back the one it opened."
+          },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SizeGuideText" }
+          },
+          "measures": {
+            "description": "In the order in which the shop shows them.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measure" }
+          }
+        },
+        "required": ["id", "version", "texts", "measures"]
+      },
+      "SizeGuideList": {
+        "type": "object",
+        "properties": {
+          "sizeGuides": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SizeGuide" }
+          },
+          "mainLanguage": {
+            "description": "The language in which each name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          }
+        },
+        "required": ["sizeGuides", "mainLanguage"]
+      },
       "AdminPicture": {
         "type": "object",
         "properties": {
@@ -1183,6 +2084,124 @@
           "height": { "type": "integer", "example": 6000 }
         },
         "required": ["id", "width", "height"]
+      },
+      "ChoiceName": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "example": "wool" }
+        },
+        "required": ["language", "name"]
+      },
+      "Choice": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string", "example": "wool" },
+          "names": {
+            "description": "One for each language.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChoiceName" }
+          }
+        },
+        "required": ["code", "names"]
+      },
+      "FactChoices": {
+        "type": "object",
+        "properties": {
+          "fibres": {
+            "description": "The fibres that a label may name.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Choice" }
+          },
+          "countries": {
+            "description": "Every country, by its two letters.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Choice" }
+          }
+        },
+        "required": ["fibres", "countries"]
+      },
+      "LowStockVariant": {
+        "type": "object",
+        "properties": {
+          "variantId": { "type": "string", "format": "uuid" },
+          "pieces": { "type": "integer", "example": 5, "description": "How many pieces of it are there. 0: none." },
+          "lowLevel": {
+            "type": "integer",
+            "example": 2,
+            "description": "With fewer pieces than this, the variant is low. 0: it never is."
+          },
+          "productId": { "type": "string", "format": "uuid" },
+          "productTexts": {
+            "description": "The name of its product, one for each language.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ColourText" }
+          },
+          "colourTexts": {
+            "description": "The name of its colour, one for each language.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ColourText" }
+          },
+          "size": { "type": "string", "example": "M" },
+          "code": { "type": "string", "example": "CREW-NAVY-M" }
+        },
+        "required": ["variantId", "pieces", "lowLevel", "productId", "productTexts", "colourTexts", "size", "code"]
+      },
+      "LowStockList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most variants on a page." },
+          "total": {
+            "type": "integer",
+            "example": 60,
+            "description": "The variants on all pages together. 0: nothing is low."
+          },
+          "mainLanguage": {
+            "description": "The language whose name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "variants": {
+            "description": "The fewest pieces first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LowStockVariant" }
+          }
+        },
+        "required": ["page", "size", "total", "mainLanguage", "variants"]
+      },
+      "StockLines": {
+        "type": "object",
+        "properties": { "lines": { "type": "array", "items": { "$ref": "#/components/schemas/StockLine" } } },
+        "required": ["lines"]
+      },
+      "StockReason": { "type": "string", "enum": ["received", "damaged", "counted", "imported"] },
+      "StockHistoryLine": {
+        "type": "object",
+        "properties": {
+          "moment": { "type": "string", "format": "date-time" },
+          "reason": { "allOf": [{ "$ref": "#/components/schemas/StockReason" }] },
+          "change": {
+            "type": "integer",
+            "example": -2,
+            "description": "How many more, or with a minus how many fewer. Never 0."
+          },
+          "piecesAfter": { "type": "integer", "example": 3, "description": "How many pieces there were after it." }
+        },
+        "required": ["moment", "reason", "change", "piecesAfter"]
+      },
+      "StockHistory": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most lines on a page." },
+          "total": { "type": "integer", "example": 60, "description": "The lines on all pages together." },
+          "lines": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StockHistoryLine" }
+          }
+        },
+        "required": ["page", "size", "total", "lines"]
       },
       "FieldCode": {
         "type": "string",
@@ -1194,8 +2213,10 @@
           "too-large",
           "too-long",
           "taken",
+          "not-100-percent",
           "changed",
           "not-a-picture",
+          "not-enough",
           "not-valid"
         ]
       },
