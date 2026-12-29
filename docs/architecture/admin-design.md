@@ -45,7 +45,7 @@ of it. A page that is reached from another one, such as one product, has no entr
    `productsQuery.ts`, `productsFileQuery.ts`, `productQuery.ts`, `picturesQuery.ts`, `categoriesQuery.ts`, `sizeGuidesQuery.ts`, `sizesQuery.ts`,
    `factsQuery.ts`, `stockQuery.ts`, `lowStockQuery.ts`.
 4. Every question and every save goes through the contract client and `src/lib/api.ts`. After five seconds without an answer
-   it ends. A picture and a file with products get sixty.
+   it ends. A picture on its way gets sixty, the download of all products ten minutes.
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
    After a save it keeps what the API answered, and forgets the list that names the same thing. So nobody sees an old name
    there.

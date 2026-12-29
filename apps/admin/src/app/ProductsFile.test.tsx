@@ -101,12 +101,12 @@ describe.each(Object.keys(languages) as Language[])('the file with all products 
   })
 })
 
-test('the file with all products has a minute, not five seconds', async () => {
+test('the file with all products has ten minutes, not five seconds', async () => {
   const timeout = vi.spyOn(AbortSignal, 'timeout')
   askFile.mockImplementation(() => Promise.resolve(csv()))
   render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products'] }))} />)
   fireEvent.click(await screen.findByRole('button', { name: languages.en.texts.ProductsFile.download }))
 
   await vi.waitFor(() => expect(askFile).toHaveBeenCalled())
-  expect(timeout).toHaveBeenLastCalledWith(60_000)
+  expect(timeout).toHaveBeenLastCalledWith(600_000)
 })

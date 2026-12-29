@@ -1,6 +1,6 @@
 import { mutationOptions } from '@tanstack/react-query'
 import { adminProductsFileDownload } from '@ziwishop/api-client'
-import { answerWithin, api, FILE_WITHIN_MS } from '../lib/api'
+import { answerWithin, api, DOWNLOAD_WITHIN_MS } from '../lib/api'
 import type { Language } from './languages'
 
 /**
@@ -13,7 +13,7 @@ export const productsDownload = mutationOptions({
       client: api,
       query: { language },
       parseAs: 'blob',
-      signal: answerWithin(undefined, FILE_WITHIN_MS),
+      signal: answerWithin(undefined, DOWNLOAD_WITHIN_MS),
       throwOnError: true,
     })
     // A page from another program on that address is no file with products.

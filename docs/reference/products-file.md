@@ -47,6 +47,9 @@ there `colour` is empty too. Such a row names no variant, only its product and i
   each text. It stands there for three reasons: the text begins with `=`, `+`, `-`, `@`, a tab or a line break, and could
   run as a formula; Excel would take it for a number or a day, such as the size `10-12`, the code `007` or `MARS-10`, and
   write `10-déc` back; or it begins with a `'` itself.
+- **That holds while the file has the separator that the computer expects.** Where it has the other one, everything stands in
+  one column or is cut at a wrong place, and a text such as `Navy;=1+1;x` then runs as a formula. A program that finds the
+  separator by itself can read `59,500` as 59500. So the admin says after a download what to look at.
 - It is written while it is sent, 50 products at a time, so it never stands whole in the memory. Each product that was
   there at the start is in it once. What is saved meanwhile may be in it or not. When the database fails in the middle the
   connection is cut, so a browser never takes half a file for a whole one.
