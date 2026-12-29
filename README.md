@@ -1,82 +1,150 @@
-# ZiwiShop
+# ZIWI
 
-The online clothes shop **ZIWI** and its admin. It replaces the old practice project `ZiwiShop-ecommerce`.
+[![The check on main](https://github.com/mohamedzhioua/ziwishop/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/mohamedzhioua/ziwishop/actions/workflows/verify.yml)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-| Part                                                 | What it is                                        | Built with                             |
-| ---------------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
-| [apps/api](apps/api/README.md)                       | The rules: prices, stock, orders                  | NestJS on Fastify                      |
-| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                               | Next.js, Tailwind CSS                  |
-| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                          | Vite, React, TanStack Router and Query |
-| [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |
+An online clothes shop with its admin, for three countries and three languages. AI agents build it in the open, under the
+direction of one person. The requests, plans, decisions and proofs are files in this repository, so you can follow how it is
+made.
 
-Today **one product travels the whole way**: one command writes it into the database, the API serves it, and the shop shows
-it on its own page with its pictures, to buyers in Tunisia, France and the United Kingdom, each in Arabic, French and
-English. A size that is sold out stands there struck through. In the admin staff make categories, collections and size
-guides, add a product, change its texts, its categories, its collections, its size guide, its fabric, fit and care, its
-colours, the pictures of each, and its sizes with a code and a price in each currency, and show it in the shop or hide it.
-They say how many pieces came in, were damaged or were counted, and see the history of each size. They download all products
-as a file for a spreadsheet, and bring the changed file back in. They write the bar on top of the shop for each country. The
-shop has a menu, and a page for each category, for each collection and for what is new. Nobody can buy yet, and there is no
-sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
+> [!WARNING]
+> Not finished. Nobody can buy yet and there is no sign-in, so do not put it on the internet: whoever reaches the admin can
+> change products and prices.
+
+| English, prices in pounds                                                                                                                                    | Arabic, prices in dinars                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| ![Product page of a wool coat in English with the price in pounds: size L is chosen, size S is struck through as sold out](docs/images/shop-product-en.webp) | ![The same product page in Arabic, laid out from right to left, with the price in Tunisian dinars](docs/images/shop-product-ar.webp) |
+
+| Admin: a price in each currency                                                                                                              | Admin in French: a count against an old number is refused                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Admin in English: the sizes S to XL of a coat, each with its code and a price in dinars, euros and pounds](docs/images/admin-product.webp) | ![Admin in French: a count of 11 pieces is refused because there are 16 by now, and nothing was saved](docs/images/admin-stock-refused.webp) |
+
+The coat is a sample, and its photograph is a stand-in from Unsplash. "Search" and "Bag" are only words so
+far.
+
+## What works, and what comes
+
+| Step                  | What it holds                                                      | State                   |
+| --------------------- | ------------------------------------------------------------------ | ----------------------- |
+| 0. Foundation         | Three apps, one contract between them, the checks, three languages | Released, `v0.1.0`      |
+| 1. First product      | From the database to the shop and the admin                        | Released, `v0.2.0`      |
+| 2. Products and stock | Sizes, colours, pictures, stock, categories, size guides           | Built, not released yet |
+| 3. Buying             | A bag, and buying without an account                               | Planned                 |
+| 4. Online payment     | One payment company                                                | Planned                 |
+| 5. After the sale     | Sending and returns                                                | Planned                 |
+| 6. Find and sell      | Search, filters, offers                                            | Planned                 |
+| 7. Safe to open       | Sign-in, staff roles, our own server                               | Planned                 |
+
+Each step ends with a test that can fail: [the roadmap](work/ROADMAP.md) names it.
+
+What already works:
+
+- **A price in each currency.** Tunisia, France and the United Kingdom each have their own prices, kept as whole numbers of
+  the smallest coin (pence, cents, millimes), so nothing is rounded.
+- **Stock with a history.** One statement in the database changes the number and writes down why. If the stock changed while
+  you were counting, your count is refused and you are asked to check it.
+- **Arabic, French and English everywhere,** in the shop and in the admin. Arabic turns the whole page around.
+- **A menu that staff make.** It comes from the categories, and an entry stands there only when it leads to something that is
+  sold in that country.
+- **All products as a file.** Staff change it in a spreadsheet and bring it back. First they see what it would change, then
+  all of it is saved or nothing.
+
+![The product page on a phone in Arabic, French and English, with prices in dinars, euros and pounds](docs/images/shop-phone.webp)
+
+## How it is built with AI agents
+
+One person decides what is built and why. The agents are Claude models in Claude Code; the last line of almost every commit
+names the one that helped. They write the plans, the code, the tests and these pages.
+
+```mermaid
+flowchart LR
+  A[A request,<br>word for word] --> B[A plan with<br>'done means' lines]
+  B --> C{The owner's yes,<br>with its date}
+  C --> D[Small slices,<br>side by side]
+  D --> E[Fresh agents read<br>what they did not write]
+  E --> F[One check, here<br>and on GitHub]
+  F --> G[main]
+```
+
+1. **A plan before code.** Big work is [a plan](work/README.md) that says when it is done. Nothing of it is built before the
+   owner's yes stands in it. One yes may cover several plans: that of 26 December 2026 was given for steps 1 to 7, each to
+   be built only after another agent has reviewed its plan. So far it stands in plans 1 and 2.
+2. **Small slices, side by side.** [Several agents build at once](.agents/skills/build-next/SKILL.md), each in its own
+   working copy. The rule is: the test comes first, and is seen failing.
+3. **Fresh readers.** An agent that built none of it reads the change and looks for what is wrong. What is true gets
+   repaired, or becomes a ticket when it can wait. For the first product two readers came before the merge and [two after
+   it](https://github.com/mohamedzhioua/ziwishop/pull/2).
+4. **Limits in code.** In Claude Code, [a guard](scripts/guard.mjs) stops forced pushes, skipped git hooks, releases and
+   secret files, and asks before every push. It has [tests of its own](scripts/test/guard.test.mjs).
+5. **Memory in files.** [Decisions](docs/adr/README.md) say why, and [the handoff](work/HANDOFF.md) says where the last
+   session stopped. So the next agent starts from the repository and not from a chat.
+
+**See one from beginning to end:** the first product. [The plan](work/plans/done/01-first-product.md) with the request, the
+yes, the slices and the proof; [the
+repairs](https://github.com/mohamedzhioua/ziwishop/commit/ddf314efe5846688ad7c57807b1240d06b057d74) after the readers; [the
+pull request](https://github.com/mohamedzhioua/ziwishop/pull/1); and
+[the release](https://github.com/mohamedzhioua/ziwishop/releases/tag/v0.2.0).
+
+**What this does not claim.** The readers are agents too: no second person has reviewed the code. Agents merge their own
+pull requests once the check is green, because the owner allowed it. On 30 December 2026 that check ran 1,737 tests of the
+product, 598 of them in the API on a real PostgreSQL. No person has used the admin yet. Nobody has tried the shop on Safari, Firefox, a real phone or with a
+screen reader yet, and nobody who reads Arabic or French every day has checked the texts.
 
 ## Start
 
-Needs Node 24.15 (or a later 24), pnpm 12, Docker Desktop for the database, and Chrome or Edge for one of the tests.
+You need Node 24.15 (or a later 24), pnpm 12 (`corepack enable` brings it) and Docker. On Windows use PowerShell or Git
+Bash.
+
+This fetches the project, starts PostgreSQL 18 for your machine only, builds the tables and writes a first product:
 
 ```sh
+git clone https://github.com/mohamedzhioua/ziwishop.git
+cd ziwishop
 pnpm install
-pnpm run hooks      # once: installs the git hooks
-pnpm verify         # the one check: it passes or fails
-```
-
-Copy `apps/api/.env.example` to `apps/api/.env` once. Without it the API answers no web page, and the admin says "Not
-reachable".
-
-Start the database, then the parts, each in its own terminal:
-
-```sh
-docker compose up --detach --wait            # PostgreSQL 18 at 127.0.0.1:5435, for this machine only
-pnpm --filter @ziwishop/api run dev          # http://127.0.0.1:3001/api/health/live
-pnpm --filter @ziwishop/storefront run dev   # http://localhost:3000
-pnpm --filter @ziwishop/admin run dev        # http://localhost:5173
-```
-
-The database starts empty. Two commands build its tables and write the first product:
-
-```sh
+cp apps/api/.env.example apps/api/.env
+docker compose up --detach --wait
 pnpm --filter @ziwishop/api run database:migrate
 pnpm --filter @ziwishop/api run database:fill
 ```
 
-They use the database of this repository. For another one the first command takes its address behind `--db`, the second reads
-`DATABASE_URL`.
+Then start each part in its own terminal:
 
-Then look at <http://localhost:3000/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin.
+```sh
+pnpm --filter @ziwishop/api run dev
+pnpm --filter @ziwishop/storefront run dev
+pnpm --filter @ziwishop/admin run dev
+```
 
-`docker compose stop` stops the database and keeps what is in it.
+- The API: <http://127.0.0.1:3001/api/health/live>
+- The shop: <http://localhost:3000>
+- The admin: <http://localhost:5173>
 
-The admin has no sign-in yet. Do not put it on the internet.
+Look at <http://localhost:3000/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin. The page shows a plain
+colour where the pictures above show a photograph: add your own in the admin.
 
-## Asking for work
+`pnpm verify` is the one check. Without the database it leaves out the database tests and says so; with it, one test also
+needs Chrome or Edge. `docker compose stop` stops the database and keeps what is in it.
 
-Say what you want in your own words. Small work becomes a ticket. Big work becomes a plan in `work/plans/active/`, and it
-waits for the owner's yes, which stands with its date after `Approved:`. [How work moves](work/README.md) has the rest.
+## The parts
+
+| Part                                                 | What it is                                        | Built with                             |
+| ---------------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
+| [apps/api](apps/api/README.md)                       | The rules: products, prices, stock; later orders  | NestJS on Fastify, Prisma, PostgreSQL  |
+| [apps/storefront](apps/storefront/README.md)         | The shop buyers see                               | Next.js, Tailwind CSS                  |
+| [apps/admin](apps/admin/README.md)                   | Where staff run the shop                          | Vite, React, TanStack Router and Query |
+| [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |
+
+The rules live in the API alone, so each is written once and both fronts follow it. [Four
+drawings](docs/architecture/c4-model.md) show how the parts talk to each other.
 
 ## Where to read
 
 - [docs/](docs/README.md): one table, from a question to the page that answers it.
 - [work/](work/README.md): what is asked, planned and done.
-- [AGENTS.md](AGENTS.md): how AI agents work here. Codex reads it, and Claude Code reads it through `CLAUDE.md`.
+- [AGENTS.md](AGENTS.md): the rules for every agent that works here.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to help. [SECURITY.md](SECURITY.md): how to report a security problem.
 
-## What the git hooks do
+## Licence
 
-| When            | What runs                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------- |
-| Before a commit | The two generated pages are written; then style, docs' text, secrets, docs and work are checked |
-| On the message  | Its form, such as `feat(api): ...`                                                              |
-| Before a push   | `pnpm verify`, then a look for unused code, then a look for known holes in the packages         |
-
-## Sample photographs
-
-The photographs in `apps/storefront/public/sample/` are from Unsplash; their makers are named in
-`apps/storefront/public/sample/credits.md`. They are stand-ins.
+[MIT](LICENSE) for our own code and texts. The sample photograph and the skills copied from the makers of our tools
+[keep their own terms](THIRD_PARTY_NOTICES.md).

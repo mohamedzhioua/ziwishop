@@ -13,6 +13,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 ## Being built
 
 - Plan [02: Products and stock](plans/active/02-products-and-stock.md)
+- Ticket [005: the licence, and a front page that explains the repository](tickets/in-progress/005-front-page.md)
 
 ## Not started
 
