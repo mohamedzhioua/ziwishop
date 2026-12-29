@@ -79,6 +79,16 @@ const COLUMNS: Column[] = [
   ['model_size', ({ colour }) => textCell(colour?.modelSize?.name)],
 ]
 
+/** Every column that a file may have, in their order. */
+export const COLUMN_NAMES = COLUMNS.map(([name]) => name)
+
+/** The parts of such a cell. */
+export const partsOf = (cell: string) =>
+  cell
+    .split(BETWEEN.trim())
+    .map((part) => part.trim())
+    .filter((part) => part !== '')
+
 const textOf = ({ texts }: ProductInFile, language: Language) => texts.find((text) => text.language === language)
 
 const addressesOf = ({ categories }: ProductInFile) =>
@@ -118,6 +128,18 @@ function priceCell(amount: number | undefined, currency: Currency, decimal: stri
   return digits.slice(0, -behind) + decimal + digits.slice(-behind)
 }
 
+/**
+ * The same back: `59.5` are 59500 millimes. A spreadsheet takes away zeros at the end. Undefined: it cannot be read. A sign for
+ * thousands is never guessed at: with `,` between the cells a comma in a price can be nothing else, and so can too many digits
+ * behind the sign.
+ */
+export function amountFrom(price: string, currency: Currency, separator: string): number | undefined {
+  const [, whole, behind = ''] = (separator === ',' ? /^(\d+)(?:\.(\d+))?$/ : /^(\d+)(?:[.,](\d+))?$/).exec(price) ?? []
+  const digits = decimals.get(currency)!
+  if (whole === undefined || behind.length > digits) return undefined
+  return Number(whole + behind.padEnd(digits, '0'))
+}
+
 /** What a spreadsheet runs when a cell begins with it, and the mark itself: so the import can take one away from every text. */
 const RUNS = /^[=+\-@\t\r\n']/
 
@@ -142,6 +164,9 @@ export function textCell(text: string | null | undefined): string {
   if (!text) return ''
   return RUNS.test(text) || looksLikeNumber(text) ? `'${text}` : text
 }
+
+/** What a cell of a file says: without the one mark that may stand in front, and with the line breaks of the shop. */
+export const textFrom = (cell: string): string => cell.replace(/^'/, '').replaceAll('\r\n', '\n').trim()
 
 function looksLikeNumber(text: string): boolean {
   if (!/\p{Nd}/u.test(text) || PLAIN_NUMBER.test(text)) return false

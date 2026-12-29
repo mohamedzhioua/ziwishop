@@ -20,6 +20,7 @@ import { PicturesRepository } from './pictures.repository.js'
 import { PicturesService } from './pictures.service.js'
 import { ProductsFileRepository } from './products-file.repository.js'
 import { ProductsFileService } from './products-file.service.js'
+import { ProductsImportService } from './products-import.service.js'
 import { ShopAddressesController } from './shop-addresses.controller.js'
 import { ShopPicturesController } from './shop-pictures.controller.js'
 import { ShopProductsController } from './shop-products.controller.js'
@@ -53,6 +54,7 @@ import { SizeGuidesService } from './size-guides.service.js'
     PictureStore,
     ProductsFileRepository,
     ProductsFileService,
+    ProductsImportService,
     SizeGuidesRepository,
     SizeGuidesService,
   ],

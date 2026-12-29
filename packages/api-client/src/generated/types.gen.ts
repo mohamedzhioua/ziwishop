@@ -483,6 +483,50 @@ export type AdminProduct = {
   mainLanguage: Language
 }
 
+export type FieldCode =
+  | 'missing'
+  | 'unknown'
+  | 'not-a-whole-number'
+  | 'too-small'
+  | 'too-large'
+  | 'too-long'
+  | 'taken'
+  | 'not-100-percent'
+  | 'changed'
+  | 'not-a-picture'
+  | 'not-utf-8'
+  | 'not-enough'
+  | 'differs'
+  | 'not-valid'
+
+export type WrongField = {
+  /**
+   * The name of a parameter, or the JSON Pointer to a value in the body, such as `/colours/0/variants/3/code`.
+   */
+  field: string
+  code: FieldCode
+}
+
+export type ProductsImport = {
+  newProducts: number
+  /**
+   * Those of the new products count too.
+   */
+  newVariants: number
+  /**
+   * Products that were there and get another value, a new variant or another number of pieces.
+   */
+  changedProducts: number
+  /**
+   * Every fault. The field is a JSON Pointer to the row, as a spreadsheet counts it, and the column: `/4/price_GBP`. The head is row 1. `/variants/COAT-S/price_GBP` is a variant that no row names. With one fault nothing can be saved.
+   */
+  wrong: Array<WrongField>
+  /**
+   * Stands for this file and for the products that it names as they are now. A save sends it back.
+   */
+  seen: string
+}
+
 export type SizeText = {
   language: Language
   name: string | null
@@ -708,28 +752,6 @@ export type StockHistory = {
    * The newest first.
    */
   lines: Array<StockHistoryLine>
-}
-
-export type FieldCode =
-  | 'missing'
-  | 'unknown'
-  | 'not-a-whole-number'
-  | 'too-small'
-  | 'too-large'
-  | 'too-long'
-  | 'taken'
-  | 'not-100-percent'
-  | 'changed'
-  | 'not-a-picture'
-  | 'not-enough'
-  | 'not-valid'
-
-export type WrongField = {
-  /**
-   * The name of a parameter, or the JSON Pointer to a value in the body, such as `/colours/0/variants/3/code`.
-   */
-  field: string
-  code: FieldCode
 }
 
 export type ProblemDetails = {
@@ -1155,6 +1177,64 @@ export type AdminProductsFileDownloadResponses = {
 
 export type AdminProductsFileDownloadResponse =
   AdminProductsFileDownloadResponses[keyof AdminProductsFileDownloadResponses]
+
+export type AdminProductsFileSaveData = {
+  /**
+   * The file itself, in UTF-8: at most 20 MB.
+   */
+  body: Blob | File
+  path?: never
+  query: {
+    seen: string
+  }
+  url: '/api/admin/products/file'
+}
+
+export type AdminProductsFileSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsFileSaveError = AdminProductsFileSaveErrors[keyof AdminProductsFileSaveErrors]
+
+export type AdminProductsFileSaveResponses = {
+  /**
+   * What this file has changed: all of it. With one fault, or when `seen` is not so any more, nothing is saved (409).
+   */
+  200: ProductsImport
+}
+
+export type AdminProductsFileSaveResponse = AdminProductsFileSaveResponses[keyof AdminProductsFileSaveResponses]
+
+export type AdminProductsFileLookData = {
+  /**
+   * The file itself, in UTF-8: at most 20 MB.
+   */
+  body: Blob | File
+  path?: never
+  query?: never
+  url: '/api/admin/products/file/look'
+}
+
+export type AdminProductsFileLookErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminProductsFileLookError = AdminProductsFileLookErrors[keyof AdminProductsFileLookErrors]
+
+export type AdminProductsFileLookResponses = {
+  /**
+   * What this file would change, and every fault in it. Nothing is saved. While another file is read: 503.
+   */
+  200: ProductsImport
+}
+
+export type AdminProductsFileLookResponse = AdminProductsFileLookResponses[keyof AdminProductsFileLookResponses]
 
 export type AdminSizesListData = {
   body?: never

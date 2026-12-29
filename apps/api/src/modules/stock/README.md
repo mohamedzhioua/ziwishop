@@ -10,7 +10,8 @@ Owns how many pieces of each variant lie at the stock place, the history of ever
 - `./stock.service.ts`: `addLines` gives new variants their stock line inside the transaction of the caller, `linesOf`
   says how many pieces there are, and `low` gives one page of the lines with fewer pieces than their low level.
   `canBeBought` says only which variants a buyer can have now: that is all the shop may know. `receive` lets the first
-  pieces come in with a product that the command fills in.
+  pieces come in with a product that the command fills in. `import` sets the numbers that a file with products brings.
+- `./pieces.ts`: the check of a number of pieces that staff type, here in a file.
 - `./answers.ts`: `StockLine`, a variant with its pieces and its low level, as the contract shows it.
 
 ## Rules for this part
@@ -33,7 +34,8 @@ Owns how many pieces of each variant lie at the stock place, the history of ever
 - `low` is told which variants to leave out, because only the catalogue knows what is for sale. It counts, sorts and cuts in
   the database.
 - There is one place. It is found here, and no route and no caller names it.
-- `imported` is on the list of reasons for the file with products. No route takes it yet.
+- **A file with products sets many numbers at once** (`import`, reason `imported`), inside the save of the catalogue. Each
+  only while the number that stands in the file is still there: pieces that were sold since then never come back.
 
 ## Check
 

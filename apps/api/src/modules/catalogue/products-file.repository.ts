@@ -1,10 +1,28 @@
 import { Injectable } from '@nestjs/common'
-import { Database } from '../../database/database.js'
+import { Database, type Transaction } from '../../database/database.js'
+import type { Place } from './products-import.js'
 
-/** Reads what the file with all products shows of the tables of this module. */
+/** Reads what the file with all products needs of the tables of this module. */
 @Injectable()
 export class ProductsFileRepository {
   constructor(private readonly database: Database) {}
+
+  /** Where each variant that has one of these codes stands, by its code. */
+  async placesOf(codes: string[], tx: Transaction): Promise<Map<string, Place>> {
+    const places = new Map<string, Place>()
+    // A question takes at most 65,535 values, and a very long one is slow to plan.
+    for (let from = 0; from < codes.length; from += 1_000) {
+      const part = codes.slice(from, from + 1_000)
+      const rows = await tx.orm.public.Variant.where((variant) => variant.code.in(part))
+        .select('id', 'code', 'colourId')
+        .include('colour', (colour) => colour.select('productId'))
+        .all()
+      // Prisma's types allow for no colour. The table does not.
+      for (const { id, code, colourId, colour } of rows)
+        places.set(code, { id, colourId, productId: colour!.productId })
+    }
+    return places
+  }
 
   /**
    * So many products with all that belongs to them, the newest first: those that are older than the one with this id. It goes

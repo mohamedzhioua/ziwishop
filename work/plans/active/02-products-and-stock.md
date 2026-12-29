@@ -48,7 +48,7 @@ categories and size guides, each text in three languages. The shop shows them th
       over and somebody has opened it once more, and a browser that had it up to five minutes longer. (decision 0027)
 - [ ] The bar on top is edited in the admin, for each country. (S3)
 - [ ] Names and texts are written once per language; a size may have a name in each. The admin shows what is missing. (D23)
-- [ ] Products go out to a file and come in from one, with a price in each currency. A file with a bad row changes nothing
+- [x] Products go out to a file and come in from one, with a price in each currency. A file with a bad row changes nothing
       and names the row. (D3)
 - [ ] What a rule refuses is said beside its field, in the reader's language. When somebody else saved the same thing
       meanwhile, the second save is refused, and what was typed stays on the page.
@@ -141,12 +141,11 @@ time do everything needed urself".
     text is there after a minute and one more visit; an empty one takes the bar away. Test: `S3-bar-on-top`.
 23. **Products go out to a file,** a row per variant, with `price_TND`, `_EUR`, `_GBP`, `pieces` and an empty `pieces_new`.
     Built. Done: a spreadsheet shows the Arabic, and no text runs as a formula. Test: `apps/api/test/export.test.ts`.
-24. **Products come in from a file** with these columns. First it says what would change, then it saves. For each product it
-    reads what is there now, puts the values of the file over it, and saves it through the function of the form, with the
-    version it read. A colour, a variant or a column that the file does not name stays as it is. Pieces change only through
-    `pieces_new`, and only while `pieces` still holds (reason `imported`). Done: an exported file that comes back unchanged
-    changes nothing; a variant without a price in one currency is named by its row; the time for 10,000 rows stands in the
-    log. Test: `D3-import-export`.
+24. **Products come in from a file** with these columns. Built. It first says what would change, then saves. For each product
+    it puts the values of the file over what is there now, and saves through the function of the form, with the version read.
+    A colour, a variant or a column that the file does not name stays as it is. Pieces change only through `pieces_new`,
+    while `pieces` still holds (reason `imported`). Done: an export that comes back unchanged changes nothing; a variant that
+    lacks a price in a currency is named by its row; the time for 10,000 rows is in the log. Test: `D3-import-export`.
 25. **The step's test, whole.** The browser test does all that the first line of "Done means" names. Then the person of
     open point 1 does it alone, and somebody writes down where they stop. What stopped them is repaired when it is part of
     this plan; anything else becomes a ticket.
@@ -193,7 +192,7 @@ pieces, for all three countries. Both are data, so another answer changes no cod
 
 ## Risks
 
-- **A photograph is bigger than the API takes.** The limit hangs on the kind of file: 20 MB for a picture, 5 MB for a CSV
+- **A photograph is bigger than the API takes.** The limit hangs on the kind of file: 20 MB for a picture and for a CSV
   file, 1 MB for all the rest. The admin gives up after 5 seconds today; for these two it waits 60.
 - **A file from outside is not what it says it is.** What cannot be read as a picture is refused; a bad row stops an import.
 - **The stock and its history drift apart.** One statement changes both, and the test of D5 and R2 adds up and compares.
@@ -294,6 +293,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, readers of 7 to 13, 19, 20: small repairs. The shop lists what was first shown last at the top, unsaid in 7.
 - 2026-12-28, slice 21: a kept page takes whole addresses from `SHOP_URL`; the list, never kept, from the question.
 - 2026-12-28, slice 23: Excel turns the size 10-12 into a day. A `'` in front keeps it, and the import takes it away.
+- 2026-12-30, slice 24: 12,000 rows with each product changed take 41 s. All of them new: 227 s, so those come in parts.
 
 ## Proof
 

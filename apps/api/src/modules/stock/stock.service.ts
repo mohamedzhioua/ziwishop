@@ -64,6 +64,15 @@ export class StockService {
     )
   }
 
+  /**
+   * A file says how many pieces there are of each variant, and which number stood in it before (`seen`). Inside the transaction
+   * of the caller. Gives back the variants that have another number by now, because some were sold: those were not changed.
+   */
+  async import(lines: (Sent & { seen: number })[], tx: Transaction): Promise<string[]> {
+    const changed = await this.stock.setEach(lines, 'imported', tx)
+    return lines.map(({ variantId }) => variantId).filter((id) => !changed.has(id))
+  }
+
   /** Sets the low level of each variant, and had `seen` on the screen. */
   async setLowLevels(lines: { variantId: string; lowLevel: number; seen: number }[]): Promise<StockLine[]> {
     return await this.changeEach(lines, 'lowLevel', 'changed', ({ variantId, seen, lowLevel }, tx) =>

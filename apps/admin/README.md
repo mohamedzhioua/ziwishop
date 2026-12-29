@@ -5,16 +5,16 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it has eighteen pages, in Arabic, French and English. Products lists every product with its variants, and downloads
-all of them as a file. From there staff come to four more: a product, where they write its name and its description in the
-three languages, tick its categories, add, name and sort its colours, give each colour its pictures, its model and its
-sizes with a code and a price in each currency, choose its size guide, write its fit, fabric, care and origin, show it in
-the shop or hide it, say which pieces came in, were damaged or were counted, and set with how many a size is low; a new
-product; Low stock, the list of the sizes that are; and Sizes, where they add, rename and sort the sizes that all products
-share, and give one a name in each language. Content leads to six more: the tree of the categories, where they sort it;
-one category, where they name and move it; the list of the size guides; one guide, where they name it and its measures and
-type the numbers; and a new one of each. Home shows whether the API runs. The other five say which step builds them, and
-Content which one builds the rest of it.
+Today it has nineteen pages, in Arabic, French and English. Products lists every product with its variants, and downloads all
+of them as a file. From there staff come to five more: a product, where they write its name and its description in the three
+languages, tick its categories, add, name and sort its colours, give each colour its pictures, its model and its sizes with a
+code and a price in each currency, choose its size guide, write its fit, fabric, care and origin, show it in the shop or hide
+it, say which pieces came in, were damaged or were counted, and set with how many a size is low; a new product; the page that
+brings the changed file back in; Low stock, the list of the sizes that are; and Sizes, where they add, rename and sort the
+sizes that all products share, and give one a name in each language. Content leads to six more: the tree of the categories,
+where they sort it; one category, where they name and move it; the list of the size guides; one guide, where they name it and
+its measures and type the numbers; and a new one of each. Home shows whether the API runs. The other five say which step
+builds them, and Content which one builds the rest of it.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
 | Path                                                          | Job                                                                                                 |
@@ -27,6 +27,7 @@ Content which one builds the rest of it.
 | `src/app/ApiStatus.tsx`                                       | The panel on Home                                                                                   |
 | `src/app/ProductsPage.tsx`, `src/app/productsQuery.ts`        | The list of products, and what it asks the API                                                      |
 | `src/app/ProductsFile.tsx`, `src/app/productsFileQuery.ts`    | The button that downloads all products as a file, and what it asks                                  |
+| `src/app/ProductsImportPage.tsx`, `…/productsImportQuery.ts`  | The page that says what a changed file would do, and saves it                                       |
 | `src/app/LowStockPage.tsx`, `src/app/lowStockQuery.ts`        | The list of what is low in stock, and what it asks                                                  |
 | `src/app/List.tsx`                                            | What every list has: where it stands, "Try again", the links to its pages                           |
 | `src/app/ProductPage.tsx`, `src/app/productQuery.ts`          | A product and a new one, and what these two pages ask and save                                      |

@@ -36,6 +36,12 @@ import type {
   AdminProductsFileDownloadData,
   AdminProductsFileDownloadErrors,
   AdminProductsFileDownloadResponses,
+  AdminProductsFileLookData,
+  AdminProductsFileLookErrors,
+  AdminProductsFileLookResponses,
+  AdminProductsFileSaveData,
+  AdminProductsFileSaveErrors,
+  AdminProductsFileSaveResponses,
   AdminProductsHideData,
   AdminProductsHideErrors,
   AdminProductsHideResponses,
@@ -227,6 +233,32 @@ export const adminProductsFileDownload = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<AdminProductsFileDownloadResponses, AdminProductsFileDownloadErrors, ThrowOnError>({
     url: '/api/admin/products/file',
     ...options,
+  })
+
+export const adminProductsFileSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsFileSaveData, ThrowOnError>,
+): RequestResult<AdminProductsFileSaveResponses, AdminProductsFileSaveErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminProductsFileSaveResponses, AdminProductsFileSaveErrors, ThrowOnError>({
+    bodySerializer: null,
+    url: '/api/admin/products/file',
+    ...options,
+    headers: {
+      'Content-Type': 'text/csv',
+      ...options.headers,
+    },
+  })
+
+export const adminProductsFileLook = <ThrowOnError extends boolean = false>(
+  options: Options<AdminProductsFileLookData, ThrowOnError>,
+): RequestResult<AdminProductsFileLookResponses, AdminProductsFileLookErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminProductsFileLookResponses, AdminProductsFileLookErrors, ThrowOnError>({
+    bodySerializer: null,
+    url: '/api/admin/products/file/look',
+    ...options,
+    headers: {
+      'Content-Type': 'text/csv',
+      ...options.headers,
+    },
   })
 
 export const adminSizesList = <ThrowOnError extends boolean = false>(

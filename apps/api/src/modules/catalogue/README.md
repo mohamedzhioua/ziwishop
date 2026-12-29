@@ -16,7 +16,8 @@ Shows them to the shop and to the admin, and lists what is low in stock.
 - `./pictures.service.ts`: `add` puts the bytes of a picture at the end of a colour, `takeAway` takes one away, `file` gives
   one of its four files.
 - `GET /api/admin/products/file`: all products as a file for a spreadsheet ([its
-  columns](../../../../../docs/reference/products-file.md)).
+  columns](../../../../../docs/reference/products-file.md)). `POST` to `…/file/look` says what a changed one would do, and to
+  `…/file` saves it.
 
 ## Rules for this part
 
@@ -163,7 +164,7 @@ Shows them to the shop and to the admin, and lists what is low in stock.
 - **The file with all products** has one row for each variant, and is written while it is sent, 50 products at a time.
   `products-file.ts` has its columns and puts a `'` in front of each text that a spreadsheet would run or change. What a
   column means, and how it is read back, stands on [its page](../../../../../docs/reference/products-file.md): change both
-  together.
+  together. `products-import.ts` puts such a file over what is stored, and each product goes through the save of the form.
 - `/api/shop/addresses` gives every colour of the shop once, with the countries that sell it, in one answer without pages
   ([decision 0030](../../../../../docs/adr/0030-lists-menu-and-bar.md)). It asks one question for each country.
 - Measured with 2,000 products (30,000 variants, 90,000 prices in three currencies) on a laptop whose processor was fully
@@ -176,7 +177,7 @@ Shows them to the shop and to the admin, and lists what is low in stock.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run product categories size sold-out pictures refusals fill-in low-stock export D1- D4- D23`
+`pnpm --filter @ziwishop/api exec vitest run product categories size sold-out pictures refusals fill-in low-stock export D1- D3- D4- D23`
 
 ## What can fail
 

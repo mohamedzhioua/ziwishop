@@ -1,6 +1,6 @@
 import { mutationOptions, type QueryClient } from '@tanstack/react-query'
 import { adminPicturesAdd, adminPicturesTakeAway, type ColourPicture, type ProblemDetails } from '@ziwishop/api-client'
-import { answerWithin, api, FILE_WITHIN_MS } from '../lib/api'
+import { answerWithin, api, FILE_WITHIN_MS, MOST_FILE_BYTES } from '../lib/api'
 import { wrongFields } from '../lib/wrongFields'
 import { languages, type Language } from './languages'
 import { oneByOne, productQuery } from './productQuery'
@@ -16,9 +16,6 @@ export class NotAdded extends Error {
     super(reason)
   }
 }
-
-/** What the API takes. A bigger file is refused while it is still being sent, and then a browser says that no answer came. */
-const MOST_BYTES = 20 * 1024 * 1024
 
 function reasonOf(error: ProblemDetails, status?: number): NotAddedReason {
   if (status === 413) return 'too-big'
@@ -67,7 +64,7 @@ export const pictureSend = (productId: string, colourId: string) =>
   mutationOptions({
     mutationKey: sentFiles(productId, colourId),
     mutationFn: async (file: File) => {
-      if (file.size > MOST_BYTES) throw new NotAdded('too-big')
+      if (file.size > MOST_FILE_BYTES) throw new NotAdded('too-big')
       const { data, error, response } = await adminPicturesAdd({
         client: api,
         path: { id: colourId },

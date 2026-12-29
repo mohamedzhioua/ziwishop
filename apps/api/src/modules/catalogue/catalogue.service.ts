@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { Injectable } from '@nestjs/common'
 import { COUNTRIES, type Country } from '../../countries.js'
 import { CURRENCIES } from '../../currencies.js'
@@ -26,8 +27,8 @@ import { CatalogueRepository, type StoredProduct, type WholeProduct } from './ca
 import { CategoriesRepository } from './categories.repository.js'
 import { pathsOf } from './category-tree.js'
 import { picturesInAllLanguages, wrongPictures, type SentPicture } from './colour-pictures.js'
-import { adminFacts, shopFacts, wrongFacts, type Model, type SentFacts } from './facts.js'
-import { FactsRepository } from './facts.repository.js'
+import { adminFacts, modelOf, shopFacts, wrongFacts, type Model, type SentFacts } from './facts.js'
+import { FactsRepository, type StoredFacts } from './facts.repository.js'
 import { PicturesRepository } from './pictures.repository.js'
 import { picturesIn } from './shop-picture.js'
 import { sizeGuideInShop } from './size-guide-in-shop.js'
@@ -46,7 +47,7 @@ export interface NewColour {
 }
 
 /** All that a save of a product carries. The colours come in the order of the shop. What has no id is new. */
-interface SentProduct {
+export interface SentProduct {
   version: number
   texts: ProductText[]
   colours: { id?: string; texts: ColourText[]; variants: SentVariant[]; pictures?: SentPicture[]; model?: Model }[]
@@ -221,41 +222,46 @@ export class CatalogueService {
 
   /** One product with what its page in the admin shows and saves. Null: none has this id. */
   async adminProduct(id: string, moment: Date, tx?: Transaction): Promise<AdminProduct | null> {
-    const product = await this.catalogue.product(id, tx)
-    if (!product) return null
-    const ids = variantIds([product])
-    const prices = await this.pricing.pricesInEachCurrency(moment, ids, tx)
-    const facts = await this.facts.of(id, tx)
-    const modelOf = (colourId: string) => {
-      const model = facts.models.get(colourId)
-      return model ? { height: model.height, sizeId: model.sizeId } : null
-    }
-    return {
-      id,
-      version: product.version,
-      state: stateOf(product),
-      texts: inAllLanguages(product.texts),
-      colours: product.colours.map((colour) => ({
-        id: colour.id,
-        missing: whatIsMissing(colour, prices),
-        texts: namesInAllLanguages(colour.texts),
-        variants: colour.variants.map(({ id, sizeId, code, forSale }) => ({
-          id,
-          sizeId,
-          code,
-          prices: inEachCurrency(prices.get(id)),
-          forSale,
+    return (await this.adminProducts([id], moment, tx))[0] ?? null
+  }
+
+  /** The same of each of these products, in no order. One that is not there is left out. */
+  async adminProducts(ids: string[], moment: Date, tx?: Transaction): Promise<AdminProduct[]> {
+    const products = await this.catalogue.products(ids, tx)
+    if (products.length === 0) return []
+    const variants = variantIds(products)
+    const prices = await this.pricing.pricesInEachCurrency(moment, variants, tx)
+    const factsOf = await this.facts.ofEach(ids, tx)
+    const lines = new Map((await this.stock.linesOf(variants, tx)).map((line) => [line.variantId, line]))
+    return products.map((product) => {
+      const facts = factsOf.get(product.id)!
+      return {
+        id: product.id,
+        version: product.version,
+        state: stateOf(product),
+        texts: inAllLanguages(product.texts),
+        colours: product.colours.map((colour) => ({
+          id: colour.id,
+          missing: whatIsMissing(colour, prices),
+          texts: namesInAllLanguages(colour.texts),
+          variants: colour.variants.map(({ id, sizeId, code, forSale }) => ({
+            id,
+            sizeId,
+            code,
+            prices: inEachCurrency(prices.get(id)),
+            forSale,
+          })),
+          pictures: picturesInAllLanguages(colour.pictures),
+          model: modelOf(facts, colour.id),
         })),
-        pictures: picturesInAllLanguages(colour.pictures),
-        model: modelOf(colour.id),
-      })),
-      categories: product.categories.map(({ categoryId }) => categoryId),
-      facts: adminFacts(facts),
-      sizeGuideId: product.sizeGuideId,
-      stock: await this.stock.linesOf(ids, tx),
-      currencies: CURRENCIES,
-      mainLanguage: MAIN_LANGUAGE,
-    }
+        categories: product.categories.map(({ categoryId }) => categoryId),
+        facts: adminFacts(facts),
+        sizeGuideId: product.sizeGuideId,
+        stock: variantIds([product]).flatMap((id) => lines.get(id) ?? []),
+        currencies: CURRENCIES,
+        mainLanguage: MAIN_LANGUAGE,
+      }
+    })
   }
 
   /** The sizes that all products share, from the smallest to the largest. */
@@ -280,39 +286,75 @@ export class CatalogueService {
    */
   async saveProduct(id: string, sent: SentProduct, now: Date): Promise<AdminProduct | null> {
     return await this.database.save('/version', async (tx) => {
-      // This comes first. From here on another save of this product waits, so what is read of it stays true.
-      const raised = await this.catalogue.raiseVersion(id, sent.version, tx)
-      const stored = await this.catalogue.product(id, tx)
-      if (!stored) return null
-      if (!raised) throw new Refusal([{ field: '/version', code: 'changed' }])
-      if (!namesEachOnce(sent.colours, stored.colours)) throw new Refusal([{ field: '/colours', code: 'changed' }])
-      const sizes = new Set((await this.catalogue.sizes(tx)).map(({ id }) => id))
-      const wrong = [
-        ...(await this.wrongVariants(sent, stored, sizes, tx)),
-        ...wrongPictures(sent.colours, stored.colours),
-        ...(await this.wrongCategories(sent, stored, tx)),
-        ...wrongFacts(sent, await this.facts.of(id, tx), sizes),
-        ...(await this.wrongSizeGuide(sent, stored, tx)),
-      ]
-      if (wrong.length > 0) throw new Refusal(wrong)
-
-      await this.catalogue.writeProductTexts(id, sent.texts, tx)
-      const colourIds = await this.catalogue.writeColours(id, sent.colours, tx)
-      const variants = sent.colours.flatMap((colour, at) =>
-        colour.variants.map((variant) => ({ ...variant, colourId: colourIds[at]! })),
-      )
-      const ids = await this.writeVariants(variants, tx)
-      const prices = variants.flatMap(({ prices }, at) => prices.map((price) => ({ variantId: ids[at]!, ...price })))
-      await this.pricing.changePrices(prices, now, tx)
-      for (const { pictures = [] } of sent.colours) await this.pictures.write(pictures, tx)
-      if (sent.categories) await this.catalogue.writeCategories(id, sent.categories, tx)
-      const models = sent.colours.map(({ model }, at) => ({ id: colourIds[at]!, model }))
-      await this.facts.write(id, sent.facts, models, tx)
-      if (sent.sizeGuideId !== undefined) await this.catalogue.nameSizeGuide(id, sent.sizeGuideId, tx)
-      // A new colour of a product in the shop is there at once. Any other one waits for the next "show".
-      if (stored.isShown) await this.giveAddresses((await this.catalogue.product(id, tx))!, tx)
-      return await this.adminProduct(id, now, tx)
+      const isThere = await this.saveProductIn(id, sent, now, tx)
+      return isThere ? await this.adminProduct(id, now, tx) : null
     })
+  }
+
+  /**
+   * The same inside a transaction of the caller, who gives it up when this refuses: the version is raised by then. False:
+   * none has this id.
+   */
+  async saveProductIn(id: string, sent: SentProduct, now: Date, tx: Transaction): Promise<boolean> {
+    // This comes first. From here on another save of this product waits, so what is read of it stays true.
+    const raised = await this.catalogue.raiseVersion(id, sent.version, tx)
+    const stored = await this.catalogue.product(id, tx)
+    if (!stored) return false
+    if (!raised) throw new Refusal([{ field: '/version', code: 'changed' }])
+    if (!namesEachOnce(sent.colours, stored.colours)) throw new Refusal([{ field: '/colours', code: 'changed' }])
+    const facts = await this.facts.of(id, tx)
+    const sizes = await this.sizesFor(sent, stored, facts, tx)
+    const wrong = [
+      ...(await this.wrongVariants(sent, stored, sizes, tx)),
+      ...wrongPictures(sent.colours, stored.colours),
+      ...(await this.wrongCategories(sent, stored, tx)),
+      ...wrongFacts(sent, facts, sizes),
+      ...(await this.wrongSizeGuide(sent, stored, tx)),
+    ]
+    if (wrong.length > 0) throw new Refusal(wrong)
+
+    // Only the parts that are not stored like this already: a file with a new price for every product has a minute. The care
+    // of a language needs its row, so a language without one is written although it has no text.
+    if (stored.texts.length < LANGUAGES.length || !isDeepStrictEqual(sent.texts, inAllLanguages(stored.texts))) {
+      await this.catalogue.writeProductTexts(id, sent.texts, tx)
+    }
+    const colourIds = haveTheSameNames(sent.colours, stored.colours)
+      ? stored.colours.map(({ id }) => id)
+      : await this.catalogue.writeColours(id, sent.colours, tx)
+    const variants = sent.colours.flatMap((colour, at) =>
+      colour.variants.map((variant) => ({ ...variant, colourId: colourIds[at]! })),
+    )
+    const ids = haveTheSameVariants(sent.colours, stored.colours)
+      ? variants.map(({ id }) => id!)
+      : await this.writeVariants(variants, tx)
+    const prices = variants.flatMap(({ prices }, at) => prices.map((price) => ({ variantId: ids[at]!, ...price })))
+    await this.pricing.changePrices(prices, now, tx)
+    for (const { id, pictures = [] } of sent.colours) {
+      const kept = picturesInAllLanguages(stored.colours.find((colour) => colour.id === id)?.pictures ?? [])
+      const isKept = isDeepStrictEqual(
+        pictures,
+        kept.map(({ id, texts }) => ({ id, texts })),
+      )
+      if (!isKept) await this.pictures.write(pictures, tx)
+    }
+    const categories = stored.categories.map(({ categoryId }) => categoryId)
+    if (sent.categories && !isDeepStrictEqual(new Set(sent.categories), new Set(categories))) {
+      await this.catalogue.writeCategories(id, sent.categories, tx)
+    }
+    const models = sent.colours.map(({ model }, at) => ({ id: colourIds[at]!, model }))
+    await this.facts.write(
+      id,
+      isDeepStrictEqual(sent.facts, adminFacts(facts)) ? undefined : sent.facts,
+      models.filter(({ id, model }) => !isDeepStrictEqual(model, modelOf(facts, id))),
+      tx,
+    )
+    if (sent.sizeGuideId !== undefined && sent.sizeGuideId !== stored.sizeGuideId) {
+      await this.catalogue.nameSizeGuide(id, sent.sizeGuideId, tx)
+    }
+    // A new colour of a product in the shop is there at once. Any other one waits for the next "show".
+    const haveAddresses = colourIds.every((id) => stored.colours.some((colour) => colour.id === id && colour.address))
+    if (stored.isShown && !haveAddresses) await this.giveAddresses((await this.catalogue.product(id, tx))!, tx)
+    return true
   }
 
   /**
@@ -375,6 +417,22 @@ export class CatalogueService {
     await this.catalogue.writeAddresses(given, tx)
   }
 
+  /** The sizes that a save may name. The whole list is only asked for when the product does not have each of them already. */
+  private async sizesFor(
+    { colours }: SentProduct,
+    stored: StoredProduct,
+    { models }: StoredFacts,
+    tx: Transaction,
+  ): Promise<Set<string>> {
+    const own = new Set([
+      ...stored.colours.flatMap(({ variants }) => variants.map(({ sizeId }) => sizeId)),
+      ...[...models.values()].map(({ sizeId }) => sizeId),
+    ])
+    const sent = colours.flatMap(({ variants, model }) => [...variants, ...(model ? [model] : [])])
+    if (sent.every(({ sizeId }) => own.has(sizeId))) return own
+    return new Set((await this.catalogue.sizes(tx)).map(({ id }) => id))
+  }
+
   /**
    * Everything that is wrong with the variants of a save. Each colour names those that it has once, and each of them with
    * its size. One size stands once in a colour, and one code once in the shop.
@@ -387,7 +445,9 @@ export class CatalogueService {
   ): Promise<WrongField[]> {
     const own = new Set(variantIds([stored]))
     const codes = sent.colours.flatMap(({ variants }) => variants.map(({ code }) => code))
-    const others = (await this.catalogue.variantsWith(codes, tx)).filter(({ id }) => !own.has(id))
+    // Variants that keep their codes take nobody's.
+    const isKept = haveTheSameVariants(sent.colours, stored.colours)
+    const others = isKept ? [] : (await this.catalogue.variantsWith(codes, tx)).filter(({ id }) => !own.has(id))
     // Two that are the same in this save are both named: they can stand in two colours, far from each other on the page.
     const doubles = codes.filter((code, at) => codes.indexOf(code) !== at)
     const takenCodes = new Set([...others.map(({ code }) => code), ...doubles])
@@ -419,7 +479,8 @@ export class CatalogueService {
   private async wrongSizeGuide(sent: SentProduct, stored: StoredProduct, tx: Transaction): Promise<WrongField[]> {
     const say = (code: FieldCode) => [{ field: '/sizeGuideId', code }]
     if (sent.sizeGuideId === undefined) return stored.sizeGuideId === null ? [] : say('missing')
-    if (sent.sizeGuideId === null || (await this.sizeGuides.one(sent.sizeGuideId, tx))) return []
+    if (sent.sizeGuideId === null || sent.sizeGuideId === stored.sizeGuideId) return []
+    if (await this.sizeGuides.one(sent.sizeGuideId, tx)) return []
     return say('unknown')
   }
 
@@ -429,7 +490,10 @@ export class CatalogueService {
    */
   private async wrongCategories(sent: SentProduct, stored: StoredProduct, tx: Transaction): Promise<WrongField[]> {
     if (!sent.categories) return stored.categories.length > 0 ? [{ field: '/categories', code: 'missing' }] : []
-    const known = await this.categories.known(sent.categories, tx)
+    // One in which the product is already is there. Most saves name no other.
+    const known = new Set(stored.categories.map(({ categoryId }) => categoryId))
+    if (sent.categories.every((id) => known.has(id))) return []
+    for (const id of await this.categories.known(sent.categories, tx)) known.add(id)
     return sent.categories.flatMap((id, at) =>
       known.has(id) ? [] : [{ field: `/categories/${at}`, code: 'unknown' as const }],
     )
@@ -550,6 +614,24 @@ const inAllLanguages = (rows: TextRow<'name' | 'description'>[]): ProductText[] 
 
 export const namesInAllLanguages = (rows: TextRow<'name'>[]): ColourText[] =>
   LANGUAGES.map((language) => ({ language, name: textIn(rows, language, 'name') }))
+
+/** Whether these are the colours that are stored, in their order and with their names. */
+const haveTheSameNames = (sent: { id?: string; texts: ColourText[] }[], stored: StoredProduct['colours']) =>
+  isDeepStrictEqual(
+    sent.map(({ id, texts }) => ({ id, texts })),
+    stored.map(({ id, texts }) => ({ id, texts: namesInAllLanguages(texts) })),
+  )
+
+/** Whether each colour has the variants that are stored, whatever their order, with their codes, and for sale as before. */
+function haveTheSameVariants(sent: { variants: SentVariant[] }[], stored: StoredProduct['colours']): boolean {
+  const known = new Map(stored.flatMap(({ variants }) => variants.map((variant) => [variant.id, variant])))
+  return sent.every(({ variants }) =>
+    variants.every(({ id, code, forSale }) => {
+      const kept = id === undefined ? undefined : known.get(id)
+      return kept?.code === code && kept.forSale === forSale
+    }),
+  )
+}
 
 /** Reads texts in one language, takes a missing one from the main language and remembers where that happened. */
 export class TextsIn {

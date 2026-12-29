@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
 
-/** Why pieces came or went. `imported` is the number that a file gives (plan 02, slice 24): no route takes it yet. */
+/** Why pieces came or went. `imported` is the number that a file with products gives. */
 const STOCK_REASONS = ['received', 'damaged', 'counted', 'imported'] as const
 export type StockReason = (typeof STOCK_REASONS)[number]
 
