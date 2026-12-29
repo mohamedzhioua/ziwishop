@@ -3,6 +3,7 @@ import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 
 import { ProductFacts } from '@/components/product-facts'
 import { ProductPictures } from '@/components/product-pictures'
+import { SearchFacts } from '@/components/search-facts'
 import { SizeButtons } from '@/components/size-buttons'
 import { ChosenPrice, SizeChoice } from '@/components/size-choice'
 import { SizeGuide } from '@/components/size-guide'
@@ -43,6 +44,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="grid border-t border-line lg:grid-cols-5">
+      <SearchFacts {...product} />
       <ProductPictures {...product} />
       <SizeChoice className="px-gutter pt-6 lg:col-span-2 lg:pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

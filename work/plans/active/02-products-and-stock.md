@@ -113,8 +113,7 @@ time do everything needed urself".
     old number is refused, and so is taking more than there is; a count that finds the number it saw writes no line and is
     not refused; the migration gives every variant that exists its line, with 0 pieces. Test: `D5-R2-stock-history`.
 12. **Low stock.** A low level for each variant, and the list of those under it. Built. Done: a variant with fewer pieces
-    than its level is on the list, sold-out ones first; one with level 0 never is. Test:
-    `apps/api/test/low-stock.test.ts`.
+    than its level is on the list, sold-out ones first; one with level 0 never is. Test: `apps/api/test/low-stock.test.ts`.
 13. **Sold-out sizes in the shop.** First a size may get a name in each language, such as "One size", which wins over its
     shared one (M, 42), field by field (0023). Then size buttons with the price of their size. `fillIn()` gives each variant
     pieces. Built. Done: a sold-out size is seen, is read out and cannot be chosen; the page is complete without a script.
@@ -137,8 +136,8 @@ time do everything needed urself".
     fabric make 100; a fact that is missing is not mentioned. Test: `S13-S14-S15-product-facts`.
 20. **Size guides:** a table of measures for each size, and a product names one. Built. Done: the page shows it in
     centimetres and says that it measures the garment. Test: `S12-D16-size-guide`.
-21. **Facts for search engines.** Done: every address in them opens. Test: `S22-product-facts`; that no price stands there
-    yet is a case of `apps/storefront/test/product-page.test.mjs`.
+21. **Facts for search engines.** Built. Done: every address in them opens. Test: `S22-product-facts`; that no price stands
+    there yet is a case of `apps/storefront/test/product-page.test.mjs`.
 22. **The bar on top,** one for each country with a text in each language, because delivery and returns differ. Done: a new
     text is there after a minute and one more visit; an empty one takes the bar away. Test: `S3-bar-on-top`.
 23. **Products go out to a file,** a row for each variant, with `price_TND`, `price_EUR`, `price_GBP`, `pieces` and an empty
@@ -294,6 +293,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-28, slice 12: only what is for sale in the shop can be low. New products start at 0 and would hide the rest.
 - 2026-12-28, slice 9: a colour needs a picture to be in the shop. Products from before have none: fill in again, or slice 10.
 - 2026-12-28, readers of 7 to 13, 19, 20: small repairs. The shop lists what was first shown last at the top, unsaid in 7.
+- 2026-12-28, slice 21: a kept page takes whole addresses from `SHOP_URL`; the list, never kept, from the question.
 
 ## Proof
 

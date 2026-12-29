@@ -14,12 +14,13 @@ the footer.
 | `src/app/(start)/`             | The page at `/`, which asks for the country                                                                                                                                                 |
 | `src/app/[locale]/`            | The pages of a country, "not found" for a product, and the page when the API is down                                                                                                        |
 | `src/app/sitemap.ts`           | The list of all pages for search engines                                                                                                                                                    |
-| `src/lib/`                     | The questions to the API, the one place that writes a price and the one that writes a measure, a text in all three languages at once, and the address of a picture                          |
+| `src/lib/`                     | The questions to the API, the one place that writes a price and the one that writes a measure, a text in all three languages, the address of a picture, and whole addresses of the shop     |
 | `src/app/global-not-found.tsx` | The page for an address that no page has. It speaks three languages when the address names no country                                                                                       |
 | `src/app/globals.css`          | The values of the look, in one place                                                                                                                                                        |
-| `src/components/`              | The frame around the pages of a country, the one for a page without a country, the list of countries in both, and the pictures, the size buttons, the facts and the size guide of a product |
+| `src/components/`              | The frame around the pages of a country, the one for a page without a country, the list of countries in both, and the pictures, sizes, facts, size guide and search facts of a product page |
 | `src/i18n/`                    | The countries with their languages, the list of addresses, and the links that keep both                                                                                                     |
 | `src/proxy.ts`                 | Puts an address right that lacks a part, leads "/" to the country that was chosen, keeps a choice, and passes `/api/shop/` on to the API                                                    |
+| `src/instrumentation.ts`       | Next.js calls it at the start, and it stops there when `SHOP_URL` is no address                                                                                                             |
 | `messages/`                    | The texts, one file per language                                                                                                                                                            |
 | `src/content/sample.ts`        | The sample menu and photograph, until the admin supplies them                                                                                                                               |
 | `public/sample/`               | Sample photographs in the four widths of every picture, and their credits                                                                                                                   |
@@ -44,6 +45,8 @@ the footer.
   nothing. The bag asks the API again (plan 03).
 - A picture is an `Image` of Next.js with the start of its address as `src`, as the API gives it. `src/lib/picture-address.ts`
   adds the width: 400, 800, 1200 or 1600. The four files are always there, and Next.js makes none.
+- **What search engines are told, the page shows as well.** A new fact in `src/components/search-facts.tsx` needs its place on
+  the page first ([why](../../docs/architecture/storefront-design.md)).
 - What is not built yet is plain text: nothing looks clickable and does nothing.
 - [AGENTS.md](AGENTS.md) says what an agent must know before it follows the makers' skills in this folder.
 
@@ -65,6 +68,10 @@ Edge ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.md)).
   says how it comes back.
 - **Words stand where a picture should be**: staff took it away after this page was kept. Wait a minute and open it twice.
 - **A page shows braces such as `{count}`**: the text got no value for that argument.
+- **The shop front does not start, and the log says "Bad environment"**: `SHOP_URL` is no address
+  ([settings](../../docs/reference/env.md)).
+- **Search engines are told addresses that begin with `http://localhost:3000`**: `SHOP_URL` was not set when the shop front
+  started ([settings](../../docs/reference/env.md)).
 - **Every page of a country answers 500, and the log says "Failed to proxy"**: Next.js was started with
   `--hostname 127.0.0.1`. Use `localhost`.
 - **"/" forgets the country**: a browser says where a click comes from only over HTTPS and on `localhost`, and without that

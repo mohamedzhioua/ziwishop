@@ -42,7 +42,7 @@ stops an urgent repair of our own:
 | Part       | Start                                                               | Port | Needs                                                                                                                 |
 | ---------- | ------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------- |
 | API        | `pnpm --filter @ziwishop/api run start`                             | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18 and the folder of the pictures |
-| Shop front | `pnpm --filter @ziwishop/storefront run start --hostname localhost` | 3000 | The build, and `API_URL`, the address of the API                                                                      |
+| Shop front | `pnpm --filter @ziwishop/storefront run start --hostname localhost` | 3000 | The build, `API_URL`, the address of the API, and `SHOP_URL`, the address of the shop as a buyer types it             |
 | Admin      | Plain files from `apps/admin/dist`                                  | none | `VITE_API_URL`, set when it is built                                                                                  |
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work in
@@ -57,7 +57,8 @@ the background (from plan 03 on) runs inside the API. [The picture](architecture
   with `0.0.0.0`. Never with `127.0.0.1`: Next.js would ask itself in a circle, and every page of a country would answer 500
   ([why](architecture/storefront-design.md)).
 - nginx writes `Host`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself, over whatever a visitor sent: the shop front
-  builds the addresses that it names to search engines from them.
+  builds the addresses in its list for search engines from them. Those in the page of a product begin with `SHOP_URL`, so both
+  must name the same address.
 - nginx sends `/api/shop/` of the shop's address and `/api/admin/` of the admin's address to the API, and nothing else. Of
   these, only the addresses are not passed on, `/api/shop/addresses`: the shop front alone asks for them, on the server. The
   API has no address of its own, so no cookie has to cross from one address to another

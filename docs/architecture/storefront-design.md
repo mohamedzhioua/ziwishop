@@ -86,6 +86,31 @@ names all four, and the browser takes the one that fits: a phone 390 pixels wide
 first picture is asked for at once, the others when they are near. Next.js makes no sizes, and its route for that answers 404
 ([decision 0028](../adr/0028-where-pictures-live.md)). The sample photograph lies in `public/sample/` in the same four widths.
 
+**The facts of a product for search engines** stand unseen in its page, as one `<script type="application/ld+json">`
+(`src/components/search-facts.tsx`). They follow Google's pages, read on 2026-12-28:
+
+- [A group of variants](https://developers.google.com/search/docs/appearance/structured-data/product-variants),
+  `ProductGroup`. Our colours have pages of their own, so each page repeats the group. The sizes of its colour stand there in
+  full: code, name, colour, size and all pictures, 1,600 pixels wide. Another colour is there only as an address. The group has
+  no address, because no page stands for all colours. Its id is that of the product.
+- [Only what the page shows](https://developers.google.com/search/docs/appearance/structured-data/sd-policies), in its
+  language and for its country. So there is no number of pieces, and a fact that is missing is left out. The id and the codes
+  are the exception: Google asks for them, to tell one variant from another.
+- [Google shows nothing special without a price](https://developers.google.com/search/docs/appearance/structured-data/product-snippet).
+  Price and "in stock" come in step 3, when one can buy, and with them an address for each size.
+
+Staff typed the texts, so each `<` is written as `\u003c`: no text can end the script
+([Next.js](https://nextjs.org/docs/app/guides/json-ld)).
+
+**A whole address in a kept page begins with `SHOP_URL`** ([settings](../reference/env.md)), through
+`src/lib/shop-address.ts`. The question of a visitor names an address too, but the page would keep the one of whoever came
+first. Only the facts need it today. The list for search engines is made on each visit, so it takes the address that nginx was
+asked for. It alone names the other countries and languages: for Google
+[one of three ways is enough](https://developers.google.com/search/docs/specialty/international/localized-versions). No page
+names its own address, which Google
+[does not ask for](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
+(`canonical`, both read on 2026-12-28).
+
 **Only `/api/shop/` is passed on.** `src/proxy.ts` looks at the address after the dots in it are evened out, so nothing leads
 from there to the routes of staff.
 

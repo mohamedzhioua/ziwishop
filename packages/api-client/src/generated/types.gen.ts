@@ -189,6 +189,10 @@ export type ShopSizeGuide = {
 }
 
 export type ShopProduct = {
+  /**
+   * The same for each of its colours, in every country and language.
+   */
+  id: string
   name: string
   description: string | null
   /**

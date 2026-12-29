@@ -1515,6 +1515,11 @@
       "ShopProduct": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The same for each of its colours, in every country and language."
+          },
           "name": { "type": "string", "example": "Merino crew-neck" },
           "description": { "type": "string", "nullable": true },
           "colour": {
@@ -1541,6 +1546,7 @@
           }
         },
         "required": [
+          "id",
           "name",
           "description",
           "colour",

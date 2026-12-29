@@ -166,6 +166,7 @@ export class CatalogueService {
       text.missing.push(...pictures.flatMap((one, at) => (one.text === names ? [`/colour/pictures/${at}/text`] : [])))
     }
     return {
+      id: product.id,
       name,
       description: text.optional(product.texts, 'description', '/description'),
       colour: {

@@ -108,6 +108,13 @@ export class ShopColour extends PricedColour {
 }
 
 export class ShopProduct {
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    description: 'The same for each of its colours, in every country and language.',
+  })
+  id!: string
+
   @ApiProperty({ type: String, example: 'Merino crew-neck' })
   name!: string
 
