@@ -12,8 +12,10 @@ interface Settings {
   country: string
   version: number | null
   rule: object | null
+  noCheckout: string[]
 }
 
+const HIGHEST = 2 ** 31 - 1
 const PRICE = inEachCurrency(5900).TND
 const inDinars = (amount: number) => ({ amount, currency: 'TND' })
 /** 7.000 dinars for a delivery, nothing from 200.000 on. 30 days for a return, for 5.000 dinars. */
@@ -48,14 +50,28 @@ describe('what a country asks for a delivery and a return', { tags: ['database']
     it('for each country, beside its currency, its tax rate and its ways to pay. At first nobody has said anything', async () => {
       const nothing = { version: null, rule: null }
       expect(await all()).toEqual([
-        { country: 'tn', currency: 'TND', taxRate: 19, waysToPay: ['cash'], ...nothing },
-        { country: 'fr', currency: 'EUR', taxRate: 20, waysToPay: [], ...nothing },
-        { country: 'gb', currency: 'GBP', taxRate: 20, waysToPay: [], ...nothing },
+        { country: 'tn', currency: 'TND', taxRate: 19, waysToPay: ['cash'], noCheckout: ['no-delivery'], ...nothing },
+        {
+          country: 'fr',
+          currency: 'EUR',
+          taxRate: 20,
+          waysToPay: [],
+          noCheckout: ['no-delivery', 'no-way-to-pay'],
+          ...nothing,
+        },
+        {
+          country: 'gb',
+          currency: 'GBP',
+          taxRate: 20,
+          waysToPay: [],
+          noCheckout: ['no-delivery', 'no-way-to-pay'],
+          ...nothing,
+        },
       ])
 
       const first = await save({ version: null, ...RULE })
       expect(first.statusCode, first.body).toBe(200)
-      expect(first.json()).toEqual({ ...(await settingsOf('tn')), version: 1, rule: RULE })
+      expect(first.json()).toEqual({ ...(await settingsOf('tn')), version: 1, rule: RULE, noCheckout: [] })
       expect(await settingsOf('fr')).toMatchObject(nothing)
 
       const changed = { ...RULE, delivery: inDinars(0), returnDays: 14 }
@@ -141,6 +157,8 @@ describe('what a country asks for a delivery and a return', { tags: ['database']
       const bag = await buyer.read({ country })
       expect(bag).toMatchObject({ pieces: 1, noCheckout: why })
       expect([bag.delivery === null, bag.total === null]).toEqual([!isSaved, !isSaved])
+      // Staff are told the same.
+      expect((await settingsOf(country)).noCheckout).toEqual(why)
       const answer = await buyer.checkout({ country })
       expect(answer.json()).toMatchObject(noCheckout(...why))
       expect(answer.headers['cache-control']).toBe('no-store')
@@ -227,4 +245,41 @@ describe('what a country asks for a delivery and a return', { tags: ['database']
     const { number } = (await next.press()).json<{ number: string }>()
     expect(await kept(number)).toMatchObject({ delivery: 9000, return_days: 14, return_fee: 0, amount: PRICE + 9000 })
   })
+
+  it.each([
+    { country: 'tn', currency: 'TND' },
+    { country: 'fr', currency: 'EUR' },
+    { country: 'gb', currency: 'GBP' },
+  ] as const)(
+    'can say that the delivery is never free: in $currency it costs also with the largest sum',
+    async (one) => {
+      const { country, currency } = one
+      // Ten pieces at the highest price: far more than an amount in this rule can be.
+      const code = `DEAR-${currency}`
+      const prices = { TND: HIGHEST, EUR: HIGHEST, GBP: HIGHEST }
+      const colours = [{ texts: { en: { name: 'Navy' } }, variants: [{ size: 'M', code, prices }] }]
+      await fillIn(app, plainProduct(`Dear ${currency}`, { colours }), 50)
+      const [delivery, returnFee] = [7000, 0].map((amount) => ({ amount, currency }))
+      const rule = { delivery, freeFrom: null, returnDays: 30, returnFee }
+      expect((await save({ version: null, ...rule }, country)).json()).toMatchObject({ version: 1, rule })
+      expect(await settingsOf(country)).toMatchObject({ version: 1, rule })
+
+      const { opened, order } = await payingIn(country, () => buy(app, [[code, 10]], { country }))
+      expect(opened.bag).toMatchObject({ subtotal: { amount: 10 * HIGHEST, currency }, delivery })
+      expect(order.total).toEqual({ amount: 10 * HIGHEST + 7000, currency })
+
+      // 0 is the other end: every delivery is free. And an amount can come back.
+      const always = { ...rule, freeFrom: { amount: 0, currency } }
+      expect((await save({ version: 1, ...always }, country)).json()).toMatchObject({ version: 2, rule: always })
+      const buyer = browser(app)
+      await buyer.add(code, 1, { country })
+      expect(await buyer.read({ country })).toMatchObject({ delivery: { amount: 0, currency } })
+      // Left out, it was forgotten.
+      const forgotten = { ...rule, freeFrom: undefined }
+      expect((await save({ version: 2, ...forgotten }, country)).json()).toMatchObject({
+        type: '/problems/wrong-value',
+        fields: [{ field: '/freeFrom', code: 'missing' }],
+      })
+    },
+  )
 })

@@ -4,7 +4,7 @@ ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL databas
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
 **Today step 1, categories, collections, pictures, stock, promises, fabric, size guides, the bar, bags, orders, payments and the
-rules of countries are there.** A command fills in a product. **Step 3 to 7**: [the roadmap](../../work/ROADMAP.md).
+rules of countries are there, and who bought.** A command fills in a product. **Step 3 to 7**: [the roadmap](../../work/ROADMAP.md).
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
 here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
@@ -145,7 +145,7 @@ All four belong to the module `stock`. Part 7 of that page says who holds a prom
 
 ## 4. Bag, order and payment
 
-All but the address, the notes and step 4 are there today. [From the bag to the order](bag-and-order.md) says how they work.
+All but the notes and step 4 are there today. [From the bag to the order](bag-and-order.md) says how they work.
 
 | Table                       | One row is                                                                    | Module    |
 | --------------------------- | ----------------------------------------------------------------------------- | --------- |
@@ -173,7 +173,8 @@ All but the address, the notes and step 4 are there today. [From the bag to the 
   Q13), and what they changed. Staff and buyers never share a table ([decision 0010](../adr/0010-sign-in.md), proposed).
 - **A customer** is a buyer with an order, as staff see them (step 3). That is no table: it is read from the orders with
   one e-mail address. Version 1 has **no accounts for buyers**.
-- **Names and addresses are kept** as long as the law on accounts asks ([the years](../open-questions.md), plan 03).
+- **Names and addresses are kept** in `OrderAddress` alone, as long as the law on accounts asks ([the
+  years](../open-questions.md)).
 - **The bar on top** is one row in `Bar`, with its text for each country and language in `BarText` (module `content`). The
   home page, menus and simple pages (step 6) belong to the same module, and plan 06 names their tables.
 

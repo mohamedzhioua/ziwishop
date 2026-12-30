@@ -4,10 +4,10 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has part 1, without the address and the e-mail, and without the last order after a reload. It has all of
-part 2. One can pay in cash, in Tunisia, once staff have said what that country asks for a delivery and a return. No page
-shows it yet, and nobody changes an order. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4**
-by plan 04 and **step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+**Today** the API has part 1, without the e-mail, and all of part 2. One can pay in cash, in Tunisia, once staff have said
+what that country asks for a delivery and a return. No page shows it yet, and nobody changes an order. **Step 3** is built
+by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05. [Decision
+0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (step 3)
 
@@ -18,19 +18,25 @@ by plan 04 and **step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-t
 | Opens the checkout      | Promises all pieces, or names the lines that it cannot. Gives out the key, the mark and the end                   |
 | Presses "Order and pay" | Writes the order, in one transaction (below)                                                                      |
 | Presses it twice        | Finds the order of this key, and gives the same number                                                            |
-| Loses the answer        | Presses again with the same key. After a reload the empty bag names the order of the last day                     |
+| Loses the answer        | Presses again with the same key. After a reload the page asks for the number of the last order, for one day       |
 
 **The key** is the id of the bag. A bag is bought once. The key counts only together with the cookie of that bag, and the
 order keeps the fingerprint of that cookie. So a key alone tells nobody a number.
 
-**The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total, and
-the days and the fee of a return. The purchase sends it back as `seen`, as the file with products does. When it is another
-one by now, because a second tab changed the bag, or staff a price or what the country asks, the answer is `changed`, nothing
-is written, and the page shows what is so now.
+**The same key with another contact or address** makes no second order and changes nothing in the first. The answer is
+`/problems/already-ordered` with its number, so that nobody thinks that the second address counts. After a reload the page has
+no key any more. Then the cookie alone finds one thing: the number of the last order in this country, for one day. 30 days
+after the order its fingerprint is emptied, so that nothing ties the orders of one browser together (step 3, slice 6).
+
+**The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total,
+and the days and the fee of a return. The checkout answers all of these, so a page can show them. The purchase sends the
+mark back as `seen`, as the file with products does. When it is another one by now, because a second tab changed the bag, or
+staff a price or what the country asks, the answer is `changed`, nothing is written, and the page shows what is so now.
 
 **What a country asks for** is one row in `pricing`: the delivery, the amount from which it costs nothing, and the days and
-the fee of a return. That amount is compared with what the pieces cost together. A country without this row, or without a way
-to pay, has a bag and no checkout: the bag says why (`noCheckout`), and the checkout is refused with `/problems/no-checkout`.
+the fee of a return. That amount is compared with what the pieces cost together: 0 means that every delivery is free, and an
+empty one that none is. A country without this row, or without a way to pay, has a bag and no checkout: the bag says why
+(`noCheckout`), and the checkout is refused with `/problems/no-checkout`.
 
 **The purchase, step by step.** The module `payment` begins it, because it alone knows the way to pay.
 
@@ -53,6 +59,9 @@ changed.
 - **The language of the purchase.** The e-mails and the page of the order use it.
 - **Names of product, colour and size in two languages:** that of the purchase, for the buyer, and the main one, for staff.
 - **Price, tax rate, tax and discount of each line,** the delivery with its tax, and the days and the fee of a return.
+- **Who buys, and where to:** e-mail, name, phone, two lines, postcode and town, in a table of its own. So it can be erased
+  while the order stays. Everybody types an e-mail address, a name, a first line and a town. Tunisia also needs the phone
+  number, because somebody calls, and the other two the postcode. The API names every missing value at once.
 - **The country of its bag.** The parcel goes to an address in that country, so nobody types a country.
 - **Whether it needs a call.** `payment` says yes or no when it hands the order over: yes for cash. `order` knows no way to
   pay ([decision 0012](../adr/0012-payments.md)), and asks for nothing more.

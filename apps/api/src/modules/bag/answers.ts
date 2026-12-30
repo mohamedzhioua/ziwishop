@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
+import { ADDRESS_NEEDS, type AddressNeed } from '../../countries.js'
 import { LANGUAGES, type Language } from '../../languages.js'
 import { CHECKOUT_BLOCKS, type CheckoutBlock } from '../../problem-details.js'
 import { ShopPicture } from '../catalogue/shop-picture.js'
@@ -118,7 +119,7 @@ export class Checkout {
     type: String,
     description:
       'The mark of what the buyer sees: each variant with its number and its price, the delivery, the total, and ' +
-      'the days and the fee of a return. The purchase sends it back.',
+      'the days and the fee of a return. All of them stand in this answer. The purchase sends it back.',
   })
   seen!: string
 
@@ -130,6 +131,22 @@ export class Checkout {
       'bag gives the pieces up, and the next opening holds them until this same end.',
   })
   ends!: Date
+
+  @ApiProperty({ type: 'integer', example: 30, description: 'So many days the buyer has to send something back.' })
+  returnDays!: number
+
+  @ApiProperty({ type: Money, description: 'What a return costs the buyer. 0: nothing.' })
+  returnFee!: Money
+
+  @ApiProperty({
+    enum: ADDRESS_NEEDS,
+    enumName: 'AddressNeed',
+    isArray: true,
+    description:
+      'What the purchase must bring in this country, beside what it must bring in every one: `email`, `name`, `addressLine1` ' +
+      'and `town`.',
+  })
+  addressNeeds!: readonly AddressNeed[]
 
   @ApiProperty({ type: Bag, description: 'What is held, with the prices that the mark stands for.' })
   bag!: Bag

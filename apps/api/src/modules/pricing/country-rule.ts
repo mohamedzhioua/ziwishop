@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { COUNTRIES, WAYS_TO_PAY, type Country, type WayToPay } from '../../countries.js'
 import { CURRENCIES } from '../../currencies.js'
+import { CHECKOUT_BLOCKS, type CheckoutBlock } from '../../problem-details.js'
 import { Money } from './money.js'
 
 const names = Object.keys(COUNTRIES)
@@ -12,9 +13,12 @@ export class CountryRule {
 
   @ApiProperty({
     type: Money,
-    description: 'From this amount on the delivery costs nothing. It counts what the pieces cost together.',
+    nullable: true,
+    description:
+      'From this amount on the delivery costs nothing. It counts what the pieces cost together. 0: every delivery is free, ' +
+      'whatever `delivery` says. Null: none ever is.',
   })
-  freeFrom!: Money
+  freeFrom!: Money | null
 
   @ApiProperty({ type: 'integer', example: 30, description: 'So many days a buyer has to send something back.' })
   returnDays!: number
@@ -41,7 +45,7 @@ export class CountrySettings {
     enum: WAYS_TO_PAY,
     enumName: 'WayToPay',
     isArray: true,
-    description: 'They are set in the code. With none, nobody can buy in this country.',
+    description: 'They are set in the code. `noCheckout` says what follows from none.',
   })
   waysToPay!: readonly WayToPay[]
 
@@ -53,8 +57,16 @@ export class CountrySettings {
   })
   version!: number | null
 
-  @ApiProperty({ type: CountryRule, nullable: true, description: 'Null: until it is there, nobody can buy here.' })
+  @ApiProperty({ type: CountryRule, nullable: true, description: 'Null: nobody has saved one yet.' })
   rule!: CountryRule | null
+
+  @ApiProperty({
+    enum: CHECKOUT_BLOCKS,
+    enumName: 'CheckoutBlock',
+    isArray: true,
+    description: 'Why nobody can buy in this country yet, as a bag of it says too. Empty: one can.',
+  })
+  noCheckout!: CheckoutBlock[]
 }
 
 export class AllCountrySettings {
@@ -64,4 +76,10 @@ export class AllCountrySettings {
 
 /** What the delivery of pieces for so much costs. The one place that says from where on it costs nothing. */
 export const deliveryOf = ({ delivery, freeFrom }: CountryRule, amount: number): Money =>
-  amount >= freeFrom.amount ? { ...delivery, amount: 0 } : delivery
+  freeFrom !== null && amount >= freeFrom.amount ? { ...delivery, amount: 0 } : delivery
+
+/** Why nobody can buy in this country. Empty: one can. The one place that says so. */
+export const blocksOf = (country: Country, rule: CountryRule | null): CheckoutBlock[] => [
+  ...(rule === null ? (['no-delivery'] as const) : []),
+  ...(COUNTRIES[country].waysToPay.length === 0 ? (['no-way-to-pay'] as const) : []),
+]

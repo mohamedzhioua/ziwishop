@@ -39,6 +39,7 @@ One word for one thing, in the code, the admin and the docs.
 | Key              | What a purchase is known by: the id of its bag. The same key again buys nothing more.                                |
 | Mark             | A fingerprint of what a buyer saw at the checkout. Another one is refused.                                           |
 | Order            | A bag that was bought. It keeps its own copy of names, prices, tax, delivery, return rule and address.               |
+| Order address    | Who bought and where the parcel goes: e-mail, name, phone, two lines, postcode, town.                                |
 | Country rule     | What a country asks: its delivery, the amount from which that is free, the days and the fee of a return.             |
 | Payment state    | Where the money is: waiting, paid, refunded in part, refunded.                                                       |
 | Delivery state   | Where the pieces are: not sent, sent in part, sent, delivered.                                                       |

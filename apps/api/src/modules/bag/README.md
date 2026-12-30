@@ -14,8 +14,9 @@ while its checkout is open.
   nobody can buy there yet.
 - `POST /api/shop/bag/lines`: so many more pieces of a variant. A second time adds them once more.
 - `PUT /api/shop/bag/lines`: exactly so many. 0 takes the variant out. A second time changes nothing.
-- `PUT /api/shop/bag/checkout`: holds every piece for 15 minutes, and gives out the key, the mark (`seen`), the end and the
-  bag that the mark stands for. A second time gives the same.
+- `PUT /api/shop/bag/checkout`: holds every piece for 15 minutes, and gives out the key, the mark (`seen`), the end, and what
+  the mark stands for: the bag, and the days and the fee of a return. A second time gives the same. `addressNeeds` says what
+  the purchase must bring in this country, so that a page can mark those fields.
 
 ## Rules for this part
 
@@ -43,10 +44,10 @@ while its checkout is open.
   is left is still too much. So a buyer can always clean up.
 - **A code that is not sold here is told the same as one that nobody has:** `unknown` alone, and for 0 pieces the bag as it
   is. So nobody finds out the codes of what is not shown yet.
-- **`blocksOf` is the one place that says why nobody can buy in a country:** `no-delivery` while `pricing` has no rule for
-  it, `no-way-to-pay` while `src/countries.ts` has none. The bag shows it (`noCheckout`), the checkout and the purchase are
-  refused with it. An empty bag says nothing of it: it has no checkout anywhere, and nobody asks the database for one without
-  a cookie.
+- **Why nobody can buy in a country, `blocksOf` of `pricing` says.** The bag shows it (`noCheckout`), and the checkout is
+  refused with it. So is a purchase where the delivery is missing. Where a way to pay is missing, `payment` refuses that
+  one before it asks here: at `/wayToPay`. An empty bag says nothing of it: it has no checkout anywhere, and nobody asks the
+  database for one without a cookie.
 - **The delivery is that of the lines that can be bought.** With none of them, or without a rule, it is null, and so is the
   total. `withDelivery` adds it, for the bag and for the mark.
 - **`problemOf` is the one place that says why a line of a bag cannot be bought:** `not-sold`, `sold-out`, or `not-enough`
@@ -77,6 +78,7 @@ while its checkout is open.
 - All that it reads, it reads on the one connection that it saves with. So 50 at once wait in line for ten connections, and
   none waits for a second one with the first in hand.
 - **The key is the id of the bag.** It stands in the answer of the checkout alone: in no other answer, no address and no log.
+- **What the mark counts, the checkout answers,** so a page can show all of it: a buyer agrees to nothing that they cannot see.
 - **`markOf` makes the mark** of what the buyer agrees to: each variant by its id, with its number and price, the delivery,
   the total, and the days and the fee of a return. What is added one day is one line more there, and a line in its test. The
   language and the order of the lines do not count. `toBuy` is the one place that asks for it, for the checkout and for the

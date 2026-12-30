@@ -16,17 +16,29 @@ Nobody asked. The push runs every check in a hook, and some tests have a limit t
    file to be taken. On 2026-12-30 it was red once in a full run and green in seven runs after it.
 3. **Two tests, one port.** A test looks for a free port and starts its program there. In between another test can take it, and
    then the wrong program answers. On 2026-12-30 that made `main` red on GitHub.
+4. **A page of the shop answers 500** in `S22-list-of-pages`, which opens about 400 pages. Red once on 2026-12-30 while three
+   others worked on the laptop, green three times alone. The shop gives up on the API after 3 seconds, so time fits, but nobody
+   knows: the test did not print what the shop wrote.
+5. **`D5-R2-stock-history`: 24 people change the same six variants at once.** Who waits longer than 4 seconds gets a 503, which
+   is right, but the test takes it for a fault. Red twice on 2026-12-30 beside other runs, green each time alone.
 
 ## Done when
 
 - Point 1: `scripts/test/guard.test.mjs` does so, and stays red when the guard says something else than `timeout`.
 - Point 2: the test waits longer for the same answer. It is a test of a need, so the owner's yes to that stands here first.
 - Point 3: a helper hands over only the program that it started itself.
+- Point 4: a failed test prints what the shop wrote, and the next red run says the cause.
+- Point 5: it is measured how long the 24 wait on a quiet laptop. Then either the saves wait less, or the test sends a 503 again,
+  as staff would. It is a test of a need, so the owner's yes to a change of it stands here first.
 
 ## Where it stands
 
 Point 1 is done. So is point 3 for the shop front (`apps/storefront/test/shop.mjs`, with a test). The helper that starts the API,
 `apps/api/test/support/running-api.mjs`, has the same gap still. Point 2 waits for the owner's yes.
+Point 4: it prints now (`apps/storefront/test/shop.mjs`). The cause is still open.
+Point 5: measured on 2026-12-30. This test took 1.2, 2.0 and 5.7 seconds in three runs of its file, with others at work beside it,
+and 3.9 to 6.0 in the five whole runs of plan 03, the first one included. So nothing became slower: the limit is near. Best: the
+test sends a 503 again, as staff would. That waits for the owner's yes.
 
 ## Proof
 

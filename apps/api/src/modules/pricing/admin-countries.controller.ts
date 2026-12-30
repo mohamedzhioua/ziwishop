@@ -15,7 +15,8 @@ const params = z.object({ country })
 const savedRule = z.object({
   version: version.nullable(),
   delivery: cost,
-  freeFrom: cost,
+  // Null: no delivery is ever free. To leave it out is a mistake.
+  freeFrom: cost.nullable(),
   // An order keeps it for good. More than a year is a slip of the finger.
   returnDays: wholeNumberFrom(1, 365),
   returnFee: cost,

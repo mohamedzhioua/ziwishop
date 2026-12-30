@@ -3,9 +3,9 @@ import { fingerprintOf } from '../../bag-cookie.js'
 import { COUNTRIES, type Country } from '../../countries.js'
 import { Database, type Transaction } from '../../database/database.js'
 import { MAIN_LANGUAGE, type Language } from '../../languages.js'
-import { CheckoutOver, NoCheckout, Refusal, type CheckoutBlock, type WrongField } from '../../problem-details.js'
+import { CheckoutOver, NoCheckout, Refusal, type WrongField } from '../../problem-details.js'
 import { CatalogueService, type ChosenVariant, type VariantNames } from '../catalogue/catalogue.service.js'
-import { deliveryOf, type CountryRule } from '../pricing/country-rule.js'
+import { blocksOf, deliveryOf, type CountryRule } from '../pricing/country-rule.js'
 import { CountryRulesService } from '../pricing/country-rules.service.js'
 import type { Money } from '../pricing/money.js'
 import { StockService } from '../stock/stock.service.js'
@@ -112,7 +112,9 @@ export class BagService {
         rule,
         inMainLanguage,
       )
-      return { key: bag.id, seen: toBuy(lines, now, country, rule).seen, ends, bag: shown }
+      const { seen, returnDays, returnFee } = toBuy(lines, now, country, rule)
+      const { addressNeeds } = COUNTRIES[country]
+      return { key: bag.id, seen, ends, returnDays, returnFee, addressNeeds, bag: shown }
     })
   }
 
@@ -246,12 +248,6 @@ function toBuy(
   const agreed = { lines, ...withDelivery(costOf(lines, country), rule), returnDays, returnFee }
   return { ...agreed, seen: markOf(agreed) }
 }
-
-/** Why nobody can buy in this country. Empty: one can. The one place that says so. */
-const blocksOf = (country: Country, rule: CountryRule | null): CheckoutBlock[] => [
-  ...(rule === null ? (['no-delivery'] as const) : []),
-  ...(COUNTRIES[country].waysToPay.length === 0 ? (['no-way-to-pay'] as const) : []),
-]
 
 /** What so many pieces cost together. */
 const costOf = (lines: { pieces: number; price: Money | null }[], country: Country): Money => ({

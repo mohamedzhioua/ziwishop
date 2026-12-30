@@ -18,7 +18,7 @@ export class OrderLine {
   price!: Money
 }
 
-/** What the buyer of an order reads of it. */
+/** What the buyer of an order reads of it. No name and no address: the same key gets it again. */
 export class Order {
   @ApiProperty({ type: String, example: 'K7MP-3XQ9', description: 'The number for people.' })
   number!: string
@@ -32,4 +32,14 @@ export class Order {
 
   @ApiProperty({ type: Money, description: 'What all of it costs, with its delivery. It can be more than any price.' })
   total!: Money
+}
+
+export class LastOrder {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'K7MP-3XQ9',
+    description: 'The number for people. Null: this browser has ordered nothing in this country for a day.',
+  })
+  number!: string | null
 }

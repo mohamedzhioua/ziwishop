@@ -201,6 +201,22 @@ describe('the tables', { tags: ['database'] }, () => {
       await expect(happened('mail-lost')).rejects.toMatchObject({ code: '23514' })
     })
 
+    it('refuse a second address for an order, one without a name, and to delete an order that has one', async () => {
+      const id = await order(variant, 'K7MP-3XQ5')
+      const address = (name: string | null) =>
+        add(
+          `order_address (order_id, email, name, address_line1, town) VALUES ($1, 'amal@example.com', $2, '12', 'Exempleville')`,
+          [id, name],
+        )
+      await expect(address(null)).rejects.toMatchObject({ code: '23502' })
+      await address('Amal Exemple')
+      await expect(address('Amal Exemple')).rejects.toMatchObject({ code: '23505' })
+      await expect(pool.query('DELETE FROM "order" WHERE id = $1', [id])).rejects.toMatchObject({ code: '23503' })
+      // The address can go, and the order stays.
+      await pool.query('DELETE FROM order_address WHERE order_id = $1', [id])
+      expect((await pool.query('SELECT 1 FROM "order" WHERE id = $1', [id])).rowCount).toBe(1)
+    })
+
     it('refuse to delete a variant that somebody ordered', async () => {
       const large = await add('size (name, place) VALUES ($1, $2)', ['XXL', 9])
       const sold = await add('variant (colour_id, size_id, code) VALUES ($1, $2, $3)', [navy, large, 'CREW-NAVY-XXL'])

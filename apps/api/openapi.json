@@ -1753,16 +1753,44 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "seen": { "type": "string", "minLength": 1, "maxLength": 100 },
-                  "wayToPay": { "type": "string", "enum": ["cash"] }
+                  "wayToPay": { "type": "string", "enum": ["cash"] },
+                  "email": { "type": "string", "minLength": 1, "maxLength": 254 },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+                  "phone": {
+                    "description": "It may be null where `addressNeeds` of the checkout does not name it.",
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 30
+                  },
+                  "addressLine1": { "type": "string", "minLength": 1, "maxLength": 100 },
+                  "addressLine2": { "nullable": true, "type": "string", "maxLength": 100 },
+                  "postcode": {
+                    "description": "It may be null where `addressNeeds` of the checkout does not name it.",
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 12
+                  },
+                  "town": { "type": "string", "minLength": 1, "maxLength": 100 }
                 },
-                "required": ["key", "seen", "wayToPay"]
+                "required": [
+                  "key",
+                  "seen",
+                  "wayToPay",
+                  "email",
+                  "name",
+                  "phone",
+                  "addressLine1",
+                  "addressLine2",
+                  "postcode",
+                  "town"
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.",
+            "description": "The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. With another contact or address it is refused with `/problems/already-ordered`, which names the number: the order is there, and the first ones hold. It is refused (409) at `/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order. Where nobody has said yet what the country asks for a delivery and a return, it is refused with `/problems/no-checkout`.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } }
           },
           "default": {
@@ -1818,6 +1846,7 @@
                     "required": ["currency", "amount"]
                   },
                   "freeFrom": {
+                    "nullable": true,
                     "type": "object",
                     "properties": {
                       "currency": { "type": "string", "enum": ["TND", "EUR", "GBP"] },
@@ -2017,6 +2046,30 @@
         },
         "tags": ["AdminStock"]
       }
+    },
+    "/api/shop/orders/last": {
+      "get": {
+        "operationId": "ShopLastOrder_one",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The number of the last order of this browser in this country, for one day, and nothing else of it. For a page that was loaded again before it could show the answer of a purchase.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LastOrder" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopLastOrder"]
+      }
     }
   },
   "info": { "title": "ZiwiShop API", "description": "", "version": "0.3.0", "contact": {} },
@@ -2167,6 +2220,11 @@
         },
         "required": ["lines", "pieces", "subtotal", "delivery", "total", "noCheckout", "mainLanguage", "inMainLanguage"]
       },
+      "AddressNeed": {
+        "type": "string",
+        "enum": ["phone", "postcode"],
+        "description": "What the purchase must bring in this country, beside what it must bring in every one: `email`, `name`, `addressLine1` and `town`."
+      },
       "Checkout": {
         "type": "object",
         "properties": {
@@ -2177,19 +2235,33 @@
           },
           "seen": {
             "type": "string",
-            "description": "The mark of what the buyer sees: each variant with its number and its price, the delivery, the total, and the days and the fee of a return. The purchase sends it back."
+            "description": "The mark of what the buyer sees: each variant with its number and its price, the delivery, the total, and the days and the fee of a return. All of them stand in this answer. The purchase sends it back."
           },
           "ends": {
             "type": "string",
             "format": "date-time",
             "description": "Until then every piece is held for this bag. It is the same one however often the checkout is opened. A change of the bag gives the pieces up, and the next opening holds them until this same end."
           },
+          "returnDays": {
+            "type": "integer",
+            "example": 30,
+            "description": "So many days the buyer has to send something back."
+          },
+          "returnFee": {
+            "description": "What a return costs the buyer. 0: nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "addressNeeds": {
+            "type": "array",
+            "description": "What the purchase must bring in this country, beside what it must bring in every one: `email`, `name`, `addressLine1` and `town`.",
+            "items": { "$ref": "#/components/schemas/AddressNeed" }
+          },
           "bag": {
             "description": "What is held, with the prices that the mark stands for.",
             "allOf": [{ "$ref": "#/components/schemas/Bag" }]
           }
         },
-        "required": ["key", "seen", "ends", "bag"]
+        "required": ["key", "seen", "ends", "returnDays", "returnFee", "addressNeeds", "bag"]
       },
       "ProductLabel": {
         "type": "string",
@@ -3419,7 +3491,7 @@
       "WayToPay": {
         "type": "string",
         "enum": ["cash"],
-        "description": "They are set in the code. With none, nobody can buy in this country."
+        "description": "They are set in the code. `noCheckout` says what follows from none."
       },
       "CountryRule": {
         "type": "object",
@@ -3429,7 +3501,9 @@
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
           },
           "freeFrom": {
-            "description": "From this amount on the delivery costs nothing. It counts what the pieces cost together.",
+            "nullable": true,
+            "description": "From this amount on the delivery costs nothing. It counts what the pieces cost together. 0: every delivery is free, whatever `delivery` says. Null: none ever is.",
+            "type": "object",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
           },
           "returnDays": {
@@ -3459,7 +3533,7 @@
           },
           "waysToPay": {
             "type": "array",
-            "description": "They are set in the code. With none, nobody can buy in this country.",
+            "description": "They are set in the code. `noCheckout` says what follows from none.",
             "items": { "$ref": "#/components/schemas/WayToPay" }
           },
           "version": {
@@ -3470,12 +3544,17 @@
           },
           "rule": {
             "nullable": true,
-            "description": "Null: until it is there, nobody can buy here.",
+            "description": "Null: nobody has saved one yet.",
             "type": "object",
             "allOf": [{ "$ref": "#/components/schemas/CountryRule" }]
+          },
+          "noCheckout": {
+            "type": "array",
+            "description": "Why nobody can buy in this country yet, as a bag of it says too. Empty: one can.",
+            "items": { "$ref": "#/components/schemas/CheckoutBlock" }
           }
         },
-        "required": ["country", "currency", "taxRate", "waysToPay", "version", "rule"]
+        "required": ["country", "currency", "taxRate", "waysToPay", "version", "rule", "noCheckout"]
       },
       "AllCountrySettings": {
         "type": "object",
@@ -3522,6 +3601,18 @@
         },
         "required": ["page", "size", "total", "lines"]
       },
+      "LastOrder": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "nullable": true,
+            "example": "K7MP-3XQ9",
+            "description": "The number for people. Null: this browser has ordered nothing in this country for a day."
+          }
+        },
+        "required": ["number"]
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -3543,6 +3634,11 @@
             "type": "array",
             "description": "Only with `/problems/no-checkout`: why nobody can buy in this country.",
             "items": { "$ref": "#/components/schemas/CheckoutBlock" }
+          },
+          "number": {
+            "type": "string",
+            "example": "K7MP-3XQ9",
+            "description": "Only with `/problems/already-ordered`: the number of the order that was made of this bag before. It is as it was made."
           }
         },
         "required": ["type", "title", "status", "detail"]
