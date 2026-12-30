@@ -5,8 +5,8 @@ import { useTranslations } from 'use-intl'
 import { BackLink } from './BackLink'
 
 interface Props {
-  /** The page from which people come to this one, and its name. When nothing is given: the products. */
-  back?: { to: LinkProps['to']; name: string }
+  /** The page from which people come to this one, and its name. When nothing is given: the products. Null: from the menu. */
+  back?: { to: LinkProps['to']; name: string } | null
   title: ReactNode
   /** One sentence under the title. */
   about?: string
@@ -37,7 +37,7 @@ export function FormPage({ back, title, about, asked, queryKey, failed, children
 
   return (
     <>
-      <BackLink to={back?.to ?? '/products'} name={back?.name ?? t('Menu.products')} />
+      {back !== null && <BackLink to={back?.to ?? '/products'} name={back?.name ?? t('Menu.products')} />}
       <h1 tabIndex={-1} className="text-xl font-semibold wrap-anywhere">
         {title}
       </h1>

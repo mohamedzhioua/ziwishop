@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { PlannedPage } from '../app/PlannedPage'
+import { SettingsPage } from '../app/SettingsPage'
+import { settingsQuery } from '../app/settingsQuery'
 
 export const Route = createFileRoute('/settings')({
-  component: () => <PlannedPage path="/settings" />,
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(settingsQuery)
+  },
+  component: SettingsPage,
 })

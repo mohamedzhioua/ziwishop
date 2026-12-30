@@ -260,6 +260,34 @@
     "fr": "France",
     "gb": "United Kingdom"
   },
+  "Settings": {
+    "about": "What a delivery and a return cost in each country. Each country is saved by itself. New orders follow what is saved; orders that were placed before keep their own. The tax rate and the ways to pay are part of the program, so you can only read them here.",
+    "open": "Buyers can buy in this country.",
+    "closed": "Nobody can buy in this country yet.",
+    "noRule": "The four values below are not saved yet. All of them are needed.",
+    "noWay": "There is no way to pay yet. That cannot be changed on this page.",
+    "taxRate": "Tax, included in the prices",
+    "waysToPay": "Ways to pay",
+    "none": "None yet",
+    "delivery": "Delivery ({currency})",
+    "aboutDelivery": "What a buyer pays for the delivery of an order. 0 means that it always costs nothing.",
+    "freeFrom": "Free delivery from ({currency})",
+    "aboutFreeFrom": "When the pieces of an order cost this much or more, its delivery is free. 0 means that every delivery is free.",
+    "alwaysFree": "With 0 here every delivery is free, although a price for it stands above. If you do not want that, type an amount or tick the box.",
+    "neverFree": "The delivery is never free",
+    "returnDays": "Days for a return, from 1 to 365",
+    "returnFee": "Return ({currency})",
+    "aboutReturnFee": "What a buyer pays for a return. 0 means that it costs nothing.",
+    "notAnAmount": "This is not an amount. Write for example {example}, or 0 if it is free.",
+    "notFreeFrom": "This is not an amount. Write for example {example}.",
+    "notDays": "Write a whole number of days, from 1 to 365.",
+    "question": "{country}: if you leave this page now, your unsaved changes will be lost.",
+    "changed": "{country}: not saved. These values were saved elsewhere meanwhile, perhaps in another tab. What you typed is still here. The new version replaces it for this country only.",
+    "notOpened": "{country}: what is saved now could not be loaded. What you typed is still here. Try again."
+  },
+  "WayToPay": {
+    "cash": "Cash on delivery"
+  },
   "Stock": {
     "title": "Stock",
     "whatHappened": "What happened?",
