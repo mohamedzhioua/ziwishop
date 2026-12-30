@@ -11,6 +11,9 @@ const MOST_ROWS = 12_000
 /** Twice as many as there are columns. A line with so many is no line with a product, and nobody reads a list of its names. */
 const MOST_CELLS = 2 * COLUMN_NAMES.length
 
+/** Twice what the longest text of a product may have, so each of its letters can be a quote or a line break of two signs. */
+export const LONGEST_CELL = 10_000
+
 /** The field of a fault: `/4/price_GBP`. A row is counted as a spreadsheet does it, so the head is row 1. */
 export const cellAt = (row: number, column?: string) => jsonPointer(column === undefined ? [row] : [row, column])
 
@@ -28,6 +31,11 @@ export class FileRow {
     return place === undefined ? undefined : textFrom(this.cells[place] ?? '')
   }
 
+  /** The columns in which more letters stand than these. Nobody has to cut such a cell up to know it. */
+  columnsAbove(letters: number): string[] {
+    return [...this.places].filter(([, place]) => (this.cells[place]?.length ?? 0) > letters).map(([column]) => column)
+  }
+
   /** Whether something stands behind the last column. */
   get isTooLong(): boolean {
     return this.cells.length > this.places.size && this.cells.slice(this.places.size).some((cell) => cell !== '')
@@ -40,6 +48,7 @@ export interface ProductsCsv {
 }
 
 const wrong = (field: string, code: FieldCode) => new WrongValueException([{ field, code }])
+const noHead = () => wrong(cellAt(1, 'code'), 'missing')
 
 /**
  * Reads a file that a spreadsheet or the shop itself has written. It says what is wrong with the file as a whole (400). What
@@ -47,19 +56,18 @@ const wrong = (field: string, code: FieldCode) => new WrongValueException([{ fie
  */
 export function readCsv(bytes: Buffer): ProductsCsv {
   const text = textOf(bytes)
-  // The head knows its separator: only with that one it has a column `code`.
-  const separator = [';', ','].find((sign) => namesIn(text, sign).includes('code'))
-  if (!separator) throw wrong(cellAt(1, 'code'), 'missing')
-  const places = placesOf(namesIn(text, separator))
+  const separator = separatorOf(text)
+  const lines = linesOf(text, separator)
+  const places = placesOf(namesIn(lines.next().value ?? []))
 
   const rows: FileRow[] = []
-  let nth = 0
-  for (const cells of linesOf(text, separator)) {
+  let nth = 1
+  for (const cells of lines) {
     nth += 1
     // From here on nobody knows where a cell ends.
     if (cells === null) throw wrong(cellAt(nth), 'not-valid')
     if (nth > 1 + MOST_ROWS) throw wrong('', 'too-long')
-    if (nth > 1 && cells.some((cell) => cell !== '')) rows.push(new FileRow(nth, cells, places))
+    if (cells.some((cell) => cell !== '')) rows.push(new FileRow(nth, cells, places))
   }
   return { separator, rows }
 }
@@ -73,15 +81,27 @@ function textOf(bytes: Buffer): string {
   }
 }
 
+/**
+ * The sign that parts the name `code` from the others. All names together are far shorter than one long cell, so it looks at
+ * no more than that, and the head is read once.
+ */
+function separatorOf(text: string): string {
+  const [head] = /^[^\r\n]*/.exec(text.slice(0, LONGEST_CELL))!
+  const isBesideCode = (sign: string) => head.split(sign).some((name) => textFrom(name.replaceAll('"', '')) === 'code')
+  const separator = [';', ','].find(isBesideCode)
+  if (!separator) throw noHead()
+  return separator
+}
+
 /** The names in the first line. */
-function namesIn(text: string, separator: string): string[] {
-  const head = linesOf(text, separator).next().value
-  const names = (head ?? []).map(textFrom)
+function namesIn(head: string[]): string[] {
+  const names = head.map(textFrom)
   return names.slice(0, names.findLastIndex((name) => name !== '') + 1)
 }
 
 /** Where each column stands. A name that the shop does not know is a mistake of whoever typed it, never passed over. */
 function placesOf(names: string[]): Map<string, number> {
+  if (!names.includes('code')) throw noHead()
   if (names.length === MOST_CELLS) throw wrong(cellAt(1), 'too-long')
   const faults = names.flatMap((name, at): WrongField[] => {
     const field = cellAt(1, name.slice(0, 100))
@@ -104,21 +124,20 @@ function* linesOf(text: string, separator: string): Generator<string[] | null, u
     do {
       // Behind a separator, or at the beginning of a line.
       if (cells.length > 0) at += 1
-      let cell = ''
+      let cell: string
       if (text[at] === '"') {
-        at += 1
-        for (;;) {
-          const quote = text.indexOf('"', at)
-          if (quote === -1) return void (yield null)
-          const isDouble = text[quote + 1] === '"'
-          // Of two quotes one belongs to the cell.
-          cell += text.slice(at, isDouble ? quote + 1 : quote)
-          at = quote + (isDouble ? 2 : 1)
-          if (!isDouble) break
-        }
+        const from = at + 1
+        let quote = text.indexOf('"', from)
+        // Of two quotes one belongs to the cell.
+        while (quote !== -1 && text[quote + 1] === '"') quote = text.indexOf('"', quote + 2)
+        if (quote === -1) return void (yield null)
+        cell = text.slice(from, quote)
+        // One that is longer is refused as it is. Only the addresses of categories may be, and they have no quotes.
+        if (cell.length <= 2 * LONGEST_CELL) cell = cell.replaceAll('""', '"')
+        at = quote + 1
       } else {
         end.lastIndex = at
-        const until = end.exec(text)?.index ?? text.length
+        const until = end.test(text) ? end.lastIndex - 1 : text.length
         cell = text.slice(at, until)
         at = until
       }

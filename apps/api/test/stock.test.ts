@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { Database } from '../src/database/database.js'
 import { fillIn } from '../src/fill-in.js'
+import { StockService } from '../src/modules/stock/stock.service.js'
 import { inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
+import { whileItWaits } from './support/meeting.js'
 
 interface Line {
   variantId: string
@@ -387,6 +390,25 @@ describe('the stock', { tags: ['database'] }, () => {
       })
 
       expect(answer!.statusCode).toBe(200)
+    })
+
+    it('also when a file changes them all in one statement', async () => {
+      const { ids } = await coat({ S: 0, M: 0, L: 0 })
+      const [first, , last] = ids.toSorted() as [string, string, string]
+      // Written again, the line of the first one lies behind the others in the table. That is the order of a question without one.
+      await pool.query('UPDATE stock SET low_level = low_level + 1 WHERE variant_id = $1', [first])
+      const lines = [last, first].map((variantId) => ({ variantId, seen: 0, pieces: 1 }))
+      const refused = await whileItWaits(
+        pool,
+        `SELECT id FROM stock WHERE variant_id = '${last}' FOR UPDATE`,
+        () => app.get(Database).save('', (tx) => app.get(StockService).import(lines, tx)),
+        async () => {
+          const isFree = 'SELECT id FROM stock WHERE variant_id = $1 FOR UPDATE SKIP LOCKED'
+          expect((await pool.query(isFree, [first])).rowCount).toBe(0)
+        },
+      )
+
+      expect(refused).toEqual([])
     })
   })
 

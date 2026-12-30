@@ -4,11 +4,10 @@ import { checkWithZod } from '../../check-values.js'
 import { Database, type Transaction } from '../../database/database.js'
 import { Refusal, WrongValueException } from '../../problem-details.js'
 import { StockService } from '../stock/stock.service.js'
-import type { AdminProduct } from './answers.js'
 import { CatalogueRepository } from './catalogue.repository.js'
 import { CatalogueService, type SentProduct } from './catalogue.service.js'
 import { CategoriesRepository } from './categories.repository.js'
-import { readCsv, type ProductsCsv } from './products-csv.js'
+import { LONGEST_CELL, readCsv, type ProductsCsv } from './products-csv.js'
 import { ProductsFileRepository } from './products-file.repository.js'
 import type { ProductsImport } from './products-import-answers.js'
 import {
@@ -20,6 +19,7 @@ import {
   type Lists,
   type ProductInCsv,
 } from './products-import.js'
+import { BETWEEN } from './products-file.js'
 import { savedProduct } from './saved-product.js'
 import { withoutCapitals } from './size-names.js'
 
@@ -50,12 +50,12 @@ export class ProductsImportService {
   ) {}
 
   /** Says what the file would change, and every fault in it. It does the same as `save` and then gives all of it up. */
-  async look(bytes: Buffer, now: Date, isAwaited: () => boolean): Promise<ProductsImport> {
+  async look(bytes: Buffer, isAwaited: () => boolean): Promise<ProductsImport> {
     return await this.alone(async () => {
       const file = readCsv(bytes)
       try {
         return await this.database.save('', async (tx) => {
-          throw new GivenUp(await this.write(file, bytes, now, isAwaited, tx))
+          throw new GivenUp(await this.write(file, bytes, isAwaited, tx))
         })
       } catch (error) {
         if (error instanceof GivenUp) return error.found
@@ -69,11 +69,11 @@ export class ProductsImportService {
    * more: another file, or one of its products was saved meanwhile. `isAwaited` is asked again and again: whoever has gone
    * was told nothing, so nothing may be kept.
    */
-  async save(bytes: Buffer, seen: string, now: Date, isAwaited: () => boolean): Promise<ProductsImport> {
+  async save(bytes: Buffer, seen: string, isAwaited: () => boolean): Promise<ProductsImport> {
     return await this.alone(async () => {
       const file = readCsv(bytes)
       return await this.database.save('', async (tx) => {
-        const found = await this.write(file, bytes, now, isAwaited, tx)
+        const found = await this.write(file, bytes, isAwaited, tx)
         if (found.seen !== seen) throw new Refusal([{ field: 'seen', code: 'changed' }])
         if (found.wrong.length > 0) throw new Refusal(found.wrong)
         return found
@@ -95,19 +95,21 @@ export class ProductsImportService {
   private async write(
     file: ProductsCsv,
     bytes: Buffer,
-    now: Date,
     isAwaited: () => boolean,
     tx: Transaction,
   ): Promise<ProductsImport> {
     const faults = new Faults()
-    const codes = codesIn(file, faults)
-    const places = await this.products.placesOf([...codes.values()], tx)
     const lists = await this.lists(tx)
+    // Nothing limits how many categories a product is in. So the cell that names them all is never too long.
+    const longest = Math.max(LONGEST_CELL, [...lists.categories.keys()].join(BETWEEN).length)
+    const codes = codesIn(file, longest, faults)
+    const known = [...codes.values()].filter((code) => code !== undefined)
+    const places = await this.products.placesOf(known, tx)
     const seen = createHash('sha256').update(bytes)
     const found = { newProducts: 0, newVariants: 0, changedProducts: 0 }
     const counts: Count[] = []
 
-    for await (const { id, rows, stored } of this.withStored(productsIn(file, codes, places, faults), now, tx)) {
+    for await (const { id, rows, stored, now } of this.withStored(productsIn(codes, places, faults), tx)) {
       if (!isAwaited()) throw new RequestTimeoutException(GONE)
       if (id !== undefined && !stored) {
         faults.say(rows[0]!.row, 'product', 'unknown')
@@ -116,20 +118,11 @@ export class ProductsImportService {
       if (stored) seen.update(`${stored.id} ${stored.version} `)
 
       const over = new ProductOver(stored, rows, lists, file.separator, faults)
-      const pieces = new Map(stored?.stock.map((line) => [line.variantId, line.pieces]))
-      const ids = new Map(stored && idsByCode(stored))
-      // A number that is there already came with the same file a moment ago. That is no fault, and no change.
-      const moved = over.counts.filter((count) => (pieces.get(ids.get(count.code) ?? '') ?? 0) !== count.pieces)
-      for (const { row, code, seen } of moved) {
-        // Some were sold since the file was made. When that happens from here on, the stock itself refuses it below.
-        if (ids.has(code) && pieces.get(ids.get(code)!) !== seen) faults.say(row, 'pieces', 'changed')
-      }
-
       // A product that stays as it is does not go through the form: that one asks for a price where none was before.
-      if (!over.isChanged || (await this.keep(id, over, now, tx))) counts.push(...moved)
+      if (!over.isChanged || (await this.keep(id, over, now, tx))) counts.push(...over.counts)
       found.newVariants += over.newVariants
       if (!stored) found.newProducts += 1
-      else if (over.isChanged || moved.length > 0) found.changedProducts += 1
+      else if (over.isChanged || over.counts.length > 0) found.changedProducts += 1
     }
 
     await this.count(counts, faults, tx)
@@ -137,17 +130,21 @@ export class ProductsImportService {
     return { ...found, wrong: faults.all, seen: seen.digest('hex') }
   }
 
-  /** Each product of the file with what is stored of it. Null: nothing is, or it is new. */
-  private async *withStored(products: ProductInCsv[], now: Date, tx: Transaction) {
+  /**
+   * Each product of the file with what is stored of it, and the moment when that was read. Null: nothing is, or it is new. A
+   * file takes a minute. With the prices of its beginning, one that somebody saved since then would look like the old one.
+   */
+  private async *withStored(products: ProductInCsv[], tx: Transaction) {
     for (let from = 0; from < products.length; from += AT_ONCE) {
       const part = products.slice(from, from + AT_ONCE)
+      const now = new Date()
       const stored = await this.catalogue.adminProducts(
         part.flatMap(({ id }) => id ?? []),
         now,
         tx,
       )
       const byId = new Map(stored.map((product) => [product.id, product]))
-      for (const product of part) yield { ...product, stored: byId.get(product.id ?? '') ?? null }
+      for (const product of part) yield { ...product, stored: byId.get(product.id ?? '') ?? null, now }
     }
   }
 
@@ -187,6 +184,3 @@ export class ProductsImportService {
     }
   }
 }
-
-const idsByCode = ({ colours }: AdminProduct) =>
-  colours.flatMap(({ variants }) => variants.map(({ id, code }) => [code, id] as const))

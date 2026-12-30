@@ -19,20 +19,21 @@ import { variantCode } from './variant-code.js'
 
 /** Every fault of a file, each cell once: the first reason is the one closest to what somebody typed. */
 export class Faults {
-  private readonly codes = new Map<string, FieldCode>()
+  private readonly codes = new Map<string, { code: FieldCode; nth: number }>()
 
   say(row: FileRow | undefined, column: string | undefined, code: FieldCode) {
-    this.sayAt(cellAt(row?.nth ?? 1, column), code)
+    const nth = row?.nth ?? 1
+    this.sayAt(cellAt(nth, column), code, nth)
   }
 
-  sayAt(field: string, code: FieldCode) {
-    if (!this.codes.has(field)) this.codes.set(field, code)
+  /** Without a row: that of a variant that no row names. It comes at the end. */
+  sayAt(field: string, code: FieldCode, nth = Number.MAX_SAFE_INTEGER) {
+    if (!this.codes.has(field)) this.codes.set(field, { code, nth })
   }
 
-  /** From the first row to the last one. Those of a variant that no row names come at the end. */
+  /** From the first row to the last one. */
   get all(): WrongField[] {
-    const row = ({ field }: WrongField) => Number(field.split('/')[1]) || Number.MAX_SAFE_INTEGER
-    return [...this.codes].map(([field, code]) => ({ field, code })).toSorted((a, b) => row(a) - row(b))
+    return [...this.codes].toSorted(([, a], [, b]) => a.nth - b.nth).map(([field, { code }]) => ({ field, code }))
   }
 }
 
@@ -60,17 +61,26 @@ export interface ProductInCsv {
 
 const isId = (word: string) => z.uuid().safeParse(word).success
 
-/** The code of each row that has one. */
-export function codesIn({ rows }: ProductsCsv, faults: Faults): Map<FileRow, string> {
-  const codes = new Map<FileRow, string>()
+/**
+ * The rows that can be read, each with its code. Undefined: it has none. A cell with more letters than `longest` is refused
+ * before anybody cuts it up.
+ */
+export function codesIn({ rows }: ProductsCsv, longest: number, faults: Faults): Map<FileRow, string | undefined> {
+  const codes = new Map<FileRow, string | undefined>()
   const first = new Map<string, FileRow>()
   for (const row of rows) {
     if (row.isTooLong) {
       faults.say(row, undefined, 'too-long')
       continue
     }
+    const tooLong = row.columnsAbove(longest)
+    for (const column of tooLong) faults.say(row, column, 'too-long')
+    if (tooLong.length > 0) continue
     const cell = row.cell('code')
-    if (!cell) continue
+    if (!cell) {
+      codes.set(row, undefined)
+      continue
+    }
     const { data: code, error } = variantCode.safeParse(cell)
     if (code === undefined) {
       faults.say(row, 'code', error.issues[0]!.message as FieldCode)
@@ -93,8 +103,7 @@ export function codesIn({ rows }: ProductsCsv, faults: Faults): Map<FileRow, str
  * row means, and so what a word means that stands there in place of an id. For what is new, rows with one word belong together.
  */
 export function productsIn(
-  { rows }: ProductsCsv,
-  codes: ReadonlyMap<FileRow, string>,
+  codes: ReadonlyMap<FileRow, string | undefined>,
   places: ReadonlyMap<string, Place>,
   faults: Faults,
 ): ProductInCsv[] {
@@ -107,20 +116,16 @@ export function productsIn(
     if (meant === id) words.set(key + word, id)
     else faults.say(row, column, 'differs')
   }
-  const placeOf = (row: FileRow) => places.get(codes.get(row) ?? '')
-  for (const row of rows) {
-    const place = placeOf(row)
+  for (const [row, code = ''] of codes) {
+    const place = places.get(code)
     if (!place) continue
     learn(row, 'product', '', place.productId)
     learn(row, 'colour', place.productId, place.colourId)
   }
 
   const products = new Map<string, ProductInCsv>()
-  for (const row of rows) {
-    const code = codes.get(row)
-    const place = placeOf(row)
-    const isReadable = !row.isTooLong && (code !== undefined || !row.cell('code'))
-    if (!isReadable) continue
+  for (const [row, code] of codes) {
+    const place = places.get(code ?? '')
     const word = row.cell('product')
     if (!place && !word) {
       // A file with codes and prices alone names nothing new: this code was meant to be there.
@@ -168,7 +173,7 @@ export interface Draft {
   facts: AdminFacts
   sizeGuideId: string | null
 }
-/** A number of pieces that the file sets. `seen` is the one that stood in it before. */
+/** A number of pieces that the file sets, and that is not there yet. `seen` is the one that stood in it before. */
 export interface Count {
   row: FileRow
   code: string
@@ -210,6 +215,8 @@ export class ProductOver {
   readonly draft: Draft
   readonly counts: Count[] = []
   private readonly before: Draft | null
+  /** How many pieces each variant has now. */
+  private readonly stock: ReadonlyMap<string, number>
   private readonly rowOf = new Map<DraftColour | DraftVariant, FileRow>()
 
   constructor(
@@ -220,7 +227,9 @@ export class ProductOver {
     private readonly faults: Faults,
   ) {
     this.before = stored && draftOf(stored)
+    this.stock = new Map(stored?.stock.map(({ variantId, pieces }) => [variantId, pieces]))
     this.draft = this.before ? structuredClone(this.before) : nothingYet()
+    if (!stored) this.askForCode(rows)
     this.putProduct()
     const colours = new Map<string, PlacedRow[]>()
     for (const placed of rows) {
@@ -241,6 +250,11 @@ export class ProductOver {
     return this.draft.colours.flatMap(({ variants }) => variants).filter(({ id }) => id === undefined).length
   }
 
+  /** Only a code finds something again. Without one the same file would make it a second time. */
+  private askForCode(rows: PlacedRow[]) {
+    if (rows.every(({ code }) => code === undefined)) this.faults.say(rows[0]!.row, 'code', 'missing')
+  }
+
   private putProduct() {
     const { texts, facts } = this.draft
     for (const text of texts) {
@@ -249,11 +263,9 @@ export class ProductOver {
     }
     const categories = this.agreed('categories')
     if (categories !== undefined) {
-      const ids = partsOf(categories).flatMap((address) => {
-        const id = this.lists.categories.get(address)
-        if (id === undefined) this.faults.say(this.rows[0]!.row, 'categories', 'unknown')
-        return id ?? []
-      })
+      const known = partsOf(categories).map((address) => this.lists.categories.get(address))
+      if (known.includes(undefined)) this.faults.say(this.rows[0]!.row, 'categories', 'unknown')
+      const ids = known.filter((id) => id !== undefined)
       if (!haveTheSame(ids, this.draft.categories)) this.draft.categories = [...new Set(ids)]
     }
     const fit = this.agreed('fit')
@@ -280,9 +292,11 @@ export class ProductOver {
 
   private putColour(key: string, rows: PlacedRow[]) {
     const { row } = rows[0]!
-    let colour = this.draft.colours.find(({ id }) => id === key)
+    const isStored = isId(key)
+    let colour = isStored ? this.draft.colours.find(({ id }) => id === key) : undefined
     if (!colour) {
-      if (isId(key)) return this.faults.say(row, 'colour', 'unknown')
+      if (isStored) return this.faults.say(row, 'colour', 'unknown')
+      this.askForCode(rows)
       colour = { texts: LANGUAGES.map((language) => ({ language, name: null })), variants: [], model: null }
       this.draft.colours.push(colour)
     }
@@ -303,7 +317,7 @@ export class ProductOver {
   }
 
   private putVariant(colour: DraftColour, { row, variantId }: PlacedRow, code: string) {
-    let variant = colour.variants.find(({ id }) => id !== undefined && id === variantId)
+    let variant = variantId === undefined ? undefined : colour.variants.find(({ id }) => id === variantId)
     const isNew = variant === undefined
     const size = row.cell('size')
     if (!variant) {
@@ -328,14 +342,21 @@ export class ProductOver {
     const forSale = row.cell('for_sale')?.toLowerCase()
     if (forSale === 'yes' || forSale === 'no') variant.forSale = forSale === 'yes'
     else if (forSale) this.faults.say(row, 'for_sale', 'unknown')
-    else if (forSale === '' && !isNew) this.faults.say(row, 'for_sale', 'missing')
+    // An empty one stands for `yes`, as in the row of a new variant. It never brings back what is no longer sold.
+    else if (forSale === '' && !variant.forSale) this.faults.say(row, 'for_sale', 'missing')
 
     const counted = row.cell('pieces_new')
     if (!counted) return
     const pieces = this.pieces(row, 'pieces_new', counted)
+    const there = this.stock.get(variant.id ?? '') ?? 0
+    // A number that is there already came with the same file a moment ago. That is no fault, and no change.
+    if (pieces === null || pieces === there) return
     // A new variant has none yet, whatever stands in the row that somebody copied.
     const seen = isNew ? 0 : this.pieces(row, 'pieces', row.cell('pieces') ?? '')
-    if (pieces !== null && seen !== null) this.counts.push({ row, code, seen, pieces })
+    if (seen === null) return
+    // Some were sold since the file was made. When that happens from here on, the stock itself refuses it.
+    if (seen !== there) this.faults.say(row, 'pieces', 'changed')
+    this.counts.push({ row, code, seen, pieces })
   }
 
   // ---- What a cell says ----

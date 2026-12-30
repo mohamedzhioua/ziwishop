@@ -62,22 +62,30 @@ there `colour` is empty too. Such a row names no variant, only its product and i
 - **`seen` stands for what the first press looked at:** the bytes of the file, and the version of each product in it. When
   somebody saved one of them between the presses, nothing is saved (409, `seen`, `changed`), and the admin offers to look
   again. A save that comes while the file is being saved waits for it, and is then refused as from an old form.
+- **During the first press too,** whoever saves a product that the file changes waits until the press is over. Then that save
+  goes through, because nothing of the file was kept.
 - **What the file does not name stays:** a column, a row, a product, a size. Nothing is ever deleted. An empty cell empties
-  a text, but a name in English, a price and `for_sale` cannot be emptied.
+  a text, but a name in English and a price cannot be emptied. An empty `for_sale` stands for `yes`, but it never brings back
+  a size that is no longer sold: that row is named.
 - Each product goes through the save of the form, with the version that was read. So the file can do nothing that the form
   refuses. A product that asks for something no row of the file has, such as the price of another size, is named by its code.
 - **The rows of a product must say the same** about it, and so must the rows of a colour. When one does not, nobody can know
   which is meant: the rows that say something else than most are named (`differs`).
 - **A code says which product and colour a row means.** Beside a new code stand their ids, or any word: rows with the same
-  word belong together. Beside a known code a word means what is there, so a file with new products can come again.
+  word belong together. Beside a known code a word means what is there, so a file with new products can come again. A new
+  product or a new colour of which no row has a code is refused: the same file would make it a second time.
 - **Pieces change only through `pieces_new`,** and only while `pieces` is still right. When some were sold since then, the
-  row is named and nothing is saved. A number that is there already is no change.
+  row is named and nothing is saved. A number that is there already is no change, whatever stands in `pieces`.
+- **Prices have no such guard:** an old file brings its old prices back. The first press counts such a product as changed,
+  also when somebody saved the new price while it was looking.
 - When no answer comes, nobody knows whether it was saved. Look at the file again: when it changes nothing, it was.
 - The separator is `;` or `,`, whichever parts the first row. Empty rows are passed over. A column that is not in the table
   is refused: it is a mistake in a name.
 - **At most 20 MB and 12,000 rows,** the empty ones too. For a bigger shop, or when it takes longer than the minute that the
   admin waits, delete the rows of products that do not change, or bring them in in parts. **New products take longer:** a
   file with more than about 200 of them does not fit into the minute, so they come in parts.
+- **At most 10,000 letters in a cell,** twice as many as the longest text of a product. Only where the addresses of all
+  categories together are longer, a cell may be as long as they are: so every file that the shop writes comes back.
 - **One file at a time.** A second one is told to wait (503). Who has gone before the end was told nothing, so nothing is
   kept.
 
@@ -104,4 +112,7 @@ there `colour` is empty too. Such a row names no variant, only its product and i
 - Others go on while such a file is saved: a list, a product or a question about its health took a third of a second at most.
   The memory of the API grew from 254 to 795 MB, and the two pictures beside it were taken.
 - Without a limit of rows, 20 MB of tiny ones (2.3 million) took 2.6 GB and stopped the API for 9.5 seconds. Now such a file
-  is refused in 0.1 seconds. One with ten million columns still stops the API for 5 seconds before it is refused.
+  is refused in 0.1 seconds.
+- Files that somebody makes to hold the API up, each measured once. The longest time in which it answered nobody: 3.1 seconds
+  for 20 MB of empty cells in one row, 1.6 for a fault in every cell of 12,000 rows, and at most 0.4 for one endless cell of
+  20 MB. Without the limit of a cell, one full of categories took 15.

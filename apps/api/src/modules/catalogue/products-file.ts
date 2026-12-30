@@ -35,7 +35,7 @@ export const SIGNS: Record<Language, Signs> = {
 export const UTF8_MARK = '\ufeff'
 
 /** Between the parts of one cell, such as two fibres. No code and no address has it. */
-const BETWEEN = ' | '
+export const BETWEEN = ' | '
 
 // The main language first, as a person reads it.
 const languages = LANGUAGES.toReversed()

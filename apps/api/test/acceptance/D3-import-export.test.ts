@@ -1,10 +1,13 @@
+import { request, type ClientRequest, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { promisify } from 'node:util'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { fillIn } from '../../src/fill-in.js'
 import { LANGUAGES, type Language } from '../../src/languages.js'
 import { inEachCurrency, plainProduct, startApp } from '../support/app.js'
 import { useDatabase } from '../support/database.js'
-import { savesDuring } from '../support/meeting.js'
+import { savesDuring, whileItWaits } from '../support/meeting.js'
 
 interface Product {
   id: string
@@ -122,6 +125,8 @@ describe('products come in from a file', { tags: ['database'] }, () => {
 
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
+    // For the test that needs a real connection. All others ask with `inject`.
+    await app.listen(0, '127.0.0.1')
   })
   /** COAT in navy (S, M) and sand (S), with 5 pieces of COAT-NAVY-S; and SHIRT-NAVY-M. */
   beforeEach(async () => {
@@ -169,7 +174,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const file = fileOf([
       { ...shirt!, 'name:en': '', price_TND: '', size: 'XXXL' },
       { ...small!, for_sale: 'perhaps', pieces_new: '-1' },
-      { ...medium!, price_EUR: '0.00', fabric: 'wool 80 | silk 10', origin: 'Portugal' },
+      { ...medium!, price_TND: '1,500', price_EUR: '0.00', fabric: 'wool 80 | silk 10', origin: 'Portugal' },
       { ...sand!, fabric: 'wool 80 | silk 10', origin: 'Portugal', categories: 'women' },
       { ...sand!, code: 'NEW-1', size: 'Nowhere', price_GBP: '1,000.00' },
     ])
@@ -183,6 +188,8 @@ describe('products come in from a file', { tags: ['database'] }, () => {
         '/2/size differs',
         '/3/for_sale unknown',
         '/3/pieces_new not-a-whole-number',
+        // Between the cells stands a comma, so this one is somebody's sign for thousands.
+        '/4/price_TND not-valid',
         '/4/price_EUR too-small',
         '/6/size unknown',
         '/6/price_GBP not-valid',
@@ -345,6 +352,49 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     expect((await productWith('COAT-SAND-M')).id).toBe(coat.id)
   })
 
+  it('takes a file with new products a second time, and then nothing of it is new', async () => {
+    const prices = { price_TND: '90.000', price_EUR: '30.00', price_GBP: '25.00' }
+    const scarf = { product: 'scarf', 'name:en': 'Scarf', 'colour_name:en': 'Red', ...prices, pieces: '', for_sale: '' }
+    const file = fileOf([
+      { ...scarf, code: 'SCARF-RED-S', colour: 'red', size: 'S', pieces_new: '7' },
+      { ...scarf, code: 'SCARF-RED-M', colour: 'red', size: 'M', pieces_new: '0' },
+    ])
+    expect(await bringIn(file)).toMatchObject({ newProducts: 1, newVariants: 2 })
+    const before = await everything()
+
+    expect(await bringIn(file)).toMatchObject({ newProducts: 0, newVariants: 0, changedProducts: 0 })
+    expect(await everything()).toEqual(before)
+
+    // One was sold since then. Now the number in the file is an old one, and `pieces` has to say what it was.
+    await pool.query(`UPDATE stock SET pieces = 6 WHERE variant_id = '${(await variantWith('SCARF-RED-S')).id}'`)
+    expect((await look(file)).wrong).toEqual([{ field: '/2/pieces', code: 'missing' }])
+  })
+
+  it('refuses a new product and a new colour without any code: the same file would make them again', async () => {
+    const coat = await productWith('COAT-NAVY-S')
+    const prices = { price_TND: '90.000', price_EUR: '30.00', price_GBP: '25.00' }
+    const empty = { code: '', product: '', colour: '', size: '', 'colour_name:en': '', price_TND: '' }
+    const row = (values: Record<string, string>) => ({ ...empty, price_EUR: '', price_GBP: '', ...values })
+    const rows = [
+      row({ product: 'bare' }),
+      row({ product: 'bag', colour: 'black', 'colour_name:en': 'Black' }),
+      row({ product: coat.id, colour: 'red', 'colour_name:en': 'Red' }),
+      row({ product: coat.id, colour: 'red', 'colour_name:en': 'Red' }),
+      row({ product: 'hat', colour: 'grey', 'colour_name:en': 'Grey' }),
+      row({ product: 'hat', colour: 'grey', 'colour_name:en': 'Grey', code: 'HAT-GREY-S', size: 'S', ...prices }),
+      row({ product: 'hat', colour: 'blue', 'colour_name:en': 'Blue' }),
+    ]
+    const names: Record<string, string> = { bare: 'Bare', bag: 'Bag', hat: 'Hat', [coat.id]: 'Coat' }
+    const file = fileOf(rows.map((row) => ({ ...row, 'name:en': names[row.product]! })))
+
+    expect((await look(file)).wrong).toEqual([
+      { field: '/2/code', code: 'missing' },
+      { field: '/3/code', code: 'missing' },
+      { field: '/4/code', code: 'missing' },
+      { field: '/8/code', code: 'missing' },
+    ])
+  })
+
   it('never brings back pieces that were sold since the file was made', async () => {
     const file = fileOf(await changed('COAT-NAVY-S', { pieces_new: '9' }))
     const seen = await look(file)
@@ -373,6 +423,64 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const [answer] = await savesDuring(pool, sold, [() => post(`file?seen=${seen}`, file)])
     expect(answer!.statusCode).toBe(409)
     expect(answer!.json()).toMatchObject({ fields: [{ field: '/3/pieces', code: 'changed' }] })
+  })
+
+  it('sees the price that somebody saves while the file is being looked at', async () => {
+    const [shirt, coat] = [await productWith('SHIRT-NAVY-M'), await productWith('COAT-NAVY-S')]
+    // Products are read 50 at a time, so the coat is only read when the shirt is done.
+    const bare = (
+      await pool.query<{ id: string }>('INSERT INTO product SELECT FROM generate_series(1, 49) RETURNING id')
+    ).rows
+    const file = fileOf([
+      { code: 'SHIRT-NAVY-M', product: shirt.id, 'name:fr': 'Chemise', price_EUR: '59.00' },
+      ...bare.map(({ id }) => ({ code: '', product: id, 'name:fr': '', price_EUR: '' })),
+      { code: 'COAT-NAVY-S', product: coat.id, 'name:fr': '', price_EUR: '59.00' },
+    ])
+    const [navy, sand] = coat.colours
+    const [small, medium] = navy!.variants
+    const prices = small!.prices.map((price) => (price.currency === 'EUR' ? { ...price, amount: 6900 } : price))
+    const payload = { ...coat, colours: [{ ...navy!, variants: [{ ...small!, prices }, medium] }, sand] }
+
+    const answer = await whileItWaits(
+      pool,
+      `SELECT 1 FROM product WHERE id = '${shirt.id}' FOR UPDATE`,
+      () => post('file/look', file),
+      async () => {
+        const saved = await app.inject({ method: 'PUT', url: `/api/admin/products/${coat.id}`, payload })
+        expect(saved.statusCode, saved.body).toBe(200)
+      },
+    )
+    // The file still has the old price of the coat. So whoever looked is told that the second press changes the coat too.
+    expect(answer.json()).toMatchObject({ changedProducts: 2, wrong: [] })
+  })
+
+  it('keeps nothing when whoever sent the file has gone before the end', async () => {
+    const file = fileOf(await changed('SHIRT-NAVY-M', { price_EUR: '61.00' }))
+    const { seen } = await look(file)
+    const before = await everything()
+    const server: Server = app.getHttpServer()
+    const { port } = server.address() as AddressInfo
+    const path = `/api/admin/products/file?seen=${seen}`
+    const headers = { 'content-type': 'text/csv', 'content-length': Buffer.byteLength(file) }
+
+    let impatient!: ClientRequest
+    await whileItWaits(
+      pool,
+      `SELECT 1 FROM product WHERE id = '${(await productWith('SHIRT-NAVY-M')).id}' FOR UPDATE`,
+      () => {
+        impatient = request({ host: '127.0.0.1', port, method: 'POST', path, headers })
+        const gone = new Promise((resolve) => impatient.on('error', resolve))
+        impatient.end(file)
+        return gone
+      },
+      async () => {
+        impatient.destroy(new Error('It took too long.'))
+        await expect.poll(() => promisify(server.getConnections.bind(server))()).toBe(0)
+      },
+    )
+    // The next file is taken when this one is over.
+    await expect.poll(async () => (await post('file/look', file)).statusCode).toBe(200)
+    expect(await everything()).toEqual(before)
   })
 
   it('is refused when somebody saves one of its products while the file is being saved', async () => {
@@ -493,6 +601,34 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     expect((await look('code,price_EUR\r\nSHIRT-NAVI-M,60\r\n')).wrong).toEqual([{ field: '/2/code', code: 'unknown' }])
   })
 
+  it('takes no cell with more than 10,000 letters, and names it by its row and its column', async () => {
+    const file = (letters: number) =>
+      fileOf([
+        { code: 'SHIRT-NAVY-M', 'description:en': '', categories: 'a|'.repeat(letters / 2) },
+        { code: 'COAT-NAVY-S', 'description:en': '"'.repeat(letters), categories: '' },
+      ])
+    expect((await look(file(10_002))).wrong).toEqual([
+      { field: '/2/categories', code: 'too-long' },
+      { field: '/3/description:en', code: 'too-long' },
+    ])
+    // This one is read. What the form says to it is another question.
+    expect((await look(file(10_000))).wrong).toEqual([
+      { field: '/2/categories', code: 'unknown' },
+      { field: '/3/description:en', code: 'too-long' },
+    ])
+  })
+
+  it('takes a product back that is in more categories than 10,000 letters can name', async () => {
+    await pool.query(`WITH added AS (
+        INSERT INTO category (address, place) SELECT rpad(n || '-', 98, 'x'), n FROM generate_series(1, 120) n RETURNING id
+      ) INSERT INTO product_in_category (product_id, category_id)
+        SELECT product_id, added.id FROM added, product_text WHERE name = 'Coat'`)
+    const file = await download()
+    expect((await rows()).find(({ code }) => code === 'COAT-NAVY-S')!.categories!.length).toBeGreaterThan(10_000)
+
+    expect(await bringIn(file)).toMatchObject({ changedProducts: 0 })
+  })
+
   it('takes no file over 20 MB, and nothing that is no file', async () => {
     const line = `SHIRT-NAVY-M,${'x'.repeat(1000)}\r\n`
     const tooBig = await post('file/look', `code,name:en\r\n${line.repeat(21_000)}`)
@@ -509,22 +645,16 @@ describe('products come in from a file', { tags: ['database'] }, () => {
   it('reads one file at a time, and tells a second one to wait', async () => {
     const file = fileOf(await changed('SHIRT-NAVY-M', { price_EUR: '61.00' }))
     const shirt = await productWith('SHIRT-NAVY-M')
-    const hold = `SELECT 1 FROM product WHERE id = '${shirt.id}' FOR UPDATE`
-
     let second: number | undefined
-    const other = await pool.connect()
-    try {
-      await other.query('BEGIN')
-      await other.query(hold)
-      const first = post('file/look', file)
-      const waiting = `SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`
-      await expect.poll(async () => (await pool.query(waiting)).rowCount, { timeout: 10_000 }).toBe(1)
-      second = (await post('file/look', file)).statusCode
-      await other.query('ROLLBACK')
-      expect((await first).statusCode).toBe(200)
-    } finally {
-      other.release(true)
-    }
+    const first = await whileItWaits(
+      pool,
+      `SELECT 1 FROM product WHERE id = '${shirt.id}' FOR UPDATE`,
+      () => post('file/look', file),
+      async () => {
+        second = (await post('file/look', file)).statusCode
+      },
+    )
+    expect(first.statusCode).toBe(200)
     expect(second).toBe(503)
     // The line is free again, also after a file that was refused.
     await post('file/look', 'nothing')

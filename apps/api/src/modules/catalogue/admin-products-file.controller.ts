@@ -56,7 +56,7 @@ export class AdminProductsFileController {
       'What this file would change, and every fault in it. Nothing is saved. While another file is read: 503.',
   })
   look(@Body() sent: unknown, @Req() { socket }: Request): Promise<ProductsImport> {
-    return this.imports.look(bytesOf(sent), new Date(), () => !socket.destroyed)
+    return this.imports.look(bytesOf(sent), () => !socket.destroyed)
   }
 
   @Post('file')
@@ -73,7 +73,7 @@ export class AdminProductsFileController {
     @Body() sent: unknown,
     @Req() { socket }: Request,
   ): Promise<ProductsImport> {
-    return this.imports.save(bytesOf(sent), seen, new Date(), () => !socket.destroyed)
+    return this.imports.save(bytesOf(sent), seen, () => !socket.destroyed)
   }
 }
 
