@@ -172,7 +172,7 @@
         ],
         "responses": {
           "200": {
-            "description": "All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused (409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` (`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when.",
+            "description": "All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused (409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` (`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when. A country that has no delivery or no way to pay yet has no checkout: `/problems/no-checkout` says why.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Checkout" } } }
           },
           "default": {
@@ -1762,7 +1762,7 @@
         },
         "responses": {
           "200": {
-            "description": "The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag or a price is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.",
+            "description": "The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } }
           },
           "default": {
@@ -1771,6 +1771,86 @@
           }
         },
         "tags": ["ShopOrders"]
+      }
+    },
+    "/api/admin/countries": {
+      "get": {
+        "operationId": "AdminCountries_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "What each country asks for a delivery and a return, beside its tax rate and its ways to pay.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AllCountrySettings" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCountries"]
+      }
+    },
+    "/api/admin/countries/{country}": {
+      "put": {
+        "operationId": "AdminCountries_save",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "nullable": true, "type": "integer", "minimum": 1, "maximum": 2147483646 },
+                  "delivery": {
+                    "type": "object",
+                    "properties": {
+                      "currency": { "type": "string", "enum": ["TND", "EUR", "GBP"] },
+                      "amount": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+                    },
+                    "required": ["currency", "amount"]
+                  },
+                  "freeFrom": {
+                    "type": "object",
+                    "properties": {
+                      "currency": { "type": "string", "enum": ["TND", "EUR", "GBP"] },
+                      "amount": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+                    },
+                    "required": ["currency", "amount"]
+                  },
+                  "returnDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+                  "returnFee": {
+                    "type": "object",
+                    "properties": {
+                      "currency": { "type": "string", "enum": ["TND", "EUR", "GBP"] },
+                      "amount": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+                    },
+                    "required": ["currency", "amount"]
+                  }
+                },
+                "required": ["version", "delivery", "freeFrom", "returnDays", "returnFee"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This country as it is now, with its new version. `version` is the one that was opened, and null when there was no rule yet. It is refused (409) at `/version` (`changed`) when somebody has saved another one since then, and at `/delivery/currency` (`unknown`) when an amount is not in the currency of this country.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CountrySettings" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCountries"]
       }
     },
     "/api/admin/stock/changes": {
@@ -2034,6 +2114,11 @@
         },
         "required": ["code", "name", "colour", "size", "address", "picture", "pieces", "price", "problem"]
       },
+      "CheckoutBlock": {
+        "type": "string",
+        "enum": ["no-delivery", "no-way-to-pay"],
+        "description": "Why nobody can buy in this country yet, whatever is in the bag. Empty: one can. It is empty for an empty bag too, which has no checkout anywhere."
+      },
       "Language": {
         "type": "string",
         "enum": ["ar", "fr", "en"],
@@ -2052,6 +2137,23 @@
             "description": "What those pieces cost together, without the delivery.",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
           },
+          "delivery": {
+            "nullable": true,
+            "description": "What it costs to send those pieces: 0 from the amount on that this country sets. Null: there is nothing to send, or nobody has set the delivery of this country yet.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "total": {
+            "nullable": true,
+            "description": "Those pieces with their delivery. Null when that is null.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "noCheckout": {
+            "type": "array",
+            "description": "Why nobody can buy in this country yet, whatever is in the bag. Empty: one can. It is empty for an empty bag too, which has no checkout anywhere.",
+            "items": { "$ref": "#/components/schemas/CheckoutBlock" }
+          },
           "mainLanguage": {
             "description": "The language whose text must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
@@ -2063,7 +2165,7 @@
             "items": { "type": "string" }
           }
         },
-        "required": ["lines", "pieces", "subtotal", "mainLanguage", "inMainLanguage"]
+        "required": ["lines", "pieces", "subtotal", "delivery", "total", "noCheckout", "mainLanguage", "inMainLanguage"]
       },
       "Checkout": {
         "type": "object",
@@ -2075,7 +2177,7 @@
           },
           "seen": {
             "type": "string",
-            "description": "The mark of what the buyer sees: each variant with its number and its price, and the total. The purchase sends it back."
+            "description": "The mark of what the buyer sees: each variant with its number and its price, the delivery, the total, and the days and the fee of a return. The purchase sends it back."
           },
           "ends": {
             "type": "string",
@@ -3308,11 +3410,83 @@
             "items": { "$ref": "#/components/schemas/OrderLine" }
           },
           "total": {
-            "description": "What all of it costs. It can be more than any price.",
+            "description": "What all of it costs, with its delivery. It can be more than any price.",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
           }
         },
         "required": ["number", "lines", "total"]
+      },
+      "WayToPay": {
+        "type": "string",
+        "enum": ["cash"],
+        "description": "They are set in the code. With none, nobody can buy in this country."
+      },
+      "CountryRule": {
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "description": "What the delivery of an order costs. 0: always nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "freeFrom": {
+            "description": "From this amount on the delivery costs nothing. It counts what the pieces cost together.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "returnDays": {
+            "type": "integer",
+            "example": 30,
+            "description": "So many days a buyer has to send something back."
+          },
+          "returnFee": {
+            "description": "What a return costs the buyer. 0: nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["delivery", "freeFrom", "returnDays", "returnFee"]
+      },
+      "CountrySettings": {
+        "type": "object",
+        "properties": {
+          "country": { "allOf": [{ "$ref": "#/components/schemas/Country" }] },
+          "currency": {
+            "description": "Of every amount of this country.",
+            "allOf": [{ "$ref": "#/components/schemas/Currency" }]
+          },
+          "taxRate": {
+            "type": "integer",
+            "example": 19,
+            "description": "In percent. Its prices include it. It is set in the code."
+          },
+          "waysToPay": {
+            "type": "array",
+            "description": "They are set in the code. With none, nobody can buy in this country.",
+            "items": { "$ref": "#/components/schemas/WayToPay" }
+          },
+          "version": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1,
+            "description": "The version of `rule`. A save sends it back. Null, like the rule: nobody has saved one yet."
+          },
+          "rule": {
+            "nullable": true,
+            "description": "Null: until it is there, nobody can buy here.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/CountryRule" }]
+          }
+        },
+        "required": ["country", "currency", "taxRate", "waysToPay", "version", "rule"]
+      },
+      "AllCountrySettings": {
+        "type": "object",
+        "properties": {
+          "countries": {
+            "description": "Every country that the shop sells in.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CountrySettings" }
+          }
+        },
+        "required": ["countries"]
       },
       "StockLines": {
         "type": "object",
@@ -3364,6 +3538,11 @@
             "type": "string",
             "format": "date-time",
             "description": "Only with `/problems/checkout-over`: from this moment on the checkout can be opened again."
+          },
+          "why": {
+            "type": "array",
+            "description": "Only with `/problems/no-checkout`: why nobody can buy in this country.",
+            "items": { "$ref": "#/components/schemas/CheckoutBlock" }
           }
         },
         "required": ["type", "title", "status", "detail"]

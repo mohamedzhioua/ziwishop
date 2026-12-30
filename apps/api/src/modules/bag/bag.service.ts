@@ -3,13 +3,15 @@ import { fingerprintOf } from '../../bag-cookie.js'
 import { COUNTRIES, type Country } from '../../countries.js'
 import { Database, type Transaction } from '../../database/database.js'
 import { MAIN_LANGUAGE, type Language } from '../../languages.js'
-import { CheckoutOver, Refusal, type WrongField } from '../../problem-details.js'
+import { CheckoutOver, NoCheckout, Refusal, type CheckoutBlock, type WrongField } from '../../problem-details.js'
 import { CatalogueService, type ChosenVariant, type VariantNames } from '../catalogue/catalogue.service.js'
+import { deliveryOf, type CountryRule } from '../pricing/country-rule.js'
+import { CountryRulesService } from '../pricing/country-rules.service.js'
 import type { Money } from '../pricing/money.js'
 import { StockService } from '../stock/stock.service.js'
 import type { Bag, BagLine, BagProblem, Checkout } from './answers.js'
 import { BagRepository, type StoredLine } from './bag.repository.js'
-import { markOf } from './mark.js'
+import { markOf, type Seen } from './mark.js'
 
 const MOST_OF_A_VARIANT = 10
 const MOST_IN_A_BAG = 30
@@ -36,9 +38,8 @@ interface LineToBuy extends StoredLine, VariantNames {
   price: Money
 }
 /** What a buyer agrees to when they buy a bag. */
-export interface BagToBuy {
+export interface BagToBuy extends Seen {
   lines: LineToBuy[]
-  total: Money
   /** Its mark. */
   seen: string
 }
@@ -57,12 +58,13 @@ export class BagService {
     private readonly database: Database,
     private readonly bags: BagRepository,
     private readonly catalogue: CatalogueService,
+    private readonly rules: CountryRulesService,
     private readonly stock: StockService,
   ) {}
 
   /** The bag of a browser that has no cookie. Nobody has to ask the database for it. */
   empty(country: Country): Bag {
-    return bagWith([], country, [])
+    return bagWith([], country, null, [])
   }
 
   /** What is in the bag, with the prices and the free pieces of `moment`. */
@@ -92,6 +94,7 @@ export class BagService {
       const bag = await this.bags.takeStored({ fingerprint: fingerprintOf(cookie), country }, tx)
       const lines = bag === null ? [] : await this.bags.lines(bag.id, tx)
       if (bag === null || lines.length === 0) throw new EmptyBag()
+      const rule = await this.ruleToBuyWith(country, tx)
       const ends = endOf(bag.checkoutEnds, moment)
 
       const now = await this.catalogue.variantsFor(idsOf(lines), country, language, moment, tx)
@@ -106,9 +109,10 @@ export class BagService {
       const shown = bagWith(
         variants.map((variant, at) => ({ ...variant, pieces: lines[at]!.pieces, problem: null })),
         country,
+        rule,
         inMainLanguage,
       )
-      return { key: bag.id, seen: toBuy(lines, now, country).seen, ends, bag: shown }
+      return { key: bag.id, seen: toBuy(lines, now, country, rule).seen, ends, bag: shown }
     })
   }
 
@@ -124,13 +128,22 @@ export class BagService {
   ): Promise<BagToBuy | null> {
     const bag = await this.bags.takeStored({ id: key, fingerprint: fingerprintOf(cookie), country }, tx)
     if (bag === null) return null
+    const rule = await this.ruleToBuyWith(country, tx)
     const lines = await this.bags.lines(key, tx)
     // The lines of the order will point to them. A file may hold one for a minute, and this does not wait for it.
     await this.catalogue.holdVariants(idsOf(lines), tx)
     const now = await this.catalogue.variantsFor(idsOf(lines), country, language, moment, tx)
     const wrong = inTheWay(lines, now.variants, [])
     if (wrong.length > 0) throw new Refusal(wrong)
-    return toBuy(lines, now, country)
+    return toBuy(lines, now, country, rule)
+  }
+
+  /** What this country asks for a delivery and a return. It is refused where nobody can buy yet. */
+  private async ruleToBuyWith(country: Country, tx: Transaction): Promise<CountryRule> {
+    const rule = await this.rules.ruleOf(country, tx)
+    const why = blocksOf(country, rule)
+    if (rule === null || why.length > 0) throw new NoCheckout(why)
+    return rule
   }
 
   /** This bag was bought. The caller has taken it. */
@@ -186,11 +199,12 @@ export class BagService {
   ): Promise<Bag> {
     if (lines.length === 0) return this.empty(country)
     const { variants, inMainLanguage } = await this.look(bag, idsOf(lines), country, language, moment)
+    const rule = await this.rules.ruleOf(country)
     const shown = variants.map(({ free, ...variant }, at) => {
       const { pieces } = lines[at]!
       return { ...variant, pieces, problem: problemOf(pieces, { ...variant, free }) }
     })
-    return bagWith(shown, country, inMainLanguage)
+    return bagWith(shown, country, rule, inMainLanguage)
   }
 
   /** What the shop says of these variants, in this order, and how many of each are free for this bag. */
@@ -222,20 +236,34 @@ function toBuy(
   stored: StoredLine[],
   { variants, forStaff }: { variants: ChosenVariant[]; forStaff: VariantNames[] },
   country: Country,
+  rule: CountryRule,
 ): BagToBuy {
   const lines = stored.map(({ variantId, pieces }, at) => {
     const { name, colour, size, price } = variants[at]!
     return { variantId, pieces, name, colour, size, forStaff: forStaff[at]!, price: price! }
   })
-  const total = costOf(lines, country)
-  return { lines, total, seen: markOf({ lines, total }) }
+  const { returnDays, returnFee } = rule
+  const agreed = { lines, ...withDelivery(costOf(lines, country), rule), returnDays, returnFee }
+  return { ...agreed, seen: markOf(agreed) }
 }
+
+/** Why nobody can buy in this country. Empty: one can. The one place that says so. */
+const blocksOf = (country: Country, rule: CountryRule | null): CheckoutBlock[] => [
+  ...(rule === null ? (['no-delivery'] as const) : []),
+  ...(COUNTRIES[country].waysToPay.length === 0 ? (['no-way-to-pay'] as const) : []),
+]
 
 /** What so many pieces cost together. */
 const costOf = (lines: { pieces: number; price: Money | null }[], country: Country): Money => ({
   amount: lines.reduce((sum, { pieces, price }) => sum + pieces * price!.amount, 0),
   currency: COUNTRIES[country].currency,
 })
+
+/** The delivery of pieces for so much, and both together. */
+function withDelivery(pieces: Money, rule: CountryRule): { delivery: Money; total: Money } {
+  const delivery = deliveryOf(rule, pieces.amount)
+  return { delivery, total: { ...pieces, amount: pieces.amount + delivery.amount } }
+}
 
 type Now = Pick<BagLine, 'price'> & { free: number }
 const NOT_SOLD: Now = { price: null, free: 0 }
@@ -272,12 +300,16 @@ function endOf(before: Date | null, moment: Date): Date {
 }
 
 /** The paths of `inMainLanguage` begin with the place of a line. */
-function bagWith(lines: BagLine[], country: Country, inMainLanguage: string[]): Bag {
+function bagWith(lines: BagLine[], country: Country, rule: CountryRule | null, inMainLanguage: string[]): Bag {
   const counted = lines.filter(({ problem }) => problem === null)
+  const subtotal = costOf(counted, country)
+  const costs = counted.length > 0 && rule !== null ? withDelivery(subtotal, rule) : { delivery: null, total: null }
   return {
     lines,
     pieces: counted.reduce((sum, { pieces }) => sum + pieces, 0),
-    subtotal: costOf(counted, country),
+    subtotal,
+    ...costs,
+    noCheckout: lines.length > 0 ? blocksOf(country, rule) : [],
     mainLanguage: MAIN_LANGUAGE,
     inMainLanguage: inMainLanguage.map((path) => `/lines${path}`),
   }

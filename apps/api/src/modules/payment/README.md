@@ -14,7 +14,7 @@ Owns the ways to pay and what is to be paid for each order, and begins every pur
 - **Payment uses order, never the other way round** ([decision 0012](../../../../../docs/adr/0012-payments.md)). It tells
   `order` one thing about the way: whether somebody has to confirm the order by phone. Yes for cash.
 - Which ways a country has stands in `src/countries.ts`: cash in Tunisia, none in France and the United Kingdom until plan 04.
-  So nobody can buy there.
+  So these two have no checkout.
 - **An order and its payment are one transaction,** and this module opens it.
 - A payment waits for its money. Nobody says yet that it came: that is slice 14 of plan 03.
 - The answer says `no-store`, a refusal too. The key and the cookie stand in no log.

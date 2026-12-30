@@ -1,0 +1,583 @@
+[
+  {
+    "id": "dropCheckConstraint.order_history.order_history_event_check_8ad98d91",
+    "label": "Drop check constraint \"order_history_event_check_8ad98d91\" on \"order_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "order_history_event_check_8ad98d91",
+        "table": "order_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"order_history_event_check_8ad98d91\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "order_history_event_check_8ad98d91",
+          "public",
+          "\"public\".\"order_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"order_history_event_check_8ad98d91\" on \"order_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"order_history_event_check_8ad98d91\"",
+        "sql": "ALTER TABLE \"public\".\"order_history\" DROP CONSTRAINT \"order_history_event_check_8ad98d91\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"order_history_event_check_8ad98d91\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "order_history_event_check_8ad98d91",
+          "public",
+          "\"public\".\"order_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"order_history_event_check_8ad98d91\" on \"order_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.country_rule",
+    "label": "Create table \"country_rule\"",
+    "summary": "Creates table \"country_rule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "country_rule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"country_rule\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"country_rule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"country_rule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"country_rule\"",
+        "sql": "CREATE TABLE \"public\".\"country_rule\" (\n  \"country\" text NOT NULL,\n  \"currency\" text NOT NULL,\n  \"delivery\" int4 NOT NULL,\n  \"free_from\" int4 NOT NULL,\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  \"return_days\" int4 NOT NULL,\n  \"return_fee\" int4 NOT NULL,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"country_rule_currency_c6d8a335\" CHECK (currency ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"country_rule_numbers_9d58b0ca\" CHECK (delivery >= 0 AND free_from >= 0 AND return_days > 0 AND return_fee >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"country_rule\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"country_rule\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"country_rule\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.order.cancel_reason",
+    "label": "Add column \"cancel_reason\" to \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancel_reason",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancel_reason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "cancel_reason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancel_reason\" on \"order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancel_reason\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ADD COLUMN \"cancel_reason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancel_reason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "cancel_reason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancel_reason\" on \"order\""
+        }
+      },
+      {
+        "description": "verify column \"cancel_reason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "cancel_reason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.order.delivery",
+    "label": "Add column \"delivery\" to \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "delivery",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"delivery\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "delivery"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"delivery\" on \"order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"delivery\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ADD COLUMN \"delivery\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"delivery\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "delivery"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"delivery\" on \"order\""
+        }
+      },
+      {
+        "description": "verify column \"delivery\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "delivery",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"delivery\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "delivery",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.order.delivery_tax",
+    "label": "Add column \"delivery_tax\" to \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "delivery_tax",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"delivery_tax\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "delivery_tax"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"delivery_tax\" on \"order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"delivery_tax\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ADD COLUMN \"delivery_tax\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"delivery_tax\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "delivery_tax"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"delivery_tax\" on \"order\""
+        }
+      },
+      {
+        "description": "verify column \"delivery_tax\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "delivery_tax",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"delivery_tax\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "delivery_tax",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.order.return_days",
+    "label": "Add column \"return_days\" to \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "return_days",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"return_days\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "return_days"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"return_days\" on \"order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"return_days\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ADD COLUMN \"return_days\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"return_days\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "return_days"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"return_days\" on \"order\""
+        }
+      },
+      {
+        "description": "verify column \"return_days\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "return_days",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"return_days\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "return_days",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.order.return_fee",
+    "label": "Add column \"return_fee\" to \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "return_fee",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"return_fee\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "return_fee"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"return_fee\" on \"order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"return_fee\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ADD COLUMN \"return_fee\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"return_fee\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "return_fee"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"return_fee\" on \"order\""
+        }
+      },
+      {
+        "description": "verify column \"return_fee\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "return_fee",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"return_fee\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "return_fee",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.country_rule.country_rule_country_key",
+    "label": "Add unique constraint on \"country_rule\" (country)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "country_rule_country_key",
+        "table": "country_rule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"country_rule_country_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "country_rule_country_key",
+          "public",
+          "\"public\".\"country_rule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"country_rule_country_key\" on \"country_rule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"country_rule_country_key\"",
+        "sql": "ALTER TABLE \"public\".\"country_rule\" ADD CONSTRAINT \"country_rule_country_key\" UNIQUE (\"country\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"country_rule_country_key\" exists on (country)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "country_rule_country_key",
+          "public",
+          "\"public\".\"country_rule\"",
+          "u",
+          "[\"country\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.order.order_cancel_reason_check_41a1c172",
+    "label": "Add check constraint \"order_cancel_reason_check_41a1c172\" on \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "order_cancel_reason_check_41a1c172",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"order_cancel_reason_check_41a1c172\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "order_cancel_reason_check_41a1c172",
+          "public",
+          "\"public\".\"order\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"order_cancel_reason_check_41a1c172\" on \"order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"order_cancel_reason_check_41a1c172\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ADD CONSTRAINT \"order_cancel_reason_check_41a1c172\" CHECK (\"cancel_reason\" IN ('not-confirmed', 'buyer-asked', 'no-piece', 'other'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"order_cancel_reason_check_41a1c172\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "order_cancel_reason_check_41a1c172",
+          "public",
+          "\"public\".\"order\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.order_history.order_history_event_check_a8753be8",
+    "label": "Add check constraint \"order_history_event_check_a8753be8\" on \"order_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "order_history_event_check_a8753be8",
+        "table": "order_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"order_history_event_check_a8753be8\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "order_history_event_check_a8753be8",
+          "public",
+          "\"public\".\"order_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"order_history_event_check_a8753be8\" on \"order_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"order_history_event_check_a8753be8\"",
+        "sql": "ALTER TABLE \"public\".\"order_history\" ADD CONSTRAINT \"order_history_event_check_a8753be8\" CHECK (\"event\" IN ('ordered', 'confirmed', 'paid', 'not-paid', 'cancelled', 'mail-sent', 'mail-given-up'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"order_history_event_check_a8753be8\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "order_history_event_check_a8753be8",
+          "public",
+          "\"public\".\"order_history\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { COUNTRIES, type WayToPay } from '../src/countries.js'
 import { Database } from '../src/database/database.js'
 import { fillIn } from '../src/fill-in.js'
+import { markOf } from '../src/modules/bag/mark.js'
 import type { Order } from '../src/modules/order/answers.js'
 import { newNumber } from '../src/modules/order/number.js'
 import { taxIn } from '../src/modules/order/tax.js'
@@ -14,7 +15,7 @@ import { browser, inBag } from './support/browser.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring, whileItWaits } from './support/meeting.js'
 import { expectSums, letItRunOut, rowsOf } from './support/promises.js'
-import { atCheckout, buy, HERE, press, purchaseOf } from './support/purchase.js'
+import { atCheckout, buy, giveRule, HERE, press, purchaseOf } from './support/purchase.js'
 
 // The numbers come from chance, but where a test wants one that is taken.
 vi.mock('../src/modules/order/number.js', { spy: true })
@@ -258,10 +259,29 @@ describe('an order', { tags: ['database'] }, () => {
       await expectNothing(made, CHANGED, () => setPrice(medium, 1))
     })
 
+    it.each([
+      ['the delivery costs more', { delivery: 7001 }],
+      ['the delivery costs less', { delivery: 0 }],
+      ['fewer days are left for a return', { returnDays: 14 }],
+      ['a return costs more', { returnFee: 5001 }],
+    ])('when %s since the checkout opened', async (_, change) => {
+      const rule = { delivery: 7000, freeFrom: HIGHEST, returnDays: 30, returnFee: 5000 }
+      await giveRule(pool, 'tn', rule)
+      try {
+        const made = await atCheckout(app, [[medium, 1]])
+        await expectNothing(made, CHANGED, () => giveRule(pool, 'tn', { ...rule, ...change }))
+        const again = await made.buyer.opened(HERE)
+        expect((await press(app, made.buyer, purchaseOf(again))).statusCode).toBe(200)
+      } finally {
+        await giveRule(pool)
+      }
+    })
+
     it('when the bag is empty by now, also with the mark of nothing', async () => {
       const made = await atCheckout(app, [[medium, 1]])
       await expectNothing(made, CHANGED, () => made.buyer.set(medium, 0, HERE))
-      const seen = createHash('sha256').update('total 0 TND').digest('hex')
+      const nothing = { lines: [], delivery: { amount: 0, currency: 'TND' }, total: { amount: 0, currency: 'TND' } }
+      const seen = markOf({ ...nothing, returnDays: 30, returnFee: { amount: 0, currency: 'TND' } })
       const answer = await press(app, made.buyer, purchaseOf({ ...made.opened, seen }))
       expect(answer.json()).toMatchObject(CHANGED)
     })
@@ -300,9 +320,15 @@ describe('an order', { tags: ['database'] }, () => {
     })
 
     it('in a country without a way to pay', async () => {
-      const { buyer, opened } = await atCheckout(app, [[small, 1]], { country: 'fr' })
+      const buyer = browser(app)
+      await buyer.add(small, 1, { country: 'fr' })
+      // It has no checkout there, so nobody gets a key and a mark. Somebody who has both all the same is refused too.
+      expect((await buyer.checkout({ country: 'fr' })).statusCode).toBe(409)
+      const own = [createHash('sha256').update(buyer.cookie.slice('bag='.length)).digest('hex')]
+      const { rows } = await pool.query<{ id: string }>('SELECT id FROM bag WHERE fingerprint = $1', own)
       const before = await written()
-      const answer = await press(app, buyer, purchaseOf(opened), { country: 'fr' })
+      const sent = purchaseOf({ key: rows[0]!.id, seen: 'f'.repeat(64) })
+      const answer = await press(app, buyer, sent, { country: 'fr' })
       expect(answer.json()).toMatchObject(refused(['/wayToPay', 'unknown']))
       expect(await written()).toEqual(before)
       expect((await buyer.read({ country: 'fr' })).pieces).toBe(1)

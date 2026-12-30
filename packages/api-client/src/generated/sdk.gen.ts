@@ -33,6 +33,12 @@ import type {
   AdminCollectionsSaveOrderErrors,
   AdminCollectionsSaveOrderResponses,
   AdminCollectionsSaveResponses,
+  AdminCountriesListData,
+  AdminCountriesListErrors,
+  AdminCountriesListResponses,
+  AdminCountriesSaveData,
+  AdminCountriesSaveErrors,
+  AdminCountriesSaveResponses,
   AdminFactsListData,
   AdminFactsListErrors,
   AdminFactsListResponses,
@@ -588,6 +594,26 @@ export const shopOrdersBuy = <ThrowOnError extends boolean = false>(
 ): RequestResult<ShopOrdersBuyResponses, ShopOrdersBuyErrors, ThrowOnError> =>
   (options.client ?? client).post<ShopOrdersBuyResponses, ShopOrdersBuyErrors, ThrowOnError>({
     url: '/api/shop/orders',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminCountriesList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminCountriesListData, ThrowOnError>,
+): RequestResult<AdminCountriesListResponses, AdminCountriesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminCountriesListResponses, AdminCountriesListErrors, ThrowOnError>({
+    url: '/api/admin/countries',
+    ...options,
+  })
+
+export const adminCountriesSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCountriesSaveData, ThrowOnError>,
+): RequestResult<AdminCountriesSaveResponses, AdminCountriesSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminCountriesSaveResponses, AdminCountriesSaveErrors, ThrowOnError>({
+    url: '/api/admin/countries/{country}',
     ...options,
     headers: {
       'Content-Type': 'application/json',

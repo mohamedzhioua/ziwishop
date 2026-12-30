@@ -39,6 +39,13 @@ export const FIELD_CODES = [
 ] as const
 export type FieldCode = (typeof FIELD_CODES)[number]
 
+/**
+ * Why nobody can buy in a country. `no-delivery`: nobody has said yet what a delivery and a return cost there. `no-way-to-pay`:
+ * it has none yet.
+ */
+export const CHECKOUT_BLOCKS = ['no-delivery', 'no-way-to-pay'] as const
+export type CheckoutBlock = (typeof CHECKOUT_BLOCKS)[number]
+
 export class WrongField {
   @ApiProperty({
     type: String,
@@ -80,6 +87,15 @@ export class ProblemDetails {
     description: 'Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.',
   })
   until?: string
+
+  @ApiProperty({
+    enum: CHECKOUT_BLOCKS,
+    enumName: 'CheckoutBlock',
+    isArray: true,
+    required: false,
+    description: 'Only with `/problems/no-checkout`: why nobody can buy in this country.',
+  })
+  why?: readonly CheckoutBlock[]
 }
 
 const inWords = (fields: WrongField[]) => fields.map(({ field, code }) => `${field}: ${code}`).join(', ')
@@ -112,6 +128,13 @@ export class CheckoutOver extends ConflictException {
   }
 }
 
+/** Nobody can buy in this country yet, whatever is in the bag. Nothing was promised, and nothing was written. */
+export class NoCheckout extends ConflictException {
+  constructor(readonly why: readonly CheckoutBlock[]) {
+    super(`Nobody can buy in this country yet: ${why.join(', ')}.`)
+  }
+}
+
 /** The one place that decides what a caller may read: the message of a 5xx stays inside. */
 function toProblem(status: number, message: string): ProblemDetails {
   return {
@@ -133,6 +156,9 @@ function problemOf(error: unknown): ProblemDetails {
   if (error instanceof BeingSaved) return { ...toProblem(503, ''), type: '/problems/being-saved' }
   if (error instanceof CheckoutOver) {
     return { ...toProblem(409, error.message), type: '/problems/checkout-over', until: error.until.toISOString() }
+  }
+  if (error instanceof NoCheckout) {
+    return { ...toProblem(409, error.message), type: '/problems/no-checkout', why: error.why }
   }
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
 }

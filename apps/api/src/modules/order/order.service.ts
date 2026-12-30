@@ -61,8 +61,15 @@ export class OrderService {
     if (bag.lines.length === 0 || bag.seen !== seen) throw new Refusal([{ field: '/seen', code: 'changed' }])
 
     const { currency, taxRate } = COUNTRIES[country]
+    const delivery = bag.delivery.amount
+    const ofCountry = {
+      delivery,
+      deliveryTax: taxIn(delivery, taxRate),
+      returnDays: bag.returnDays,
+      returnFee: bag.returnFee.amount,
+    }
     const number = newNumber()
-    const order = { key, fingerprint, number, country, language, currency, needsCall, orderedAt: moment }
+    const order = { key, fingerprint, number, country, language, currency, needsCall, ...ofCountry, orderedAt: moment }
     const id = await this.orders.add(order, tx)
 
     const wrong = inTheWay(bag.lines, bag.lines, await this.stock.handOver(key, id, bag.lines, tx))
@@ -85,7 +92,7 @@ export class OrderService {
     return {
       id,
       isNew: true,
-      order: shown({ number, currency, lines: lines.map((line) => ({ ...line, discount: 0 })) }),
+      order: shown({ number, currency, delivery, lines: lines.map((line) => ({ ...line, discount: 0 })) }),
     }
   }
 }
@@ -93,11 +100,12 @@ export class OrderService {
 interface Kept {
   number: string
   currency: string
+  delivery: number
   lines: { name: string; colour: string; size: string; pieces: number; price: number; discount: number }[]
 }
 
 /** An order as its buyer reads it, from its own copy alone. */
-function shown({ number, currency, lines }: Kept): Order {
+function shown({ number, currency, delivery, lines }: Kept): Order {
   return {
     number,
     lines: lines.map(({ name, colour, size, pieces, price }) => ({
@@ -107,6 +115,9 @@ function shown({ number, currency, lines }: Kept): Order {
       pieces,
       price: { amount: price, currency },
     })),
-    total: { amount: lines.reduce((sum, { pieces, price, discount }) => sum + pieces * price - discount, 0), currency },
+    total: {
+      amount: lines.reduce((sum, { pieces, price, discount }) => sum + pieces * price - discount, delivery),
+      currency,
+    },
   }
 }

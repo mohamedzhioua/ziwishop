@@ -33,7 +33,8 @@ export class ShopOrdersController {
     description:
       'The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie ' +
       'of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at ' +
-      '`/seen` (`changed`) when the bag or a price is not what the buyer saw: open the checkout again and show it. At ' +
+      '`/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the ' +
+      'checkout again and show it. At ' +
       '`/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when ' +
       'it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot ' +
       'pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.',

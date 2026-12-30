@@ -13,9 +13,10 @@
   address of a colour.
 - A fault gets a test that fails because of it, before it is corrected.
 - Tests share no state and do not depend on their order, the clock or the network.
-- A test that needs a database runs on a real PostgreSQL, never on a stand-in: the rules about stock are the database's. It finds
-  the one of `compose.yaml` at its fixed address, with no setting. The migrations, and nothing else, build a database there.
-  Each test file gets a copy of it and drops the copy at its end. Each API that a test starts gets a folder of its own for
+- A test that needs a database runs on a real PostgreSQL, never on a stand-in: the rules about stock are the database's. It
+  finds the one of `compose.yaml` at its fixed address, with no setting. The migrations, and nothing else, build a database
+  there. Each test file gets a copy of it and drops the copy at its end. In the API that copy also says what Tunisia asks for
+  a delivery, so that one can buy there: `test/support/purchase.ts`. Each API that a test starts gets a folder of its own for
   pictures, which goes with it. So no test touches what a person filled in, and two files never meet.
 - In the API that is a `describe` with the tag `database` that calls `useDatabase()`. The database is built once per run.
 - In each front one test follows a product the whole way: `startApi()` of `apps/api/test/support/running-api.mjs` starts the

@@ -319,6 +319,23 @@ model Price {
   @@map("price")
 }
 
+// What a country asks for a delivery and a return, one row for each. No row: staff have not said so yet, and nobody can buy there.
+// `version` goes up with each save (docs/adr/0029). The amounts are in the currency of the country.
+model CountryRule {
+  id         Uuid   @id @default(sql`uuidv7()`)
+  version    Int    @default(1)
+  country    String @unique
+  currency   String
+  delivery   Int
+  freeFrom   Int    @map("free_from")
+  returnDays Int    @map("return_days")
+  returnFee  Int    @map("return_fee")
+
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "country_rule_currency")
+  @@check(expression: sql`delivery >= 0 AND free_from >= 0 AND return_days > 0 AND return_fee >= 0`, name: "country_rule_numbers")
+  @@map("country_rule")
+}
+
 // ---- Module stock ----
 
 // Every row here belongs to one place, and there is one: the migration that brought these tables wrote it.
@@ -436,10 +453,21 @@ enum DeliveryState {
   notSent = "not-sent"
 }
 
+// Why staff cancelled an order. A closed list and never a typed text: that one could say something about a person.
+enum CancelReason {
+  @@type("pg/text@1")
+
+  notConfirmed = "not-confirmed"
+  buyerAsked   = "buyer-asked"
+  noPiece      = "no-piece"
+  other        = "other"
+}
+
 // A bag that was bought. `key` is the id that the bag had, and `fingerprint` that of its cookie: whoever sends both again gets
 // this order, and nobody else does (docs/adr/0034). The bag itself is gone, so `key` points to nothing. `number` is the one
 // for people. `needsCall` says that somebody has to confirm it by phone. The two states never move each other. The code gives
-// every moment here, so that one clock judges them all.
+// every moment here, so that one clock judges them all. `delivery` and what follows it are its own copy of the rule of its
+// country. They have a default only for the orders from before they were there: those paid no delivery.
 model Order {
   id            Uuid           @id @default(sql`uuidv7()`)
   key           Uuid           @unique
@@ -454,6 +482,11 @@ model Order {
   orderedAt     DateTime       @map("ordered_at")
   confirmedAt   DateTime?      @map("confirmed_at")
   cancelledAt   DateTime?      @map("cancelled_at")
+  cancelReason  CancelReason?  @map("cancel_reason")
+  delivery      Int            @default(0)
+  deliveryTax   Int            @default(0) @map("delivery_tax")
+  returnDays    Int            @default(0) @map("return_days")
+  returnFee     Int            @default(0) @map("return_fee")
   lines         OrderLine[]
   history       OrderHistory[]
   payments      Payment[]
@@ -497,6 +530,10 @@ enum OrderEvent {
   paid      = "paid"
   notPaid   = "not-paid"
   cancelled = "cancelled"
+
+  // The e-mail to the buyer went out, or was given up after some tries.
+  mailSent    = "mail-sent"
+  mailGivenUp = "mail-given-up"
 }
 
 // What happened to an order. A line is never changed or taken away. The larger id is the later one. `who` is empty until staff

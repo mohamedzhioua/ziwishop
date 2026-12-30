@@ -9,6 +9,10 @@ export interface NewOrder {
   language: string
   currency: string
   needsCall: boolean
+  delivery: number
+  deliveryTax: number
+  returnDays: number
+  returnFee: number
   orderedAt: Date
 }
 export interface NewLine {
@@ -32,7 +36,7 @@ export class OrderRepository {
   /** The order of this key and this cookie, with its lines as they stood in the bag. Null: there is none for the two together. */
   async boughtWith(key: string, fingerprint: string, tx: Transaction) {
     return await tx.orm.public.Order.where({ key, fingerprint })
-      .select('id', 'number', 'currency')
+      .select('id', 'number', 'currency', 'delivery')
       .include('lines', (line) =>
         line.select('name', 'colour', 'size', 'pieces', 'price', 'discount').orderBy((line) => line.place.asc()),
       )

@@ -44,6 +44,10 @@
       "model": "ColourText",
       "namespace": "public"
     },
+    "country_rule": {
+      "model": "CountryRule",
+      "namespace": "public"
+    },
     "fabric": {
       "model": "Fabric",
       "namespace": "public"
@@ -145,6 +149,27 @@
     "namespaces": {
       "public": {
         "enum": {
+          "CancelReason": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "notConfirmed",
+                "value": "not-confirmed"
+              },
+              {
+                "name": "buyerAsked",
+                "value": "buyer-asked"
+              },
+              {
+                "name": "noPiece",
+                "value": "no-piece"
+              },
+              {
+                "name": "other",
+                "value": "other"
+              }
+            ]
+          },
           "DeliveryState": {
             "codecId": "pg/text@1",
             "members": [
@@ -176,6 +201,14 @@
               {
                 "name": "cancelled",
                 "value": "cancelled"
+              },
+              {
+                "name": "mailSent",
+                "value": "mail-sent"
+              },
+              {
+                "name": "mailGivenUp",
+                "value": "mail-given-up"
               }
             ]
           },
@@ -992,6 +1025,97 @@
               "table": "colour_text"
             }
           },
+          "CountryRule": {
+            "fields": {
+              "country": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "delivery": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "freeFrom": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "returnDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "returnFee": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "country": {
+                  "column": "country"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "delivery": {
+                  "column": "delivery"
+                },
+                "freeFrom": {
+                  "column": "free_from"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "returnDays": {
+                  "column": "return_days"
+                },
+                "returnFee": {
+                  "column": "return_fee"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "country_rule"
+            }
+          },
           "Fabric": {
             "fields": {
               "fibre": {
@@ -1282,6 +1406,19 @@
           },
           "Order": {
             "fields": {
+              "cancelReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CancelReason",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "cancelledAt": {
                 "nullable": true,
                 "type": {
@@ -1316,6 +1453,13 @@
                   "kind": "scalar"
                 }
               },
+              "delivery": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "deliveryState": {
                 "nullable": false,
                 "type": {
@@ -1327,6 +1471,13 @@
                   "entityName": "DeliveryState",
                   "namespaceId": "public",
                   "plane": "domain"
+                }
+              },
+              "deliveryTax": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
                 }
               },
               "fingerprint": {
@@ -1393,6 +1544,20 @@
                   "namespaceId": "public",
                   "plane": "domain"
                 }
+              },
+              "returnDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "returnFee": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1444,6 +1609,9 @@
             },
             "storage": {
               "fields": {
+                "cancelReason": {
+                  "column": "cancel_reason"
+                },
                 "cancelledAt": {
                   "column": "cancelled_at"
                 },
@@ -1456,8 +1624,14 @@
                 "currency": {
                   "column": "currency"
                 },
+                "delivery": {
+                  "column": "delivery"
+                },
                 "deliveryState": {
                   "column": "delivery_state"
+                },
+                "deliveryTax": {
+                  "column": "delivery_tax"
                 },
                 "fingerprint": {
                   "column": "fingerprint"
@@ -1482,6 +1656,12 @@
                 },
                 "paymentState": {
                   "column": "payment_state"
+                },
+                "returnDays": {
+                  "column": "return_days"
+                },
+                "returnFee": {
+                  "column": "return_fee"
                 }
               },
               "namespaceId": "public",
@@ -3798,6 +3978,84 @@
               },
               "uniques": []
             },
+            "country_rule": {
+              "checks": [
+                {
+                  "expression": "currency ~ '^[A-Z]{3}$'",
+                  "name": "country_rule_currency_c6d8a335",
+                  "prefix": "country_rule_currency"
+                },
+                {
+                  "expression": "delivery >= 0 AND free_from >= 0 AND return_days > 0 AND return_fee >= 0",
+                  "name": "country_rule_numbers_9d58b0ca",
+                  "prefix": "country_rule_numbers"
+                }
+              ],
+              "columns": {
+                "country": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "delivery": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "free_from": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "uuidv7()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "return_days": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "return_fee": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "country"
+                  ]
+                }
+              ]
+            },
             "fabric": {
               "checks": [
                 {
@@ -4037,6 +4295,11 @@
             "order": {
               "checks": [
                 {
+                  "expression": "\"cancel_reason\" IN ('not-confirmed', 'buyer-asked', 'no-piece', 'other')",
+                  "name": "order_cancel_reason_check_41a1c172",
+                  "prefix": "order_cancel_reason_check"
+                },
+                {
                   "expression": "currency ~ '^[A-Z]{3}$'",
                   "name": "order_currency_c6d8a335",
                   "prefix": "order_currency"
@@ -4053,6 +4316,17 @@
                 }
               ],
               "columns": {
+                "cancel_reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CancelReason",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "cancelled_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -4079,6 +4353,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "delivery": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "delivery_state": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -4093,6 +4376,15 @@
                     "namespaceId": "public",
                     "plane": "storage"
                   }
+                },
+                "delivery_tax": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 },
                 "fingerprint": {
                   "codecId": "pg/text@1",
@@ -4150,6 +4442,24 @@
                     "namespaceId": "public",
                     "plane": "storage"
                   }
+                },
+                "return_days": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "return_fee": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -4175,8 +4485,8 @@
             "order_history": {
               "checks": [
                 {
-                  "expression": "\"event\" IN ('ordered', 'confirmed', 'paid', 'not-paid', 'cancelled')",
-                  "name": "order_history_event_check_8ad98d91",
+                  "expression": "\"event\" IN ('ordered', 'confirmed', 'paid', 'not-paid', 'cancelled', 'mail-sent', 'mail-given-up')",
+                  "name": "order_history_event_check_a8753be8",
                   "prefix": "order_history_event_check"
                 }
               ],
@@ -5618,6 +5928,15 @@
             }
           },
           "valueSet": {
+            "CancelReason": {
+              "kind": "valueSet",
+              "values": [
+                "not-confirmed",
+                "buyer-asked",
+                "no-piece",
+                "other"
+              ]
+            },
             "DeliveryState": {
               "kind": "valueSet",
               "values": [
@@ -5631,7 +5950,9 @@
                 "confirmed",
                 "paid",
                 "not-paid",
-                "cancelled"
+                "cancelled",
+                "mail-sent",
+                "mail-given-up"
               ]
             },
             "PaymentState": {
@@ -5662,7 +5983,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b864e9b42e0d6142edcb3e3131385cf1ad63c0c8c62c727c5a33d1214ab3df8d"
+    "storageHash": "48ee880c28b292e5b6e583733f68b1d16051f0721db38412e97b8eb81dcceadc"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

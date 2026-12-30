@@ -286,7 +286,6 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 - 2026-12-24 to 26: written, then corrected after plan 11: an order promises, sending lowers the stock; staff cancel (Q14).
 - 2026-12-26 and 27, owner decisions 0007 and 0008: no accounts; bag, tax, delivery and ways to pay belong to a country.
-- 2026-12-28, from a reader of slice 9 of plan 02: the answers about a bag say `no-store`, because nothing may keep them.
 - 2026-12-30: cut into 20 slices, the step's test in the third. The return rule moved from `returns` to `pricing`.
 - 2026-12-30, a fresh reader: how a promise lives and who locks what stands once, in part 7. An order's pieces have no end.
 - 2026-12-30, owner decision 0009: home delivery first, three tries for the step's test. A mark, 3 cut in two, A1 is here.
@@ -294,6 +293,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-30, slice 2: the log held the id of a bag, repaired. Two first adds without a cookie lose one: 8 sends in turn.
 - 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
 - 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
+- 2026-12-30, slice 4: without its rule a country has no checkout. Two answers with one class name overwrite each other.
 
 ## Proof
 

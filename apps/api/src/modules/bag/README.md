@@ -10,7 +10,8 @@ while its checkout is open.
 - `./bag.module.ts`: the module, for `imports`.
 - `./bag.service.ts`: for the order, in its transaction. `takeToBuy` takes a bag by its key and its cookie and says what is
   bought with it, `takeAway` removes it, and `inTheWay` names the lines that keep it from being bought.
-- `GET /api/shop/bag`: the bag of this browser in one country, with the prices of now.
+- `GET /api/shop/bag`: the bag of this browser in one country, with the prices, the delivery and the total of now, and why
+  nobody can buy there yet.
 - `POST /api/shop/bag/lines`: so many more pieces of a variant. A second time adds them once more.
 - `PUT /api/shop/bag/lines`: exactly so many. 0 takes the variant out. A second time changes nothing.
 - `PUT /api/shop/bag/checkout`: holds every piece for 15 minutes, and gives out the key, the mark (`seen`), the end and the
@@ -42,6 +43,12 @@ while its checkout is open.
   is left is still too much. So a buyer can always clean up.
 - **A code that is not sold here is told the same as one that nobody has:** `unknown` alone, and for 0 pieces the bag as it
   is. So nobody finds out the codes of what is not shown yet.
+- **`blocksOf` is the one place that says why nobody can buy in a country:** `no-delivery` while `pricing` has no rule for
+  it, `no-way-to-pay` while `src/countries.ts` has none. The bag shows it (`noCheckout`), the checkout and the purchase are
+  refused with it. An empty bag says nothing of it: it has no checkout anywhere, and nobody asks the database for one without
+  a cookie.
+- **The delivery is that of the lines that can be bought.** With none of them, or without a rule, it is null, and so is the
+  total. `withDelivery` adds it, for the bag and for the mark.
 - **`problemOf` is the one place that says why a line of a bag cannot be bought:** `not-sold`, `sold-out`, or `not-enough`
   when some pieces are free but fewer than the line has. Such a line keeps its place and its number. It counts neither in
   `pieces` nor in `subtotal`.
@@ -70,9 +77,10 @@ while its checkout is open.
 - All that it reads, it reads on the one connection that it saves with. So 50 at once wait in line for ten connections, and
   none waits for a second one with the first in hand.
 - **The key is the id of the bag.** It stands in the answer of the checkout alone: in no other answer, no address and no log.
-- **`markOf` makes the mark** of what the buyer agrees to: each variant by its id, with its number and price, and the total.
-  What is added to the price one day, such as the delivery, is one line more there. The language and the order of the lines
-  do not count. `toBuy` is the one place that asks for it, for the checkout and for the purchase, which compares.
+- **`markOf` makes the mark** of what the buyer agrees to: each variant by its id, with its number and price, the delivery,
+  the total, and the days and the fee of a return. What is added one day is one line more there, and a line in its test. The
+  language and the order of the lines do not count. `toBuy` is the one place that asks for it, for the checkout and for the
+  purchase, which compares.
 
 ## Check
 
@@ -85,6 +93,7 @@ while its checkout is open.
 - **`unknown` at `/code`**: no variant has this code, or the shop of this country does not sell it now.
 - **The same two at `/lines/0/pieces` and `/lines/0/code`**: this line keeps the checkout shut. Nothing is held.
 - **`missing` at `/lines`**: the bag is empty, so it has no checkout.
+- **`/problems/no-checkout` (409)**: nobody can buy in this country yet. `why` says what is missing.
 - **`/problems/checkout-over` (409)**: the 15 minutes are over, and others have their turn until `until`.
 - **A 500, or no answer, after an add**: the pieces may be in the bag, because the answer is made after the change is kept.
   Read the bag before you add again.

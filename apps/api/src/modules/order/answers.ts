@@ -30,6 +30,6 @@ export class Order {
   })
   lines!: OrderLine[]
 
-  @ApiProperty({ type: Money, description: 'What all of it costs. It can be more than any price.' })
+  @ApiProperty({ type: Money, description: 'What all of it costs, with its delivery. It can be more than any price.' })
   total!: Money
 }

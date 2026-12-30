@@ -150,6 +150,32 @@ describe('the tables', { tags: ['database'] }, () => {
     })
   })
 
+  describe('of the countries', () => {
+    const rule = (
+      country: string,
+      change: { currency?: string; delivery?: number; days?: number; fee?: number } = {},
+    ) => {
+      const { currency = 'EUR', delivery = 495, days = 30, fee = 0 } = change
+      const columns = 'country, currency, delivery, free_from, return_days, return_fee'
+      return add(`country_rule (${columns}) VALUES ($1, $2, $3, 5000, $4, $5)`, [
+        country,
+        currency,
+        delivery,
+        days,
+        fee,
+      ])
+    }
+
+    it('refuse a second rule for a country, one without a real currency, and a number below what it can be', async () => {
+      await rule('fr')
+
+      await expect(rule('fr')).rejects.toMatchObject({ code: '23505', constraint: 'country_rule_country_key' })
+      for (const wrong of [{ currency: '' }, { delivery: -1 }, { days: 0 }, { fee: -1 }]) {
+        await expect(rule('gb', wrong)).rejects.toMatchObject({ code: '23514' })
+      }
+    })
+  })
+
   describe('of the orders', () => {
     const columns = 'key, fingerprint, number, country, language, currency, needs_call, ordered_at'
     const order = (key: string, number: string, currency = 'TND') =>
@@ -161,6 +187,18 @@ describe('the tables', { tags: ['database'] }, () => {
       await expect(order(product, 'K7MP-3XQ8')).rejects.toMatchObject({ code: '23505', constraint: 'order_key_key' })
       await expect(order(navy, 'K7MP-3XQ9')).rejects.toMatchObject({ code: '23505', constraint: 'order_number_key' })
       await expect(order(navy, 'K7MP-3XQ8', '')).rejects.toMatchObject({ code: '23514' })
+    })
+
+    it('refuse a reason of a cancellation, and an event, that is not on the list', async () => {
+      const id = await order(small, 'K7MP-3XQ6')
+      const cancel = (reason: string) => pool.query('UPDATE "order" SET cancel_reason = $2 WHERE id = $1', [id, reason])
+      const happened = (event: string) =>
+        pool.query('INSERT INTO order_history (order_id, event, moment) VALUES ($1, $2, now())', [id, event])
+      for (const reason of ['not-confirmed', 'buyer-asked', 'no-piece', 'other']) await cancel(reason)
+      for (const event of ['ordered', 'mail-sent', 'mail-given-up']) await happened(event)
+
+      await expect(cancel('she moved to Sfax')).rejects.toMatchObject({ code: '23514' })
+      await expect(happened('mail-lost')).rejects.toMatchObject({ code: '23514' })
     })
 
     it('refuse to delete a variant that somebody ordered', async () => {

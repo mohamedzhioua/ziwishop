@@ -4,10 +4,10 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has part 1, without the delivery, the address and the e-mail, and without the last order after a reload. It
-has what part 2 says of the lines. One can pay in cash, in Tunisia. No page shows it yet, and nobody changes an order.
-**Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
-[Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+**Today** the API has part 1, without the address and the e-mail, and without the last order after a reload. It has all of
+part 2. One can pay in cash, in Tunisia, once staff have said what that country asks for a delivery and a return. No page
+shows it yet, and nobody changes an order. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4**
+by plan 04 and **step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (step 3)
 
@@ -24,15 +24,20 @@ has what part 2 says of the lines. One can pay in cash, in Tunisia. No page show
 order keeps the fingerprint of that cookie. So a key alone tells nobody a number.
 
 **The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total, and
-the return rule. Today it has no delivery and no return rule: they come with the row of each country in `pricing`. The
-purchase sends it back as `seen`, as the file with products does. When it is another one by now, because a second tab changed
-the bag or staff changed a price, the answer is `changed`, nothing is written, and the page shows what is so now.
+the days and the fee of a return. The purchase sends it back as `seen`, as the file with products does. When it is another
+one by now, because a second tab changed the bag, or staff a price or what the country asks, the answer is `changed`, nothing
+is written, and the page shows what is so now.
+
+**What a country asks for** is one row in `pricing`: the delivery, the amount from which it costs nothing, and the days and
+the fee of a return. That amount is compared with what the pieces cost together. A country without this row, or without a way
+to pay, has a bag and no checkout: the bag says why (`noCheckout`), and the checkout is refused with `/problems/no-checkout`.
 
 **The purchase, step by step.** The module `payment` begins it, because it alone knows the way to pay.
 
 1. Take the bag of this key and this cookie. A second click waits here.
 2. When it is gone, it was bought: the order with this key and this cookie is the answer. No such order: `/key`, `unknown`.
-3. Take the variants. Is each still for sale here, with a price? Is the mark still the same? If not, nothing is written.
+3. Read what the country asks, and take the variants. Is each still for sale here, with a price? Is the mark still the same?
+   If not, nothing is written.
 4. Write the order, and take the stock lines. It takes over what the bag holds, and promises what is missing: or `not-enough`,
    with the line.
 5. Write its lines, its address, the first line of its history and the payment. Put its e-mail on the list of work. Take the
@@ -78,14 +83,16 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
 | It arrives                     | It was sent                                         | -                  | delivered      | -          | 5    |
 | Nobody accepts it              | It was sent                                         | -                  | came back      | -          | 5    |
 
-- **Each is one statement with its condition,** and writes one line of the order's history in the same transaction. When two
+- **Each is one statement with its condition,** and writes one line of the order's history in the same transaction. That the
+  e-mail went out (`mail-sent`), or was given up (`mail-given-up`), is a line there too, and changes no state. When two
   people press at once, the second changes nothing and is told `changed`.
 - **What staff read is worked out,** and not kept. "To confirm": it needs a call and had none. "To send": it is confirmed or
   paid, and not sent. Neither holds a cancelled one. The tabs of the list come from this.
 - **"The money came"** and its way back are in `payment`, which tells `order`. Both leave a line in the history. So a slip
   of the finger holds no piece for ever: staff take it back, and then they can cancel.
-- **A cancelled order stays,** with its number and its reason. One that is really paid can be cancelled from step 4 on, when
-  money can go back.
+- **A cancelled order stays,** with its number and its reason: nobody confirmed it (`not-confirmed`), the buyer asked
+  (`buyer-asked`), a piece is missing (`no-piece`), or `other`. It is a closed list, because a typed text could say something
+  about a person. One that is really paid can be cancelled from step 4 on, when money can go back.
 - **Nobody confirms a cash order?** Staff cancel it (owner decision 0007). No clock does that: the list says how long each
   one waits, the oldest first, and its pieces stay promised until then.
 

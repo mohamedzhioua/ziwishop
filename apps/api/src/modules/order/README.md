@@ -28,14 +28,16 @@ Owns the orders: each is a bag that was bought, with its own copy of what was bo
 - **Names are kept twice:** in the language of the purchase for the buyer, and in the main one for staff (`staffName` and so
   on). They are the same when somebody buys in the main language. `bag` brings both from one reading: every buyer who comes
   too late has done all of it before they hear so.
+- **It copies what the country asks:** the delivery with the tax that is in it, and the days and the fee of a return, as
+  `bag` read them for the mark. So the buyer gets what they saw. The total counts the delivery; the answer does not name it.
 - **A sum of pieces does not fit where a price fits.** Ten pieces at the highest price are 21,474,836,470. So `discount`, `tax`
   and the amount of a payment are `bigint` columns, read as a number. The largest order, 30 such pieces, is far below what a
   number in JSON holds exactly.
-- `tax.ts` works out the tax that is in the price of a line, once, when the order is made.
+- `tax.ts` works out the tax that is in the price of a line, and in the delivery, once, when the order is made.
 - `number.ts` makes the number for people. When chance gives one that is taken, `save()` does the purchase again with another.
 - It knows no way to pay. `payment` says whether the order needs a call.
-- The two states, `confirmedAt`, `cancelledAt` and the other events of the history are written by nobody yet. Staff change an
-  order from slice 14 of plan 03 on, and that slice brings no table.
+- The two states, `confirmedAt`, `cancelledAt`, `cancelReason` and the other events of the history are written by nobody yet.
+  Staff change an order from slice 14 of plan 03 on, and that slice brings no table.
 - The code gives every moment. None comes from the clock of the database.
 
 ## Check
@@ -44,7 +46,8 @@ Owns the orders: each is a bag that was bought, with its own copy of what was bo
 
 ## What can fail
 
-- **`changed` at `/seen`**: the bag or a price is not what the buyer saw. Open the checkout again, and show it.
+- **`changed` at `/seen`**: the bag, a price, the delivery or the rule for a return is not what the buyer saw. Open the
+  checkout again, and show it.
 - **`not-enough` at `/lines/0/pieces`**: somebody else has that piece by now. The line is that of the bag.
 - **`unknown` at `/lines/0/code`**: it is not sold in this country any more.
 - **`unknown` at `/key`**: this browser has no such bag and no such order.
