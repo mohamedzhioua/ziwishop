@@ -8,6 +8,7 @@ import { lookAtBag, useBag } from '@/lib/bag'
 
 import { BagCosts } from './bag-costs'
 import { BagLine, idOfLine } from './bag-line'
+import { useLeaveFocusTo } from './leave-focus'
 import { OtherBags } from './other-bags'
 
 interface Props {
@@ -26,10 +27,14 @@ export function BagView({ empty, names }: Props) {
   const [said, say] = useState('')
 
   // The header stays when somebody comes here with a click, and what it knows can be old: prices and pieces are those of now.
-  useEffect(() => void lookAtBag(locale), [locale])
+  // On a page that has just been opened it knows nothing, and asks itself.
+  const [knewBefore] = useState(bag !== null || failed)
+  useEffect(() => {
+    if (knewBefore) void lookAtBag(locale)
+  }, [knewBefore, locale])
 
-  if (failed) return <Failed />
   if (!bag) {
+    if (failed) return <Failed />
     return (
       // The foot of the page waits further down, so it does not jump.
       <p role="status" className="min-h-[60svh] px-gutter pt-6 text-lead text-muted noscript:hidden">
@@ -48,6 +53,9 @@ export function BagView({ empty, names }: Props) {
     <>
       <p role="status" className="sr-only">
         {said}
+      </p>
+      <p role="status" className="px-gutter text-muted">
+        {failed && t('old')}
       </p>
       {bag.lines.length === 0 ? (
         empty
@@ -70,6 +78,7 @@ function Failed() {
   const t = useTranslations()
   const locale = useLocale()
   const [trying, setTrying] = useState(false)
+  const button = useLeaveFocusTo('bag')
 
   async function tryAgain() {
     setTrying(true)
@@ -83,6 +92,7 @@ function Failed() {
         {t('Bag.failed')}
       </p>
       <button
+        ref={button}
         type="button"
         aria-disabled={trying || undefined}
         onClick={() => trying || tryAgain()}

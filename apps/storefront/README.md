@@ -62,13 +62,20 @@ sample. [How it is built](../../docs/architecture/storefront-design.md).
   visit, with the menu of now, and holds only what is the same for everybody. A click that leads there reads the bag
   again.
 - **The browser asks at the address of the shop,** so that the cookie of the bag goes with it. No script reads that cookie.
-- **One question about the bag after the other** (`inTurn`), from every button and every tab: two first pieces at once would
+- **One change of the bag after the other** (`changeInTurn`), from every button and every tab: two first pieces at once would
   make two bags, and one piece would be lost ([the bag](../api/src/modules/bag/README.md)). Whoever adds a change of the bag
-  sends it through there.
-- **After an error, or no answer, the bag is read before anything is said or sent again.** So no piece goes in twice. When
-  the bag does not answer either, the next press reads it first.
-- **The second click of a double one counts for nothing** where a piece goes in or a line goes out. On "+" and "−" each click
-  counts.
+  sends it through there. It waits ten seconds for another tab, then it says that it did not work, and nothing was sent.
+- **A look at the bag waits for its own tab alone.** So no other tab can stop a page. It is made when a page opens, when
+  somebody comes back to its tab or its window, and when there is a connection again. One that fails leaves what was known
+  on the page, and the page of the bag says that it can be old.
+- **After an error, or no answer, the bag is read before anything is said or sent again.** When the bag does not answer
+  either, the buyer hears that another try does not add the piece twice (`inDoubt`). That holds for the next press for this
+  size, also when the bag was seen in between.
+- **"+" says "one more", and "−" and "Remove" say how many it shall be.** So "+" never takes out what another window put in.
+- **The second press of a double one counts for nothing** where a piece goes in or a line goes out: `isSecondPress`. Some
+  phones give two single clicks for it, so half a second after an answer still counts as the same press. On "+" and "−"
+  each click counts.
+- **A change goes on when its page is left** (`keepalive`): its answer can bring the cookie of a first bag.
 - **The number of pieces is chosen in the bag,** not on the page of a product: `S11-sizes` takes every label there for a
   size.
 - **The bag says why nobody can buy yet.** Where the API names a reason (`noCheckout`), it says that one. Elsewhere it

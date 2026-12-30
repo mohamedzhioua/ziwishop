@@ -14,13 +14,24 @@ export function BagNumber() {
   const { bag } = useBag()
 
   useEffect(() => {
-    // Also when somebody comes back to this page: another tab, or a page before it, may have changed the bag.
-    const onSeen = () => {
-      if (document.visibilityState === 'visible') void lookAtBag(locale)
+    const look = () => void lookAtBag(locale)
+    // Also when somebody comes back to this page: another tab, or a page before it, may have changed the bag. A tab that is
+    // opened again says both at once, and a window that stood beside another one only the second.
+    let seen = -Infinity
+    const onSeen = ({ timeStamp }: Event) => {
+      if (document.visibilityState !== 'visible' || timeStamp - seen < 100) return
+      seen = timeStamp
+      look()
     }
-    onSeen()
+    look()
     document.addEventListener('visibilitychange', onSeen)
-    return () => document.removeEventListener('visibilitychange', onSeen)
+    window.addEventListener('focus', onSeen)
+    window.addEventListener('online', look)
+    return () => {
+      document.removeEventListener('visibilitychange', onSeen)
+      window.removeEventListener('focus', onSeen)
+      window.removeEventListener('online', look)
+    }
   }, [locale])
 
   return <span className="inline-block min-w-[3.2ch] text-end tabular-nums">{bag && `(${bag.pieces})`}</span>

@@ -75,6 +75,7 @@
     "chooseFirst": "Choisissez d’abord une taille.",
     "add": "Ajouter au panier",
     "added": "Dans votre panier :",
+    "ofSize": "Taille {size} :",
     "toBag": "Voir le panier",
     "noScript": "Pour ajouter un article au panier, activez JavaScript dans votre navigateur."
   },
@@ -93,6 +94,7 @@
     "loading": "Ouverture de votre panier…",
     "empty": "Votre panier est vide.",
     "failed": "Nous ne pouvons pas afficher votre panier pour le moment. Vos articles ne sont pas perdus.",
+    "old": "Nous n’avons pas pu actualiser votre panier. Voici son dernier contenu connu.",
     "noScript": "Le panier a besoin de JavaScript. Activez-le dans votre navigateur.",
     "size": "Taille {size}",
     "each": "{price} l’unité",

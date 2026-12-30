@@ -75,6 +75,7 @@
     "chooseFirst": "Please choose a size first.",
     "add": "Add to bag",
     "added": "In your bag:",
+    "ofSize": "Size {size}:",
     "toBag": "See the bag",
     "noScript": "Adding to the bag needs JavaScript. Please switch it on in your browser."
   },
@@ -93,6 +94,7 @@
     "loading": "Opening your bag…",
     "empty": "Your bag is empty.",
     "failed": "We cannot show your bag right now. What you chose is not lost.",
+    "old": "We could not refresh your bag. This is what we last knew of it.",
     "noScript": "The bag needs JavaScript. Please switch it on in your browser.",
     "size": "Size {size}",
     "each": "{price} each",

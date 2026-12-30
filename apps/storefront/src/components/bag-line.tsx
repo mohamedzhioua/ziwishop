@@ -6,9 +6,11 @@ import Image from 'next/image'
 import { useState } from 'react'
 
 import { Link } from '@/i18n/navigation'
-import { setPieces, type Reason } from '@/lib/bag'
+import { oneMore, piecesOf, setPieces, type Reason } from '@/lib/bag'
 import { priceText } from '@/lib/price'
+import { answered, isSecondPress } from '@/lib/second-press'
 
+import { useLeaveFocusTo } from './leave-focus'
 import { Refused } from './refused'
 import { textsOf } from './texts-of'
 
@@ -35,28 +37,38 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
   const said = textsOf(bag)
   const [reason, setReason] = useState<Reason | null>(null)
   const [isLeaving, setIsLeaving] = useState(false)
+  /** So many presses on the steps wait for their answer. */
+  const [waiting, setWaiting] = useState(0)
+  // What has just sold out has no steps any more.
+  const steps = useLeaveFocusTo(idOfLine(code))
   const isOnlyOne = pieces === 1
+  /** For a screen reader: a bag can hold two sizes of one product. */
+  const fullName = `${name} – ${colour} – ${size}`
 
   /** Presses on the two steps wait for each other, so each of them counts. */
   async function change(by: 1 | -1) {
     setReason(null)
-    let count = pieces
+    setWaiting((count) => count + 1)
     // The last piece goes with "Remove" alone, however fast somebody presses.
-    const reason = await setPieces(locale, code, (now) => (count = Math.max(1, now + by)))
+    const reason = await (by === 1 ? oneMore(locale, code) : setPieces(locale, code, (now) => Math.max(1, now - 1)))
+    setWaiting((count) => count - 1)
     setReason(reason)
-    if (!reason) onSay(t('now', { name, count }))
+    const count = piecesOf(code)
+    // None: a press before this one took the line out, and that was said.
+    if (!reason && count > 0) onSay(t('now', { name: fullName, count }))
   }
 
-  // The second click of a double one would meet the line that moves up.
-  async function takeOut(clicks: number) {
-    if (clicks > 1 || isLeaving) return
+  // The second click of a double one would meet the line that moves up. So all lines have this button together.
+  async function takeOut(click: { detail: number }) {
+    if (isSecondPress('takeOut', click) || isLeaving) return
     setIsLeaving(true)
     setReason(null)
     const reason = await setPieces(locale, code, () => 0)
+    answered('takeOut')
     setIsLeaving(false)
     setReason(reason)
     if (reason) return
-    onSay(t('takenOut', { name }))
+    onSay(t('takenOut', { name: fullName }))
     onTakenOut()
   }
 
@@ -101,7 +113,13 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
         {problem && <p className="mt-2">{t(problem)}</p>}
         <div className="mt-auto flex items-end justify-between gap-4 pt-2">
           {problem === null || problem === 'not-enough' ? (
-            <div role="group" aria-label={`${t('quantity')} – ${name}`} className="flex border border-muted">
+            <div
+              ref={steps}
+              role="group"
+              aria-label={`${t('quantity')} – ${fullName}`}
+              data-waiting={waiting > 0 || undefined}
+              className="slow-to-fade flex border border-muted"
+            >
               <button
                 type="button"
                 aria-label={t('fewer')}
@@ -122,10 +140,10 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
           <button
             type="button"
             aria-disabled={isLeaving || undefined}
-            onClick={({ detail }) => takeOut(detail)}
+            onClick={takeOut}
             className="min-h-11 cursor-pointer underline underline-offset-4 hover:text-accent"
           >
-            {t('takeOut')} <span className="sr-only">– {name}</span>
+            {t('takeOut')} <span className="sr-only">– {fullName}</span>
           </button>
         </div>
         <p role="status" className={reason ? 'mt-2' : undefined}>

@@ -5,6 +5,7 @@ import { createContext, use, useState, type ReactNode } from 'react'
 interface Size {
   /** The code of the variant. */
   code: string
+  name: string
   price: string
 }
 
@@ -30,11 +31,11 @@ export function ChosenPrice({ children }: { children: ReactNode }) {
   return use(Choice).size?.price ?? children
 }
 
-/** The code of the size that was chosen. */
-export const useChosenCode = () => use(Choice).size?.code
+/** The size that was chosen. */
+export const useChosenSize = () => use(Choice).size
 
 /** The browser's own radio button, drawn as the box around its label. */
-export function SizeRadio({ code, price, soldOut }: Size & { soldOut: boolean }) {
+export function SizeRadio({ code, name, price, soldOut }: Size & { soldOut: boolean }) {
   const { choose } = use(Choice)
   return (
     <input
@@ -44,9 +45,9 @@ export function SizeRadio({ code, price, soldOut }: Size & { soldOut: boolean })
       disabled={soldOut}
       // On a slow line a buyer can choose before this script is there. Then the choice is found here.
       ref={(input) => {
-        if (input?.checked) choose({ code, price })
+        if (input?.checked) choose({ code, name, price })
       }}
-      onChange={() => choose({ code, price })}
+      onChange={() => choose({ code, name, price })}
       // A browser that loads the page again would put its old choice back, and the price would not know.
       autoComplete="off"
       // Where a device takes away our colours, the thick line alone says which one is chosen.

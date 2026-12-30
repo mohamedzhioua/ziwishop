@@ -32,7 +32,7 @@ export async function SizeButtons({ variants, samePrice, children }: Props) {
             key={code}
             className="relative grid min-h-11 min-w-16 place-content-center justify-items-center px-3 py-1.5"
           >
-            <SizeRadio code={code} price={priceText(format, price)} soldOut={soldOut} />
+            <SizeRadio code={code} name={size} price={priceText(format, price)} soldOut={soldOut} />
             {/* A size is read in its own direction: "38-40" stays so in Arabic. */}
             <bdi className="relative peer-checked:text-on-accent peer-disabled:text-muted peer-disabled:line-through">
               {size}
