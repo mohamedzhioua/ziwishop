@@ -52,6 +52,31 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
     render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
   }
 
+  test('begins with what comes before the first product, and says it no longer once there is one', async () => {
+    fetchStub.mockImplementation(async (request) => {
+      const list = (await answer(request).json()) as AdminProductList
+      return Response.json({ ...list, products: [], total: 0 })
+    })
+    openList()
+    expect(await screen.findByText(t('Products.first').replace('\u00a0', ' '))).toBeDefined()
+    const steps = screen.getAllByRole('listitem').flatMap((item) => [...item.querySelectorAll('a')])
+    expect(steps.slice(-3).map(({ textContent, pathname }) => [textContent, pathname])).toEqual([
+      [t('Sizes.title'), '/products/sizes'],
+      [t('Categories.title'), '/content/categories'],
+      [t('SizeGuides.title'), '/content/size-guides'],
+    ])
+
+    cleanup()
+    // There are products, and none on this page.
+    fetchStub.mockImplementation(async (request) => {
+      const list = (await answer(request).json()) as AdminProductList
+      return Response.json({ ...list, products: [] })
+    })
+    openList('/products?page=9')
+    await screen.findByText(t('Products.empty'))
+    expect(screen.queryByText(t('Products.first').replace('\u00a0', ' '))).toBeNull()
+  })
+
   test('opens from the menu, and shows the price of a variant in each currency, or says that it has none', async () => {
     fetchStub.mockImplementation(async (request) => {
       const list = (await answer(request).json()) as AdminProductList

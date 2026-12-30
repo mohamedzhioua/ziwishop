@@ -22,6 +22,13 @@ export interface LowLevelsChange {
   lines: { variantId: string; typed: string; seen: number }[]
 }
 
+/**
+ * What of it a save sends. No piece received or damaged is nothing that happened: a delivery note says 0 for a size that did
+ * not come. A count of 0 does say something.
+ */
+export const linesToSend = ({ reason, lines }: StockChange) =>
+  reason === 'counted' ? lines : lines.filter(({ typed }) => piecesFrom(typed) !== 0)
+
 /** Puts the stock lines of an answer into what is known of their product. */
 function keep(productId: string, lines: StockLine[], client: QueryClient) {
   const now = new Map(lines.map((line) => [line.variantId, line]))
@@ -40,13 +47,17 @@ async function askAgain(productId: string, client: QueryClient) {
 
 export const stockSave = (productId: string) =>
   mutationOptions({
-    mutationFn: async ({ reason, lines }: StockChange) => {
+    mutationFn: async (change: StockChange) => {
       const { data } = await adminStockChange({
         client: api,
         // Only a count is compared with what was seen.
         body: {
-          reason: reason!,
-          lines: lines.map(({ variantId, typed, seen }) => ({ variantId, pieces: piecesFrom(typed), seen })),
+          reason: change.reason!,
+          lines: linesToSend(change).map(({ variantId, typed, seen }) => ({
+            variantId,
+            pieces: piecesFrom(typed),
+            seen,
+          })),
         },
         signal: answerWithin(),
         throwOnError: true,

@@ -7,9 +7,9 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.2.0` is released: the first product, from the database to both fronts. [Plan 02](plans/active/02-products-and-stock.md),
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
-1. Every slice of plan 02 is built. What is left of slice 25: an agent that has read none of the admin's code adds one product
-   through the pages, and its stops are written down (owner decision 0009). What stopped it is repaired.
-2. Then the release `v0.3.0`, [as the page says](../docs/how-to/release.md). Its text says that no person has tried the admin.
+1. Every slice of plan 02 is built. An agent that had read none of the admin's code added one product through the pages
+   (owner decision 0009). What stopped it is repaired.
+2. The release `v0.3.0`, [as the page says](../docs/how-to/release.md). Its text says that no person has tried the admin.
 3. [Plan 03](plans/active/03-buying.md), buying. Home delivery comes first.
 
 ## Done in the last session
@@ -23,7 +23,7 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 
 ## Waiting for the owner
 
-- After the walk of slice 25: which of [the seven places](tickets/backlog/007-first-hour-in-the-admin.md) in the admin are
+- Which of [the twenty places](tickets/backlog/007-first-hour-in-the-admin.md) in the admin are
   made easier.
 - Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11).
 
