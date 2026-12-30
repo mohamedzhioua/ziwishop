@@ -129,13 +129,21 @@ export type Checkout = {
    */
   key: string
   /**
-   * The mark of what the buyer sees: each variant with its number and its price, the delivery, the total, and the days and the fee of a return. The purchase sends it back.
+   * The mark of what the buyer sees: each variant with its number and its price, the delivery, the total, and the days and the fee of a return. All of them stand in this answer. The purchase sends it back.
    */
   seen: string
   /**
    * Until then every piece is held for this bag. It is the same one however often the checkout is opened. A change of the bag gives the pieces up, and the next opening holds them until this same end.
    */
   ends: string
+  /**
+   * So many days the buyer has to send something back.
+   */
+  returnDays: number
+  /**
+   * What a return costs the buyer. 0: nothing.
+   */
+  returnFee: Money
   /**
    * What is held, with the prices that the mark stands for.
    */
@@ -1079,7 +1087,7 @@ export type CountryRule = {
    */
   delivery: Money
   /**
-   * From this amount on the delivery costs nothing. It counts what the pieces cost together.
+   * From this amount on the delivery costs nothing. It counts what the pieces cost together. 0: every delivery is free, whatever `delivery` says.
    */
   freeFrom: Money
   /**
@@ -2521,7 +2529,7 @@ export type ShopOrdersBuyError = ShopOrdersBuyErrors[keyof ShopOrdersBuyErrors]
 
 export type ShopOrdersBuyResponses = {
   /**
-   * The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.
+   * The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order. Where nobody has said yet what the country asks for a delivery and a return, it is refused with `/problems/no-checkout`.
    */
   200: Order
 }

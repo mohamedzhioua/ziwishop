@@ -467,7 +467,8 @@ enum CancelReason {
 // this order, and nobody else does (docs/adr/0034). The bag itself is gone, so `key` points to nothing. `number` is the one
 // for people. `needsCall` says that somebody has to confirm it by phone. The two states never move each other. The code gives
 // every moment here, so that one clock judges them all. `delivery` and what follows it are its own copy of the rule of its
-// country. They have a default only for the orders from before they were there: those paid no delivery.
+// country. They have a default only for the orders from before they were there: those paid no delivery, and 0 days for a return
+// means that nobody told the buyer anything about one. A rule of today has at least 1 day.
 model Order {
   id            Uuid           @id @default(sql`uuidv7()`)
   key           Uuid           @unique

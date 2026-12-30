@@ -125,10 +125,10 @@ needs all.
    [ticket 012](../../tickets/backlog/012-before-buyers-come.md),** also in 7, 11, 12. Test: `apps/api/test/purchase.test.ts`.
 6. **The list of work** (decision 0035). First a try: does Prisma leave a schema alone that it does not know, and who makes
    a queue when a start changes no table? Then pg-boss, its tables in `database:migrate` and in the database that the tests
-   copy, and two jobs: free what ran out, each minute, and delete bags after 30 days, each night. Done: the API starts
-   without a database and works once it is there; a job of an undone transaction never runs; what ran out while the API
-   stood still is freed; **an order whose 15 minutes are long over still holds its pieces after the job ran.** Test:
-   `apps/api/test/work.test.ts`.
+   copy, and two jobs: free what ran out, each minute; delete bags after 30 days and empty the fingerprint of orders as old,
+   each night. Done: the API starts without a database and works once it is there; a job of an undone transaction never
+   runs; what ran out while the API stood still is freed; **an order whose 15 minutes are long over still holds its pieces
+   after the job ran.** Test: `apps/api/test/work.test.ts`.
 7. **The e-mail of an order** (decision 0036). The sender, the words in three languages, and `src/business.ts` with the
    facts of the business, empty until the owner gives them: an empty one is left out. The link to the order comes with 12.
    Done: a small receiver in the test gets one e-mail for each order, right to left in Arabic; a name with HTML in it stays
@@ -286,14 +286,14 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 - 2026-12-24 to 26: written, then corrected after plan 11: an order promises, sending lowers the stock; staff cancel (Q14).
 - 2026-12-26 and 27, owner decisions 0007 and 0008: no accounts; bag, tax, delivery and ways to pay belong to a country.
-- 2026-12-30: cut into 20 slices, the step's test in the third. The return rule moved from `returns` to `pricing`.
-- 2026-12-30, a fresh reader: how a promise lives and who locks what stands once, in part 7. An order's pieces have no end.
+- 2026-12-30: cut into 20 slices. The return rule moved to `pricing`. Promises and locks stand once, in part 7.
 - 2026-12-30, owner decision 0009: home delivery first, three tries for the step's test. A mark, 3 cut in two, A1 is here.
 - 2026-12-30, slice 1: a count takes its line in a statement of its own, or a wait can end in a 500. Pages: also `testing`.
 - 2026-12-30, slice 2: the log held the id of a bag, repaired. Two first adds without a cookie lose one: 8 sends in turn.
 - 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
 - 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
 - 2026-12-30, slice 4: without its rule a country has no checkout. Two answers with one class name overwrite each other.
+- 2026-12-30, repair of 4: the checkout answers days and fee of a return. Its migration kept every row of an older database.
 
 ## Proof
 

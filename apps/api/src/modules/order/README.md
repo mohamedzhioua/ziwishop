@@ -50,6 +50,8 @@ Owns the orders: each is a bag that was bought, with its own copy of what was bo
   checkout again, and show it.
 - **`not-enough` at `/lines/0/pieces`**: somebody else has that piece by now. The line is that of the bag.
 - **`unknown` at `/lines/0/code`**: it is not sold in this country any more.
+- **`/problems/no-checkout` (409)**: staff have not said what this country asks for a delivery and a return. A missing way to
+  pay is told before that, by [payment](../payment/README.md): `unknown` at `/wayToPay`.
 - **`unknown` at `/key`**: this browser has no such bag and no such order.
 - **`/problems/being-saved` (503)**: a save or a file holds a variant of the bag, or the purchase waited 4 seconds. Nothing
   was kept. The same key can be sent again.

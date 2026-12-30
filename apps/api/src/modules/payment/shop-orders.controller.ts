@@ -37,7 +37,8 @@ export class ShopOrdersController {
       'checkout again and show it. At ' +
       '`/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when ' +
       'it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot ' +
-      'pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.',
+      'pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order. Where nobody has ' +
+      'said yet what the country asks for a delivery and a return, it is refused with `/problems/no-checkout`.',
   })
   async buy(
     @Query({ schema: query }) asked: z.infer<typeof query>,

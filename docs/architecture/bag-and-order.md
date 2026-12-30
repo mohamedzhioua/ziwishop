@@ -23,10 +23,10 @@ by plan 04 and **step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-t
 **The key** is the id of the bag. A bag is bought once. The key counts only together with the cookie of that bag, and the
 order keeps the fingerprint of that cookie. So a key alone tells nobody a number.
 
-**The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total, and
-the days and the fee of a return. The purchase sends it back as `seen`, as the file with products does. When it is another
-one by now, because a second tab changed the bag, or staff a price or what the country asks, the answer is `changed`, nothing
-is written, and the page shows what is so now.
+**The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total,
+and the days and the fee of a return. The checkout answers all of these, so a page can show them. The purchase sends the
+mark back as `seen`, as the file with products does. When it is another one by now, because a second tab changed the bag, or
+staff a price or what the country asks, the answer is `changed`, nothing is written, and the page shows what is so now.
 
 **What a country asks for** is one row in `pricing`: the delivery, the amount from which it costs nothing, and the days and
 the fee of a return. That amount is compared with what the pieces cost together. A country without this row, or without a way

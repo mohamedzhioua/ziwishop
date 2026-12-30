@@ -524,6 +524,15 @@ describe('the checkout', { tags: ['database'] }, () => {
       expect(await staysTheSame(change)).toBe(false)
     })
 
+    it('and the page can show what a return asks: the checkout answers the days and the fee that its mark stands for', async () => {
+      await giveRule(pool, 'tn', { ...RULE, returnDays: 14 })
+      await buyer.add(small)
+      const asks = { returnDays: 14, returnFee: { amount: 5000, currency: 'TND' } }
+      expect(await buyer.opened()).toMatchObject(asks)
+      await giveRule(pool, 'tn', { ...RULE, returnDays: 60, returnFee: 6000 })
+      expect(await buyer.opened()).toMatchObject({ returnDays: 60, returnFee: { amount: 6000, currency: 'TND' } })
+    })
+
     it('but not when the delivery is free from another amount on, which this bag does not reach either', async () => {
       expect(await staysTheSame({ freeFrom: PRICE + 2 })).toBe(true)
     })
