@@ -87,10 +87,10 @@ export class Refusal extends Error {
   }
 }
 
-/** Somebody else is saving the same thing, for longer than a save waits. Nothing of this save was kept. */
+/** The same thing is being saved elsewhere, for longer than a save waits. Nothing of this save was kept. */
 export class BeingSaved extends ServiceUnavailableException {
   constructor() {
-    super('Somebody else is saving this.')
+    super('This is being saved elsewhere.')
   }
 }
 

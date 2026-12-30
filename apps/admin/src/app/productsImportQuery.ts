@@ -10,7 +10,7 @@ import { isBeingSaved, wrongFields } from '../lib/wrongFields'
 
 /**
  * Why a file was not brought in. `faulty`: something in it is wrong. `changed`: the shop is not what it was when the file was
- * checked. `beingSaved`: somebody else is saving one of its products. `tooSlow`: the minute was over, and the API gave it up.
+ * checked. `beingSaved`: one of its products is being saved elsewhere. `tooSlow`: the minute was over, and the API gave it up.
  * `lost`: no answer came.
  */
 export type NotImportedReason =

@@ -63,9 +63,9 @@ there `colour` is empty too. Such a row names no variant, only its product and i
   somebody saved one of them between the presses, nothing is saved (409, `seen`, `changed`), and the admin offers to look
   again.
 - **Whoever saves a product that the file changes waits for the file,** also during the first press, but at most 4 seconds.
-  Then the answer is that somebody else is saving, and nothing of that save was kept (503). When the file is done by then,
+  Then the answer is that it is being saved elsewhere, and nothing of that save was kept (503). When the file is done by then,
   the save goes through after a first press, and after a second one it is refused as from an old form.
-- **The file waits for others too:** at most 10 seconds for one product that somebody else is saving. Then nothing of the
+- **The file waits for others too:** at most 10 seconds for one product that is being saved elsewhere. Then nothing of the
   file is kept, and the answer is the same. That is longer than a form waits, so no form on its way costs a minute of work.
 - **What the file does not name stays:** a column, a row, a product, a size. Nothing is ever deleted. An empty cell empties
   a text, but a name in English and a price cannot be emptied. An empty `for_sale` stands for `yes`, but it never brings back

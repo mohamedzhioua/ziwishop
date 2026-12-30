@@ -144,6 +144,18 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     expect(await screen.findByText(t('ProductsImport.tooSlow', { name: shown }))).toBeDefined()
   })
 
+  test('are not certain to be saved, nor not to be, when the minute was over at the second press', async () => {
+    answer.mockResolvedValueOnce(Response.json(found)).mockRejectedValueOnce(new DOMException('Over.', 'TimeoutError'))
+    await choose()
+    await screen.findByText(t('ProductsImport.wouldChange', { name: shown }))
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(AbortSignal.abort())
+    press(t('ProductsImport.save'))
+
+    expect(await screen.findByText(plain(t('ProductsImport.lostSave', { name: shown })))).toBeDefined()
+    expect(screen.getByRole('button', { name: t('ProductsImport.checkAgain') })).toBeDefined()
+    expect(screen.queryByText(t('ProductsImport.tooSlow', { name: shown }))).toBeNull()
+  })
+
   test('never look saved when no answer came to the save', async () => {
     answer.mockResolvedValueOnce(Response.json(found)).mockRejectedValue(new TypeError('gone'))
     await choose()

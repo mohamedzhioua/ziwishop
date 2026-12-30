@@ -30,7 +30,7 @@ const AT_ONCE = 50
  * It outlasts a form that waits for something else and holds its product meanwhile: a minute of work would be lost for one
  * save. All of it takes a little more than the minute that the admin waits, so nobody waits any more when it is given up.
  */
-const LIMITS = { waits: 10_000, takes: 65_000 }
+const LIMITS = { waits: 10_000, takes: 65_000, isLong: true }
 
 const GONE = 'Whoever sent this file has gone.'
 

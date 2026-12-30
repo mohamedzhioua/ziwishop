@@ -1,10 +1,12 @@
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { param } from '@prisma/orm-postgres/runtime'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import type { PoolClient } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CONFIG, type Config } from '../src/config.js'
-import { Database } from '../src/database/database.js'
+import { Database, type Transaction } from '../src/database/database.js'
 import { fillIn, firstProduct } from '../src/fill-in.js'
 import { LANGUAGES } from '../src/languages.js'
 import { BeingSaved } from '../src/problem-details.js'
@@ -31,6 +33,13 @@ const SHOP = '/api/shop/products?country=fr&language=en'
 const WAITING = `SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`
 
 const named = (name: string) => LANGUAGES.map((language) => ({ language, name: language === 'en' ? name : null }))
+
+/** Changes a setting of PostgreSQL for the rest of this transaction. */
+async function setNow(tx: Transaction, name: string, milliseconds: number) {
+  const values = [name, String(milliseconds)].map((value) => param(value, { codecId: 'pg/text@1' }))
+  const set = tx.raw.sql`SELECT set_config(${values[0]!}, ${values[1]!}, true) AS now`
+  await tx.query(set.returnsRow({ now: 'pg/text@1' }).build())
+}
 
 describe('nobody waits without a limit', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
@@ -93,7 +102,8 @@ describe('nobody waits without a limit', { tags: ['database'] }, () => {
     expect(shop.json()).toMatchObject({ total: 1 })
     for (const { answer, took } of await Promise.all(saves)) {
       expect(answer).toEqual(BEING_SAVED)
-      expect(took).toBeLessThan(ADMIN_WAITS.save)
+      // A busy computer adds to the time of the limits. That those are shorter than the admin waits is a test below.
+      expect(took).toBeLessThan(2 * ADMIN_WAITS.save)
     }
     await other.query('ROLLBACK')
     expect(await read()).toEqual(product)
@@ -162,24 +172,84 @@ describe('nobody waits without a limit', { tags: ['database'] }, () => {
     const save = app.get(Database).save(
       '/version',
       async (tx) => {
-        const setting = tx.raw.sql`SELECT current_setting('statement_timeout') AS now`.returnsRow({ now: 'pg/text@1' })
-        limits.push(parseInt((await tx.query(setting.build()).firstOrThrow()).now))
+        const setting = tx.raw.sql`SELECT setting AS now FROM pg_settings WHERE name = 'statement_timeout'`
+        limits.push(Number((await tx.query(setting.returnsRow({ now: 'pg/text@1' }).build()).firstOrThrow()).now))
         if (limits.length === 1) {
-          await new Promise((resolve) => setTimeout(resolve, 200))
+          await sleep(500)
           // Another product has this code. So the whole save is done again.
           await tx.orm.public.Variant.where({ id: product.colours[0]!.variants[0]!.id }).updateFirst({
             code: product.colours[0]!.variants[1]!.code,
           })
         }
+        // The rest of its time would be long. What it waits for now ends at once.
+        await setNow(tx, 'statement_timeout', 50)
         await tx.orm.public.Product.where({ id: product.id }).updateAndCount({ isShown: false })
       },
       'ReadCommitted',
-      { waits: 400 },
+      { waits: 20_000, takes: 30_000 },
     )
 
     await expect(save).rejects.toBeInstanceOf(BeingSaved)
     expect(limits).toHaveLength(2)
-    expect(limits[1]).toBeLessThanOrEqual(200)
+    expect(limits[1]).toBeLessThanOrEqual(19_500)
+  })
+
+  it('waits for two others no longer than for one, so nobody sends a delivery again that is kept', async () => {
+    const [first, second] = product.stock.map(({ variantId }) => variantId).toSorted()
+    const lines = [first, second].map((variantId) => ({ variantId, pieces: 1 }))
+    const another = await pool.connect()
+    try {
+      await hold(`SELECT 1 FROM stock WHERE variant_id = '${first}' FOR UPDATE`)
+      await another.query('BEGIN')
+      await another.query(`SELECT 1 FROM stock WHERE variant_id = '${second}' FOR UPDATE`)
+      const answer = send('POST', 'stock/changes', { reason: 'received', lines }).then((given) => given.json<object>())
+      await expect.poll(waiting, { timeout: 3_000 }).toBe(1)
+      await sleep(3_000)
+      await other.query('ROLLBACK')
+      // The admin has given it up by then.
+      await Promise.race([answer, sleep(3_000)])
+      await another.query('ROLLBACK')
+
+      expect(await answer).toEqual(BEING_SAVED)
+      expect((await read()).stock).toEqual(product.stock)
+    } finally {
+      another.release(true)
+    }
+  })
+
+  it('is told the same when PostgreSQL ends the save before Prisma does', async () => {
+    const save = app.get(Database).save('', async (tx) => {
+      // PostgreSQL counts already, and only begins again after a 0.
+      await setNow(tx, 'transaction_timeout', 0)
+      await setNow(tx, 'transaction_timeout', 50)
+      await tx.query(tx.raw.sql`SELECT pg_sleep(5)::text AS now`.returnsRow({ now: 'pg/text@1' }).build())
+    })
+
+    await expect(save).rejects.toBeInstanceOf(BeingSaved)
+  })
+
+  it('has limits shorter than the admin waits, and leaves them to nobody who gets the connection after it', async () => {
+    const limitsOf = async (tx: Transaction) => {
+      const asked = tx.raw.sql`SELECT pg_backend_pid()::text AS pid,
+        (SELECT json_object_agg(name, setting::int)::text FROM pg_settings WHERE name LIKE '%_timeout') AS limits`
+      const row = tx.query(asked.returnsRow({ pid: 'pg/text@1', limits: 'pg/text@1' }).build()).firstOrThrow()
+      const { pid, limits } = await row
+      return {
+        pid,
+        ...(JSON.parse(limits) as Record<'lock_timeout' | 'statement_timeout' | 'transaction_timeout', number>),
+      }
+    }
+    const database = app.get(Database)
+    const long = await database.save('', limitsOf, 'ReadCommitted', { waits: 10_000, takes: 65_000, isLong: true })
+    const form = await database.save('', limitsOf)
+
+    expect(long).toMatchObject({ lock_timeout: 10_000, statement_timeout: 0 })
+    expect(form).toMatchObject({ pid: long.pid, lock_timeout: 0 })
+    // The admin still waits when these are over.
+    expect(form.statement_timeout).toBeGreaterThan(0)
+    expect(form.statement_timeout).toBeLessThan(ADMIN_WAITS.save)
+    expect(form.transaction_timeout).toBeGreaterThan(0)
+    expect(form.transaction_timeout).toBeLessThan(ADMIN_WAITS.save)
   })
 
   it('a picture stays with its files when nobody can say whether its row was kept', async () => {

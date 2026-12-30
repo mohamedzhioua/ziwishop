@@ -36,11 +36,13 @@ Both points are built, and wait for the check of the whole repository.
   connections of their own, and a question of the shop never stands behind one.
 - `lock_timeout` was not enough either: one of ten saves took 8 seconds. In a queue a row takes two locks, and PostgreSQL
   counts each by itself. So for a form the whole statement has the limit.
+- That one counts each statement. A delivery that waited 3 seconds for one size and 3 for another was kept after the admin had
+  given it up. So a form also has 4.5 seconds for all of it.
 - The import waits at most 10 seconds for one product, and has 65 seconds for all of it.
 
 ## Proof
 
-`pnpm --filter @ziwishop/api exec vitest run` on 2026-12-30: `Tests  641 passed (641)`. The proof of this ticket is
+`pnpm --filter @ziwishop/api exec vitest run` on 2026-12-30: `Tests  644 passed (644)`. The proof of this ticket is
 `test/long-waits.test.ts`. `pnpm verify` has not run yet.
 
 Measured with ten saves of one product that is held: before, the shop answered 500 after 5 seconds. Now it answers in 64 to 172

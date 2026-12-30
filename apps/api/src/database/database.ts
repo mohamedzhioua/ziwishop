@@ -13,11 +13,13 @@ const PATIENCE = 5_000
 interface Limits {
   /** So long it waits for somebody else who is saving the same thing. */
   waits: number
-  /** So long all of it may take. Without it a save takes the time that it needs. */
-  takes?: number
+  /** So long all of it may take, from its beginning. */
+  takes: number
+  /** Its own work can take most of that time. Then `waits` counts for each lock by itself, and for nothing else. */
+  isLong?: boolean
 }
 /** The admin gives a save up after five seconds. By then it has to know that nothing was saved. */
-const A_FORM: Limits = { waits: 4_000 }
+const A_FORM: Limits = { waits: 4_000, takes: 4_500 }
 
 /** Ten connections. Whoever finds all of them taken waits so long for one. */
 const connectTo = (url: string, connectionTimeoutMillis: number) =>
@@ -48,7 +50,11 @@ function isRefusedWith(error: unknown, codes: string[]): boolean {
 const hasWaited = (error: unknown) =>
   isRefusedWith(error, WAITED_FOR_A_LOCK) || (SqlConnectionError.is(error) && error.message === WAITED_FOR_A_CONNECTION)
 
-const isOverItsTime = (error: unknown) => isStructuredError(error) && error.code === 'RUNTIME.TRANSACTION_TIMEOUT'
+/** All of its time is over, for PostgreSQL (`transaction_timeout`) or for Prisma. No commit had begun, so nothing is kept. */
+const isOverItsTime = (error: unknown): boolean =>
+  isRefusedWith(error, ['25P04']) ||
+  (isStructuredError(error) && error.code === 'RUNTIME.TRANSACTION_TIMEOUT') ||
+  (error instanceof Error && isOverItsTime(error.cause))
 
 /** Settings of PostgreSQL in milliseconds. They hold until the transaction ends. */
 async function setLimits(tx: Transaction, limits: Record<string, number>) {
@@ -89,13 +95,14 @@ export class Database implements OnApplicationShutdown {
    * save is kept.
    *
    * While it waits for somebody else it holds a connection, and what it has taken so far. So it waits a short time only,
-   * and is then given up and not done again: whoever sent it decides that. What it waited before counts too.
+   * and is then given up and not done again: whoever sent it decides that. `waits` is for one statement, less what went by
+   * before it began. One that waits in several statements, as a delivery does at each size, ends with `takes`.
    */
   async save<Result>(
     field: string,
     work: (tx: Transaction) => Promise<Result>,
     isolationLevel: 'ReadCommitted' | 'Serializable' = 'ReadCommitted',
-    { waits, takes }: Limits = A_FORM,
+    { waits, takes, isLong = false }: Limits = A_FORM,
   ): Promise<Result> {
     const from = performance.now()
     // Never 0: for PostgreSQL that is no limit at all.
@@ -103,19 +110,18 @@ export class Database implements OnApplicationShutdown {
     for (let times = 0; times < 3; times += 1) {
       try {
         const limited = async (tx: Transaction) => {
-          await setLimits(
-            tx,
-            takes === undefined
-              ? // Not `lock_timeout`: that one counts each lock by itself, and in a queue one row takes two of them.
-                { statement_timeout: leftOf(waits) }
-              : // Prisma lets go of a transaction that is over its time. What PostgreSQL still does for it ends a second later.
-                { lock_timeout: waits, transaction_timeout: leftOf(takes) + 1_000 },
-          )
+          await setLimits(tx, {
+            // In a queue one row takes two locks, and `lock_timeout` counts each by itself. So a form has the other one.
+            ...(isLong ? { lock_timeout: waits } : { statement_timeout: leftOf(waits) }),
+            // Prisma counts from here, and lets go. This counts from the beginning, and ends what PostgreSQL still does.
+            transaction_timeout: leftOf(takes) + 200,
+          })
           return await work(tx)
         }
-        return await this.saves.transaction(limited, { isolationLevel, timeout: takes && leftOf(takes) })
+        return await this.saves.transaction(limited, { isolationLevel, timeout: leftOf(takes) })
       } catch (error) {
-        if (hasWaited(error)) throw new BeingSaved()
+        // A form has little work of its own. When its time is over, it has waited.
+        if (hasWaited(error) || (!isLong && isOverItsTime(error))) throw new BeingSaved()
         if (isOverItsTime(error)) throw new ServiceUnavailableException('It took too long.')
         if (!isRefusedWith(error, COLLISIONS)) throw error
       }

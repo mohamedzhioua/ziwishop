@@ -32,7 +32,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 
 | `type`                  | Status | When the API sends it                                                                           | Tested |
 | ----------------------- | ------ | ----------------------------------------------------------------------------------------------- | ------ |
-| `/problems/being-saved` | 503    | Somebody else is saving the same thing, for longer than a save waits. Nothing was kept          | yes    |
+| `/problems/being-saved` | 503    | The same thing is being saved elsewhere, for longer than a save waits. Nothing was kept         | yes    |
 | `/problems/wrong-value` | 400    | A parameter, or a value in the body, is missing or not well formed. `fields` names each of them | yes    |
 | `/problems/refused`     | 409    | The request is well formed, and a rule says no. `fields` names each value, or the whole thing   | yes    |
 
