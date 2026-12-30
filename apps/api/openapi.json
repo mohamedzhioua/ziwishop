@@ -1741,7 +1741,7 @@
       }
     }
   },
-  "info": { "title": "ZiwiShop API", "description": "", "version": "0.2.0", "contact": {} },
+  "info": { "title": "ZiwiShop API", "description": "", "version": "0.3.0", "contact": {} },
   "tags": [],
   "servers": [],
   "components": {
