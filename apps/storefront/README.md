@@ -69,8 +69,11 @@ sample. [How it is built](../../docs/architecture/storefront-design.md).
   somebody comes back to its tab or its window, and when there is a connection again. One that fails leaves what was known
   on the page, and the page of the bag says that it can be old.
 - **After an error, or no answer, the bag is read before anything is said or sent again.** When the bag does not answer
-  either, the buyer hears that another try does not add the piece twice (`inDoubt`). That holds for the next press for this
-  size, also when the bag was seen in between.
+  either, the buyer hears that another try does not add the piece twice (`added`). On the page of a product that holds
+  for the next press for this size, also when the bag was seen in between.
+- **In the bag a press is another try only while the buyer cannot see what became of the one before.** So a "−" without an
+  answer does not take out two (`asked`), and a "+" or "−" counts as a new wish once a look has shown the line. What counts is
+  what was seen at the press, not when its turn comes.
 - **"+" says "one more", and "−" and "Remove" say how many it shall be.** So "+" never takes out what another window put in.
 - **The second press of a double one counts for nothing** where a piece goes in or a line goes out: `isSecondPress`. Some
   phones give two single clicks for it, so half a second after an answer still counts as the same press. On "+" and "−"
@@ -110,7 +113,7 @@ Chrome or Edge ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.
 - **The bag is always empty, whatever goes in**: `SHOP_URL` of the API begins with `https`, and the shop is opened with
   `http`. Then the browser throws the cookie away ([the bag](../api/src/modules/bag/README.md)).
 - **Nobody can buy in Tunisia, and the bag says that the cost of delivery is not set**: staff have not saved it yet, or the
-  database is new. Until the admin has a page for it: `PUT /api/admin/countries/tn`.
+  database is new. Settings in the admin takes it.
 - **A page shows braces such as `{count}`**: the text got no value for that argument.
 - **The shop front does not start, and the log says "Bad environment"**: `SHOP_URL` is no address
   ([settings](../../docs/reference/env.md)).

@@ -156,6 +156,14 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     })
     return letGo
   }
+  /** From now on every change of this page is made, but no answer comes back, and no look at the bag has one either. */
+  const loseAnswers = async (page) => {
+    await page.route(LINES, async (route) => {
+      await route.fetch()
+      await route.abort()
+    })
+    await page.route(LOOKS, (route) => route.abort())
+  }
   /** What a screen reader calls a line. */
   const called = (colour, size) => `Merino crew-neck ${word} – ${colour} – ${size}`
   /** So many pieces go into the bag of this buyer, without a page. */
@@ -281,6 +289,82 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     await bagHas(page, 1)
     // And the next one is a wish of its own.
     await add(page).click()
+    await bagHas(page, 2)
+  })
+
+  test('a piece that may be in the bag already is no longer in doubt once the bag has shown it', async () => {
+    const page = await open(product('navy'))
+    await bagHas(page, 0)
+    await loseAnswers(page)
+    await addToBag(page, 'M', AddToBag)
+    await page.getByRole('main').getByText(Refused.unsure).waitFor()
+    await page.unrouteAll()
+    await page.getByRole('banner').getByRole('link').last().click()
+    await bagHas(page, 1)
+    await page.getByRole('button', { name: Bag.more }).click()
+    await bagHas(page, 2)
+  })
+
+  test('"One fewer" without an answer takes one piece out, and not two with the next try', async () => {
+    await fill({ 'NAVY-S': 5 })
+    const page = await open('/bag')
+    const main = page.getByRole('main')
+    const fewer = page.getByRole('button', { name: Bag.fewer })
+    await bagHas(page, 5)
+    await loseAnswers(page)
+    await fewer.click()
+    await main.getByText(Refused.failed).waitFor()
+    await page.unrouteAll()
+    await fewer.click()
+    await bagHas(page, 4)
+    await sleep(500)
+    await bagHas(page, 4)
+    assert.equal(await main.getByText(Refused.failed).count(), 0)
+
+    // The same, when the click also brings the window to the front: its look comes first, but the buyer saw nothing of it.
+    await loseAnswers(page)
+    await fewer.click()
+    await main.getByText(Refused.failed).waitFor()
+    await page.unrouteAll()
+    await page.route(LOOKS, async (route) => {
+      await sleep(500)
+      await route.continue()
+    })
+    await happens(page, 'focus')
+    await fewer.click()
+    await bagHas(page, 3)
+    await sleep(1_000)
+    await bagHas(page, 3)
+    await page.unrouteAll()
+
+    // Once the line has shown what became of it, a press is a new wish.
+    await loseAnswers(page)
+    await fewer.click()
+    await main.getByText(Refused.failed).waitFor()
+    await page.unrouteAll()
+    await happens(page, 'online')
+    await bagHas(page, 2)
+    await fewer.click()
+    await bagHas(page, 1)
+  })
+
+  test('two presses on "One fewer" in a row take out two, also when the first gets no answer', async () => {
+    await fill({ 'NAVY-S': 4 })
+    const page = await open('/bag')
+    const fewer = page.getByRole('button', { name: Bag.fewer })
+    await bagHas(page, 4)
+    await page.route(LOOKS, (route) => route.abort(), { times: 1 })
+    await page.route(
+      LINES,
+      async (route) => {
+        await sleep(1_000)
+        await route.fetch()
+        await route.abort()
+      },
+      { times: 1 },
+    )
+    await fewer.click()
+    await fewer.click()
     await bagHas(page, 2)
   })
 

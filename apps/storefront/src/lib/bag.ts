@@ -27,10 +27,27 @@ interface Known {
 }
 const NOTHING: Known = { bag: null, failed: false }
 
+/** A change that was sent off without an answer, when the look after it had none either. */
+interface Unanswered {
+  pieces: number
+  /** A look since then was answered, so the page shows what became of it. */
+  isSeen: boolean
+}
+/** For a piece that was added: how many there were before it. */
+const added = new Map<string, Unanswered>()
+/** For another number of pieces: which one it was. */
+const asked = new Map<string, Unanswered>()
+/** What a buyer cannot know when they press. Such a press is another try, and any other one is a wish of its own. */
+function unseen(changes: Map<string, Unanswered>, code: string) {
+  const change = changes.get(code)
+  return change?.isSeen ? undefined : change
+}
+
 let known = NOTHING
 const listeners = new Set<() => void>()
 function learn(bag: Bag | null) {
   known = { bag: bag ?? known.bag, failed: bag === null }
+  if (bag) for (const change of [...added.values(), ...asked.values()]) change.isSeen = true
   for (const listener of listeners) listener()
 }
 const listen = (listener: () => void) => {
@@ -96,25 +113,24 @@ export const piecesOf = (code: string) => lineOf(code)?.pieces ?? 0
 export const lookAtBag = (locale: Locale) => inTurn(() => look(locale))
 
 /**
- * The variants of which a piece was sent off without an answer, when the bag did not answer either, with the pieces before it.
- * The buyer was told that another try does not add it twice. That holds for the next one, whatever is known of the bag since.
+ * Puts one more piece into the bag. Null: it is there. After one without an answer the buyer was told that another try does not
+ * add it twice. That holds for the next one, whatever is known of the bag since: the page of a product does not show it.
  */
-const inDoubt = new Map<string, number>()
-
-/** Puts one more piece into the bag. Null: it is there. */
-export const addPiece = (locale: Locale, code: string) => changeInTurn(() => add(locale, code))
+export const addPiece = (locale: Locale, code: string) => changeInTurn(() => add(locale, code, true))
 
 /** One more piece of a line. Null: done, or the line is gone since the press. It never takes out what another tab put in. */
-export const oneMore = (locale: Locale, code: string) =>
-  changeInTurn(async () => (piecesOf(code) === 0 ? null : await add(locale, code)))
+export function oneMore(locale: Locale, code: string) {
+  const isAgain = unseen(added, code) !== undefined
+  return changeInTurn(async () => (piecesOf(code) === 0 ? null : await add(locale, code, isAgain)))
+}
 
-async function add(locale: Locale, code: string): Promise<Reason | null> {
-  const doubt = inDoubt.get(code)
-  const isSure = known.bag !== null && !known.failed && doubt === undefined
-  if (!isSure && !(await look(locale))) return doubt === undefined ? 'failed' : 'unsure'
-  inDoubt.delete(code)
+async function add(locale: Locale, code: string, isAgain: boolean): Promise<Reason | null> {
+  const doubt = added.get(code)
+  const isSure = known.bag !== null && !known.failed && !doubt
+  if (!isSure && !(await look(locale))) return doubt ? 'unsure' : 'failed'
+  added.delete(code)
   // It did go in the last time.
-  if (doubt !== undefined && piecesOf(code) > doubt) return null
+  if (isAgain && doubt && piecesOf(code) > doubt.pieces) return null
 
   const before = piecesOf(code)
   const { data, error } = await shopBagAdd({ client, keepalive, query: queryOf(locale), body: { code, pieces: 1 } })
@@ -127,28 +143,50 @@ async function add(locale: Locale, code: string): Promise<Reason | null> {
   const reason = reasonIn(error, code)
   if (reason) return reason
   if (isKnown) return piecesOf(code) > before ? null : 'failed'
-  inDoubt.set(code, before)
+  added.set(code, { pieces: before, isSeen: false })
   return 'unsure'
 }
 
-/** Gives a line another number of pieces, seen from the one that it has when its turn comes. 0 takes it out. Null: done. */
-export const setPieces = (locale: Locale, code: string, to: (now: number) => number) =>
-  changeInTurn(async () => {
-    if (known.failed && !(await look(locale))) return 'failed'
-    const before = piecesOf(code)
-    const pieces = to(before)
-    // A press before this one took it out, or there is nothing to change.
-    if (before === 0 || pieces === before) return null
-    const { data, error } = await shopBagSet({ client, keepalive, query: queryOf(locale), body: { code, pieces } })
-    if (data) {
-      learn(data)
-      // The buyer has said how many it shall be.
-      inDoubt.delete(code)
-      return null
-    }
-    const isKnown = await look(locale)
-    return reasonIn(error, code) ?? (isKnown && piecesOf(code) === pieces ? null : 'failed')
-  })
+/** One piece fewer of a line, but never the last one. Null: done, or the line is gone since the press. */
+export function oneFewer(locale: Locale, code: string) {
+  const before = unseen(asked, code)
+  return changeInTurn(() => set(locale, code, (now) => Math.max(1, now - 1), before))
+}
+
+/** Takes a line out. Null: it is gone. */
+export const takeOut = (locale: Locale, code: string) => changeInTurn(() => set(locale, code, () => 0))
+
+/** Gives a line another number of pieces, seen from the one that it has now. `again`: the change that this is another try of. */
+async function set(
+  locale: Locale,
+  code: string,
+  to: (now: number) => number,
+  again?: Unanswered,
+): Promise<Reason | null> {
+  if (known.failed && !(await look(locale))) return 'failed'
+  // Not when a press before this one was that other try already.
+  const isAgain = again !== undefined && asked.get(code) === again
+  asked.delete(code)
+  const before = piecesOf(code)
+  // It was done the last time.
+  if (isAgain && before === again.pieces) return null
+  const pieces = to(before)
+  // A press before this one took it out, or there is nothing to change.
+  if (before === 0 || pieces === before) return null
+  const { data, error } = await shopBagSet({ client, keepalive, query: queryOf(locale), body: { code, pieces } })
+  if (data) {
+    learn(data)
+    // The buyer has said how many it shall be.
+    added.delete(code)
+    return null
+  }
+  const isKnown = await look(locale)
+  const reason = reasonIn(error, code)
+  if (reason) return reason
+  if (isKnown) return piecesOf(code) === pieces ? null : 'failed'
+  asked.set(code, { pieces, isSeen: false })
+  return 'failed'
+}
 
 /** Which of these countries have a bag of this browser that is not empty. One that does not answer is left out. */
 export async function bagsIn(locales: Locale[]): Promise<Locale[]> {

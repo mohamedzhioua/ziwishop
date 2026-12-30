@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 
 import { Link } from '@/i18n/navigation'
-import { oneMore, piecesOf, setPieces, type Reason } from '@/lib/bag'
+import { oneFewer, oneMore, piecesOf, takeOut, type Reason } from '@/lib/bag'
 import { priceText } from '@/lib/price'
 import { answered, isSecondPress } from '@/lib/second-press'
 
@@ -45,12 +45,11 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
   /** For a screen reader: a bag can hold two sizes of one product. */
   const fullName = `${name} – ${colour} – ${size}`
 
-  /** Presses on the two steps wait for each other, so each of them counts. */
-  async function change(by: 1 | -1) {
+  /** Presses on the two steps wait for each other, so each of them counts. The last piece goes with "Remove" alone. */
+  async function change(step: typeof oneMore) {
     setReason(null)
     setWaiting((count) => count + 1)
-    // The last piece goes with "Remove" alone, however fast somebody presses.
-    const reason = await (by === 1 ? oneMore(locale, code) : setPieces(locale, code, (now) => Math.max(1, now - 1)))
+    const reason = await step(locale, code)
     setWaiting((count) => count - 1)
     setReason(reason)
     const count = piecesOf(code)
@@ -59,11 +58,11 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
   }
 
   // The second click of a double one would meet the line that moves up. So all lines have this button together.
-  async function takeOut(click: { detail: number }) {
+  async function remove(click: { detail: number }) {
     if (isSecondPress('takeOut', click) || isLeaving) return
     setIsLeaving(true)
     setReason(null)
-    const reason = await setPieces(locale, code, () => 0)
+    const reason = await takeOut(locale, code)
     answered('takeOut')
     setIsLeaving(false)
     setReason(reason)
@@ -124,13 +123,13 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
                 type="button"
                 aria-label={t('fewer')}
                 aria-disabled={isOnlyOne || undefined}
-                onClick={() => isOnlyOne || change(-1)}
+                onClick={() => isOnlyOne || change(oneFewer)}
                 className={step}
               >
                 <span aria-hidden>−</span>
               </button>
               <span className="grid min-w-6 place-content-center tabular-nums">{pieces}</span>
-              <button type="button" aria-label={t('more')} onClick={() => change(1)} className={step}>
+              <button type="button" aria-label={t('more')} onClick={() => change(oneMore)} className={step}>
                 <span aria-hidden>+</span>
               </button>
             </div>
@@ -140,7 +139,7 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
           <button
             type="button"
             aria-disabled={isLeaving || undefined}
-            onClick={takeOut}
+            onClick={remove}
             className="min-h-11 cursor-pointer underline underline-offset-4 hover:text-accent"
           >
             {t('takeOut')} <span className="sr-only">– {fullName}</span>
