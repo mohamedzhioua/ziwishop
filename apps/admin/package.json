@@ -1,8 +1,9 @@
 {
   "name": "@ziwishop/admin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
+  "author": "Mohamed Zhioua (https://www.mohamedzhioua.com)",
   "type": "module",
   "scripts": {
     "dev": "vite",

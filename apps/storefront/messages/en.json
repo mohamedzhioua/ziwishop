@@ -14,7 +14,8 @@
   },
   "Footer": {
     "countries": "Country and language",
-    "sample": "The pictures and texts on this site are sample content."
+    "sample": "The pictures and texts on this site are sample content.",
+    "author": "A project by <link>{name}</link>"
   },
   "NotFound": {
     "title": "Page not found",

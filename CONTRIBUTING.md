@@ -48,4 +48,5 @@ owner's yes stands in it with its date.
 
 ## Licence
 
-What you send in comes under the [MIT licence](LICENSE) of the project.
+What you send in comes under the [MIT licence](LICENSE) of the project. Its author is [Mohamed Zhioua](https://www.mohamedzhioua.com). The name stays in the
+licence, in each `package.json` and at the foot of the shop.

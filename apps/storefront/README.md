@@ -23,6 +23,7 @@ the footer. The home page is a sample. [How it is built](../../docs/architecture
 | `src/instrumentation.ts`       | Next.js calls it at the start, and it stops there when `SHOP_URL` is no address                                                                                                                                                                              |
 | `messages/`                    | The texts, one file per language                                                                                                                                                                                                                             |
 | `src/content/sample.ts`        | The sample photograph, until the admin supplies the real ones                                                                                                                                                                                                |
+| `public/icons/`                | The icons that `src/app/manifest.ts` names for phones. Those for browsers stand in `src/app/`: [the logo](../../docs/design/logo/README.md)                                                                                                                  |
 | `public/sample/`               | Sample photographs in the four widths of every picture, and their credits                                                                                                                                                                                    |
 | `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. One test uses them, and the admin, in a real browser                                                                                                                       |
 
@@ -89,3 +90,7 @@ Edge ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.md)).
   nothing is kept. So it does when a phone opens the shop on your machine.
 - **The build cannot fetch a typeface**: the first build asks Google for the four typefaces and needs the internet. The
   pages then serve them from our own address.
+
+## Author
+
+[Mohamed Zhioua](https://www.mohamedzhioua.com), under the [MIT licence](../../LICENSE).

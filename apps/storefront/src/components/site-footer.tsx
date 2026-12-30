@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 
+import { author } from '@/content/author'
 import { nameOf, places, type Locale } from '@/i18n/routing'
 
 import { CountrySwitch } from './country-switch'
@@ -19,6 +20,16 @@ export function SiteFooter() {
       <div className="grid gap-2">
         <p>© ZIWI</p>
         <p>{t('sample')}</p>
+        <p>
+          {t.rich('author', {
+            name: author.name,
+            link: (name) => (
+              <a href={author.url} rel="author" className="underline underline-offset-4">
+                {name}
+              </a>
+            ),
+          })}
+        </p>
       </div>
     </footer>
   )

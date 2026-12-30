@@ -14,7 +14,8 @@
   },
   "Footer": {
     "countries": "Pays et langue",
-    "sample": "Les photos et les textes de ce site sont des exemples."
+    "sample": "Les photos et les textes de ce site sont des exemples.",
+    "author": "Un projet de <link>{name}</link>"
   },
   "NotFound": {
     "title": "Page introuvable",

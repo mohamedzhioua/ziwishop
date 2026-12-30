@@ -18,7 +18,7 @@ What the words say:
 ## Changes
 
 - B4: home delivery with step 3, and pick-up points later.
-- [Plan 02](../../work/plans/active/02-products-and-stock.md): its step's test is done by a browser test, and then by an agent
+- [Plan 02](../../work/plans/done/02-products-and-stock.md): its step's test is done by a browser test, and then by an agent
   that has read none of the admin's code. No person has tried it, and the text of the release says so.
 - [Plan 07](../../work/plans/active/07-safe-to-open.md): the whole app is tried once as a buyer in each country and as staff.
 - An agent does not show what a person finds hard to find or to understand. This page says so, so that nobody reads more into

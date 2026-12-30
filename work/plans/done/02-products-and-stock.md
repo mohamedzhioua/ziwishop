@@ -297,4 +297,6 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 
 ## Proof
 
-_The command that shows it works, and the line it printed._
+On 2026-12-30, every check of `pnpm verify` on what became `d9fe4eb`: green. API `Tests  715 passed (715)`, of them
+`database tests: 598 of 598 passed`; admin `Tests  918 passed (918)`; shop front `pass 122`, scripts `pass 2138`, `fail 0`.
+The step's test is `apps/storefront/test/step-2.test.mjs`. No person has tried the admin (owner decision 0009).

@@ -1,8 +1,9 @@
 {
   "name": "ziwishop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
+  "author": "Mohamed Zhioua (https://www.mohamedzhioua.com)",
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "engines": {

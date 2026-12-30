@@ -1,6 +1,6 @@
 # What is not under our licence
 
-Our own code and texts are under the [MIT licence](LICENSE). The things below come from others and keep their own terms.
+Our own code and texts are by [Mohamed Zhioua](https://www.mohamedzhioua.com) and under the [MIT licence](LICENSE). The things below come from others and keep their own terms.
 
 | What                                                               | Where                                                                    | Whose                                                                                  | Terms                                                        |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -21,7 +21,7 @@ fetches are not in this repository; each brings its own licence.
 The scripts in `scripts/` began in the starter base of zhioua-os, a plugin by the author of this repository. They are
 the author's own work and stand under the MIT licence here, like the rest.
 
-The name ZIWI is not part of the licence.
+The name ZIWI and its logo are not part of the licence.
 
 ## The licence of Hey API
 

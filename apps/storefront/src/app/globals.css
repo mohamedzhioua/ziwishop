@@ -31,9 +31,6 @@
   --text-h3: 1.125rem;
   --text-h3--line-height: 1.16;
   --text-h3--letter-spacing: -0.015em;
-  --text-logo: 1.6875rem;
-  --text-logo--line-height: 1;
-  --text-logo--letter-spacing: 0.04em;
   --text-lead: 1.0625rem;
   --text-lead--line-height: 1.55;
   --text-body: 0.96875rem;
@@ -55,11 +52,10 @@
 
 /*
  * The typefaces are loaded by next/font in typefaces.ts, which sets the inner variables. Only what is Arabic has the ones
- * for Amiri and IBM Plex Sans Arabic, and there they come first. The logo is the same in every language.
+ * for Amiri and IBM Plex Sans Arabic, and there they come first.
  */
 @theme inline {
   --font-title: var(--font-amiri, var(--font-libre-caslon)), var(--font-libre-caslon), Georgia, serif;
-  --font-logo: var(--font-libre-caslon), Georgia, serif;
   --font-text:
     var(--font-plex-arabic, var(--font-instrument-sans)), var(--font-instrument-sans), 'Segoe UI', Arial, sans-serif;
 }

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import * as rootParams from 'next/root-params'
 
 import { SiteFrame } from '@/components/site-frame'
+import { author } from '@/content/author'
 import { routing } from '@/i18n/routing'
 
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Site')
-  return { title: { default: 'ZIWI', template: '%s | ZIWI' }, description: t('description') }
+  return { title: { default: 'ZIWI', template: '%s | ZIWI' }, authors: author, description: t('description') }
 }
 
 export default async function SiteLayout({ children }: LayoutProps<'/[locale]'>) {
