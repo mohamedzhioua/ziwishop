@@ -88,6 +88,10 @@ started with `log_error_verbosity=terse`, as in `compose.yaml`: otherwise its lo
       covers addresses that no page has: each of those asks the API for the frame.
 - [ ] Cash orders that nobody means have a brake that counts orders, not requests
       ([ticket 012](../work/tickets/backlog/012-before-buyers-come.md)). 100 of them hold 3,000 pieces.
+- [ ] In PostgreSQL, `SHOW log_error_verbosity` says `terse` and `SHOW log_destination` says `stderr`. A log as `csvlog` or
+      `jsonlog` has a field for the detail of an error, and `terse` does not empty it (tried with 18.7 on 2026-12-30): there the
+      refused address stands again. The fields:
+      [19.8, Error Reporting and Logging](https://www.postgresql.org/docs/18/runtime-config-logging.html).
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
 - [ ] A backup of the database and of the folder with the pictures is made every night, leaves the server, and **was really

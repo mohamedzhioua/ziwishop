@@ -17,11 +17,13 @@ Owns the ways to pay and what is to be paid for each order, and begins every pur
   So these two have no checkout.
 - **The body of a purchase is checked for its country,** because Tunisia needs a phone number and the other two a postcode
   (`addressNeeds` in `src/countries.ts`). `checkedBody` does it in the route, so that all that is missing or wrong is named in
-  one answer. `null` or an empty text says that there is none; a field that is left out was forgotten. The contract knows one
-  body for all countries.
+  one answer. For `phone`, `addressLine2` and `postcode`, `null` or an empty text says that there is none; a field that is left
+  out was forgotten. The other fields take no `null`. The contract knows one body for all countries.
 - **What is typed is one line, and short:** e-mail 254 signs, name, both lines and town 100, phone 30, postcode 12. No line
-  break and no other control sign. Every alphabet, apostrophes, a plus and spaces pass. An e-mail address has one `@`, and no
-  space, comma or semicolon: so it is never a list. Whether a place or a mailbox exists, nobody checks.
+  break and no other control sign. Every alphabet, apostrophes, a plus and spaces pass. Signs that nobody sees are taken out
+  of the e-mail address and the phone before they are checked: a phone copies them along. In a name and an address line they
+  stay. An e-mail address has one `@`, and no space, comma or semicolon: so it is never a list. Whether a place or a mailbox
+  exists, nobody checks.
 - **An order and its payment are one transaction,** and this module opens it.
 - A payment waits for its money. Nobody says yet that it came: that is slice 14 of plan 03.
 - The answer says `no-store`, a refusal too. The key, the cookie and all that was typed stand in no log.

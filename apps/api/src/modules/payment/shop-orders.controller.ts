@@ -11,6 +11,7 @@ import {
   line,
   lineOrNone,
   missingOr,
+  phoneNumber,
   text,
 } from '../../check-values.js'
 import { CONFIG, type Config } from '../../config.js'
@@ -24,8 +25,8 @@ const query = z.object({ country, language })
 const ONLY_WHERE = 'It may be null where `addressNeeds` of the checkout does not name it.'
 /** What a purchase brings where an address needs all of `needs`. Whether the place exists, nobody checks. */
 const purchaseWith = (needs: readonly AddressNeed[]) => {
-  const whereNeeded = (field: AddressNeed, longest: number) =>
-    lineOrNone(longest).refine((typed) => typed !== null || !needs.includes(field), code('missing'))
+  const whereNeeded = (field: AddressNeed, orNone: typeof phoneNumber) =>
+    orNone.refine((typed) => typed !== null || !needs.includes(field), code('missing'))
   return z.object({
     key: z.uuid(missingOr('not-valid')),
     /** Longer than any mark. Another one than that of now is refused all the same. */
@@ -33,10 +34,10 @@ const purchaseWith = (needs: readonly AddressNeed[]) => {
     wayToPay: z.enum(WAYS_TO_PAY, missingOr('unknown')),
     email: emailAddress,
     name: line(100),
-    phone: whereNeeded('phone', 30).describe(ONLY_WHERE),
+    phone: whereNeeded('phone', phoneNumber).describe(ONLY_WHERE),
     addressLine1: line(100),
     addressLine2: lineOrNone(100),
-    postcode: whereNeeded('postcode', 12).describe(ONLY_WHERE),
+    postcode: whereNeeded('postcode', lineOrNone(12)).describe(ONLY_WHERE),
     town: line(100),
   })
 }
