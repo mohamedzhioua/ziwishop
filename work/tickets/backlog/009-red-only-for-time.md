@@ -36,7 +36,9 @@ Nobody asked. The push runs every check in a hook, and some tests have a limit t
 Point 1 is done. So is point 3 for the shop front (`apps/storefront/test/shop.mjs`, with a test). The helper that starts the API,
 `apps/api/test/support/running-api.mjs`, has the same gap still. Point 2 waits for the owner's yes.
 Point 4: it prints now (`apps/storefront/test/shop.mjs`). The cause is still open.
-Point 5: not begun.
+Point 5: measured on 2026-12-30. This test took 1.2, 2.0 and 5.7 seconds in three runs of its file, with others at work beside it,
+and 3.9 to 6.0 in the five whole runs of plan 03, the first one included. So nothing became slower: the limit is near. Best: the
+test sends a 503 again, as staff would. That waits for the owner's yes.
 
 ## Proof
 
