@@ -97,7 +97,9 @@ before the others are ticked.
 sentences of each form name its country. Whoever opens the new version gets it once it is there: what was typed stays until
 then, and also when it does not come. An amount may be 0 there, other than a price: `CostField.tsx` says beside it what 0 does.
 With 0 in "free from" every delivery is free. When the delivery costs something, a line says so at once and refuses nothing.
-The API has no value for "never free": staff type an amount that no order reaches. What is no amount goes out as -1, never as 0.
+"Never free" is a box of its own and no amount: while it is ticked the amount is empty and cannot be typed, and the one from
+before comes back with the next click. Before the first save nothing is ticked: whoever chooses neither is told that a value is
+missing. What is no amount goes out as -1, never as 0. Whether one can buy in a country, the API alone says (`noCheckout`).
 
 **How Home asks the API:** when somebody opens Home, comes back to its tab or presses "Try again", `ApiStatus.tsx` calls
 `healthLive()` of the contract client, which sends `GET /api/health/live`. After five seconds without an answer it gives up, and

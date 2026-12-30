@@ -17,20 +17,23 @@ export interface TypedCost {
 export interface TypedRule {
   version: number | null
   delivery: TypedCost
+  /** Empty while no delivery is ever free. */
   freeFrom: TypedCost
+  isNeverFree: boolean
   returnDays: number | null
   /** What somebody wrote, as long as it is no whole number. */
   typedDays?: string
   returnFee: TypedCost
 }
 
-/** What the API says of a country, for its form. Before the first save every field is empty. */
+/** What the API says of a country, for its form. Before the first save every field is empty, and nothing is chosen. */
 export function typedRule({ version, currency, rule }: CountrySettings): TypedRule {
-  const cost = (money?: Money) => ({ currency, amount: money?.amount ?? null })
+  const cost = (money?: Money | null) => ({ currency, amount: money?.amount ?? null })
   return {
     version,
     delivery: cost(rule?.delivery),
     freeFrom: cost(rule?.freeFrom),
+    isNeverFree: rule !== null && rule.freeFrom === null,
     returnDays: rule?.returnDays ?? null,
     returnFee: cost(rule?.returnFee),
   }
@@ -57,11 +60,11 @@ const sentCost = ({ currency, amount }: TypedCost): Body['delivery'] => ({ curre
 /** Saves what one country asks. The others stay as they are. */
 export const settingsSave = (country: Country) =>
   mutationOptions({
-    mutationFn: async ({ version, delivery, freeFrom, returnDays, returnFee }: TypedRule) => {
+    mutationFn: async ({ version, delivery, freeFrom, isNeverFree, returnDays, returnFee }: TypedRule) => {
       const body: Body = {
         version,
         delivery: sentCost(delivery),
-        freeFrom: sentCost(freeFrom),
+        freeFrom: isNeverFree ? null : sentCost(freeFrom),
         // The API refuses 0 days in the same way.
         returnDays: returnDays ?? 0,
         returnFee: sentCost(returnFee),

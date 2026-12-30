@@ -1,6 +1,13 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { Country, CountryRule, CountrySettings, ProblemDetails, WrongField } from '@ziwishop/api-client'
+import type {
+  CheckoutBlock,
+  Country,
+  CountryRule,
+  CountrySettings,
+  ProblemDetails,
+  WrongField,
+} from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
@@ -9,12 +16,13 @@ import { createAppRouter } from './router'
 import './SettingsPage'
 
 const currencies = { tn: 'TND', fr: 'EUR', gb: 'GBP' } as const
-type Values = [delivery: number, freeFrom: number, returnDays: number, returnFee: number]
+/** "Free from" null: never. */
+type Values = [delivery: number, freeFrom: number | null, returnDays: number, returnFee: number]
 const ruleOf = (country: Country, [delivery, freeFrom, returnDays, returnFee]: Values): CountryRule => {
   const currency = currencies[country]
   return {
     delivery: { amount: delivery, currency },
-    freeFrom: { amount: freeFrom, currency },
+    freeFrom: freeFrom === null ? null : { amount: freeFrom, currency },
     returnDays,
     returnFee: { amount: returnFee, currency },
   }
@@ -27,6 +35,7 @@ const settings = (country: Country, version: number | null, values?: Values): Co
   waysToPay: country === 'tn' ? ['cash'] : [],
   version,
   rule: values ? ruleOf(country, values) : null,
+  noCheckout: [...(values ? [] : ['no-delivery' as const]), ...(country === 'tn' ? [] : ['no-way-to-pay' as const])],
 })
 /** 7.000 dinars, free from 200.000 on, 30 days, a return for 5.500. */
 const TUNISIA: Values = [7000, 200_000, 30, 5500]
@@ -96,6 +105,8 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
       t('Settings.returnFee', { currency }),
     ].map((name) => part(country).getByRole<HTMLInputElement>('textbox', { name }))
   }
+  const never = (country: Country) =>
+    part(country).getByRole<HTMLInputElement>('checkbox', { name: t('Settings.neverFree') })
   const values = (country: Country) => fields(country).map(({ value }) => value)
   /** A null leaves the field as it is. */
   const type = (country: Country, ...typed: (string | null)[]) =>
@@ -123,7 +134,7 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
   }
 
   test('opens from the menu and says for each country whether one can buy there, and what is missing', async () => {
-    now[1] = { ...now[1]!, waysToPay: ['cash'] }
+    now[1] = { ...now[1]!, noCheckout: [] }
     await open()
     expect(screen.getByRole('heading', { level: 1, name: t('Menu.settings') })).toBeDefined()
     expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
@@ -140,6 +151,18 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
       expect(part(country).getByText(state)).toBeDefined()
       expect([noRule, noWay].filter((text) => part(country).queryByText(text))).toEqual(missing)
     }
+  })
+
+  test('asks nobody but the API whether one can buy there, and says no for a reason that it does not know yet', async () => {
+    // The API alone knows the rule. Here it says other than the values and the ways to pay would.
+    now[0] = { ...settings('tn', null), noCheckout: [] }
+    now[1] = { ...settings('fr', 3, TUNISIA), waysToPay: ['cash'], noCheckout: ['no-way-to-pay'] }
+    now[2] = { ...settings('gb', 1, TUNISIA), noCheckout: ['closed-for-now' as CheckoutBlock] }
+    await open()
+    const state = (country: Country) => part(country).getAllByRole('status')[0]!.textContent
+    expect(state('tn')).toBe(t('Settings.open'))
+    expect(state('fr')).toBe(t('Settings.closed') + t('Settings.noWay'))
+    expect(state('gb')).toBe(t('Settings.closed'))
   })
 
   test('shows the tax rate and the ways to pay as text. Only the four values are fields', async () => {
@@ -191,6 +214,55 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
     await says('tn', t('Form.saved'))
     expect(save.mock.calls).toEqual([['tn', { version: null, ...ruleOf('tn', [7000, 0, 30, 0]) }]])
     expect(isSaid()).toBe(true)
+  })
+
+  test('takes "never free" as a choice of its own. The amount does not count then, and comes back when it is taken away', async () => {
+    save.mockImplementationOnce(keeps(settings('tn', 1, [7000, null, 30, 0])))
+    await open()
+    expect(never('tn').checked).toBe(false)
+    type('tn', '7', '200', '30', '0')
+    fireEvent.click(never('tn'))
+    expect(never('tn').checked).toBe(true)
+    expect([fields('tn')[1]!.disabled, values('tn')[1]]).toEqual([true, ''])
+    fireEvent.click(never('tn'))
+    expect([fields('tn')[1]!.disabled, values('tn')[1]]).toEqual([false, '200'])
+
+    fireEvent.click(never('tn'))
+    press('tn', t('Form.save'))
+    await says('tn', t('Form.saved'))
+    expect(save.mock.calls).toEqual([['tn', { version: null, ...ruleOf('tn', [7000, null, 30, 0]) }]])
+    expect([never('tn').checked, fields('tn')[1]!.disabled]).toEqual([true, true])
+    expect(never('gb').checked).toBe(false)
+  })
+
+  test('misses the amount where neither one nor "never" was chosen, until it is', async () => {
+    save.mockImplementation(refuses(400, { field: '/freeFrom/amount', code: 'too-small' }))
+    await open()
+    type('tn', '7', null, '30', '0')
+    press('tn', t('Form.save'))
+    await says('tn', t('FieldCode.missing'))
+    expect(save.mock.calls[0]).toMatchObject(['tn', { freeFrom: { amount: -1, currency: 'TND' } }])
+    expect(wrong('tn')).toEqual([false, true, false, false])
+    fireEvent.click(never('tn'))
+    expect(wrong('tn')).toEqual([false, false, false, false])
+    expect(part('tn').queryByText(t('FieldCode.missing'))).toBeNull()
+  })
+
+  test('opens as "never free" what was saved so. To take that away is a change, to choose it again is none', async () => {
+    now[0] = settings('tn', 1, [7000, null, 30, 0])
+    await open()
+    expect([never('tn').checked, fields('tn')[1]!.disabled, values('tn')[1]]).toEqual([true, true, ''])
+    const goAway = () => fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
+    fireEvent.click(never('tn'))
+    goAway()
+    await screen.findByRole('alertdialog')
+    fireEvent.click(screen.getByRole('button', { name: t('Form.stay') }))
+    await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+
+    type('tn', null, '200')
+    fireEvent.click(never('tn'))
+    goAway()
+    await screen.findByRole('heading', { level: 1, name: t('Menu.orders') })
   })
 
   test('sends the first values of one country without a version, and what is typed in another one stays', async () => {

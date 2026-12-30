@@ -102,7 +102,17 @@ const bar = (version: number, text: string): Bar => ({
 })
 
 const settings: AllCountrySettings = {
-  countries: [{ country: 'tn', currency: 'TND', taxRate: 19, waysToPay: ['cash'], version: null, rule: null }],
+  countries: [
+    {
+      country: 'tn',
+      currency: 'TND',
+      taxRate: 19,
+      waysToPay: ['cash'],
+      version: null,
+      rule: null,
+      noCheckout: ['no-delivery'],
+    },
+  ],
 }
 
 const stored: Record<string, object> = {

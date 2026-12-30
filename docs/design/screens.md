@@ -42,7 +42,7 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the size guides, here one without its French name                      | `/content/size-guides`                                     | 2026-12-28 | [admin-size-guides.jpg](screens/admin-size-guides.jpg)                 |
 | Admin: a size guide, here with a number that is refused                       | `/content/size-guides/<id of a size guide>`                | 2026-12-28 | [admin-size-guide.jpg](screens/admin-size-guide.jpg)                   |
 | Admin: a new size guide                                                       | `/content/size-guides/new`                                 | 2026-12-28 | [admin-size-guide-new.jpg](screens/admin-size-guide-new.jpg)           |
-| Admin: the settings of each country, here 0 in "free from"                    | `/settings`                                                | 2026-12-30 | [admin-settings.jpg](screens/admin-settings.jpg)                       |
+| Admin: the settings of each country, here never free in one                   | `/settings`                                                | 2026-12-30 | [admin-settings.jpg](screens/admin-settings.jpg)                       |
 | Admin: the question before typed work is lost                                 | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                             |
 
 The other five pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways

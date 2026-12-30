@@ -11,6 +11,8 @@ export interface ValueFieldProps {
   currency?: Currency
   /** Whether it is a number of pieces. What is neither of the two is a code. */
   isPieces?: boolean
+  /** Whether it does not count now, because something else was chosen. Then nobody can type in it. */
+  isOff?: boolean
   value: string
   /** What is good to know about the value, and no fault. */
   hint?: string
@@ -34,7 +36,7 @@ const keyboards = {
 
 /** An amount of money, a number of pieces or a code, as a text until it is read. Its name stands around it. */
 export function ValueField(props: ValueFieldProps) {
-  const { id, labels, about, currency, isPieces, value, hint, isWarning, reason, onChange, children } = props
+  const { id, labels, about, currency, isPieces, isOff, value, hint, isWarning, reason, onChange, children } = props
 
   return (
     <>
@@ -43,6 +45,7 @@ export function ValueField(props: ValueFieldProps) {
           {...keyboards[currency ? 'price' : isPieces ? 'pieces' : 'code']}
           id={id}
           dir="ltr"
+          disabled={isOff}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-labelledby={labels}
@@ -50,7 +53,7 @@ export function ValueField(props: ValueFieldProps) {
           aria-describedby={
             [about, hint && `${id}-hint`, reason && `${id}-wrong`].filter(Boolean).join(' ') || undefined
           }
-          className="min-h-11 min-w-0 flex-1 basis-36 rounded border border-line bg-panel px-2 aria-invalid:border-problem md:max-w-52 md:px-3"
+          className="min-h-11 min-w-0 flex-1 basis-36 rounded border border-line bg-panel px-2 disabled:bg-page aria-invalid:border-problem md:max-w-52 md:px-3"
         />
         {children}
       </div>
