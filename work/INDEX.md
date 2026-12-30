@@ -4,6 +4,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 ## Waiting for approval
 
+- Plan [02-products-and-stock](plans/active/02-products-and-stock.md)
 - Plan [03: Buying](plans/active/03-buying.md)
 - Plan [04: Online payment](plans/active/04-online-payment.md)
 - Plan [05: After the sale](plans/active/05-after-the-sale.md)
@@ -12,8 +13,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 ## Being built
 
-- Plan [02: Products and stock](plans/active/02-products-and-stock.md)
-- Ticket [005: the licence, and a front page that explains the repository](tickets/in-progress/005-front-page.md)
+- Ticket [005-front-page](tickets/in-progress/005-front-page.md)
 
 ## Not started
 
@@ -37,8 +37,8 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 ## Needs
 
-- Built, with a test: S21, S22, D22, R1, R4.
-- In a ticket or a plan: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S23, B1, B2, B3, B4, B5, B6, B7, B8, B9, A1, A2, A3, A4, A5, A6, A7, A8, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, R2, R3, R5, R6, R7, R8.
+- Built, with a test: S3, S7, S8, S11, S12, S13, S14, S15, S21, S22, S23, D1, D2, D3, D4, D22, R1, R4.
+- In a ticket or a plan: S1, S2, S4, S5, S6, S9, S10, S16, S17, S18, S19, S20, B1, B2, B3, B4, B5, B6, B7, B8, B9, A1, A2, A3, A4, A5, A6, A7, A8, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, R2, R3, R5, R6, R7, R8.
 - On the roadmap: none.
 - Only in a decision, nothing built or planned: none.
 - Named nowhere: none.

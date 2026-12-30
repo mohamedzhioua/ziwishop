@@ -14,15 +14,19 @@ Nobody asked. The push runs every check in a hook, and some tests have a limit t
    about that limit sends its call once more, and prints that it did. The guard stays as strict.
 2. **"keeps nothing when whoever sent the file has gone before the end"** in `D3-import-export` waits one second for the next
    file to be taken. On 2026-12-30 it was red once in a full run and green in seven runs after it.
+3. **Two tests, one port.** A test looks for a free port and starts its program there. In between another test can take it, and
+   then the wrong program answers. On 2026-12-30 that made `main` red on GitHub.
 
 ## Done when
 
 - Point 1: `scripts/test/guard.test.mjs` does so, and stays red when the guard says something else than `timeout`.
 - Point 2: the test waits longer for the same answer. It is a test of a need, so the owner's yes to that stands here first.
+- Point 3: a helper hands over only the program that it started itself.
 
 ## Where it stands
 
-Nothing is begun.
+Point 1 is done. So is point 3 for the shop front (`apps/storefront/test/shop.mjs`, with a test). The helper that starts the API,
+`apps/api/test/support/running-api.mjs`, has the same gap still. Point 2 waits for the owner's yes.
 
 ## Proof
 
