@@ -116,7 +116,7 @@
     "beingSaved": "Not done. This product is being saved elsewhere at the moment, perhaps in another tab. Press again in a minute.",
     "openNew": "Open the new version",
     "notCertain": "It is not certain that this was done. Press again.",
-    "noPieces": "No size for sale has any pieces. A size without pieces is sold out.",
+    "noPieces": "No size for sale has a free piece. A size without one is sold out.",
     "typePieces": "Type the pieces"
   },
   "Colours": {
@@ -269,6 +269,7 @@
     "imported": "Imported",
     "pieces": "Pieces",
     "changed": "The number is {pieces} now. Check your count, then save again.",
+    "promised": "Promised: {pieces}",
     "noNumber": "Type a number for at least one size.",
     "onlyZero": "0 pieces change nothing. Type 1 or more for at least one size.",
     "history": "History",
@@ -309,12 +310,12 @@
   },
   "LowStock": {
     "title": "Low stock",
-    "about": "Sizes for sale in the shop with fewer pieces than their low level. The sold-out ones come first.",
+    "about": "Sizes for sale in the shop with fewer free pieces than their low level. A promised piece is not free. The sold-out ones come first.",
     "none": "Nothing is low at the moment.",
     "empty": "There are no sizes on this page.",
     "product": "Product",
     "lowLevel": "Low level",
-    "levelAbout": "With fewer pieces than this, a size is on the list “Low stock”. 0 means never.",
+    "levelAbout": "With fewer free pieces than this, a size is on the list “Low stock”. 0 means never.",
     "noLevel": "Change the low level of at least one size."
   },
   "List": {
@@ -358,7 +359,8 @@
     "changed": "This value has changed since you opened the page.",
     "not-a-picture": "This file cannot be read as a picture (JPEG, PNG or WebP).",
     "not-utf-8": "This file is not in UTF-8. In Excel, save it as “CSV UTF-8”.",
-    "not-enough": "There are fewer pieces than that.",
+    "not-enough": "There are fewer free pieces than that.",
+    "promised": "More pieces than that are promised to buyers.",
     "differs": "This does not fit the other rows, or what the shop has.",
     "not-valid": "This value is not valid."
   }

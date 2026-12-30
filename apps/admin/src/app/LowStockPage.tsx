@@ -7,8 +7,9 @@ import { BackLink } from './BackLink'
 import { List } from './List'
 import { lowStockQuery } from './lowStockQuery'
 import { Name } from './Name'
+import { Pieces } from './Pieces'
 
-/** What has fewer pieces than its low level. Each line leads to the place where its pieces are typed. */
+/** What has fewer free pieces than its low level. Each line leads to the place where its pieces are typed. */
 export function LowStockPage({ page }: { page: number }) {
   const t = useTranslations()
   const list = useQuery(lowStockQuery(page))
@@ -59,8 +60,8 @@ function LowStockTable({ list: { variants, mainLanguage } }: { list: LowStockLis
           </tr>
         </thead>
         <tbody className="align-baseline">
-          {variants.map(({ variantId, productId, productTexts, colourTexts, size, code, pieces, lowLevel }) => (
-            <tr key={variantId} className="border-t border-line">
+          {variants.map(({ productId, productTexts, colourTexts, size, code, ...line }) => (
+            <tr key={line.variantId} className="border-t border-line">
               <th scope="row" className={`${cell} text-start font-normal`}>
                 <Link
                   to="/products/$id"
@@ -76,8 +77,10 @@ function LowStockTable({ list: { variants, mainLanguage } }: { list: LowStockLis
               <td className={`${cell} wrap-anywhere`}>
                 <span dir="ltr">{code}</span>
               </td>
-              <td className={`${cell} text-end tabular-nums`}>{piecesText(format, pieces)}</td>
-              <td className={`${cell} text-end tabular-nums`}>{piecesText(format, lowLevel)}</td>
+              <td className={`${cell} text-end tabular-nums`}>
+                <Pieces {...line} />
+              </td>
+              <td className={`${cell} text-end tabular-nums`}>{piecesText(format, line.lowLevel)}</td>
             </tr>
           ))}
         </tbody>

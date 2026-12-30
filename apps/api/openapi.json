@@ -1467,7 +1467,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Every variant with fewer pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.",
+            "description": "Every variant with fewer free pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LowStockList" } } }
           },
           "default": {
@@ -1641,7 +1641,7 @@
         },
         "responses": {
           "200": {
-            "description": "The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`).",
+            "description": "The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`). A promised piece cannot be damaged, and no count goes below the promised ones.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StockLines" } } }
           },
           "default": {
@@ -2443,13 +2443,18 @@
         "properties": {
           "variantId": { "type": "string", "format": "uuid" },
           "pieces": { "type": "integer", "example": 5, "description": "How many pieces of it are there. 0: none." },
+          "promised": {
+            "type": "integer",
+            "example": 1,
+            "description": "How many of these pieces are promised to a checkout or an order. The others are free."
+          },
           "lowLevel": {
             "type": "integer",
             "example": 2,
-            "description": "With fewer pieces than this, the variant is low. 0: it never is."
+            "description": "With fewer free pieces than this, the variant is low. 0: it never is."
           }
         },
-        "required": ["variantId", "pieces", "lowLevel"]
+        "required": ["variantId", "pieces", "promised", "lowLevel"]
       },
       "AdminProduct": {
         "type": "object",
@@ -2536,6 +2541,7 @@
           "not-a-picture",
           "not-utf-8",
           "not-enough",
+          "promised",
           "differs",
           "not-valid"
         ]
@@ -2840,10 +2846,15 @@
         "properties": {
           "variantId": { "type": "string", "format": "uuid" },
           "pieces": { "type": "integer", "example": 5, "description": "How many pieces of it are there. 0: none." },
+          "promised": {
+            "type": "integer",
+            "example": 1,
+            "description": "How many of these pieces are promised to a checkout or an order. The others are free."
+          },
           "lowLevel": {
             "type": "integer",
             "example": 2,
-            "description": "With fewer pieces than this, the variant is low. 0: it never is."
+            "description": "With fewer free pieces than this, the variant is low. 0: it never is."
           },
           "productId": { "type": "string", "format": "uuid" },
           "productTexts": {
@@ -2859,7 +2870,17 @@
           "size": { "type": "string", "example": "M" },
           "code": { "type": "string", "example": "CREW-NAVY-M" }
         },
-        "required": ["variantId", "pieces", "lowLevel", "productId", "productTexts", "colourTexts", "size", "code"]
+        "required": [
+          "variantId",
+          "pieces",
+          "promised",
+          "lowLevel",
+          "productId",
+          "productTexts",
+          "colourTexts",
+          "size",
+          "code"
+        ]
       },
       "LowStockList": {
         "type": "object",
@@ -2876,7 +2897,7 @@
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
           },
           "variants": {
-            "description": "The fewest pieces first.",
+            "description": "The fewest free pieces first.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/LowStockVariant" }
           }

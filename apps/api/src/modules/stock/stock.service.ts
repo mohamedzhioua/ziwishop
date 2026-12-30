@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common'
 import { Database, type Transaction } from '../../database/database.js'
 import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
-import type { StockHistory, StockLine } from './answers.js'
-import { StockRepository } from './stock.repository.js'
+import type { StockHistory, StockLine, StockReason } from './answers.js'
+import { StockRepository, type NotSet } from './stock.repository.js'
 
 /** What somebody sends about one variant. */
 interface Sent {
@@ -28,10 +28,10 @@ export class StockService {
     return variantIds.flatMap((id) => lines.get(id) ?? [])
   }
 
-  /** Those of these variants that a buyer can have now. The others are sold out. */
+  /** Those of these variants of which a piece is free: a buyer can have it now. The others are sold out. */
   async canBeBought(variantIds: string[]): Promise<Set<string>> {
     const lines = await this.stock.lines(variantIds)
-    return new Set(lines.filter(({ pieces }) => pieces > 0).map(({ variantId }) => variantId))
+    return new Set(lines.filter(({ pieces, promised }) => pieces > promised).map(({ variantId }) => variantId))
   }
 
   /** So many new pieces of each of these variants came in, inside the transaction of the caller. */
@@ -42,62 +42,73 @@ export class StockService {
   }
 
   /**
-   * One page of the variants with fewer pieces than their low level, the sold-out ones first, and how many there are in all.
+   * One page of the variants with fewer free pieces than their low level, the sold-out ones first, and how many there are.
    * Whoever asks knows which ones do not count, such as those that are no longer sold: `leftOut`.
    */
   async low(leftOut: string[], page: number, size: number): Promise<{ total: number; lines: StockLine[] }> {
     return await this.stock.low(leftOut, page, size)
   }
 
-  /** So many new pieces of each variant came in, or so many of them are damaged. */
+  /** So many new pieces of each variant came in, or so many of them are damaged. A promised one cannot be damaged. */
   async addOrTake(reason: 'received' | 'damaged', lines: Sent[]): Promise<StockLine[]> {
     const refusedWith = reason === 'damaged' ? 'not-enough' : 'too-large'
-    return await this.changeEach(lines, 'pieces', refusedWith, ({ variantId, pieces }, tx) =>
-      this.stock.add(variantId, reason === 'damaged' ? -pieces : pieces, reason, tx),
-    )
+    return await this.changeEach(lines, 'pieces', async ({ variantId, pieces }, tx) => {
+      const isWritten = await this.stock.add(variantId, reason === 'damaged' ? -pieces : pieces, reason, tx)
+      return isWritten ? undefined : refusedWith
+    })
   }
 
   /** Somebody counted so many pieces of each variant, and had `seen` on the screen. */
   async count(lines: (Sent & { seen: number })[]): Promise<StockLine[]> {
-    return await this.changeEach(lines, 'pieces', 'changed', ({ variantId, seen, pieces }, tx) =>
-      this.stock.set(variantId, seen, pieces, 'counted', tx),
+    return await this.changeEach(
+      lines,
+      'pieces',
+      async (line, tx) => (await this.setEach([line], 'counted', tx))[0]?.code,
     )
   }
 
   /**
    * A file says how many pieces there are of each variant, and which number stood in it before (`seen`). Inside the transaction
-   * of the caller. Gives back the variants that have another number by now, because some were sold: those were not changed.
+   * of the caller. Gives back the variants that were not changed, and why: they have another number by now (`changed`), or more
+   * pieces than the new number are promised (`promised`).
    */
-  async import(lines: (Sent & { seen: number })[], tx: Transaction): Promise<string[]> {
-    const changed = await this.stock.setEach(lines, 'imported', tx)
-    return lines.map(({ variantId }) => variantId).filter((id) => !changed.has(id))
+  async import(lines: (Sent & { seen: number })[], tx: Transaction): Promise<NotSet[]> {
+    return await this.setEach(lines, 'imported', tx)
+  }
+
+  private async setEach(lines: (Sent & { seen: number })[], reason: StockReason, tx: Transaction): Promise<NotSet[]> {
+    await this.stock.hold(
+      lines.map(({ variantId }) => variantId),
+      tx,
+    )
+    return await this.stock.setEach(lines, reason, tx)
   }
 
   /** Sets the low level of each variant, and had `seen` on the screen. */
   async setLowLevels(lines: { variantId: string; lowLevel: number; seen: number }[]): Promise<StockLine[]> {
-    return await this.changeEach(lines, 'lowLevel', 'changed', ({ variantId, seen, lowLevel }, tx) =>
-      this.stock.setLowLevel(variantId, seen, lowLevel, tx),
+    return await this.changeEach(lines, 'lowLevel', async ({ variantId, seen, lowLevel }, tx) =>
+      (await this.stock.setLowLevel(variantId, seen, lowLevel, tx)) ? undefined : 'changed',
     )
   }
 
   /**
-   * Writes every line, or none of them when one is refused; `write` then gives back false, and `field` is what was wrong.
+   * Writes every line, or none of them when one is refused; `write` then gives back why, and `field` is what was wrong.
    * Gives back what each variant has now, in the order of the lines.
    */
   private async changeEach<Line extends { variantId: string }>(
     lines: Line[],
     field: keyof Line & string,
-    refusedWith: FieldCode,
-    write: (line: Line, tx: Transaction) => Promise<boolean>,
+    write: (line: Line, tx: Transaction) => Promise<FieldCode | undefined>,
   ): Promise<StockLine[]> {
     return await this.database.save('/lines', async (tx) => {
       const wrong = new Map<number, WrongField>()
       // Every change takes the variants in the order of their ids. So two of them wait in line, never for each other.
       const inOrder = [...lines.entries()].sort(([, a], [, b]) => (a.variantId < b.variantId ? -1 : 1))
       for (const [at, line] of inOrder) {
-        if (await write(line, tx)) continue
+        const code = await write(line, tx)
+        if (code === undefined) continue
         if ((await this.stock.lines([line.variantId], tx)).length > 0) {
-          wrong.set(at, { field: `/lines/${at}/${field}`, code: refusedWith })
+          wrong.set(at, { field: `/lines/${at}/${field}`, code })
         } else wrong.set(at, { field: `/lines/${at}/variantId`, code: 'unknown' })
       }
       if (wrong.size > 0) throw new Refusal(lines.flatMap((_, at) => wrong.get(at) ?? []))
@@ -112,5 +123,60 @@ export class StockService {
   async history(variantId: string, page: number, size: number): Promise<StockHistory | null> {
     if ((await this.stock.lines([variantId])).length === 0) return null
     return { page, size, ...(await this.stock.history(variantId, page, size)) }
+  }
+
+  // ---- Promised pieces: docs/architecture/order-and-stock.md, part 7 ----
+  // A transaction calls at most one of `promise`, `handOver` and `free`, once, for one holder. Each takes its stock lines in
+  // the order of their ids. A second call would begin again at the first id, and two such transactions could wait in a circle.
+
+  /**
+   * From now on this holder, a bag, has exactly these pieces and nothing else, until then. What it has already is free for it,
+   * and what is no longer asked for is given up: no `free` before it. Each variant stands in one line, with at least 1 piece.
+   * Gives back the variants of which so many are not free: then the caller throws, so that
+   * nothing of its transaction is kept. The caller holds the bag.
+   */
+  async promise(holder: string, lines: Sent[], until: Date, tx: Transaction): Promise<string[]> {
+    await this.hold(holder, lines, tx)
+    return await this.makeExactly(holder, lines, until, tx)
+  }
+
+  /**
+   * An order takes over what a bag has, also when its time is over. What is missing is promised now. None of it has an end any
+   * more, so only `free` gives it up. The lines, and what comes back, are as with `promise`.
+   */
+  async handOver(bag: string, order: string, lines: Sent[], tx: Transaction): Promise<string[]> {
+    await this.hold(bag, lines, tx)
+    await this.stock.passOn(bag, order, tx)
+    return await this.makeExactly(order, lines, null, tx)
+  }
+
+  /** Whatever this holder has is free again. The caller holds the bag or the order. */
+  async free(holder: string, tx: Transaction): Promise<void> {
+    await this.hold(holder, [], tx)
+    await this.stock.giveUp(holder, [], tx)
+  }
+
+  /** The job: every promise whose time is over is free again. One that an order has taken over meanwhile stays. */
+  async freeWhatRanOut(): Promise<void> {
+    await this.database.save('', async (tx) => {
+      const variantIds = await this.stock.ranOut(tx)
+      await this.stock.hold(variantIds, tx)
+      await this.stock.giveUpWhatRanOut(variantIds, tx)
+    })
+  }
+
+  /** Takes the stock lines of what is asked for and of what this holder has, in one go: so nobody waits in a circle. */
+  private async hold(holder: string, lines: Sent[], tx: Transaction): Promise<void> {
+    await this.stock.hold([...lines.map(({ variantId }) => variantId), ...(await this.stock.heldBy(holder, tx))], tx)
+  }
+
+  private async makeExactly(holder: string, lines: Sent[], until: Date | null, tx: Transaction): Promise<string[]> {
+    const asked = lines.map(({ variantId }) => variantId)
+    await this.stock.giveUp(holder, asked, tx)
+    const missing: string[] = []
+    for (const { variantId, pieces } of lines) {
+      if (!(await this.stock.promise(holder, variantId, pieces, until, tx))) missing.push(variantId)
+    }
+    return missing
   }
 }

@@ -13,8 +13,15 @@ export class StockLine {
 
   @ApiProperty({
     type: 'integer',
+    example: 1,
+    description: 'How many of these pieces are promised to a checkout or an order. The others are free.',
+  })
+  promised!: number
+
+  @ApiProperty({
+    type: 'integer',
     example: 2,
-    description: 'With fewer pieces than this, the variant is low. 0: it never is.',
+    description: 'With fewer free pieces than this, the variant is low. 0: it never is.',
   })
   lowLevel!: number
 }

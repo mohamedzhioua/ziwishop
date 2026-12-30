@@ -551,7 +551,11 @@ export type StockLine = {
    */
   pieces: number
   /**
-   * With fewer pieces than this, the variant is low. 0: it never is.
+   * How many of these pieces are promised to a checkout or an order. The others are free.
+   */
+  promised: number
+  /**
+   * With fewer free pieces than this, the variant is low. 0: it never is.
    */
   lowLevel: number
 }
@@ -614,6 +618,7 @@ export type FieldCode =
   | 'not-a-picture'
   | 'not-utf-8'
   | 'not-enough'
+  | 'promised'
   | 'differs'
   | 'not-valid'
 
@@ -833,7 +838,11 @@ export type LowStockVariant = {
    */
   pieces: number
   /**
-   * With fewer pieces than this, the variant is low. 0: it never is.
+   * How many of these pieces are promised to a checkout or an order. The others are free.
+   */
+  promised: number
+  /**
+   * With fewer free pieces than this, the variant is low. 0: it never is.
    */
   lowLevel: number
   productId: string
@@ -864,7 +873,7 @@ export type LowStockList = {
    */
   mainLanguage: Language
   /**
-   * The fewest pieces first.
+   * The fewest free pieces first.
    */
   variants: Array<LowStockVariant>
 }
@@ -2092,7 +2101,7 @@ export type AdminLowStockListError = AdminLowStockListErrors[keyof AdminLowStock
 
 export type AdminLowStockListResponses = {
   /**
-   * Every variant with fewer pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.
+   * Every variant with fewer free pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.
    */
   200: LowStockList
 }
@@ -2219,7 +2228,7 @@ export type AdminStockChangeError = AdminStockChangeErrors[keyof AdminStockChang
 
 export type AdminStockChangeResponses = {
   /**
-   * The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`).
+   * The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`). A promised piece cannot be damaged, and no count goes below the promised ones.
    */
   200: StockLines
 }

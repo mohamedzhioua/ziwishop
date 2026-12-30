@@ -3,7 +3,7 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today step 1, categories, collections, pictures, stock, fabric, size guides and the bar are there.** A command fills in a
+**Today step 1, categories, collections, pictures, stock, promised pieces, fabric, size guides and the bar are there.** A command fills in a
 product. **Step 3 to 7** are those of [the roadmap](../../work/ROADMAP.md). **(proposed)**: the owner has not accepted it.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
@@ -118,10 +118,10 @@ February. The old price is still there, and the order has its own copy. A wrong 
 Three numbers for each variant at each place:
 
 - **Stock:** the pieces that lie there.
-- **Promised:** those of them that are held for a checkout that has begun, or for an order that is not sent yet (step 3).
+- **Promised:** those of them that are held for a checkout or for an order that is not sent yet (both come in step 3).
 - **Free:** stock minus promised. Only a free piece can be bought.
 
-Beside them stands the **low level**: with fewer pieces than this, the variant is on the list of low stock.
+Beside them stands the **low level**: with fewer free pieces than this, the variant is on the list of low stock.
 [Orders and stock](order-and-stock.md) says which statement changes which number, and what happens when two people do it
 at once.
 

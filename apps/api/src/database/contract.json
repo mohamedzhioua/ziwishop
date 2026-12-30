@@ -80,6 +80,10 @@
       "model": "ProductText",
       "namespace": "public"
     },
+    "promised_pieces": {
+      "model": "PromisedPieces",
+      "namespace": "public"
+    },
     "size": {
       "model": "Size",
       "namespace": "public"
@@ -1640,6 +1644,89 @@
               "table": "product_text"
             }
           },
+          "PromisedPieces": {
+            "fields": {
+              "holder": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "pieces": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "placeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "until": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "variantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "stock": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "variantId",
+                    "placeId"
+                  ],
+                  "targetFields": [
+                    "variantId",
+                    "placeId"
+                  ]
+                },
+                "to": {
+                  "model": "Stock",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "holder": {
+                  "column": "holder"
+                },
+                "pieces": {
+                  "column": "pieces"
+                },
+                "placeId": {
+                  "column": "place_id"
+                },
+                "until": {
+                  "column": "until"
+                },
+                "variantId": {
+                  "column": "variant_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "promised_pieces"
+            }
+          },
           "Size": {
             "fields": {
               "id": {
@@ -1960,6 +2047,13 @@
                   "kind": "scalar"
                 }
               },
+              "promised": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "variantId": {
                 "nullable": false,
                 "type": {
@@ -2015,6 +2109,9 @@
                 },
                 "placeId": {
                   "column": "place_id"
+                },
+                "promised": {
+                  "column": "promised"
                 },
                 "variantId": {
                   "column": "variant_id"
@@ -3457,6 +3554,87 @@
               },
               "uniques": []
             },
+            "promised_pieces": {
+              "checks": [
+                {
+                  "expression": "pieces > 0",
+                  "name": "promised_pieces_pieces_1155615f",
+                  "prefix": "promised_pieces_pieces"
+                }
+              ],
+              "columns": {
+                "holder": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "pieces": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "place_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "until": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "variant_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "promised_pieces_variant_id_place_id_idx_695e90b5"
+                  },
+                  "source": {
+                    "columns": [
+                      "variant_id",
+                      "place_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "promised_pieces"
+                  },
+                  "target": {
+                    "columns": [
+                      "variant_id",
+                      "place_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "variant_id",
+                    "place_id"
+                  ],
+                  "name": "promised_pieces_variant_id_place_id_idx_695e90b5",
+                  "prefix": "promised_pieces_variant_id_place_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "holder",
+                  "variant_id",
+                  "place_id"
+                ]
+              },
+              "uniques": []
+            },
             "size": {
               "columns": {
                 "id": {
@@ -3634,6 +3812,11 @@
                   "expression": "pieces >= 0",
                   "name": "stock_pieces_f81a2dc3",
                   "prefix": "stock_pieces"
+                },
+                {
+                  "expression": "promised BETWEEN 0 AND pieces",
+                  "name": "stock_promised_72c20104",
+                  "prefix": "stock_promised"
                 }
               ],
               "columns": {
@@ -3667,6 +3850,15 @@
                 "place_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "promised": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nullable": false
                 },
                 "variant_id": {
@@ -3989,7 +4181,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4eb640dc16e7ab1cb38007646a1bdd5352cf867fa82a6f5d307ddda908231bd6"
+    "storageHash": "ac71821bfc5e19250f3c21e616172e9ca01da1852ac275281b3a796913e95475"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

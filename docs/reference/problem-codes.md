@@ -77,6 +77,7 @@ The last two carry a list of fields ([decision 0024](../adr/0024-rules-of-the-co
 | `changed`            | It is not what it was when the form was opened. Open it again. For a count of pieces, or the pictures of a colour: look at those of now, then save again |
 | `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                                                        |
 | `not-utf-8`          | The file with products is not written in UTF-8                                                                                                           |
-| `not-enough`         | Fewer pieces are there than should go                                                                                                                    |
+| `not-enough`         | Fewer free pieces are there than should go                                                                                                               |
+| `promised`           | More pieces than this number are promised to buyers, so no count and no file can set it                                                                  |
 | `differs`            | In a file with products: it does not fit the other rows of this product or colour, or what the code stands for                                           |
 | `not-valid`          | Wrong otherwise: a number for a text, a zero byte, a name of signs only, a space in a code, a category on a fourth level                                 |

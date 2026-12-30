@@ -30,8 +30,8 @@ interface History {
 const LIMIT = 1_000_000
 /** One line more than a product can have variants: 50 colours in 100 sizes. */
 const tooMany = (line: object) => Array.from({ length: 5001 }, () => ({ variantId: randomUUID(), ...line }))
-/** Nobody sets a low level here, so each line has the one that it began with. */
-const lowLevel = 2
+/** Nobody sets a low level or promises a piece here, so each line has what it began with. */
+const [promised, lowLevel] = [0, 2]
 
 // That the numbers and the history never differ is the test D5-R2-stock-history.
 describe('the stock', { tags: ['database'] }, () => {
@@ -76,8 +76,8 @@ describe('the stock', { tags: ['database'] }, () => {
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toEqual({
       lines: [
-        { variantId: large, pieces: 5, lowLevel },
-        { variantId: small, pieces: 10, lowLevel },
+        { variantId: large, pieces: 5, promised, lowLevel },
+        { variantId: small, pieces: 10, promised, lowLevel },
       ],
     })
     expect(await piecesOf(id)).toEqual([10, 2, 5])
@@ -93,7 +93,7 @@ describe('the stock', { tags: ['database'] }, () => {
     ])
 
     expect(answer.statusCode).toBe(200)
-    const now = { variantId, pieces: 6, lowLevel }
+    const now = { variantId, pieces: 6, promised, lowLevel }
     expect(answer.json()).toEqual({ lines: [now, now] })
     expect(await piecesOf(id)).toEqual([6])
     expect((await history(variantId)).lines.map(({ piecesAfter }) => piecesAfter)).toEqual([6, expect.any(Number), 1])
@@ -105,7 +105,7 @@ describe('the stock', { tags: ['database'] }, () => {
     const answer = await change('received', [{ variantId: variantId.toUpperCase(), pieces: 2 }])
 
     expect(answer.statusCode).toBe(200)
-    expect(answer.json()).toEqual({ lines: [{ variantId, pieces: 3, lowLevel }] })
+    expect(answer.json()).toEqual({ lines: [{ variantId, pieces: 3, promised, lowLevel }] })
     expect(await piecesOf(id)).toEqual([3])
   })
 
@@ -114,7 +114,7 @@ describe('the stock', { tags: ['database'] }, () => {
     const opened = await read(id)
     await change('damaged', [{ variantId: ids[0], pieces: 1 }])
 
-    expect(await read(id)).toEqual({ ...opened, stock: [{ variantId: ids[0], pieces: 2, lowLevel }] })
+    expect(await read(id)).toEqual({ ...opened, stock: [{ variantId: ids[0], pieces: 2, promised, lowLevel }] })
     const answer = await app.inject({ method: 'PUT', url: `/api/admin/products/${id}`, payload: opened })
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toMatchObject({ version: opened.version + 1, stock: [{ pieces: 2 }] })
@@ -137,8 +137,8 @@ describe('the stock', { tags: ['database'] }, () => {
 
     const added = saved.colours[0]!.variants.find(({ sizeId }) => sizeId === large.sizeId)!.id
     const stock = [
-      { variantId: ids[0], pieces: 3, lowLevel },
-      { variantId: added, pieces: 0, lowLevel },
+      { variantId: ids[0], pieces: 3, promised, lowLevel },
+      { variantId: added, pieces: 0, promised, lowLevel },
     ]
     expect(saved.stock).toEqual(stock)
     expect((await history(added)).lines).toEqual([])
@@ -184,7 +184,7 @@ describe('the stock', { tags: ['database'] }, () => {
       for (const answer of [await change('counted', lines), await change('counted', lines)]) {
         expect(answer.statusCode).toBe(200)
         expect(answer.json()).toEqual({
-          lines: lines.map(({ variantId, pieces }) => ({ variantId, pieces, lowLevel })),
+          lines: lines.map(({ variantId, pieces }) => ({ variantId, pieces, promised, lowLevel })),
         })
       }
 

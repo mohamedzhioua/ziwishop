@@ -50,6 +50,7 @@ rest of it. [How the admin is built](../../docs/architecture/admin-design.md) ha
 | `src/app/ProductState.tsx`                                    | The word that holds for a product: not shown yet, in the shop, hidden                                            |
 | `src/app/ProductStock.tsx`, `src/app/stockQuery.ts`           | The pieces of each size and what happened to them, and what this part asks and saves                             |
 | `src/app/LowLevels.tsx`                                       | The low level of each size, a form of its own under the stock                                                    |
+| `src/app/Pieces.tsx`                                          | The pieces of a size with how many of them are promised, on the page of a product and in the list of low stock   |
 | `src/app/StockHistory.tsx`                                    | The window with everything that happened to one size                                                             |
 | `src/app/VariantField.tsx`                                    | One value of a size in a table: a code, a price or a number of pieces                                            |
 | `src/app/TextField.tsx`                                       | One text in one language, on one line or on several                                                              |

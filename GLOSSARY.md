@@ -28,8 +28,8 @@ One word for one thing, in the code, the admin and the docs.
 | Look             | A hand-made set of products worn together ("shop the look").                                                         |
 | Stock place      | A place that holds pieces. One at the start.                                                                         |
 | Stock            | Pieces of a variant at a stock place.                                                                                |
-| Stock line       | One variant at one stock place, with its pieces and its low level.                                                   |
-| Low level        | With fewer pieces than this, a variant sold in the shop stands on the list of low stock.                             |
+| Stock line       | One variant at one stock place, with its pieces, how many of them are promised, and its low level.                   |
+| Low level        | With fewer free pieces than this, a variant sold in the shop stands on the list of low stock.                        |
 | Promised         | Pieces held for a bag being paid or an order not yet sent. Not free to sell.                                         |
 | Free             | Stock minus promised: the pieces that can still be bought.                                                           |
 | Stock history    | Every change of stock with its reason.                                                                               |

@@ -38,7 +38,8 @@ export class AdminStockController {
     type: StockLines,
     description:
       'The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or ' +
-      'went. `counted` says how many there are, and how many were on the screen (`seen`).',
+      'went. `counted` says how many there are, and how many were on the screen (`seen`). A promised piece cannot be ' +
+      'damaged, and no count goes below the promised ones.',
   })
   async change(@Body({ schema: change }) sent: z.infer<typeof change>): Promise<StockLines> {
     return {

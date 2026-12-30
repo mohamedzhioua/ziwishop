@@ -80,9 +80,9 @@ const keep = (pieces: Record<string, number>) => () => {
 
 beforeEach(() => {
   stock = [
-    { variantId: 'Navy-S', pieces: 5, lowLevel: 2 },
-    { variantId: 'Navy-M', pieces: 0, lowLevel: 2 },
-    { variantId: 'Sand-M', pieces: 1200, lowLevel: 2 },
+    { variantId: 'Navy-S', pieces: 5, promised: 0, lowLevel: 2 },
+    { variantId: 'Navy-M', pieces: 0, promised: 0, lowLevel: 2 },
+    { variantId: 'Sand-M', pieces: 1200, promised: 0, lowLevel: 2 },
   ]
   readProduct.mockImplementation(() => answer({ ...kaftan, stock }))
   vi.stubGlobal('fetch', async (request: Request) => {

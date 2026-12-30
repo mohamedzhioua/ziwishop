@@ -52,7 +52,7 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: PostgreSQL 18 on this machine. No account at a database company, no branch of one, and no step of the skill that needs one.
 - Here: a test runs on a real PostgreSQL: a `describe` with the tag `database` that calls `useDatabase()`. Not SQLite, not PGlite.
 - Here: money is a whole number of the smallest coin plus a currency, and only a variant has a price. Only `src/countries.ts` names a country that we sell in.
-- Here: pieces are promised, and stock goes down, with one SQL statement that has a condition. No `SELECT ... FOR UPDATE`, no read and then write.
+- Here: pieces are promised, and stock goes down, with one SQL statement that has a condition. No read and then write. Before a promise the stock lines are taken by their ids (`FOR UPDATE`): the order of all locks is in [part 7](../../docs/architecture/order-and-stock.md).
 - Here: a migration is a step of its own, never at the start of the API. Ask first before SQL that deletes or rewrites data.
 - Here: only the API opens the database. The fronts never do.
 - Here: a module never reads or writes another module's table, also not with `include`. It asks that module's service (decision 0025). Where a list is cut by it, that service gives a part of the question, as `variantsWithPrice` of `pricing` does.

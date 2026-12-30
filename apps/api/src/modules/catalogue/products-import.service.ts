@@ -163,8 +163,12 @@ export class ProductsImportService {
       tx,
     )
     const lines = counts.map(({ code, seen, pieces }) => ({ variantId: places.get(code)!.id, seen, pieces }))
-    const refused = new Set(await this.stock.import(lines, tx))
-    for (const { row, code } of counts) if (refused.has(places.get(code)!.id)) faults.say(row, 'pieces', 'changed')
+    const refused = new Map((await this.stock.import(lines, tx)).map(({ variantId, code }) => [variantId, code]))
+    for (const { row, code } of counts) {
+      const why = refused.get(places.get(code)!.id)
+      // The old number is wrong when others changed it. When too many are promised, it is the new one.
+      if (why) faults.say(row, why === 'changed' ? 'pieces' : 'pieces_new', why)
+    }
   }
 
   /** Saves one product as the form does, with the version that was read. False: that was refused, and the faults say why. */

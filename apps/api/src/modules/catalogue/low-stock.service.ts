@@ -14,7 +14,7 @@ export class LowStockService {
   ) {}
 
   /**
-   * One page of the variants with fewer pieces than their low level. Only what the shop offers can run out: a size that is no
+   * One page of the variants with fewer free pieces than their low level. Only what the shop offers can run out: a size that is no
    * longer sold and a product that is hidden, or not shown yet, warn nobody.
    */
   async list(page: number, size: number): Promise<LowStockList> {

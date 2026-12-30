@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4eb640dc16e7ab1cb38007646a1bdd5352cf867fa82a6f5d307ddda908231bd6'>;
+  StorageHashBase<'ac71821bfc5e19250f3c21e616172e9ca01da1852ac275281b3a796913e95475'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -508,6 +508,15 @@ export namespace Models {
     product: public_Product;
     readonly [RelationKeys]?: 'product';
   };
+  export type public_PromisedPieces = {
+    holder: FieldOutputTypes['public']['PromisedPieces']['holder'];
+    pieces: FieldOutputTypes['public']['PromisedPieces']['pieces'];
+    placeId: FieldOutputTypes['public']['PromisedPieces']['placeId'];
+    until: FieldOutputTypes['public']['PromisedPieces']['until'];
+    variantId: FieldOutputTypes['public']['PromisedPieces']['variantId'];
+    stock: public_Stock;
+    readonly [RelationKeys]?: 'stock';
+  };
   export type public_Size = {
     id: FieldOutputTypes['public']['Size']['id'];
     name: FieldOutputTypes['public']['Size']['name'];
@@ -545,6 +554,7 @@ export namespace Models {
     lowLevel: FieldOutputTypes['public']['Stock']['lowLevel'];
     pieces: FieldOutputTypes['public']['Stock']['pieces'];
     placeId: FieldOutputTypes['public']['Stock']['placeId'];
+    promised: FieldOutputTypes['public']['Stock']['promised'];
     variantId: FieldOutputTypes['public']['Stock']['variantId'];
     place: public_StockPlace;
     variant: public_Variant;
@@ -599,6 +609,7 @@ export declare const models: {
     ProductInCategory: Models.public_ProductInCategory;
     ProductInCollection: Models.public_ProductInCollection;
     ProductText: Models.public_ProductText;
+    PromisedPieces: Models.public_PromisedPieces;
     Size: Models.public_Size;
     SizeGuide: Models.public_SizeGuide;
     SizeGuideText: Models.public_SizeGuideText;
@@ -1599,6 +1610,65 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly promised_pieces: {
+              columns: {
+                readonly holder: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly pieces: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly place_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly until: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly variant_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['holder', 'variant_id', 'place_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'promised_pieces_variant_id_place_id_idx_695e90b5';
+                  readonly prefix: 'promised_pieces_variant_id_place_id_idx';
+                  readonly columns: readonly ['variant_id', 'place_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'promised_pieces';
+                    readonly columns: readonly ['variant_id', 'place_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock';
+                    readonly columns: readonly ['variant_id', 'place_id'];
+                  };
+                },
+              ];
+            };
             readonly size: {
               columns: {
                 readonly id: {
@@ -1772,6 +1842,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly promised: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly variant_id: {
@@ -2058,6 +2138,10 @@ type ContractBase = Omit<
     readonly product_text: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProductText';
+    };
+    readonly promised_pieces: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PromisedPieces';
     };
     readonly size: { readonly namespace: 'public' & NamespaceId; readonly model: 'Size' };
     readonly size_guide: {
@@ -3077,6 +3161,59 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PromisedPieces: {
+            readonly fields: {
+              readonly holder: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly pieces: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly placeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly until: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly variantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly stock: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Stock';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['variantId', 'placeId'];
+                  readonly targetFields: readonly ['variantId', 'placeId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'promised_pieces';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly holder: { readonly column: 'holder' };
+                readonly pieces: { readonly column: 'pieces' };
+                readonly placeId: { readonly column: 'place_id' };
+                readonly until: { readonly column: 'until' };
+                readonly variantId: { readonly column: 'variant_id' };
+              };
+            };
+          };
           readonly Size: {
             readonly fields: {
               readonly id: {
@@ -3290,6 +3427,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly promised: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly variantId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -3329,6 +3470,7 @@ type ContractBase = Omit<
                 readonly lowLevel: { readonly column: 'low_level' };
                 readonly pieces: { readonly column: 'pieces' };
                 readonly placeId: { readonly column: 'place_id' };
+                readonly promised: { readonly column: 'promised' };
                 readonly variantId: { readonly column: 'variant_id' };
               };
             };

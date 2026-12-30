@@ -59,7 +59,7 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
   collections: [],
   facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
   sizeGuideId: null,
-  stock: [{ variantId: 'id-1', pieces: 5, lowLevel: 2 }],
+  stock: [{ variantId: 'id-1', pieces: 5, promised: 0, lowLevel: 2 }],
   currencies: ['TND', 'EUR', 'GBP'],
   mainLanguage: 'en',
 })
@@ -189,13 +189,13 @@ const forms = [
     ...saying,
     address: '/products/id-kaftan#stock',
     back: 'Menu.products',
-    kept: { lines: [{ variantId: 'id-1', pieces: 6, lowLevel: 2 }] },
+    kept: { lines: [{ variantId: 'id-1', pieces: 6, promised: 0, lowLevel: 2 }] },
   },
   {
     ...setting,
     address: '/products/id-kaftan#low-levels',
     back: 'Menu.products',
-    kept: { lines: [{ variantId: 'id-1', pieces: 5, lowLevel: 7 }] },
+    kept: { lines: [{ variantId: 'id-1', pieces: 5, promised: 0, lowLevel: 7 }] },
   },
 ] as const
 

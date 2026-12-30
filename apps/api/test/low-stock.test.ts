@@ -105,6 +105,7 @@ describe('low stock', { tags: ['database'] }, () => {
           size: 'M',
           code,
           pieces: 1,
+          promised: 0,
           lowLevel: 2,
         },
       ])
@@ -186,17 +187,17 @@ describe('low stock', { tags: ['database'] }, () => {
       expect(answer.statusCode).toBe(200)
       expect(answer.json()).toEqual({
         lines: [
-          { variantId: large, pieces: 3, lowLevel: 0 },
-          { variantId: small, pieces: 5, lowLevel: 12 },
+          { variantId: large, pieces: 3, promised: 0, lowLevel: 0 },
+          { variantId: small, pieces: 5, promised: 0, lowLevel: 12 },
         ],
       })
       // No other part of the product changes, so a form that is open can still be saved.
       expect(await read(id)).toEqual({
         ...opened,
         stock: [
-          { variantId: small, pieces: 5, lowLevel: 12 },
-          { variantId: medium, pieces: 0, lowLevel: 2 },
-          { variantId: large, pieces: 3, lowLevel: 0 },
+          { variantId: small, pieces: 5, promised: 0, lowLevel: 12 },
+          { variantId: medium, pieces: 0, promised: 0, lowLevel: 2 },
+          { variantId: large, pieces: 3, promised: 0, lowLevel: 0 },
         ],
       })
       const history = await app.inject(`/api/admin/stock/${small}/history`)
@@ -238,7 +239,7 @@ describe('low stock', { tags: ['database'] }, () => {
       const lines = [{ variantId: ids[0], lowLevel: 5, seen: 2 }]
       for (const answer of [await setLevels(lines), await setLevels(lines)]) {
         expect(answer.statusCode).toBe(200)
-        expect(answer.json()).toEqual({ lines: [{ variantId: ids[0], pieces: 0, lowLevel: 5 }] })
+        expect(answer.json()).toEqual({ lines: [{ variantId: ids[0], pieces: 0, promised: 0, lowLevel: 5 }] })
       }
     })
 
@@ -253,7 +254,7 @@ describe('low stock', { tags: ['database'] }, () => {
 
       expect([first!.statusCode, second!.statusCode]).toEqual([200, 409])
       expect(second!.json()).toMatchObject({ fields: [{ field: '/lines/0/lowLevel', code: 'changed' }] })
-      expect((await read(id)).stock).toEqual([{ variantId, pieces: 1, lowLevel: 8 }])
+      expect((await read(id)).stock).toEqual([{ variantId, pieces: 1, promised: 0, lowLevel: 8 }])
     })
 
     it('and the pieces do not get in each other’s way at the same moment', async () => {

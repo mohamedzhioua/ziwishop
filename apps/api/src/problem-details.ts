@@ -31,6 +31,7 @@ export const FIELD_CODES = [
   'not-a-picture',
   'not-utf-8',
   'not-enough',
+  'promised',
   'differs',
   'not-valid',
 ] as const

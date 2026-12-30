@@ -5,29 +5,31 @@ is not sent yet, and what happens when two people want the same one. [From the b
 somebody buys, [what the database keeps](data-model.md) names the tables, and [how the API is built](backend-design.md) says
 what a transaction is.
 
-**Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. **Step 3** marks what
-[plan 03](../../work/plans/active/03-buying.md) builds: part 7. **Step 4** and **step 5** come after it.
+**Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. The module `stock` can
+promise pieces as part 7 says, but nobody asks it to: the bag, the checkout, the order and the clock of the job are **step
+3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** come after it.
 
 ## 1. The stock of a variant at a place
 
 A **place** holds pieces. There is one at the start (question Q4 of [the open questions](../open-questions.md)). The
-migration that brought these tables made it. A **stock line** is one variant at one place, with two numbers:
+migration that brought these tables made it. A **stock line** is one variant at one place, with three numbers:
 
 - **Pieces:** what lies there. This number changes only together with a line in the history.
-- **Low level:** with fewer pieces than this, the variant stands on the list of low stock. It starts at 2, and 0 means:
+- **Promised:** how many of them are held for somebody (part 7). The others are **free**.
+- **Low level:** with fewer free pieces than this, the variant stands on the list of low stock. It starts at 2, and 0 means:
   never warn. Staff set it. No piece moves then, so the history gets no line. When two people set the same one, the second
   is refused with `changed`, as with a count.
-- **The list of low stock** begins with what is sold out. It names only what buyers could find: a variant for sale, of a
-  product that is in the shop. A new product has 0 pieces everywhere until its first delivery, and would hide the real
-  warnings. One that is hidden is on the list again as soon as it is shown.
+- **The list of low stock** begins with what is sold out: no piece is free. It names only what buyers could find: a variant
+  for sale, of a product that is in the shop. A new product has 0 pieces everywhere until its first delivery, and would hide
+  the real warnings. One that is hidden is on the list again as soon as it is shown.
 - **The line is made together with the variant,** with 0 pieces, in the same transaction. So a missing line never means
   "sold out". A variant from before these tables got its line from the migration.
 - **A variant that is no longer sold keeps its line,** its pieces and its history. The shop no longer shows it.
 - **Only the module `stock` reads and writes these tables,** and it knows a variant only by its id ([decision
   0025](../adr/0025-modules-and-their-tables.md)). So a list with names is a route of `catalogue`, which asks `stock` for
   the numbers.
-- **The shop learns only whether a size can be bought,** never how many pieces there are. One without a piece stays on the
-  page of its product and is struck through.
+- **The shop learns only whether a size can be bought,** never how many pieces there are. One without a free piece stays on
+  the page of its product and is struck through.
 
 ## 2. The history, and the reasons
 
@@ -53,7 +55,7 @@ takes:
 WITH changed AS (
   UPDATE stock SET pieces = pieces + $2
   WHERE variant_id = $1 AND place_id = (SELECT id FROM stock_place)
-    AND pieces + $2 BETWEEN 0 AND 1000000
+    AND pieces + $2 BETWEEN promised AND 1000000
   RETURNING variant_id, place_id, old.pieces AS before, new.pieces AS after
 ), line AS (
   INSERT INTO stock_history (variant_id, place_id, change, pieces_after, reason)
@@ -62,16 +64,19 @@ WITH changed AS (
 SELECT after AS pieces FROM changed;
 ```
 
-When the condition does not hold, no row comes back and nothing was changed. There are two kinds of change:
+When the condition does not hold, no row comes back and nothing was changed. The statement that sets a number is another
+one: it gives back what it refused, and why. There are two kinds of change:
 
 | Kind         | Reasons               | The condition                               | When it does not hold                                 |
 | ------------ | --------------------- | ------------------------------------------- | ----------------------------------------------------- |
-| Add or take  | `received`, `damaged` | At least that many pieces are there         | Refused with `not-enough`. The form shows the number  |
+| Add or take  | `received`, `damaged` | At least that many pieces are free          | Refused with `not-enough`. The form shows the number  |
 | The same     | `received`            | There are at most 1,000,000 pieces after it | Refused with `too-large`                              |
 | Set a number | `counted`, `imported` | The number is still the one the person saw  | Refused with `changed`. The form shows the new number |
+| The same     | `counted`, `imported` | At least as many as are promised            | Refused with `promised` (the end of part 7)           |
 
 - **A count is not "read, compute, write".** The person sends two numbers: the one on the screen, and the one they counted.
-  The statement compares the first with the table and works out the difference by itself.
+  The statement compares the first with the table and works out the difference by itself. The line is taken before it, by a
+  statement of its own: PostgreSQL checks what the table refuses first against the line as it was before the wait.
 - **Several variants at once,** such as a delivery in five sizes, are one transaction: all of them or none, in the order of
   the ids of the variants. So two such changes never wait for each other in a circle.
 - **0 pieces are no change.** Received and damaged take at least one piece: the checker refuses 0 (`too-small`).
@@ -79,8 +84,7 @@ When the condition does not hold, no row comes back and nothing was changed. The
 
 ## 4. A wrong number is put right by a new line
 
-No line is ever changed or taken away. A count that finds the number it saw writes no line and is not refused: the statement
-returns the stock line even when it writes no history line. Only a refusal returns nothing.
+No line is ever changed or taken away. A count that finds the number it saw writes no line and is not refused.
 
 | Day       | What happened                    | Change | Pieces after | Reason     |
 | --------- | -------------------------------- | ------ | ------------ | ---------- |
@@ -96,7 +100,7 @@ and both saw 3, the second is refused as well: that person looks again and decid
 
 ## 6. What the database itself refuses
 
-- Fewer than zero pieces, and a low level below zero.
+- Fewer than zero pieces, a low level below zero, and more promised pieces than there are or fewer than zero.
 - A second stock line for the same variant at the same place.
 - A history line that changes nothing, one with a reason that is not on the list, and one without its stock line.
 - Deleting a variant or a place that has a stock line.
@@ -104,12 +108,11 @@ and both saw 3, the second is refused as well: that person looks again and decid
 **One thing it cannot refuse:** that the number and the sum of its history differ. Three things keep them equal: only
 `stock` writes the two tables, one statement writes both, and the test `D5-R2-stock-history` adds up and compares.
 
-## 7. Promised pieces (step 3)
+## 7. Promised pieces
 
-A stock line gets a third number: the pieces that are **promised**. For each promise there is also a row in
-`PromisedPieces`: which variant, how many, for whom, and until when. For whom is the **holder**, the id of a bag or of an
-order. The number and its rows change in one transaction. **Everything about promises stands here, once.** Other pages lead
-here.
+Beside the number of a stock line there is a row in `PromisedPieces` for each promise: which variant, how many, for whom,
+and until when. For whom is the **holder**, the id of a bag or of an order. The number and its rows change in one
+transaction. **Everything about promises stands here, once.** Other pages lead here.
 
 ### Whose piece is free
 
@@ -147,11 +150,15 @@ Whoever changes several things takes them in this order, and leaves out what the
    takes a size off sale holds them until it is over, a file for a minute. Nobody waits for that with a connection in hand:
    the buyer hears at once that this is being changed, and presses again. The key and the promise stay.
 3. **The stock lines,** by the id of the variant (`FOR UPDATE`): in one go those that are given up and those that are asked
-   for.
+   for. This is a statement of its own: the next one then sees what whoever held them before has written.
 4. **The rows of the promises.** What they say counts only now: until its line is held, the job can take one away.
 
 A count, `damaged` and the low level begin at 3. A file with products holds variants and takes the stock lines at its end;
 it never goes back to 2 after 3. Every wait for a lock has a limit (ticket 006).
+
+**One act for each transaction:** at most one of `promise`, `handOver` and `free`, once, for one holder. A second one would
+begin again at the first id. So several orders are cancelled in a transaction each, and `promise` needs no `free` before it:
+it gives up what is no longer asked for. Each variant is sent once, with at least 1 piece.
 
 ### The statement
 
@@ -186,5 +193,5 @@ with the first run.
 
 It is refused with the code `promised`, also in a file. When the number is not the one that was seen, the code is `changed`,
 as before. Five lie there, four are promised, and somebody finds three: one buyer will get nothing, and a person has to
-choose who. The admin leads to the orders that hold this variant. Staff call a buyer, cancel that order, and count again.
-When a checkout holds the piece, a quarter of an hour settles it.
+choose who. With step 3 the admin leads to the orders that hold this variant: staff call a buyer, cancel that order, and
+count again. When a checkout holds the piece, a quarter of an hour settles it.
