@@ -29,6 +29,11 @@ export function ProductInShop({ product, unsaved, onOpenNew }: Props) {
   const isSameVersion = variables?.product.version === product.version
   // What has changed would be refused again.
   const mustOpenNew = changed && isSameVersion
+  // A size that is no longer sold helps no buyer, however many pieces of it there are.
+  const forSale = product.colours.flatMap(({ variants }) => variants.filter((variant) => variant.forSale))
+  const hasNoPieces =
+    forSale.length > 0 &&
+    product.stock.every(({ variantId, pieces }) => pieces === 0 || !forSale.some(({ id }) => id === variantId))
 
   return (
     <section
@@ -40,6 +45,14 @@ export function ProductInShop({ product, unsaved, onOpenNew }: Props) {
       </h2>
       <ProductState {...product} />
       {product.state === 'not-shown' && <p className="mt-3 text-sm text-ink-soft">{t('first')}</p>}
+      {hasNoPieces && (
+        <>
+          <p className="mt-3 text-sm text-ink-soft">{t('noPieces')}</p>
+          <a href="#stock" className="flex min-h-11 w-fit items-center text-sm underline underline-offset-4">
+            {t('typePieces')}
+          </a>
+        </>
+      )}
       {unsaved && !isShown ? (
         <p className="mt-3">{t('unsaved')}</p>
       ) : (

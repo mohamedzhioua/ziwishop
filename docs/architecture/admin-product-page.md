@@ -17,12 +17,15 @@ of one thing: [how the admin is built](admin-design.md), part 5, says it. This p
 
 - **A change of stock** begins with what happened: received, damaged or counted. Then each size of each colour has a field,
   also one that is no longer sold. It says so, and its pieces are still there. One save writes all the numbers that were
-  typed. So a delivery in five sizes is one reason and five numbers. A count is compared with the number that stood there
-  when it was typed. When that one has changed, its field says the new number, the others stay, and a second save counts
-  against it.
+  typed. So a delivery in five sizes is one reason and five numbers. No piece received or damaged is nothing that happened,
+  so a 0 there is left out: a delivery note has one for a size that did not come. A count of 0 is sent. A count is compared
+  with the number that stood there when it was typed. When that one has changed, its field says the new number, the others
+  stay, and a second save counts against it.
 - **The low levels** are a form of their own under the stock, `LowLevels.tsx`: a level is a setting, and no piece moves. Each
   field shows the level of now, and only those that were changed are sent. When somebody else set one meanwhile, the bar
   says so as for a product.
+- **Where the pieces are typed** is said beside a new size, because this part comes only after the save. While no size has a
+  piece, a line beside "Show in the shop" says that all is sold out, and leads here.
 - **A line of the list of low stock** leads to the stock on the page of its product. The keyboard begins there.
 - **What happened to one size** opens in a window over the page, ten lines at a time: when, what, the change, the pieces after.
 

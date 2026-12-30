@@ -8,7 +8,7 @@ import { Form, type FormFields } from './Form'
 import { Name } from './Name'
 import { productQuery } from './productQuery'
 import { StockHistory } from './StockHistory'
-import { stockSave, type StockChange } from './stockQuery'
+import { linesToSend, stockSave, type StockChange } from './stockQuery'
 import { VariantField } from './VariantField'
 
 interface Props {
@@ -95,9 +95,10 @@ function StockFields({
   const t = useTranslations()
   const format = useFormatter()
   const { reason, lines } = values
-  // Nothing to write is no mistake of one size, so the first field says it.
-  const [first] = colours.flatMap(({ variants }) => variants)
-  const hasNoNumber = lines.length === 0 && wrong.some(({ field }) => field === '/lines')
+  const sentLines = sent ? linesToSend(sent) : []
+  // Nothing to write is no mistake of one size, so the first field says it, or the first where 0 is typed.
+  const firstId = lines[0]?.variantId ?? colours.flatMap(({ variants }) => variants)[0]?.id
+  const hasNoNumber = linesToSend(values).length === 0 && wrong.some(({ field }) => field === '/lines')
 
   return (
     <>
@@ -163,8 +164,8 @@ function StockFields({
               const others = lines.filter((line) => line.variantId !== variantId)
               const typed = lines.find((line) => line.variantId === variantId)?.typed ?? ''
               // A reason belongs to the number that was sent. It goes away when that one is changed, or what happened.
-              const sentAt = sent?.lines.findIndex((line) => line.variantId === variantId) ?? -1
-              const isSent = sent?.reason === reason && sent?.lines[sentAt]?.typed === typed
+              const sentAt = sentLines.findIndex((line) => line.variantId === variantId)
+              const isSent = sent?.reason === reason && sentLines[sentAt]?.typed === typed
               const code = isSent ? wrong.find(({ field }) => field.startsWith(`/lines/${sentAt}/`))?.code : undefined
               const labels = `stock-${colourId} stock-${variantId}`
               const size = <bdi>{sizes.find(({ id }) => id === sizeId)?.name}</bdi>
@@ -194,8 +195,8 @@ function StockFields({
                       isPieces
                       value={typed}
                       reason={
-                        hasNoNumber && variantId === first?.id
-                          ? t('Stock.noNumber')
+                        hasNoNumber && variantId === firstId
+                          ? t(lines.length > 0 ? 'Stock.onlyZero' : 'Stock.noNumber')
                           : code === 'changed'
                             ? t('Stock.changed', { pieces: piecesText(format, pieces) })
                             : code && t(`FieldCode.${code}`)

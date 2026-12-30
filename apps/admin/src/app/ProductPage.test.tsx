@@ -745,6 +745,17 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         expect(button(t('Form.save'))).toBeNull()
       })
 
+      test('says where the pieces of a new size are typed, and no longer once it is saved', async () => {
+        await openKaftan()
+        const note = (place: number) => within(colour(place)).queryByText(plain(t('Variants.piecesLater')))
+        expect([note(1), note(2)]).toEqual([null, null])
+        fireEvent.click(box(1, 'M'))
+        expect(note(1)).not.toBeNull()
+        expect(note(2)).toBeNull()
+        fireEvent.click(box(1, 'M'))
+        expect(note(1)).toBeNull()
+      })
+
       test('sends them in the order of the list, each price in whole coins, then shows what the API kept', async () => {
         const kept = [
           { id: 'id-2', sizeId: 'id-s', code: 'KFT-SAND-S', prices: prices(199_500, 5990, 5200), forSale: true },
