@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import { EmptyList } from '@/components/empty-list'
+import { EmptyGroup } from '@/components/empty-group'
 import { PageLinks } from '@/components/page-links'
 import { ProductList } from '@/components/product-list'
 import { textsOf } from '@/components/texts-of'
@@ -35,20 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CollectionPage({ params }: Props) {
   const collection = await read(params)
   const { address, name, page, total } = collection
-  const t = await getTranslations()
 
   return (
     <div className="border-t border-line">
       <h1 className="px-gutter pt-4 text-h2">{textsOf(collection)('/name', name)}</h1>
-      {total === 0 ? (
-        <EmptyList
-          text={t('List.empty')}
-          href={{ pathname: '/new/[[...page]]', params: { page: [] } }}
-          to={t('List.toNew')}
-        />
-      ) : (
-        <ProductList list={collection} />
-      )}
+      {total === 0 ? <EmptyGroup /> : <ProductList list={collection} />}
       <PageLinks
         page={page}
         last={lastPage(collection)}

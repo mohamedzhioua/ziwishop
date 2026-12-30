@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import { EmptyList } from '@/components/empty-list'
+import { EmptyGroup } from '@/components/empty-group'
 import { PageLinks } from '@/components/page-links'
 import { ProductList } from '@/components/product-list'
 import { textsOf } from '@/components/texts-of'
@@ -78,15 +78,7 @@ export default async function CategoryPage({ params }: Props) {
           </ul>
         </nav>
       )}
-      {total === 0 ? (
-        <EmptyList
-          text={t('List.empty')}
-          href={{ pathname: '/new/[[...page]]', params: { page: [] } }}
-          to={t('List.toNew')}
-        />
-      ) : (
-        <ProductList list={category} />
-      )}
+      {total === 0 ? <EmptyGroup /> : <ProductList list={category} />}
       <PageLinks page={page} last={lastPage(category)} hrefOf={(page) => hrefOf(address, page)} />
     </div>
   )

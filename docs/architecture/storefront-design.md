@@ -77,8 +77,8 @@ picture of that colour. It says how many colours this country sells when there i
 the page at the build, where no API answers. The optional page number behind it prevents that
 ([decision 0030](../adr/0030-lists-menu-and-bar.md)). When nothing is new, it says so and leads home.
 
-**A category or a collection without a product in this country** opens, says that nothing is here yet, and leads to New. It
-answers 200, not 404: it exists, and tomorrow it may have something. So do the shops that run on Shopify
+**A category or a collection without a product in this country** opens, says that nothing is here yet, and leads to New, or
+home when New is empty too. It answers 200, not 404: tomorrow it may have something. So do the shops that run on Shopify
 ([its own theme](https://github.com/Shopify/dawn/blob/main/sections/main-collection-product-grid.liquid), read on
 2026-12-28). But Google takes an empty page that answers 200 for a mistake. So the page asks search engines not to keep it
 (`noindex`), it is in no list for them, and the category above does not lead to it. The same holds for New.

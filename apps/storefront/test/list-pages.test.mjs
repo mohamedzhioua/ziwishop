@@ -261,6 +261,21 @@ describe('the page of a category', { skip: api === null && 'no database answers'
     await api.start()
     assert.equal((await open(`/fr/fr${women}/3`)).response.status, 200)
   })
+
+  // Stands last: from here on nothing is new any more.
+  test('leads home when it has nothing to show and New has nothing either, and so does a collection', async () => {
+    await api.run(`UPDATE product SET first_shown_at = now() - interval '31 days'`)
+    for (const [place, path] of [
+      ['/fr/fr', `${dresses}-party`],
+      ['/tn/fr', `/collections/party-${word}`],
+    ]) {
+      const { List, NotFound } = texts('fr')
+      const { response, words, links } = await open(`${place}${path}`)
+      assert.equal(response.status, 200)
+      assert.ok(words.includes(List.empty), place)
+      assert.deepEqual(links.at(-1), { href: place, words: NotFound.home })
+    }
+  })
 })
 
 /** What a reader sees, in one line. The invisible signs for the direction and the kinds of space are evened out. */
