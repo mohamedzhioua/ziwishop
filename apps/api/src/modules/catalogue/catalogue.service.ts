@@ -68,12 +68,15 @@ interface SentVariant {
   forSale: boolean
 }
 
-/** A variant that somebody chose. Without an address the shop does not show its colour, without a price it does not sell it. */
-export interface ChosenVariant {
-  code: string
+/** What a variant is called. */
+export interface VariantNames {
   name: string
   colour: string
   size: string
+}
+/** A variant that somebody chose. Without an address the shop does not show its colour, without a price it does not sell it. */
+export interface ChosenVariant extends VariantNames {
+  code: string
   address: string | null
   picture: ShopPicture | null
   price: Money | null
@@ -186,7 +189,7 @@ export class CatalogueService {
     const model = facts.models.get(asked.id)
     const guide = product.sizeGuideId === null ? null : await this.sizeGuides.one(product.sizeGuideId)
     const sold = soldVariants(asked, prices)
-    const sizeNames = await this.catalogue.sizeNamesIn(language)
+    const { [language]: sizeNames } = await this.catalogue.sizeNamesIn([language])
     const canBeBought = await this.stock.canBeBought(sold.map(({ id }) => id))
 
     const text = new TextsIn(language)
@@ -231,8 +234,9 @@ export class CatalogueService {
 
   /**
    * These variants, in this order, with what a buyer who chose them is shown at `moment`. One without a price is not sold
-   * in this country, or no longer. `inMainLanguage` begins with the place of the variant: `/0/name`. A caller with a
-   * transaction hands it on, so that nobody waits for a second connection with one in hand.
+   * in this country, or no longer. `forStaff` has what each is called in the main language, as staff read it. `inMainLanguage`
+   * begins with the place of the variant: `/0/name`. A caller with a transaction hands it on, so that nobody waits for a
+   * second connection with one in hand.
    */
   async variantsFor(
     ids: string[],
@@ -240,10 +244,10 @@ export class CatalogueService {
     language: Language,
     moment: Date,
     tx?: Transaction,
-  ): Promise<{ variants: ChosenVariant[]; inMainLanguage: string[] }> {
+  ): Promise<{ variants: ChosenVariant[]; forStaff: VariantNames[]; inMainLanguage: string[] }> {
     const products = await this.catalogue.productsOf(ids, tx)
     const prices = await this.pricing.pricesAt(COUNTRIES[country].currency, moment, variantIds(products), tx)
-    const sizeNames = await this.catalogue.sizeNamesIn(language, tx)
+    const sizeNames = await this.catalogue.sizeNamesIn([language, MAIN_LANGUAGE], tx)
     const found = new Map(
       products.flatMap((product) =>
         product.colours.flatMap((colour) =>
@@ -251,7 +255,15 @@ export class CatalogueService {
         ),
       ),
     )
-    const text = new TextsIn(language)
+    const [text, main] = [new TextsIn(language), new TextsIn(MAIN_LANGUAGE)]
+    const forStaff = ids.map((id, at) => {
+      const { product, colour, variant } = found.get(id)!
+      return {
+        name: main.required(product.texts, 'name', `/${at}/name`),
+        colour: main.required(colour.texts, 'name', `/${at}/colour`),
+        size: sizeNames[MAIN_LANGUAGE].get(variant.sizeId) ?? sizeName(variant.size),
+      }
+    })
     const variants = ids.map((id, at) => {
       const { product, colour, variant } = found.get(id)!
       const name = text.required(product.texts, 'name', `/${at}/name`)
@@ -264,13 +276,13 @@ export class CatalogueService {
         code: variant.code,
         name,
         colour: colourName,
-        size: sizeNames.get(variant.sizeId) ?? sizeName(variant.size),
+        size: sizeNames[language].get(variant.sizeId) ?? sizeName(variant.size),
         address,
         picture,
         price: isSold ? prices.get(id)! : null,
       }
     })
-    return { variants, inMainLanguage: text.missing }
+    return { variants, forStaff, inMainLanguage: text.missing }
   }
 
   /**

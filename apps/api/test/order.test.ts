@@ -203,6 +203,21 @@ describe('an order', { tags: ['database'] }, () => {
       expect(numberIn(answers[1]!)).toBe(numberIn(answers[0]!))
       expect((await written())[0]).toBe(orders! + 1)
     })
+
+    it('and what comes at the same moment finds no bag any more: a new piece begins another one, a checkout has nothing', async () => {
+      for (const next of ['add', 'checkout'] as const) {
+        const { buyer, opened, press } = await atCheckout(app, [[small, 1]])
+        const [orders] = await written()
+        const act = { add: () => buyer.add(medium, 1, HERE), checkout: () => buyer.checkout(HERE) }[next]
+        const [bought, second] = await savesDuring(pool, holdsBag(opened.key), [press, act], 'ROLLBACK')
+        expect(bought!.statusCode, bought!.body).toBe(200)
+        expect((await written())[0]).toBe(orders! + 1)
+        expect(await rowsOf(pool, opened.key)).toEqual([])
+        if (next === 'add') expect(second!.statusCode, second!.body).toBe(200)
+        else expect(second!.json()).toMatchObject(refused(['/lines', 'missing']))
+        expect(inBag(await buyer.read(HERE))).toEqual(next === 'add' ? [[medium, 1]] : [])
+      }
+    })
   })
 
   describe('is refused, and nothing is written,', () => {

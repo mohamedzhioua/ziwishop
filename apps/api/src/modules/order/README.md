@@ -26,7 +26,8 @@ Owns the orders: each is a bag that was bought, with its own copy of what was bo
   When a piece is not free, `place` throws, and the row is gone as well.
 - **An order answers from its own copy alone.** No price, no name and no tax rate of today goes into an old order.
 - **Names are kept twice:** in the language of the purchase for the buyer, and in the main one for staff (`staffName` and so
-  on). They are the same when somebody buys in the main language.
+  on). They are the same when somebody buys in the main language. `bag` brings both from one reading: every buyer who comes
+  too late has done all of it before they hear so.
 - **A sum of pieces does not fit where a price fits.** Ten pieces at the highest price are 21,474,836,470. So `discount`, `tax`
   and the amount of a payment are `bigint` columns, read as a number. The largest order, 30 such pieces, is far below what a
   number in JSON holds exactly.

@@ -85,6 +85,8 @@ Each copy of the API takes up to 20 connections of PostgreSQL, which allows 100 
       nothing else says so.
 - [ ] nginx limits how often one visitor may ask ([decision 0027](adr/0027-how-long-a-shop-page-is-kept.md)). The limit also
       covers addresses that no page has: each of those asks the API for the frame.
+- [ ] Cash orders that nobody means have a brake that counts orders, not requests
+      ([ticket 012](../work/tickets/backlog/012-before-buyers-come.md)). 100 of them hold 3,000 pieces.
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
 - [ ] A backup of the database and of the folder with the pictures is made every night, leaves the server, and **was really

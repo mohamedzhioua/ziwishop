@@ -177,11 +177,21 @@ export class CatalogueRepository {
       .all()
   }
 
-  /** The names that sizes have in this language alone, by the id of the size. Without one, the shared name holds. */
-  async sizeNamesIn(language: Language, tx?: Transaction): Promise<Map<string, string>> {
+  /** The names that sizes have in each of these languages alone, by the id of the size. Without one, the shared name holds. */
+  async sizeNamesIn<Asked extends Language>(
+    languages: Asked[],
+    tx?: Transaction,
+  ): Promise<Record<Asked, Map<string, string>>> {
     const { orm } = tx ?? this.database.client
-    const rows = await orm.public.SizeText.where({ language }).select('sizeId', 'name').all()
-    return new Map(rows.flatMap(({ sizeId, name }) => (name ? [[sizeId, name] as const] : [])))
+    const rows = await orm.public.SizeText.where((text) => text.language.in(languages))
+      .select('sizeId', 'language', 'name')
+      .all()
+    const namesIn = (language: Asked) =>
+      new Map(rows.flatMap((row) => (row.language === language && row.name ? [[row.sizeId, row.name] as const] : [])))
+    return Object.fromEntries(languages.map((language) => [language, namesIn(language)])) as Record<
+      Asked,
+      Map<string, string>
+    >
   }
 
   async isTaken(address: string, tx: Transaction): Promise<boolean> {
@@ -383,14 +393,8 @@ export class CatalogueRepository {
 
   /** The products of these variants, with all that belongs to them, in no order. */
   async productsOf(ids: string[], tx?: Transaction): Promise<WholeProduct[]> {
-    const { orm } = tx ?? this.database.client
-    const variants = await orm.public.Variant.where((variant) => variant.id.in(ids))
-      .select('id')
-      .include('colour', (colour) => colour.select('productId'))
-      .all()
-    const productIds = [...new Set(variants.map(({ colour }) => colour!.productId))]
     return await this.whole(tx)
-      .where((product) => product.id.in(productIds))
+      .where((product) => product.colours.some((colour) => colour.variants.some((variant) => variant.id.in(ids))))
       .all()
   }
 

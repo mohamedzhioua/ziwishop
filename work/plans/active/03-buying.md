@@ -121,8 +121,8 @@ needs all.
 5. **Who buys, and where to.** Contact and address in the purchase and in the order: e-mail, name, phone, two lines,
    postcode, town. A country says what it must have: the phone in Tunisia, the postcode in the other two. We check that a
    value is there and not too long, never whether the place exists. Done: each missing value is named at once, at its field;
-   the log is read after a row that the database refuses, forced in the test, and holds nothing that was typed: today the
-   filter logs such an error as it is. Test: `apps/api/test/purchase.test.ts`.
+   the log is read after a row that the database refuses, forced in the test, and holds nothing typed. **First read
+   [ticket 012](../../tickets/backlog/012-before-buyers-come.md),** also in 7, 11, 12. Test: `apps/api/test/purchase.test.ts`.
 6. **The list of work** (decision 0035). First a try: does Prisma leave a schema alone that it does not know, and who makes
    a queue when a start changes no table? Then pg-boss, its tables in `database:migrate` and in the database that the tests
    copy, and two jobs: free what ran out, each minute, and delete bags after 30 days, each night. Done: the API starts
@@ -293,7 +293,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-30, slice 1: a count takes its line in a statement of its own, or a wait can end in a 500. Pages: also `testing`.
 - 2026-12-30, slice 2: the log held the id of a bag, repaired. Two first adds without a cookie lose one: 8 sends in turn.
 - 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
-- 2026-12-30, slice 3b: green at the first idea. 50 late buyers took 0.8 to 2.8 of the 4 seconds. The bag is taken first.
+- 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
 
 ## Proof
 

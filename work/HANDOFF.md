@@ -25,7 +25,8 @@ Written again at the end of every session, not added to, and at most 60 lines lo
   made easier.
 - The picture for a shared link of the repository: only the owner can upload it (Settings, Social preview).
 - `docs/` links to pages that only the owner can open. Do these links stay?
-- Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11).
+- Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11),
+  and which brake on cash orders that nobody means ([ticket 012](tickets/backlog/012-before-buyers-come.md)).
 
 ## Careful
 
@@ -55,6 +56,5 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 - Each page of the admin has a title of its own in the browser.
 - A test that `compose.yaml` and the workflow name the same image of PostgreSQL.
 - Ask before the rarer forms as well: `pnpm dedupe`, `pnpm audit --fix`, `npm ci`, a merge through `gh api`.
-- The lint also refuses a bare sentence in `aria-label`, `alt` and `placeholder`.
-- A note when somebody takes an entry off the list `judges` in `package.json`.
+- The lint also refuses a bare sentence in `aria-label`, `alt` and `placeholder`. A note when an entry leaves `judges`.
 - A run of the tests drops the test databases that a stopped run left behind.

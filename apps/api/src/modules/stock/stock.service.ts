@@ -144,8 +144,8 @@ export class StockService {
    * nothing of its transaction is kept. The caller holds the bag.
    */
   async promise(holder: string, lines: Sent[], until: Date, tx: Transaction): Promise<string[]> {
-    await this.hold(holder, lines, tx)
-    return await this.makeExactly(holder, lines, until, tx)
+    const had = await this.hold(holder, lines, tx)
+    return await this.makeExactly(holder, had, lines, until, tx)
   }
 
   /**
@@ -153,15 +153,15 @@ export class StockService {
    * more, so only `free` gives it up. The lines, and what comes back, are as with `promise`.
    */
   async handOver(bag: string, order: string, lines: Sent[], tx: Transaction): Promise<string[]> {
-    await this.hold(bag, lines, tx)
-    await this.stock.passOn(bag, order, tx)
-    return await this.makeExactly(order, lines, null, tx)
+    const had = await this.hold(bag, lines, tx)
+    if (had.length > 0) await this.stock.passOn(bag, order, tx)
+    return await this.makeExactly(order, had, lines, null, tx)
   }
 
   /** Whatever this holder has is free again. The caller holds the bag or the order. */
   async free(holder: string, tx: Transaction): Promise<void> {
-    await this.hold(holder, [], tx)
-    await this.stock.giveUp(holder, [], tx)
+    const had = await this.hold(holder, [], tx)
+    if (had.length > 0) await this.stock.giveUp(holder, [], tx)
   }
 
   /**
@@ -176,14 +176,28 @@ export class StockService {
     })
   }
 
-  /** Takes the stock lines of what is asked for and of what this holder has, in one go: so nobody waits in a circle. */
-  private async hold(holder: string, lines: Sent[], tx: Transaction): Promise<void> {
-    await this.stock.hold([...lines.map(({ variantId }) => variantId), ...(await this.stock.heldBy(holder, tx))], tx)
+  /**
+   * Takes the stock lines of what is asked for and of what this holder has, in one go: so nobody waits in a circle. Gives back
+   * the variants of which it had pieces. The caller holds the bag or the order, so they can only become fewer: the job takes
+   * them away, and nobody adds one. So what is not among them needs no statement.
+   */
+  private async hold(holder: string, lines: Sent[], tx: Transaction): Promise<string[]> {
+    const had = await this.stock.heldBy(holder, tx)
+    const variantIds = [...lines.map(({ variantId }) => variantId), ...had]
+    if (variantIds.length > 0) await this.stock.hold(variantIds, tx)
+    return had
   }
 
-  private async makeExactly(holder: string, lines: Sent[], until: Date | null, tx: Transaction): Promise<string[]> {
+  /** `had`: what `hold` gave back. */
+  private async makeExactly(
+    holder: string,
+    had: string[],
+    lines: Sent[],
+    until: Date | null,
+    tx: Transaction,
+  ): Promise<string[]> {
     const asked = lines.map(({ variantId }) => variantId)
-    await this.stock.giveUp(holder, asked, tx)
+    if (had.some((id) => !asked.includes(id))) await this.stock.giveUp(holder, asked, tx)
     const missing: string[] = []
     for (const { variantId, pieces } of lines) {
       if (!(await this.stock.promise(holder, variantId, pieces, until, tx))) missing.push(variantId)

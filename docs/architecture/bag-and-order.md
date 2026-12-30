@@ -4,9 +4,9 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has part 1, without the delivery, the address and the e-mail, and what part 2 says of the lines. One can pay
-in cash, in Tunisia. No page shows it yet, and nobody changes an order. **Step 3** is built by
-[plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
+**Today** the API has part 1, without the delivery, the address and the e-mail, and without the last order after a reload. It
+has what part 2 says of the lines. One can pay in cash, in Tunisia. No page shows it yet, and nobody changes an order.
+**Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
 [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (step 3)

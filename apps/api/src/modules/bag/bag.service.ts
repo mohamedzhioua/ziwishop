@@ -4,7 +4,7 @@ import { COUNTRIES, type Country } from '../../countries.js'
 import { Database, type Transaction } from '../../database/database.js'
 import { MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { CheckoutOver, Refusal, type WrongField } from '../../problem-details.js'
-import { CatalogueService, type ChosenVariant } from '../catalogue/catalogue.service.js'
+import { CatalogueService, type ChosenVariant, type VariantNames } from '../catalogue/catalogue.service.js'
 import type { Money } from '../pricing/money.js'
 import { StockService } from '../stock/stock.service.js'
 import type { Bag, BagLine, BagProblem, Checkout } from './answers.js'
@@ -30,8 +30,9 @@ interface Sent {
   pieces: number
 }
 
-/** A line of a bag as it is bought: which variant, how many of it, its names, and the price of one piece. */
-interface LineToBuy extends StoredLine, Pick<ChosenVariant, 'name' | 'colour' | 'size'> {
+/** A line of a bag as it is bought: which variant, how many of it, its names, those for staff, and the price of one piece. */
+interface LineToBuy extends StoredLine, VariantNames {
+  forStaff: VariantNames
   price: Money
 }
 /** What a buyer agrees to when they buy a bag. */
@@ -93,7 +94,8 @@ export class BagService {
       if (bag === null || lines.length === 0) throw new EmptyBag()
       const ends = endOf(bag.checkoutEnds, moment)
 
-      const { variants, inMainLanguage } = await this.catalogue.variantsFor(idsOf(lines), country, language, moment, tx)
+      const now = await this.catalogue.variantsFor(idsOf(lines), country, language, moment, tx)
+      const { variants, inMainLanguage } = now
       const sold = lines.filter((_, at) => variants[at]!.price !== null)
       const wrong = inTheWay(lines, variants, await this.stock.promise(bag.id, sold, ends, tx))
       // Nothing of this is kept then, also no end: no minute of the buyer has begun.
@@ -106,7 +108,7 @@ export class BagService {
         country,
         inMainLanguage,
       )
-      return { key: bag.id, seen: toBuy(lines, variants, country).seen, ends, bag: shown }
+      return { key: bag.id, seen: toBuy(lines, now, country).seen, ends, bag: shown }
     })
   }
 
@@ -125,10 +127,10 @@ export class BagService {
     const lines = await this.bags.lines(key, tx)
     // The lines of the order will point to them. A file may hold one for a minute, and this does not wait for it.
     await this.catalogue.holdVariants(idsOf(lines), tx)
-    const { variants } = await this.catalogue.variantsFor(idsOf(lines), country, language, moment, tx)
-    const wrong = inTheWay(lines, variants, [])
+    const now = await this.catalogue.variantsFor(idsOf(lines), country, language, moment, tx)
+    const wrong = inTheWay(lines, now.variants, [])
     if (wrong.length > 0) throw new Refusal(wrong)
-    return toBuy(lines, variants, country)
+    return toBuy(lines, now, country)
   }
 
   /** This bag was bought. The caller has taken it. */
@@ -216,10 +218,14 @@ export const inTheWay = (
  * What a buyer agrees to with these lines, each of which is sold. The one place that works it out, for the checkout and for the
  * purchase: so both make the same mark of the same thing.
  */
-function toBuy(stored: StoredLine[], variants: ChosenVariant[], country: Country): BagToBuy {
+function toBuy(
+  stored: StoredLine[],
+  { variants, forStaff }: { variants: ChosenVariant[]; forStaff: VariantNames[] },
+  country: Country,
+): BagToBuy {
   const lines = stored.map(({ variantId, pieces }, at) => {
     const { name, colour, size, price } = variants[at]!
-    return { variantId, pieces, name, colour, size, price: price! }
+    return { variantId, pieces, name, colour, size, forStaff: forStaff[at]!, price: price! }
   })
   const total = costOf(lines, country)
   return { lines, total, seen: markOf({ lines, total }) }

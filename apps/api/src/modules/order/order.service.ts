@@ -2,10 +2,9 @@ import { Injectable } from '@nestjs/common'
 import { fingerprintOf } from '../../bag-cookie.js'
 import { COUNTRIES, type Country } from '../../countries.js'
 import type { Transaction } from '../../database/database.js'
-import { MAIN_LANGUAGE, type Language } from '../../languages.js'
+import type { Language } from '../../languages.js'
 import { Refusal } from '../../problem-details.js'
 import { BagService, inTheWay } from '../bag/bag.service.js'
-import { CatalogueService } from '../catalogue/catalogue.service.js'
 import { StockService } from '../stock/stock.service.js'
 import type { Order } from './answers.js'
 import { newNumber } from './number.js'
@@ -35,7 +34,6 @@ export class OrderService {
   constructor(
     private readonly orders: OrderRepository,
     private readonly bags: BagService,
-    private readonly catalogue: CatalogueService,
     private readonly stock: StockService,
   ) {}
 
@@ -63,16 +61,14 @@ export class OrderService {
     if (bag.lines.length === 0 || bag.seen !== seen) throw new Refusal([{ field: '/seen', code: 'changed' }])
 
     const { currency, taxRate } = COUNTRIES[country]
-    const ids = bag.lines.map(({ variantId }) => variantId)
-    const { variants: forStaff } = await this.catalogue.variantsFor(ids, country, MAIN_LANGUAGE, moment, tx)
     const number = newNumber()
     const order = { key, fingerprint, number, country, language, currency, needsCall, orderedAt: moment }
     const id = await this.orders.add(order, tx)
 
     const wrong = inTheWay(bag.lines, bag.lines, await this.stock.handOver(key, id, bag.lines, tx))
     if (wrong.length > 0) throw new Refusal(wrong)
-    const lines = bag.lines.map(({ variantId, pieces, name, colour, size, price }, place) => {
-      const { name: staffName, colour: staffColour, size: staffSize } = forStaff[place]!
+    const lines = bag.lines.map(({ variantId, pieces, name, colour, size, forStaff, price }, place) => {
+      const { name: staffName, colour: staffColour, size: staffSize } = forStaff
       const names = { name, colour, size, staffName, staffColour, staffSize }
       return {
         variantId,

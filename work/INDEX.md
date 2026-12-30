@@ -20,6 +20,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 - Ticket [007: Somebody new finds their way in the admin without asking](tickets/backlog/007-first-hour-in-the-admin.md)
 - Ticket [008: What a file changes, and what an id tells](tickets/backlog/008-what-a-file-changes.md)
 - Ticket [009: A check is not red only because the laptop is busy](tickets/backlog/009-red-only-for-time.md)
+- Ticket [012: What readers saw coming when people buy](tickets/backlog/012-before-buyers-come.md)
 
 ## Done
 

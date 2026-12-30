@@ -45,6 +45,8 @@ to whom, and the low level of each.
 - **The number `promised` is always the sum of the rows of `PromisedPieces`.** Whoever changes a row holds its stock line,
   and takes all lines that it needs in one go (`hold`). The tests of promises add up and compare after each one.
 - **At most one of `promise`, `handOver` and `free` in a transaction,** once, for one holder. Part 7 says why.
+- **Whoever holds nothing gets no statement about it:** no row is passed on or given up. What `hold` saw can only become less
+  after that, because the caller holds the bag or the order. So of 50 who come too late each keeps the line for one statement.
 - `promise` and `handOver` give back what is not free. The caller then throws: the rest of the lines is written by then.
 - There is one place. It is found here, and no route and no caller names it.
 - **A file with products sets many numbers at once** (`import`, reason `imported`), inside the save of the catalogue. Each
