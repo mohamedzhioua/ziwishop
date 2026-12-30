@@ -149,17 +149,18 @@ systems we studied: [the research, part 13](../research/02-admin-and-operations.
 
 **What the bar says:**
 
-| What happens                     | The line says                                                                                                             | Its buttons                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Something was changed            | Nothing                                                                                                                   | Save, Discard changes                    |
-| The save is on its way           | Saving…                                                                                                                   | None                                     |
-| It was saved                     | Saved.                                                                                                                    | None                                     |
-| The API refuses a value          | Not saved. Correct the marked fields.                                                                                     | Save, Discard changes                    |
-| Somebody else saved meanwhile    | Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.                 | Discard changes and open the new version |
-| The same, for a count            | Not saved. Correct the marked fields.                                                                                     | Save, Discard changes                    |
-| No answer, or a fault of the API | It is not certain that this was saved. What you typed is still here. Save again.                                          | Save, Discard changes                    |
-| The same, for a new product      | It is not certain that this was saved. What you typed is still here. Look in the list before you save again.              | Save, Discard changes                    |
-| The same, for a change of stock  | It is not certain that this was saved. What you typed is still here. Look in the history of a size before you save again. | Save, Discard changes                    |
+| What happens                     | The line says                                                                                                                         | Its buttons                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Something was changed            | Nothing                                                                                                                               | Save, Discard changes                    |
+| The save is on its way           | Saving…                                                                                                                               | None                                     |
+| It was saved                     | Saved.                                                                                                                                | None                                     |
+| The API refuses a value          | Not saved. Correct the marked fields.                                                                                                 | Save, Discard changes                    |
+| Somebody else saved meanwhile    | Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.                             | Discard changes and open the new version |
+| The same, for a count            | Not saved. Correct the marked fields.                                                                                                 | Save, Discard changes                    |
+| It is being saved elsewhere now  | Not saved. This is being saved elsewhere at the moment, perhaps in another tab. What you typed is still here. Save again in a minute. | Save, Discard changes                    |
+| No answer, or a fault of the API | It is not certain that this was saved. What you typed is still here. Save again.                                                      | Save, Discard changes                    |
+| The same, for a new product      | It is not certain that this was saved. What you typed is still here. Look in the list before you save again.                          | Save, Discard changes                    |
+| The same, for a change of stock  | It is not certain that this was saved. What you typed is still here. Look in the history of a size before you save again.             | Save, Discard changes                    |
 
 ## 6. When the API refuses a value
 

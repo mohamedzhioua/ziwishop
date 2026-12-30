@@ -18,7 +18,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 - Ticket [002: Accessibility lint rules are missing in both fronts](tickets/backlog/002-accessibility-lint-rules.md)
 - Ticket [003: Keyboard, screen reader and words in the forms of the admin](tickets/backlog/003-keyboard-and-words.md)
-- Ticket [006: Nobody waits without a limit, and the shop always gets an answer](tickets/backlog/006-long-waits.md)
+- Ticket [008: What a file changes, and what an id tells](tickets/backlog/008-what-a-file-changes.md)
 
 ## Done
 
@@ -30,6 +30,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 - Plan [11: One structure, the missing pages, and releases](plans/done/11-structure-and-releases.md)
 - Ticket [001: Files the safety guard did not let the agents write](tickets/done/001-guarded-files.md)
 - Ticket [004: one word from the owner, and the work goes on](tickets/done/004-build-next.md)
+- Ticket [006: Nobody waits without a limit, and the shop always gets an answer](tickets/done/006-long-waits.md)
 
 ## Needs
 

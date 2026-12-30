@@ -91,17 +91,15 @@ export function ProductsImportPage() {
         </div>
 
         {!isWorking && <Faults wrong={wrong} />}
-        {!isWorking &&
-          file &&
-          (reason === 'changed' || reason === 'busy' || reason === 'tooSlow' || reason === 'lost') && (
-            <button
-              type="button"
-              onClick={() => check(file)}
-              className="mt-3 min-h-11 rounded border border-line px-4 text-sm font-medium hover:bg-panel"
-            >
-              {t('ProductsImport.checkAgain')}
-            </button>
-          )}
+        {!isWorking && file && reason && ['changed', 'beingSaved', 'busy', 'tooSlow', 'lost'].includes(reason) && (
+          <button
+            type="button"
+            onClick={() => check(file)}
+            className="mt-3 min-h-11 rounded border border-line px-4 text-sm font-medium hover:bg-panel"
+          >
+            {t('ProductsImport.checkAgain')}
+          </button>
+        )}
         {file && seen && (
           <button
             type="button"

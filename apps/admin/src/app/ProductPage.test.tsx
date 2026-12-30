@@ -469,6 +469,19 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
       expect(screen.queryByText(t('InShop.notCertain'))).toBeNull()
     })
 
+    test('is not shown while somebody else is saving it. It says so, and can be pressed again', async () => {
+      save.mockResolvedValueOnce(Response.json({ type: '/problems/being-saved', status: 503 }, { status: 503 }))
+      await openKaftan()
+      press(t('InShop.show'))
+      expect(await screen.findByText(t('InShop.beingSaved'))).toBeDefined()
+      expect(screen.queryByText(t('InShop.notCertain'))).toBeNull()
+
+      save.mockImplementation(() => answer({ ...kaftan, state: 'in-shop' }))
+      press(t('InShop.show'))
+      expect(await screen.findByText(t('InShop.shown'))).toBeDefined()
+      expect(screen.queryByText(t('InShop.beingSaved'))).toBeNull()
+    })
+
     test('does nothing at the second click of a double click: the other button stands there by then', async () => {
       save.mockImplementation(() => answer({ ...kaftan, state: 'in-shop' }))
       await openKaftan()

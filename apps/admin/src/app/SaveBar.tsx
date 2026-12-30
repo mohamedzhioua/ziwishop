@@ -1,7 +1,7 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useTranslations } from 'use-intl'
-import { wrongFields } from '../lib/wrongFields'
+import { isBeingSaved, wrongFields } from '../lib/wrongFields'
 
 interface Props {
   save: Pick<UseMutationResult, 'status' | 'error'>
@@ -28,6 +28,7 @@ export function SaveBar({ save: { status, error }, typed, isNew, isAction, onDis
   // The pictures of now stand on the page already, together with what was typed. So that can be saved again.
   const changed = !isAction && wrong.some(({ code, field }) => code === 'changed' && !field.endsWith('/pictures'))
   const notConfirmed = isNew ? 'notConfirmedNew' : isAction ? 'notConfirmedAction' : 'notConfirmed'
+  const notKept = isBeingSaved(error) ? 'beingSaved' : notConfirmed
 
   // After an answer the keyboard goes to the first field that is wrong, and a screen reader reads it with its reason. When
   // the keyboard is there already nothing would be read, so the line says the reason too. When no field is wrong it stays
@@ -45,7 +46,7 @@ export function SaveBar({ save: { status, error }, typed, isNew, isAction, onDis
       <p ref={line} role="status" tabIndex={-1} className={status === 'error' ? 'text-problem' : 'text-ink-soft'}>
         {status === 'pending' && t('saving')}
         {status === 'success' && !typed && t('saved')}
-        {status === 'error' && t(changed ? 'changed' : wrong.length > 0 ? 'refused' : notConfirmed)}{' '}
+        {status === 'error' && t(changed ? 'changed' : wrong.length > 0 ? 'refused' : notKept)}{' '}
         <span ref={reason} className="sr-only" />
       </p>
       {typed && status !== 'pending' && (

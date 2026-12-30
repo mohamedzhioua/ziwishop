@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import type { AdminProduct } from '@ziwishop/api-client'
 import { useTranslations } from 'use-intl'
-import { wrongFields } from '../lib/wrongFields'
+import { isBeingSaved, wrongFields } from '../lib/wrongFields'
 import { productShowOrHide } from './productQuery'
 import { ProductState } from './ProductState'
 
@@ -59,7 +59,7 @@ export function ProductInShop({ product, unsaved, onOpenNew }: Props) {
       <div role="status" className={`not-empty:mt-3 ${status === 'error' ? 'text-problem' : 'text-ink-soft'}`}>
         {status === 'pending' && t('working')}
         {status === 'success' && t(isShown ? 'shown' : 'hidden')}
-        {status === 'error' && needs.length === 0 && !changed && t('notCertain')}
+        {status === 'error' && needs.length === 0 && !changed && t(isBeingSaved(error) ? 'beingSaved' : 'notCertain')}
         {isSameVersion && (
           <>
             {changed && <p>{t('changed')}</p>}

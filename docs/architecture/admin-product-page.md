@@ -46,7 +46,8 @@ of one thing: [how the admin is built](admin-design.md), part 5, says it. This p
   that is not saved yet says that it has to be. What is chosen in the field, or dropped onto it, goes out at once.
   - **One file after the other,** because the API makes one picture at a time. A line says "Sending picture 2 of 5…", and a
     screen reader reads it. A file that is refused is named with its reason, and the others stay.
-    When too many wait for the API already, the reason says to send it again in a moment: nothing was made of it.
+    When too many wait for the API already, or the product is being saved elsewhere, the reason says to send it again:
+    nothing was made of it.
   - **When no answer comes,** nothing is sent again by itself. The page asks what is there by now, and says to look first.
   - **Their order and their texts** go with the one save of the product. A text is no duty: the field says what the shop says
     without one. A picture that comes or goes while somebody types joins what was typed. When a save is refused because

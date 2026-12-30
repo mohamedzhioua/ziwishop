@@ -1,5 +1,6 @@
 import { Injectable, RequestTimeoutException, ServiceUnavailableException } from '@nestjs/common'
-import { Database } from '../../database/database.js'
+import { Database, type Transaction } from '../../database/database.js'
+import { BeingSaved } from '../../problem-details.js'
 import { CatalogueRepository } from './catalogue.repository.js'
 import type { AdminPicture } from './picture-answers.js'
 import { makeSizes, type Width } from './picture-sizes.js'
@@ -44,13 +45,7 @@ export class PicturesService {
         await this.pictures.add({ id, colourId, width, height }, tx)
       })
     } catch (error) {
-      // The row can be there all the same, when only the answer of the database got lost. Then its files stay. Who holds
-      // the product asks after that save is over.
-      const isKept = await this.database.save('', async (tx) => {
-        await this.catalogue.holdProductOf(colourId, tx)
-        return this.pictures.isKept(id, tx)
-      })
-      if (!isKept) await this.store.takeAway(id)
+      if (error instanceof BeingSaved || !(await this.mayBeKept(id, colourId))) await this.store.takeAway(id)
       throw error
     }
     return { id, width, height }
@@ -73,6 +68,18 @@ export class PicturesService {
     // Also without a row: when the files could not go the first time, a second try takes them away.
     await this.store.takeAway(id)
     return wasThere
+  }
+
+  /**
+   * The row can be there all the same, when only the answer of the database got lost. Then its files stay. Who holds the
+   * product asks after that save is over. When nobody can say it, they stay too: no row may be without its files.
+   */
+  private async mayBeKept(id: string, colourId: string): Promise<boolean> {
+    const isKept = async (tx: Transaction) => {
+      await this.catalogue.holdProductOf(colourId, tx)
+      return await this.pictures.isKept(id, tx)
+    }
+    return await this.database.save('', isKept).catch(() => true)
   }
 
   /**

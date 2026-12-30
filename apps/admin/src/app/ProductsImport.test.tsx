@@ -144,6 +144,18 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     expect(await screen.findByText(t('ProductsImport.tooSlow', { name: shown }))).toBeDefined()
   })
 
+  test('are not certain to be saved, nor not to be, when the minute was over at the second press', async () => {
+    answer.mockResolvedValueOnce(Response.json(found)).mockRejectedValueOnce(new DOMException('Over.', 'TimeoutError'))
+    await choose()
+    await screen.findByText(t('ProductsImport.wouldChange', { name: shown }))
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(AbortSignal.abort())
+    press(t('ProductsImport.save'))
+
+    expect(await screen.findByText(plain(t('ProductsImport.lostSave', { name: shown })))).toBeDefined()
+    expect(screen.getByRole('button', { name: t('ProductsImport.checkAgain') })).toBeDefined()
+    expect(screen.queryByText(t('ProductsImport.tooSlow', { name: shown }))).toBeNull()
+  })
+
   test('never look saved when no answer came to the save', async () => {
     answer.mockResolvedValueOnce(Response.json(found)).mockRejectedValue(new TypeError('gone'))
     await choose()
@@ -152,6 +164,22 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
 
     expect(await screen.findByText(plain(t('ProductsImport.lostSave', { name: shown })))).toBeDefined()
     expect(screen.queryByText(t('ProductsImport.saved', { name: shown }))).toBeNull()
+  })
+
+  test('are checked again when somebody else is saving one of them, at the first press or at the second', async () => {
+    const beingSaved = () => Response.json({ type: '/problems/being-saved', status: 503 }, { status: 503 })
+    answer
+      .mockResolvedValueOnce(beingSaved())
+      .mockResolvedValueOnce(Response.json(found))
+      .mockResolvedValueOnce(beingSaved())
+    await choose()
+    expect(await screen.findByText(t('ProductsImport.beingSaved', { name: shown }))).toBeDefined()
+
+    press(t('ProductsImport.checkAgain'))
+    await screen.findByText(t('ProductsImport.wouldChange', { name: shown }))
+    press(t('ProductsImport.save'))
+    expect(await screen.findByText(t('ProductsImport.beingSaved', { name: shown }))).toBeDefined()
+    expect(screen.queryByRole('button', { name: t('ProductsImport.save') })).toBeNull()
   })
 
   test('wait for another file, and one over 20 MB is not even sent', async () => {

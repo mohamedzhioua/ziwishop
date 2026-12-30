@@ -1,7 +1,7 @@
 import { mutationOptions, type QueryClient } from '@tanstack/react-query'
 import { adminPicturesAdd, adminPicturesTakeAway, type ColourPicture, type ProblemDetails } from '@ziwishop/api-client'
 import { answerWithin, api, FILE_WITHIN_MS, MOST_FILE_BYTES } from '../lib/api'
-import { wrongFields } from '../lib/wrongFields'
+import { isBeingSaved, wrongFields } from '../lib/wrongFields'
 import { languages, type Language } from './languages'
 import { oneByOne, productQuery } from './productQuery'
 
@@ -10,7 +10,7 @@ export const smallPicture = (id: string) =>
   api.buildUrl({ url: '/api/admin/pictures/{id}/{width}.webp', path: { id, width: 400 } })
 
 /** Why a file did not become a picture. `lost`: no answer came, so nobody knows whether it did. */
-export type NotAddedReason = 'not-a-picture' | 'too-small' | 'too-large' | 'too-big' | 'busy' | 'lost'
+export type NotAddedReason = 'not-a-picture' | 'too-small' | 'too-large' | 'too-big' | 'busy' | 'beingSaved' | 'lost'
 export class NotAdded extends Error {
   constructor(readonly reason: NotAddedReason) {
     super(reason)
@@ -20,6 +20,7 @@ export class NotAdded extends Error {
 function reasonOf(error: ProblemDetails, status?: number): NotAddedReason {
   if (status === 413) return 'too-big'
   if (status === 415) return 'not-a-picture'
+  if (isBeingSaved(error)) return 'beingSaved'
   // Too many wait for the API already. It made nothing of this one.
   if (status === 503) return 'busy'
   const code = wrongFields(error)[0]?.code
@@ -108,7 +109,7 @@ export const pictureTakeAway = (productId: string) =>
   mutationOptions({
     mutationFn: async (id: string) => {
       const { error, response } = await adminPicturesTakeAway({ client: api, path: { id }, signal: answerWithin() })
-      if (error && response?.status !== 404) throw new Error('This picture may still be there.')
+      if (error && response?.status !== 404) throw new Error('This picture may still be there.', { cause: error })
     },
     onSuccess: (_answer, id, _result, { client }) =>
       changeKept(client, productId, (pictures) => pictures.filter((picture) => picture.id !== id)),

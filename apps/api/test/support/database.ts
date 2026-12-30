@@ -16,6 +16,8 @@ export function useDatabase() {
 
   // PostgreSQL writes everything to the disk before it drops a database. On a busy machine that takes its time.
   afterAll(async () => {
+    // The pool does not wait for a connection that a test threw away. The drop ends it, and nobody needs to hear of that.
+    pool.on('error', () => undefined)
     await pool.end()
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
   }, 60_000)

@@ -6,7 +6,7 @@ import { fillIn } from '../src/fill-in.js'
 import { StockService } from '../src/modules/stock/stock.service.js'
 import { inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
-import { whileItWaits } from './support/meeting.js'
+import { whileItWaits, withoutHurry } from './support/meeting.js'
 
 interface Line {
   variantId: string
@@ -321,7 +321,7 @@ describe('the stock', { tags: ['database'] }, () => {
     /** Somebody else holds the stock line of this variant, and lets go only when each of these waits. So they meet. */
     async function whileHeld(variantId: string, changes: [string, unknown][], look?: () => Promise<void>) {
       const other = await pool.connect()
-      try {
+      return await withoutHurry(async () => {
         await other.query('BEGIN')
         await other.query('SELECT id FROM stock WHERE variant_id = $1 FOR UPDATE', [variantId])
         const answers = changes.map(([reason, lines]) => change(reason, lines))
@@ -330,9 +330,7 @@ describe('the stock', { tags: ['database'] }, () => {
         await look?.()
         await other.query('COMMIT')
         return await Promise.all(answers)
-      } finally {
-        other.release(true)
-      }
+      }).finally(() => other.release(true))
     }
     const inOrder = (answers: { statusCode: number }[]) => answers.map(({ statusCode }) => statusCode).sort()
 

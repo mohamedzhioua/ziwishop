@@ -5,6 +5,7 @@ import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES, type Language } from '../src/languages.js'
 import { addPicture, inEachCurrency, plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
+import { savesDuring } from './support/meeting.js'
 
 interface Text {
   language: Language
@@ -637,21 +638,13 @@ describe('the save of a product', { tags: ['database'] }, () => {
       const before = await written()
 
       // The other one holds the code and ends only when ours waits for it. So the two meet each time.
-      const other = await pool.connect()
-      try {
-        await other.query('BEGIN')
-        await other.query(`UPDATE variant SET code = 'LATE-RED-M' WHERE code = 'CAP-NAVY-M'`)
-        const sent = { version: stored.version, texts: texts({ en: { name: 'Jacket' } }) }
-        const answer = save(stored.id, { ...sent, colours: [sand, { ...navy, variants: cheaper }, red] })
-        const waiting = `SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`
-        await expect.poll(async () => (await pool.query(waiting)).rowCount, { timeout: 10_000 }).toBe(1)
-        await other.query('COMMIT')
-
-        expect((await answer).statusCode).toBe(409)
-        expect((await answer).json()).toMatchObject({ fields: [taken('/colours/2/variants/1/code')] })
-      } finally {
-        other.release(true)
-      }
+      const sent = { version: stored.version, texts: texts({ en: { name: 'Jacket' } }) }
+      const colours = [sand, { ...navy, variants: cheaper }, red]
+      const [answer] = await savesDuring(pool, `UPDATE variant SET code = 'LATE-RED-M' WHERE code = 'CAP-NAVY-M'`, [
+        () => save(stored.id, { ...sent, colours }),
+      ])
+      expect(answer!.statusCode).toBe(409)
+      expect(answer!.json()).toMatchObject({ fields: [taken('/colours/2/variants/1/code')] })
       expect(await read(stored.id)).toEqual(stored)
       expect(await written()).toEqual(before)
     })
