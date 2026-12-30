@@ -55,3 +55,5 @@ Three pages the owner saw and accepted. Only the owner can open them; what was d
 [the concept](https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD) (what the shop is and how it looks),
 [the architecture](https://claude.ai/artifact/ACCyYrciGaYgpFghhbcAzj) (how it is built) and
 [the structure](https://claude.ai/artifact/4gYDie6SiHXhA5Q1Atwd5s) (what stands where in this repository).
+
+ZIWI is a project of [Mohamed Zhioua](https://www.mohamedzhioua.com).

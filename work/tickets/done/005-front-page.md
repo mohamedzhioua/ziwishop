@@ -26,6 +26,10 @@ code. What was found is repaired. The menu of plan 02 is in the text and in the 
 On 2026-12-30 the owner said that the name in the licence is right, and left the rest to Fable (owner decision 0009): the
 seven scripts from the owner's starter go under MIT too, private security reports are switched on, and there is a form for a
 fault and one for a pull request. After the merge come the topics on GitHub. The picture for a shared link is uploaded by the
-owner. Links to pages that only the owner can open stand in `docs/`: still to decide.
+owner. What is still the
+owner's stands in the handoff.
 
 ## Proof
+
+Pull request 10, merged on 2026-12-30 with `verify` green. GitHub names the licence as MIT. The page was opened without an
+account: every picture shows. Every link to a file is checked by `pnpm run docs:check`.

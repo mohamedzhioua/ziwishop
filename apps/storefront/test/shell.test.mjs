@@ -5,6 +5,7 @@ import path from 'node:path'
 import { after, before, test } from 'node:test'
 
 import { routing } from '../src/i18n/routing.ts'
+import { startAdmin } from './admin.mjs'
 import { startShop } from './shop.mjs'
 
 let shop
@@ -19,7 +20,7 @@ const homes = Object.entries(routing.localePrefix.prefixes)
 test('the home page answers with the shell and the hero photograph', async () => {
   const html = await (await fetch(`${shop.origin}/gb/en`)).text()
 
-  assert.match(html, /<a[^>]* href="\/gb\/en"[^>]*>ZIWI<\/a>/)
+  assert.match(html, /<a[^>]* href="\/gb\/en"[^>]*><svg[^>]* aria-label="ZIWI"/)
   assert.match(html, /<a[^>]* href="#content"[^>]*>Skip to content<\/a>/)
   assert.match(html, /<main[^>]* id="content"/)
 
@@ -84,9 +85,13 @@ test('only Arabic pages have the two Arabic typefaces, in front of the Latin one
   const files = faces.flatMap((face) => face.match(/[\w.~-]+\.woff2/g) ?? [])
   assert.ok(files.length > 0, 'the style sheet has no file of the two typefaces')
 
-  // The logo looks the same in every language.
-  assert.match(css, /\.font-logo\s*\{\s*font-family:\s*var\(--font-libre-caslon\)/)
-  assert.match(pages['ar-TN'], /<a[^>]* class="[^"]*font-logo[^"]*"[^>]*>ZIWI</)
+  // The logo is one drawing, the same in every language.
+  const logos = Object.values(pages).map((html) => html.match(/<svg[^>]* aria-label="ZIWI".*?<\/svg>/s)?.[0])
+  assert.ok(logos[0], 'the drawn logo is missing')
+  assert.equal(new Set(logos).size, 1)
+  const drawn = readFileSync(new URL('../../../docs/design/logo/wordmark.svg', import.meta.url), 'utf8')
+  const points = / d="([^"]+)"/
+  assert.equal(logos[0].match(points)[1], drawn.match(points)[1], 'logo.tsx is not the wordmark of docs/design/logo')
 
   for (const [locale, html] of Object.entries(pages)) {
     const tag = html.match(/<html[^>]*>/)[0]
@@ -137,4 +142,90 @@ test('every link keeps the reader’s language', () => {
       ),
     )
   assert.deepEqual(strangers, [], 'take the link from src/i18n/navigation.ts')
+})
+
+/** Width and height as the file itself says them. */
+const sizeOf = (png) => {
+  assert.equal(png.toString('latin1', 1, 4), 'PNG')
+  return `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`
+}
+
+const file = async (address) => {
+  const response = await fetch(new URL(address.replaceAll('&amp;', '&'), shop.origin))
+  assert.equal(response.status, 200, address)
+  return { type: response.headers.get('content-type'), content: Buffer.from(await response.arrayBuffer()) }
+}
+
+test('every kind of page names the icons for browsers, search engines and phones, and each is there', async () => {
+  // The page that asks for the country, a page of a country, and "not found" outside and inside a country.
+  for (const page of ['/', '/tn/ar', '/nowhere', '/gb/en/nowhere']) {
+    const html = await (await fetch(shop.origin + page)).text()
+    const links = [...html.matchAll(/<link[^>]*>/g)].map(([tag]) =>
+      Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])),
+    )
+    const icons = links.filter(({ rel }) => rel === 'icon')
+    assert.deepEqual(icons.map(({ type }) => type).sort(), ['image/png', 'image/svg+xml', 'image/x-icon'], page)
+
+    const search = icons.find(({ type }) => type === 'image/png')
+    assert.equal(sizeOf((await file(search.href)).content), '96x96') // Google asks for more than 48
+    assert.match((await file(icons.find(({ type }) => type === 'image/svg+xml').href)).type, /^image\/svg\+xml/)
+
+    const apple = links.find(({ rel }) => rel === 'apple-touch-icon')
+    assert.ok(apple, `${page}: no icon for an iPhone`)
+    const { content } = await file(apple.href)
+    assert.equal(sizeOf(content), '180x180')
+    assert.equal(content[25], 2, 'an iPhone paints what is transparent black, so the picture has no such layer')
+
+    const manifest = links.find(({ rel }) => rel === 'manifest')
+    assert.ok(manifest, `${page}: no manifest`)
+    const { name, icons: phone } = JSON.parse((await file(manifest.href)).content)
+    assert.equal(name, 'ZIWI')
+    for (const icon of phone) assert.equal(sizeOf((await file(icon.src)).content), icon.sizes, icon.src)
+    assert.deepEqual(
+      phone.map(({ sizes, purpose }) => `${sizes} ${purpose}`),
+      ['192x192 any', '512x512 any', '192x192 maskable', '512x512 maskable'],
+    )
+  }
+})
+
+test('/favicon.ico, which browsers ask for unasked, holds the three small sizes', async () => {
+  const { content } = await file('/favicon.ico')
+  const count = content.readUInt16LE(4)
+  assert.deepEqual(
+    Array.from({ length: count }, (_, i) => content[6 + 16 * i]),
+    [16, 32, 48],
+  )
+})
+
+test('every kind of page names the author, and a page of a country leads to the portfolio', async () => {
+  for (const page of ['/', '/tn/ar', '/fr/fr', '/gb/en', '/nowhere', '/gb/en/nowhere']) {
+    const html = await (await fetch(shop.origin + page)).text()
+    assert.match(html, /<meta name="author" content="Mohamed Zhioua"/, page)
+    if (page === '/' || page === '/nowhere') continue // these two have no foot
+    assert.match(
+      html,
+      /<footer.*<a href="https:\/\/www\.mohamedzhioua\.com"[^>]*>Mohamed Zhioua<\/a>.*<\/footer>/s,
+      page,
+    )
+  }
+})
+
+test('the admin has the same icon and names the author', async () => {
+  const admin = await startAdmin()
+  try {
+    const html = await (await fetch(admin.origin)).text()
+    assert.match(html, /<meta name="author" content="Mohamed Zhioua"/)
+    for (const [address, ours] of [
+      ['/favicon.ico', 'favicon.ico'],
+      ['/icon.svg', 'icon.svg'],
+    ]) {
+      assert.ok(html.includes(`href="${address}"`), `the page does not name ${address}`)
+      const response = await fetch(admin.origin + address)
+      assert.equal(response.status, 200, address)
+      const shop = readFileSync(new URL(`../src/app/${ours}`, import.meta.url))
+      assert.ok(shop.equals(Buffer.from(await response.arrayBuffer())), `${address} is not the one of the shop`)
+    }
+  } finally {
+    admin.stop()
+  }
 })

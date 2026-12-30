@@ -67,3 +67,7 @@ picture fails, the product stays, not shown.
 - **`/api/health/ready` answers 503**: no database answers at `DATABASE_URL`. Start it: `docker compose up --detach --wait`.
 - **The log says `CONTRACT.SIGNATURE_MISSING`**: this database has no tables yet. Run `pnpm --filter @ziwishop/api run database:migrate`.
 - **The contract check fails**: the route changed and the contract was not written again. The message has the command.
+
+## Author
+
+[Mohamed Zhioua](https://www.mohamedzhioua.com), under the [MIT licence](../../LICENSE).

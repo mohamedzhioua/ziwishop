@@ -68,24 +68,25 @@ left out, because of rules 1 and 2. That each link is written in its own languag
 
 ## The values
 
-| Name              | Value                                            | Used for                                                            |
-| ----------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
-| page              | `#faf6ef`                                        | Page background                                                     |
-| ink               | `#211d18`                                        | Text                                                                |
-| muted             | `#6a6156`                                        | Second-level text                                                   |
-| line              | `#ddd5c7`                                        | Hairlines                                                           |
-| tile              | `#f0ebdf`                                        | Behind product photographs                                          |
-| accent            | `#2f4a35`                                        | Buttons, links in focus, the sale price                             |
-| on accent         | `#faf6ef`                                        | Text on the green                                                   |
-| bar               | `#efe9dd`                                        | The bar on top                                                      |
-| title typeface    | Libre Caslon Text, then Georgia                  | Titles and the logo, weight 400                                     |
-| text typeface     | Instrument Sans, then Segoe UI, Arial            | Everything else, weights 400 to 600                                 |
-| Arabic typeface   | Amiri for titles, IBM Plex Sans Arabic for texts | On Arabic pages, in front of the two above. The logo stays as it is |
-| title sizes       | h1 31 to 54 px, h2 25 to 37 px, h3 18 px         | Fluid between phone and wide screen                                 |
-| title line height | 1.16, letter spacing -0.015em                    | In Arabic 1.4 and none: its letters are joined                      |
-| gutter            | 16 to 36 px                                      | Space at the page edges                                             |
+| Name              | Value                                            | Used for                                       |
+| ----------------- | ------------------------------------------------ | ---------------------------------------------- |
+| page              | `#faf6ef`                                        | Page background                                |
+| ink               | `#211d18`                                        | Text                                           |
+| muted             | `#6a6156`                                        | Second-level text                              |
+| line              | `#ddd5c7`                                        | Hairlines                                      |
+| tile              | `#f0ebdf`                                        | Behind product photographs                     |
+| accent            | `#2f4a35`                                        | Buttons, links in focus, the sale price        |
+| on accent         | `#faf6ef`                                        | Text on the green                              |
+| bar               | `#efe9dd`                                        | The bar on top                                 |
+| title typeface    | Libre Caslon Text, then Georgia                  | Titles, weight 400                             |
+| text typeface     | Instrument Sans, then Segoe UI, Arial            | Everything else, weights 400 to 600            |
+| Arabic typeface   | Amiri for titles, IBM Plex Sans Arabic for texts | On Arabic pages, in front of the two above     |
+| title sizes       | h1 31 to 54 px, h2 25 to 37 px, h3 18 px         | Fluid between phone and wide screen            |
+| title line height | 1.16, letter spacing -0.015em                    | In Arabic 1.4 and none: its letters are joined |
+| gutter            | 16 to 36 px                                      | Space at the page edges                        |
 
-The values live in one place in the code: `apps/storefront/src/app/globals.css`.
+The values live in one place in the code: `apps/storefront/src/app/globals.css`. The logo is a drawing, the same in every
+language: [its page](logo/README.md).
 
 Libre Caslon and Instrument Sans have no Arabic letters, so Arabic pages and the Arabic words of `/` carry two more
 typefaces, and no other page loads them. The two stand in front: behind each typeface Next.js puts a stand-in from the

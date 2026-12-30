@@ -1,7 +1,11 @@
 # ZIWI
 
+![The ZIWI logo in cream on dark green: the W is a coat being closed](docs/design/logo/banner.svg)
+
 [![The check on main](https://github.com/mohamedzhioua/ziwishop/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/mohamedzhioua/ziwishop/actions/workflows/verify.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
+By [Mohamed Zhioua](https://www.mohamedzhioua.com).
 
 An online clothes shop with its admin, for three countries and three languages. AI agents build it in the open, under the
 direction of one person. The requests, plans, decisions and proofs are files in this repository, so you can follow how it is
@@ -24,16 +28,16 @@ far.
 
 ## What works, and what comes
 
-| Step                  | What it holds                                                      | State                   |
-| --------------------- | ------------------------------------------------------------------ | ----------------------- |
-| 0. Foundation         | Three apps, one contract between them, the checks, three languages | Released, `v0.1.0`      |
-| 1. First product      | From the database to the shop and the admin                        | Released, `v0.2.0`      |
-| 2. Products and stock | Sizes, colours, pictures, stock, categories, size guides           | Built, not released yet |
-| 3. Buying             | A bag, and buying without an account                               | Planned                 |
-| 4. Online payment     | One payment company                                                | Planned                 |
-| 5. After the sale     | Sending and returns                                                | Planned                 |
-| 6. Find and sell      | Search, filters, offers                                            | Planned                 |
-| 7. Safe to open       | Sign-in, staff roles, our own server                               | Planned                 |
+| Step                  | What it holds                                                      | State              |
+| --------------------- | ------------------------------------------------------------------ | ------------------ |
+| 0. Foundation         | Three apps, one contract between them, the checks, three languages | Released, `v0.1.0` |
+| 1. First product      | From the database to the shop and the admin                        | Released, `v0.2.0` |
+| 2. Products and stock | Sizes, colours, pictures, stock, categories, size guides           | Released, `v0.3.0` |
+| 3. Buying             | A bag, and buying without an account                               | Planned            |
+| 4. Online payment     | One payment company                                                | Planned            |
+| 5. After the sale     | Sending and returns                                                | Planned            |
+| 6. Find and sell      | Search, filters, offers                                            | Planned            |
+| 7. Safe to open       | Sign-in, staff roles, our own server                               | Planned            |
 
 Each step ends with a test that can fail: [the roadmap](work/ROADMAP.md) names it.
 
@@ -54,7 +58,8 @@ What already works:
 ## How it is built with AI agents
 
 One person decides what is built and why. The agents are Claude models in Claude Code; the last line of almost every commit
-names the one that helped. They write the plans, the code, the tests and these pages.
+names the one that helped. They write the plans, the code, the tests and these pages. [The
+logo](docs/design/logo/README.md) was drawn by OpenAI's Codex, from a brief that Claude wrote.
 
 ```mermaid
 flowchart LR
@@ -145,7 +150,13 @@ drawings](docs/architecture/c4-model.md) show how the parts talk to each other.
 - [AGENTS.md](AGENTS.md): the rules for every agent that works here.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to help. [SECURITY.md](SECURITY.md): how to report a security problem.
 
+## The author
+
+ZIWI is a project of [Mohamed Zhioua](https://www.mohamedzhioua.com), who decides what is built and why, and directs the AI agents that build it.
+More of the same author: [the portfolio](https://www.mohamedzhioua.com) and [GitHub](https://github.com/mohamedzhioua).
+
 ## Licence
 
-[MIT](LICENSE) for our own code and texts. The sample photograph and the skills copied from the makers of our tools
+[MIT](LICENSE) for our own code and texts: you may use them, also in a product you sell, as long as the licence with the
+author's name stays with every copy or large part of them. The sample photograph and the skills copied from the makers of our tools
 [keep their own terms](THIRD_PARTY_NOTICES.md).

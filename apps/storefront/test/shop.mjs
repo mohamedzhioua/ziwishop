@@ -11,7 +11,7 @@ const app = path.resolve(import.meta.dirname, '..')
 // server (docs/architecture/storefront-design.md, part 3).
 const HOST = 'localhost'
 
-function freePort() {
+export function freePort() {
   return new Promise((resolve, reject) => {
     const probe = createServer()
     probe.once('error', reject)
@@ -49,13 +49,15 @@ async function renew(origin, address) {
 
 /**
  * The address of the running shop front, the function that stops it, `renew`, and `log`, which gives what it has written so
- * far. `settings` are added to its environment.
+ * far. `settings` are added to its environment. Between the search for a free port and the start another test can take it, and
+ * then its shop would answer here (seen on GitHub on 2026-12-30). So the program itself has to say that it is ready, and one that
+ * finds its port taken is started again on another.
  */
-export async function startShop(settings = {}) {
+export async function startShop(settings = {}, findPort = freePort) {
   if (!existsSync(path.join(app, '.next', 'BUILD_ID'))) {
     throw new Error('No build found. Run this first: pnpm --filter @ziwishop/storefront run build')
   }
-  const port = await freePort()
+  const port = await findPort()
   const origin = `http://${HOST}:${port}`
   const next = createRequire(import.meta.url).resolve('next/dist/bin/next')
   const server = spawn(process.execPath, [next, 'start', '--port', String(port), '--hostname', HOST], {
@@ -71,6 +73,7 @@ export async function startShop(settings = {}) {
   const deadline = Date.now() + 90_000 // a busy laptop needs half a minute only to read the files
   while (Date.now() < deadline && server.exitCode === null) {
     try {
+      if (!output.includes('Ready in')) throw new Error('not ready')
       await fetch(origin, { signal: AbortSignal.timeout(5_000) })
       return { origin, stop: () => stop(server), renew: (address) => renew(origin, address), log: () => output }
     } catch {
@@ -78,5 +81,6 @@ export async function startShop(settings = {}) {
     }
   }
   stop(server)
+  if (output.includes('EADDRINUSE')) return startShop(settings, findPort)
   throw new Error(`The shop front did not start.\n${output}`)
 }
