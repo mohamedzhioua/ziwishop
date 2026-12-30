@@ -538,6 +538,20 @@ describe('the checkout', { tags: ['database'] }, () => {
     })
   })
 
+  it('says what an address must have in this country, beside what every address has', async () => {
+    await giveRule(pool, 'fr')
+    await giveRule(pool, 'gb')
+    for (const [country, addressNeeds] of [
+      ['tn', ['phone']],
+      ['fr', ['postcode']],
+      ['gb', ['postcode']],
+    ] as const) {
+      await buyer.add(small, 1, { country })
+      const opened = await payingIn(country, () => buyer.opened({ country }))
+      expect(opened).toMatchObject({ addressNeeds })
+    }
+  })
+
   it('leaves its key in no log, also when the database refuses the promise', async () => {
     await buyer.add(small)
     const { key } = await buyer.opened()

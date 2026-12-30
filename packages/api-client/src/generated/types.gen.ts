@@ -123,6 +123,11 @@ export type Bag = {
   inMainLanguage: Array<string>
 }
 
+/**
+ * What the purchase must bring in this country, beside what it must bring in every one: `email`, `name`, `addressLine1` and `town`.
+ */
+export type AddressNeed = 'phone' | 'postcode'
+
 export type Checkout = {
   /**
    * The key of the purchase. It counts only together with the cookie of this bag. Put it into no address.
@@ -144,6 +149,10 @@ export type Checkout = {
    * What a return costs the buyer. 0: nothing.
    */
   returnFee: Money
+  /**
+   * What the purchase must bring in this country, beside what it must bring in every one: `email`, `name`, `addressLine1` and `town`.
+   */
+  addressNeeds: Array<AddressNeed>
   /**
    * What is held, with the prices that the mark stands for.
    */
@@ -1077,7 +1086,7 @@ export type Order = {
 }
 
 /**
- * They are set in the code. With none, nobody can buy in this country.
+ * They are set in the code. `noCheckout` says what follows from none.
  */
 export type WayToPay = 'cash'
 
@@ -1087,9 +1096,9 @@ export type CountryRule = {
    */
   delivery: Money
   /**
-   * From this amount on the delivery costs nothing. It counts what the pieces cost together. 0: every delivery is free, whatever `delivery` says.
+   * From this amount on the delivery costs nothing. It counts what the pieces cost together. 0: every delivery is free, whatever `delivery` says. Null: none ever is.
    */
-  freeFrom: Money
+  freeFrom: Money | null
   /**
    * So many days a buyer has to send something back.
    */
@@ -1111,7 +1120,7 @@ export type CountrySettings = {
    */
   taxRate: number
   /**
-   * They are set in the code. With none, nobody can buy in this country.
+   * They are set in the code. `noCheckout` says what follows from none.
    */
   waysToPay: Array<WayToPay>
   /**
@@ -1119,9 +1128,13 @@ export type CountrySettings = {
    */
   version: number | null
   /**
-   * Null: until it is there, nobody can buy here.
+   * Null: nobody has saved one yet.
    */
   rule: CountryRule | null
+  /**
+   * Why nobody can buy in this country yet, as a bag of it says too. Empty: one can.
+   */
+  noCheckout: Array<CheckoutBlock>
 }
 
 export type AllCountrySettings = {
@@ -1166,6 +1179,13 @@ export type StockHistory = {
   lines: Array<StockHistoryLine>
 }
 
+export type LastOrder = {
+  /**
+   * The number for people. Null: this browser has ordered nothing in this country for a day.
+   */
+  number: string | null
+}
+
 export type ProblemDetails = {
   type: string
   title: string
@@ -1183,6 +1203,10 @@ export type ProblemDetails = {
    * Only with `/problems/no-checkout`: why nobody can buy in this country.
    */
   why?: Array<CheckoutBlock>
+  /**
+   * Only with `/problems/already-ordered`: the number of the order that was made of this bag before. It is as it was made.
+   */
+  number?: string
 }
 
 export type HealthLiveData = {
@@ -2509,6 +2533,19 @@ export type ShopOrdersBuyData = {
     key: string
     seen: string
     wayToPay: 'cash'
+    email: string
+    name: string
+    /**
+     * It may be null where `addressNeeds` of the checkout does not name it.
+     */
+    phone: string | null
+    addressLine1: string
+    addressLine2: string | null
+    /**
+     * It may be null where `addressNeeds` of the checkout does not name it.
+     */
+    postcode: string | null
+    town: string
   }
   path?: never
   query: {
@@ -2529,7 +2566,7 @@ export type ShopOrdersBuyError = ShopOrdersBuyErrors[keyof ShopOrdersBuyErrors]
 
 export type ShopOrdersBuyResponses = {
   /**
-   * The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order. Where nobody has said yet what the country asks for a delivery and a return, it is refused with `/problems/no-checkout`.
+   * The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. With another contact or address it is refused with `/problems/already-ordered`, which names the number: the order is there, and the first ones hold. It is refused (409) at `/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order. Where nobody has said yet what the country asks for a delivery and a return, it is refused with `/problems/no-checkout`.
    */
   200: Order
 }
@@ -2571,7 +2608,7 @@ export type AdminCountriesSaveData = {
     freeFrom: {
       currency: 'TND' | 'EUR' | 'GBP'
       amount: number
-    }
+    } | null
     returnDays: number
     returnFee: {
       currency: 'TND' | 'EUR' | 'GBP'
@@ -2703,3 +2740,30 @@ export type AdminStockHistoryResponses = {
 }
 
 export type AdminStockHistoryResponse = AdminStockHistoryResponses[keyof AdminStockHistoryResponses]
+
+export type ShopLastOrderOneData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+  }
+  url: '/api/shop/orders/last'
+}
+
+export type ShopLastOrderOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopLastOrderOneError = ShopLastOrderOneErrors[keyof ShopLastOrderOneErrors]
+
+export type ShopLastOrderOneResponses = {
+  /**
+   * The number of the last order of this browser in this country, for one day, and nothing else of it. For a page that was loaded again before it could show the answer of a purchase.
+   */
+  200: LastOrder
+}
+
+export type ShopLastOrderOneResponse = ShopLastOrderOneResponses[keyof ShopLastOrderOneResponses]

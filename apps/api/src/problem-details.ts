@@ -96,6 +96,15 @@ export class ProblemDetails {
     description: 'Only with `/problems/no-checkout`: why nobody can buy in this country.',
   })
   why?: readonly CheckoutBlock[]
+
+  @ApiProperty({
+    type: String,
+    example: 'K7MP-3XQ9',
+    required: false,
+    description:
+      'Only with `/problems/already-ordered`: the number of the order that was made of this bag before. It is as it was made.',
+  })
+  number?: string
 }
 
 const inWords = (fields: WrongField[]) => fields.map(({ field, code }) => `${field}: ${code}`).join(', ')
@@ -135,6 +144,16 @@ export class NoCheckout extends ConflictException {
   }
 }
 
+/**
+ * This bag was bought before, and now the same key came with another contact or address. The order is there, with what the first
+ * press sent. It says nothing of what that was.
+ */
+export class AlreadyOrdered extends ConflictException {
+  constructor(readonly number: string) {
+    super(`This bag was ordered before, as ${number}. Another contact or address changes nothing of it.`)
+  }
+}
+
 /** The one place that decides what a caller may read: the message of a 5xx stays inside. */
 function toProblem(status: number, message: string): ProblemDetails {
   return {
@@ -159,6 +178,9 @@ function problemOf(error: unknown): ProblemDetails {
   }
   if (error instanceof NoCheckout) {
     return { ...toProblem(409, error.message), type: '/problems/no-checkout', why: error.why }
+  }
+  if (error instanceof AlreadyOrdered) {
+    return { ...toProblem(409, error.message), type: '/problems/already-ordered', number: error.number }
   }
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
 }

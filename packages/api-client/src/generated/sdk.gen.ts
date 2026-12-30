@@ -135,6 +135,9 @@ import type {
   ShopFrameOneData,
   ShopFrameOneErrors,
   ShopFrameOneResponses,
+  ShopLastOrderOneData,
+  ShopLastOrderOneErrors,
+  ShopLastOrderOneResponses,
   ShopNewListData,
   ShopNewListErrors,
   ShopNewListResponses,
@@ -650,5 +653,13 @@ export const adminStockHistory = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError> =>
   (options.client ?? client).get<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError>({
     url: '/api/admin/stock/{variantId}/history',
+    ...options,
+  })
+
+export const shopLastOrderOne = <ThrowOnError extends boolean = false>(
+  options: Options<ShopLastOrderOneData, ThrowOnError>,
+): RequestResult<ShopLastOrderOneResponses, ShopLastOrderOneErrors, ThrowOnError> =>
+  (options.client ?? client).get<ShopLastOrderOneResponses, ShopLastOrderOneErrors, ThrowOnError>({
+    url: '/api/shop/orders/last',
     ...options,
   })

@@ -47,7 +47,8 @@ stops an urgent repair of our own:
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work in
 the background (from plan 03 on) runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom.
-Each copy of the API takes up to 20 connections of PostgreSQL, which allows 100 unless it is told otherwise.
+Each copy of the API takes up to 20 connections of PostgreSQL, which allows 100 unless it is told otherwise. PostgreSQL is
+started with `log_error_verbosity=terse`, as in `compose.yaml`: otherwise its log holds the address of a refused order.
 
 ## Rules
 

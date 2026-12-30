@@ -15,14 +15,14 @@ of [plan 03](../../plans/active/03-buying.md). Whoever builds that slice reads t
 
 **With slice 5** (contact and address):
 
-- [ ] They stand in a table of their own, so that they can be erased while the order stays. Older orders have none.
-- [ ] The same key with another address: the answer says that the order is there already, with its number and the first address
+- [x] They stand in a table of their own, so that they can be erased while the order stays. Older orders have none.
+- [x] The same key with another address: the answer says that the order is there already, with its number and the first address
       in place. Today the buyer would think that the second address counts.
-- [ ] PostgreSQL writes a refused row into a log of its own. `compose.yaml` sets `log_error_verbosity=terse`, and somebody reads
+- [x] PostgreSQL writes a refused row into a log of its own. `compose.yaml` sets `log_error_verbosity=terse`, and somebody reads
       that log after a refused address.
-- [ ] Each field has a short limit and takes no line break and no other control sign.
-- [ ] The answer to a second press stays: number, lines, total. No name, no address, no e-mail.
-- [ ] After a reload the API names the last order of this browser in this country, for one day: the number alone. It needs an
+- [x] Each field has a short limit and takes no line break and no other control sign.
+- [x] The answer to a second press stays: number, lines, total. No name, no address, no e-mail.
+- [x] After a reload the API names the last order of this browser in this country, for one day: the number alone. It needs an
       index on the fingerprint and the time, and the README of `order` gets that exception.
 - [ ] The fingerprint on an order may be empty. The nightly job of slice 6 empties it after 30 days, so that nothing ties the
       orders of one browser together for years.
@@ -41,7 +41,8 @@ nobody confirms. The third changes owner decision 0007, so the owner chooses.
 
 ## Where it stands
 
-Written down. Nothing is built yet.
+The part of slice 5 is built with it on 2026-12-30, but for one half: the fingerprint of an order may be empty, and the job
+of slice 6 has yet to empty it. The rest is written down only.
 
 ## Proof
 

@@ -113,7 +113,8 @@ export class BagService {
         inMainLanguage,
       )
       const { seen, returnDays, returnFee } = toBuy(lines, now, country, rule)
-      return { key: bag.id, seen, ends, returnDays, returnFee, bag: shown }
+      const { addressNeeds } = COUNTRIES[country]
+      return { key: bag.id, seen, ends, returnDays, returnFee, addressNeeds, bag: shown }
     })
   }
 

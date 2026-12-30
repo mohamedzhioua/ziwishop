@@ -15,7 +15,7 @@ import { browser, inBag } from './support/browser.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring, whileItWaits } from './support/meeting.js'
 import { expectSums, letItRunOut, rowsOf } from './support/promises.js'
-import { atCheckout, buy, giveRule, HERE, press, purchaseOf } from './support/purchase.js'
+import { atCheckout, buy, BUYER, giveRule, HERE, press, purchaseOf } from './support/purchase.js'
 
 // The numbers come from chance, but where a test wants one that is taken.
 vi.mock('../src/modules/order/number.js', { spy: true })
@@ -342,9 +342,10 @@ describe('an order', { tags: ['database'] }, () => {
           { field: '/key', code: 'missing' },
           { field: '/seen', code: 'missing' },
           { field: '/wayToPay', code: 'missing' },
+          ...Object.keys(BUYER).map((field) => ({ field: `/${field}`, code: 'missing' })),
         ],
       })
-      expect((await wrong({ key: 'K7MP', seen: 7, wayToPay: 'shells' })).json()).toMatchObject({
+      expect((await wrong({ ...BUYER, key: 'K7MP', seen: 7, wayToPay: 'shells' })).json()).toMatchObject({
         fields: [
           { field: '/key', code: 'not-valid' },
           { field: '/seen', code: 'not-valid' },

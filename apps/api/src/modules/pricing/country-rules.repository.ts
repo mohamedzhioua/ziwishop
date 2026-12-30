@@ -5,7 +5,8 @@ import { Database, type Transaction } from '../../database/database.js'
 export interface StoredRule {
   currency: string
   delivery: number
-  freeFrom: number
+  /** Null: no delivery is ever free. */
+  freeFrom: number | null
   returnDays: number
   returnFee: number
 }

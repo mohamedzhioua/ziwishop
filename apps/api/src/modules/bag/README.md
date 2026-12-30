@@ -15,7 +15,8 @@ while its checkout is open.
 - `POST /api/shop/bag/lines`: so many more pieces of a variant. A second time adds them once more.
 - `PUT /api/shop/bag/lines`: exactly so many. 0 takes the variant out. A second time changes nothing.
 - `PUT /api/shop/bag/checkout`: holds every piece for 15 minutes, and gives out the key, the mark (`seen`), the end, and what
-  the mark stands for: the bag, and the days and the fee of a return. A second time gives the same.
+  the mark stands for: the bag, and the days and the fee of a return. A second time gives the same. `addressNeeds` says what
+  the purchase must bring in this country, so that a page can mark those fields.
 
 ## Rules for this part
 

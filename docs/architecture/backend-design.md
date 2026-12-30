@@ -24,10 +24,10 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has forty-nine **routes**. A route is one thing to ask for. Two are about the API: `GET /api/health/live` that it
+**Today** it has fifty **routes**. A route is one thing to ask for. Two are about the API: `GET /api/health/live` that it
 runs, and its version, `GET /api/health/ready` that the database answers. Seven are for the shop: the products, the new ones,
-one, one category, one collection, the frame, all addresses for search engines. Five are for the bag: a look, more pieces, a
-number, its checkout, its purchase. Nine are for products in the admin: a list, one, a new one, a save, "show", "hide", a file
+one, one category, one collection, the frame, all addresses for search engines. Six are for the bag: a look, more pieces, a
+number, its checkout, its purchase, the last order. Nine are for products: a list, one, a new one, a save, "show", "hide", a file
 with all, a look at a changed one, its save. Four are for categories: the tree, a new one, a save of one or of the order;
 four for collections. Three are for size guides: the list, a new one, a save; three for the stock: a change, the low levels,
 the history. Two are for sizes, two for the bar, two for country rules, four for pictures. One lists what is low, one has fibres.

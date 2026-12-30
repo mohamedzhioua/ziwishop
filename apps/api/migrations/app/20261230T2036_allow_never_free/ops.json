@@ -1,0 +1,49 @@
+[
+  {
+    "id": "alterNullability.dropNotNull.country_rule.free_from",
+    "label": "Drop NOT NULL on \"country_rule\".\"free_from\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "free_from",
+        "table": "country_rule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"free_from\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "country_rule",
+          "free_from"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"free_from\" on \"country_rule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"free_from\"",
+        "sql": "ALTER TABLE \"public\".\"country_rule\" ALTER COLUMN \"free_from\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"free_from\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "country_rule",
+          "free_from",
+          "YES"
+        ]
+      }
+    ]
+  }
+]

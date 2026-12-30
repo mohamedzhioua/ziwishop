@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { COUNTRIES, type Country } from '../../countries.js'
 import { Database, type Transaction } from '../../database/database.js'
 import { Refusal } from '../../problem-details.js'
-import type { AllCountrySettings, CountryRule, CountrySettings } from './country-rule.js'
+import { blocksOf, type AllCountrySettings, type CountryRule, type CountrySettings } from './country-rule.js'
 import { CountryRulesRepository, type StoredRule } from './country-rules.repository.js'
 
 type Stored = Awaited<ReturnType<CountryRulesRepository['stored']>>[number]
@@ -35,14 +35,16 @@ export class CountryRulesService {
   async save(country: Country, version: number | null, sent: CountryRule): Promise<CountrySettings> {
     const { currency } = COUNTRIES[country]
     const { delivery, freeFrom, returnDays, returnFee } = sent
-    const wrong = Object.entries({ delivery, freeFrom, returnFee }).filter(([, money]) => money.currency !== currency)
+    const wrong = Object.entries({ delivery, freeFrom, returnFee }).filter(
+      ([, money]) => money !== null && money.currency !== currency,
+    )
     if (wrong.length > 0) {
       throw new Refusal(wrong.map(([field]) => ({ field: `/${field}/currency`, code: 'unknown' })))
     }
     const rule: StoredRule = {
       currency,
       delivery: delivery.amount,
-      freeFrom: freeFrom.amount,
+      freeFrom: freeFrom?.amount ?? null,
       returnDays,
       returnFee: returnFee.amount,
     }
@@ -60,14 +62,14 @@ export class CountryRulesService {
 
 const ruleIn = ({ currency, delivery, freeFrom, returnDays, returnFee }: Stored): CountryRule => ({
   delivery: { amount: delivery, currency },
-  freeFrom: { amount: freeFrom, currency },
+  freeFrom: freeFrom === null ? null : { amount: freeFrom, currency },
   returnDays,
   returnFee: { amount: returnFee, currency },
 })
 
-const settingsOf = (country: Country, stored: Stored | undefined): CountrySettings => ({
-  country,
-  ...COUNTRIES[country],
-  version: stored?.version ?? null,
-  rule: stored ? ruleIn(stored) : null,
-})
+const settingsOf = (country: Country, stored: Stored | undefined): CountrySettings => {
+  const { currency, taxRate, waysToPay } = COUNTRIES[country]
+  const rule = stored ? ruleIn(stored) : null
+  const noCheckout = blocksOf(country, rule)
+  return { country, currency, taxRate, waysToPay, version: stored?.version ?? null, rule, noCheckout }
+}

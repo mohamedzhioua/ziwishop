@@ -38,7 +38,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 - [ ] The cost of delivery, the amount from which it is free, and the days and the fee of a return are set in the admin for
       each country, in its currency. The product page reads them there. (B5, S16)
 - [ ] Pieces in a checkout are promised for 15 minutes, and are free again when it is left. (R2, D5)
-- [ ] The order keeps its own copy of names, prices, tax, address, country, currency and return rule. Changing the product
+- [x] The order keeps its own copy of names, prices, tax, address, country, currency and return rule. Changing the product
       later does not change it. (R5) Each line also has a discount, which is zero until plan 06.
 - [ ] Each country has one tax rate, in the list of countries, included in its prices. Each line copies the rate and the
       amount, in whole coins. To start, for the accountant to confirm: 19% in Tunisia, 20% in France and the United Kingdom.
@@ -284,16 +284,16 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 ## Log
 
-- 2026-12-24 to 26: written, then corrected after plan 11: an order promises, sending lowers the stock; staff cancel (Q14).
-- 2026-12-26 and 27, owner decisions 0007 and 0008: no accounts; bag, tax, delivery and ways to pay belong to a country.
-- 2026-12-30: cut into 20 slices. The return rule moved to `pricing`. Promises and locks stand once, in part 7.
-- 2026-12-30, owner decision 0009: home delivery first, three tries for the step's test. A mark, 3 cut in two, A1 is here.
+- 2026-12-24 to 27: written, corrected after plan 11 (staff cancel, Q14), then owner decisions 0007 and 0008.
+- 2026-12-30: cut into 20 slices; locks stand in part 7; the return rule in `pricing`. Owner decision 0009: home delivery first.
 - 2026-12-30, slice 1: a count takes its line in a statement of its own, or a wait can end in a 500. Pages: also `testing`.
 - 2026-12-30, slice 2: the log held the id of a bag, repaired. Two first adds without a cookie lose one: 8 sends in turn.
 - 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
 - 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
 - 2026-12-30, slice 4: without its rule a country has no checkout. Two answers with one class name overwrite each other.
 - 2026-12-30, repair of 4: the checkout answers days and fee of a return. Its migration kept every row of an older database.
+- 2026-12-30, slice 5: PostgreSQL logs a refused row whole. Its server needs `log_error_verbosity=terse`, also in plan 07.
+- 2026-12-30, slice 13: each country is a form of its own. "Free from": 0 is always, null is never.
 
 ## Proof
 

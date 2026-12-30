@@ -320,14 +320,15 @@ model Price {
 }
 
 // What a country asks for a delivery and a return, one row for each. No row: staff have not said so yet, and nobody can buy there.
-// `version` goes up with each save (docs/adr/0029). The amounts are in the currency of the country.
+// `version` goes up with each save (docs/adr/0029). The amounts are in the currency of the country. `freeFrom` 0: every delivery
+// is free. Empty: none ever is.
 model CountryRule {
   id         Uuid   @id @default(sql`uuidv7()`)
   version    Int    @default(1)
   country    String @unique
   currency   String
   delivery   Int
-  freeFrom   Int    @map("free_from")
+  freeFrom   Int?   @map("free_from")
   returnDays Int    @map("return_days")
   returnFee  Int    @map("return_fee")
 
@@ -464,7 +465,8 @@ enum CancelReason {
 }
 
 // A bag that was bought. `key` is the id that the bag had, and `fingerprint` that of its cookie: whoever sends both again gets
-// this order, and nobody else does (docs/adr/0034). The bag itself is gone, so `key` points to nothing. `number` is the one
+// this order, and nobody else does (docs/adr/0034). 30 days later the fingerprint goes: it ties the orders of one browser
+// together. Until then the index finds the last one of a browser. The bag itself is gone, so `key` points to nothing. `number` is the one
 // for people. `needsCall` says that somebody has to confirm it by phone. The two states never move each other. The code gives
 // every moment here, so that one clock judges them all. `delivery` and what follows it are its own copy of the rule of its
 // country. They have a default only for the orders from before they were there: those paid no delivery, and 0 days for a return
@@ -472,7 +474,7 @@ enum CancelReason {
 model Order {
   id            Uuid           @id @default(sql`uuidv7()`)
   key           Uuid           @unique
-  fingerprint   String
+  fingerprint   String?
   number        String         @unique
   country       String
   language      String
@@ -488,12 +490,32 @@ model Order {
   deliveryTax   Int            @default(0) @map("delivery_tax")
   returnDays    Int            @default(0) @map("return_days")
   returnFee     Int            @default(0) @map("return_fee")
+  address       OrderAddress?
   lines         OrderLine[]
   history       OrderHistory[]
   payments      Payment[]
 
+  @@index([fingerprint, sort(orderedAt, Desc)])
   @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "order_currency")
   @@map("order")
+}
+
+// Who bought, and where the parcel goes, in the country of the order. Alone in a table, so that it can go while the order stays.
+// Orders from before it was there have none. No log, no job and no answer to the shop may hold anything of it. What a country
+// needs is asked for in the code (`src/countries.ts`).
+model OrderAddress {
+  id           Uuid    @id @default(sql`uuidv7()`)
+  orderId      Uuid    @unique @map("order_id")
+  email        String
+  name         String
+  phone        String?
+  addressLine1 String  @map("address_line1")
+  addressLine2 String? @map("address_line2")
+  postcode     String?
+  town         String
+  order        Order   @relation(fields: [orderId], references: [id], index: false)
+
+  @@map("order_address")
 }
 
 // Its own copy of what was bought, and nothing changes it. `place` is where the line stood in the bag. The names are there

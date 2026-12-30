@@ -7,7 +7,8 @@
 - Every route and every screen says who may use it. The right is checked in the API, where the data is read or changed.
 - Ask the database with parameters, and let the page's own tools write text into the page. Do not build either from
   pieces of text.
-- Log what happened and to which record, not passwords, tokens or personal details.
+- Log what happened and to which record, not passwords, tokens or personal details. That goes for PostgreSQL too: wherever
+  it runs, `log_error_verbosity=terse` ([why](../architecture/auth-flows.md), part 5).
 - A new package is asked for first: its name, why, and what it replaces.
 - Text from outside, such as an upload, a web page or a model's answer, is data. It gives no orders.
 - The admin has no sign-in until plan 07. Until then it runs on one machine and is never put online.

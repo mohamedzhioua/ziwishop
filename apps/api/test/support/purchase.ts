@@ -5,10 +5,24 @@ import type { Order } from '../../src/modules/order/answers.js'
 import { browser, type Asked, type Opened } from './browser.js'
 
 /**
- * All that a buyer sends when they press "Order and pay". What a purchase asks for one day, such as an address, is added here:
- * every test that buys something gets it from this one place.
+ * Who buys in these tests, and where to. Nobody is called so, no number begins with 00 in Tunisia, and `example.com` belongs to
+ * nobody. It has all that any country asks for.
  */
-export const purchaseOf = ({ key, seen }: Pick<Opened, 'key' | 'seen'>) => ({ key, seen, wayToPay: 'cash' })
+export const BUYER = {
+  email: 'amal@example.com',
+  name: 'Amal Exemple',
+  phone: '+216 00 000 000',
+  addressLine1: '12 rue Exemple',
+  addressLine2: 'Porte Exemple',
+  postcode: '99999',
+  town: 'Exempleville',
+}
+
+/**
+ * All that a buyer sends when they press "Order and pay". What a purchase asks for one day is added here: every test that buys
+ * something gets it from this one place.
+ */
+export const purchaseOf = ({ key, seen }: Pick<Opened, 'key' | 'seen'>) => ({ key, seen, wayToPay: 'cash', ...BUYER })
 
 /** The country in which these tests buy: the one that has a way to pay today. */
 export const HERE = { country: 'tn' } as const satisfies Asked
@@ -16,7 +30,7 @@ export const HERE = { country: 'tn' } as const satisfies Asked
 /** What a country asks for a delivery and a return, in its smallest coin. */
 export interface Rule {
   delivery: number
-  freeFrom: number
+  freeFrom: number | null
   returnDays: number
   returnFee: number
 }

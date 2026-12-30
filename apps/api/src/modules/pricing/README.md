@@ -35,11 +35,13 @@ what each country asks for a delivery and a return.
 ### What a country asks
 
 - **One row for each country** (`CountryRule`): the delivery, the amount from which it costs nothing, and the days and the
-  fee of a return. All four are always there. Staff type them, and no migration and no code brings any.
+  fee of a return. Only the second may be empty. Staff type them, and no migration and no code brings any.
 - **No row, no checkout. `blocksOf` is the one place that says why nobody can buy in a country:** `no-delivery` without a
-  row, `no-way-to-pay` while `src/countries.ts` has none. Empty: one can.
+  row, `no-way-to-pay` while `src/countries.ts` has none. Empty: one can. The bag says it to the buyer, and
+  `GET /api/admin/countries` to staff (`noCheckout`), so no page works it out by itself.
 - **`deliveryOf` is the one place that says when the delivery costs nothing:** from the amount itself on. One coin below it
-  costs. It is compared with what the pieces cost together, without those that cannot be bought. From 0 on: always free.
+  costs. It is compared with what the pieces cost together, without those that cannot be bought. 0 means always free, and
+  null never. Left out it is refused: somebody forgot it.
 - Every amount is in the currency of the country, from 0 on. A return has 1 to 365 days: an order keeps them for good, so a
   slip of the finger is stopped here.
 - **It has a version, as every form.** The first save sends `null`: there was none. When two send the first one, the second
