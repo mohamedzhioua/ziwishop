@@ -13,11 +13,15 @@ interface Props {
   /** What to know about the amount that stands there now. It comes before how that one was read. */
   warning?: string
   reason?: FieldCode
+  /** What to say of a text that is no amount. */
+  notAnAmount?: 'notAnAmount' | 'notFreeFrom'
   onChange: (value: TypedCost) => void
 }
 
 /** What a country asks for something: an amount in its currency, typed and read as every price is. Here it may be 0. */
-export function CostField({ id, label, about, value: { currency, amount, typed }, warning, reason, onChange }: Props) {
+export function CostField(props: Props) {
+  const { id, label, about, value, warning, reason, notAnAmount = 'notAnAmount', onChange } = props
+  const { currency, amount, typed } = value
   const t = useTranslations()
   const format = useFormatter()
   const written = (amount: number) => typedPrice(format, { amount, currency })
@@ -44,7 +48,7 @@ export function CostField({ id, label, about, value: { currency, amount, typed }
           (amount !== null
             ? t(`FieldCode.${reason}`)
             : typed?.trim()
-              ? t('Settings.notAnAmount', { example: written(5000) })
+              ? t(`Settings.${notAnAmount}`, { example: written(5000) })
               : t('FieldCode.missing'))
         }
         onChange={(typed) => onChange({ currency, typed, amount: priceFrom(typed, currency)?.amount ?? null })}

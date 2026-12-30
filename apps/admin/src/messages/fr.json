@@ -276,10 +276,13 @@
     "alwaysFree": "Avec 0 ici, toutes les livraisons sont gratuites, même si un prix est saisi au-dessus. Si ce n’est pas ce que vous voulez, saisissez un montant.",
     "returnDays": "Jours pour un retour, de 1 à 365",
     "returnFee": "Retour ({currency})",
-    "aboutReturnFee": "Ce que le client paie pour renvoyer un article. 0 signifie que le retour est gratuit.",
-    "notAnAmount": "Ce n’est pas un montant. Écrivez par exemple {example}, ou 0 pour rien.",
+    "aboutReturnFee": "Ce que le client paie pour un retour. 0 signifie que le retour est gratuit.",
+    "notAnAmount": "Ce n’est pas un montant. Écrivez par exemple {example}, ou 0 si c’est gratuit.",
+    "notFreeFrom": "Ce n’est pas un montant. Écrivez par exemple {example}.",
     "notDays": "Écrivez un nombre entier de jours, de 1 à 365.",
-    "question": "{country} : si vous quittez cette page maintenant, vos modifications non enregistrées seront perdues."
+    "question": "{country} : si vous quittez cette page maintenant, vos modifications non enregistrées seront perdues.",
+    "changed": "{country} : rien n’a été enregistré. Ces valeurs ont été enregistrées ailleurs entre-temps, peut-être dans un autre onglet. Ce que vous avez saisi est toujours là. La nouvelle version ne le remplace que pour ce pays.",
+    "notOpened": "{country} : les valeurs enregistrées n’ont pas pu être chargées. Ce que vous avez saisi est toujours là. Réessayez."
   },
   "WayToPay": {
     "cash": "Paiement à la livraison, en espèces"

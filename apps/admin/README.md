@@ -93,6 +93,12 @@ in each currency with the price of the nearest one that has it. Of two that are 
 first, then the smaller one. So a product that costs the same everywhere needs its prices typed once: for its first size,
 before the others are ticked.
 
+**Settings has a form for each country,** and a save touches that country alone. What is typed for another one stays. The
+sentences of each form name its country. Whoever opens the new version gets it once it is there: what was typed stays until
+then, and also when it does not come. An amount may be 0 there, other than a price: `CostField.tsx` says beside it what 0 does.
+With 0 in "free from" every delivery is free. When the delivery costs something, a line says so at once and refuses nothing.
+The API has no value for "never free": staff type an amount that no order reaches. What is no amount goes out as -1, never as 0.
+
 **How Home asks the API:** when somebody opens Home, comes back to its tab or presses "Try again", `ApiStatus.tsx` calls
 `healthLive()` of the contract client, which sends `GET /api/health/live`. After five seconds without an answer it gives up, and
 it does not try again by itself. The panel then says "Running" with the version, or "Not reachable" with the button.

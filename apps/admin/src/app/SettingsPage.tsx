@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import type { CountrySettings } from '@ziwishop/api-client'
 import { useState } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
@@ -22,27 +22,34 @@ export function SettingsPage() {
       queryKey={settingsQuery.queryKey}
       failed={t('Page.failed')}
     >
-      {() => settings.data?.countries.map((one) => <CountryPart key={one.country} settings={one} />)}
+      {() =>
+        settings.data?.countries.map((one) => (
+          <CountryPart key={one.country} settings={one} ask={async () => (await settings.refetch()).isSuccess} />
+        ))
+      }
     </FormPage>
   )
 }
 
-function CountryPart({ settings }: { settings: CountrySettings }) {
+/** `ask` gets the settings of now, and says whether they came. */
+function CountryPart({ settings, ask }: { settings: CountrySettings; ask: () => Promise<boolean> }) {
   const t = useTranslations()
   const format = useFormatter()
-  const queryClient = useQueryClient()
   const [opened, setOpened] = useState(1)
   const { country, taxRate, waysToPay, rule } = settings
   const name = t(`Country.${country}`)
   const title = `settings-${country}`
   const missing = [...(rule ? [] : [t('Settings.noRule')]), ...(waysToPay.length > 0 ? [] : [t('Settings.noWay')])]
 
-  /** A new form with what this country asks now. What is typed for another one stays. */
-  function openAgain() {
-    setOpened(opened + 1)
-    void queryClient.invalidateQueries({ queryKey: settingsQuery.queryKey })
-    // The button that was pressed is gone. The keyboard begins again at the title.
-    document.getElementById(title)?.focus()
+  /** A new form, once it is there what this country asks now. Until then, and when it does not come, all that is typed stays. */
+  async function openAgain() {
+    const isThere = await ask()
+    if (isThere) {
+      setOpened((before) => before + 1)
+      // The form with the button that was pressed goes. The keyboard begins again at the title.
+      document.getElementById(title)?.focus()
+    }
+    return isThere
   }
 
   return (
@@ -71,7 +78,11 @@ function CountryPart({ settings }: { settings: CountrySettings }) {
         key={opened}
         stored={typedRule(settings)}
         saving={settingsSave(country)}
-        question={t('Settings.question', { country: name })}
+        words={{
+          question: t('Settings.question', { country: name }),
+          changed: t('Settings.changed', { country: name }),
+          notOpened: t('Settings.notOpened', { country: name }),
+        }}
         onDiscard={openAgain}
         className="max-w-2xl"
       >
@@ -108,6 +119,8 @@ function RuleFields({ id, values: rule, change, sent, wrong }: FormFields<TypedR
       <CostField
         {...cost('freeFrom')}
         about={t('Settings.aboutFreeFrom')}
+        // Not "or 0 if it is free", as at the other two: 0 makes every delivery free.
+        notAnAmount="notFreeFrom"
         // It is allowed. But whoever wants no free delivery types 0 here too, and then every delivery costs nothing.
         warning={freeFrom.amount === 0 && delivery.amount ? t('Settings.alwaysFree') : undefined}
       />

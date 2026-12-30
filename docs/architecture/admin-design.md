@@ -114,11 +114,8 @@ What follows comes from the admin systems we studied: [the research, part 13](..
   change of stock, and a picture that comes or goes.
 - **The page of a product** has more than one form, and fields for stock, prices and pictures:
   [the page of a product](admin-product-page.md) says how they work.
-- **Settings has a form for each country** (`SettingsPage.tsx`), and a save touches that country alone. What is typed for
-  another one stays, also when the new version of the first is opened. Whoever leaves is asked for each country by its name.
-- **An amount that a country asks may be 0,** other than a price: `CostField.tsx` says beside it what 0 does. With 0 in "free
-  from" every delivery is free. When the delivery costs something, a line says so at once and refuses nothing. The API has no
-  value for "never free": staff type an amount that no order reaches. What is no amount goes out as -1, never as 0.
+- **Settings has a form for each country,** and a save touches that country alone. An amount may be 0 there:
+  [how it works](../../apps/admin/README.md).
 - **What was typed** is a whole copy that begins with the first change. Until then the page shows what the API says. While it
   is being saved nothing can be changed. "Discard changes" throws the copy away and asks the API again, and the keyboard
   begins again at the title.

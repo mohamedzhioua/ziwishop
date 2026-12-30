@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Country, CountryRule, CountrySettings, ProblemDetails, WrongField } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -56,8 +56,10 @@ beforeEach(() => {
     const { pathname } = new URL(request.url)
     if (request.method === 'GET') {
       expect(pathname).toBe('/api/admin/countries')
+      // What it holds when it is asked, however late the answer comes.
+      const countries = now
       await answering()
-      return Response.json({ countries: now })
+      return Response.json({ countries })
     }
     expect(request.method).toBe('PUT')
     return save(pathname.replace('/api/admin/countries/', ''), await request.json())
@@ -99,7 +101,8 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
   const type = (country: Country, ...typed: (string | null)[]) =>
     typed.forEach((value, at) => value !== null && fireEvent.change(fields(country)[at]!, { target: { value } }))
   const press = (country: Country, name: string) => fireEvent.click(part(country).getByRole('button', { name }))
-  const says = (country: Country, text: string) => part(country).findByText(text)
+  /** The library reads every space of the page as a plain one, also those before the French signs. */
+  const says = (country: Country, text: string) => part(country).findByText(text.replace(/\s/g, ' '))
   /** What a screen reader says of a field after its name. */
   const said = (field: HTMLInputElement | undefined) =>
     (field!.getAttribute('aria-describedby') ?? '')
@@ -232,7 +235,7 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
       ),
     )
     await open()
-    type('gb', 'free', null, '400', '99999999999')
+    type('gb', '', 'never', '400', '99999999999')
     press('gb', t('Form.save'))
     await says('gb', t('Form.refused'))
     // What is no amount never goes out as 0: that would mean "nothing".
@@ -240,16 +243,30 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
     expect(save.mock.calls[0]).toMatchObject(['gb', { version: null, returnDays: 400, ...costs }])
 
     const [delivery, freeFrom, returnDays, returnFee] = fields('gb')
-    expect(said(delivery).at(-1)).toBe(t('Settings.notAnAmount', { example: written('50.00') }))
-    expect(said(freeFrom).at(-1)).toBe(t('FieldCode.missing'))
+    expect(said(delivery).at(-1)).toBe(t('FieldCode.missing'))
+    expect(said(freeFrom).at(-1)).toBe(t('Settings.notFreeFrom', { example: written('50.00') }))
     expect(said(returnDays)).toEqual([t('Settings.notDays')])
     expect(said(returnFee).at(-1)).toBe(t('FieldCode.too-large'))
     expect(document.activeElement).toBe(delivery)
-    expect(values('gb')).toEqual(['free', '', '400', '99999999999'])
+    expect(values('gb')).toEqual(['', 'never', '400', '99999999999'])
     expect([...wrong('tn'), ...wrong('fr')]).not.toContain(true)
 
     type('gb', '3.95', '50', '30', '0')
     expect(wrong('gb')).toEqual([false, false, false, false])
+  })
+
+  test('says of a delivery and of a return that are no amount that 0 is free. Beside "free from" 0 would make all free', async () => {
+    const fieldsOf = ['/delivery/amount', '/freeFrom/amount', '/returnFee/amount']
+    save.mockImplementation(refuses(400, ...fieldsOf.map((field) => ({ field, code: 'too-small' as const }))))
+    await open()
+    type('tn', 'x', 'x', '30', 'x')
+    press('tn', t('Form.save'))
+    await says('tn', t('Form.refused'))
+    const example = written('5.000')
+    const [delivery, freeFrom, , returnFee] = fields('tn')
+    for (const field of [delivery, returnFee]) expect(said(field).at(-1)).toBe(t('Settings.notAnAmount', { example }))
+    expect(said(freeFrom).at(-1)).toBe(t('Settings.notFreeFrom', { example }))
+    expect(t('Settings.notFreeFrom', { example: '' })).not.toContain('0')
   })
 
   test('sends days that are no number as 0, which the API refuses', async () => {
@@ -274,7 +291,7 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
       type(country, '7', '90', '21', '1')
       now = now.map((one) => (one.country === country ? theirs : one))
       press(country, t('Form.save'))
-      await says(country, t('Form.changed'))
+      await says(country, t('Settings.changed', { country: t(`Country.${country}`) }))
       expect(values(country)).toEqual(['7', '90', '21', '1'])
 
       press(country, t('Form.openNew'))
@@ -284,6 +301,66 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
       expect(values('tn')[0]).toBe('8')
     },
   )
+
+  test('keeps what was typed until the new version is there, and says so when it does not come', async () => {
+    save.mockImplementation(refuses(409, { field: '/version', code: 'changed' }))
+    await open()
+    type('tn', '8')
+    type('fr', '7')
+    press('fr', t('Form.save'))
+    const changed = t('Settings.changed', { country: t('Country.fr') })
+    await says('fr', changed)
+    now = now.map((one) => (one.country === 'fr' ? settings('fr', 4, [600, 12_000, 14, 0]) : one))
+
+    let fail = () => {}
+    answering = () => new Promise((_, failed) => (fail = () => failed(new TypeError('Failed to fetch'))))
+    press('fr', t('Form.openNew'))
+    await says('fr', t('List.loading'))
+    // What is typed now would be thrown away when the answer comes.
+    type('fr', '9')
+    expect(values('fr')[0]).toBe('7')
+    act(() => fail())
+    await says('fr', t('Settings.notOpened', { country: t('Country.fr') }))
+    expect([values('fr')[0], values('tn')[0]]).toEqual(['7', '8'])
+    type('fr', '9')
+    await says('fr', changed)
+
+    let arrive = () => {}
+    answering = () => new Promise((done) => (arrive = () => done(undefined)))
+    press('fr', t('Form.openNew'))
+    await says('fr', t('List.loading'))
+    expect(values('fr')[0]).toBe('9')
+    act(() => arrive())
+    await vi.waitFor(() => expect(values('fr')[0]).toBe(written('6.00')))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: t('Country.fr') }))
+    expect(values('tn')[0]).toBe('8')
+
+    // The next save goes on from the version that came.
+    type('fr', '7')
+    press('fr', t('Form.save'))
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect(save.mock.calls[1]).toMatchObject(['fr', { version: 4 }])
+  })
+
+  test('keeps what was saved when an answer from before the save comes late', async () => {
+    await open()
+    const soon = answering
+    let arrive = () => {}
+    const wait = vi.fn(() => new Promise((done) => (arrive = () => done(undefined))))
+    answering = wait
+    // Whoever comes back to the page makes it ask again.
+    act(() => void window.dispatchEvent(new Event('visibilitychange')))
+    await vi.waitFor(() => expect(wait).toHaveBeenCalledTimes(1))
+    answering = soon
+    save.mockImplementation(keeps(settings('tn', 1, TUNISIA)))
+    type('tn', '7', '200', '30', '5.5')
+    press('tn', t('Form.save'))
+    await says('tn', t('Form.saved'))
+
+    act(() => arrive())
+    await expect(says('tn', t('Settings.noRule'))).rejects.toThrow()
+    expect(values('tn')[0]).toBe(written('7.000'))
+  })
 
   test('asks for each country with typed work, by its name, before somebody leaves', async () => {
     const router = await open()

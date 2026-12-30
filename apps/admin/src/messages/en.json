@@ -276,10 +276,13 @@
     "alwaysFree": "With 0 here every delivery is free, although a price for it stands above. If you do not want that, type an amount.",
     "returnDays": "Days for a return, from 1 to 365",
     "returnFee": "Return ({currency})",
-    "aboutReturnFee": "What a buyer pays to send something back. 0 means that it costs nothing.",
-    "notAnAmount": "This is not an amount. Write for example {example}, or 0 for nothing.",
+    "aboutReturnFee": "What a buyer pays for a return. 0 means that it costs nothing.",
+    "notAnAmount": "This is not an amount. Write for example {example}, or 0 if it is free.",
+    "notFreeFrom": "This is not an amount. Write for example {example}.",
     "notDays": "Write a whole number of days, from 1 to 365.",
-    "question": "{country}: if you leave this page now, your unsaved changes will be lost."
+    "question": "{country}: if you leave this page now, your unsaved changes will be lost.",
+    "changed": "{country}: not saved. These values were saved elsewhere meanwhile, perhaps in another tab. What you typed is still here. The new version replaces it for this country only.",
+    "notOpened": "{country}: what is saved now could not be loaded. What you typed is still here. Try again."
   },
   "WayToPay": {
     "cash": "Cash on delivery"
