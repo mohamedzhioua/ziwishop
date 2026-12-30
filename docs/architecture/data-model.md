@@ -108,7 +108,7 @@ February. The old price is still there, and the order has its own copy. A wrong 
 | `Collection`, `CollectionText`, `ProductInCollection` | A group of products, made by hand; its name; one product in it                                                                    | `catalogue` | 2    |
 | `SizeGuide`, `SizeGuideText`                          | A table of garment measurements; its name                                                                                         | `catalogue` | 2    |
 | `Measure`, `MeasureText`, `Measurement`               | One of its columns, such as chest width; its name; one cell, in whole millimetres                                                 | `catalogue` | 2    |
-| `DeliveryCost`                                        | What a way of delivery costs, and from which amount on it is free                                                                 | `pricing`   | 3    |
+| `CountryRule`                                         | Of one country: the cost of delivery, from which amount on it is free, the days and the fee of a return                           | `pricing`   | 3    |
 | `SalePrice`                                           | A lower price of a variant, for a time                                                                                            | `pricing`   | 6    |
 | `Discount`                                            | A discount code: percent, amount or free delivery                                                                                 | `pricing`   | 6    |
 | `Look`                                                | A set of products worn together, made by hand                                                                                     | `catalogue` | 6    |
@@ -141,22 +141,22 @@ at once.
 | `StockHistory`   | One change of the stock, with its reason. All lines together give the number      | 2    |
 | `PromisedPieces` | Pieces held for one checkout or order, and until when                             | 3    |
 
-All four belong to the module `stock`. What each step of an order does joins the page on orders and stock before plan 03.
+All four belong to the module `stock`. Part 7 of that page says who holds a promise, and how long.
 
 ## 4. Bag, order and payment
 
-Names only, all from step 3 on. The page on orders and stock will say how they work.
+Names only, all from step 3 on. [From the bag to the order](bag-and-order.md) says how they work.
 
 | Table                       | One row is                                                                     | Module    |
 | --------------------------- | ------------------------------------------------------------------------------ | --------- |
-| `Bag`, `BagLine`            | What a buyer has chosen before paying; one variant in it, and how many         | `bag`     |
+| `Bag`, `BagLine`            | What a buyer has chosen in one country; one variant in it, and how many        | `bag`     |
 | `Order`, `OrderAddress`     | A bag that was bought, with its number for people; its own copy of the address | `order`   |
 | `OrderLine`                 | One variant in it, with its own copy of name, price and tax, and its discount  | `order`   |
 | `OrderHistory`, `OrderNote` | One change of the order; one note of staff                                     | `order`   |
 | `Payment`                   | One payment for an order, and how it stands                                    | `payment` |
 | `PaymentMessage`, `Refund`  | One message of the payment company; money that goes back (both step 4)         | `payment` |
 
-- **An order keeps copies.** A product that changes later does not change an old order (need R5).
+- **An order keeps copies,** also of the days and the fee of a return. What changes later does not change it (need R5).
 - **The discount of a line** is there from step 3 on, and stays zero until step 6 brings discounts.
 - **Where the money is, where the pieces are, and what comes back** are three separate states (need R6).
 
@@ -164,7 +164,6 @@ Names only, all from step 3 on. The page on orders and stock will say how they w
 
 | Table                  | One row is                                                                     | Module     | Step |
 | ---------------------- | ------------------------------------------------------------------------------ | ---------- | ---- |
-| `ReturnRule`           | The days and the fee for sending back, as set in the admin                     | `returns`  | 3    |
 | `Parcel`, `ParcelLine` | One parcel of an order, with its tracking number; what is in it                | `delivery` | 5    |
 | `Return`, `ReturnLine` | Pieces that come back, with fee and refund total; one of them, with its reason | `returns`  | 5    |
 
@@ -172,8 +171,8 @@ Names only, all from step 3 on. The page on orders and stock will say how they w
 
 - **`Staff`, `Role` and `StaffHistory`** (step 7, module `identity`): who works in the admin, what they may do (question
   Q13), and what they changed. Staff and buyers never share a table ([decision 0010](../adr/0010-sign-in.md), proposed).
-- **A customer** is a buyer with an order, as staff see them (step 3). Plan 03 says whether that is a table or is read from the
-  orders. Version 1 has **no accounts for buyers**.
+- **A customer** is a buyer with an order, as staff see them (step 3). That is no table: it is read from the orders with
+  one e-mail address. Version 1 has **no accounts for buyers**.
 - **Names and addresses are kept** as long as the law on accounts asks ([the years](../open-questions.md), plan 03).
 - **The bar on top** is one row in `Bar`, with its text for each country and language in `BarText` (module `content`). The
   home page, menus and simple pages (step 6) belong to the same module, and plan 06 names their tables.

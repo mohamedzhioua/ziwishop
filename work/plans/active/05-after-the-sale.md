@@ -25,7 +25,8 @@ Staff send orders, whole or in part. Buyers follow their order and send pieces b
 - [ ] **The step's test:** an order of three pieces, with a discount and a cost of delivery. One piece comes back. The refund is the share that was paid for that piece, by the return rule set in the admin, with a fee and without one. The numbers are written in the test. (D11) The test fills in the discount of each line itself, because codes come with plan 06.
 - [ ] Staff send a part of an order and add a tracking number. The delivery state says "sent in part", and the buyer gets an e-mail. (D10)
 - [ ] Sending lowers the stock by the pieces in the parcel, with a line in the history. They are no longer promised. (R2)
-- [ ] A buyer follows an order with e-mail and order number, without an account. (A1)
+- [ ] The page to follow an order, which plan 03 built, also shows each parcel with its tracking number. (A1)
+- [ ] A delivery does not move the payment. Plan 03 proves the other half. (R6)
 - [ ] A buyer starts a return online: which pieces, and why. Staff see it among the returns. (A2)
 - [ ] Staff receive a return. The pieces go back into stock with a line in the history, or are marked as not for sale.
 - [ ] A piece goes back to the country where it was bought, under that country's rule. The refund is in the currency of the order. (D11)
@@ -37,7 +38,7 @@ Staff send orders, whole or in part. Buyers follow their order and send pieces b
 ## Slices
 
 1. Sending: whole and in part, tracking, the e-mail.
-2. The page to follow an order.
+2. The parcels on the page to follow an order.
 3. The reasons and the longer time in the admin, and the page about returns in the shop.
 4. The return itself: ask, receive, stock back, refund total.
 5. The test of the partial refund, with real numbers.
@@ -70,20 +71,20 @@ The fee and the number of days are open points of plan 03.
 
 - New, in the API:
   - `D11-refund-of-a-part`: "the refund is the paid share of the piece, with the fee and without it".
-  - `D10-sent-in-part`: "an order of which one piece was sent is sent in part".
+  - `D10-sent-in-part`: "an order of which one piece was sent is sent in part, and its payment stays as it was".
   - `R6-return-state-apart`: "a return moves neither the payment nor the delivery".
   - `A5-longer-returns`: "an order of December can come back until the date set in the admin".
 - New, in the shop front:
-  - `A1-follow-order`: "e-mail and number show the order, and a wrong pair shows nothing about it".
   - `A2-start-a-return`: "a buyer without an account sends a return".
   - `A4-return-page`: "the page says the days, the cost and the time that the admin set".
-- Changed: none.
+- Changed: `apps/storefront/test/acceptance/A1-follow-order.test.mjs`, from plan 03: from an order without a parcel to one with its parcel. What it proves stays.
 
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form.
 - 2026-12-26, from the review in plan 11: sending lowers the stock; the days and the fee of a return are set in plan 03; the test fills in the discount itself; it waits for Q1; and the risks.
 - 2026-12-27, owner decision 0008, three countries: a piece goes back to the country where it was bought, in its currency. Open point 2 is answered: the cost of delivery of a whole order goes back in every country.
+- 2026-12-30, from a reader of plan 03: that plan builds the page to follow an order, this one adds the parcel. That a delivery moves no payment is proved here.
 
 ## Proof
 

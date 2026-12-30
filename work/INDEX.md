@@ -4,7 +4,6 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 ## Waiting for approval
 
-- Plan [03: Buying](plans/active/03-buying.md)
 - Plan [04: Online payment](plans/active/04-online-payment.md)
 - Plan [05: After the sale](plans/active/05-after-the-sale.md)
 - Plan [06: Find and sell](plans/active/06-find-and-sell.md)
@@ -13,6 +12,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 ## Being built
 
 - Plan [02: Products and stock](plans/active/02-products-and-stock.md)
+- Plan [03: Buying](plans/active/03-buying.md)
 - Ticket [005: the licence, and a front page that explains the repository](tickets/in-progress/005-front-page.md)
 
 ## Not started

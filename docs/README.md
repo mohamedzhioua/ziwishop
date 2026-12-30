@@ -14,7 +14,9 @@ One table, from a question to the one page that answers it. What is asked, plann
 | Who uses it, what are its parts, what happens after a click, and where will it run? | [architecture/c4-model.md](architecture/c4-model.md)                                       |
 | How is the API built: its modules, the path of a request, the contract?             | [backend-design.md](architecture/backend-design.md)                                        |
 | What does the database keep about a product, a price or an order?                   | [data-model.md](architecture/data-model.md)                                                |
-| Where does a stock number come from, and what happens when two people change it?    | [order-and-stock.md](architecture/order-and-stock.md)                                      |
+| Where does a stock number come from, and who holds a piece that is not sent?        | [order-and-stock.md](architecture/order-and-stock.md)                                      |
+| How does somebody buy, and how does an order move on?                               | [bag-and-order.md](architecture/bag-and-order.md)                                          |
+| How does the API know who asks, and who may do what?                                | [auth-flows.md](architecture/auth-flows.md)                                                |
 | How is the shop front built: its addresses, how long it keeps a page, its errors?   | [storefront-design.md](architecture/storefront-design.md)                                  |
 | How is the admin built: its lists, its pages, its states?                           | [admin-design.md](architecture/admin-design.md)                                            |
 | How does the page of a product work there: stock, prices, pictures?                 | [admin-product-page.md](architecture/admin-product-page.md)                                |
@@ -47,9 +49,6 @@ One table, from a question to the one page that answers it. What is asked, plann
 | What does a column of the file with all products mean?                              | [reference/products-file.md](reference/products-file.md)                                   |
 | What runs where, and what must the server still prove?                              | [devops-ci-note.md](devops-ci-note.md)                                                     |
 | What did the research find?                                                         | [research/](research/)                                                                     |
-| **Still to come**                                                                   |                                                                                            |
-| How is a piece promised and sold, and how does an order move on?                    | The second half of the page on orders and stock, before plan 03                            |
-| How does a person sign in, and who may do what?                                     | `architecture/auth-flows.md`, before plan 03                                               |
 
 Three pages the owner saw and accepted. Only the owner can open them; what was decided there is written in these docs:
 [the concept](https://claude.ai/artifact/XqKgugxCgqwMNiTmq3EHUD) (what the shop is and how it looks),
