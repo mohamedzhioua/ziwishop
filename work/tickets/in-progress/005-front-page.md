@@ -21,8 +21,11 @@ Branch: 005-front-page
 ## Where it stands
 
 The research read 16 repositories. The texts and the pictures are there, and a fresh reader compared each claim with the
-code. What was found is repaired, except what stands here. The sentence under the pictures, that "New" and "Search" are only
-words, and the pictures themselves have to follow when the menu of plan 02 is there. Links to pages that only the owner can
-open stand in `docs/`: still to decide.
+code. What was found is repaired. The menu of plan 02 is in the text and in the pictures.
+
+On 2026-12-30 the owner said that the name in the licence is right, and left the rest to Fable (owner decision 0009): the
+seven scripts from the owner's starter go under MIT too, private security reports are switched on, and there is a form for a
+fault and one for a pull request. After the merge come the topics on GitHub. The picture for a shared link is uploaded by the
+owner. Links to pages that only the owner can open stand in `docs/`: still to decide.
 
 ## Proof

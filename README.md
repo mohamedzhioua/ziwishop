@@ -85,10 +85,11 @@ repairs](https://github.com/mohamedzhioua/ziwishop/commit/ddf314efe5846688ad7c57
 pull request](https://github.com/mohamedzhioua/ziwishop/pull/1); and
 [the release](https://github.com/mohamedzhioua/ziwishop/releases/tag/v0.2.0).
 
-**What this does not claim.** The readers are agents too: no second person has reviewed the code. Agents merge their own
-pull requests once the check is green, because the owner allowed it. On 30 December 2026 that check ran 1,737 tests of the
-product, 598 of them in the API on a real PostgreSQL. No person has used the admin yet. Nobody has tried the shop on Safari, Firefox, a real phone or with a
-screen reader yet, and nobody who reads Arabic or French every day has checked the texts.
+**What this does not claim.** The readers are agents too: no second person has reviewed the code. Agents merge their own pull
+requests once the check is green, because the owner allowed it. On 30 December 2026 that check ran 1,737 tests of the
+product, 598 of them in the API on a real PostgreSQL. No person has used the admin yet: an agent that had not read its code
+put one garment into the shop through its pages. Nobody has tried the shop on Safari, Firefox, a real phone or with a screen
+reader yet, and nobody who reads Arabic or French every day has checked the texts.
 
 ## Start
 

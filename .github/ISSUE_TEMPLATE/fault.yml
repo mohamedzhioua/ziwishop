@@ -1,0 +1,45 @@
+name: Something is wrong
+description: A fault that you can show, or a sentence that reads wrong
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for looking. A hole in the security does not belong here: report it [in private](https://github.com/mohamedzhioua/ziwishop/security/advisories/new).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is it?
+      options:
+        - The shop
+        - The admin
+        - The API
+        - A text in Arabic
+        - A text in French
+        - A text in English
+        - The documentation, or the setup
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do?
+      description: Each step, so that somebody else sees the same. For a text, the address of the page and the sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What did you see, and what did you expect?
+      description: Words from the screen, a picture, or the better sentence.
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: On which commit?
+      description: The answer of `git rev-parse --short HEAD`
+  - type: input
+    id: with
+    attributes:
+      label: With which browser and system?
+      placeholder: Firefox 146 on Windows 11

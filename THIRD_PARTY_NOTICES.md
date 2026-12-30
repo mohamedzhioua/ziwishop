@@ -18,6 +18,9 @@ The skills are copied unchanged. Each stands a second time in the folder `.claud
 [The page about them](docs/reference/agent-skills.md) names the exact version of each. The packages that `pnpm install`
 fetches are not in this repository; each brings its own licence.
 
+The scripts in `scripts/` began in the starter base of zhioua-os, a plugin by the author of this repository. They are
+the author's own work and stand under the MIT licence here, like the rest.
+
 The name ZIWI is not part of the licence.
 
 ## The licence of Hey API
