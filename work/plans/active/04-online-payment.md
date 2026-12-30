@@ -27,7 +27,8 @@ second company. An order is paid only when the checked message of the payment co
 - [ ] A buyer pays with the company's test cards from the checkout and lands on the page with the order number. (B3)
 - [ ] Each country names its ways to pay in the list of countries. (B3)
 - [ ] Opening that page by hand does not mark an order as paid. (R7)
-- [ ] A payment that fails or is left open frees the promised pieces after the set time.
+- [ ] A payment that fails or is left open frees the promised pieces after the set time. In plan 03 an order holds its pieces without an end; one that waits for an online payment gets one here, and this plan says what then becomes of the order.
+- [ ] A card that is refused can be tried again on the same order, as long as that one holds its pieces. Its bag is gone, because a bag is bought once (decision 0034).
 - [ ] A payment that arrives after its pieces were freed promises them again. When none is free, the money goes back by itself, staff get a task, and the buyer gets an e-mail. (R7)
 - [ ] Once a day our paid orders are compared with the company's list, and any difference is reported.
 - [ ] A refund from the admin, full or in part, goes to the company, in the currency of the order, and shows in the payment state.
@@ -52,6 +53,7 @@ second company. An order is paid only when the checked message of the payment co
 1. **Which company?** Suggested: one company for France and the United Kingdom. Stripe and Adyen serve businesses in the EU and the United Kingdom, not in Tunisia. If the business is in Tunisia, Konnect names EUR, USD and TND but not pounds, and money from exports must also come back to Tunisia within a time that the central bank sets. If needed, the United Kingdom can be priced in euros: one line in the list of countries.
 2. **Which ways to pay (B3)?** Suggested: what the chosen company offers in these two countries without another contract. Card first, then Apple Pay, Google Pay and PayPal where they exist.
 3. **How do the company's messages reach a laptop?** Suggested: they do not. The tests send signed messages by themselves; the real ones are tried on the server in plan 07.
+4. **Who pays the duties at a border?** As we read it: from outside the EU, up to 150 euros, the shop charges French VAT, and until 2028-07-01 there are 3 euros for each kind of item. From outside the United Kingdom, up to 135 pounds, the shop charges its VAT. Above that the border charges. The code computes no duty: whoever runs the shop puts it into the prices or the delivery, or says before payment that the buyer pays at the door. It came from plan 03, where only Tunisia can buy.
 
 ## Docs that change
 
@@ -73,13 +75,14 @@ second company. An order is paid only when the checked message of the payment co
   - `R7-paid-by-message`: "a repeated, a forged and an unknown message change nothing".
   - `R7-paid-too-late`: "a payment for a piece that somebody else has bought goes back, and nobody gets a piece twice".
   - `B3-pay-online`: "a payment with a test card makes the order paid, once".
-- Changed: none.
+- Changed: `apps/storefront/test/acceptance/S22-product-facts.test.mjs`: it counts three addresses on a page of the United Kingdom. From here on one can pay there, so each size gets a price and an address of its own (plan 03, slice 10).
 
 ## Log
 
 - 2026-12-24: written with the foundation. The same day put into the new form.
 - 2026-12-26, from the review in plan 11: what happens when a payment comes too late, with its test, and the risks.
 - 2026-12-27, owner decision 0008, three countries: cards for France and the United Kingdom, through one company. Tunisia keeps cash on delivery, from plan 03.
+- 2026-12-30, from a reader of plan 03: a card is tried again on the same order, an unpaid order gets an end, and the duties at a border are an open point here.
 
 ## Proof
 

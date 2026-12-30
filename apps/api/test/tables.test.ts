@@ -149,4 +149,33 @@ describe('the tables', { tags: ['database'] }, () => {
       }
     })
   })
+
+  describe('of the orders', () => {
+    const columns = 'key, fingerprint, number, country, language, currency, needs_call, ordered_at'
+    const order = (key: string, number: string, currency = 'TND') =>
+      add(`"order" (${columns}) VALUES ($1, 'f', $2, 'tn', 'ar', $3, true, now())`, [key, number, currency])
+
+    it('refuse a second order for one bag, two with one number, and one without a real currency', async () => {
+      await order(product, 'K7MP-3XQ9')
+
+      await expect(order(product, 'K7MP-3XQ8')).rejects.toMatchObject({ code: '23505', constraint: 'order_key_key' })
+      await expect(order(navy, 'K7MP-3XQ9')).rejects.toMatchObject({ code: '23505', constraint: 'order_number_key' })
+      await expect(order(navy, 'K7MP-3XQ8', '')).rejects.toMatchObject({ code: '23514' })
+    })
+
+    it('refuse to delete a variant that somebody ordered', async () => {
+      const large = await add('size (name, place) VALUES ($1, $2)', ['XXL', 9])
+      const sold = await add('variant (colour_id, size_id, code) VALUES ($1, $2, $3)', [navy, large, 'CREW-NAVY-XXL'])
+      const id = await order(sold, 'K7MP-3XQ7')
+      const names = 'name, colour, size, staff_name, staff_colour, staff_size'
+      await pool.query(
+        `INSERT INTO order_line (order_id, variant_id, place, ${names}, pieces, price, tax_rate, tax)
+         VALUES ($1, $2, 0, 'a', 'b', 'c', 'd', 'e', 'f', 1, 100, 19, 16)`,
+        [id, sold],
+      )
+
+      const gone = pool.query('DELETE FROM variant WHERE id = $1', [sold])
+      await expect(gone).rejects.toMatchObject({ constraint: 'order_line_variant_id_fkey' })
+    })
+  })
 })

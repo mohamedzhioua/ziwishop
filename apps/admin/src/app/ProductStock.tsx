@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'use-intl'
 import { piecesText } from '../lib/pieces'
 import { Form, type FormFields } from './Form'
 import { Name } from './Name'
+import { Pieces } from './Pieces'
 import { productQuery } from './productQuery'
 import { StockHistory } from './StockHistory'
 import { linesToSend, stockSave, type StockChange } from './stockQuery'
@@ -131,7 +132,7 @@ function StockFields({
             <th scope="col" className="w-14 text-start font-normal md:w-28">
               {t('Products.size')}
             </th>
-            <th scope="col" className="w-20 ps-2 text-end font-normal">
+            <th scope="col" className="w-24 ps-2 text-end font-normal">
               {t('Stock.pieces')}
             </th>
             {/* The fields have their room from the start, so nothing moves when they come. */}
@@ -160,7 +161,7 @@ function StockFields({
               </tr>
             )}
             {variants.map(({ id: variantId, sizeId, forSale }) => {
-              const pieces = stock.find((line) => line.variantId === variantId)!.pieces
+              const line = stock.find((line) => line.variantId === variantId)!
               const others = lines.filter((line) => line.variantId !== variantId)
               const typed = lines.find((line) => line.variantId === variantId)?.typed ?? ''
               // A reason belongs to the number that was sent. It goes away when that one is changed, or what happened.
@@ -183,8 +184,8 @@ function StockFields({
                     )}
                   </th>
                   <td className="py-1 ps-2">
-                    <span className="flex min-h-11 items-center justify-end tabular-nums">
-                      {piecesText(format, pieces)}
+                    <span className="flex min-h-11 flex-col justify-center text-end tabular-nums">
+                      <Pieces {...line} />
                     </span>
                   </td>
                   {reason ? (
@@ -198,12 +199,12 @@ function StockFields({
                         hasNoNumber && variantId === firstId
                           ? t(lines.length > 0 ? 'Stock.onlyZero' : 'Stock.noNumber')
                           : code === 'changed'
-                            ? t('Stock.changed', { pieces: piecesText(format, pieces) })
+                            ? t('Stock.changed', { pieces: piecesText(format, line.pieces) })
                             : code && t(`FieldCode.${code}`)
                       }
                       onChange={(typed) => {
-                        const line = { variantId, typed, seen: pieces }
-                        change({ ...values, lines: typed ? [...others, line] : others })
+                        const typedLine = { variantId, typed, seen: line.pieces }
+                        change({ ...values, lines: typed ? [...others, typedLine] : others })
                       }}
                     />
                   ) : (

@@ -4,7 +4,6 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 ## Waiting for approval
 
-- Plan [03: Buying](plans/active/03-buying.md)
 - Plan [04: Online payment](plans/active/04-online-payment.md)
 - Plan [05: After the sale](plans/active/05-after-the-sale.md)
 - Plan [06: Find and sell](plans/active/06-find-and-sell.md)
@@ -12,7 +11,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 ## Being built
 
-- Ticket [010: a real logo, and the icons for browsers, phones and Google](tickets/in-progress/010-logo.md)
+- Plan [03: Buying](plans/active/03-buying.md)
 
 ## Not started
 
@@ -21,6 +20,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 - Ticket [007: Somebody new finds their way in the admin without asking](tickets/backlog/007-first-hour-in-the-admin.md)
 - Ticket [008: What a file changes, and what an id tells](tickets/backlog/008-what-a-file-changes.md)
 - Ticket [009: A check is not red only because the laptop is busy](tickets/backlog/009-red-only-for-time.md)
+- Ticket [012: What readers saw coming when people buy](tickets/backlog/012-before-buyers-come.md)
 
 ## Done
 
@@ -35,6 +35,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 - Ticket [004: one word from the owner, and the work goes on](tickets/done/004-build-next.md)
 - Ticket [005: the licence, and a front page that explains the repository](tickets/done/005-front-page.md)
 - Ticket [006: Nobody waits without a limit, and the shop always gets an answer](tickets/done/006-long-waits.md)
+- Ticket [010: a real logo, and the icons for browsers, phones and Google](tickets/done/010-logo.md)
 - Ticket [011: the author's name and portfolio, wherever somebody takes the code from](tickets/done/011-the-authors-name.md)
 
 ## Needs

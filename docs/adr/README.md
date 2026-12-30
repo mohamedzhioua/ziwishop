@@ -41,6 +41,9 @@ a test or an answer say **Proposed**.
 | 0031 | [A real browser in the tests](0031-a-real-browser-in-the-tests.md)                       | Accepted |
 | 0032 | [Countries: chosen first, each with its own prices](0032-countries-chosen-first.md)      | Accepted |
 | 0033 | [The owner's yes in a plan](0033-the-yes-in-a-plan.md)                                   | Accepted |
+| 0034 | [From the bag to the order](0034-from-the-bag-to-the-order.md)                           | Accepted |
+| 0035 | [How the list of work is set up](0035-the-list-of-work.md)                               | Accepted |
+| 0036 | [E-mails go out over SMTP](0036-e-mails-over-smtp.md)                                    | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
 [owner decisions](../client-decisions/).

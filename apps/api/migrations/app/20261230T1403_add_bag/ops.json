@@ -1,0 +1,301 @@
+[
+  {
+    "id": "table.bag",
+    "label": "Create table \"bag\"",
+    "summary": "Creates table \"bag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bag\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bag\"",
+        "sql": "CREATE TABLE \"public\".\"bag\" (\n  \"changed_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"country\" text NOT NULL,\n  \"fingerprint\" text NOT NULL,\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bag\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bag\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bag\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.bag_line",
+    "label": "Create table \"bag_line\"",
+    "summary": "Creates table \"bag_line\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bag_line"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bag_line\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bag_line\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bag_line\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bag_line\"",
+        "sql": "CREATE TABLE \"public\".\"bag_line\" (\n  \"added_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"bag_id\" uuid NOT NULL,\n  \"pieces\" int4 NOT NULL,\n  \"variant_id\" uuid NOT NULL,\n  PRIMARY KEY (\"bag_id\", \"variant_id\"),\n  CONSTRAINT \"bag_line_pieces_1155615f\" CHECK (pieces > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bag_line\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bag_line\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bag_line\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.bag.bag_fingerprint_country_key",
+    "label": "Add unique constraint on \"bag\" (fingerprint, country)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "bag_fingerprint_country_key",
+        "table": "bag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"bag_fingerprint_country_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bag_fingerprint_country_key",
+          "public",
+          "\"public\".\"bag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"bag_fingerprint_country_key\" on \"bag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"bag_fingerprint_country_key\"",
+        "sql": "ALTER TABLE \"public\".\"bag\" ADD CONSTRAINT \"bag_fingerprint_country_key\" UNIQUE (\"fingerprint\", \"country\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"bag_fingerprint_country_key\" exists on (fingerprint, country)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "bag_fingerprint_country_key",
+          "public",
+          "\"public\".\"bag\"",
+          "u",
+          "[\"fingerprint\",\"country\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bag_line.bag_line_variant_id_idx_4a7fac73",
+    "label": "Create index \"bag_line_variant_id_idx_4a7fac73\" on \"bag_line\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bag_line_variant_id_idx_4a7fac73",
+        "table": "bag_line"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bag_line_variant_id_idx_4a7fac73\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bag_line_variant_id_idx_4a7fac73\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bag_line_variant_id_idx_4a7fac73\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bag_line_variant_id_idx_4a7fac73\"",
+        "sql": "CREATE INDEX \"bag_line_variant_id_idx_4a7fac73\" ON \"public\".\"bag_line\" (\"variant_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bag_line_variant_id_idx_4a7fac73\" exists on \"bag_line\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bag_line_variant_id_idx_4a7fac73\"",
+          "i",
+          "I",
+          "\"public\".\"bag_line\"",
+          "btree",
+          "[\"variant_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bag_line.bag_line_variant_id_fkey",
+    "label": "Add foreign key \"bag_line_variant_id_fkey\" on \"bag_line\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bag_line_variant_id_fkey",
+        "table": "bag_line"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bag_line_variant_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bag_line_variant_id_fkey",
+          "public",
+          "\"public\".\"bag_line\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bag_line_variant_id_fkey\" on \"bag_line\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bag_line_variant_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bag_line\"\nADD CONSTRAINT \"bag_line_variant_id_fkey\"\nFOREIGN KEY (\"variant_id\")\nREFERENCES \"public\".\"variant\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bag_line_variant_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bag_line_variant_id_fkey",
+          "public",
+          "\"public\".\"bag_line\"",
+          "f",
+          "[\"variant_id\"]",
+          "\"public\".\"variant\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bag_line.bag_line_bag_id_fkey",
+    "label": "Add foreign key \"bag_line_bag_id_fkey\" on \"bag_line\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bag_line_bag_id_fkey",
+        "table": "bag_line"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bag_line_bag_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bag_line_bag_id_fkey",
+          "public",
+          "\"public\".\"bag_line\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bag_line_bag_id_fkey\" on \"bag_line\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bag_line_bag_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bag_line\"\nADD CONSTRAINT \"bag_line_bag_id_fkey\"\nFOREIGN KEY (\"bag_id\")\nREFERENCES \"public\".\"bag\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bag_line_bag_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bag_line_bag_id_fkey",
+          "public",
+          "\"public\".\"bag_line\"",
+          "f",
+          "[\"bag_id\"]",
+          "\"public\".\"bag\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -4,11 +4,11 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 ## Start here
 
-Steps 0 to 2 are built. [Plan 02](plans/done/02-products-and-stock.md), products and stock, comes out as `v0.3.0`. Next:
+`v0.3.0` is released: [products and stock](plans/done/02-products-and-stock.md). Next is
+[plan 03](plans/active/03-buying.md), buying, on the branch `03-buying`. Home delivery comes first.
 
-1. The release, when [the page of releases](https://github.com/mohamedzhioua/ziwishop/releases) does not show it yet, [as the
-   page says](../docs/how-to/release.md). Its text says that no person has tried the admin.
-2. [Plan 03](plans/active/03-buying.md), buying. Home delivery comes first.
+1. Slices 1 to 3b are built, in the API alone: promised pieces, bag, checkout and purchase. The step's test is green.
+2. Then what a country asks for (4), and who buys and where to (5).
 
 ## Done in the last session
 
@@ -25,7 +25,8 @@ Steps 0 to 2 are built. [Plan 02](plans/done/02-products-and-stock.md), products
   made easier.
 - The picture for a shared link of the repository: only the owner can upload it (Settings, Social preview).
 - `docs/` links to pages that only the owner can open. Do these links stay?
-- Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11).
+- Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11),
+  and which brake on cash orders that nobody means ([ticket 012](tickets/backlog/012-before-buyers-come.md)).
 
 ## Careful
 
@@ -55,6 +56,5 @@ Steps 0 to 2 are built. [Plan 02](plans/done/02-products-and-stock.md), products
 - Each page of the admin has a title of its own in the browser.
 - A test that `compose.yaml` and the workflow name the same image of PostgreSQL.
 - Ask before the rarer forms as well: `pnpm dedupe`, `pnpm audit --fix`, `npm ci`, a merge through `gh api`.
-- The lint also refuses a bare sentence in `aria-label`, `alt` and `placeholder`.
-- A note when somebody takes an entry off the list `judges` in `package.json`.
+- The lint also refuses a bare sentence in `aria-label`, `alt` and `placeholder`. A note when an entry leaves `judges`.
 - A run of the tests drops the test databases that a stopped run left behind.

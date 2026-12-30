@@ -64,7 +64,7 @@ const refuse = (status: 400 | 409, ...fields: WrongField[]) =>
   })
 const keep = ({ lines }: AdminStockSetLowLevelsData['body']) => {
   stock = stock.map((line) => ({ ...line, ...lines.find(({ variantId }) => variantId === line.variantId) }))
-  stock = stock.map(({ variantId, pieces, lowLevel }) => ({ variantId, pieces, lowLevel }))
+  stock = stock.map(({ variantId, pieces, promised, lowLevel }) => ({ variantId, pieces, promised, lowLevel }))
   const kept = lines.map(({ variantId }) => stock.find((line) => line.variantId === variantId)!)
   return Response.json({ lines: kept } satisfies StockLines)
 }
@@ -72,8 +72,8 @@ const keep = ({ lines }: AdminStockSetLowLevelsData['body']) => {
 const scrollIntoView = vi.fn()
 beforeEach(() => {
   stock = [
-    { variantId: 'Navy-S', pieces: 5, lowLevel: 2 },
-    { variantId: 'Navy-M', pieces: 1, lowLevel: 1500 },
+    { variantId: 'Navy-S', pieces: 5, promised: 0, lowLevel: 2 },
+    { variantId: 'Navy-M', pieces: 1, promised: 0, lowLevel: 1500 },
   ]
   save.mockImplementation(keep)
   lowStock.mockReturnValue({ page: 1, size: 24, total: 0, variants: [], mainLanguage: 'en' })

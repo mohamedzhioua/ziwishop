@@ -15,7 +15,7 @@ export class AdminLowStockController {
   @ApiOkResponse({
     type: LowStockList,
     description:
-      'Every variant with fewer pieces than its low level, the sold-out ones first. One that is no longer sold, or of a ' +
+      'Every variant with fewer free pieces than its low level, the sold-out ones first. One that is no longer sold, or of a ' +
       'product that is not in the shop, is not on it.',
   })
   list(@Query({ schema: listQuery }) { page, size }: z.infer<typeof listQuery>): Promise<LowStockList> {

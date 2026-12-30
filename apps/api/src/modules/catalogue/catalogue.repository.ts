@@ -177,10 +177,21 @@ export class CatalogueRepository {
       .all()
   }
 
-  /** The names that sizes have in this language alone, by the id of the size. Without one, the shared name holds. */
-  async sizeNamesIn(language: Language): Promise<Map<string, string>> {
-    const rows = await this.database.client.orm.public.SizeText.where({ language }).select('sizeId', 'name').all()
-    return new Map(rows.flatMap(({ sizeId, name }) => (name ? [[sizeId, name] as const] : [])))
+  /** The names that sizes have in each of these languages alone, by the id of the size. Without one, the shared name holds. */
+  async sizeNamesIn<Asked extends Language>(
+    languages: Asked[],
+    tx?: Transaction,
+  ): Promise<Record<Asked, Map<string, string>>> {
+    const { orm } = tx ?? this.database.client
+    const rows = await orm.public.SizeText.where((text) => text.language.in(languages))
+      .select('sizeId', 'language', 'name')
+      .all()
+    const namesIn = (language: Asked) =>
+      new Map(rows.flatMap((row) => (row.language === language && row.name ? [[row.sizeId, row.name] as const] : [])))
+    return Object.fromEntries(languages.map((language) => [language, namesIn(language)])) as Record<
+      Asked,
+      Map<string, string>
+    >
   }
 
   async isTaken(address: string, tx: Transaction): Promise<boolean> {
@@ -376,6 +387,29 @@ export class CatalogueRepository {
     return (await products.aggregate((all) => ({ total: all.count() }))).total
   }
 
+  async idOfVariant(code: string): Promise<string | null> {
+    return (await this.database.client.orm.public.Variant.where({ code }).select('id').first())?.id ?? null
+  }
+
+  /** The products of these variants, with all that belongs to them, in no order. */
+  async productsOf(ids: string[], tx?: Transaction): Promise<WholeProduct[]> {
+    return await this.whole(tx)
+      .where((product) => product.colours.some((colour) => colour.variants.some((variant) => variant.id.in(ids))))
+      .all()
+  }
+
+  /**
+   * What rows that point to these variants take by themselves, but in the order of the ids and without waiting: PostgreSQL
+   * refuses it at once (55P03).
+   */
+  async holdVariants(ids: string[], tx: Transaction): Promise<void> {
+    await tx.orm.public.Variant.where((variant) => variant.id.in(ids))
+      .select('id')
+      .orderBy((variant) => variant.id.asc())
+      .forKeyShare({ nowait: true })
+      .all()
+  }
+
   /** The product that has a colour at this address, and all that belongs to it. */
   async productAt(address: string) {
     // PostgreSQL keeps no zero byte in a text: it answers the question itself with an error.
@@ -384,8 +418,9 @@ export class CatalogueRepository {
     return colour && (await this.whole().where({ id: colour.productId }).first())
   }
 
-  private whole() {
-    return this.database.client.orm.public.Product.select('id', 'isShown', 'firstShownAt', 'sizeGuideId')
+  private whole(tx?: Transaction) {
+    const { orm } = tx ?? this.database.client
+    return orm.public.Product.select('id', 'isShown', 'firstShownAt', 'sizeGuideId')
       .include('texts')
       .include('colours', (colour) =>
         colour

@@ -28,12 +28,16 @@ One word for one thing, in the code, the admin and the docs.
 | Look             | A hand-made set of products worn together ("shop the look").                                                         |
 | Stock place      | A place that holds pieces. One at the start.                                                                         |
 | Stock            | Pieces of a variant at a stock place.                                                                                |
-| Stock line       | One variant at one stock place, with its pieces and its low level.                                                   |
-| Low level        | With fewer pieces than this, a variant sold in the shop stands on the list of low stock.                             |
-| Promised         | Pieces held for a bag being paid or an order not yet sent. Not free to sell.                                         |
+| Stock line       | One variant at one stock place, with its pieces, how many of them are promised, and its low level.                   |
+| Low level        | With fewer free pieces than this, a variant sold in the shop stands on the list of low stock.                        |
+| Promised         | Pieces held for a checkout or an order not yet sent. Not free to sell.                                               |
 | Free             | Stock minus promised: the pieces that can still be bought.                                                           |
 | Stock history    | Every change of stock with its reason.                                                                               |
 | Bag              | What a buyer has chosen before paying. Shops call it cart or basket; we say bag.                                     |
+| Checkout         | Where a bag is paid. It holds the pieces for 15 minutes, until its end.                                              |
+| Holder           | For whom a piece is promised: a bag or an order.                                                                     |
+| Key              | What a purchase is known by: the id of its bag. The same key again buys nothing more.                                |
+| Mark             | A fingerprint of what a buyer saw at the checkout. Another one is refused.                                           |
 | Order            | A bag that was bought. It keeps its own copy of names, prices, tax and address.                                      |
 | Payment state    | Where the money is: waiting, paid, refunded in part, refunded.                                                       |
 | Delivery state   | Where the pieces are: not sent, sent in part, sent, delivered.                                                       |

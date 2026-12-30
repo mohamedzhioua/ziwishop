@@ -3,6 +3,7 @@ import type { Socket } from 'node:net'
 import {
   BadRequestException,
   Catch,
+  ConflictException,
   HttpException,
   Logger,
   ServiceUnavailableException,
@@ -11,6 +12,7 @@ import {
 } from '@nestjs/common'
 import { HttpAdapterHost } from '@nestjs/core'
 import { ApiProperty } from '@nestjs/swagger'
+import { SqlQueryError } from '@prisma/orm-family-sql/errors'
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json'
 
@@ -31,6 +33,7 @@ export const FIELD_CODES = [
   'not-a-picture',
   'not-utf-8',
   'not-enough',
+  'promised',
   'differs',
   'not-valid',
 ] as const
@@ -69,6 +72,14 @@ export class ProblemDetails {
     description: 'Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.',
   })
   fields?: WrongField[]
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    required: false,
+    description: 'Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.',
+  })
+  until?: string
 }
 
 const inWords = (fields: WrongField[]) => fields.map(({ field, code }) => `${field}: ${code}`).join(', ')
@@ -94,6 +105,13 @@ export class BeingSaved extends ServiceUnavailableException {
   }
 }
 
+/** The time of this checkout is over, and until then others have their turn. Nothing was promised. */
+export class CheckoutOver extends ConflictException {
+  constructor(readonly until: Date) {
+    super(`The time of this checkout is over. It can be opened again at ${until.toISOString()}.`)
+  }
+}
+
 /** The one place that decides what a caller may read: the message of a 5xx stays inside. */
 function toProblem(status: number, message: string): ProblemDetails {
   return {
@@ -113,7 +131,43 @@ function problemOf(error: unknown): ProblemDetails {
     return { ...toProblem(400, error.message), type: '/problems/wrong-value', fields: error.fields }
   }
   if (error instanceof BeingSaved) return { ...toProblem(503, ''), type: '/problems/being-saved' }
+  if (error instanceof CheckoutOver) {
+    return { ...toProblem(409, error.message), type: '/problems/checkout-over', until: error.until.toISOString() }
+  }
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
+}
+
+/** What we use of a question of Fastify: the pattern of its route has no value that somebody typed. */
+interface Question {
+  method: string
+  routeOptions: { url?: string }
+}
+
+/**
+ * The classes of errors whose message names a rule, a table or a database, and never a value (tried on 2026-12-30). The
+ * others can repeat one: `invalid input syntax for type uuid: "..."`.
+ */
+const NAMES_NO_VALUE = ['23', '28', '3D', '53']
+
+/**
+ * What the log may hold of an error. PostgreSQL can repeat a whole row in one of its own, and in it the id of a bag, which is
+ * the key of a purchase. That row is its `detail`, which is never written. So of such an error only its code, the names of the
+ * rule, the table and the column, its message when that repeats no value, the route, and the places in the code.
+ */
+function forTheLog(error: unknown, { method, routeOptions }: Question): [message: unknown, places?: string] {
+  const refused = refusalOfDatabase(error)
+  if (!refused) return [error]
+  const { sqlState = '', constraint, table, column, stack = '' } = refused
+  const places = stack.split('\n').filter((line) => /^\s+at /.test(line))
+  const message = NAMES_NO_VALUE.includes(sqlState.slice(0, 2)) && refused.message
+  const facts = [sqlState, constraint, table, column, message].filter(Boolean).join(', ')
+  return [`PostgreSQL refused a statement at ${method} ${routeOptions.url}: ${facts}`, places.join('\n')]
+}
+
+/** When it refuses a transaction only at its end, Prisma puts that error inside one of its own. */
+function refusalOfDatabase(error: unknown): SqlQueryError | undefined {
+  if (SqlQueryError.is(error)) return error
+  return error instanceof Error ? refusalOfDatabase(error.cause) : undefined
 }
 
 @Catch()
@@ -124,10 +178,11 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const problem = problemOf(exception)
-    if (problem.status >= 500) this.logger.error(exception)
+    const http = host.switchToHttp()
+    if (problem.status >= 500) this.logger.error(...forTheLog(exception, http.getRequest<Question>()))
 
     const { httpAdapter } = this.adapterHost
-    const response: unknown = host.switchToHttp().getResponse()
+    const response: unknown = http.getResponse()
     httpAdapter.setHeader(response, 'Content-Type', PROBLEM_CONTENT_TYPE)
     httpAdapter.reply(response, problem, problem.status)
   }

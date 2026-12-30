@@ -1,0 +1,52 @@
+# Order
+
+## Purpose
+
+Owns the orders: each is a bag that was bought, with its own copy of what was bought, and the history of what happened to it.
+
+## What others may use
+
+- `./order.module.ts`: the module, for `imports`.
+- `./order.service.ts`: `place` makes the order of a bag, or finds the one that was made of it, in the transaction of the
+  caller. `Purchase` is what it needs for that. `UnknownKey` is the refusal of a key that this browser has not.
+- `./answers.ts`: `Order`, what a buyer reads of an order, as the contract shows it.
+
+## Rules for this part
+
+- [From the bag to the order](../../../../../docs/architecture/bag-and-order.md) has the steps of a purchase, and part 7 of
+  [orders and stock](../../../../../docs/architecture/order-and-stock.md) the order in which it takes everything.
+- **A bag is bought once.** The order keeps the key, which is the id of its bag, and the fingerprint of its cookie. Only both
+  together find it again. The bag is gone with the same transaction, so whoever finds no bag looks for the order. A key of
+  somebody else is told the same as one that nobody has.
+- **All of it is asked with the `tx` of the caller,** on one connection. A look for the order before the save would need a
+  second one, and 50 who buy at once have ten.
+- **The mark is worked out again by `bag`,** at the one place that also makes it for the checkout. Another one is refused
+  before anything is written, and so is an empty bag.
+- **The order row comes before the promise,** because the promise is made to its id. Lines, history and payment come after it.
+  When a piece is not free, `place` throws, and the row is gone as well.
+- **An order answers from its own copy alone.** No price, no name and no tax rate of today goes into an old order.
+- **Names are kept twice:** in the language of the purchase for the buyer, and in the main one for staff (`staffName` and so
+  on). They are the same when somebody buys in the main language. `bag` brings both from one reading: every buyer who comes
+  too late has done all of it before they hear so.
+- **A sum of pieces does not fit where a price fits.** Ten pieces at the highest price are 21,474,836,470. So `discount`, `tax`
+  and the amount of a payment are `bigint` columns, read as a number. The largest order, 30 such pieces, is far below what a
+  number in JSON holds exactly.
+- `tax.ts` works out the tax that is in the price of a line, once, when the order is made.
+- `number.ts` makes the number for people. When chance gives one that is taken, `save()` does the purchase again with another.
+- It knows no way to pay. `payment` says whether the order needs a call.
+- The two states, `confirmedAt`, `cancelledAt` and the other events of the history are written by nobody yet. Staff change an
+  order from slice 14 of plan 03 on, and that slice brings no table.
+- The code gives every moment. None comes from the clock of the database.
+
+## Check
+
+`pnpm --filter @ziwishop/api exec vitest run order.test R3 R5`
+
+## What can fail
+
+- **`changed` at `/seen`**: the bag or a price is not what the buyer saw. Open the checkout again, and show it.
+- **`not-enough` at `/lines/0/pieces`**: somebody else has that piece by now. The line is that of the bag.
+- **`unknown` at `/lines/0/code`**: it is not sold in this country any more.
+- **`unknown` at `/key`**: this browser has no such bag and no such order.
+- **`/problems/being-saved` (503)**: a save or a file holds a variant of the bag, or the purchase waited 4 seconds. Nothing
+  was kept. The same key can be sent again.

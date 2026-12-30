@@ -25,8 +25,12 @@ Later the same day, after seeing the first drawing:
 
 ## Where it stands
 
-Drawn, and built into both fronts. The W stays as it was. The Z and the two I were drawn again, in four versions. The one in the shop is the recommended one, and
-the owner can still take another. Google shows the icon only when the shop is online, and decides that by itself.
+Drawn, and built into both fronts. The W stays as it was. The Z and the two I were drawn again, in four versions. The owner chose the recommended one,
+"the cut": "go with the recomended". Google shows the icon only when the shop is online, and decides that by itself.
 Not made: a picture for a shared link of the shop. Nobody asked for it.
 
 ## Proof
+
+`node --test test/shell.test.mjs` in `apps/storefront` on 2026-12-30, `fail 0`: "every kind of page names the icons for
+browsers, search engines and phones, and each is there", "/favicon.ico, which browsers ask for unasked, holds the three small
+sizes" and "the admin has the same icon and names the author". All were red before. Released with `v0.3.0`.

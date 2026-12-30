@@ -79,7 +79,7 @@ there `colour` is empty too. Such a row names no variant, only its product and i
   word belong together. Beside a known code a word means what is there, so a file with new products can come again. A new
   product or a new colour of which no row has a code is refused: the same file would make it a second time.
 - **Pieces change only through `pieces_new`,** and only while `pieces` is still right. When some were sold since then, the
-  row is named and nothing is saved. A number that is there already is no change, whatever stands in `pieces`.
+  row is named and nothing is saved. The same happens when more pieces than the new number are promised to buyers (`promised`). A number that is there already is no change, whatever stands in `pieces`.
 - **Prices have no such guard:** an old file brings its old prices back. The first press counts such a product as changed,
   also when somebody saved the new price while it was looking.
 - When no answer comes, nobody knows whether it was saved. Look at the file again: when it changes nothing, it was.

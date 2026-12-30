@@ -1,0 +1,81 @@
+# Who may do what
+
+This page says how the API knows who is asking, and what that person may do. Three kinds of people ask it: a buyer without an
+account, somebody who follows an order, and staff. **Step 3** marks what [plan 03](../../work/plans/active/03-buying.md)
+builds, **step 7** what plan 07 builds. **Today** the API finds a bag, its checkout and its purchase by its cookie. Nobody
+else is asked who they are, and nothing of ZIWI is online.
+
+## 1. In one table
+
+| Who asks             | How the API knows them                               | What they may do                                    | Step  |
+| -------------------- | ---------------------------------------------------- | --------------------------------------------------- | ----- |
+| Anybody              | It does not                                          | Read what is in the shop                            | 1     |
+| A buyer with a bag   | By a cookie that only their browser has              | Read and change this bag. Open the checkout, buy it | today |
+| Who follows an order | By its number and the e-mail address of the purchase | Read this one order                                 | 3     |
+| Staff                | By signing in, with a second code                    | What their role allows (question Q13)               | 7     |
+| The payment company  | By the signature of its message                      | Say that an order is paid                           | 4     |
+
+There are no accounts for buyers in version 1 ([owner decision 0007](../client-decisions/0007-what-was-recommended.md)).
+
+## 2. A buyer and their bag (today)
+
+- The first piece that goes into a bag brings a cookie: 32 random bytes. The database keeps only the SHA-256 of it,
+  so whoever reads a copy of the database cannot open a bag ([decision 0034](../adr/0034-from-the-bag-to-the-order.md)).
+- It is `HttpOnly`, so no script reads it, and `SameSite=Lax`, so the page of another site cannot send it with a change.
+- **When `SHOP_URL`, the address of the shop, begins with `https`,** it is `Secure` and its name is `__Host-bag`, with the path
+  `/`. A browser takes that name from the shop's own address only. So a sister address, such as `news.shop.example`, cannot
+  put a bag of its own under a buyer, and a cookie `bag` is not read. With `http` it is `bag`, with the path `/api/shop`.
+- It lasts 30 days from the last change. It says nothing about a person, and it is not used for anything else.
+- Routes that change something take JSON only, but for pictures and a file. The checkout has no body and is a `PUT`: no form
+  can send one, and a script of another site has to ask first. What a form on another page can send is refused
+  with 415 for the whole API, in `create-app.ts`.
+- A code that is not in the shop, or not yet, gets the same answer as one that nobody has.
+- The checkout gives out the key of the purchase: the id of the bag. It stands in that one answer, and in no address and no
+  log. It counts only together with this cookie. The order keeps its fingerprint, so a second press gets the number
+  only in the browser of the first one.
+- A question without this cookie gets an empty bag, and the database is not asked.
+- Every answer about a bag, a checkout or an order says `no-store`: no browser and nothing in between keeps it.
+
+## 3. Who follows an order (step 3)
+
+```mermaid
+sequenceDiagram
+  actor buyer as Buyer
+  participant front as Shop front
+  participant api as API
+  buyer->>front: The number and the e-mail address
+  front->>api: Both, in the body
+  alt both belong to one order
+    api-->>front: The order: its lines, its costs, how it stands
+  else one of them is wrong
+    api-->>front: 404, the same for both
+  else the sixth wrong try for this number in 15 minutes
+    api-->>front: 429, with the time to wait
+  end
+```
+
+- **The answer never says which of the two was wrong,** and a number that nobody has is counted like any other.
+- **Both travel in the body,** so neither stands in a link, in the history of a browser or in the log of a server. The
+  e-mail links to the page and names the number in its text.
+- **The count is kept in the memory of the API,** for the newest 10,000 numbers. It is one program, so that is enough, and a
+  new start forgets it. Who knows a number can so keep its buyer out for 15 minutes; the e-mail has the order as well. How
+  often one visitor may ask at all is limited by nginx in step 7, because only nginx knows who asks.
+- Right after a purchase the page shows the number and what was bought, from the answer. Loaded again, it asks for the
+  address.
+
+## 4. Staff (step 7)
+
+- **In step 3 nothing protects the routes under `/api/admin/`.** They now show names, addresses and phone numbers. So until
+  step 7 the admin and these routes stay on one machine, and only orders that somebody made up go in.
+- Plan 07 closes everything outside `/api/shop/`, except the two health routes, in one place ([decision
+  0024](../adr/0024-rules-of-the-contract.md)). A new route of staff therefore begins with `/api/admin/`.
+- Every history keeps an empty place for who did it. Step 7 fills it from then on. The lines from before stay empty.
+- Which tool signs people in is tested in plan 07 ([decision 0010](../adr/0010-sign-in.md), proposed). Plan 03 adds none.
+
+## 5. What no log and no test may hold
+
+A name, an address, an e-mail address, a phone number, the cookie of a bag, the key of a purchase, `MAIL_URL`. A log names
+an order by its id. **An error can carry them too:** PostgreSQL may repeat a whole row, and a mail server an address. So of
+such an error only its kind goes into the log or onto the list of work, with the name of the rule and the place in the code.
+The message of PostgreSQL goes with it only for the kinds that repeat no value (`problem-details.ts`). Tests use people who do
+not exist, and addresses that end in `.example`.

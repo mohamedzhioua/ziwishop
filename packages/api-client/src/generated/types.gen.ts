@@ -16,16 +16,6 @@ export type HealthReady = {
   status: 'ok'
 }
 
-/**
- * The language whose text must always be there.
- */
-export type Language = 'ar' | 'fr' | 'en'
-
-/**
- * `sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither.
- */
-export type ProductLabel = 'sold-out' | 'new'
-
 export type ShopPicture = {
   /**
    * Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`.
@@ -52,6 +42,93 @@ export type Money = {
    */
   currency: string
 }
+
+/**
+ * Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought. What this bag has promised in its own checkout is free for it.
+ */
+export type BagProblem = 'not-sold' | 'sold-out' | 'not-enough'
+
+export type BagLine = {
+  /**
+   * The code of the variant. A bag has one line for it.
+   */
+  code: string
+  name: string
+  colour: string
+  size: string
+  /**
+   * The address of its colour. Null: the shop of this country does not show it any more.
+   */
+  address: string | null
+  /**
+   * The first one of its colour.
+   */
+  picture: ShopPicture | null
+  /**
+   * From 1 to 10.
+   */
+  pieces: number
+  /**
+   * Of one piece, now. Null: it is not sold here any more.
+   */
+  price: Money | null
+  /**
+   * Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought. What this bag has promised in its own checkout is free for it.
+   */
+  problem: BagProblem | null
+}
+
+/**
+ * The language whose text must always be there.
+ */
+export type Language = 'ar' | 'fr' | 'en'
+
+export type Bag = {
+  /**
+   * In the order in which they were put in.
+   */
+  lines: Array<BagLine>
+  /**
+   * All pieces of the lines without a problem.
+   */
+  pieces: number
+  /**
+   * What those pieces cost together, without the delivery.
+   */
+  subtotal: Money
+  /**
+   * The language whose text must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The paths of the texts that are missing in the language asked for. They came from the main language.
+   */
+  inMainLanguage: Array<string>
+}
+
+export type Checkout = {
+  /**
+   * The key of the purchase. It counts only together with the cookie of this bag. Put it into no address.
+   */
+  key: string
+  /**
+   * The mark of what the buyer sees: each variant with its number and its price, and the total. The purchase sends it back.
+   */
+  seen: string
+  /**
+   * Until then every piece is held for this bag. It is the same one however often the checkout is opened. A change of the bag gives the pieces up, and the next opening holds them until this same end.
+   */
+  ends: string
+  /**
+   * What is held, with the prices that the mark stands for.
+   */
+  bag: Bag
+}
+
+/**
+ * `sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither.
+ */
+export type ProductLabel = 'sold-out' | 'new'
 
 export type PricedColour = {
   address: string
@@ -551,7 +628,11 @@ export type StockLine = {
    */
   pieces: number
   /**
-   * With fewer pieces than this, the variant is low. 0: it never is.
+   * How many of these pieces are promised to a checkout or an order. The others are free.
+   */
+  promised: number
+  /**
+   * With fewer free pieces than this, the variant is low. 0: it never is.
    */
   lowLevel: number
 }
@@ -614,6 +695,7 @@ export type FieldCode =
   | 'not-a-picture'
   | 'not-utf-8'
   | 'not-enough'
+  | 'promised'
   | 'differs'
   | 'not-valid'
 
@@ -833,7 +915,11 @@ export type LowStockVariant = {
    */
   pieces: number
   /**
-   * With fewer pieces than this, the variant is low. 0: it never is.
+   * How many of these pieces are promised to a checkout or an order. The others are free.
+   */
+  promised: number
+  /**
+   * With fewer free pieces than this, the variant is low. 0: it never is.
    */
   lowLevel: number
   productId: string
@@ -864,7 +950,7 @@ export type LowStockList = {
    */
   mainLanguage: Language
   /**
-   * The fewest pieces first.
+   * The fewest free pieces first.
    */
   variants: Array<LowStockVariant>
 }
@@ -939,6 +1025,32 @@ export type ShopFrame = {
   inMainLanguage: Array<string>
 }
 
+export type OrderLine = {
+  name: string
+  colour: string
+  size: string
+  pieces: number
+  /**
+   * Of one piece.
+   */
+  price: Money
+}
+
+export type Order = {
+  /**
+   * The number for people.
+   */
+  number: string
+  /**
+   * What was bought, in the order of the bag, with the names and prices of that moment, in the language of the purchase.
+   */
+  lines: Array<OrderLine>
+  /**
+   * What all of it costs. It can be more than any price.
+   */
+  total: Money
+}
+
 export type StockLines = {
   lines: Array<StockLine>
 }
@@ -983,6 +1095,10 @@ export type ProblemDetails = {
    * Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.
    */
   fields?: Array<WrongField>
+  /**
+   * Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.
+   */
+  until?: string
 }
 
 export type HealthLiveData = {
@@ -1034,6 +1150,124 @@ export type HealthReadyResponses = {
 }
 
 export type HealthReadyResponse = HealthReadyResponses[keyof HealthReadyResponses]
+
+export type ShopBagOneData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/bag'
+}
+
+export type ShopBagOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopBagOneError = ShopBagOneErrors[keyof ShopBagOneErrors]
+
+export type ShopBagOneResponses = {
+  /**
+   * The bag of this browser in this country, with the prices of now. Empty when it has none.
+   */
+  200: Bag
+}
+
+export type ShopBagOneResponse = ShopBagOneResponses[keyof ShopBagOneResponses]
+
+export type ShopBagAddData = {
+  body: {
+    code: string
+    pieces: number
+  }
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/bag/lines'
+}
+
+export type ShopBagAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopBagAddError = ShopBagAddErrors[keyof ShopBagAddErrors]
+
+export type ShopBagAddResponses = {
+  /**
+   * The bag with so many more pieces of this variant. A second time adds them once more: after a 500, or no answer, they may be in the bag, so read it before you add again. The first piece makes the bag, and brings its cookie. It is refused (409) at `/code` alone when no variant that is sold in this country has this code. Otherwise at `/pieces` when fewer are free (`not-enough`) or it would have more than 10 of them (`too-large`), and at the empty field when the bag would have more than 30 pieces. Those that cannot be bought any more count there too.
+   */
+  200: Bag
+}
+
+export type ShopBagAddResponse = ShopBagAddResponses[keyof ShopBagAddResponses]
+
+export type ShopBagSetData = {
+  body: {
+    code: string
+    pieces: number
+  }
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/bag/lines'
+}
+
+export type ShopBagSetErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopBagSetError = ShopBagSetErrors[keyof ShopBagSetErrors]
+
+export type ShopBagSetResponses = {
+  /**
+   * The bag with exactly so many pieces of this variant. 0 takes it out, and one that is not in the bag changes nothing. More than before are refused as when they are added. Fewer are not, also of a variant that is not sold any more.
+   */
+  200: Bag
+}
+
+export type ShopBagSetResponse = ShopBagSetResponses[keyof ShopBagSetResponses]
+
+export type ShopBagCheckoutData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/bag/checkout'
+}
+
+export type ShopBagCheckoutErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopBagCheckoutError = ShopBagCheckoutErrors[keyof ShopBagCheckoutErrors]
+
+export type ShopBagCheckoutResponses = {
+  /**
+   * All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused (409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` (`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when.
+   */
+  200: Checkout
+}
+
+export type ShopBagCheckoutResponse = ShopBagCheckoutResponses[keyof ShopBagCheckoutResponses]
 
 export type ShopProductsListData = {
   body?: never
@@ -2092,7 +2326,7 @@ export type AdminLowStockListError = AdminLowStockListErrors[keyof AdminLowStock
 
 export type AdminLowStockListResponses = {
   /**
-   * Every variant with fewer pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.
+   * Every variant with fewer free pieces than its low level, the sold-out ones first. One that is no longer sold, or of a product that is not in the shop, is not on it.
    */
   200: LowStockList
 }
@@ -2186,6 +2420,38 @@ export type ShopFrameOneResponses = {
 
 export type ShopFrameOneResponse = ShopFrameOneResponses[keyof ShopFrameOneResponses]
 
+export type ShopOrdersBuyData = {
+  body: {
+    key: string
+    seen: string
+    wayToPay: 'cash'
+  }
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/orders'
+}
+
+export type ShopOrdersBuyErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopOrdersBuyError = ShopOrdersBuyErrors[keyof ShopOrdersBuyErrors]
+
+export type ShopOrdersBuyResponses = {
+  /**
+   * The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag or a price is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.
+   */
+  200: Order
+}
+
+export type ShopOrdersBuyResponse = ShopOrdersBuyResponses[keyof ShopOrdersBuyResponses]
+
 export type AdminStockChangeData = {
   body:
     | {
@@ -2219,7 +2485,7 @@ export type AdminStockChangeError = AdminStockChangeErrors[keyof AdminStockChang
 
 export type AdminStockChangeResponses = {
   /**
-   * The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`).
+   * The variants that were sent, with the pieces that are there now. `received` and `damaged` say how many came or went. `counted` says how many there are, and how many were on the screen (`seen`). A promised piece cannot be damaged, and no count goes below the promised ones.
    */
   200: StockLines
 }

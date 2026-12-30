@@ -14,6 +14,7 @@ describe('loadConfig', () => {
       PORT: 3001,
       CORS_ORIGINS: [],
       DATABASE_URL: 'postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi',
+      SHOP_URL: 'http://localhost:3000',
       PICTURES_DIR: path.join(app, 'pictures'),
     })
   })
@@ -34,6 +35,13 @@ describe('loadConfig', () => {
     'refuses CORS_ORIGINS=%j',
     (CORS_ORIGINS) => {
       expect(() => loadConfig({ CORS_ORIGINS })).toThrow(/\bCORS_ORIGINS\b/)
+    },
+  )
+
+  it.each(['', 'shop.example', 'https://shop.example/', 'https://shop.example/tn', '*'])(
+    'refuses SHOP_URL=%j',
+    (SHOP_URL) => {
+      expect(() => loadConfig({ SHOP_URL })).toThrow(/\bSHOP_URL\b/)
     },
   )
 

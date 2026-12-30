@@ -1,0 +1,103 @@
+# From the bag to the order
+
+This page says how somebody buys, and how an order moves on after that. [Orders and stock](order-and-stock.md), part 7, says
+who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
+buyer.
+
+**Today** the API has part 1, without the delivery, the address and the e-mail, and without the last order after a reload. It
+has what part 2 says of the lines. One can pay in cash, in Tunisia. No page shows it yet, and nobody changes an order.
+**Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
+[Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+
+## 1. The way of a purchase (step 3)
+
+| What the buyer does     | What the API does                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Puts a size in the bag  | Asks whether it is sold in this country and so many are free. A bag has at most 10 pieces of a variant, 30 in all |
+| Looks at the bag        | Works out each price, the delivery and the total of now. Names each line that cannot be bought any more           |
+| Opens the checkout      | Promises all pieces, or names the lines that it cannot. Gives out the key, the mark and the end                   |
+| Presses "Order and pay" | Writes the order, in one transaction (below)                                                                      |
+| Presses it twice        | Finds the order of this key, and gives the same number                                                            |
+| Loses the answer        | Presses again with the same key. After a reload the empty bag names the order of the last day                     |
+
+**The key** is the id of the bag. A bag is bought once. The key counts only together with the cookie of that bag, and the
+order keeps the fingerprint of that cookie. So a key alone tells nobody a number.
+
+**The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total, and
+the return rule. Today it has no delivery and no return rule: they come with the row of each country in `pricing`. The
+purchase sends it back as `seen`, as the file with products does. When it is another one by now, because a second tab changed
+the bag or staff changed a price, the answer is `changed`, nothing is written, and the page shows what is so now.
+
+**The purchase, step by step.** The module `payment` begins it, because it alone knows the way to pay.
+
+1. Take the bag of this key and this cookie. A second click waits here.
+2. When it is gone, it was bought: the order with this key and this cookie is the answer. No such order: `/key`, `unknown`.
+3. Take the variants. Is each still for sale here, with a price? Is the mark still the same? If not, nothing is written.
+4. Write the order, and take the stock lines. It takes over what the bag holds, and promises what is missing: or `not-enough`,
+   with the line.
+5. Write its lines, its address, the first line of its history and the payment. Put its e-mail on the list of work. Take the
+   bag away.
+
+All of it is asked on one connection, that of the save. A look for the order before it would need a second one.
+
+**A buyer who comes too late** gets 409, never a 500: the fields say whether a piece is gone, or whether something has
+changed.
+
+## 2. What an order keeps (step 3)
+
+- **The language of the purchase.** The e-mails and the page of the order use it.
+- **Names of product, colour and size in two languages:** that of the purchase, for the buyer, and the main one, for staff.
+- **Price, tax rate, tax and discount of each line,** the delivery with its tax, and the days and the fee of a return.
+- **The country of its bag.** The parcel goes to an address in that country, so nobody types a country.
+- **Whether it needs a call.** `payment` says yes or no when it hands the order over: yes for cash. `order` knows no way to
+  pay ([decision 0012](../adr/0012-payments.md)), and asks for nothing more.
+
+**The number of an order** has eight signs, such as `K7MP-3XQ9`: digits and capital letters, without vowels and without
+those that look alike (no B, G, L, S, Z, 0 or 1). It is made by chance, so nobody reads from it how much we sell. Capitals and
+the small line do not matter when somebody types it.
+
+**The tax of a line** is worked out once, from what is paid for the line: the price times the pieces, less the discount. Of
+that amount `a` with a rate of `r` percent, tax is `a × r / (100 + r)`, rounded to a whole coin, half a coin up. The
+delivery is worked out in the same way.
+
+## 3. The states of an order (step 3)
+
+An order has two states that never move each other (need R6), a third one from step 5 on, and two moments: when it was
+confirmed by phone, and when it was cancelled. "-" means: stays as it is.
+
+| What happens                   | Only when                                           | Payment            | Delivery       | Its pieces | Step |
+| ------------------------------ | --------------------------------------------------- | ------------------ | -------------- | ---------- | ---- |
+| A buyer orders                 | The pieces are free for this buyer                  | waiting            | not sent       | promised   | 3    |
+| Staff confirm it by phone      | It needs a call, has had none, and is not cancelled | -                  | -              | -          | 3    |
+| The money came, in cash        | Payment is waiting, and it is not cancelled         | paid               | -              | -          | 3    |
+| "The money came" was a mistake | It was paid in cash                                 | waiting            | -              | -          | 3    |
+| Staff cancel it                | Not sent, not paid, not cancelled                   | -                  | -              | free       | 3    |
+| The company says "paid"        | The message is genuine and new                      | paid               | -              | -          | 4    |
+| Money goes back                | Not more than was paid                              | refunded (in part) | -              | -          | 4    |
+| A parcel leaves                | Confirmed or paid, and not cancelled                | -                  | sent (in part) | gone       | 5    |
+| It arrives                     | It was sent                                         | -                  | delivered      | -          | 5    |
+| Nobody accepts it              | It was sent                                         | -                  | came back      | -          | 5    |
+
+- **Each is one statement with its condition,** and writes one line of the order's history in the same transaction. When two
+  people press at once, the second changes nothing and is told `changed`.
+- **What staff read is worked out,** and not kept. "To confirm": it needs a call and had none. "To send": it is confirmed or
+  paid, and not sent. Neither holds a cancelled one. The tabs of the list come from this.
+- **"The money came"** and its way back are in `payment`, which tells `order`. Both leave a line in the history. So a slip
+  of the finger holds no piece for ever: staff take it back, and then they can cancel.
+- **A cancelled order stays,** with its number and its reason. One that is really paid can be cancelled from step 4 on, when
+  money can go back.
+- **Nobody confirms a cash order?** Staff cancel it (owner decision 0007). No clock does that: the list says how long each
+  one waits, the oldest first, and its pieces stay promised until then.
+
+## 4. A parcel that nobody accepted (step 5)
+
+It is not a return: nobody asked for one, there is no fee, and for cash there is no money to give back. The delivery state
+becomes "came back". Staff look at each piece. One that can be sold again goes into the stock with the reason `returned`.
+For a spoiled one nothing is written: the stock went down when the parcel left. Then staff cancel the order, the one time
+that one can be cancelled after it was sent.
+
+## 5. A customer (step 3)
+
+A customer is read from the orders with the same e-mail address, whatever its capitals. There is no table for them, because
+nobody has an account. Name and phone number are those of the newest order. Their page is found by the id of one of their
+orders, so no e-mail address stands in a link or in a log.

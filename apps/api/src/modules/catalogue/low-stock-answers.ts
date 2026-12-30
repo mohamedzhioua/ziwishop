@@ -34,6 +34,6 @@ export class LowStockList {
   @ApiProperty({ enum: LANGUAGES, enumName: 'Language', description: 'The language whose name must always be there.' })
   mainLanguage!: Language
 
-  @ApiProperty({ type: [LowStockVariant], description: 'The fewest pieces first.' })
+  @ApiProperty({ type: [LowStockVariant], description: 'The fewest free pieces first.' })
   variants!: LowStockVariant[]
 }

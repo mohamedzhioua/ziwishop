@@ -328,19 +328,22 @@ model StockPlace {
   @@map("stock_place")
 }
 
-// Written together with its variant. `pieces` changes only together with a line of the history, in one statement. The
-// variant belongs to catalogue: stock knows its id and never reads its table.
+// Written together with its variant. `pieces` changes only together with a line of the history, in one statement, and
+// `promised` only together with the rows of `PromisedPieces`. The variant belongs to catalogue: stock knows its id and never
+// reads its table.
 model Stock {
   id        Uuid       @id @default(sql`uuidv7()`)
   variantId Uuid       @map("variant_id")
   placeId   Uuid       @map("place_id")
   pieces    Int        @default(0)
+  promised  Int        @default(0)
   lowLevel  Int        @default(2) @map("low_level")
   variant   Variant    @relation(fields: [variantId], references: [id], index: false)
   place     StockPlace @relation(fields: [placeId], references: [id])
 
   @@unique([variantId, placeId])
   @@check(expression: sql`pieces >= 0`, name: "stock_pieces")
+  @@check(expression: sql`promised BETWEEN 0 AND pieces`, name: "stock_promised")
   @@check(expression: sql`low_level >= 0`, name: "stock_low_level")
   @@map("stock")
 }
@@ -369,4 +372,166 @@ model StockHistory {
   @@index([variantId, sort(id, Desc)])
   @@check(expression: sql`change <> 0`, name: "stock_history_change")
   @@map("stock_history")
+}
+
+// Pieces that are held for somebody: `holder` is the id of a bag or of an order, and stock never reads their tables. After
+// `until` the job takes the row away. An order's row has none, so it stays until somebody gives it up.
+model PromisedPieces {
+  holder    Uuid
+  variantId Uuid      @map("variant_id")
+  placeId   Uuid      @map("place_id")
+  pieces    Int
+  until     DateTime?
+  stock     Stock     @relation(fields: [variantId, placeId], references: [variantId, placeId])
+
+  @@id([holder, variantId, placeId])
+  @@check(expression: sql`pieces > 0`, name: "promised_pieces_pieces")
+  @@map("promised_pieces")
+}
+
+// ---- Module bag ----
+
+// What one browser has chosen in one country. `fingerprint` is the SHA-256 of its cookie: the cookie itself is nowhere here
+// (docs/adr/0034). `changedAt` is the last change of any line: 30 days after it a bag may go. `checkoutEnds` is the end of the
+// promises of its checkout. It stays when they are given up, so that nobody gets new minutes. Empty: it was never opened.
+model Bag {
+  id           Uuid      @id @default(sql`uuidv7()`)
+  fingerprint  String
+  country      String
+  changedAt    DateTime  @default(now()) @map("changed_at")
+  checkoutEnds DateTime? @map("checkout_ends")
+  lines        BagLine[]
+
+  @@unique([fingerprint, country])
+  @@map("bag")
+}
+
+// `addedAt` sorts the lines: a changed number moves none. The variant belongs to catalogue: bag knows its id and never reads
+// its table. The lines go together with their bag.
+model BagLine {
+  bagId     Uuid     @map("bag_id")
+  variantId Uuid     @map("variant_id")
+  pieces    Int
+  addedAt   DateTime @default(now()) @map("added_at")
+  bag       Bag      @relation(fields: [bagId], references: [id], onDelete: Cascade, index: false)
+  variant   Variant  @relation(fields: [variantId], references: [id])
+
+  @@id([bagId, variantId])
+  @@check(expression: sql`pieces > 0`, name: "bag_line_pieces")
+  @@map("bag_line")
+}
+
+// ---- Module order ----
+
+enum PaymentState {
+  @@type("pg/text@1")
+
+  waiting = "waiting"
+  paid    = "paid"
+}
+
+enum DeliveryState {
+  @@type("pg/text@1")
+
+  notSent = "not-sent"
+}
+
+// A bag that was bought. `key` is the id that the bag had, and `fingerprint` that of its cookie: whoever sends both again gets
+// this order, and nobody else does (docs/adr/0034). The bag itself is gone, so `key` points to nothing. `number` is the one
+// for people. `needsCall` says that somebody has to confirm it by phone. The two states never move each other. The code gives
+// every moment here, so that one clock judges them all.
+model Order {
+  id            Uuid           @id @default(sql`uuidv7()`)
+  key           Uuid           @unique
+  fingerprint   String
+  number        String         @unique
+  country       String
+  language      String
+  currency      String
+  needsCall     Boolean        @map("needs_call")
+  paymentState  PaymentState   @default(waiting) @map("payment_state")
+  deliveryState DeliveryState  @default(notSent) @map("delivery_state")
+  orderedAt     DateTime       @map("ordered_at")
+  confirmedAt   DateTime?      @map("confirmed_at")
+  cancelledAt   DateTime?      @map("cancelled_at")
+  lines         OrderLine[]
+  history       OrderHistory[]
+  payments      Payment[]
+
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "order_currency")
+  @@map("order")
+}
+
+// Its own copy of what was bought, and nothing changes it. `place` is where the line stood in the bag. The names are there
+// twice: in the language of the purchase for the buyer, and in the main one for staff. `price` is that of one piece, with its
+// tax. `discount` and `tax` are those of all pieces of the line, so they can be larger than any price. The variant belongs to
+// catalogue: order knows its id and never reads its table.
+model OrderLine {
+  orderId     Uuid    @map("order_id")
+  variantId   Uuid    @map("variant_id")
+  place       Int
+  name        String
+  colour      String
+  size        String
+  staffName   String  @map("staff_name")
+  staffColour String  @map("staff_colour")
+  staffSize   String  @map("staff_size")
+  pieces      Int
+  price       Int
+  discount    BigInt(as: number) @default(0)
+  taxRate     Int     @map("tax_rate")
+  tax         BigInt(as: number)
+  order       Order   @relation(fields: [orderId], references: [id], index: false)
+  variant     Variant @relation(fields: [variantId], references: [id])
+
+  @@id([orderId, variantId])
+  @@check(expression: sql`pieces > 0`, name: "order_line_pieces")
+  @@map("order_line")
+}
+
+enum OrderEvent {
+  @@type("pg/text@1")
+
+  ordered   = "ordered"
+  confirmed = "confirmed"
+  paid      = "paid"
+  notPaid   = "not-paid"
+  cancelled = "cancelled"
+}
+
+// What happened to an order. A line is never changed or taken away. The larger id is the later one. `who` is empty until staff
+// can sign in, and stays empty where a buyer did it.
+model OrderHistory {
+  id      Uuid       @id @default(sql`uuidv7()`)
+  orderId Uuid       @map("order_id")
+  event   OrderEvent
+  moment  DateTime
+  who     Uuid?
+  order   Order      @relation(fields: [orderId], references: [id], index: false)
+
+  @@index([orderId, sort(id, Desc)])
+  @@map("order_history")
+}
+
+// ---- Module payment ----
+
+enum WayToPay {
+  @@type("pg/text@1")
+
+  cash = "cash"
+}
+
+// What is to be paid for an order, in which way, and how it stands. The order belongs to the module `order`: payment knows its
+// id and never reads its table.
+model Payment {
+  id       Uuid         @id @default(sql`uuidv7()`)
+  orderId  Uuid         @map("order_id")
+  way      WayToPay
+  amount   BigInt(as: number)
+  currency String
+  state    PaymentState @default(waiting)
+  order    Order        @relation(fields: [orderId], references: [id])
+
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "payment_currency")
+  @@map("payment")
 }

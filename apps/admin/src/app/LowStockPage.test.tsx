@@ -23,6 +23,7 @@ const variant = (size: string, pieces: number, lowLevel: number): LowStockVarian
   size,
   code: `KFT-${size}`,
   pieces,
+  promised: 0,
   lowLevel,
 })
 
