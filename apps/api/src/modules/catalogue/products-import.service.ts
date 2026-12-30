@@ -26,6 +26,12 @@ import { withoutCapitals } from './size-names.js'
 /** So many products are read with one question. A save of one refuses it when somebody has changed it since then. */
 const AT_ONCE = 50
 
+/**
+ * It outlasts a form that waits for something else and holds its product meanwhile: a minute of work would be lost for one
+ * save. All of it takes a little more than the minute that the admin waits, so nobody waits any more when it is given up.
+ */
+const LIMITS = { waits: 10_000, takes: 65_000 }
+
 const GONE = 'Whoever sent this file has gone.'
 
 /** Ends a transaction of which nothing may stay, and carries what it found out. */
@@ -54,9 +60,10 @@ export class ProductsImportService {
     return await this.alone(async () => {
       const file = readCsv(bytes)
       try {
-        return await this.database.save('', async (tx) => {
+        const look = async (tx: Transaction) => {
           throw new GivenUp(await this.write(file, bytes, isAwaited, tx))
-        })
+        }
+        return await this.database.save('', look, 'ReadCommitted', LIMITS)
       } catch (error) {
         if (error instanceof GivenUp) return error.found
         throw error
@@ -72,12 +79,13 @@ export class ProductsImportService {
   async save(bytes: Buffer, seen: string, isAwaited: () => boolean): Promise<ProductsImport> {
     return await this.alone(async () => {
       const file = readCsv(bytes)
-      return await this.database.save('', async (tx) => {
+      const save = async (tx: Transaction) => {
         const found = await this.write(file, bytes, isAwaited, tx)
         if (found.seen !== seen) throw new Refusal([{ field: 'seen', code: 'changed' }])
         if (found.wrong.length > 0) throw new Refusal(found.wrong)
         return found
-      })
+      }
+      return await this.database.save('', save, 'ReadCommitted', LIMITS)
     })
   }
 

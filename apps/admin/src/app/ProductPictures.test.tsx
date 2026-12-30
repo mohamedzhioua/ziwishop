@@ -14,6 +14,7 @@ import { chosenFile } from '../../../api/test/support/chosen-file.mjs'
 import { languages, rememberLanguage, type Language } from './languages'
 // The router loads this page when it opens. Loaded here, that costs the first test no time on a busy computer.
 import './ProductPage'
+import type { NotAddedReason } from './picturesQuery'
 import { createAppRouter } from './router'
 
 // The pictures on the page of a product. What the rest of that page does stands in ProductPage.test.tsx.
@@ -180,8 +181,7 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
       .queryAllByRole('listitem')
       .map(({ textContent }) => textContent)
       .filter((text) => text.includes('\u2068'))
-  const refused = (reason: 'too-small' | 'too-large' | 'too-big' | 'not-a-picture' | 'busy' | 'lost', name: string) =>
-    t(`Pictures.${reason}`, { name: `\u2068${name}\u2069` })
+  const refused = (reason: NotAddedReason, name: string) => t(`Pictures.${reason}`, { name: `\u2068${name}\u2069` })
   const press = (name: string, place = 1) => fireEvent.click(part(place).getByRole('button', { name }))
   const save = () => fireEvent.click(screen.getByRole('button', { name: t('Form.save') }))
   const productName = () => screen.getAllByRole<HTMLInputElement>('textbox')[0]!
@@ -244,20 +244,22 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
       () => problem(400, { field: '', code: 'not-a-picture' }),
       () => problem(415),
       () => problem(503),
+      () => Response.json({ type: '/problems/being-saved', status: 503 }, { status: 503 }),
       // On the server nginx answers for a file that is too big, with a page of its own.
       () => new Response('<html>413</html>', { status: 413 }),
     ]
     sendPicture.mockImplementation(() => Promise.resolve(answers.shift()!()))
     await openKaftan()
-    choose(['small.jpg', 'huge.png', 'good.jpg', 'half.jpg', 'phone.heic', 'waits.jpg', 'big.jpg'])
+    choose(['small.jpg', 'huge.png', 'good.jpg', 'half.jpg', 'phone.heic', 'waits.jpg', 'held.jpg', 'big.jpg'])
 
-    await reads(t('Pictures.added', { added: 1, total: 7 }))
+    await reads(t('Pictures.added', { added: 1, total: 8 }))
     expect(refusals()).toEqual([
       refused('too-small', 'small.jpg'),
       refused('too-large', 'huge.png'),
       refused('not-a-picture', 'half.jpg'),
       refused('not-a-picture', 'phone.heic'),
       refused('busy', 'waits.jpg'),
+      refused('beingSaved', 'held.jpg'),
       refused('too-big', 'big.jpg'),
     ])
     expect(shown()).toEqual(['one', 'two', 'good'])
@@ -561,6 +563,17 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
       await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
       expect(shown()).toEqual(['one'])
     })
+  })
+
+  test('one stays when somebody else is saving the product, and its question says so', async () => {
+    takeAway.mockResolvedValue(Response.json({ type: '/problems/being-saved', status: 503 }, { status: 503 }))
+    await openKaftan()
+    press(t('Pictures.takeAway', { place: 2 }))
+    fireEvent.click(await screen.findByRole('button', { name: t('Pictures.confirm') }))
+
+    expect(await screen.findByText(t('Pictures.notTakenAway'))).toBeDefined()
+    expect(screen.queryByText(t('Pictures.notCertain'))).toBeNull()
+    expect(shown()).toEqual(['one', 'two'])
   })
 
   describe('and whoever leaves while they are on their way', () => {

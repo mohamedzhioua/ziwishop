@@ -5,3 +5,7 @@ import type { ProblemDetails, WrongField } from '@ziwishop/api-client'
  * same list. Empty when it failed in another way, or gave no answer.
  */
 export const wrongFields = (error: unknown): WrongField[] => (error as Partial<ProblemDetails> | null)?.fields ?? []
+
+/** Whether the API gave this save up because somebody else is saving the same thing. Then it is certain that nothing was kept. */
+export const isBeingSaved = (error: unknown) =>
+  (error as Partial<ProblemDetails> | null)?.type === '/problems/being-saved'

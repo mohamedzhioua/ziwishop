@@ -26,18 +26,19 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | 415    | This route does not take such a body: a text in place of JSON, or an SVG as a picture        | yes    |
 | 431    | The head of the request is too large                                                         | no     |
 | 500    | Something failed inside                                                                      | yes    |
-| 503    | `/api/health/ready`: no database. A picture, when five wait. A file, while another is read   | yes    |
+| 503    | No database (`/api/health/ready`). Five pictures wait. A file: another is read, or 65 s over | yes    |
 
 ## With a type of their own
 
 | `type`                  | Status | When the API sends it                                                                           | Tested |
 | ----------------------- | ------ | ----------------------------------------------------------------------------------------------- | ------ |
+| `/problems/being-saved` | 503    | Somebody else is saving the same thing, for longer than a save waits. Nothing was kept          | yes    |
 | `/problems/wrong-value` | 400    | A parameter, or a value in the body, is missing or not well formed. `fields` names each of them | yes    |
 | `/problems/refused`     | 409    | The request is well formed, and a rule says no. `fields` names each value, or the whole thing   | yes    |
 
 ## Which value is wrong
 
-Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.md),
+The last two carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.md),
 [decision 0029](../adr/0029-refusals-and-two-who-save.md)):
 
 ```json

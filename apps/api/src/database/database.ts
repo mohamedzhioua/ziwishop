@@ -1,20 +1,31 @@
 import { setTimeout as wait } from 'node:timers/promises'
-import { Injectable, type OnApplicationShutdown } from '@nestjs/common'
-import { SqlQueryError } from '@prisma/orm-family-sql/errors'
-import postgres from '@prisma/orm-postgres/runtime'
+import { Injectable, ServiceUnavailableException, type OnApplicationShutdown } from '@nestjs/common'
+import { SqlConnectionError, SqlQueryError } from '@prisma/orm-family-sql/errors'
+import postgres, { isStructuredError, param } from '@prisma/orm-postgres/runtime'
 import { contractFromJson } from '@prisma/orm-postgres/static'
-import { Refusal } from '../problem-details.js'
+import { BeingSaved, Refusal } from '../problem-details.js'
 import type { Contract } from './contract.js'
 import contractJson from './contract.json' with { type: 'json' }
 
 const PATIENCE = 5_000
 
-const connectTo = (url: string) =>
+/** How long a save may keep others waiting, in milliseconds. */
+interface Limits {
+  /** So long it waits for somebody else who is saving the same thing. */
+  waits: number
+  /** So long all of it may take. Without it a save takes the time that it needs. */
+  takes?: number
+}
+/** The admin gives a save up after five seconds. By then it has to know that nothing was saved. */
+const A_FORM: Limits = { waits: 4_000 }
+
+/** Ten connections. Whoever finds all of them taken waits so long for one. */
+const connectTo = (url: string, connectionTimeoutMillis: number) =>
   postgres({
     contract: contractFromJson<Contract>(contractJson),
     url,
     // Without a limit, an address that swallows every packet keeps a request waiting for minutes.
-    poolOptions: { connectionTimeoutMillis: PATIENCE },
+    poolOptions: { connectionTimeoutMillis },
   })
 
 type Client = ReturnType<typeof connectTo>
@@ -23,20 +34,39 @@ export type Transaction = Parameters<Parameters<Client['transaction']>[0]>[0]
 
 /** Why PostgreSQL refuses one of two that meet: a double, something it read has changed, or both wait for each other. */
 const COLLISIONS = ['23505', '40001', '40P01']
+/** What it says when `lock_timeout` is over, and when `statement_timeout` is. */
+const WAITED_FOR_A_LOCK = ['55P03', '57014']
+/** And the pool, when all its connections were taken for so long. It has no code for it. */
+const WAITED_FOR_A_CONNECTION = 'timeout exceeded when trying to connect'
 
-function isCollision(error: unknown): boolean {
-  if (SqlQueryError.is(error)) return COLLISIONS.includes(error.sqlState ?? '')
+function isRefusedWith(error: unknown, codes: string[]): boolean {
+  if (SqlQueryError.is(error)) return codes.includes(error.sqlState ?? '')
   // When a transaction is refused only at its end, Prisma puts that error inside one of its own.
-  return error instanceof Error && isCollision(error.cause)
+  return error instanceof Error && isRefusedWith(error.cause, codes)
+}
+
+const hasWaited = (error: unknown) =>
+  isRefusedWith(error, WAITED_FOR_A_LOCK) || (SqlConnectionError.is(error) && error.message === WAITED_FOR_A_CONNECTION)
+
+const isOverItsTime = (error: unknown) => isStructuredError(error) && error.code === 'RUNTIME.TRANSACTION_TIMEOUT'
+
+/** Settings of PostgreSQL in milliseconds. They hold until the transaction ends. */
+async function setLimits(tx: Transaction, limits: Record<string, number>) {
+  const all = param(JSON.stringify(limits), { codecId: 'pg/text@1' })
+  const set = tx.raw.sql`SELECT set_config(key, value, true) AS now FROM json_each_text(CAST(${all} AS json))`
+  await tx.query(set.returnsRow({ now: 'pg/text@1' }).build())
 }
 
 /** The one way to the database. It connects at the first query, so the API starts without a database. */
 @Injectable()
 export class Database implements OnApplicationShutdown {
+  /** For every question. A save never takes one of its connections, so the shop gets its answer, however many saves wait. */
   readonly client: Client
+  private readonly saves: Client
 
   constructor(url: string) {
-    this.client = connectTo(url)
+    this.client = connectTo(url, PATIENCE)
+    this.saves = connectTo(url, A_FORM.waits)
   }
 
   /** Asks the database for nothing but an answer. Rejects when none comes within five seconds. */
@@ -57,17 +87,37 @@ export class Database implements OnApplicationShutdown {
    * What has one version as a whole needs no more than the usual level: raising it takes the row, and another save of it
    * waits. A rule about a whole list, such as the sizes, asks for `Serializable`: what it read must still be so when the
    * save is kept.
+   *
+   * While it waits for somebody else it holds a connection, and what it has taken so far. So it waits a short time only,
+   * and is then given up and not done again: whoever sent it decides that. What it waited before counts too.
    */
   async save<Result>(
     field: string,
     work: (tx: Transaction) => Promise<Result>,
     isolationLevel: 'ReadCommitted' | 'Serializable' = 'ReadCommitted',
+    { waits, takes }: Limits = A_FORM,
   ): Promise<Result> {
+    const from = performance.now()
+    // Never 0: for PostgreSQL that is no limit at all.
+    const leftOf = (limit: number) => Math.max(1, Math.ceil(from + limit - performance.now()))
     for (let times = 0; times < 3; times += 1) {
       try {
-        return await this.client.transaction(work, { isolationLevel })
+        const limited = async (tx: Transaction) => {
+          await setLimits(
+            tx,
+            takes === undefined
+              ? // Not `lock_timeout`: that one counts each lock by itself, and in a queue one row takes two of them.
+                { statement_timeout: leftOf(waits) }
+              : // Prisma lets go of a transaction that is over its time. What PostgreSQL still does for it ends a second later.
+                { lock_timeout: waits, transaction_timeout: leftOf(takes) + 1_000 },
+          )
+          return await work(tx)
+        }
+        return await this.saves.transaction(limited, { isolationLevel, timeout: takes && leftOf(takes) })
       } catch (error) {
-        if (!isCollision(error)) throw error
+        if (hasWaited(error)) throw new BeingSaved()
+        if (isOverItsTime(error)) throw new ServiceUnavailableException('It took too long.')
+        if (!isRefusedWith(error, COLLISIONS)) throw error
       }
     }
     throw new Refusal([{ field, code: 'changed' }])
@@ -75,6 +125,6 @@ export class Database implements OnApplicationShutdown {
 
   // Not `onModuleDestroy`: that one runs while the last requests are still being answered.
   async onApplicationShutdown(): Promise<void> {
-    await this.client.close()
+    await Promise.all([this.client.close(), this.saves.close()])
   }
 }

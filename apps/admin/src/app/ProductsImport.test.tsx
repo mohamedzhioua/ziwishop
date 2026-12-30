@@ -154,6 +154,22 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     expect(screen.queryByText(t('ProductsImport.saved', { name: shown }))).toBeNull()
   })
 
+  test('are checked again when somebody else is saving one of them, at the first press or at the second', async () => {
+    const beingSaved = () => Response.json({ type: '/problems/being-saved', status: 503 }, { status: 503 })
+    answer
+      .mockResolvedValueOnce(beingSaved())
+      .mockResolvedValueOnce(Response.json(found))
+      .mockResolvedValueOnce(beingSaved())
+    await choose()
+    expect(await screen.findByText(t('ProductsImport.beingSaved', { name: shown }))).toBeDefined()
+
+    press(t('ProductsImport.checkAgain'))
+    await screen.findByText(t('ProductsImport.wouldChange', { name: shown }))
+    press(t('ProductsImport.save'))
+    expect(await screen.findByText(t('ProductsImport.beingSaved', { name: shown }))).toBeDefined()
+    expect(screen.queryByRole('button', { name: t('ProductsImport.save') })).toBeNull()
+  })
+
   test('wait for another file, and one over 20 MB is not even sent', async () => {
     answer.mockResolvedValue(Response.json({ status: 503 }, { status: 503 }))
     await choose()

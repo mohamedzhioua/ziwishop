@@ -234,6 +234,20 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
     expect(save).toHaveBeenCalledTimes(2)
   })
 
+  test('says that somebody else is saving, keeps what was typed, and sends it again', async () => {
+    save.mockResolvedValueOnce(Response.json({ type: '/problems/being-saved', status: 503 }, { status: 503 }))
+    await openSizes()
+    type(1, 'Small')
+    press(t('Form.save'))
+    expect(await screen.findByText(t('Form.beingSaved'))).toBeDefined()
+    expect(names()).toEqual(['Small', 'M', 'L'])
+
+    save.mockImplementation(() => sizes({ ...small, name: 'Small' }, medium, large))
+    press(t('Form.save'))
+    expect(await screen.findByText(t('Form.saved'))).toBeDefined()
+    expect(save).toHaveBeenCalledTimes(2)
+  })
+
   test('keeps what was saved when an answer from before the save comes late', async () => {
     let arrive = () => {}
     save.mockImplementation(() => sizes({ ...small, name: 'Small' }, medium, large))

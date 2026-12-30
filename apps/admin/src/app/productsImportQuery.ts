@@ -6,13 +6,15 @@ import {
   type WrongField,
 } from '@ziwishop/api-client'
 import { answerWithin, api, FILE_WITHIN_MS, MOST_FILE_BYTES } from '../lib/api'
-import { wrongFields } from '../lib/wrongFields'
+import { isBeingSaved, wrongFields } from '../lib/wrongFields'
 
 /**
  * Why a file was not brought in. `faulty`: something in it is wrong. `changed`: the shop is not what it was when the file was
- * checked. `tooSlow`: the minute was over, and the API gave it up. `lost`: no answer came.
+ * checked. `beingSaved`: somebody else is saving one of its products. `tooSlow`: the minute was over, and the API gave it up.
+ * `lost`: no answer came.
  */
-export type NotImportedReason = 'faulty' | 'changed' | 'busy' | 'tooBig' | 'tooManyRows' | 'tooSlow' | 'lost'
+export type NotImportedReason =
+  'faulty' | 'changed' | 'beingSaved' | 'busy' | 'tooBig' | 'tooManyRows' | 'tooSlow' | 'lost'
 export class NotImported extends Error {
   constructor(
     readonly reason: NotImportedReason,
@@ -36,6 +38,7 @@ async function send(file: File, seen?: string): Promise<ProductsImport> {
   }
   if (wrong.some(({ field, code }) => field === '' && code === 'too-long')) throw new NotImported('tooManyRows')
   if (wrong.length > 0) throw new NotImported('faulty', wrong)
+  if (isBeingSaved(error)) throw new NotImported('beingSaved')
   if (signal.aborted) throw new NotImported('tooSlow')
   if (response?.status === 413) throw new NotImported('tooBig')
   throw new NotImported(response?.status === 503 ? 'busy' : 'lost')

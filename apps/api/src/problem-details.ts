@@ -5,6 +5,7 @@ import {
   Catch,
   HttpException,
   Logger,
+  ServiceUnavailableException,
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common'
@@ -86,6 +87,13 @@ export class Refusal extends Error {
   }
 }
 
+/** Somebody else is saving the same thing, for longer than a save waits. Nothing of this save was kept. */
+export class BeingSaved extends ServiceUnavailableException {
+  constructor() {
+    super('Somebody else is saving this.')
+  }
+}
+
 /** The one place that decides what a caller may read: the message of a 5xx stays inside. */
 function toProblem(status: number, message: string): ProblemDetails {
   return {
@@ -104,6 +112,7 @@ function problemOf(error: unknown): ProblemDetails {
   if (error instanceof WrongValueException) {
     return { ...toProblem(400, error.message), type: '/problems/wrong-value', fields: error.fields }
   }
+  if (error instanceof BeingSaved) return { ...toProblem(503, ''), type: '/problems/being-saved' }
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
 }
 

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import type { ColourPicture } from '@ziwishop/api-client'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslations } from 'use-intl'
+import { isBeingSaved } from '../lib/wrongFields'
 import { pictureTakeAway, smallPicture } from './picturesQuery'
 
 interface Props {
@@ -17,7 +18,7 @@ export function TakeAwayQuestion({ productId, picture, isLastInShop, onClose }: 
   const t = useTranslations()
   const sentence = useId()
   const dialog = useRef<HTMLDialogElement>(null)
-  const { mutate, status } = useMutation(pictureTakeAway(productId))
+  const { mutate, status, error } = useMutation(pictureTakeAway(productId))
   const isGoing = status === 'pending'
   const button = 'min-h-11 grow rounded border px-4 text-sm font-medium aria-disabled:opacity-60'
 
@@ -43,7 +44,7 @@ export function TakeAwayQuestion({ productId, picture, isLastInShop, onClose }: 
           <p id={sentence}>{t(isLastInShop ? 'Pictures.questionLast' : 'Pictures.question')}</p>
           <p role="status" className={`mt-2 text-sm ${status === 'error' ? 'text-problem' : 'text-ink-soft'}`}>
             {isGoing && t('InShop.working')}
-            {status === 'error' && t('Pictures.notCertain')}
+            {status === 'error' && t(isBeingSaved(error.cause) ? 'Pictures.notTakenAway' : 'Pictures.notCertain')}
           </p>
         </div>
       </div>

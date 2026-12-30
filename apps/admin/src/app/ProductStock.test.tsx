@@ -344,6 +344,17 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
     expect(field(part, 'Navy S').value).toBe('12')
   })
 
+  test('says that nothing was saved when somebody else is saving, so the same pieces can be sent again', async () => {
+    sendChange.mockResolvedValue(Response.json({ type: '/problems/being-saved', status: 503 }, { status: 503 }))
+    const part = await openStock()
+    choose(part, 'received')
+    type(part, 'Navy S', '12')
+    save(part)
+
+    expect(await part.findByText(t('Form.beingSaved'))).toBeDefined()
+    expect(field(part, 'Navy S').value).toBe('12')
+  })
+
   test('waits for the save of the product, whose answer could bring back an old number', async () => {
     let arrive = () => {}
     const old = { ...kaftan, version: 5, stock }

@@ -169,8 +169,8 @@ A **transaction** is a group of changes that the database makes together or not 
   ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who
   want five pieces get five ([orders and stock](order-and-stock.md)).
-- **Two saves that meet** go through `save()` in `src/database/database.ts`. When the database refuses one, as when both
-  bring the same code, that whole transaction is done again, at most three times. It then sees what the other wrote (0029).
+- **Two saves that meet:** one that the database refuses is done again by `save()` in `database.ts`, at most three times (0029).
+  One that waits 4 seconds is given up (503). Saves have ten connections of their own, so the shop never waits for one.
 - **What has one version, such as a product, raises it first.** That takes the row: a second save waits, then finds an old
   number. What a rule reads is read after that. "Show" (it only compares the number) and "hide" leave it as it is.
 - **A rule about a whole list** is covered by no version. Every save of the sizes asks for PostgreSQL's strictest level,

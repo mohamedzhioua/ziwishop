@@ -157,6 +157,7 @@ systems we studied: [the research, part 13](../research/02-admin-and-operations.
 | The API refuses a value          | Not saved. Correct the marked fields.                                                                                     | Save, Discard changes                    |
 | Somebody else saved meanwhile    | Not saved. This page was saved elsewhere meanwhile, perhaps in another tab. What you typed is still here.                 | Discard changes and open the new version |
 | The same, for a count            | Not saved. Correct the marked fields.                                                                                     | Save, Discard changes                    |
+| Somebody else is saving it now   | Not saved. Somebody else is saving this at the moment. What you typed is still here. Save again in a minute.              | Save, Discard changes                    |
 | No answer, or a fault of the API | It is not certain that this was saved. What you typed is still here. Save again.                                          | Save, Discard changes                    |
 | The same, for a new product      | It is not certain that this was saved. What you typed is still here. Look in the list before you save again.              | Save, Discard changes                    |
 | The same, for a change of stock  | It is not certain that this was saved. What you typed is still here. Look in the history of a size before you save again. | Save, Discard changes                    |

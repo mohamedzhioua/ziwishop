@@ -61,9 +61,12 @@ there `colour` is empty too. Such a row names no variant, only its product and i
   The second one sends the same file to `POST /api/admin/products/file?seen=…` and keeps **all of it or nothing**.
 - **`seen` stands for what the first press looked at:** the bytes of the file, and the version of each product in it. When
   somebody saved one of them between the presses, nothing is saved (409, `seen`, `changed`), and the admin offers to look
-  again. A save that comes while the file is being saved waits for it, and is then refused as from an old form.
-- **During the first press too,** whoever saves a product that the file changes waits until the press is over. Then that save
-  goes through, because nothing of the file was kept.
+  again.
+- **Whoever saves a product that the file changes waits for the file,** also during the first press, but at most 4 seconds.
+  Then the answer is that somebody else is saving, and nothing of that save was kept (503). When the file is done by then,
+  the save goes through after a first press, and after a second one it is refused as from an old form.
+- **The file waits for others too:** at most 10 seconds for one product that somebody else is saving. Then nothing of the
+  file is kept, and the answer is the same. That is longer than a form waits, so no form on its way costs a minute of work.
 - **What the file does not name stays:** a column, a row, a product, a size. Nothing is ever deleted. An empty cell empties
   a text, but a name in English and a price cannot be emptied. An empty `for_sale` stands for `yes`, but it never brings back
   a size that is no longer sold: that row is named.
@@ -84,6 +87,8 @@ there `colour` is empty too. Such a row names no variant, only its product and i
 - **At most 20 MB and 12,000 rows,** the empty ones too. For a bigger shop, or when it takes longer than the minute that the
   admin waits, delete the rows of products that do not change, or bring them in in parts. **New products take longer:** a
   file with more than about 200 of them does not fit into the minute, so they come in parts.
+- **At most 65 seconds in the API itself,** for each press: a little more than the minute of the admin, so nobody waits for the
+  answer any more (503). Nothing is kept, the next file can come, and the database stops working on this one.
 - **At most 10,000 letters in a cell,** twice as many as the longest text of a product. Only where the addresses of all
   categories together are longer, a cell may be as long as they are: so every file that the shop writes comes back.
 - **One file at a time.** A second one is told to wait (503). Who has gone before the end was told nothing, so nothing is
@@ -98,7 +103,7 @@ there `colour` is empty too. Such a row names no variant, only its product and i
 - Opened there once more to change a price, a name and a number of pieces: these three came in, and nothing else. A file that
   was only opened and saved changed nothing. Both with `;` and with `,` between the cells.
 - Brought back in, first the same 10,005 rows, then a file at the limit, 800 products with 12,000 rows (17 MB). Each number
-  is in seconds, and the admin gives up at 60:
+  is in seconds, and the admin gives up at 60. The API had no limit of its own yet:
 
   | What is new in the file                                    | 10,005 rows: look, save | 12,000 rows: look, save |
   | ---------------------------------------------------------- | ----------------------- | ----------------------- |
