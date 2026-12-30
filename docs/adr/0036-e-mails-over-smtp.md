@@ -1,6 +1,6 @@
 # 0036. E-mails go out over SMTP
 
-- **State:** Proposed. Plan 03 rests on it, and the owner's yes to that plan accepts it
+- **State:** Accepted, with plan 03 (its line `Approved:`)
 - **Date:** 2026-12-30
 - **Rests on:** needs B2, D9 and A1; owner decision 0008 (the project is open source); decision 0011; the pages named below,
   read on 2026-12-30

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ac71821bfc5e19250f3c21e616172e9ca01da1852ac275281b3a796913e95475'>;
+  StorageHashBase<'e397fb2c5ae69b7f3b146a130c399eee0b5dd431113528a7fd732e5aa6fb9f6d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -343,6 +343,23 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Bag = {
+    changedAt: FieldOutputTypes['public']['Bag']['changedAt'];
+    country: FieldOutputTypes['public']['Bag']['country'];
+    fingerprint: FieldOutputTypes['public']['Bag']['fingerprint'];
+    id: FieldOutputTypes['public']['Bag']['id'];
+    lines: public_BagLine[];
+    readonly [RelationKeys]?: 'lines';
+  };
+  export type public_BagLine = {
+    addedAt: FieldOutputTypes['public']['BagLine']['addedAt'];
+    bagId: FieldOutputTypes['public']['BagLine']['bagId'];
+    pieces: FieldOutputTypes['public']['BagLine']['pieces'];
+    variantId: FieldOutputTypes['public']['BagLine']['variantId'];
+    bag: public_Bag;
+    variant: public_Variant;
+    readonly [RelationKeys]?: 'bag' | 'variant';
+  };
   export type public_Bar = {
     id: FieldOutputTypes['public']['Bar']['id'];
     version: FieldOutputTypes['public']['Bar']['version'];
@@ -590,6 +607,8 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Bag: Models.public_Bag;
+    BagLine: Models.public_BagLine;
     Bar: Models.public_Bar;
     BarText: Models.public_BarText;
     Category: Models.public_Category;
@@ -639,6 +658,107 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly bag: {
+              columns: {
+                readonly changed_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly country: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fingerprint: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['fingerprint', 'country'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly bag_line: {
+              columns: {
+                readonly added_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly bag_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly pieces: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly variant_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['bag_id', 'variant_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'bag_line_variant_id_idx_4a7fac73';
+                  readonly prefix: 'bag_line_variant_id_idx';
+                  readonly columns: readonly ['variant_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bag_line';
+                    readonly columns: readonly ['variant_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'variant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bag_line';
+                    readonly columns: readonly ['bag_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bag';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly bar: {
               columns: {
                 readonly id: {
@@ -2090,6 +2210,8 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly bag: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bag' };
+    readonly bag_line: { readonly namespace: 'public' & NamespaceId; readonly model: 'BagLine' };
     readonly bar: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bar' };
     readonly bar_text: { readonly namespace: 'public' & NamespaceId; readonly model: 'BarText' };
     readonly category: { readonly namespace: 'public' & NamespaceId; readonly model: 'Category' };
@@ -2168,6 +2290,110 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Bag: {
+            readonly fields: {
+              readonly changedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly country: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fingerprint: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly lines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BagLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['bagId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'bag';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly changedAt: { readonly column: 'changed_at' };
+                readonly country: { readonly column: 'country' };
+                readonly fingerprint: { readonly column: 'fingerprint' };
+                readonly id: { readonly column: 'id' };
+              };
+            };
+          };
+          readonly BagLine: {
+            readonly fields: {
+              readonly addedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly bagId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly pieces: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly variantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly bag: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bag' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['bagId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly variant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Variant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['variantId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'bag_line';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly addedAt: { readonly column: 'added_at' };
+                readonly bagId: { readonly column: 'bag_id' };
+                readonly pieces: { readonly column: 'pieces' };
+                readonly variantId: { readonly column: 'variant_id' };
+              };
+            };
+          };
           readonly Bar: {
             readonly fields: {
               readonly id: {

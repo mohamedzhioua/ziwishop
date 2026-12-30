@@ -55,6 +55,10 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().default('postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi').refine(isDatabaseAddress, {
     error: 'must be a whole address, with the host and the name of the database, that begins with postgresql://',
   }),
+  // The address of the shop as a buyer types it. The cookie of a bag goes by it: Secure for https alone.
+  SHOP_URL: z.string().default('http://localhost:3000').refine(isWebOrigin, {
+    error: 'must be an address such as https://shop.example (no path, no slash at the end)',
+  }),
   // The files of the pictures (docs/adr/0028). The first picture makes the folder.
   PICTURES_DIR: z
     .string()

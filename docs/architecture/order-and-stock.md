@@ -6,8 +6,8 @@ somebody buys, [what the database keeps](data-model.md) names the tables, and [h
 what a transaction is.
 
 **Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. The module `stock` can
-promise pieces as part 7 says, but nobody asks it to: the bag, the checkout, the order and the clock of the job are **step
-3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** come after it.
+promise pieces as part 7 says, but nobody asks it to. The bag is there and promises none; the checkout, the order and the
+clock of the job are **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** come after it.
 
 ## 1. The stock of a variant at a place
 

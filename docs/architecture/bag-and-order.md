@@ -4,19 +4,20 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-Nothing of it is there today. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04
-and **step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+**Today** the API has the bag: the first two lines of part 1, without the delivery. No page shows it yet. **Step 3** is built
+by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05. [Decision
+0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (step 3)
 
-| What the buyer does     | What the API does                                                                                                |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Puts a size in the bag  | Asks whether it is sold in this country and one is free. A bag has at most 10 pieces of a variant, and 30 in all |
-| Looks at the bag        | Works out each price, the delivery and the total of now. Names each line that cannot be bought any more          |
-| Opens the checkout      | Promises all pieces, or names the lines that it cannot. Gives out the key, the mark and the end                  |
-| Presses "Order and pay" | Writes the order, in one transaction (below)                                                                     |
-| Presses it twice        | Finds the order of this key, and gives the same number                                                           |
-| Loses the answer        | Presses again with the same key. After a reload the empty bag names the order of the last day                    |
+| What the buyer does     | What the API does                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Puts a size in the bag  | Asks whether it is sold in this country and so many are free. A bag has at most 10 pieces of a variant, 30 in all |
+| Looks at the bag        | Works out each price, the delivery and the total of now. Names each line that cannot be bought any more           |
+| Opens the checkout      | Promises all pieces, or names the lines that it cannot. Gives out the key, the mark and the end                   |
+| Presses "Order and pay" | Writes the order, in one transaction (below)                                                                      |
+| Presses it twice        | Finds the order of this key, and gives the same number                                                            |
+| Loses the answer        | Presses again with the same key. After a reload the empty bag names the order of the last day                     |
 
 **The key** is the id of the bag. A bag is bought once. The key counts only together with the cookie of that bag, and the
 order keeps the fingerprint of that cookie. So a key alone tells nobody a number.

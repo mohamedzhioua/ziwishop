@@ -1,6 +1,6 @@
 # 0034. From the bag to the order
 
-- **State:** Proposed. Plan 03 rests on it, and the owner's yes to that plan accepts it
+- **State:** Accepted, with plan 03 (its line `Approved:`)
 - **Date:** 2026-12-30
 - **Rests on:** needs B1, B2, D5, R2, R3 and R5; decisions 0009, 0012, 0024 and 0025; `research/03-architecture-and-build.md`, C4 and C9
 

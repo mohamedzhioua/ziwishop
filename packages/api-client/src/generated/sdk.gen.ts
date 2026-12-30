@@ -108,6 +108,15 @@ import type {
   ShopAddressesListData,
   ShopAddressesListErrors,
   ShopAddressesListResponses,
+  ShopBagAddData,
+  ShopBagAddErrors,
+  ShopBagAddResponses,
+  ShopBagOneData,
+  ShopBagOneErrors,
+  ShopBagOneResponses,
+  ShopBagSetData,
+  ShopBagSetErrors,
+  ShopBagSetResponses,
   ShopCategoriesOneData,
   ShopCategoriesOneErrors,
   ShopCategoriesOneResponses,
@@ -163,6 +172,38 @@ export const healthReady = <ThrowOnError extends boolean = false>(
   (options?.client ?? client).get<HealthReadyResponses, HealthReadyErrors, ThrowOnError>({
     url: '/api/health/ready',
     ...options,
+  })
+
+export const shopBagOne = <ThrowOnError extends boolean = false>(
+  options: Options<ShopBagOneData, ThrowOnError>,
+): RequestResult<ShopBagOneResponses, ShopBagOneErrors, ThrowOnError> =>
+  (options.client ?? client).get<ShopBagOneResponses, ShopBagOneErrors, ThrowOnError>({
+    url: '/api/shop/bag',
+    ...options,
+  })
+
+export const shopBagAdd = <ThrowOnError extends boolean = false>(
+  options: Options<ShopBagAddData, ThrowOnError>,
+): RequestResult<ShopBagAddResponses, ShopBagAddErrors, ThrowOnError> =>
+  (options.client ?? client).post<ShopBagAddResponses, ShopBagAddErrors, ThrowOnError>({
+    url: '/api/shop/bag/lines',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const shopBagSet = <ThrowOnError extends boolean = false>(
+  options: Options<ShopBagSetData, ThrowOnError>,
+): RequestResult<ShopBagSetResponses, ShopBagSetErrors, ThrowOnError> =>
+  (options.client ?? client).put<ShopBagSetResponses, ShopBagSetErrors, ThrowOnError>({
+    url: '/api/shop/bag/lines',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   })
 
 export const shopProductsList = <ThrowOnError extends boolean = false>(

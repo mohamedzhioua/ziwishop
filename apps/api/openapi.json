@@ -35,6 +35,124 @@
         "tags": ["Health"]
       }
     },
+    "/api/shop/bag": {
+      "get": {
+        "operationId": "ShopBag_one",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bag of this browser in this country, with the prices of now. Empty when it has none.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Bag" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopBag"]
+      }
+    },
+    "/api/shop/bag/lines": {
+      "post": {
+        "operationId": "ShopBag_add",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": { "type": "string", "minLength": 1, "maxLength": 100 },
+                  "pieces": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+                },
+                "required": ["code", "pieces"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The bag with so many more pieces of this variant. A second time adds them once more. The first piece makes the bag, and brings its cookie. It is refused (409) at `/code` when the variant is not sold in this country, at `/pieces` when fewer are free (`not-enough`) or it would have more than 10 of them (`too-large`), and at the empty field when the bag would have more than 30 pieces.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Bag" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopBag"]
+      },
+      "put": {
+        "operationId": "ShopBag_set",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": { "type": "string", "minLength": 1, "maxLength": 100 },
+                  "pieces": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+                },
+                "required": ["code", "pieces"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The bag with exactly so many pieces of this variant. 0 takes it out. More than before are refused as when they are added. Fewer are not, also of a variant that is not sold any more.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Bag" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopBag"]
+      }
+    },
     "/api/shop/products": {
       "get": {
         "operationId": "ShopProducts_list",
@@ -1759,16 +1877,6 @@
         "properties": { "status": { "type": "string", "enum": ["ok"] } },
         "required": ["status"]
       },
-      "Language": {
-        "type": "string",
-        "enum": ["ar", "fr", "en"],
-        "description": "The language whose text must always be there."
-      },
-      "ProductLabel": {
-        "type": "string",
-        "enum": ["sold-out", "new"],
-        "description": "`sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither."
-      },
       "ShopPicture": {
         "type": "object",
         "properties": {
@@ -1802,6 +1910,85 @@
           "currency": { "type": "string", "example": "EUR", "description": "Three letters, as in ISO 4217." }
         },
         "required": ["amount", "currency"]
+      },
+      "BagProblem": {
+        "type": "string",
+        "enum": ["not-sold", "sold-out", "not-enough"],
+        "description": "Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought."
+      },
+      "BagLine": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "CREW-NAVY-M",
+            "description": "The code of the variant. A bag has one line for it."
+          },
+          "name": { "type": "string", "example": "Merino crew-neck" },
+          "colour": { "type": "string", "example": "Navy" },
+          "size": { "type": "string", "example": "M" },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "example": "merino-crew-neck-navy",
+            "description": "The address of its colour. Null: the shop of this country does not show it any more."
+          },
+          "picture": {
+            "nullable": true,
+            "description": "The first one of its colour.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/ShopPicture" }]
+          },
+          "pieces": { "type": "integer", "example": 2, "description": "From 1 to 10." },
+          "price": {
+            "nullable": true,
+            "description": "Of one piece, now. Null: it is not sold here any more.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "problem": {
+            "nullable": true,
+            "description": "Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought.",
+            "allOf": [{ "$ref": "#/components/schemas/BagProblem" }]
+          }
+        },
+        "required": ["code", "name", "colour", "size", "address", "picture", "pieces", "price", "problem"]
+      },
+      "Language": {
+        "type": "string",
+        "enum": ["ar", "fr", "en"],
+        "description": "The language whose text must always be there."
+      },
+      "Bag": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "description": "In the order in which they were put in.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BagLine" }
+          },
+          "pieces": { "type": "integer", "example": 3, "description": "All pieces of the lines without a problem." },
+          "subtotal": {
+            "description": "What those pieces cost together, without the delivery.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "mainLanguage": {
+            "description": "The language whose text must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "inMainLanguage": {
+            "example": ["/lines/0/name"],
+            "description": "The paths of the texts that are missing in the language asked for. They came from the main language.",
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["lines", "pieces", "subtotal", "mainLanguage", "inMainLanguage"]
+      },
+      "ProductLabel": {
+        "type": "string",
+        "enum": ["sold-out", "new"],
+        "description": "`sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither."
       },
       "PricedColour": {
         "type": "object",

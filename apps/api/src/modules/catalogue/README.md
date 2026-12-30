@@ -8,12 +8,12 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 ## What others may use
 
 - `./catalogue.module.ts`: the module, for `imports`.
-- `./catalogue.service.ts`: `addProduct`, `show` and `addSizes` write inside the transaction of the caller, `newProduct`,
-  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` in one of their own. `shopList`, `newList`,
-  `shopProduct`, `shopAddresses`, `newTotal`, `newPages`, `adminList`, `adminProduct` and `sizeList` read.
+- `./catalogue.service.ts`: `addProduct`, `show`, `addSizes` and `holdVariant` need the caller's transaction, `newProduct`,
+  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` make one. `shopList`, `newList`, `shopProduct`,
+  `shopAddresses`, `newTotal`, `newPages`, `variantWith`, `variantsFor`, `adminList`, `adminProduct` and `sizeList` read.
 - `GET /api/admin/facts`: the fibres and the countries that staff choose from. They stand in the code, not in the database.
 - `./shop-categories.service.ts`: `menu`, the first two levels of the tree. `./shop-category.ts` has the form of an entry.
-- `./low-stock.service.ts`: `list` gives one page of what is low, with its names.
+- `./low-stock.service.ts`: `list` gives one page of what is low. `./shop-picture.ts` has the form of a picture in the shop.
 - `./pictures.service.ts`: `add` puts a picture at the end of a colour, `takeAway` takes one away, `file` reads one.
 - All products as [a file for a spreadsheet](../../../../../docs/reference/products-file.md): `GET /api/admin/products/file`.
   `POST` to `…/file/look` says what a changed one would do, and to `…/file` saves it.

@@ -376,6 +376,27 @@ export class CatalogueRepository {
     return (await products.aggregate((all) => ({ total: all.count() }))).total
   }
 
+  async idOfVariant(code: string): Promise<string | null> {
+    return (await this.database.client.orm.public.Variant.where({ code }).select('id').first())?.id ?? null
+  }
+
+  /** The products of these variants, with all that belongs to them, in no order. */
+  async productsOf(ids: string[]): Promise<WholeProduct[]> {
+    const variants = await this.database.client.orm.public.Variant.where((variant) => variant.id.in(ids))
+      .select('id')
+      .include('colour', (colour) => colour.select('productId'))
+      .all()
+    const productIds = [...new Set(variants.map(({ colour }) => colour!.productId))]
+    return await this.whole()
+      .where((product) => product.id.in(productIds))
+      .all()
+  }
+
+  /** What a row that points to this variant takes by itself, but without waiting: PostgreSQL refuses it at once (55P03). */
+  async holdVariant(id: string, tx: Transaction): Promise<void> {
+    await tx.orm.public.Variant.where({ id }).select('id').forKeyShare({ nowait: true }).first()
+  }
+
   /** The product that has a colour at this address, and all that belongs to it. */
   async productAt(address: string) {
     // PostgreSQL keeps no zero byte in a text: it answers the question itself with an error.

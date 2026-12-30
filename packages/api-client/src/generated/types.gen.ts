@@ -16,16 +16,6 @@ export type HealthReady = {
   status: 'ok'
 }
 
-/**
- * The language whose text must always be there.
- */
-export type Language = 'ar' | 'fr' | 'en'
-
-/**
- * `sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither.
- */
-export type ProductLabel = 'sold-out' | 'new'
-
 export type ShopPicture = {
   /**
    * Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`.
@@ -52,6 +42,74 @@ export type Money = {
    */
   currency: string
 }
+
+/**
+ * Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought.
+ */
+export type BagProblem = 'not-sold' | 'sold-out' | 'not-enough'
+
+export type BagLine = {
+  /**
+   * The code of the variant. A bag has one line for it.
+   */
+  code: string
+  name: string
+  colour: string
+  size: string
+  /**
+   * The address of its colour. Null: the shop of this country does not show it any more.
+   */
+  address: string | null
+  /**
+   * The first one of its colour.
+   */
+  picture: ShopPicture | null
+  /**
+   * From 1 to 10.
+   */
+  pieces: number
+  /**
+   * Of one piece, now. Null: it is not sold here any more.
+   */
+  price: Money | null
+  /**
+   * Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought.
+   */
+  problem: BagProblem | null
+}
+
+/**
+ * The language whose text must always be there.
+ */
+export type Language = 'ar' | 'fr' | 'en'
+
+export type Bag = {
+  /**
+   * In the order in which they were put in.
+   */
+  lines: Array<BagLine>
+  /**
+   * All pieces of the lines without a problem.
+   */
+  pieces: number
+  /**
+   * What those pieces cost together, without the delivery.
+   */
+  subtotal: Money
+  /**
+   * The language whose text must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The paths of the texts that are missing in the language asked for. They came from the main language.
+   */
+  inMainLanguage: Array<string>
+}
+
+/**
+ * `sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither.
+ */
+export type ProductLabel = 'sold-out' | 'new'
 
 export type PricedColour = {
   address: string
@@ -1043,6 +1101,96 @@ export type HealthReadyResponses = {
 }
 
 export type HealthReadyResponse = HealthReadyResponses[keyof HealthReadyResponses]
+
+export type ShopBagOneData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/bag'
+}
+
+export type ShopBagOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopBagOneError = ShopBagOneErrors[keyof ShopBagOneErrors]
+
+export type ShopBagOneResponses = {
+  /**
+   * The bag of this browser in this country, with the prices of now. Empty when it has none.
+   */
+  200: Bag
+}
+
+export type ShopBagOneResponse = ShopBagOneResponses[keyof ShopBagOneResponses]
+
+export type ShopBagAddData = {
+  body: {
+    code: string
+    pieces: number
+  }
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/bag/lines'
+}
+
+export type ShopBagAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopBagAddError = ShopBagAddErrors[keyof ShopBagAddErrors]
+
+export type ShopBagAddResponses = {
+  /**
+   * The bag with so many more pieces of this variant. A second time adds them once more. The first piece makes the bag, and brings its cookie. It is refused (409) at `/code` when the variant is not sold in this country, at `/pieces` when fewer are free (`not-enough`) or it would have more than 10 of them (`too-large`), and at the empty field when the bag would have more than 30 pieces.
+   */
+  200: Bag
+}
+
+export type ShopBagAddResponse = ShopBagAddResponses[keyof ShopBagAddResponses]
+
+export type ShopBagSetData = {
+  body: {
+    code: string
+    pieces: number
+  }
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/bag/lines'
+}
+
+export type ShopBagSetErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopBagSetError = ShopBagSetErrors[keyof ShopBagSetErrors]
+
+export type ShopBagSetResponses = {
+  /**
+   * The bag with exactly so many pieces of this variant. 0 takes it out. More than before are refused as when they are added. Fewer are not, also of a variant that is not sold any more.
+   */
+  200: Bag
+}
+
+export type ShopBagSetResponse = ShopBagSetResponses[keyof ShopBagSetResponses]
 
 export type ShopProductsListData = {
   body?: never

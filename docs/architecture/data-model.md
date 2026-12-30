@@ -3,8 +3,8 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today step 1, categories, collections, pictures, stock, promised pieces, fabric, size guides and the bar are there.** A command fills in a
-product. **Step 3 to 7** are those of [the roadmap](../../work/ROADMAP.md). **(proposed)**: the owner has not accepted it.
+**Today step 1, categories, collections, pictures, stock, promised pieces, fabric, size guides, the bar and the bag are
+there.** A command fills in a product. **Step 3 to 7**: [the roadmap](../../work/ROADMAP.md). **(proposed)**: not accepted.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
 here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
@@ -145,7 +145,7 @@ All four belong to the module `stock`. Part 7 of that page says who holds a prom
 
 ## 4. Bag, order and payment
 
-Names only, all from step 3 on. [From the bag to the order](bag-and-order.md) says how they work.
+The bag is there today, the others come from step 3 on. [From the bag to the order](bag-and-order.md) says how they work.
 
 | Table                       | One row is                                                                     | Module    |
 | --------------------------- | ------------------------------------------------------------------------------ | --------- |

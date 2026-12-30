@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common'
 import { HttpAdapterHost } from '@nestjs/core'
 import { ApiProperty } from '@nestjs/swagger'
+import { SqlQueryError } from '@prisma/orm-family-sql/errors'
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json'
 
@@ -117,6 +118,25 @@ function problemOf(error: unknown): ProblemDetails {
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
 }
 
+/**
+ * What the log may hold of an error. PostgreSQL can repeat a whole row in one of its own, and in it the id of a bag, which is
+ * the key of a purchase. So of such an error only its code, the names of the rule and of the table, and the places in our code.
+ */
+function forTheLog(error: unknown): [message: unknown, places?: string] {
+  const refused = refusalOfDatabase(error)
+  if (!refused) return [error]
+  const { sqlState, constraint, table, stack = '' } = refused
+  const places = stack.split('\n').filter((line) => /^\s+at /.test(line))
+  const names = [sqlState, constraint, table].filter(Boolean).join(', ')
+  return [`PostgreSQL refused a statement: ${names}`, places.join('\n')]
+}
+
+/** When it refuses a transaction only at its end, Prisma puts that error inside one of its own. */
+function refusalOfDatabase(error: unknown): SqlQueryError | undefined {
+  if (SqlQueryError.is(error)) return error
+  return error instanceof Error ? refusalOfDatabase(error.cause) : undefined
+}
+
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
   private readonly logger = new Logger(ProblemDetailsFilter.name)
@@ -125,7 +145,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const problem = problemOf(exception)
-    if (problem.status >= 500) this.logger.error(exception)
+    if (problem.status >= 500) this.logger.error(...forTheLog(exception))
 
     const { httpAdapter } = this.adapterHost
     const response: unknown = host.switchToHttp().getResponse()

@@ -284,8 +284,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 ## Log
 
 - 2026-12-24 to 26: written, then corrected after plan 11: an order promises, sending lowers the stock; staff cancel (Q14).
-- 2026-12-26, owner decision 0007: Q2 is built as a real shop, no accounts for buyers, price and stock in the facts here.
-- 2026-12-27, owner decision 0008: bag, tax, delivery, return rule and ways to pay belong to a country. Cash is for Tunisia.
+- 2026-12-26 and 27, owner decisions 0007 and 0008: no accounts; bag, tax, delivery and ways to pay belong to a country.
 - 2026-12-28, from a reader of slice 9 of plan 02: the answers about a bag say `no-store`, because nothing may keep them.
 - 2026-12-30: cut into 20 slices, the step's test in the third. The records 0034 to 0036, and new pages on the design.
 - 2026-12-30: the return rule moved from `returns` to `pricing`. An order copies it, and `order` may not ask `returns`.
@@ -293,6 +292,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-30, owner decision 0009: home delivery first, and three tries for the step's test.
 - 2026-12-30, the same: a mark in place of the total, 3 cut in two, "money received" can be taken back, A1 is built here.
 - 2026-12-30, slice 1: a count takes its line in a statement of its own, or a wait can end in a 500. Pages: also `testing`.
+- 2026-12-30, slice 2: the log held the id of a bag, repaired. Two first adds without a cookie lose one: 8 sends in turn.
 
 ## Proof
 

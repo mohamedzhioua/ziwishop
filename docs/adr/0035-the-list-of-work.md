@@ -1,6 +1,6 @@
 # 0035. How the list of work is set up
 
-- **State:** Proposed. Plan 03 rests on it, and the owner's yes to that plan accepts it
+- **State:** Accepted, with plan 03 (its line `Approved:`)
 - **Date:** 2026-12-30
 - **Rests on:** decisions 0005, 0011 and 0022; the pages of pg-boss, read on 2026-12-30: <https://pgboss.io/install>,
   <https://pgboss.io/api/constructor>, <https://pgboss.io/api/adapters>, <https://pgboss.io/api/jobs>

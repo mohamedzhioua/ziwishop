@@ -68,6 +68,17 @@ interface SentVariant {
   forSale: boolean
 }
 
+/** A variant that somebody chose. Without an address the shop does not show its colour, without a price it does not sell it. */
+export interface ChosenVariant {
+  code: string
+  name: string
+  colour: string
+  size: string
+  address: string | null
+  picture: ShopPicture | null
+  price: Money | null
+}
+
 type WholeColour = WholeProduct['colours'][number]
 type Prices = Map<string, Money>
 
@@ -211,6 +222,61 @@ export class CatalogueService {
       mainLanguage: MAIN_LANGUAGE,
       inMainLanguage: text.missing,
     }
+  }
+
+  /** The id of the variant with this code, whether it is sold or not. Null: none has it. */
+  async variantWith(code: string): Promise<string | null> {
+    return await this.catalogue.idOfVariant(code)
+  }
+
+  /**
+   * These variants, in this order, with what a buyer who chose them is shown at `moment`. One without a price is not sold
+   * in this country, or no longer. `inMainLanguage` begins with the place of the variant: `/0/name`.
+   */
+  async variantsFor(
+    ids: string[],
+    country: Country,
+    language: Language,
+    moment: Date,
+  ): Promise<{ variants: ChosenVariant[]; inMainLanguage: string[] }> {
+    const products = await this.catalogue.productsOf(ids)
+    const prices = await this.pricing.pricesAt(COUNTRIES[country].currency, moment, variantIds(products))
+    const sizeNames = await this.catalogue.sizeNamesIn(language)
+    const found = new Map(
+      products.flatMap((product) =>
+        product.colours.flatMap((colour) =>
+          colour.variants.map((variant) => [variant.id, { product, colour, variant }] as const),
+        ),
+      ),
+    )
+    const text = new TextsIn(language)
+    const variants = ids.map((id, at) => {
+      const { product, colour, variant } = found.get(id)!
+      const name = text.required(product.texts, 'name', `/${at}/name`)
+      const colourName = text.required(colour.texts, 'name', `/${at}/colour`)
+      const names = { [`/${at}/name`]: name, [`/${at}/colour`]: colourName }
+      const [picture = null] = text.pictures(colour.pictures.slice(0, 1), names, () => `/${at}/picture/text`)
+      const address = isInShop(product, colour, prices) ? colour.address : null
+      const isSold = address !== null && soldVariants(colour, prices).includes(variant)
+      return {
+        code: variant.code,
+        name,
+        colour: colourName,
+        size: sizeNames.get(variant.sizeId) ?? sizeName(variant.size),
+        address,
+        picture,
+        price: isSold ? prices.get(id)! : null,
+      }
+    })
+    return { variants, inMainLanguage: text.missing }
+  }
+
+  /**
+   * For a new row of another module that will point to this variant, in its transaction: until that is over nobody changes
+   * the code. It never waits. While a save or a file holds the variant, the caller's save ends at once with `BeingSaved`.
+   */
+  async holdVariant(id: string, tx: Transaction): Promise<void> {
+    await this.catalogue.holdVariant(id, tx)
   }
 
   /** Every product, also one that is not in the shop, with its texts in all languages. */

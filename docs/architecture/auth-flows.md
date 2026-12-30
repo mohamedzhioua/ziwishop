@@ -2,21 +2,22 @@
 
 This page says how the API knows who is asking, and what that person may do. Three kinds of people ask it: a buyer without
 an account, somebody who follows an order, and staff. **Step 3** marks what [plan 03](../../work/plans/active/03-buying.md)
-builds, **step 7** what plan 07 builds. **Today** nobody is asked who they are, and nothing of ZIWI is online.
+builds, **step 7** what plan 07 builds. **Today** the API finds a bag by its cookie. Nobody else is asked who they are, and
+nothing of ZIWI is online.
 
 ## 1. In one table
 
-| Who asks             | How the API knows them                               | What they may do                                    | Step |
-| -------------------- | ---------------------------------------------------- | --------------------------------------------------- | ---- |
-| Anybody              | It does not                                          | Read what is in the shop                            | 1    |
-| A buyer with a bag   | By a cookie that only their browser has              | Read and change this bag, open the checkout, buy it | 3    |
-| Who follows an order | By its number and the e-mail address of the purchase | Read this one order                                 | 3    |
-| Staff                | By signing in, with a second code                    | What their role allows (question Q13)               | 7    |
-| The payment company  | By the signature of its message                      | Say that an order is paid                           | 4    |
+| Who asks             | How the API knows them                               | What they may do                                    | Step     |
+| -------------------- | ---------------------------------------------------- | --------------------------------------------------- | -------- |
+| Anybody              | It does not                                          | Read what is in the shop                            | 1        |
+| A buyer with a bag   | By a cookie that only their browser has              | Read and change this bag. Open the checkout, buy it | today, 3 |
+| Who follows an order | By its number and the e-mail address of the purchase | Read this one order                                 | 3        |
+| Staff                | By signing in, with a second code                    | What their role allows (question Q13)               | 7        |
+| The payment company  | By the signature of its message                      | Say that an order is paid                           | 4        |
 
 There are no accounts for buyers in version 1 ([owner decision 0007](../client-decisions/0007-what-was-recommended.md)).
 
-## 2. A buyer and their bag (step 3)
+## 2. A buyer and their bag (today)
 
 - The first piece that goes into a bag brings a cookie, `bag`: 32 random bytes. The database keeps only the SHA-256 of it,
   so whoever reads a copy of the database cannot open a bag ([decision 0034](../adr/0034-from-the-bag-to-the-order.md)).
@@ -24,8 +25,8 @@ There are no accounts for buyers in version 1 ([owner decision 0007](../client-d
   path is `/api/shop`. It is `Secure` when the address of the shop, `SHOP_URL`, begins with `https`.
 - It lasts 30 days from the last change. It says nothing about a person, and it is not used for anything else.
 - Routes that change something take JSON only. A form on another page cannot send that.
-- The key of a purchase counts only together with this cookie. The order keeps its fingerprint, so a second press gets the
-  number only in the browser of the first one.
+- The key of a purchase (step 3) counts only together with this cookie. The order keeps its fingerprint, so a second press
+  gets the number only in the browser of the first one.
 - A question without this cookie gets an empty bag, and the database is not asked.
 - Every answer about a bag, a checkout or an order says `no-store`: no browser and nothing in between keeps it.
 
