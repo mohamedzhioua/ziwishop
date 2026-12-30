@@ -47,7 +47,8 @@ export class BagLine {
     nullable: true,
     description:
       'Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. ' +
-      '`sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought.',
+      '`sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought. What this ' +
+      'bag has promised in its own checkout is free for it.',
   })
   problem!: BagProblem | null
 }
@@ -75,4 +76,33 @@ export class Bag {
     description: 'The paths of the texts that are missing in the language asked for. They came from the main language.',
   })
   inMainLanguage!: string[]
+}
+
+export class Checkout {
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    description:
+      'The key of the purchase. It counts only together with the cookie of this bag. Put it into no address.',
+  })
+  key!: string
+
+  @ApiProperty({
+    type: String,
+    description:
+      'The mark of what the buyer sees: each variant with its number and its price, and the total. The purchase sends it back.',
+  })
+  seen!: string
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    description:
+      'Until then every piece is held for this bag. It is the same one however often the checkout is opened. A change of the ' +
+      'bag gives the pieces up, and the next opening holds them until this same end.',
+  })
+  ends!: Date
+
+  @ApiProperty({ type: Bag, description: 'What is held, with the prices that the mark stands for.' })
+  bag!: Bag
 }

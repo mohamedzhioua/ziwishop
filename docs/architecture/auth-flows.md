@@ -1,9 +1,9 @@
 # Who may do what
 
-This page says how the API knows who is asking, and what that person may do. Three kinds of people ask it: a buyer without
-an account, somebody who follows an order, and staff. **Step 3** marks what [plan 03](../../work/plans/active/03-buying.md)
-builds, **step 7** what plan 07 builds. **Today** the API finds a bag by its cookie. Nobody else is asked who they are, and
-nothing of ZIWI is online.
+This page says how the API knows who is asking, and what that person may do. Three kinds of people ask it: a buyer without an
+account, somebody who follows an order, and staff. **Step 3** marks what [plan 03](../../work/plans/active/03-buying.md)
+builds, **step 7** what plan 07 builds. **Today** the API finds a bag, and its checkout, by its cookie. Nobody else is asked
+who they are, and nothing of ZIWI is online.
 
 ## 1. In one table
 
@@ -26,10 +26,12 @@ There are no accounts for buyers in version 1 ([owner decision 0007](../client-d
   `/`. A browser takes that name from the shop's own address only. So a sister address, such as `news.shop.example`, cannot
   put a bag of its own under a buyer, and a cookie `bag` is not read. With `http` it is `bag`, with the path `/api/shop`.
 - It lasts 30 days from the last change. It says nothing about a person, and it is not used for anything else.
-- Routes that change something take JSON only, but for pictures and a file. What a form on another page can send is refused
+- Routes that change something take JSON only, but for pictures and a file. The checkout has no body and is a `PUT`: no form
+  can send one, and a script of another site has to ask first. What a form on another page can send is refused
   with 415 for the whole API, in `create-app.ts`.
 - A code that is not in the shop, or not yet, gets the same answer as one that nobody has.
-- The key of a purchase (step 3) counts only together with this cookie. The order keeps its fingerprint, so a second press
+- The checkout gives out the key of the purchase: the id of the bag. It stands in that one answer, and in no address and no
+  log. In step 3 it counts only together with this cookie. The order keeps its fingerprint, so a second press
   gets the number only in the browser of the first one.
 - A question without this cookie gets an empty bag, and the database is not asked.
 - Every answer about a bag, a checkout or an order says `no-store`: no browser and nothing in between keeps it.

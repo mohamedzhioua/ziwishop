@@ -3,6 +3,7 @@ import type { Socket } from 'node:net'
 import {
   BadRequestException,
   Catch,
+  ConflictException,
   HttpException,
   Logger,
   ServiceUnavailableException,
@@ -71,6 +72,14 @@ export class ProblemDetails {
     description: 'Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.',
   })
   fields?: WrongField[]
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    required: false,
+    description: 'Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.',
+  })
+  until?: string
 }
 
 const inWords = (fields: WrongField[]) => fields.map(({ field, code }) => `${field}: ${code}`).join(', ')
@@ -96,6 +105,13 @@ export class BeingSaved extends ServiceUnavailableException {
   }
 }
 
+/** The time of this checkout is over, and until then others have their turn. Nothing was promised. */
+export class CheckoutOver extends ConflictException {
+  constructor(readonly until: Date) {
+    super(`The time of this checkout is over. It can be opened again at ${until.toISOString()}.`)
+  }
+}
+
 /** The one place that decides what a caller may read: the message of a 5xx stays inside. */
 function toProblem(status: number, message: string): ProblemDetails {
   return {
@@ -115,6 +131,9 @@ function problemOf(error: unknown): ProblemDetails {
     return { ...toProblem(400, error.message), type: '/problems/wrong-value', fields: error.fields }
   }
   if (error instanceof BeingSaved) return { ...toProblem(503, ''), type: '/problems/being-saved' }
+  if (error instanceof CheckoutOver) {
+    return { ...toProblem(409, error.message), type: '/problems/checkout-over', until: error.until.toISOString() }
+  }
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
 }
 

@@ -130,6 +130,14 @@ export class StockService {
   // the order of their ids. A second call would begin again at the first id, and two such transactions could wait in a circle.
 
   /**
+   * How many pieces of each of these variants this holder can have: what it has promised is free for it. Null: nobody in
+   * particular. It counts what is so now and promises nothing.
+   */
+  async freeFor(holder: string | null, variantIds: string[]): Promise<Map<string, number>> {
+    return new Map((await this.stock.freeFor(holder, variantIds)).map(({ variantId, free }) => [variantId, free]))
+  }
+
+  /**
    * From now on this holder, a bag, has exactly these pieces and nothing else, until then. What it has already is free for it,
    * and what is no longer asked for is given up: no `free` before it. Each variant stands in one line, with at least 1 piece.
    * Gives back the variants of which so many are not free: then the caller throws, so that

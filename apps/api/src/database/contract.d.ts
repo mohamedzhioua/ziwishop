@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e397fb2c5ae69b7f3b146a130c399eee0b5dd431113528a7fd732e5aa6fb9f6d'>;
+  StorageHashBase<'627ea45a8fa45e6bb7c5d8381356736d0cad7687cddfaa20b85b308d7def69f6'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -345,6 +345,7 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 export namespace Models {
   export type public_Bag = {
     changedAt: FieldOutputTypes['public']['Bag']['changedAt'];
+    checkoutEnds: FieldOutputTypes['public']['Bag']['checkoutEnds'];
     country: FieldOutputTypes['public']['Bag']['country'];
     fingerprint: FieldOutputTypes['public']['Bag']['fingerprint'];
     id: FieldOutputTypes['public']['Bag']['id'];
@@ -665,6 +666,13 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly checkout_ends: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
@@ -2300,6 +2308,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly checkoutEnds: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly country: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2331,6 +2347,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly changedAt: { readonly column: 'changed_at' };
+                readonly checkoutEnds: { readonly column: 'checkout_ends' };
                 readonly country: { readonly column: 'country' };
                 readonly fingerprint: { readonly column: 'fingerprint' };
                 readonly id: { readonly column: 'id' };

@@ -10,8 +10,8 @@ its texts, its categories, its collections, its size guide, its fit, fabric, car
 each and who wears it there, its sizes with a code and a price in each currency, whether it is in the shop, the tree of the
 categories, the collections, the size guides and the bar themselves, the list of sizes that all products share, and the
 pieces of each size with their history and its low level. It lists what is low. It gives all products as a file for a
-spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country. Nobody can buy yet, and there is
-no sign-in.
+spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country, and holds its pieces while its
+checkout is open. Nobody can buy yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                             |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -22,7 +22,7 @@ no sign-in.
 | `src/health/`                           | `GET /api/health/live` and `GET /api/health/ready`                                              |
 | `src/modules/`                          | One folder per subject, each with its README: `bag`, `catalogue`, `content`, `pricing`, `stock` |
 | `src/check-values.ts`                   | What is checked of each parameter and each body, with zod                                       |
-| `src/countries.ts`                      | The countries that the shop sells in, each with its currency                                    |
+| `src/countries.ts`                      | The countries that the shop sells in, each with its currency and its tax rate                   |
 | `src/languages.ts`                      | The three languages, and the main one                                                           |
 | `src/currencies.ts`                     | The currencies of those countries. Every variant has a price in each of them                    |
 | `src/fill-in.ts`, `src/fill.ts`         | The products to fill in, and the command that does it                                           |

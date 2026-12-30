@@ -2,6 +2,11 @@ import { Injectable } from '@nestjs/common'
 import type { Country } from '../../countries.js'
 import { Database, type Transaction } from '../../database/database.js'
 
+export interface StoredBag {
+  id: string
+  /** Null: its checkout was never opened. */
+  checkoutEnds: Date | null
+}
 export interface StoredLine {
   variantId: string
   pieces: number
@@ -12,10 +17,19 @@ export interface StoredLine {
 export class BagRepository {
   constructor(private readonly database: Database) {}
 
-  /** What the bag of this cookie in this country has, in the order in which it was put in. */
-  async linesOf(fingerprint: string, country: Country): Promise<StoredLine[]> {
+  /** The id of the bag of this cookie in this country. Null: it has none here. */
+  async idOf(fingerprint: string, country: Country): Promise<string | null> {
     const bag = await this.database.client.orm.public.Bag.where({ fingerprint, country }).select('id').first()
-    return bag ? await this.lines(bag.id) : []
+    return bag?.id ?? null
+  }
+
+  /** Takes the bag as `take` does, but only one that is there, and without a change: its 30 days go on. */
+  async takeStored(fingerprint: string, country: Country, tx: Transaction): Promise<StoredBag | null> {
+    return await tx.orm.public.Bag.where({ fingerprint, country }).select('id', 'checkoutEnds').forUpdate().first()
+  }
+
+  async setCheckoutEnd(id: string, checkoutEnds: Date, tx: Transaction): Promise<void> {
+    await tx.orm.public.Bag.where({ id }).updateAndCount({ checkoutEnds })
   }
 
   /**
@@ -32,6 +46,7 @@ export class BagRepository {
     return id
   }
 
+  /** What a bag has, in the order in which it was put in. */
   async lines(bagId: string, tx?: Transaction): Promise<StoredLine[]> {
     const { orm } = tx ?? this.database.client
     return await orm.public.BagLine.where({ bagId })

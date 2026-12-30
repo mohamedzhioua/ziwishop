@@ -392,13 +392,15 @@ model PromisedPieces {
 // ---- Module bag ----
 
 // What one browser has chosen in one country. `fingerprint` is the SHA-256 of its cookie: the cookie itself is nowhere here
-// (docs/adr/0034). `changedAt` is the last change of any line: 30 days after it a bag may go.
+// (docs/adr/0034). `changedAt` is the last change of any line: 30 days after it a bag may go. `checkoutEnds` is the end of the
+// promises of its checkout. It stays when they are given up, so that nobody gets new minutes. Empty: it was never opened.
 model Bag {
-  id          Uuid      @id @default(sql`uuidv7()`)
-  fingerprint String
-  country     String
-  changedAt   DateTime  @default(now()) @map("changed_at")
-  lines       BagLine[]
+  id           Uuid      @id @default(sql`uuidv7()`)
+  fingerprint  String
+  country      String
+  changedAt    DateTime  @default(now()) @map("changed_at")
+  checkoutEnds DateTime? @map("checkout_ends")
+  lines        BagLine[]
 
   @@unique([fingerprint, country])
   @@map("bag")

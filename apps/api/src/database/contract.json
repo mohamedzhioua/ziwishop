@@ -164,6 +164,16 @@
                   }
                 }
               },
+              "checkoutEnds": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "country": {
                 "nullable": false,
                 "type": {
@@ -207,6 +217,9 @@
               "fields": {
                 "changedAt": {
                   "column": "changed_at"
+                },
+                "checkoutEnds": {
+                  "column": "checkout_ends"
                 },
                 "country": {
                   "column": "country"
@@ -2543,6 +2556,14 @@
                     "precision": 3
                   }
                 },
+                "checkout_ends": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "country": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -4489,7 +4510,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e397fb2c5ae69b7f3b146a130c399eee0b5dd431113528a7fd732e5aa6fb9f6d"
+    "storageHash": "627ea45a8fa45e6bb7c5d8381356736d0cad7687cddfaa20b85b308d7def69f6"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

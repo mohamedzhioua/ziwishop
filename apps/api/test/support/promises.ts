@@ -18,7 +18,7 @@ export const notEnough = (...variantIds: string[]) =>
 export const inMinutes = (minutes: number) => new Date(Date.now() + minutes * 60_000)
 
 /**
- * What the bag and the order do with promises, as long as no route does it: each is one save, and is refused as a whole when a
+ * What the bag and the order do with promises, without a bag and without an order: each is one save, and is refused as a whole when a
  * piece is missing. `work` runs before that save is kept.
  */
 export function promisesIn(app: NestFastifyApplication) {

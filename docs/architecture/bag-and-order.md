@@ -4,9 +4,9 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has the bag: the first two lines of part 1, without the delivery. No page shows it yet. **Step 3** is built
-by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05. [Decision
-0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+**Today** the API has the bag and its checkout: the first three lines of part 1, without the delivery. No page shows them
+yet, and nobody can buy. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
+**step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (step 3)
 
@@ -22,10 +22,10 @@ by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **
 **The key** is the id of the bag. A bag is bought once. The key counts only together with the cookie of that bag, and the
 order keeps the fingerprint of that cookie. So a key alone tells nobody a number.
 
-**The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total,
-and the return rule. The purchase sends it back as `seen`, as the file with products does. When it is another one by now,
-because a second tab changed the bag or staff changed a price, the answer is `changed`, nothing is written, and the page
-shows what is so now.
+**The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total, and
+the return rule. Today it has no delivery and no return rule: they come with the row of each country in `pricing`. The
+purchase sends it back as `seen`, as the file with products does. When it is another one by now, because a second tab changed
+the bag or staff changed a price, the answer is `changed`, nothing is written, and the page shows what is so now.
 
 **The purchase, step by step.** The module `payment` begins it, because it alone knows the way to pay.
 

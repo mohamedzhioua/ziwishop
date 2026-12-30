@@ -24,11 +24,11 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has forty-five **routes**. A route is one thing to ask for. Two are about the API: `GET /api/health/live` that
-it runs, and its version, `GET /api/health/ready` that the database answers. Seven are for the shop: the products, the new
-ones, one, one category, one collection, the frame, all addresses for search engines. Three are for the bag: a look, more
-pieces, a number. Nine are for products in the admin: a list, one, a new one, a save, "show", "hide", a file with all, a look
-at a changed one, its save. Four are for categories: the tree, a new one, a save of one or of the order; four for
+**Today** it has forty-six **routes**. A route is one thing to ask for. Two are about the API: `GET /api/health/live` that it
+runs, and its version, `GET /api/health/ready` that the database answers. Seven are for the shop: the products, the new ones,
+one, one category, one collection, the frame, all addresses for search engines. Four are for the bag: a look, more pieces, a
+number, its checkout. Nine are for products in the admin: a list, one, a new one, a save, "show", "hide", a file with all, a
+look at a changed one, its save. Four are for categories: the tree, a new one, a save of one or of the order; four for
 collections. Three are for size guides: the list, a new one, a save; three for the stock: a change, the low levels, the
 history. Two are for sizes, two for the bar, four for pictures. One lists what is low, one has fibres and countries.
 
@@ -190,7 +190,7 @@ makes them, under "Open points".
 
 | Not known yet                                             | Built meanwhile                                          | Settled by                |
 | --------------------------------------------------------- | -------------------------------------------------------- | ------------------------- |
-| Are the tax rates right?                                  | None is built. Plan 03 begins with 19% and 20%           | The accountant, plan 03   |
+| Are the tax rates right?                                  | 19% and 20%, in `countries.ts`. Nothing uses them yet    | The accountant, plan 03   |
 | Which service carries the e-mails                         | SMTP, and its address is a setting (0036)                | The owner, before plan 07 |
 | What Reports shows (Q17)                                  | The page says that it is not built                       | The owner, before plan 06 |
 | May a filter read tables of several modules in one query? | No. `pricing` gives one list a part of its question      | Plan 06, slice 2          |

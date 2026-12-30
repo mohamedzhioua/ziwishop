@@ -118,7 +118,7 @@ February. The old price is still there, and the order has its own copy. A wrong 
 Three numbers for each variant at each place:
 
 - **Stock:** the pieces that lie there.
-- **Promised:** those of them that are held for a checkout or for an order that is not sent yet (both come in step 3).
+- **Promised:** those of them that are held for a checkout or for an order that is not sent yet (step 3).
 - **Free:** stock minus promised. Only a free piece can be bought.
 
 Beside them stands the **low level**: with fewer free pieces than this, the variant is on the list of low stock.
@@ -149,7 +149,7 @@ The bag is there today, the others come from step 3 on. [From the bag to the ord
 
 | Table                       | One row is                                                                     | Module    |
 | --------------------------- | ------------------------------------------------------------------------------ | --------- |
-| `Bag`, `BagLine`            | What a buyer has chosen in one country; one variant in it, and how many        | `bag`     |
+| `Bag`, `BagLine`            | What a buyer chose in one country, and its checkout's end; one variant in it   | `bag`     |
 | `Order`, `OrderAddress`     | A bag that was bought, with its number for people; its own copy of the address | `order`   |
 | `OrderLine`                 | One variant in it, with its own copy of name, price and tax, and its discount  | `order`   |
 | `OrderHistory`, `OrderNote` | One change of the order; one note of staff                                     | `order`   |

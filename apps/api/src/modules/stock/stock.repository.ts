@@ -148,6 +148,22 @@ export class StockRepository {
 
   // ---- Promised pieces: docs/architecture/order-and-stock.md, part 7 ----
 
+  /**
+   * How many pieces of each of these variants are free for this holder: those that are free for everybody, and its own. One
+   * statement, so both numbers are of the same moment.
+   */
+  async freeFor(holder: string | null, variantIds: string[]): Promise<{ variantId: string; free: number }[]> {
+    const { client } = this.database
+    const { sql } = client.raw
+    const lines = sql`
+      SELECT stock.variant_id AS "variantId", stock.pieces - promised + coalesce(own.pieces, 0) AS free FROM stock
+      LEFT JOIN promised_pieces AS own
+        ON own.variant_id = stock.variant_id AND own.place_id = stock.place_id
+        AND own.holder = ${param(holder, { codecId: 'pg/uuid@1' })}
+      WHERE stock.variant_id IN (${uuids(sql, variantIds)})`.returnsRow({ variantId: 'pg/uuid@1', free: 'pg/int4@1' })
+    return await client.query(lines.build())
+  }
+
   /** The variants of which this holder has pieces. */
   async heldBy(holder: string, tx: Transaction): Promise<string[]> {
     const rows = await tx.orm.public.PromisedPieces.where({ holder }).select('variantId').all()

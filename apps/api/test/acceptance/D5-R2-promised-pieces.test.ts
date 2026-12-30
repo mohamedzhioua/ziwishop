@@ -15,7 +15,7 @@ interface Page {
   colour: { variants: { size: string; soldOut: boolean }[] }
 }
 
-// No route promises pieces before the checkout is there. So these tests ask the module as the bag and the order will.
+// No route hands pieces over to an order yet. So these tests ask the module, as the bag does. Its route: `checkout.test`.
 describe('a piece in a checkout is not free, and is free again after the set time', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication

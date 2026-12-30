@@ -5,9 +5,9 @@ is not sent yet, and what happens when two people want the same one. [From the b
 somebody buys, [what the database keeps](data-model.md) names the tables, and [how the API is built](backend-design.md) says
 what a transaction is.
 
-**Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. The module `stock` can
-promise pieces as part 7 says, but nobody asks it to. The bag is there and promises none; the checkout, the order and the
-clock of the job are **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** come after it.
+**Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. The checkout of a bag
+promises pieces as part 7 says. The order and the clock of the job are not there yet: until then, a promise that is over
+holds its pieces. They are **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** follow.
 
 ## 1. The stock of a variant at a place
 
@@ -126,18 +126,18 @@ transaction. **Everything about promises stands here, once.** Other pages lead h
 
 ### The life of a promise
 
-| What happens                          | What becomes of the promise                                                                     |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| A bag is filled, read or left         | There is none                                                                                   |
-| Its checkout opens                    | It begins, for every piece or for none. The bag gets an end: 15 minutes from now                |
-| The checkout opens again before that  | It stays, with the first end. What is missing is promised until that end                        |
-| The bag is changed                    | It is given up. The end stays on the bag, so a change brings no new minutes                     |
-| The end has come                      | The job takes the row away, at most a minute later                                              |
-| The checkout opens after the end      | For two minutes it promises nothing and says so, so others have their turn. Then it begins anew |
-| The bag is bought, before or after it | The order takes over the rows that are there, whatever their time. What is missing is promised  |
-| Now the order is the holder           | **Its rows have no end,** so the job never sees them                                            |
-| The order is cancelled                | It is given up                                                                                  |
-| Its parcel leaves (step 5)            | It is given up, and as many pieces leave the stock                                              |
+| What happens                          | What becomes of the promise                                                                    |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| A bag is filled, read or left         | There is none                                                                                  |
+| Its checkout opens                    | It begins, for every piece or for none. The bag gets an end: 15 minutes from now               |
+| The checkout opens again before that  | It stays, with the first end. What is missing is promised until that end                       |
+| The bag is changed                    | It is given up. The end stays on the bag: no new minutes. The same number again is no change   |
+| The end has come                      | The job takes the row away, at most a minute later                                             |
+| The checkout opens after the end      | Not for two minutes, so others have their turn: it says until when. Then it begins anew        |
+| The bag is bought, before or after it | The order takes over the rows that are there, whatever their time. What is missing is promised |
+| Now the order is the holder           | **Its rows have no end,** so the job never sees them                                           |
+| The order is cancelled                | It is given up                                                                                 |
+| Its parcel leaves (step 5)            | It is given up, and as many pieces leave the stock                                             |
 
 An order that waits for an online payment gets an end again. Plan 04 builds that, and says what then becomes of the order.
 

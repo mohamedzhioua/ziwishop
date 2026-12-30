@@ -111,6 +111,9 @@ import type {
   ShopBagAddData,
   ShopBagAddErrors,
   ShopBagAddResponses,
+  ShopBagCheckoutData,
+  ShopBagCheckoutErrors,
+  ShopBagCheckoutResponses,
   ShopBagOneData,
   ShopBagOneErrors,
   ShopBagOneResponses,
@@ -204,6 +207,14 @@ export const shopBagSet = <ThrowOnError extends boolean = false>(
       'Content-Type': 'application/json',
       ...options.headers,
     },
+  })
+
+export const shopBagCheckout = <ThrowOnError extends boolean = false>(
+  options: Options<ShopBagCheckoutData, ThrowOnError>,
+): RequestResult<ShopBagCheckoutResponses, ShopBagCheckoutErrors, ThrowOnError> =>
+  (options.client ?? client).put<ShopBagCheckoutResponses, ShopBagCheckoutErrors, ThrowOnError>({
+    url: '/api/shop/bag/checkout',
+    ...options,
   })
 
 export const shopProductsList = <ThrowOnError extends boolean = false>(

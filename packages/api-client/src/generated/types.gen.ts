@@ -44,7 +44,7 @@ export type Money = {
 }
 
 /**
- * Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought.
+ * Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought. What this bag has promised in its own checkout is free for it.
  */
 export type BagProblem = 'not-sold' | 'sold-out' | 'not-enough'
 
@@ -73,7 +73,7 @@ export type BagLine = {
    */
   price: Money | null
   /**
-   * Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought.
+   * Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought. What this bag has promised in its own checkout is free for it.
    */
   problem: BagProblem | null
 }
@@ -104,6 +104,25 @@ export type Bag = {
    * The paths of the texts that are missing in the language asked for. They came from the main language.
    */
   inMainLanguage: Array<string>
+}
+
+export type Checkout = {
+  /**
+   * The key of the purchase. It counts only together with the cookie of this bag. Put it into no address.
+   */
+  key: string
+  /**
+   * The mark of what the buyer sees: each variant with its number and its price, and the total. The purchase sends it back.
+   */
+  seen: string
+  /**
+   * Until then every piece is held for this bag. It is the same one however often the checkout is opened. A change of the bag gives the pieces up, and the next opening holds them until this same end.
+   */
+  ends: string
+  /**
+   * What is held, with the prices that the mark stands for.
+   */
+  bag: Bag
 }
 
 /**
@@ -1050,6 +1069,10 @@ export type ProblemDetails = {
    * Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.
    */
   fields?: Array<WrongField>
+  /**
+   * Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.
+   */
+  until?: string
 }
 
 export type HealthLiveData = {
@@ -1191,6 +1214,34 @@ export type ShopBagSetResponses = {
 }
 
 export type ShopBagSetResponse = ShopBagSetResponses[keyof ShopBagSetResponses]
+
+export type ShopBagCheckoutData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/bag/checkout'
+}
+
+export type ShopBagCheckoutErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopBagCheckoutError = ShopBagCheckoutErrors[keyof ShopBagCheckoutErrors]
+
+export type ShopBagCheckoutResponses = {
+  /**
+   * All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused (409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` (`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when.
+   */
+  200: Checkout
+}
+
+export type ShopBagCheckoutResponse = ShopBagCheckoutResponses[keyof ShopBagCheckoutResponses]
 
 export type ShopProductsListData = {
   body?: never

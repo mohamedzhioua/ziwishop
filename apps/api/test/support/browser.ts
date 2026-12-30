@@ -1,6 +1,9 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import type { Country } from '../../src/countries.js'
-import type { Bag } from '../../src/modules/bag/answers.js'
+import type { Bag, Checkout } from '../../src/modules/bag/answers.js'
+
+/** A checkout as it arrives: its end is a text. */
+export type Opened = Omit<Checkout, 'ends'> & { ends: string }
 
 export interface Asked {
   country?: Country
@@ -32,6 +35,13 @@ export function browser(app: NestFastifyApplication, cookie = '') {
     /** Asks for exactly so many pieces of a variant. With 0 it is taken out. */
     set: (code: string, pieces: number, asked?: Asked) => ask('PUT', '/lines', asked, { code, pieces }),
     read: async (asked?: Asked) => (await ask('GET', '', asked)).json<Bag>(),
+    /** Opens the checkout. `opened` gives back what it says, and fails when it is refused. */
+    checkout: (asked?: Asked) => ask('PUT', '/checkout', asked),
+    opened: async (asked?: Asked) => {
+      const answer = await ask('PUT', '/checkout', asked)
+      if (answer.statusCode !== 200) throw new Error(`the checkout did not open: ${answer.body}`)
+      return answer.json<Opened>()
+    },
   })
 }
 

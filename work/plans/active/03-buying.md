@@ -289,10 +289,10 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-30: cut into 20 slices, the step's test in the third. The records 0034 to 0036, and new pages on the design.
 - 2026-12-30: the return rule moved from `returns` to `pricing`. An order copies it, and `order` may not ask `returns`.
 - 2026-12-30, a fresh reader: how a promise lives and who locks what stands once, in part 7. An order's pieces have no end.
-- 2026-12-30, owner decision 0009: home delivery first, and three tries for the step's test.
-- 2026-12-30, the same: a mark in place of the total, 3 cut in two, "money received" can be taken back, A1 is built here.
+- 2026-12-30, owner decision 0009: home delivery first, three tries for the step's test. A mark, 3 cut in two, A1 is here.
 - 2026-12-30, slice 1: a count takes its line in a statement of its own, or a wait can end in a 500. Pages: also `testing`.
 - 2026-12-30, slice 2: the log held the id of a bag, repaired. Two first adds without a cookie lose one: 8 sends in turn.
+- 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
 
 ## Proof
 

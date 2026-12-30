@@ -153,6 +153,36 @@
         "tags": ["ShopBag"]
       }
     },
+    "/api/shop/bag/checkout": {
+      "put": {
+        "operationId": "ShopBag_checkout",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused (409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` (`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Checkout" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopBag"]
+      }
+    },
     "/api/shop/products": {
       "get": {
         "operationId": "ShopProducts_list",
@@ -1914,7 +1944,7 @@
       "BagProblem": {
         "type": "string",
         "enum": ["not-sold", "sold-out", "not-enough"],
-        "description": "Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought."
+        "description": "Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought. What this bag has promised in its own checkout is free for it."
       },
       "BagLine": {
         "type": "object",
@@ -1948,7 +1978,7 @@
           },
           "problem": {
             "nullable": true,
-            "description": "Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought.",
+            "description": "Why this line cannot be bought and is not counted. `not-sold`: the shop of this country does not sell it any more. `sold-out`: no piece is free. `not-enough`: some are free, but fewer than these. Null: it can be bought. What this bag has promised in its own checkout is free for it.",
             "allOf": [{ "$ref": "#/components/schemas/BagProblem" }]
           }
         },
@@ -1984,6 +2014,30 @@
           }
         },
         "required": ["lines", "pieces", "subtotal", "mainLanguage", "inMainLanguage"]
+      },
+      "Checkout": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The key of the purchase. It counts only together with the cookie of this bag. Put it into no address."
+          },
+          "seen": {
+            "type": "string",
+            "description": "The mark of what the buyer sees: each variant with its number and its price, and the total. The purchase sends it back."
+          },
+          "ends": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Until then every piece is held for this bag. It is the same one however often the checkout is opened. A change of the bag gives the pieces up, and the next opening holds them until this same end."
+          },
+          "bag": {
+            "description": "What is held, with the prices that the mark stands for.",
+            "allOf": [{ "$ref": "#/components/schemas/Bag" }]
+          }
+        },
+        "required": ["key", "seen", "ends", "bag"]
       },
       "ProductLabel": {
         "type": "string",
@@ -3228,6 +3282,11 @@
             "description": "Only with `/problems/wrong-value` and `/problems/refused`: each wrong value.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/WrongField" }
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Only with `/problems/checkout-over`: from this moment on the checkout can be opened again."
           }
         },
         "required": ["type", "title", "status", "detail"]

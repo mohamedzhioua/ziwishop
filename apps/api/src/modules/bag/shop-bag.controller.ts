@@ -3,8 +3,8 @@ import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { country, language, text, wholeNumberFrom } from '../../check-values.js'
 import { CONFIG, type Config } from '../../config.js'
-import { Bag } from './answers.js'
-import { BagService, type Asked } from './bag.service.js'
+import { Bag, Checkout } from './answers.js'
+import { BagService, EmptyBag, type Asked } from './bag.service.js'
 import { cookieHeader, cookieIn, newCookie } from './cookie.js'
 
 const bagQuery = z.object({ country, language })
@@ -87,6 +87,23 @@ export class ShopBagController {
     // Whoever has no bag takes nothing out of it, and gets no cookie for that.
     if (sent.pieces === 0 && this.cookieOf(question) === null) return this.bags.empty(asked.country)
     return await this.change(asked, question, reply, (own) => this.bags.set(own, sent, new Date()))
+  }
+
+  // `PUT`, because a second time changes nothing. And no form of another page can send one: this route has no body to check.
+  @Put('checkout')
+  @KeptByNobody()
+  @ApiOkResponse({
+    type: Checkout,
+    description:
+      'All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused ' +
+      '(409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this ' +
+      'country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` ' +
+      '(`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when.',
+  })
+  async checkout(@Query({ schema: bagQuery }) asked: BagQuery, @Req() question: Question): Promise<Checkout> {
+    const cookie = this.cookieOf(question)
+    if (cookie === null) throw new EmptyBag()
+    return await this.bags.checkout({ ...asked, cookie }, new Date())
   }
 
   /** The browser gets its cookie, for 30 days from now, once the change is kept. A refused one brings none. */

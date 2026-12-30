@@ -8,6 +8,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 
 - **`status` and `type` are the code.** The fronts choose their words from these two, in the reader's language. With
   `/problems/wrong-value` and `/problems/refused` they also read the list of fields, below.
+- With `/problems/checkout-over` they read `until`: the moment from which the checkout can be opened again.
 - `title` and `detail` are English, for a developer. A front never shows them to a buyer.
 - `type` is `about:blank` while the status says everything. An error with a meaning of its own gets its own `type`, such as
   `/problems/out-of-stock`, and a row in the second table, in the same commit.
@@ -32,16 +33,17 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 
 ## With a type of their own
 
-| `type`                  | Status | When the API sends it                                                                                                        | Tested |
-| ----------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `/problems/being-saved` | 503    | The same thing is being saved elsewhere, for longer than a save waits. A bag waits for no variant: at once. Nothing was kept | yes    |
-| `/problems/wrong-value` | 400    | A parameter, or a value in the body, is missing or not well formed. `fields` names each of them                              | yes    |
-| `/problems/refused`     | 409    | The request is well formed, and a rule says no. `fields` names each value, or the whole thing                                | yes    |
+| `type`                    | Status | When the API sends it                                                                                                        | Tested |
+| ------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `/problems/checkout-over` | 409    | The 15 minutes of a checkout are over. For two minutes others have their turn: `until` says how long. Nothing was promised   | yes    |
+| `/problems/being-saved`   | 503    | The same thing is being saved elsewhere, for longer than a save waits. A bag waits for no variant: at once. Nothing was kept | yes    |
+| `/problems/wrong-value`   | 400    | A parameter, or a value in the body, is missing or not well formed. `fields` names each of them                              | yes    |
+| `/problems/refused`       | 409    | The request is well formed, and a rule says no. `fields` names each value, or the whole thing                                | yes    |
 
 ## Which value is wrong
 
-The last two carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.md),
-[decision 0029](../adr/0029-refusals-and-two-who-save.md)):
+`/problems/wrong-value` and `/problems/refused` carry a list of fields ([decision
+0024](../adr/0024-rules-of-the-contract.md), [decision 0029](../adr/0029-refusals-and-two-who-save.md)):
 
 ```json
 {
@@ -66,20 +68,20 @@ The last two carry a list of fields ([decision 0024](../adr/0024-rules-of-the-co
 - The codes are a closed list in the contract, `FieldCode`. A front without words for one of them fails its type check.
 - Each code gets a row here, in the same commit.
 
-| Code                 | It means                                                                                                                                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `missing`            | Nothing was sent, or a save left out names that are there. When staff show a product: it is not there yet, such as a picture                                                                             |
-| `unknown`            | It is not one of those that are allowed, such as a country the shop does not have, or a size, category or collection that is not there. For a bag: no variant that is sold in this country has this code |
-| `not-a-whole-number` | It must be a number without a fraction                                                                                                                                                                   |
-| `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                                                                                                  |
-| `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels. At the empty field of a bag: it would have more than 30 pieces                                                |
-| `too-long`           | The text has more letters than fit in this field, or a file with products more cells in a row, or more rows, than fit                                                                                    |
-| `taken`              | Another one has it already, such as the name of a size, also in one language, or the code of a variant                                                                                                   |
-| `not-100-percent`    | The shares of a fabric, or of its main lining, do not make 100 together                                                                                                                                  |
-| `changed`            | It is not what it was when the form was opened. Open it again. For a count of pieces, or the pictures of a colour: look at those of now, then save again                                                 |
-| `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                                                                                                        |
-| `not-utf-8`          | The file with products is not written in UTF-8                                                                                                                                                           |
-| `not-enough`         | Fewer free pieces are there than should go, or than a bag asks for                                                                                                                                       |
-| `promised`           | More pieces than this number are promised to buyers, so no count and no file can set it                                                                                                                  |
-| `differs`            | In a file with products: it does not fit the other rows of this product or colour, or what the code stands for                                                                                           |
-| `not-valid`          | Wrong otherwise: a number for a text, a zero byte, a name of signs only, a space in a code, a category on a fourth level                                                                                 |
+| Code                 | It means                                                                                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `missing`            | Nothing was sent, or a save left out names that are there. When staff show a product: it is not there yet, such as a picture. At `/lines` of a checkout: the bag is empty                                                 |
+| `unknown`            | It is not one of those that are allowed, such as a country the shop does not have, or a size, category or collection that is not there. For a bag and its checkout: no variant that is sold in this country has this code |
+| `not-a-whole-number` | It must be a number without a fraction                                                                                                                                                                                    |
+| `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                                                                                                                   |
+| `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels. At the empty field of a bag: it would have more than 30 pieces                                                                 |
+| `too-long`           | The text has more letters than fit in this field, or a file with products more cells in a row, or more rows, than fit                                                                                                     |
+| `taken`              | Another one has it already, such as the name of a size, also in one language, or the code of a variant                                                                                                                    |
+| `not-100-percent`    | The shares of a fabric, or of its main lining, do not make 100 together                                                                                                                                                   |
+| `changed`            | It is not what it was when the form was opened. Open it again. For a count of pieces, or the pictures of a colour: look at those of now, then save again                                                                  |
+| `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                                                                                                                         |
+| `not-utf-8`          | The file with products is not written in UTF-8                                                                                                                                                                            |
+| `not-enough`         | Fewer free pieces are there than should go, or than a bag or its checkout asks for                                                                                                                                        |
+| `promised`           | More pieces than this number are promised to buyers, so no count and no file can set it                                                                                                                                   |
+| `differs`            | In a file with products: it does not fit the other rows of this product or colour, or what the code stands for                                                                                                            |
+| `not-valid`          | Wrong otherwise: a number for a text, a zero byte, a name of signs only, a space in a code, a category on a fourth level                                                                                                  |

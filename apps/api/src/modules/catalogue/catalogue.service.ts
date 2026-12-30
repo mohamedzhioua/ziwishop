@@ -231,17 +231,19 @@ export class CatalogueService {
 
   /**
    * These variants, in this order, with what a buyer who chose them is shown at `moment`. One without a price is not sold
-   * in this country, or no longer. `inMainLanguage` begins with the place of the variant: `/0/name`.
+   * in this country, or no longer. `inMainLanguage` begins with the place of the variant: `/0/name`. A caller with a
+   * transaction hands it on, so that nobody waits for a second connection with one in hand.
    */
   async variantsFor(
     ids: string[],
     country: Country,
     language: Language,
     moment: Date,
+    tx?: Transaction,
   ): Promise<{ variants: ChosenVariant[]; inMainLanguage: string[] }> {
-    const products = await this.catalogue.productsOf(ids)
-    const prices = await this.pricing.pricesAt(COUNTRIES[country].currency, moment, variantIds(products))
-    const sizeNames = await this.catalogue.sizeNamesIn(language)
+    const products = await this.catalogue.productsOf(ids, tx)
+    const prices = await this.pricing.pricesAt(COUNTRIES[country].currency, moment, variantIds(products), tx)
+    const sizeNames = await this.catalogue.sizeNamesIn(language, tx)
     const found = new Map(
       products.flatMap((product) =>
         product.colours.flatMap((colour) =>

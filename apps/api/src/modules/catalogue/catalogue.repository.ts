@@ -178,8 +178,9 @@ export class CatalogueRepository {
   }
 
   /** The names that sizes have in this language alone, by the id of the size. Without one, the shared name holds. */
-  async sizeNamesIn(language: Language): Promise<Map<string, string>> {
-    const rows = await this.database.client.orm.public.SizeText.where({ language }).select('sizeId', 'name').all()
+  async sizeNamesIn(language: Language, tx?: Transaction): Promise<Map<string, string>> {
+    const { orm } = tx ?? this.database.client
+    const rows = await orm.public.SizeText.where({ language }).select('sizeId', 'name').all()
     return new Map(rows.flatMap(({ sizeId, name }) => (name ? [[sizeId, name] as const] : [])))
   }
 
@@ -381,13 +382,14 @@ export class CatalogueRepository {
   }
 
   /** The products of these variants, with all that belongs to them, in no order. */
-  async productsOf(ids: string[]): Promise<WholeProduct[]> {
-    const variants = await this.database.client.orm.public.Variant.where((variant) => variant.id.in(ids))
+  async productsOf(ids: string[], tx?: Transaction): Promise<WholeProduct[]> {
+    const { orm } = tx ?? this.database.client
+    const variants = await orm.public.Variant.where((variant) => variant.id.in(ids))
       .select('id')
       .include('colour', (colour) => colour.select('productId'))
       .all()
     const productIds = [...new Set(variants.map(({ colour }) => colour!.productId))]
-    return await this.whole()
+    return await this.whole(tx)
       .where((product) => product.id.in(productIds))
       .all()
   }
@@ -405,8 +407,9 @@ export class CatalogueRepository {
     return colour && (await this.whole().where({ id: colour.productId }).first())
   }
 
-  private whole() {
-    return this.database.client.orm.public.Product.select('id', 'isShown', 'firstShownAt', 'sizeGuideId')
+  private whole(tx?: Transaction) {
+    const { orm } = tx ?? this.database.client
+    return orm.public.Product.select('id', 'isShown', 'firstShownAt', 'sizeGuideId')
       .include('texts')
       .include('colours', (colour) =>
         colour
