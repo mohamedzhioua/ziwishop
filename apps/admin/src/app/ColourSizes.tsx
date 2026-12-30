@@ -163,6 +163,7 @@ export function ColourSizes(props: Props) {
           </table>
         </div>
       )}
+      {variants.some(({ id }) => !id) && <p className="mt-2 text-sm text-ink-soft">{t('Variants.piecesLater')}</p>}
     </fieldset>
   )
 }

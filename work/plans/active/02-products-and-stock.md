@@ -24,10 +24,10 @@ categories and size guides, each text in three languages. The shop shows them th
 
 ## Done means
 
-- [ ] **The step's test:** a real product is added only through the pages of the admin (texts, fabric, care, origin, fit, two
+- [x] **The step's test:** a real product is added only through the pages of the admin (texts, fabric, care, origin, fit, two
       colours with pictures, sizes, prices in three currencies, stock), shown with "Show in the shop" and seen in the shop of
-      each country, with no database tool. A browser test does it. Then an agent that has read none of the admin's code does
-      it with the sheet for a first user, and its stops are written down. No person has tried it (owner decision 0009).
+      each country, with no database tool. A browser test does it. An agent that had read none of the admin's code did it
+      too, with a sheet for a first user, and its stops are written down. No person has tried it (owner decision 0009).
 - [x] Sizes and colours are edited in one table, with a code and a price in each currency for each variant. Two variants
       cannot share a code. A variant that is no longer sold leaves the shop and is not deleted. (D1)
 - [x] The buyer chooses the country first, at `/`; each country has its addresses and its prices in its currency. (S23)
@@ -141,8 +141,7 @@ real shop whose page it follows, seen that day (rule 9 of `AGENTS.md`). A push a
     while `pieces` still holds (reason `imported`). Done: an export that comes back unchanged changes nothing; a variant that
     lacks a price in a currency is named by its row; the time for 10,000 rows is in the log. Test: `D3-import-export`.
 25. **The step's test, whole.** The browser test does all that the first line of "Done means" names. Built. Then an agent
-    that built none of the admin and reads none of its code does it alone, and the master writes down where it stops. What
-    stopped it is repaired when it is part of this plan; anything else becomes a ticket.
+    that had read none of the admin's code did it alone, in 19 minutes. What stopped it is repaired; the rest is ticket 007.
 
 ## Not in this plan
 
@@ -155,11 +154,11 @@ real shop whose page it follows, seen that day (rule 9 of `AGENTS.md`). A push a
 
 ## Open points
 
-1. **Who tries the step's test?** Settled by the owner on 2026-12-30
-   ([0009](../../../docs/client-decisions/0009-home-first-and-who-tries-the-shop.md)): no person before `v0.3.0`.
+1. **Who tries the step's test?** No person before `v0.3.0`: owner decision
+   [0009](../../../docs/client-decisions/0009-home-first-and-who-tries-the-shop.md).
 
-Q3 and Q4 are built as owner decision 0007 says: men and women are categories that staff make, and one place holds all
-pieces. Both are data, so another answer changes no code. What else was open is settled in decisions 0028 to 0030.
+Q3 and Q4 are built as owner decision 0007 says: men and women are categories that staff make, one place holds all pieces.
+Both are data, so another answer changes no code. The rest is settled in decisions 0028 to 0030.
 
 ## Docs that change
 
@@ -194,8 +193,7 @@ pieces. Both are data, so another answer changes no code. What else was open is 
 - **The browser test cannot show that the API lets a page change data:** its tool answers that (tried). An API test does.
 - **The shop front's tests get slow or unsteady:** a database, an API and a shop for each file. The list below has a reserve.
 - **The disk fills:** about 4 MB for each photograph, and nine times as many kept pages. Plan 07 looks at it and the backup.
-- **S1, D5 and R2 look finished too early.** The index calls them built after this plan, although Sale comes with plan 06
-  and promised pieces with plan 03. The sentences under the lists of needs say so.
+- **S1, D5 and R2 look finished too early:** Sale comes with plan 06, promised pieces with plan 03. The needs say so.
 - **A setting of the checks changes that is not on the list below.** Then the builder stops and asks.
 
 ## Tests and settings that change
@@ -203,9 +201,9 @@ pieces. Both are data, so another answer changes no code. What else was open is 
 - **The three countries and the names of sizes** changed this list after the approval above. The owner's yes to that, on
   2026-12-27: "make sure all what fable recomend to be done" (owner decision
   [0008](../../../docs/client-decisions/0008-three-countries.md)).
-- **Three more tests** came onto this list on 2026-12-30: `D4-categories`, `D2-pictures-per-colour` and `S11-sizes`. The
+- **Four more tests** came onto this list on 2026-12-30: `D4-categories`, `D2-pictures-per-colour`, `S11-sizes`, `guard`. The
   owner's word that day, to the open questions: "others ask fable to recomend for u" (owner decision 0009). Fable read the
-  tests and the new code, and recommended the three lines under "Changed".
+  tests and the new code, and recommended the four lines under "Changed".
 - Packages: `sharp` 0.35.6 in the API, which reads photographs and makes the small sizes (slice 8), and `playwright-core`
   1.66.1 in the shop front, for tests only, which drives the browser of the machine (slice 3). Neither has an install script.
 - Asked here, so that no slice has to stop:
@@ -214,7 +212,7 @@ pieces. Both are data, so another answer changes no code. What else was open is 
   - Settings with a default come: `PICTURES_DIR` of the API (8), `SHOP_URL` of the shop front (21). `CURRENCY` goes (6b).
   - `.gitignore` gets the pictures on a laptop, `apps/api/pictures` (8). This plan accepts the records 0028 to 0031.
 - Stays as it is, tried where it was in doubt: the test of D22, `apps/api/test/schema-files.test.ts`, the settings of lint,
-  format, tests and TypeScript, `knip.json`, `pnpm-workspace.yaml`, `apps/admin/vite.config.ts` and everything in `scripts/`.
+  format, tests and TypeScript, `knip.json`, `pnpm-workspace.yaml`, `apps/admin/vite.config.ts` and `scripts/` but one test.
 - New, in the API (`D23-texts-per-language` and `D1-variant-table` are built, in slices 2 and 5):
   - `D5-R2-stock-history`: "the stock of a variant at a place is the sum of its history, and each line has a reason".
   - `D4-categories`: "a product answers under each category and collection it was put in, and under the categories above".
@@ -252,6 +250,7 @@ pieces. Both are data, so another answer changes no code. What else was open is 
     proves stays.
   - `apps/storefront/test/acceptance/S11-sizes.test.mjs` (15): it looks for each page in the list for search engines of its
     own country and language, because the one list became nine. What it proves stays.
+  - `scripts/test/guard.test.mjs`: a call refused only after the 5 seconds goes out once more, but not in the test of them.
   - `apps/storefront/test/step-2.test.mjs`: its label "Price (EUR) M" (6a), its addresses (6b), as in the tests beside it.
   - Only if it is needed, with a line in the log: `.github/workflows/verify.yml`, from no browser of our own to one step that
     fetches one, when the browser on GitHub's machine does not do; and `apps/storefront/package.json`, the script `test`,
@@ -294,6 +293,7 @@ One line for each entry, at most 125 characters, the date first. What a slice de
 - 2026-12-30, slice 24: 12,000 rows with each product changed take 41 s. All of them new: 227 s, so those come in parts.
 - 2026-12-30, slice 25: staff to buyer in one browser test, 21 s, file no slower. "Saved." got a ground of its own.
 - 2026-12-30, slices 15 to 18: three tests of needs follow the nine lists and the category's route. None proves less.
+- 2026-12-30, an agent as first user was stopped by 0 pieces received, where pieces are typed, and no sizes yet.
 
 ## Proof
 

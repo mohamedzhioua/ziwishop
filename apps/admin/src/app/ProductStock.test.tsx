@@ -334,6 +334,62 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
     expect(about(part, 'Navy S')).toBeUndefined()
   })
 
+  test.each(['received', 'damaged'] as const)(
+    'takes 0 pieces %s as nothing that happened, and a reason still stands at its own field',
+    async (reason) => {
+      const part = await openStock()
+      choose(part, reason)
+      type(part, 'Navy S', '0')
+      type(part, 'Sand M', '9999')
+      sendChange.mockImplementation(() => refuse(409, { field: '/lines/0/pieces', code: 'not-enough' }))
+      save(part)
+
+      expect(await part.findByText(t('Form.refused'))).toBeDefined()
+      expect(sent()).toEqual([{ reason, lines: [{ variantId: 'Sand-M', pieces: 9999, seen: 1200 }] }])
+      expect(about(part, 'Navy S')).toBeUndefined()
+      expect(about(part, 'Sand M')).toBe(t('FieldCode.not-enough'))
+      expect(field(part, 'Navy S').value).toBe('0')
+    },
+  )
+
+  test('says at its own field that 0 pieces received change nothing, and sends a count of 0', async () => {
+    const part = await openStock()
+    choose(part, 'received')
+    type(part, 'Navy M', '0')
+    sendChange.mockImplementation(() => refuse(400, { field: '/lines', code: 'missing' }))
+    save(part)
+    expect(await part.findByText(t('Form.refused'))).toBeDefined()
+    expect(about(part, 'Navy M')).toBe(t('Stock.onlyZero'))
+    expect(about(part, 'Navy S')).toBeUndefined()
+
+    choose(part, 'counted')
+    expect(about(part, 'Navy M')).toBeUndefined()
+    sendChange.mockImplementation(keep({ 'Navy-M': 0 }))
+    save(part)
+    expect(await part.findByText(t('Form.saved'))).toBeDefined()
+    expect(sent()).toEqual([
+      { reason: 'received', lines: [] },
+      { reason: 'counted', lines: [{ variantId: 'Navy-M', pieces: 0, seen: 0 }] },
+    ])
+  })
+
+  test('says beside "Show in the shop" that all is sold out, and leads here, until there is a piece', async () => {
+    // There are pieces of the one that is no longer sold. They help no buyer.
+    hold({ 'Navy-S': 0 })
+    const part = await openStock()
+    const inShop = within(screen.getByRole('region', { name: t('InShop.title') }))
+    expect(inShop.getByText(t('InShop.noPieces'))).toBeDefined()
+    expect(inShop.getByRole<HTMLAnchorElement>('link', { name: t('InShop.typePieces') }).hash).toBe('#stock')
+
+    choose(part, 'received')
+    type(part, 'Navy M', '2')
+    sendChange.mockImplementation(keep({ 'Navy-M': 2 }))
+    save(part)
+    expect(await part.findByText(t('Form.saved'))).toBeDefined()
+    expect(inShop.queryByText(t('InShop.noPieces'))).toBeNull()
+    expect(inShop.queryByRole('link')).toBeNull()
+  })
+
   test('without an answer it says where to look before the same pieces come in twice', async () => {
     sendChange.mockImplementation(noAnswer)
     const part = await openStock()

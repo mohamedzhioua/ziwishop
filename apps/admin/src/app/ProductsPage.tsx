@@ -37,11 +37,35 @@ export function ProductsPage({ page }: { page: number }) {
       <List list={list} to="/products" empty={list.data?.products.length === 0 ? t('Products.empty') : undefined}>
         {(answer) => <ProductTable list={answer} />}
       </List>
+      {list.data?.total === 0 && (
+        <>
+          <p className="mt-4">{t('Products.first')}</p>
+          <ol className="list-decimal ps-6">
+            <li>
+              <Link to="/products/sizes" className={step}>
+                {t('Sizes.title')}
+              </Link>
+            </li>
+            <li>
+              <Link to="/content/categories" className={step}>
+                {t('Categories.title')}
+              </Link>
+            </li>
+            <li>
+              <Link to="/content/size-guides" className={step}>
+                {t('SizeGuides.title')}
+              </Link>
+            </li>
+          </ol>
+        </>
+      )}
     </>
   )
 }
 
 const link = 'flex min-h-11 items-center underline underline-offset-4'
+
+const step = 'inline-flex min-h-11 items-center underline underline-offset-4'
 
 const cell = 'px-2 py-2 md:px-4'
 

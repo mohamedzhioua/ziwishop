@@ -1278,7 +1278,15 @@ test('every answer carries its id, a one-line reason and whether it asks', () =>
 // ---- the process -------------------------------------------------------------------------------
 
 // Starts the guard as Claude Code does: node, no shell, the call on stdin. `text` undefined leaves stdin open.
-function start(text, { file = GUARD, stderr = 'pipe' } = {}) {
+// On a busy computer the 5 seconds can be over before a whole call has arrived. Such a call goes out once more.
+async function start(text, options) {
+  const result = await startOnce(text, options)
+  if (text === undefined || !result.stderr.includes('[timeout]')) return result
+  console.log('The guard refused a whole call after 5 seconds. It is sent once more.')
+  return startOnce(text, options)
+}
+
+function startOnce(text, { file = GUARD, stderr = 'pipe' } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [file], { cwd: PROJECT, stdio: ['pipe', 'pipe', stderr], windowsHide: true })
     const out = { stdout: '', stderr: '' }

@@ -40,7 +40,8 @@
     "noSizes": "No sizes yet",
     "notTranslated": "Not translated",
     "missingTexts": "Missing texts:",
-    "empty": "There are no products on this page."
+    "empty": "There are no products on this page.",
+    "first": "Before the first product, it helps to make these, in this order:"
   },
   "ProductsFile": {
     "download": "Download all products",
@@ -114,7 +115,9 @@
     "changed": "Not done. This page was saved elsewhere meanwhile, perhaps in another tab. Look at the new version first.",
     "beingSaved": "Not done. This product is being saved elsewhere at the moment, perhaps in another tab. Press again in a minute.",
     "openNew": "Open the new version",
-    "notCertain": "It is not certain that this was done. Press again."
+    "notCertain": "It is not certain that this was done. Press again.",
+    "noPieces": "No size for sale has any pieces. A size without pieces is sold out.",
+    "typePieces": "Type the pieces"
   },
   "Colours": {
     "title": "Colours",
@@ -169,7 +172,8 @@
   "Variants": {
     "saved": "A saved size cannot be unticked. Tick “No longer sold” in the table instead.",
     "list": "Add a size to the list (new tab)",
-    "empty": "The list of sizes is still empty.",
+    "empty": "The list of sizes is still empty. Add the sizes in a new tab, then come back. What you typed here stays.",
+    "piecesLater": "After the save, type how many pieces there are, under “Stock” at the end of this page. Until then a new size is sold out.",
     "price": "Price ({currency})",
     "notACode": "A code has letters from A to Z, digits and . _ / - but no space.",
     "notAPrice": "This is not a price. Write for example {example}.",
@@ -266,6 +270,7 @@
     "pieces": "Pieces",
     "changed": "The number is {pieces} now. Check your count, then save again.",
     "noNumber": "Type a number for at least one size.",
+    "onlyZero": "0 pieces change nothing. Type 1 or more for at least one size.",
     "history": "History",
     "day": "Day",
     "event": "What happened",
