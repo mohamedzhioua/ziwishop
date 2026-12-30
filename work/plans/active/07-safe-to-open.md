@@ -24,6 +24,7 @@ everyone can use it, and a failure can be recovered from.
 ## Done means
 
 - [ ] **The step's test:** a backup of the running database is restored on another machine, and the orders of the day before are in it. Done for real, with the date written here.
+- [ ] The agent that leads the work has gone through the whole app as a real user would, as a buyer in each country and as staff, in a real browser and only through the pages. What stopped it stands here, with the date. (owner decision 0009)
 - [ ] Staff sign in with a password and a second code. Roles limit what each can see and do: a route that is called by a role that may not use it answers "forbidden", proved for every route by a test. (D19, D21)
 - [ ] A history says who changed what, and when. (D21)
 - [ ] Everything on [the deployment page](../../../docs/devops-ci-note.md) under "What step 7 must still prove" is ticked.

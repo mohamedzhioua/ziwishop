@@ -12,7 +12,7 @@ interface Props {
   autoFocus?: boolean
   isMain: boolean
   isMissing: boolean
-  /** What happens without this text, when it is no duty. */
+  /** What else to know about it, such as what happens without this text, or how many letters are left. */
   hint?: string
   reason?: FieldCode
   onChange: (value: string) => void

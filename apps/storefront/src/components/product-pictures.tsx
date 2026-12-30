@@ -3,13 +3,14 @@ import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import type { CSSProperties } from 'react'
 
-import { languages } from '@/i18n/routing'
+import { languageOf } from './texts-of'
 
 /**
  * All pictures of the colour, in the order of staff: on a phone in one row that is swiped sideways, on a wide screen in two
  * columns (docs/design/README.md). None is cropped. The page knows the shape of each before it is there, so nothing jumps.
  */
-export function ProductPictures({ colour: { pictures }, inMainLanguage, mainLanguage }: ShopProduct) {
+export function ProductPictures(product: ShopProduct) {
+  const { pictures } = product.colour
   const t = useTranslations('Product')
   const isOnly = pictures.length === 1
 
@@ -31,10 +32,7 @@ export function ProductPictures({ colour: { pictures }, inMainLanguage, mainLang
               width={width}
               height={height}
               alt={text}
-              {...(inMainLanguage.includes(`/colour/pictures/${at}/text`) && {
-                lang: mainLanguage,
-                dir: languages[mainLanguage].dir,
-              })}
+              {...languageOf(product, `/colour/pictures/${at}/text`)}
               sizes={
                 isOnly ? '(min-width: 64rem) 60vw, 100vw' : '(min-width: 64rem) 30vw, (min-width: 48rem) 50vw, 100vw'
               }

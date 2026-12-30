@@ -14,7 +14,45 @@ import { startShop } from './shop.mjs'
 // A kept page outlives a restart of the shop. A new word in each run gives addresses that nobody has asked for.
 const word = randomBytes(4).toString('hex')
 const photograph = readFileSync(new URL('../public/sample/hero.jpg', import.meta.url))
+const files = (...names) => names.map((name) => ({ name, mimeType: 'image/jpeg', buffer: photograph }))
 const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
+
+// What staff type for one product in the first test. The tests after it go on with that product.
+const words = {
+  en: {
+    name: `Kaftan ${word}`,
+    description: 'A long kaftan in a cotton and silk weave.',
+    navy: 'Navy',
+    sand: 'Sand',
+    women: `Women ${word}`,
+    dresses: 'Dresses',
+    guide: `Kaftans ${word}`,
+    measures: ['Chest circumference', 'Waist circumference', 'Hem circumference', 'Sleeve length'],
+    care: 'Wash by hand.',
+  },
+  fr: {
+    name: `Caftan ${word}`,
+    description: 'Un long caftan tissé en coton et soie.',
+    navy: 'Bleu marine',
+    sand: 'Sable',
+    women: `Femme ${word}`,
+    dresses: 'Robes',
+    guide: `Caftans ${word}`,
+    measures: ['Tour de poitrine', 'Tour de taille', 'Tour du bas', 'Longueur de manche'],
+    care: 'Laver à la main.',
+  },
+  ar: {
+    name: `قفطان ${word}`,
+    description: 'قفطان طويل من نسيج القطن والحرير.',
+    navy: 'كحلي',
+    sand: 'رملي',
+    women: `نساء ${word}`,
+    dresses: 'فساتين',
+    guide: `قفاطين ${word}`,
+    measures: ['محيط الصدر', 'محيط الخصر', 'محيط الأسفل', 'طول الكم'],
+    care: 'يُغسل باليد.',
+  },
+}
 
 // The API answers only the web pages that it knows by their address, so the admin comes first.
 const admin = await startAdmin()
@@ -48,78 +86,285 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await api.close()
   })
 
-  test('a product that staff type in the admin stands in its list, and keeps its colour, its size, code, price, pictures and pieces', async () => {
-    const name = `Kaftan ${word}`
+  /** The page of the product that the first test made, as staff open it from the list. */
+  const openKaftan = async (page) => {
+    await page.goto(`${admin.origin}/products`)
+    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name: words.en.name, exact: true }).click()
+  }
+
+  test('staff type a product with nothing but the admin, and a buyer finds it by the menu in each country, as it was typed', async () => {
     const page = await staff.newPage()
+    const main = page.getByRole('main')
+    const heading = (name) => page.getByRole('heading', { level: 1, name }).waitFor()
+    const save = async () => {
+      await page.getByRole('button', { name: 'Save' }).click()
+      await page.getByText('Saved.').waitFor()
+    }
+    const ofProduct = () =>
+      page.getByRole('table', { name: 'Products' }).getByRole('row').filter({ hasText: words.en.name })
 
     await page.goto(admin.origin)
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Products' }).click()
-    await page.getByRole('link', { name: 'Add a product' }).click()
-    await page.getByRole('group', { name: 'Name' }).getByRole('textbox', { name: 'English' }).fill(name)
+    await main.getByRole('link', { name: 'Add a product' }).click()
+    await write(page.getByRole('group', { name: 'Name' }), ({ name }) => name)
+    await write(page.getByRole('group', { name: 'Description' }), ({ description }) => description)
     await page.getByRole('button', { name: 'Save' }).click()
-    await page.getByRole('heading', { level: 1, name }).waitFor()
-    await page.getByRole('main').getByRole('link', { name: 'Products' }).click()
+    await heading(words.en.name)
+    await main.getByRole('link', { name: 'Products' }).click()
+    await ofProduct().getByText('Not shown yet').waitFor()
+    await ofProduct().getByRole('link').click()
 
-    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name }).click()
+    const [navy, sand] = [1, 2].map((place) => page.getByRole('group', { name: `Colour ${place}` }))
     await page.getByRole('button', { name: 'Add a colour' }).click()
-    const colour = page.getByRole('group', { name: 'Colour 1' }).getByRole('textbox', { name: 'English' })
-    await colour.fill('Navy')
-    await page.getByRole('button', { name: 'Save' }).click()
-    await page.getByText('Saved.').waitFor()
-    await page.reload()
-    assert.equal(await colour.inputValue(), 'Navy')
+    await write(navy, ({ navy }) => navy)
+    await page.getByRole('button', { name: 'Add a colour' }).click()
+    await write(sand, ({ sand }) => sand)
+    await save()
 
-    // No size is in the list yet. The product stays open while staff add one.
-    const opened = staff.waitForEvent('page')
-    await page.getByRole('link', { name: 'Add a size to the list (new tab)' }).click()
-    const sizes = await opened
-    await sizes.getByRole('button', { name: 'Add a size' }).click()
-    await sizes.getByRole('textbox', { name: 'Size 1' }).fill('M')
-    await sizes.getByRole('button', { name: 'Save' }).click()
-    await sizes.getByText('Saved.').waitFor()
-    await sizes.close()
+    // Nothing that a product chooses from is there yet. The links beside each choice lead to it, in a new tab.
+    const inNewTab = async (link, act) => {
+      const opened = staff.waitForEvent('page')
+      await main.getByRole('link', { name: link }).first().click()
+      const tab = await opened
+      await act(tab, async (name) => {
+        await tab.getByRole('button', { name: 'Save' }).click()
+        await (name ? tab.getByRole('heading', { level: 1, name }) : tab.getByText('Saved.')).waitFor()
+      })
+      await tab.close()
+    }
+    await inNewTab('Add a size to the list (new tab)', async (tab, save) => {
+      for (const size of ['S', 'M', 'L']) {
+        await tab.getByRole('button', { name: 'Add a size' }).click()
+        // The keyboard is in the new field.
+        await tab.keyboard.type(size)
+      }
+      await save()
+    })
+    await inNewTab('Open the size guides (new tab)', async (tab, save) => {
+      await tab.getByRole('link', { name: 'Add a size guide' }).click()
+      await write(tab.getByRole('group', { name: 'Name' }), ({ guide }) => guide)
+      for (const at of words.en.measures.keys()) {
+        await tab.getByRole('button', { name: 'Add a measure' }).click()
+        await write(tab.getByRole('group', { name: `Measure ${at + 1}` }), ({ measures }) => measures[at])
+      }
+      for (const [size, ...numbers] of [
+        ['S', '100', '96', '120', '58'],
+        ['M', '104,5', '100', '124', '59'],
+        ['L', '109', '104', '128', '60'],
+      ]) {
+        await tab.getByRole('checkbox', { name: size }).check()
+        for (const [at, number] of numbers.entries())
+          await tab.getByRole('textbox', { name: `${size} ${words.en.measures[at]}` }).fill(number)
+      }
+      await save(words.en.guide)
+    })
+    await inNewTab('Open the categories (new tab)', async (tab, save) => {
+      for (const { name, under } of [
+        { name: 'women', under: 'Nothing: at the top' },
+        { name: 'dresses', under: words.en.women },
+      ]) {
+        await tab.getByRole('link', { name: 'Add a category' }).click()
+        await write(tab.getByRole('group', { name: 'Name' }), (texts) => texts[name])
+        await tab.getByRole('combobox', { name: 'Placed under' }).selectOption(under)
+        await save(words.en[name])
+        await tab.getByRole('main').getByRole('link', { name: 'Categories' }).click()
+      }
+    })
 
+    // Whoever comes back to the tab sees all of it at once. A page that nobody looks at does not notice that.
     await page.reload()
-    await page.getByRole('checkbox', { name: 'M' }).check()
-    const fields = ['Code M', 'Price (TND) M', 'Price (EUR) M', 'Price (GBP) M'].map((name) =>
-      page.getByRole('textbox', { name }),
-    )
-    for (const [at, typed] of [`kft-${word}`, '199,5', '59,90', '52'].entries()) await fields[at].fill(typed)
-    await page.getByRole('button', { name: 'Save' }).click()
-    await page.getByText('Saved.').waitFor()
-    await page.reload()
-    assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), [
-      `KFT-${word.toUpperCase()}`,
-      '199.500',
-      '59.90',
-      '52.00',
-    ])
+    const categories = page.getByRole('group', { name: 'Categories' })
+    await categories.locator('summary', { hasText: words.en.women }).click()
+    await categories.getByRole('checkbox', { name: `${words.en.women} › ${words.en.dresses}` }).check()
 
-    const price = fields[2]
-    // Two photographs at once. What is typed meanwhile goes with the next save, and so does their order.
-    const pictures = page.getByRole('group', { name: 'Pictures' })
-    const files = ['front.jpg', 'back.jpg'].map((name) => ({ name, mimeType: 'image/jpeg', buffer: photograph }))
-    await pictures.getByLabel('Add pictures').setInputFiles(files)
+    const shown = {}
+    for (const { colour, name, sizes } of [
+      { colour: navy, name: 'navy', sizes: ['M', 'S', 'L'] },
+      { colour: sand, name: 'sand', sizes: ['M', 'L'] },
+    ]) {
+      for (const size of sizes) {
+        await colour.getByRole('checkbox', { name: size, exact: true }).check()
+        await colour.getByRole('textbox', { name: `Code ${size}` }).fill(`kft-${name}-${size}-${word}`)
+        // Every other size begins with the prices of the one beside it. Only the L of the first colour costs more.
+        const prices = name === 'navy' ? { M: ['199,5', '59,90', '52'], L: ['209', '64,90', '57'] }[size] : undefined
+        for (const [at, currency] of ['TND', 'EUR', 'GBP'].entries())
+          if (prices) await colour.getByRole('textbox', { name: `Price (${currency}) ${size}` }).fill(prices[at])
+      }
+      await colour.getByRole('textbox', { name: 'Height in cm' }).fill('178')
+      await colour.getByRole('combobox', { name: 'Wears size' }).selectOption('S')
+
+      const pictures = colour.getByRole('group', { name: 'Pictures', exact: true })
+      const asked = page.waitForEvent('filechooser')
+      await pictures.getByLabel('Add pictures').click()
+      await (await asked).setFiles(files('front.jpg', 'back.jpg'))
+      await pictures.getByText('Added: 2 of 2.').waitFor()
+      shown[name] = await picturesOf(pictures)
+    }
+
+    await page.getByRole('combobox', { name: 'Size guide' }).selectOption(words.en.guide)
+    await page.getByRole('combobox', { name: 'Fit' }).selectOption('Relaxed')
+    for (const { part, add, fibres } of [
+      { part: 'Fabric', add: 'Add a fibre', fibres: { cotton: '70', silk: '30' } },
+      { part: 'Main lining', add: 'Add a fibre of the lining', fibres: { viscose: '100' } },
+    ]) {
+      const group = page.getByRole('group', { name: part, exact: true })
+      for (const [at, [fibre, percent]] of Object.entries(fibres).entries()) {
+        await group.getByRole('button', { name: add }).click()
+        await group.getByRole('combobox', { name: `Fibre ${at + 1}` }).selectOption(fibre)
+        await group.getByRole('textbox', { name: `Share of fibre ${at + 1} in percent` }).fill(percent)
+      }
+    }
+    await write(page.getByRole('group', { name: 'Care', exact: true }), ({ care }) => care)
+    await page.getByRole('combobox', { name: 'Made in' }).selectOption('Tunisia')
+    await save()
+
+    await page.getByRole('link', { name: 'Stock' }).click()
+    const stock = page.getByRole('region', { name: 'Stock' })
+    await stock.getByRole('radio', { name: 'Received' }).check()
+    // The S of the first colour did not come.
+    for (const [size, pieces] of Object.entries({ 'Navy M': '12', 'Navy L': '5', 'Sand M': '4', 'Sand L': '3' }))
+      await stock.getByRole('textbox', { name: `Received ${size}` }).fill(pieces)
+    await stock.getByRole('button', { name: 'Save' }).click()
+    await stock.getByText('Saved.').waitFor()
+
+    await page.getByRole('button', { name: 'Show in the shop' }).click()
+    await page.getByText('Shown. It can take a few minutes until everybody sees it.').waitFor()
+    await main.getByRole('link', { name: 'Products' }).click()
+    await ofProduct().getByText('In the shop').waitFor()
+
+    // The home pages can be those of another test. For a buyer their minute would be over.
+    for (const home of ['/tn/ar', '/fr/fr', '/gb/en']) await shop.renew(home)
+    const person = await browser.newContext()
+    person.setDefaultTimeout(60_000)
+    const visitor = await person.newPage()
+    const product = visitor.getByRole('main')
+    await visitor.goto(shop.origin)
+    for (const { language, go, prices, facts, guide } of [
+      {
+        language: 'ar',
+        go: 'تونس · العربية',
+        prices: ['199,500 د.ت.', '209,000 د.ت.'],
+        facts: [
+          'القصة قصة مريحة',
+          'العارض/ة الطول 178 سم، والمقاس في الصورة S.',
+          'القماش 70% قطن، 30% حرير',
+          'البطانة 100% فسكوز',
+          'العناية يُغسل باليد.',
+          'بلد الصنع تونس',
+        ],
+        guide: 'M 104,5 سم 100 سم 124 سم 59 سم',
+      },
+      {
+        language: 'fr',
+        go: 'France · Français',
+        prices: ['59,90 €', '64,90 €'],
+        facts: [
+          'Coupe Coupe ample',
+          'Mannequin Le mannequin mesure 178 cm et porte la taille S.',
+          'Matière 70 % coton, 30 % soie',
+          'Doublure 100 % viscose',
+          'Entretien Laver à la main.',
+          'Pays de fabrication Tunisie',
+        ],
+        guide: 'M 104,5 cm 100 cm 124 cm 59 cm',
+      },
+      {
+        language: 'en',
+        go: 'United Kingdom · English',
+        prices: ['£52.00', '£57.00'],
+        facts: [
+          'Fit Relaxed fit',
+          'Model The model is 178 cm tall and wears size S.',
+          'Fabric 70% cotton, 30% silk',
+          'Lining 100% viscose',
+          'Care Wash by hand.',
+          'Made in Tunisia',
+        ],
+        guide: 'M 104.5 cm 100 cm 124 cm 59 cm',
+      },
+    ]) {
+      const { Header, List, Product } = texts(language)
+      const typed = words[language]
+      const [usual, large] = prices
+      const from = Product.from.replace('{price}', usual)
+
+      await visitor.getByRole('link', { name: go }).click()
+      const menu = visitor.getByRole('navigation', { name: Header.menu })
+      await menu.locator('summary', { hasText: typed.women }).click()
+      if (language === 'en') {
+        // This one looks at everything for women first.
+        await menu.getByRole('link', { name: Header.all }).click()
+        const groups = visitor.getByRole('navigation', { name: List.groups })
+        await groups.getByRole('link', { name: typed.dresses }).click()
+      } else await menu.getByRole('link', { name: typed.dresses }).click()
+      await visitor.getByRole('heading', { level: 1, name: typed.dresses }).waitFor()
+      const way = visitor.getByRole('navigation', { name: List.way })
+      assert.equal(await way.getByRole('link').innerText(), typed.women)
+
+      const card = product.getByRole('link', { name: typed.name })
+      assert.deepEqual(await picturesOf(card), shown.navy.slice(0, 1))
+      await card.click()
+      await visitor.getByRole('heading', { level: 1, name: typed.name }).waitFor()
+      await product.getByText(typed.description).waitFor()
+      assert.equal(await priceOn(visitor), from)
+      const sizes = product.getByRole('radiogroup', { name: Product.sizes }).locator('label')
+      const buttons = [`S ${usual} ${Product.soldOut}`, `M ${usual}`, `L ${large}`]
+      assert.deepEqual((await sizes.allInnerTexts()).map(asRead), buttons)
+      assert.deepEqual((await product.locator('dl > div').allInnerTexts()).map(asRead), facts)
+      await sizes.getByText('L', { exact: true }).click()
+      assert.equal(await priceOn(visitor), large)
+
+      await product.locator('summary', { hasText: Product.sizeGuide }).click()
+      const table = product.getByRole('table', { name: typed.guide })
+      const lines = (await table.getByRole('row').allInnerTexts()).map(asRead)
+      assert.deepEqual([lines[0], lines[2]], [[Product.size, ...typed.measures].join(' '), guide])
+
+      const pictures = product.getByRole('group', { name: Product.pictures })
+      assert.deepEqual(await picturesOf(pictures), shown.navy)
+      await pictures
+        .getByRole('img', { name: `${typed.name} – ${typed.navy}` })
+        .first()
+        .waitFor()
+      await product.getByRole('link', { name: typed.sand }).click()
+      await pictures
+        .getByRole('img', { name: `${typed.name} – ${typed.sand}` })
+        .first()
+        .waitFor()
+      assert.deepEqual(await picturesOf(pictures), shown.sand)
+      assert.deepEqual((await sizes.allInnerTexts()).map(asRead), [`M ${usual}`, `L ${large}`])
+
+      // From the home page the way begins again, in another country.
+      await visitor.getByRole('banner').getByRole('link', { name: 'ZIWI' }).click()
+      await visitor.waitForURL(/\/[a-z]{2}\/[a-z]{2}$/)
+    }
+    await person.close()
+  })
+
+  test('staff sort the pictures of a colour while something is typed, and take one away after a question', async () => {
+    const page = await staff.newPage()
+    await openKaftan(page)
+    const colour = page.getByRole('group', { name: 'Colour 1' })
+    const pictures = colour.getByRole('group', { name: 'Pictures', exact: true })
+    const price = colour.getByRole('textbox', { name: 'Price (EUR) M' })
+    await pictures.getByRole('img').nth(1).waitFor()
+    const [first, second] = await picturesOf(pictures)
+
+    // What is typed while a picture is sent goes with the next save, and so does their order.
+    await pictures.getByLabel('Add pictures').setInputFiles(files('side.jpg'))
     await price.fill('69,90')
-    await pictures.getByText('Added: 2 of 2.').waitFor()
-    const shown = () =>
-      pictures.getByRole('img').evaluateAll((all) =>
-        Promise.all(
-          all.map(async (image) => {
-            await image.decode()
-            return { src: image.src, naturalWidth: image.naturalWidth }
-          }),
-        ),
-      )
-    const [first, second] = await shown()
+    await pictures.getByText('Added: 1 of 1.').waitFor()
+    const [, , third] = await picturesOf(pictures)
     await pictures.getByRole('button', { name: 'Move picture 2 forward' }).click()
     await page.getByRole('button', { name: 'Save' }).click()
     await page.getByText('Saved.').waitFor()
+    // The line stands over the page, so what lies under it does not show through.
+    const ground = await page
+      .locator('.sticky', { hasText: 'Saved.' })
+      .evaluate((bar) => bar.ownerDocument.defaultView.getComputedStyle(bar).backgroundColor)
+    assert.notEqual(ground, 'rgba(0, 0, 0, 0)')
     await page.reload()
-    await pictures.getByRole('img').nth(1).scrollIntoViewIfNeeded()
-    // The smallest file of each, in the order that staff chose.
-    const [small, other] = [second, first].map(({ src }) => ({ src, naturalWidth: 400 }))
-    assert.deepEqual([await shown(), await price.inputValue()], [[small, other], '69.90'])
+    await pictures.waitFor()
+    assert.deepEqual([await picturesOf(pictures), await price.inputValue()], [[second, first, third], '69.90'])
 
     await pictures.getByRole('button', { name: 'Take picture 1 away' }).click()
     const question = page.getByRole('alertdialog', { name: 'Take this picture away for good?' })
@@ -127,25 +372,29 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.equal(await question.locator('button:focus').innerText(), 'Keep the picture')
     await question.getByRole('button', { name: 'Take it away' }).click()
     await question.waitFor({ state: 'detached' })
-    assert.deepEqual(await shown(), [other])
+    assert.deepEqual(await picturesOf(pictures), [first, third])
     await pictures.locator('input[type=file]:focus').waitFor()
+  })
 
-    await page.getByRole('link', { name: 'Stock' }).click()
+  test('a double click brings a delivery in once, and the history of the size says so', async () => {
+    const page = await staff.newPage()
+    await openKaftan(page)
     const stock = page.getByRole('region', { name: 'Stock' })
     await stock.getByRole('radio', { name: 'Received' }).check()
-    await stock.getByRole('textbox', { name: 'Received Navy M' }).fill('12')
-    // A double click brings the delivery in once.
+    await stock.getByRole('textbox', { name: 'Received Navy M' }).fill('3')
     await stock.getByRole('button', { name: 'Save' }).dblclick()
     await stock.getByText('Saved.').waitFor()
     await page.reload()
-    await stock.getByRole('row', { name: 'M 12' }).waitFor()
+    await stock.getByRole('row', { name: 'M 15' }).waitFor()
 
     await stock.getByRole('button', { name: 'History Navy M' }).click()
     const history = page.getByRole('dialog', { name: 'History Navy M' })
     await history.getByText('Page 1 of 1').waitFor()
     const [, ...lines] = await history.getByRole('row').all()
-    const [day, ...line] = await lines[0].getByRole('cell').allInnerTexts()
-    assert.deepEqual([lines.length, ...line], [1, 'Received', '+12', '12'])
+    const [[day, ...last], [, ...before]] = await Promise.all(
+      lines.map((line) => line.getByRole('cell').allInnerTexts()),
+    )
+    assert.deepEqual([lines.length, last, before], [2, ['Received', '+3', '15'], ['Received', '+12', '12']])
     assert.ok(Math.abs(Date.now() - Date.parse(day)) < 10 * 60_000, day)
     await page.keyboard.press('Escape')
     await history.waitFor({ state: 'detached' })
@@ -153,92 +402,39 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.equal(await stock.locator('button:focus').innerText(), 'History')
   })
 
-  test('a product opens in the shop with its picture once staff show it. One that they hide before anybody opened it is "not found"', async () => {
-    const [name, hiddenName] = [`Kaftan ${word}`, `Kaftan قفطان ${word}`]
+  test('a product that staff hide is "not found": at once where nobody has opened it, else once the minute is over', async () => {
+    const name = `Kaftan قفطان ${word}`
     await api.fill('second', word)
+    const opened = `/gb/en/products/kaftan-قفطان-${word}-white`
+    const statusOfOpened = async () => (await fetch(shop.origin + opened)).status
+    assert.equal(await statusOfOpened(), 200)
     const page = await staff.newPage()
-    const products = page.getByRole('table', { name: 'Products' })
-    const ofProduct = (name) => products.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
-    const visitor = await buyer.newPage()
-
     await page.goto(`${admin.origin}/products`)
-    await ofProduct(name).getByText('Not shown yet').waitFor()
-    await products.getByRole('link', { name, exact: true }).click()
-    // Its colour has the picture that staff kept in the test before. In the shop it lies at the same id.
-    const kept = await page.getByRole('group', { name: 'Pictures' }).getByRole('img').getAttribute('src')
-    const [pictureOfNavy] = /\/pictures\/[^/]+\//.exec(kept)
-    await page.getByRole('button', { name: 'Show in the shop' }).click()
-    await page.getByText('Shown. It can take a few minutes until everybody sees it.').waitFor()
-    await page.getByRole('main').getByRole('link', { name: 'Products' }).click()
-    await ofProduct(name).getByText('In the shop').waitFor()
-
-    await products.getByRole('link', { name: hiddenName, exact: true }).click()
+    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name, exact: true }).click()
     await page.getByRole('button', { name: 'Hide' }).click()
     await page.getByText('Hidden. It can take a few minutes until it is gone from the shop.').waitFor()
 
-    // What staff typed in three currencies stands in the shop of each country, in its own.
-    for (const [home, price] of [
-      ['tn/ar', '199,500 د.ت.'],
-      ['fr/fr', '69,90 €'],
-      ['gb/en', '£52.00'],
-    ]) {
-      await visitor.goto(`${shop.origin}/${home}/products/kaftan-${word}-navy`)
-      await visitor.getByRole('heading', { level: 1, name }).waitFor()
-      await visitor.getByRole('radio', { name: 'M', exact: true }).waitFor()
-      assert.equal(await priceOn(visitor), price, home)
-      const picture = visitor.getByRole('main').getByRole('img', { name: `Kaftan ${word} – Navy` })
-      const file = await picture.evaluate(async (image) => {
-        await image.decode()
-        return new URL(image.currentSrc).pathname
-      })
-      assert.ok(file.startsWith(`/api/shop${pictureOfNavy}`), file)
-    }
+    const visitor = await buyer.newPage()
     const { NotFound } = texts('ar')
     const gone = await visitor.goto(`${shop.origin}/fr/ar/products/kaftan-قفطان-${word}-white`)
     assert.equal(gone.status(), 404)
     assert.deepEqual(await read(visitor, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
+
+    // This page is kept, so it shows the product until its minute is over (docs/adr/0027).
+    assert.equal(await statusOfOpened(), 200)
+    await shop.renew(opened)
+    assert.equal(await statusOfOpened(), 404)
   })
 
-  test('staff write a size guide and choose it for a product. On a phone it opens in its place, and only its table moves sideways', async () => {
-    const [name, guide] = [`Kaftan ${word}`, `Kaftans ${word}`]
-    const measures = ['Chest circumference', 'Waist circumference', 'Hem circumference', 'Sleeve length']
-    const page = await staff.newPage()
-    const saved = page.getByText('Saved.')
-
-    await page.goto(`${admin.origin}/content`)
-    await page.getByRole('link', { name: 'Size guides' }).click()
-    await page.getByRole('link', { name: 'Add a size guide' }).click()
-    await page.getByRole('group', { name: 'Name' }).getByRole('textbox', { name: 'English' }).fill(guide)
-    for (const [at, measure] of measures.entries()) {
-      await page.getByRole('button', { name: 'Add a measure' }).click()
-      // The keyboard is in the name of the new measure.
-      await page.keyboard.type(measure)
-      if (at === 0) await page.getByRole('checkbox', { name: 'M' }).check()
-      await page.getByRole('textbox', { name: `M ${measure}` }).fill(`${50 + at},5`)
-    }
-    await page.getByRole('button', { name: 'Save' }).click()
-    await page.getByRole('heading', { level: 1, name: guide }).waitFor()
-    await page.reload()
-    const kept = measures.map((measure) => page.getByRole('textbox', { name: `M ${measure}` }).inputValue())
-    assert.deepEqual(await Promise.all(kept), ['50.5', '51.5', '52.5', '53.5'])
-
-    await page.goto(`${admin.origin}/products`)
-    await page.getByRole('table', { name: 'Products' }).getByRole('link', { name, exact: true }).click()
-    await page.getByRole('combobox', { name: 'Size guide' }).selectOption(guide)
-    await page.getByRole('button', { name: 'Save' }).click()
-    await saved.waitFor()
-
-    // Without a script, too: the browser itself opens the guide.
+  test('on a phone the size guide opens in its place, also without a script, and only its table moves sideways', async () => {
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false })
     phone.setDefaultTimeout(60_000)
     const visitor = await phone.newPage()
     await visitor.goto(`${shop.origin}/fr/en/products/kaftan-${word}-navy`)
-    const table = visitor.getByRole('table', { name: guide })
+    const table = visitor.getByRole('table', { name: words.en.guide })
     assert.equal(await table.isVisible(), false)
     await visitor.locator('summary').filter({ hasText: 'Size guide' }).click()
     await table.waitFor()
-    assert.deepEqual(await table.getByRole('columnheader').allTextContents(), ['Size', ...measures])
-    assert.deepEqual(await table.getByRole('rowheader').allTextContents(), ['M'])
     const area = visitor.getByRole('group', { name: 'Size guide', exact: true })
     const overflow = (element) => element.scrollWidth - element.clientWidth
     assert.ok((await area.evaluate(overflow)) > 0, 'the table fits, so this proves nothing')
@@ -250,50 +446,40 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const page = await staff.newPage()
     const main = page.getByRole('main')
     const name = `Kaftan ${word}`
+    const low = page.getByRole('table', { name: 'Low stock' })
+    /** What the list says of each size, once it has so many. */
+    const listed = async (count) => {
+      await low.getByRole('row').nth(count).waitFor()
+      const [, ...lines] = await low.getByRole('row').all()
+      return await Promise.all(lines.map((line) => line.getByRole('cell').allInnerTexts()))
+    }
+    // Each size begins with the level 2. The product that is hidden has no pieces at all, and is not there.
+    const soldOut = ['S', `KFT-NAVY-S-${word.toUpperCase()}`, '0', '2']
     await page.goto(`${admin.origin}/products`)
     await main.getByRole('link', { name: 'Low stock' }).click()
-    await page.getByText('Nothing is low at the moment.').waitFor()
-
-    await main.getByRole('link', { name: 'Products' }).click()
-    await main.getByRole('link', { name, exact: true }).click()
-    const lowLevels = page.getByRole('region', { name: 'Low level' })
-    await lowLevels.getByRole('textbox', { name: 'Low level Navy M' }).fill('13')
-    await lowLevels.getByRole('button', { name: 'Save' }).click()
-    await lowLevels.getByText('Saved.').waitFor()
-
-    // The product that is hidden has no pieces at all, and is not there.
-    await main.getByRole('link', { name: 'Products' }).click()
-    await main.getByRole('link', { name: 'Low stock' }).click()
-    const low = page.getByRole('table', { name: 'Low stock' })
-    await low.getByRole('link', { name, exact: true }).waitFor()
-    const [, ...lines] = await low.getByRole('row').all()
-    const cells = await lines[0].getByRole('cell').allInnerTexts()
-    assert.deepEqual([lines.length, ...cells], [1, 'M', `KFT-${word.toUpperCase()}`, '12', '13'])
+    assert.deepEqual(await listed(1), [soldOut])
 
     await low.getByRole('link', { name, exact: true }).click()
     await page.locator('h2:focus', { hasText: 'Stock' }).waitFor()
+    const lowLevels = page.getByRole('region', { name: 'Low level' })
+    await lowLevels.getByRole('textbox', { name: 'Low level Navy M' }).fill('16')
+    await lowLevels.getByRole('button', { name: 'Save' }).click()
+    await lowLevels.getByText('Saved.').waitFor()
+    await main.getByRole('link', { name: 'Products' }).click()
+    await main.getByRole('link', { name: 'Low stock' }).click()
+    assert.deepEqual(await listed(2), [soldOut, ['M', `KFT-NAVY-M-${word.toUpperCase()}`, '15', '16']])
   })
 
   test('a sold-out size cannot be chosen, and any other one shows its price', async () => {
-    await api.fill('first', `sizes-${word}`)
-    const page = await staff.newPage()
-    await page.goto(`${admin.origin}/products`)
-    await page.getByRole('link', { name: `Merino crew-neck sizes-${word}`, exact: true }).click()
-    const stock = page.getByRole('region', { name: 'Stock' })
-    await stock.getByRole('radio', { name: 'Counted' }).check()
-    await stock.getByRole('textbox', { name: 'Counted Navy S' }).fill('0')
-    await stock.getByRole('button', { name: 'Save' }).click()
-    await stock.getByText('Saved.').waitFor()
-
     const visitor = await buyer.newPage()
-    const navy = `${shop.origin}/gb/en/products/merino-crew-neck-sizes-${word}-navy`
+    const navy = `${shop.origin}/gb/en/products/kaftan-${word}-navy`
     await visitor.goto(navy)
     // A finger meets the letter, which stands over the radio button.
-    const letter = (page, name) => page.getByRole('main').getByText(name, { exact: true })
+    const letter = (page, name) => page.getByRole('radiogroup').getByText(name, { exact: true })
     const chosen = () =>
       visitor.getByRole('radio', { checked: true }).evaluateAll((all) => all.map(({ value }) => value))
-    assert.equal(await priceOn(visitor), 'From £49.00')
-    assert.equal(await visitor.getByRole('radio', { name: /^S £49\.00.* Sold out$/ }).isDisabled(), true)
+    assert.equal(await priceOn(visitor), 'From £52.00')
+    assert.equal(await visitor.getByRole('radio', { name: /^S £52\.00.* Sold out$/ }).isDisabled(), true)
     assert.equal(
       await letter(visitor, 'S').evaluate(
         (element) => element.ownerDocument.defaultView.getComputedStyle(element).textDecorationLine,
@@ -302,22 +488,16 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     )
 
     await letter(visitor, 'S').click({ force: true })
-    assert.deepEqual([await chosen(), await priceOn(visitor)], [[], 'From £49.00'])
+    assert.deepEqual([await chosen(), await priceOn(visitor)], [[], 'From £52.00'])
     await letter(visitor, 'L').click()
-    assert.deepEqual(
-      [await chosen(), await priceOn(visitor)],
-      [[`MERINO-NAVY-L-SIZES-${word.toUpperCase()}`], '£54.00'],
-    )
+    assert.deepEqual([await chosen(), await priceOn(visitor)], [[`KFT-NAVY-L-${word.toUpperCase()}`], '£57.00'])
     // The keyboard goes round from the last size to the first one that can be bought.
     await visitor.keyboard.press('ArrowRight')
-    assert.deepEqual(
-      [await chosen(), await priceOn(visitor)],
-      [[`MERINO-NAVY-M-SIZES-${word.toUpperCase()}`], '£49.00'],
-    )
+    assert.deepEqual([await chosen(), await priceOn(visitor)], [[`KFT-NAVY-M-${word.toUpperCase()}`], '£52.00'])
     // The other colour begins without a choice.
     await visitor.getByRole('main').getByRole('link', { name: 'Sand' }).click()
     await visitor.waitForURL(/-sand$/)
-    assert.deepEqual([await chosen(), await priceOn(visitor)], [[], 'From £49.00'])
+    assert.deepEqual([await chosen(), await priceOn(visitor)], [[], 'From £52.00'])
 
     // On a slow line a buyer can choose before the script is there. The price then follows when it comes.
     const early = await buyer.newPage()
@@ -329,9 +509,9 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     })
     await early.goto(navy, { waitUntil: 'commit' })
     await letter(early, 'L').click()
-    assert.equal(await priceOn(early), 'From £49.00')
+    assert.equal(await priceOn(early), 'From £52.00')
     arrive()
-    await early.locator('h1 + p', { hasText: '£54.00' }).waitFor()
+    await early.locator('h1 + p', { hasText: '£57.00' }).waitFor()
   })
 
   test('staff who press "back" are asked before typed work is lost, and Escape keeps it as if nothing had happened', async () => {
@@ -364,34 +544,108 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     assert.equal(page.url(), `${admin.origin}/products`)
   })
 
-  test('staff put a product into a category that they made under another one, and it stays there', async () => {
+  test('the menu closes when a buyer is done with it, and leads on with the keyboard and without a script', async () => {
+    await shop.renew('/gb/en')
+    const page = await buyer.newPage()
+    await page.goto(`${shop.origin}/gb/en`)
+    const menu = page.getByRole('navigation', { name: 'Main menu' })
+    const women = menu.locator('summary', { hasText: `Women ${word}` })
+    const dresses = menu.getByRole('link', { name: 'Dresses' })
+    await women.click()
+    await dresses.click()
+    await page.getByRole('heading', { level: 1, name: 'Dresses' }).waitFor()
+    // The frame stays while the page changes, so the menu closes itself. It marks the page that is open now.
+    await dresses.waitFor({ state: 'hidden' })
+    await women.click()
+    assert.equal(await dresses.getAttribute('aria-current'), 'page')
+    // A click beside it closes it, and so does the Escape key. Then the keyboard is back on the entry.
+    await page.getByRole('heading', { level: 1 }).click()
+    await dresses.waitFor({ state: 'hidden' })
+    await women.press('Enter')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    assert.equal(await dresses.evaluate((link) => link.matches(':focus')), true)
+    await page.keyboard.press('Escape')
+    await dresses.waitFor({ state: 'hidden' })
+    assert.equal(await women.evaluate((entry) => entry.matches(':focus')), true)
+    // Whoever goes on past its last entry leaves it closed behind.
+    await women.press('Enter')
+    for (let entries = 0; entries < 3; entries += 1) await page.keyboard.press('Tab')
+    await dresses.waitFor({ state: 'hidden' })
+
+    const plain = await browser.newContext({ javaScriptEnabled: false })
+    plain.setDefaultTimeout(60_000)
+    const without = await plain.newPage()
+    await without.goto(`${shop.origin}/gb/en`)
+    const plainMenu = without.getByRole('navigation', { name: 'Main menu' })
+    await plainMenu.locator('summary', { hasText: `Women ${word}` }).click()
+    await plainMenu.getByRole('link', { name: 'Dresses' }).click()
+    await without.getByRole('heading', { level: 1, name: 'Dresses' }).waitFor()
+  })
+
+  test('staff make two collections and put the product into both. The shop opens each at the address that the admin shows', async () => {
     const page = await staff.newPage()
     const menu = page.getByRole('navigation', { name: 'Main' })
+    const main = page.getByRole('main')
+    const addresses = []
     await page.goto(admin.origin)
     await menu.getByRole('link', { name: 'Content' }).click()
-    await page.getByRole('link', { name: 'Categories' }).click()
-    for (const { name, under } of [
-      { name: 'Women', under: 'Nothing: at the top' },
-      { name: 'Dresses', under: 'Women' },
-    ]) {
-      await page.getByRole('link', { name: 'Add a category' }).click()
+    await main.getByRole('link', { name: 'Collections' }).click()
+    for (const name of [`Summer ${word}`, `Gifts ${word}`]) {
+      await main.getByRole('link', { name: 'Add a collection' }).click()
       await page.getByRole('textbox', { name: 'English' }).fill(name)
-      await page.getByRole('combobox', { name: 'Placed under' }).selectOption(under)
       await page.getByRole('button', { name: 'Save' }).click()
       await page.getByRole('heading', { level: 1, name }).waitFor()
-      await page.getByRole('main').getByRole('link', { name: 'Categories' }).click()
+      addresses.push(await page.getByRole('region', { name: 'Address in the shop' }).locator('bdi').innerText())
+      await main.getByRole('link', { name: 'Collections' }).click()
     }
+    assert.deepEqual(addresses, [`/collections/summer-${word}`, `/collections/gifts-${word}`])
 
     await menu.getByRole('link', { name: 'Products' }).click()
     await page.getByRole('link', { name: `Kaftan ${word}`, exact: true }).click()
-    const categories = page.getByRole('group', { name: 'Categories' })
-    await categories.locator('summary', { hasText: 'Women' }).click()
-    await categories.getByRole('checkbox', { name: 'Women › Dresses' }).check()
+    const collections = page.getByRole('group', { name: 'Collections' })
+    for (const name of [`Summer ${word}`, `Gifts ${word}`]) await collections.getByRole('checkbox', { name }).check()
     await page.getByRole('button', { name: 'Save' }).click()
     await page.getByText('Saved.').waitFor()
     await page.reload()
-    await categories.getByRole('listitem').waitFor()
-    assert.equal(await categories.getByRole('listitem').innerText(), 'Women › Dresses')
+    await collections.waitFor()
+    assert.equal(await collections.getByRole('checkbox', { checked: true }).count(), 2)
+
+    const visitor = await buyer.newPage()
+    for (const address of addresses) {
+      await visitor.goto(`${shop.origin}/tn/ar${address}`)
+      await visitor.getByRole('main').getByRole('link', { name: words.ar.name }).click()
+      await visitor.waitForURL(`${shop.origin}/tn/ar/products/kaftan-${word}-navy`)
+    }
+  })
+
+  test('staff write the bar on top for one country, and its longest text stands on two lines of a phone', async () => {
+    const text = 'Promotions jusqu’au 31 janvier à minuit. Échanges toujours gratuits en France métropolitaine. Merci.'
+    const page = await staff.newPage()
+    await page.goto(`${admin.origin}/content`)
+    await page.getByRole('link', { name: 'Announcement bar' }).click()
+    const field = page.getByRole('group', { name: 'France' }).getByRole('textbox', { name: 'Français' })
+    await field.fill(text)
+    await page.getByText('0 characters left', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByText('Saved.').waitFor()
+    await page.reload()
+    assert.equal(await field.inputValue(), text)
+
+    for (const home of ['/fr/fr', '/tn/fr']) await shop.renew(home)
+    const visitor = await buyer.newPage()
+    await visitor.setViewportSize({ width: 390, height: 844 })
+    await visitor.goto(`${shop.origin}/fr/fr`)
+    const lines = await visitor.getByText(text).evaluate(async (bar) => {
+      await bar.ownerDocument.fonts.ready
+      const words = bar.ownerDocument.createRange()
+      words.selectNodeContents(bar)
+      return new Set([...words.getClientRects()].map(({ top }) => top)).size
+    })
+    assert.equal(lines, 2)
+    await visitor.goto(`${shop.origin}/tn/fr`)
+    await visitor.getByRole('banner').waitFor()
+    assert.equal(await visitor.getByText(text).count(), 0)
   })
 
   test('the shop says "not found" in the language of the address', async () => {
@@ -473,11 +727,36 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
   })
 })
 
-/** The price beside the name of a product, without the invisible signs for the direction. */
-async function priceOn(page) {
-  const price = await page.getByRole('main').locator('h1 + p').innerText()
-  return price.replaceAll(/[\u200e\u200f]/g, '').replaceAll(/\s+/g, ' ')
+/** Types one text in each language into the three fields of a group. */
+async function write(group, textIn) {
+  for (const [language, field] of Object.entries({ en: 'English', fr: 'Français', ar: 'العربية' }))
+    await group.getByRole('textbox', { name: field }).fill(textIn(words[language]))
 }
+
+/** The pictures in a part of a page, in their order. One and the same picture has one id, in the admin and in the shop. */
+async function picturesOf(part) {
+  const all = part.getByRole('img')
+  // The browser fetches a picture further down when somebody comes near it.
+  for (const image of await all.all()) await image.evaluate((image) => (image.loading = 'eager'))
+  return await all.evaluateAll((all) =>
+    Promise.all(
+      all.map(async (image) => {
+        await image.decode()
+        return /\/pictures\/([^/]+)\//.exec(image.currentSrc)[1]
+      }),
+    ),
+  )
+}
+
+/** What a person reads: without the invisible signs for the direction, and with one kind of space. */
+const asRead = (text) =>
+  text
+    .replaceAll(/[\u200e\u200f\u2068\u2069]/g, '')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+
+/** The price beside the name of a product. */
+const priceOn = async (page) => asRead(await page.getByRole('main').locator('h1 + p').innerText())
 
 /** What a person reads between the top and the foot of a page of the shop, line by line, once its title stands there. */
 async function read(page, title) {

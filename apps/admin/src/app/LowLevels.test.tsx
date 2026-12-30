@@ -4,6 +4,7 @@ import type {
   AdminProduct,
   AdminStockSetLowLevelsData,
   CategoryList,
+  CollectionList,
   LowStockList,
   ProblemDetails,
   SizeList,
@@ -45,6 +46,7 @@ const kaftan: Omit<AdminProduct, 'stock'> = {
     },
   ],
   categories: [],
+  collections: [],
   facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
   sizeGuideId: null,
   currencies: ['TND', 'EUR', 'GBP'],
@@ -82,6 +84,8 @@ beforeEach(() => {
     if (pathname === '/api/admin/sizes') return Response.json(sizes)
     if (pathname === '/api/admin/categories')
       return Response.json({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
+    if (pathname === '/api/admin/collections')
+      return Response.json({ collections: [], mainLanguage: 'en' } satisfies CollectionList)
     if (pathname === '/api/admin/facts') return Response.json({ fibres: [], countries: [] })
     if (pathname === '/api/admin/size-guides') return Response.json({ sizeGuides: [], mainLanguage: 'en' })
     if (pathname === '/api/admin/low-stock') return Response.json(lowStock())

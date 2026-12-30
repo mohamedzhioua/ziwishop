@@ -124,13 +124,18 @@ describe('nobody waits without a limit', { tags: ['database'] }, () => {
       id: string
     }>()
     const guide = (await send('POST', 'size-guides', { texts: named('Knitwear'), measures: [] })).json<{ id: string }>()
+    const collection = (await send('POST', 'collections', { texts: named('Linen') })).json<{ id: string }>()
+    const bar = (await send('GET', 'bar')).json<{ version: number; countries: { texts: object[] }[] }>()
+    const inBar = LANGUAGES.map((language) => ({ language, text: 'Free delivery' }))
     const { sizes } = (await send('GET', 'sizes')).json<{ sizes: object[] }>()
     const [colour] = product.colours
     const { variantId, lowLevel } = product.stock[0]!
     const picture = await plainPicture()
     const kept = async () => {
-      const tables = ['product', 'colour', 'variant', 'stock', 'size', 'category', 'size_guide', 'picture']
-      const rows = tables.map((table) => pool.query<object>(`SELECT * FROM ${table} AS t ORDER BY t::text`))
+      const lists = ['size', 'category', 'collection', 'collection_text', 'size_guide', 'bar', 'bar_text']
+      const rows = ['product', 'colour', 'variant', 'stock', 'picture', ...lists].map((table) =>
+        pool.query<object>(`SELECT * FROM ${table} AS t ORDER BY t::text`),
+      )
       return { rows: (await Promise.all(rows)).map(({ rows }) => rows), files: await readdir(folder()) }
     }
     const before = await kept()
@@ -140,7 +145,8 @@ describe('nobody waits without a limit', { tags: ['database'] }, () => {
       'SELECT 1 FROM stock FOR UPDATE',
       'SELECT 1 FROM size FOR UPDATE',
       'SELECT 1 FROM size_guide FOR UPDATE',
-      'LOCK TABLE category IN SHARE ROW EXCLUSIVE MODE',
+      'SELECT 1 FROM bar FOR UPDATE',
+      'LOCK TABLE category, collection IN SHARE ROW EXCLUSIVE MODE',
     )
     const saves = {
       show: send('PUT', `products/${product.id}/show`, { version: product.version }),
@@ -149,6 +155,11 @@ describe('nobody waits without a limit', { tags: ['database'] }, () => {
       lowLevel: send('PUT', 'stock/low-levels', { lines: [{ variantId, lowLevel: lowLevel + 1, seen: lowLevel }] }),
       sizes: send('PUT', 'sizes', { sizes: sizes.toReversed() }),
       category: send('PUT', `categories/${category.id}`, { ...category, texts: named('Men') }),
+      collection: send('PUT', `collections/${collection.id}`, { ...collection, texts: named('Wool') }),
+      bar: send('PUT', 'bar', {
+        version: bar.version,
+        countries: bar.countries.map((one) => ({ ...one, texts: inBar })),
+      }),
       sizeGuide: send('PUT', `size-guides/${guide.id}`, { ...guide, texts: named('Shirts') }),
       newPicture: app.inject({
         method: 'POST',

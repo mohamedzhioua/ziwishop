@@ -229,6 +229,33 @@
     "gone": "Cette catégorie n’existe plus. Décochez-la.",
     "list": "Ouvrir les catégories (nouvel onglet)"
   },
+  "Collections": {
+    "title": "Collections",
+    "about": "Une collection réunit des produits que vous choisissez vous-même, par exemple pour une saison ou une fête. Un produit peut faire partie de plusieurs collections.",
+    "add": "Ajouter une collection",
+    "empty": "Il n’y a pas encore de collection.",
+    "up": "Monter {name}",
+    "down": "Descendre {name}",
+    "new": "Nouvelle collection",
+    "collection": "Collection",
+    "address": "Adresse dans la boutique",
+    "aboutAddress": "Elle est précédée de l’adresse du site, du pays et de la langue, comme pour toutes les pages de la boutique. Elle ne change pas quand vous modifiez le nom. Aucun lien de la boutique n’y mène encore : c’est à vous de la partager.",
+    "notDeleted": "Une collection ne peut pas être supprimée. Tant qu’elle ne contient aucun produit, sa page indique qu’il n’y a encore rien.",
+    "choose": "Cochez toutes les collections dont le produit fait partie.",
+    "gone": "Cette collection n’existe plus. Décochez-la.",
+    "list": "Ouvrir les collections (nouvel onglet)"
+  },
+  "Bar": {
+    "title": "Bandeau d’annonce",
+    "about": "Une phrase en haut de chaque page de la boutique : livraison, retours ou fin des promotions. Chaque pays a la sienne. Quand un texte est vide, la boutique affiche celui du même pays dans la langue principale. S’il est vide lui aussi, le bandeau n’apparaît pas.",
+    "left": "{count, plural, one {# caractère restant} other {# caractères restants}}",
+    "tooMany": "{count, plural, one {# caractère en trop} other {# caractères en trop}}"
+  },
+  "Country": {
+    "tn": "Tunisie",
+    "fr": "France",
+    "gb": "Royaume-Uni"
+  },
   "Stock": {
     "title": "Stock",
     "whatHappened": "Que s’est-il passé ?",

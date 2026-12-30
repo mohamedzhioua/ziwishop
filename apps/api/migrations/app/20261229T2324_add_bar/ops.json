@@ -1,0 +1,181 @@
+[
+  {
+    "id": "table.bar",
+    "label": "Create table \"bar\"",
+    "summary": "Creates table \"bar\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bar"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bar\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bar\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bar\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bar\"",
+        "sql": "CREATE TABLE \"public\".\"bar\" (\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bar\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bar\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bar\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.bar_text",
+    "label": "Create table \"bar_text\"",
+    "summary": "Creates table \"bar_text\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bar_text"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bar_text\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bar_text\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bar_text\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bar_text\"",
+        "sql": "CREATE TABLE \"public\".\"bar_text\" (\n  \"bar_id\" uuid NOT NULL,\n  \"country\" text NOT NULL,\n  \"language\" text NOT NULL,\n  \"text\" text,\n  PRIMARY KEY (\"bar_id\", \"country\", \"language\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bar_text\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bar_text\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bar_text\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bar_text.bar_text_bar_id_fkey",
+    "label": "Add foreign key \"bar_text_bar_id_fkey\" on \"bar_text\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bar_text_bar_id_fkey",
+        "table": "bar_text"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bar_text_bar_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bar_text_bar_id_fkey",
+          "public",
+          "\"public\".\"bar_text\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bar_text_bar_id_fkey\" on \"bar_text\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bar_text_bar_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bar_text\"\nADD CONSTRAINT \"bar_text_bar_id_fkey\"\nFOREIGN KEY (\"bar_id\")\nREFERENCES \"public\".\"bar\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bar_text_bar_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bar_text_bar_id_fkey",
+          "public",
+          "\"public\".\"bar_text\"",
+          "f",
+          "[\"bar_id\"]",
+          "\"public\".\"bar\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.the-one-row-of-the-bar",
+    "label": "Data transform: the-one-row-of-the-bar",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check the-one-row-of-the-bar has work to do",
+        "sql": "SELECT EXISTS (SELECT 1 AS missing WHERE NOT EXISTS (SELECT 1 FROM bar)) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run the-one-row-of-the-bar",
+        "sql": "INSERT INTO bar DEFAULT VALUES",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify the-one-row-of-the-bar resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS missing WHERE NOT EXISTS (SELECT 1 FROM bar)) AS ok",
+        "params": []
+      }
+    ]
+  }
+]

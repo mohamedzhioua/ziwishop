@@ -81,12 +81,15 @@ Each copy of the API takes up to 20 connections of PostgreSQL, which allows 100 
 - [ ] The container recipes build, and the containers start with nothing but their settings.
 - [ ] nginx sends each address to its part and the two groups of routes to the API, with HTTPS, and the certificates renew
       by themselves.
-- [ ] nginx limits how often one visitor may ask ([decision 0027](adr/0027-how-long-a-shop-page-is-kept.md)).
+- [ ] nginx limits how often one visitor may ask ([decision 0027](adr/0027-how-long-a-shop-page-is-kept.md)). The limit also
+      covers addresses that no page has: each of those asks the API for the frame.
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
 - [ ] A backup of the database and of the folder with the pictures is made every night, leaves the server, and **was really
       restored** on another machine.
 - [ ] Somebody brings the updates of the server itself, at set times, and the shop comes back by itself after a restart.
+- [ ] After each new version somebody opens the nine home pages once, a minute after its start, so that the next visitor
+      finds the menu and the bar ([decision 0030](adr/0030-lists-menu-and-bar.md)).
 - [ ] Someone is told when the shop is down.
 - [ ] A security review of the workflow and of the server's set-up. The repository is public.
 - [ ] The two addresses are chosen (question Q10 of [the open questions](open-questions.md)).

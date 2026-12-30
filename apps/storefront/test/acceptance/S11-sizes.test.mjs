@@ -109,8 +109,8 @@ describe('the sizes of a product', { skip: api === null && 'no database answers'
   })
 
   test('a colour that is sold out in every size keeps its page, says so, and stays in the list for search engines', async () => {
-    const list = await (await fetch(`${shop.origin}/sitemap.xml`)).text()
     for (const { home, all } of PLACES) {
+      const list = await (await fetch(`${shop.origin}${home}/sitemap.xml`)).text()
       const { words, buttons } = await open(`${home}${address('sand')}`)
 
       assert.ok(words.includes(all), `${home}: no "${all}"`)

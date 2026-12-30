@@ -26,6 +26,31 @@ in its place, and a table without boxes. From **Buck Mason**: a size in each row
 they measure the garment, and on a phone their table moves sideways by itself. At Buck Mason and **Les Deux** the guide has
 just the sizes of that product. None of the three marks a size, so ours does not either.
 
+The page of a category follows the one of **Les Deux**, seen on 2026-12-28: the way to it in small letters, the title, the
+smaller groups in one row, then the photographs from edge to edge with a hairline between them, two beside each other on a
+phone and four on a wide screen, and under each the name and the price. On a phone the row of groups is swiped. Its filters,
+its number of products and its photographs between the cards are left out: nobody asked for them yet. The numbers of the pages
+under the list come from the theme that **Shopify** gives its shops, read on the same day. All pictures of a list have one
+shape, four wide and five high. One of another shape is cut at its edges, around its middle. On the page of the product it
+is whole.
+
+The page New and the label of a card follow the page "New Arrivals" of **Les Deux**, seen on 2026-12-28: the same list under
+its own title, and on the photograph a few small letters in the corner where the line starts. There every photograph has one
+pale wall, so the letters stand on it bare. Ours stand on a patch in the colour of the page, so that they can be read on a
+dark photograph too. In Arabic the patch stands on the right. The groups and the filters of that page are left out: nobody
+asked for them.
+
+The menu follows **Mango**, seen on 2026-12-25 and 27: the names of the people in small letters where the line starts, the
+logo in the middle of a wide screen, and on a phone those names in one row under it. A row that is too long is swiped, as the
+groups of a category are. **Les Deux**, seen on 2026-12-28, puts "New arrivals" first in the same place, and so do we. No
+sign says that a name opens: neither of the two has one. How an opened menu looks was not seen at a shop. Ours is one plain
+field over the page, from edge to edge and between two hairlines, as rule 3 asks: on a phone one name in each line, on a wide
+screen in columns. It opens with a click, never by itself when the pointer goes over it.
+
+The bar on top follows the one of **Buck Mason**, seen on 2026-12-30: one short sentence in small dark letters, in the middle
+of a pale strip from edge to edge, above the logo, on a phone as on a wide screen. Nothing in it can be clicked or closed.
+There it is one line. Ours may take two on a phone, because French needs more room.
+
 The page that asks for the country follows the one of **NN07**, seen on 2026-12-27: a page of its own at the bare address, a
 photograph with the logo on one side, and beside it a title and plain links, one for each country and language. Its flags are
 left out, because of rules 1 and 2. That each link is written in its own language comes from **Nike**, seen on the same day.

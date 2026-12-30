@@ -4,8 +4,8 @@ ZIWI is an online shop for clothes, with an admin of its own: the pages where st
 times: from far away, its programs, one request in motion, and where it runs. That way of drawing is called the C4 model.
 
 - **Today** exists and works, on the machine of whoever builds it. Nothing is online: the shop opens at the end of step 7.
-- **Step 2 to step 7** are planned: 2 products and stock, 3 buying, 4 paying online, 5 after the sale, 6 find and sell, 7 safe
-  to open. Plan 02 builds step 2, and so on ([the roadmap](../../work/ROADMAP.md)).
+- **Step 3 to step 7** are planned: 3 buying, 4 paying online, 5 after the sale, 6 find and sell, 7 safe to open. Plan 03
+  builds step 3, and so on ([the roadmap](../../work/ROADMAP.md)).
 - **(proposed)** stands behind a decision that the owner has not accepted yet.
 - **In the drawings of parts 1 and 2** a full line works today, and a dotted one is planned.
 
@@ -23,7 +23,7 @@ flowchart LR
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
   buyer -->|look today, buy from step 3 on| ziwi
-  staff -->|write products today, run the shop from step 2 on| ziwi
+  staff -->|look after products and stock today, orders from step 3 on| ziwi
   ziwi -.->|sends messages| mail
   ziwi <-.->|asks for money, hears that it came| pay
   staff -.->|hand over parcels| courier
@@ -65,12 +65,13 @@ flowchart LR
 
 **Who talks to whom:**
 
-- **The shop front asks the API** while it makes the page of a product. Its home page still shows a sample and asks nobody.
-  [How the shop front is built](storefront-design.md).
+- **The shop front asks the API** while it makes a page: for what the page shows, and for the menu and the bar. Only the
+  pictures and words of its home page are still a sample. [How the shop front is built](storefront-design.md).
 - **The browser of a buyer asks the API itself** for pictures, and from step 3 on for the bag and the checkout. It asks at the
   address of the shop, and nginx or the shop front passes that on. The bag belongs to one person, so it is never kept with a page.
-- **The admin asks the API** from the browser of staff: for the products, the sizes and the size guides, which it also
-  saves there, and on Home whether it runs. [How the admin is built](admin-design.md).
+- **The admin asks the API** from the browser of staff: for the products with their stock, the sizes, the size guides,
+  the categories, the collections and the bar, which it also saves there, and on Home whether it runs.
+  [How the admin is built](admin-design.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
   the API.

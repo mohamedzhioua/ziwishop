@@ -7,23 +7,24 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.2.0` is released: the first product, from the database to both fronts. [Plan 02](plans/active/02-products-and-stock.md),
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
-1. The first slice of plan 02 that is not marked "Built" in it. The skill `build-next` says how, also several side by side.
-   1 to 14, 6a, 6b, 19 to 21, 23 and 24 are there. A pull request comes when several are read and ready, and is merged when GitHub is
-   green.
-2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
+1. Every slice of plan 02 is built. What is left of slice 25: an agent that has read none of the admin's code adds one product
+   through the pages, and its stops are written down (owner decision 0009). What stopped it is repaired.
+2. Then the release `v0.3.0`, [as the page says](../docs/how-to/release.md). Its text says that no person has tried the admin.
+3. [Plan 03](plans/active/03-buying.md), buying. Home delivery comes first.
 
 ## Done in the last session
 
-- The shop: sizes with "sold out" (13), facts (19), a size guide (20), pictures (9), and lists cut by the database (7).
-- The admin: the stock with its history (11), low stock (12), pictures (10), facts, size guides, and names of sizes.
-- All products go out to a file for a spreadsheet, and come back in from it (23, 24). The facts for search engines (21).
+- The shop: pages for categories and collections (15, 18), New and the label of a card (16), the menu (17), the bar on top (22).
+- One browser test goes from an empty product in the admin to the shop of each country (25).
+- A save waits for others 4 seconds at most, so the shop keeps answering ([ticket 006](tickets/done/006-long-waits.md)).
 - Fresh readers went through all of it, and repairs followed.
 - One word from the owner, "go", builds the next slice ([ticket 004](tickets/done/004-build-next.md)). What can wait about the
   keyboard and the words stands in [ticket 003](tickets/backlog/003-keyboard-and-words.md).
 
 ## Waiting for the owner
 
-- Before slice 25 of plan 02: a person who is not a developer and tries to add a product. One sitting.
+- After the walk of slice 25: which of [the seven places](tickets/backlog/007-first-hour-in-the-admin.md) in the admin are
+  made easier.
 - Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11).
 
 ## Careful

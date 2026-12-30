@@ -1,6 +1,6 @@
 // Starts the built shop front on a free port, for the tests in this folder.
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import path from 'node:path'
@@ -32,7 +32,25 @@ function stop(server) {
   }
 }
 
-/** The address of the running shop front, and the function that stops it. `settings` are added to its environment. */
+/**
+ * Has a page of the shop made anew, as if its minute were over. All shops of the tests keep their pages in one folder, so a
+ * page without a word of this run in its address, such as `/fr/en/new`, can be the one of another test. Next.js itself asks
+ * for a new page in this way: at the address inside the app, with the word that the build made.
+ */
+async function renew(origin, address) {
+  const manifest = JSON.parse(readFileSync(path.join(app, '.next', 'prerender-manifest.json'), 'utf8'))
+  const [, country, language, ...rest] = address.split('/')
+  const inside = [`${language}-${country.toUpperCase()}`, ...rest].join('/')
+  const response = await fetch(`${origin}/${inside}`, {
+    headers: { 'x-prerender-revalidate': manifest.preview.previewModeId },
+  })
+  if (response.headers.get('x-nextjs-cache') !== 'REVALIDATED') throw new Error(`${address} was not made anew`)
+}
+
+/**
+ * The address of the running shop front, the function that stops it, `renew`, and `log`, which gives what it has written so
+ * far. `settings` are added to its environment.
+ */
 export async function startShop(settings = {}) {
   if (!existsSync(path.join(app, '.next', 'BUILD_ID'))) {
     throw new Error('No build found. Run this first: pnpm --filter @ziwishop/storefront run build')
@@ -54,7 +72,7 @@ export async function startShop(settings = {}) {
   while (Date.now() < deadline && server.exitCode === null) {
     try {
       await fetch(origin, { signal: AbortSignal.timeout(5_000) })
-      return { origin, stop: () => stop(server) }
+      return { origin, stop: () => stop(server), renew: (address) => renew(origin, address), log: () => output }
     } catch {
       await sleep(200)
     }

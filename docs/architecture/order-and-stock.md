@@ -4,9 +4,9 @@ This page says what happens to the pieces of the shop: where a number comes from
 two people change it at once. [What the database keeps](data-model.md) names the tables, and
 [how the API is built](backend-design.md) says what a transaction is.
 
-**Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. **Step 2**
-marks what plan 02 still adds. **With plan 03** marks what needs the bag: promised pieces, and the way of an order. The rest
-of this page is written before that plan starts.
+**Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold.
+**With plan 03** marks what needs the bag: promised pieces, and the way of an order. The rest of this page is written before
+that plan starts.
 
 ## 1. The stock of a variant at a place
 

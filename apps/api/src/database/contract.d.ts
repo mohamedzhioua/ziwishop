@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8d3f33793bcc2564bf2282164155c5273b9f095d58545aed1ea122e03e96af47'>;
+  StorageHashBase<'4eb640dc16e7ab1cb38007646a1bdd5352cf867fa82a6f5d307ddda908231bd6'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -343,6 +343,20 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Bar = {
+    id: FieldOutputTypes['public']['Bar']['id'];
+    version: FieldOutputTypes['public']['Bar']['version'];
+    texts: public_BarText[];
+    readonly [RelationKeys]?: 'texts';
+  };
+  export type public_BarText = {
+    barId: FieldOutputTypes['public']['BarText']['barId'];
+    country: FieldOutputTypes['public']['BarText']['country'];
+    language: FieldOutputTypes['public']['BarText']['language'];
+    text: FieldOutputTypes['public']['BarText']['text'];
+    bar: public_Bar;
+    readonly [RelationKeys]?: 'bar';
+  };
   export type public_Category = {
     address: FieldOutputTypes['public']['Category']['address'];
     id: FieldOutputTypes['public']['Category']['id'];
@@ -359,6 +373,21 @@ export namespace Models {
     name: FieldOutputTypes['public']['CategoryText']['name'];
     category: public_Category;
     readonly [RelationKeys]?: 'category';
+  };
+  export type public_Collection = {
+    address: FieldOutputTypes['public']['Collection']['address'];
+    id: FieldOutputTypes['public']['Collection']['id'];
+    place: FieldOutputTypes['public']['Collection']['place'];
+    version: FieldOutputTypes['public']['Collection']['version'];
+    texts: public_CollectionText[];
+    readonly [RelationKeys]?: 'texts';
+  };
+  export type public_CollectionText = {
+    collectionId: FieldOutputTypes['public']['CollectionText']['collectionId'];
+    language: FieldOutputTypes['public']['CollectionText']['language'];
+    name: FieldOutputTypes['public']['CollectionText']['name'];
+    collection: public_Collection;
+    readonly [RelationKeys]?: 'collection';
   };
   export type public_Colour = {
     address: FieldOutputTypes['public']['Colour']['address'];
@@ -448,11 +477,13 @@ export namespace Models {
     sizeGuideId: FieldOutputTypes['public']['Product']['sizeGuideId'];
     version: FieldOutputTypes['public']['Product']['version'];
     categories: public_ProductInCategory[];
+    collections: public_ProductInCollection[];
     colours: public_Colour[];
     fabric: public_Fabric[];
     sizeGuide: public_SizeGuide | null;
     texts: public_ProductText[];
-    readonly [RelationKeys]?: 'categories' | 'colours' | 'fabric' | 'sizeGuide' | 'texts';
+    readonly [RelationKeys]?:
+      'categories' | 'collections' | 'colours' | 'fabric' | 'sizeGuide' | 'texts';
   };
   export type public_ProductInCategory = {
     categoryId: FieldOutputTypes['public']['ProductInCategory']['categoryId'];
@@ -460,6 +491,13 @@ export namespace Models {
     category: public_Category;
     product: public_Product;
     readonly [RelationKeys]?: 'category' | 'product';
+  };
+  export type public_ProductInCollection = {
+    collectionId: FieldOutputTypes['public']['ProductInCollection']['collectionId'];
+    productId: FieldOutputTypes['public']['ProductInCollection']['productId'];
+    collection: public_Collection;
+    product: public_Product;
+    readonly [RelationKeys]?: 'collection' | 'product';
   };
   export type public_ProductText = {
     care: FieldOutputTypes['public']['ProductText']['care'];
@@ -542,8 +580,12 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Bar: Models.public_Bar;
+    BarText: Models.public_BarText;
     Category: Models.public_Category;
     CategoryText: Models.public_CategoryText;
+    Collection: Models.public_Collection;
+    CollectionText: Models.public_CollectionText;
     Colour: Models.public_Colour;
     ColourText: Models.public_ColourText;
     Fabric: Models.public_Fabric;
@@ -555,6 +597,7 @@ export declare const models: {
     Price: Models.public_Price;
     Product: Models.public_Product;
     ProductInCategory: Models.public_ProductInCategory;
+    ProductInCollection: Models.public_ProductInCollection;
     ProductText: Models.public_ProductText;
     Size: Models.public_Size;
     SizeGuide: Models.public_SizeGuide;
@@ -585,6 +628,76 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly bar: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly bar_text: {
+              columns: {
+                readonly bar_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly country: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['bar_id', 'country', 'language'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bar_text';
+                    readonly columns: readonly ['bar_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bar';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly category: {
               columns: {
                 readonly address: {
@@ -682,6 +795,82 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'category';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly collection: {
+              columns: {
+                readonly address: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly place: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['address'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly collection_text: {
+              columns: {
+                readonly collection_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['collection_id', 'language'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'collection_text';
+                    readonly columns: readonly ['collection_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'collection';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1307,6 +1496,58 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly product_in_collection: {
+              columns: {
+                readonly collection_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly product_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['product_id', 'collection_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'product_in_collection_collection_id_idx_2151ded8';
+                  readonly prefix: 'product_in_collection_collection_id_idx';
+                  readonly columns: readonly ['collection_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product_in_collection';
+                    readonly columns: readonly ['collection_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'collection';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product_in_collection';
+                    readonly columns: readonly ['product_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly product_text: {
               columns: {
                 readonly care: {
@@ -1769,10 +2010,20 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly bar: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bar' };
+    readonly bar_text: { readonly namespace: 'public' & NamespaceId; readonly model: 'BarText' };
     readonly category: { readonly namespace: 'public' & NamespaceId; readonly model: 'Category' };
     readonly category_text: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'CategoryText';
+    };
+    readonly collection: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Collection';
+    };
+    readonly collection_text: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CollectionText';
     };
     readonly colour: { readonly namespace: 'public' & NamespaceId; readonly model: 'Colour' };
     readonly colour_text: {
@@ -1799,6 +2050,10 @@ type ContractBase = Omit<
     readonly product_in_category: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProductInCategory';
+    };
+    readonly product_in_collection: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProductInCollection';
     };
     readonly product_text: {
       readonly namespace: 'public' & NamespaceId;
@@ -1829,6 +2084,80 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Bar: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly texts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BarText';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['barId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'bar';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly BarText: {
+            readonly fields: {
+              readonly barId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly country: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly text: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly bar: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bar' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['barId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'bar_text';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly barId: { readonly column: 'bar_id' };
+                readonly country: { readonly column: 'country' };
+                readonly language: { readonly column: 'language' };
+                readonly text: { readonly column: 'text' };
+              };
+            };
+          };
           readonly Category: {
             readonly fields: {
               readonly address: {
@@ -1923,6 +2252,88 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly categoryId: { readonly column: 'category_id' };
+                readonly language: { readonly column: 'language' };
+                readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly Collection: {
+            readonly fields: {
+              readonly address: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly place: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly texts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CollectionText';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['collectionId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'collection';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly address: { readonly column: 'address' };
+                readonly id: { readonly column: 'id' };
+                readonly place: { readonly column: 'place' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly CollectionText: {
+            readonly fields: {
+              readonly collectionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly collection: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Collection';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['collectionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'collection_text';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly collectionId: { readonly column: 'collection_id' };
                 readonly language: { readonly column: 'language' };
                 readonly name: { readonly column: 'name' };
               };
@@ -2454,6 +2865,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['productId'];
                 };
               };
+              readonly collections: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProductInCollection';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['productId'];
+                };
+              };
               readonly colours: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2556,6 +2978,52 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly categoryId: { readonly column: 'category_id' };
+                readonly productId: { readonly column: 'product_id' };
+              };
+            };
+          };
+          readonly ProductInCollection: {
+            readonly fields: {
+              readonly collectionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly productId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly collection: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Collection';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['collectionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly product: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Product';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['productId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'product_in_collection';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly collectionId: { readonly column: 'collection_id' };
                 readonly productId: { readonly column: 'product_id' };
               };
             };

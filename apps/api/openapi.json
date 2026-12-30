@@ -108,6 +108,48 @@
         "tags": ["ShopProducts"]
       }
     },
+    "/api/shop/new": {
+      "get": {
+        "operationId": "ShopNew_list",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What is new in the shop of the country. It may be nothing.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopProductList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopNew"]
+      }
+    },
     "/api/shop/pictures/{id}/{width}.webp": {
       "get": {
         "operationId": "ShopPictures_file",
@@ -156,6 +198,92 @@
           }
         },
         "tags": ["ShopAddresses"]
+      }
+    },
+    "/api/shop/categories/{address}": {
+      "get": {
+        "operationId": "ShopCategories_one",
+        "parameters": [
+          { "name": "address", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The category, with a page of what it shows in the country.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopCategory" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopCategories"]
+      }
+    },
+    "/api/shop/collections/{address}": {
+      "get": {
+        "operationId": "ShopCollections_one",
+        "parameters": [
+          { "name": "address", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The collection, with a page of what it shows in the country.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopCollection" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopCollections"]
       }
     },
     "/api/admin/products": {
@@ -393,6 +521,14 @@
                     }
                   },
                   "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "collections": {
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -846,6 +982,158 @@
         "tags": ["AdminCategories"]
       }
     },
+    "/api/admin/collections": {
+      "get": {
+        "operationId": "AdminCollections_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All collections of the shop. None is left out, also no empty one.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CollectionList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCollections"]
+      },
+      "post": {
+        "operationId": "AdminCollections_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  }
+                },
+                "required": ["texts"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new collection, the last one of the list.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Collection" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCollections"]
+      },
+      "put": {
+        "operationId": "AdminCollections_saveOrder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "collections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 }
+                      },
+                      "required": ["id", "version"]
+                    }
+                  }
+                },
+                "required": ["collections"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All collections in their new order.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CollectionList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCollections"]
+      }
+    },
+    "/api/admin/collections/{id}": {
+      "put": {
+        "operationId": "AdminCollections_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                        "name": { "nullable": true, "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["language", "name"]
+                    }
+                  },
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 }
+                },
+                "required": ["texts", "version"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The collection as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Collection" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCollections"]
+      }
+    },
     "/api/admin/size-guides": {
       "get": {
         "operationId": "AdminSizeGuides_list",
@@ -1190,6 +1478,103 @@
         "tags": ["AdminLowStock"]
       }
     },
+    "/api/admin/bar": {
+      "get": {
+        "operationId": "AdminBar_one",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The bar on top of the shop, for each country in each language.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Bar" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminBar"]
+      },
+      "put": {
+        "operationId": "AdminBar_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 },
+                  "countries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "country": { "type": "string", "enum": ["tn", "fr", "gb"] },
+                        "texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": { "type": "string", "enum": ["ar", "fr", "en"] },
+                              "text": { "nullable": true, "type": "string", "maxLength": 100 }
+                            },
+                            "required": ["language", "text"]
+                          }
+                        }
+                      },
+                      "required": ["country", "texts"]
+                    }
+                  }
+                },
+                "required": ["version", "countries"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The bar as it is now, with its new version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Bar" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminBar"]
+      }
+    },
+    "/api/shop/frame": {
+      "get": {
+        "operationId": "ShopFrame_one",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What stands around every page of the country: the bar on top and the menu.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopFrame" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopFrame"]
+      }
+    },
     "/api/admin/stock/changes": {
       "post": {
         "operationId": "AdminStock_change",
@@ -1379,6 +1764,33 @@
         "enum": ["ar", "fr", "en"],
         "description": "The language whose text must always be there."
       },
+      "ProductLabel": {
+        "type": "string",
+        "enum": ["sold-out", "new"],
+        "description": "`sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither."
+      },
+      "ShopPicture": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "example": "/api/shop/pictures/019b5f0c-7d3e-7c11-9a55-2f6d1b0c8e42",
+            "description": "Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`."
+          },
+          "width": {
+            "type": "integer",
+            "example": 4000,
+            "description": "Of the picture as it was sent, the right way up."
+          },
+          "height": { "type": "integer", "example": 6000 },
+          "text": {
+            "type": "string",
+            "example": "Merino crew-neck – Navy",
+            "description": "What it shows. Where staff wrote nothing in the language asked for: the names of the product and the colour."
+          }
+        },
+        "required": ["path", "width", "height", "text"]
+      },
       "Money": {
         "type": "object",
         "properties": {
@@ -1411,9 +1823,18 @@
         "type": "object",
         "properties": {
           "name": { "type": "string", "example": "Merino crew-neck" },
+          "label": {
+            "nullable": true,
+            "description": "`sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither.",
+            "allOf": [{ "$ref": "#/components/schemas/ProductLabel" }]
+          },
+          "picture": {
+            "description": "The first one of the first colour below.",
+            "allOf": [{ "$ref": "#/components/schemas/ShopPicture" }]
+          },
           "colours": { "type": "array", "items": { "$ref": "#/components/schemas/PricedColour" } }
         },
-        "required": ["name", "colours"]
+        "required": ["name", "label", "picture", "colours"]
       },
       "ShopProductList": {
         "type": "object",
@@ -1438,28 +1859,6 @@
           }
         },
         "required": ["page", "size", "total", "mainLanguage", "products", "inMainLanguage"]
-      },
-      "ShopPicture": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "example": "/api/shop/pictures/019b5f0c-7d3e-7c11-9a55-2f6d1b0c8e42",
-            "description": "Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`."
-          },
-          "width": {
-            "type": "integer",
-            "example": 4000,
-            "description": "Of the picture as it was sent, the right way up."
-          },
-          "height": { "type": "integer", "example": 6000 },
-          "text": {
-            "type": "string",
-            "example": "Merino crew-neck – Navy",
-            "description": "What it shows. Where staff wrote nothing in the language asked for: the names of the product and the colour."
-          }
-        },
-        "required": ["path", "width", "height", "text"]
       },
       "ShopVariant": {
         "type": "object",
@@ -1642,6 +2041,42 @@
         },
         "required": ["address", "countries"]
       },
+      "CountryList": {
+        "type": "object",
+        "properties": {
+          "country": { "type": "string", "enum": ["tn", "fr", "gb"] },
+          "pages": {
+            "type": "integer",
+            "example": 2,
+            "description": "How many pages it has there, of 24 products each."
+          }
+        },
+        "required": ["country", "pages"]
+      },
+      "SoldCategory": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "women-dresses" },
+          "lists": {
+            "description": "The countries where it has something to show.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CountryList" }
+          }
+        },
+        "required": ["address", "lists"]
+      },
+      "SoldCollection": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "women-dresses" },
+          "lists": {
+            "description": "The countries where it has something to show.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CountryList" }
+          }
+        },
+        "required": ["address", "lists"]
+      },
       "ShopAddresses": {
         "type": "object",
         "properties": {
@@ -1649,9 +2084,105 @@
             "description": "Every colour that a country sells, each once.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/SoldColour" }
+          },
+          "newPages": {
+            "description": "The pages of what is new. A country without anything new is not here.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CountryList" }
+          },
+          "categories": {
+            "description": "Every category that shows a product in a country, each once.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SoldCategory" }
+          },
+          "collections": {
+            "description": "Every collection that shows a product in a country, each once.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SoldCollection" }
           }
         },
-        "required": ["colours"]
+        "required": ["colours", "newPages", "categories", "collections"]
+      },
+      "CategoryLink": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "women-dresses" },
+          "name": { "type": "string", "example": "Dresses" }
+        },
+        "required": ["address", "name"]
+      },
+      "ShopCategory": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most products on a page." },
+          "total": { "type": "integer", "example": 60, "description": "The products on all pages together." },
+          "mainLanguage": {
+            "description": "The language whose text must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "products": {
+            "description": "The one that was first shown last comes first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopListedProduct" }
+          },
+          "inMainLanguage": {
+            "example": ["/description"],
+            "description": "The paths of the texts that are missing in the language asked for. They came from the main language.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "address": { "type": "string", "example": "women-dresses" },
+          "name": { "type": "string", "example": "Dresses" },
+          "above": {
+            "description": "The way to it: those above it, from the top down.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CategoryLink" }
+          },
+          "below": {
+            "description": "The smaller groups right below it, in the order of the menu. One without a product to show is not here.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CategoryLink" }
+          }
+        },
+        "required": [
+          "page",
+          "size",
+          "total",
+          "mainLanguage",
+          "products",
+          "inMainLanguage",
+          "address",
+          "name",
+          "above",
+          "below"
+        ]
+      },
+      "ShopCollection": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most products on a page." },
+          "total": { "type": "integer", "example": 60, "description": "The products on all pages together." },
+          "mainLanguage": {
+            "description": "The language whose text must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "products": {
+            "description": "The one that was first shown last comes first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShopListedProduct" }
+          },
+          "inMainLanguage": {
+            "example": ["/description"],
+            "description": "The paths of the texts that are missing in the language asked for. They came from the main language.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "address": { "type": "string", "example": "summer-linen" },
+          "name": { "type": "string", "example": "Summer linen" }
+        },
+        "required": ["page", "size", "total", "mainLanguage", "products", "inMainLanguage", "address", "name"]
       },
       "ProductState": {
         "type": "string",
@@ -1955,6 +2486,11 @@
             "type": "array",
             "items": { "type": "string", "format": "uuid" }
           },
+          "collections": {
+            "description": "The ids of the collections that staff put it in.",
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
           "stock": {
             "description": "The pieces of each variant above. They change with a route of their own, never with a save.",
             "type": "array",
@@ -1979,6 +2515,7 @@
           "facts",
           "sizeGuideId",
           "categories",
+          "collections",
           "stock",
           "currencies",
           "mainLanguage"
@@ -2128,6 +2665,51 @@
           }
         },
         "required": ["categories", "mainLanguage"]
+      },
+      "CollectionText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "name": { "type": "string", "nullable": true }
+        },
+        "required": ["language", "name"]
+      },
+      "Collection": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "integer",
+            "example": 1,
+            "description": "Goes up when a save changes it or its place. A save sends back the one it opened."
+          },
+          "address": {
+            "type": "string",
+            "example": "summer-linen",
+            "description": "Made once. It stays when a name changes."
+          },
+          "texts": {
+            "description": "One for each language, also where the text is missing.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CollectionText" }
+          }
+        },
+        "required": ["id", "version", "address", "texts"]
+      },
+      "CollectionList": {
+        "type": "object",
+        "properties": {
+          "collections": {
+            "description": "In the order of staff.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Collection" }
+          },
+          "mainLanguage": {
+            "description": "The language in which each name must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          }
+        },
+        "required": ["collections", "mainLanguage"]
       },
       "SizeGuideText": {
         "type": "object",
@@ -2300,6 +2882,98 @@
           }
         },
         "required": ["page", "size", "total", "mainLanguage", "variants"]
+      },
+      "Country": { "type": "string", "enum": ["tn", "fr", "gb"] },
+      "BarText": {
+        "type": "object",
+        "properties": {
+          "language": { "allOf": [{ "$ref": "#/components/schemas/Language" }] },
+          "text": { "type": "string", "nullable": true, "example": "Delivery in 2 to 4 working days." }
+        },
+        "required": ["language", "text"]
+      },
+      "BarOfCountry": {
+        "type": "object",
+        "properties": {
+          "country": { "allOf": [{ "$ref": "#/components/schemas/Country" }] },
+          "texts": {
+            "description": "One for each language. Null: this one is empty.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BarText" }
+          }
+        },
+        "required": ["country", "texts"]
+      },
+      "Bar": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Goes up with each save. A save sends back the one that was opened."
+          },
+          "countries": {
+            "description": "One for each country that the shop sells in.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BarOfCountry" }
+          },
+          "longest": { "type": "integer", "description": "The most letters that a text may have." },
+          "mainLanguage": {
+            "description": "The language whose text the shop shows where another one of the same country is empty.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          }
+        },
+        "required": ["version", "countries", "longest", "mainLanguage"]
+      },
+      "MenuCategory": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "women-dresses" },
+          "name": { "type": "string", "example": "Dresses" },
+          "below": {
+            "description": "The categories right below it, in the order of staff. One without a product to show is not here.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CategoryLink" }
+          }
+        },
+        "required": ["address", "name", "below"]
+      },
+      "Menu": {
+        "type": "object",
+        "properties": {
+          "hasNew": {
+            "type": "boolean",
+            "description": "True: something is new in the country, so the menu leads to New."
+          },
+          "categories": {
+            "description": "The categories at the top, in the order of staff. One without a product to show is not here.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MenuCategory" }
+          }
+        },
+        "required": ["hasNew", "categories"]
+      },
+      "ShopFrame": {
+        "type": "object",
+        "properties": {
+          "menu": { "$ref": "#/components/schemas/Menu" },
+          "bar": {
+            "type": "string",
+            "nullable": true,
+            "example": "Delivery in 2 to 4 working days.",
+            "description": "The bar on top. Null: this country has none in this language."
+          },
+          "mainLanguage": {
+            "description": "The language whose text must always be there.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "inMainLanguage": {
+            "example": ["/menu/categories/0/name"],
+            "description": "The paths of the texts that are missing in the language asked for. They came from the main language.",
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["menu", "bar", "mainLanguage", "inMainLanguage"]
       },
       "StockLines": {
         "type": "object",

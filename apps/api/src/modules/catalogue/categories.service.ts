@@ -7,6 +7,7 @@ import type { Category, CategoryList, CategoryText } from './answers.js'
 import { mainName, namesInAllLanguages } from './catalogue.service.js'
 import { CategoriesRepository } from './categories.repository.js'
 import { isTree, pathsOf } from './category-tree.js'
+import { areAsOpened, newPlaces, placeAfterAll } from './places.js'
 
 /** What staff say of a category: the one that it stands under, null at the top, and its names. */
 interface SentCategory {
@@ -41,7 +42,7 @@ export class CategoriesService {
         tree.some((one) => one.address === address),
       )
 
-      const id = await this.categories.add({ parentId, address, place: placeAfterAll(tree, parentId) }, tx)
+      const id = await this.categories.add({ parentId, address, place: placeAfterAll(levelUnder(parentId, tree)) }, tx)
       await this.categories.writeTexts(id, texts, tx)
       return (await this.one(id, tx))!
     })
@@ -61,7 +62,7 @@ export class CategoriesService {
         parentId,
       )
 
-      const place = parentId === stored.parentId ? stored.place : placeAfterAll(tree, parentId)
+      const place = parentId === stored.parentId ? stored.place : placeAfterAll(levelUnder(parentId, tree))
       await this.categories.write(id, { version: version + 1, parentId, place }, tx)
       await this.categories.writeTexts(id, texts, tx)
       return await this.one(id, tx)
@@ -74,18 +75,11 @@ export class CategoriesService {
    */
   async saveOrder(sent: { id: string; version: number }[]): Promise<CategoryList> {
     return await this.change('/categories', async (tree, tx) => {
-      const isAsOpened =
-        sent.length === tree.length &&
-        tree.every((stored) => sent.some(({ id, version }) => id === stored.id && version === stored.version))
-      if (!isAsOpened) throw new Refusal([{ field: '/categories', code: 'changed' }])
+      if (!areAsOpened(sent, tree)) throw new Refusal([{ field: '/categories', code: 'changed' }])
 
       for (const parentId of new Set(tree.map((one) => one.parentId))) {
-        const level = tree.filter((one) => one.parentId === parentId)
-        const sorted = sent.flatMap(({ id }) => level.find((one) => one.id === id) ?? [])
-        // The places of a level are given out anew. The version goes up only where this changes one.
-        for (const [at, { id, version, place }] of sorted.entries()) {
-          const next = level[at]!.place
-          if (place !== next) await this.categories.write(id, { version: version + 1, place: next }, tx)
+        for (const { id, ...change } of newPlaces(sent, levelUnder(parentId, tree))) {
+          await this.categories.write(id, change, tx)
         }
       }
       return await this.list(tx)
@@ -115,5 +109,4 @@ function refuseUnlessTree(changed: { id: string; parentId: string | null }[], pa
   if (!isTree(changed)) throw new Refusal([{ field: '/parentId', code: 'not-valid' }])
 }
 
-const placeAfterAll = (tree: Tree, parentId: string | null) =>
-  1 + Math.max(0, ...tree.filter((one) => one.parentId === parentId).map(({ place }) => place))
+const levelUnder = (parentId: string | null, tree: Tree) => tree.filter((one) => one.parentId === parentId)

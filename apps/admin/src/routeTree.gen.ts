@@ -17,7 +17,9 @@ import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ContentBarRouteImport } from './routes/content_.bar'
 import { Route as ContentCategoriesRouteImport } from './routes/content_.categories'
+import { Route as ContentCollectionsRouteImport } from './routes/content_.collections'
 import { Route as ContentSizeGuidesRouteImport } from './routes/content_.size-guides'
 import { Route as ProductsIdRouteImport } from './routes/products_.$id'
 import { Route as ProductsImportRouteImport } from './routes/products_.import'
@@ -26,6 +28,8 @@ import { Route as ProductsNewRouteImport } from './routes/products_.new'
 import { Route as ProductsSizesRouteImport } from './routes/products_.sizes'
 import { Route as ContentCategoriesIdRouteImport } from './routes/content_.categories_.$id'
 import { Route as ContentCategoriesNewRouteImport } from './routes/content_.categories_.new'
+import { Route as ContentCollectionsIdRouteImport } from './routes/content_.collections_.$id'
+import { Route as ContentCollectionsNewRouteImport } from './routes/content_.collections_.new'
 import { Route as ContentSizeGuidesIdRouteImport } from './routes/content_.size-guides_.$id'
 import { Route as ContentSizeGuidesNewRouteImport } from './routes/content_.size-guides_.new'
 
@@ -69,9 +73,19 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContentBarRoute = ContentBarRouteImport.update({
+  id: '/content_/bar',
+  path: '/content/bar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContentCategoriesRoute = ContentCategoriesRouteImport.update({
   id: '/content_/categories',
   path: '/content/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContentCollectionsRoute = ContentCollectionsRouteImport.update({
+  id: '/content_/collections',
+  path: '/content/collections',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContentSizeGuidesRoute = ContentSizeGuidesRouteImport.update({
@@ -114,6 +128,16 @@ const ContentCategoriesNewRoute = ContentCategoriesNewRouteImport.update({
   path: '/content/categories/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContentCollectionsIdRoute = ContentCollectionsIdRouteImport.update({
+  id: '/content_/collections_/$id',
+  path: '/content/collections/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContentCollectionsNewRoute = ContentCollectionsNewRouteImport.update({
+  id: '/content_/collections_/new',
+  path: '/content/collections/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContentSizeGuidesIdRoute = ContentSizeGuidesIdRouteImport.update({
   id: '/content_/size-guides_/$id',
   path: '/content/size-guides/$id',
@@ -134,7 +158,9 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/content/bar': typeof ContentBarRoute
   '/content/categories': typeof ContentCategoriesRoute
+  '/content/collections': typeof ContentCollectionsRoute
   '/content/size-guides': typeof ContentSizeGuidesRoute
   '/products/$id': typeof ProductsIdRoute
   '/products/import': typeof ProductsImportRoute
@@ -143,6 +169,8 @@ export interface FileRoutesByFullPath {
   '/products/sizes': typeof ProductsSizesRoute
   '/content/categories/$id': typeof ContentCategoriesIdRoute
   '/content/categories/new': typeof ContentCategoriesNewRoute
+  '/content/collections/$id': typeof ContentCollectionsIdRoute
+  '/content/collections/new': typeof ContentCollectionsNewRoute
   '/content/size-guides/$id': typeof ContentSizeGuidesIdRoute
   '/content/size-guides/new': typeof ContentSizeGuidesNewRoute
 }
@@ -155,7 +183,9 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/content/bar': typeof ContentBarRoute
   '/content/categories': typeof ContentCategoriesRoute
+  '/content/collections': typeof ContentCollectionsRoute
   '/content/size-guides': typeof ContentSizeGuidesRoute
   '/products/$id': typeof ProductsIdRoute
   '/products/import': typeof ProductsImportRoute
@@ -164,6 +194,8 @@ export interface FileRoutesByTo {
   '/products/sizes': typeof ProductsSizesRoute
   '/content/categories/$id': typeof ContentCategoriesIdRoute
   '/content/categories/new': typeof ContentCategoriesNewRoute
+  '/content/collections/$id': typeof ContentCollectionsIdRoute
+  '/content/collections/new': typeof ContentCollectionsNewRoute
   '/content/size-guides/$id': typeof ContentSizeGuidesIdRoute
   '/content/size-guides/new': typeof ContentSizeGuidesNewRoute
 }
@@ -177,7 +209,9 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/content_/bar': typeof ContentBarRoute
   '/content_/categories': typeof ContentCategoriesRoute
+  '/content_/collections': typeof ContentCollectionsRoute
   '/content_/size-guides': typeof ContentSizeGuidesRoute
   '/products_/$id': typeof ProductsIdRoute
   '/products_/import': typeof ProductsImportRoute
@@ -186,6 +220,8 @@ export interface FileRoutesById {
   '/products_/sizes': typeof ProductsSizesRoute
   '/content_/categories_/$id': typeof ContentCategoriesIdRoute
   '/content_/categories_/new': typeof ContentCategoriesNewRoute
+  '/content_/collections_/$id': typeof ContentCollectionsIdRoute
+  '/content_/collections_/new': typeof ContentCollectionsNewRoute
   '/content_/size-guides_/$id': typeof ContentSizeGuidesIdRoute
   '/content_/size-guides_/new': typeof ContentSizeGuidesNewRoute
 }
@@ -200,7 +236,9 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/settings'
+    | '/content/bar'
     | '/content/categories'
+    | '/content/collections'
     | '/content/size-guides'
     | '/products/$id'
     | '/products/import'
@@ -209,6 +247,8 @@ export interface FileRouteTypes {
     | '/products/sizes'
     | '/content/categories/$id'
     | '/content/categories/new'
+    | '/content/collections/$id'
+    | '/content/collections/new'
     | '/content/size-guides/$id'
     | '/content/size-guides/new'
   fileRoutesByTo: FileRoutesByTo
@@ -221,7 +261,9 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/settings'
+    | '/content/bar'
     | '/content/categories'
+    | '/content/collections'
     | '/content/size-guides'
     | '/products/$id'
     | '/products/import'
@@ -230,6 +272,8 @@ export interface FileRouteTypes {
     | '/products/sizes'
     | '/content/categories/$id'
     | '/content/categories/new'
+    | '/content/collections/$id'
+    | '/content/collections/new'
     | '/content/size-guides/$id'
     | '/content/size-guides/new'
   id:
@@ -242,7 +286,9 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/settings'
+    | '/content_/bar'
     | '/content_/categories'
+    | '/content_/collections'
     | '/content_/size-guides'
     | '/products_/$id'
     | '/products_/import'
@@ -251,6 +297,8 @@ export interface FileRouteTypes {
     | '/products_/sizes'
     | '/content_/categories_/$id'
     | '/content_/categories_/new'
+    | '/content_/collections_/$id'
+    | '/content_/collections_/new'
     | '/content_/size-guides_/$id'
     | '/content_/size-guides_/new'
   fileRoutesById: FileRoutesById
@@ -264,7 +312,9 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ReportsRoute: typeof ReportsRoute
   SettingsRoute: typeof SettingsRoute
+  ContentBarRoute: typeof ContentBarRoute
   ContentCategoriesRoute: typeof ContentCategoriesRoute
+  ContentCollectionsRoute: typeof ContentCollectionsRoute
   ContentSizeGuidesRoute: typeof ContentSizeGuidesRoute
   ProductsIdRoute: typeof ProductsIdRoute
   ProductsImportRoute: typeof ProductsImportRoute
@@ -273,6 +323,8 @@ export interface RootRouteChildren {
   ProductsSizesRoute: typeof ProductsSizesRoute
   ContentCategoriesIdRoute: typeof ContentCategoriesIdRoute
   ContentCategoriesNewRoute: typeof ContentCategoriesNewRoute
+  ContentCollectionsIdRoute: typeof ContentCollectionsIdRoute
+  ContentCollectionsNewRoute: typeof ContentCollectionsNewRoute
   ContentSizeGuidesIdRoute: typeof ContentSizeGuidesIdRoute
   ContentSizeGuidesNewRoute: typeof ContentSizeGuidesNewRoute
 }
@@ -335,11 +387,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/content_/bar': {
+      id: '/content_/bar'
+      path: '/content/bar'
+      fullPath: '/content/bar'
+      preLoaderRoute: typeof ContentBarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/content_/categories': {
       id: '/content_/categories'
       path: '/content/categories'
       fullPath: '/content/categories'
       preLoaderRoute: typeof ContentCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/content_/collections': {
+      id: '/content_/collections'
+      path: '/content/collections'
+      fullPath: '/content/collections'
+      preLoaderRoute: typeof ContentCollectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/content_/size-guides': {
@@ -398,6 +464,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContentCategoriesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/content_/collections_/$id': {
+      id: '/content_/collections_/$id'
+      path: '/content/collections/$id'
+      fullPath: '/content/collections/$id'
+      preLoaderRoute: typeof ContentCollectionsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/content_/collections_/new': {
+      id: '/content_/collections_/new'
+      path: '/content/collections/new'
+      fullPath: '/content/collections/new'
+      preLoaderRoute: typeof ContentCollectionsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/content_/size-guides_/$id': {
       id: '/content_/size-guides_/$id'
       path: '/content/size-guides/$id'
@@ -424,7 +504,9 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRoute,
+  ContentBarRoute: ContentBarRoute,
   ContentCategoriesRoute: ContentCategoriesRoute,
+  ContentCollectionsRoute: ContentCollectionsRoute,
   ContentSizeGuidesRoute: ContentSizeGuidesRoute,
   ProductsIdRoute: ProductsIdRoute,
   ProductsImportRoute: ProductsImportRoute,
@@ -433,6 +515,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsSizesRoute: ProductsSizesRoute,
   ContentCategoriesIdRoute: ContentCategoriesIdRoute,
   ContentCategoriesNewRoute: ContentCategoriesNewRoute,
+  ContentCollectionsIdRoute: ContentCollectionsIdRoute,
+  ContentCollectionsNewRoute: ContentCollectionsNewRoute,
   ContentSizeGuidesIdRoute: ContentSizeGuidesIdRoute,
   ContentSizeGuidesNewRoute: ContentSizeGuidesNewRoute,
 }

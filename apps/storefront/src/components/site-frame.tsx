@@ -3,9 +3,11 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import { languages, placeOf } from '@/i18n/routing'
+import { readFrame } from '@/lib/api'
 
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
+import { textsOf } from './texts-of'
 import { typefaces } from './typefaces'
 
 import '@/app/globals.css'
@@ -14,8 +16,14 @@ import '@/app/globals.css'
 export async function SiteFrame({ children }: { children: ReactNode }) {
   const locale = await getLocale()
   const { language } = placeOf(locale)
-  const t = await getTranslations()
+  const t = await getTranslations('Site')
   const { Unavailable } = await getMessages()
+  // Without the API every page keeps its frame, "not found" and "does not open now" too: only the bar and the menu are left
+  // out. No page catches an error like this (docs/adr/0030).
+  const frame = await readFrame(locale).catch((error: unknown) => {
+    console.error(`A page of ${locale} was made without its menu and its bar.`, error)
+    return null
+  })
 
   return (
     <html lang={locale} dir={languages[language].dir} className={typefaces[language]}>
@@ -26,10 +34,14 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
             href="#content"
             className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-accent focus:px-5 focus:py-3 focus:text-on-accent"
           >
-            {t('Site.skip')}
+            {t('skip')}
           </a>
-          <p className="bg-bar px-gutter py-2 text-center text-small">{t('Sample.announcement')}</p>
-          <SiteHeader />
+          {frame?.bar && (
+            <p className="bg-bar px-gutter py-2 text-center text-small wrap-anywhere">
+              {textsOf(frame)('/bar', frame.bar)}
+            </p>
+          )}
+          <SiteHeader frame={frame} />
           <main id="content" tabIndex={-1} className="grow outline-none">
             {children}
           </main>

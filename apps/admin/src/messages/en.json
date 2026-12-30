@@ -229,6 +229,33 @@
     "gone": "This category is not there any more. Untick it.",
     "list": "Open the categories (new tab)"
   },
+  "Collections": {
+    "title": "Collections",
+    "about": "A collection is a group of products that you put together by hand, for a season or a feast for example. A product can be in several.",
+    "add": "Add a collection",
+    "empty": "There are no collections yet.",
+    "up": "Move {name} up",
+    "down": "Move {name} down",
+    "new": "New collection",
+    "collection": "Collection",
+    "address": "Address in the shop",
+    "aboutAddress": "Before it come the address of the shop, the country and the language, as on every page of the shop. It stays when the name changes. No page of the shop leads there yet, so send it to people yourself.",
+    "notDeleted": "A collection cannot be deleted. As long as it has no product, its page says that there is nothing here yet.",
+    "choose": "Tick each one that the product belongs to.",
+    "gone": "This collection is not there any more. Untick it.",
+    "list": "Open the collections (new tab)"
+  },
+  "Bar": {
+    "title": "Announcement bar",
+    "about": "One sentence above every page of the shop: about delivery, returns or the end of a sale. Each country has its own. Where a text is empty, the shop shows the one of the same country in the main language. When that one is empty too, there is no bar.",
+    "left": "{count, plural, one {# character left} other {# characters left}}",
+    "tooMany": "{count, plural, one {# character too many} other {# characters too many}}"
+  },
+  "Country": {
+    "tn": "Tunisia",
+    "fr": "France",
+    "gb": "United Kingdom"
+  },
   "Stock": {
     "title": "Stock",
     "whatHappened": "What happened?",

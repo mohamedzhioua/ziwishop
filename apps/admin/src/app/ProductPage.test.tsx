@@ -4,6 +4,7 @@ import type {
   AdminProduct,
   AdminProductList,
   CategoryList,
+  Collection,
   ProblemDetails,
   SizeGuideList,
   SizeList,
@@ -43,10 +44,12 @@ const answered = (
     pictures: [],
   }))
 
-// What staff do with the categories has its own tests. Here every save sends along the one that is there.
+// What staff do with the categories and the collections has its own tests. Here every save sends along those that are there.
 const women = { id: 'id-women', version: 1, parentId: null, address: 'women', texts: names({ en: 'Women' }) }
 const tree: CategoryList = { categories: [women], mainLanguage: 'en' }
 const categories = [women.id]
+const summer: Collection = { id: 'id-summer', version: 1, address: 'summer', texts: names({ en: 'Summer' }) }
+const collections = [summer.id]
 
 const navy = { id: 'id-navy', texts: names({ ar: 'كحلي', en: 'Navy' }), variants: [], pictures: [], model: null }
 const sand = { id: 'id-sand', texts: names({ en: 'Sand' }), variants: [], pictures: [], model: null }
@@ -60,6 +63,7 @@ const kaftan: AdminProduct = {
   texts: texts({ ar: { name: 'قفطان' }, en: { name: 'Kaftan', description: 'Cotton.' } }),
   colours: answered(navy, sand),
   categories,
+  collections,
   facts,
   sizeGuideId: null,
   // How the stock is shown and changed stands in ProductStock.test.tsx.
@@ -101,6 +105,7 @@ beforeEach(() => {
     const { pathname } = new URL(request.url)
     if (pathname === '/api/admin/sizes') return readSizes()
     if (pathname === '/api/admin/categories') return Response.json(tree)
+    if (pathname === '/api/admin/collections') return Response.json({ collections: [summer], mainLanguage: 'en' })
     if (pathname === '/api/admin/facts') return Response.json({ fibres: [], countries: [] })
     if (pathname === '/api/admin/size-guides') {
       return Response.json({ sizeGuides: [], mainLanguage: 'en' } satisfies SizeGuideList)
@@ -248,6 +253,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
       texts: texts({ fr: { name: 'Écharpe' }, en: { name: 'Scarf' } }),
       colours: [],
       categories,
+      collections,
       facts,
       sizeGuideId: null,
     }
@@ -274,7 +280,15 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
     const changed = await screen.findByText(t('Form.changed'))
     expect(document.activeElement).toBe(changed)
     const mine = { ar: { name: 'قفطان', description: 'قطن.' }, en: { name: 'Kaftan', description: 'Cotton.' } }
-    const sent = { version: 4, texts: texts(mine), colours: [navy, sand], categories, facts, sizeGuideId: null }
+    const sent = {
+      version: 4,
+      texts: texts(mine),
+      colours: [navy, sand],
+      categories,
+      collections,
+      facts,
+      sizeGuideId: null,
+    }
     expect(save.mock.calls).toEqual([['PUT /id-kaftan', sent]])
     expect(values('name')).toEqual({ ar: 'قفطان', fr: '', en: 'Kaftan' })
     expect(values('description')).toEqual({ ar: 'قطن.', fr: '', en: 'Cotton.' })
@@ -373,7 +387,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         ['PUT /id-kaftan/hide', ''],
         [
           'PUT /id-kaftan',
-          { version: 4, texts: texts(typed), colours: [navy, sand], categories, facts, sizeGuideId: null },
+          { version: 4, texts: texts(typed), colours: [navy, sand], categories, collections, facts, sizeGuideId: null },
         ],
       ])
     })
@@ -583,6 +597,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         texts: kaftan.texts,
         colours: [dark, black, sand],
         categories,
+        collections,
         facts,
         sizeGuideId: null,
       }
@@ -758,6 +773,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
           texts: kaftan.texts,
           colours: [navyInSmall, { ...sand, variants }],
           categories,
+          collections,
           facts,
           sizeGuideId: null,
         }
@@ -862,8 +878,24 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         press(t('Form.save'))
         await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2))
         expect(save.mock.calls.map(([, sent]) => sent)).toEqual([
-          { version: 4, texts: kaftan.texts, colours: [marked, sand], categories, facts, sizeGuideId: null },
-          { version: 5, texts: kaftan.texts, colours: [navyInSmall, sand], categories, facts, sizeGuideId: null },
+          {
+            version: 4,
+            texts: kaftan.texts,
+            colours: [marked, sand],
+            categories,
+            collections,
+            facts,
+            sizeGuideId: null,
+          },
+          {
+            version: 5,
+            texts: kaftan.texts,
+            colours: [navyInSmall, sand],
+            categories,
+            collections,
+            facts,
+            sizeGuideId: null,
+          },
         ])
       })
 
@@ -881,6 +913,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
           texts: kaftan.texts,
           colours: [{ ...navy, variants }, sand],
           categories,
+          collections,
           facts,
           sizeGuideId: null,
         }

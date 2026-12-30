@@ -170,6 +170,8 @@ export interface Draft {
   texts: ProductText[]
   colours: DraftColour[]
   categories: string[]
+  /** The file has no column for them, so they go back as they are: a save without them would have forgotten them. */
+  collections: string[]
   facts: AdminFacts
   sizeGuideId: string | null
 }
@@ -189,14 +191,15 @@ export interface Lists {
 }
 
 /** What a save of this product carries, in a copy of its own. */
-const draftOf = ({ version, texts, colours, categories, facts, sizeGuideId }: AdminProduct): Draft =>
-  structuredClone({ version, texts, colours, categories, facts, sizeGuideId })
+const draftOf = ({ version, texts, colours, categories, collections, facts, sizeGuideId }: AdminProduct): Draft =>
+  structuredClone({ version, texts, colours, categories, collections, facts, sizeGuideId })
 
 const nothingYet = (): Draft => ({
   version: 1,
   texts: LANGUAGES.map((language) => ({ language, name: null, description: null })),
   colours: [],
   categories: [],
+  collections: [],
   facts: {
     fit: null,
     fabric: [],

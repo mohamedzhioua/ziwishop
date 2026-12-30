@@ -66,6 +66,14 @@ describe('the tables', { tags: ['database'] }, () => {
     await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'category_address_key' })
   })
 
+  it('refuse two collections at one address, but not a collection at the address of a category', async () => {
+    await add('category (address, place) VALUES ($1, $2)', ['gifts', 1])
+    await add('collection (address, place) VALUES ($1, $2)', ['gifts', 1])
+    const second = add('collection (address, place) VALUES ($1, $2)', ['gifts', 2])
+
+    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'collection_address_key' })
+  })
+
   it('refuse a category under one that is not there', async () => {
     const lost = add('category (address, place, parent_id) VALUES ($1, $2, $3)', ['women-dresses', 1, product])
 

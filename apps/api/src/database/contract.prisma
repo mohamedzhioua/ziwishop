@@ -28,6 +28,7 @@ model Product {
   fabric       Fabric[]
   colours      Colour[]
   categories   ProductInCategory[]
+  collections  ProductInCollection[]
 
   @@index([sort(firstShownAt, Desc), sort(id, Desc)], where: sql`is_shown`)
   @@map("product")
@@ -189,6 +190,38 @@ model ProductInCategory {
   @@map("product_in_category")
 }
 
+// A group of products, made by hand. They all stand beside each other, and `place` sorts them. Every save of one locks this
+// table first, then looks.
+model Collection {
+  id      Uuid             @id @default(sql`uuidv7()`)
+  version Int              @default(1)
+  address String           @unique
+  place   Int
+  texts   CollectionText[]
+
+  @@map("collection")
+}
+
+model CollectionText {
+  collectionId Uuid       @map("collection_id")
+  language     String
+  name         String?
+  collection   Collection @relation(fields: [collectionId], references: [id], index: false)
+
+  @@id([collectionId, language])
+  @@map("collection_text")
+}
+
+model ProductInCollection {
+  productId    Uuid       @map("product_id")
+  collectionId Uuid       @map("collection_id")
+  product      Product    @relation(fields: [productId], references: [id], index: false)
+  collection   Collection @relation(fields: [collectionId], references: [id])
+
+  @@id([productId, collectionId])
+  @@map("product_in_collection")
+}
+
 // A table of garment measurements: its columns are its measures, its rows are sizes of the shared list. `version` goes up
 // with each save, for all of it.
 model SizeGuide {
@@ -242,6 +275,30 @@ model Measurement {
 
   @@id([measureId, sizeId])
   @@map("measurement")
+}
+
+// ---- Module content ----
+
+// The bar on top of the shop. There is one row: the migration of these tables wrote it. `version` goes up with each save,
+// for the texts of all countries.
+model Bar {
+  id      Uuid      @id @default(sql`uuidv7()`)
+  version Int       @default(1)
+  texts   BarText[]
+
+  @@map("bar")
+}
+
+// What the bar says in one country, in one language. An empty text falls back to the one in the main language.
+model BarText {
+  barId    Uuid    @map("bar_id")
+  country  String
+  language String
+  text     String?
+  bar      Bar     @relation(fields: [barId], references: [id], index: false)
+
+  @@id([barId, country, language])
+  @@map("bar_text")
 }
 
 // ---- Module pricing ----

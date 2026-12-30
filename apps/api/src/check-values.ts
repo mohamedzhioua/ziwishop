@@ -121,8 +121,11 @@ export const oneForEach =
 /** A measure of a garment. `null`: nobody has measured it. To leave it out is a mistake. */
 export const millimetres = wholeNumberFrom(1).nullable()
 
+/** How many are on a page of a list when nobody asks for another number. */
+export const PAGE_SIZE = 24
+
 /** Which part of a list: the page, counted from 1, and how many are on it. */
 export const page = {
   page: wholeNumber.min(1, code('too-small')).default(1),
-  size: wholeNumber.min(1, code('too-small')).max(100, code('too-large')).default(24),
+  size: wholeNumber.min(1, code('too-small')).max(100, code('too-large')).default(PAGE_SIZE),
 }

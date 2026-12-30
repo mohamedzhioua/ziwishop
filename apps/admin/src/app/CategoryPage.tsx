@@ -6,9 +6,9 @@ import { categoriesQuery, categorySave, type SentCategory } from './categoriesQu
 import { pathName, pathTo } from './categoryPaths'
 import { Form, type FormFields } from './Form'
 import { FormPage } from './FormPage'
-import { languages, mainFirst, type Language } from './languages'
+import { languages, type Language } from './languages'
 import { Name } from './Name'
-import { TextField } from './TextField'
+import { NameFields } from './NameFields'
 import { UnknownPage } from './UnknownPage'
 
 /** The page of one category. It comes out of the whole tree, which the page needs anyway to offer a place in it. */
@@ -86,31 +86,13 @@ function CategoryFields(props: FormFields<SentCategory> & { list: CategoryList }
   const { values: category, change, sent, wrong, list } = props
   const t = useTranslations()
   const reader = useLocale()
-  const reason = (path: string) => wrong.find(({ field }) => field === path)?.code
   // A reason belongs to the value that was sent, and goes away when that one is changed.
-  const wrongPlace = sent?.parentId === category.parentId ? reason('/parentId') : undefined
+  const isSent = sent?.parentId === category.parentId
+  const wrongPlace = isSent ? wrong.find(({ field }) => field === '/parentId')?.code : undefined
 
   return (
     <>
-      <fieldset>
-        <legend className="font-semibold">{t('Product.name')}</legend>
-        {mainFirst(category.texts, list.mainLanguage).map((text) => {
-          const at = category.texts.indexOf(text)
-          return (
-            <TextField
-              key={text.language}
-              id={`name-${text.language}`}
-              language={text.language}
-              value={text.name}
-              isMain={text.language === list.mainLanguage}
-              // A new category does not complain: nobody has typed yet.
-              isMissing={category.id !== undefined && !text.name?.trim()}
-              reason={sent?.texts[at]?.name === text.name ? reason(`/texts/${at}/name`) : undefined}
-              onChange={(name) => change({ ...category, texts: category.texts.with(at, { ...text, name }) })}
-            />
-          )
-        })}
-      </fieldset>
+      <NameFields {...props} mainLanguage={list.mainLanguage} />
       <label htmlFor="under" className="mt-6 block font-semibold">
         {t('Categories.under')}
       </label>

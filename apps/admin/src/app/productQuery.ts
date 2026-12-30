@@ -45,6 +45,7 @@ export type SentFacts = Omit<Facts, 'fabric' | 'lining'> & { fabric: SentShare[]
 export type SentProduct = Pick<Body, 'texts'> & {
   colours: SentColour[]
   categories: string[]
+  collections: string[]
   facts?: SentFacts
   sizeGuideId: string | null
 } & ({ id: string; version: number } | { id?: undefined })
@@ -104,7 +105,7 @@ function keep(kept: AdminProduct, client: QueryClient) {
 
 export const productSave = mutationOptions({
   mutationFn: async (product: SentProduct) => {
-    const { id, texts, categories, sizeGuideId } = product
+    const { id, texts, categories, collections, sizeGuideId } = product
     const facts = product.facts && withoutTyped(product.facts)
     // Without what only the form needs.
     const colours = product.colours.map(({ id, texts, variants, pictures, model }) => ({
@@ -125,7 +126,7 @@ export const productSave = mutationOptions({
       ? await adminProductsSave({
           ...options,
           path: { id },
-          body: { version: product.version, texts, colours, categories, facts, sizeGuideId },
+          body: { version: product.version, texts, colours, categories, collections, facts, sizeGuideId },
         })
       : await adminProductsAdd({ ...options, body: { texts } })
     return data

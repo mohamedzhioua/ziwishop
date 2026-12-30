@@ -37,7 +37,13 @@ export const routing = defineRouting({
   // `sitemap.ts` names the other countries of a page: it knows which of them sell the product.
   alternateLinks: false,
   // Every page of a country. A link to an address that is not in this list fails the type check.
-  pathnames: { '/': '/', '/products/[address]': '/products/[address]' },
+  pathnames: {
+    '/': '/',
+    '/categories/[address]/[[...page]]': '/categories/[address]/[[...page]]',
+    '/collections/[address]/[[...page]]': '/collections/[address]/[[...page]]',
+    '/new/[[...page]]': '/new/[[...page]]',
+    '/products/[address]': '/products/[address]',
+  },
 })
 
 /** What each language calls itself, and which way it is read. */

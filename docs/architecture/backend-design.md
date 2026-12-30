@@ -4,7 +4,7 @@ The API is the program behind both fronts of ZIWI, an online shop for clothes: t
 [ZIWI in four views](c4-model.md) shows where it stands. This page shows its inside, and
 [what the database keeps](data-model.md) shows its data.
 
-**Today** exists and works. **Step 2 to step 7** are planned: plan 02 builds step 2, and so on
+**Today** exists and works. **Step 3 to step 7** are planned: plan 03 builds step 3, and so on
 ([the roadmap](../../work/ROADMAP.md)). **(proposed)** stands behind a decision that the owner has not accepted yet.
 
 ## 1. What the API does and does not
@@ -24,18 +24,18 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has thirty-two **routes**. A route is one thing to ask for, with its address. Two say how the API is:
-`GET /api/health/live` that it runs, and its version, `GET /api/health/ready` that the database answers. Three are for the
-shop: a list of products, one, and all addresses for search engines. Nine are for products in the admin: a list, one, a new
-one with `POST`, with `PUT` a save, "show" and "hide", and a file with all, a look at a changed one and its save. Four are for
-categories: the tree, a new one, a save of one, a save of the order. Three are for size guides: the list, a new one, a save.
-Two are for the sizes. Three are for the stock: a change, the low levels, the history. One lists what is low, one has fibres
-and countries. Four are for pictures.
+**Today** it has forty-two **routes**. A route is one thing to ask for, with its address. Two are about the API:
+`GET /api/health/live` that it runs, and its version, `GET /api/health/ready` that the database answers. Seven are for the
+shop: the products, the new ones, one, one category, one collection, the frame, and all addresses for search engines. Nine
+are for products in the admin: a list, one, a new one with `POST`, with `PUT` a save, "show" and "hide", a file with all, a
+look at a changed one and its save. Four are for categories: the tree, a new one, a save of one or of the order; four the
+same for collections. Three are for size guides: the list, a new one, a save; three for the stock: a change, the low levels,
+the history. Two are for the sizes, two for the bar, four for pictures. One lists what is low, one has fibres and countries.
 
 ## 2. Modules: what each owns and may use
 
-A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue`, `pricing` and `stock` are
-there today. Each is made when its step starts, not before. An arrow means "may use":
+A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue`, `pricing`, `stock` and
+`content` are there today. Each is made when its step starts, not before. An arrow means "may use":
 
 ```mermaid
 flowchart TB
@@ -120,7 +120,7 @@ writes it from its own code, and the client of both fronts is generated from it
   `GET /api/shop/products/{address}?country=tn&language=fr`, and a missing or unknown one is a 400 that names it. The shop
   gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one in the main
   language and the admin marks it ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
-- **A list** has a page, a size and a total. Sizes, size guides, categories and the addresses for search engines come whole.
+- **A list** has a page, a size and a total. Sizes, size guides, categories, collections and all addresses come whole.
 - **zod** is the only checker of what comes in.
 - **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
@@ -130,8 +130,8 @@ writes it from its own code, and the client of both fronts is generated from it
   `/api/admin/pictures/`, in four widths that were made when it came in
   ([decision 0028](../adr/0028-where-pictures-live.md)).
 - **A save carries the whole thing.** A part that is missing is refused, never deleted. It also carries the version that was
-  opened: a product, a category, a size guide and each size of the shared list has one. An old one is refused as well
-  ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
+  opened: a product, a category, a collection, a size guide, the bar and each size of the shared list has one. An old one is
+  refused as well ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
 
 **An error** always has the same form (RFC 9457). An example with a price:
 
@@ -174,7 +174,7 @@ A **transaction** is a group of changes that the database makes together or not 
 - **What has one version, such as a product, raises it first.** That takes the row: a second save waits, then finds an old
   number. What a rule reads is read after that. "Show" (it only compares the number) and "hide" leave it as it is.
 - **A rule about a whole list** is covered by no version. Every save of the sizes asks for PostgreSQL's strictest level,
-  `Serializable`, and every save of a category first locks their table. So what was read is still true at the end.
+  `Serializable`, and every save of a category or a collection first locks their table. So what was read still holds.
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([decision 0011](../adr/0011-background-work.md)). It runs inside the program of

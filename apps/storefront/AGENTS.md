@@ -20,9 +20,10 @@ Next's own docs are in `node_modules/next/dist/docs/`, in the version that is in
 ## Here
 
 - Here: pnpm only, no `npx`. No SWR, `better-all`, `lru-cache`, `nuqs`, `virtua`, Redis or visitor counting, although a rule names them.
-- Here: data comes from the API through `@ziwishop/api-client`. No Server Action, no route handler and no database in this app. The one exception is `src/app/sitemap.ts`, Next's own file for the list of pages.
+- Here: data comes from the API through `@ziwishop/api-client`. No Server Action, no route handler and no database in this app. The one exception is the lists of pages: `src/app/[locale]/sitemap.ts`, Next's own file for them, and `src/app/sitemap.xml/route.ts`, which only names them.
 - Here: only `src/proxy.ts` reads and writes the cookie with the chosen country. A page that read one could not be kept for everybody.
 - Here: a page that asks the API is kept 60 seconds: `export const revalidate = 60` with an empty `generateStaticParams`. No `loading.tsx` and no `<Suspense>` above it, and no error is caught inside it: it could not answer 404 or 500 any more ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).
+- Here: only the frame, `src/components/site-frame.tsx`, may catch an error of the API. It then leaves out the menu and the bar ([decision 0030](../../docs/adr/0030-lists-menu-and-bar.md)).
 - Here: we run on the owner's server, not on Vercel. Pass over what holds only there.
 - Here: `next.config.ts` and the tools change only after asking.
 - Here: an upgrade reminder of Next.js is reported to the owner, not followed: updating a package is ask first.
@@ -33,7 +34,7 @@ Next's own docs are in `node_modules/next/dist/docs/`, in the version that is in
 - Here: a locale is a language in a country, such as `ar-TN`; `placeOf()` takes it apart. It comes from the address, through `next/root-params` in `src/i18n/request.ts`. No page asks for `params.locale`, and `setRequestLocale` is the old way.
 - Here: start and end, never left and right. Arabic turns the page around.
 - Here: sentence case in titles and buttons, "and" written out, and the punctuation of the language. The guidelines ask for Title Case and "&": not here.
-- Here: a list of products stays in the page that the server sends, so that search engines and slow phones have it.
+- Here: a list of products stays in the page that the server sends, so that search engines and slow phones have it. Its page number is an optional part of the address, `[[...page]]`, read by `pageIn` in `src/lib/list-pages.ts`.
 - Here: the first large picture uses `preload` or `loading="eager"` with `fetchPriority="high"`. `priority` is the old word for it.
 - Here: Next.js makes no sizes of a picture. `next.config.ts` names our four widths, and `src/lib/picture-address.ts` adds one to the `src`. So an `Image` needs true `sizes`, and a folder of four files behind its `src`.
 - Here: a whole address in a kept page comes from `src/lib/shop-address.ts`, never from `headers()`: the page would keep the address that its first visitor asked for.

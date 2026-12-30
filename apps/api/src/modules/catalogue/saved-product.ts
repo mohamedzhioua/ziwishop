@@ -32,6 +32,7 @@ export const savedProduct = z.object({
   colours: z.array(colour).max(MOST_COLOURS, code('too-long')),
   // These only for a product without any. Left out of the save of another one, they were forgotten (409). So is a model.
   categories: z.array(z.uuid()).optional(),
+  collections: z.array(z.uuid()).optional(),
   facts: factsBody.optional(),
   sizeGuideId: z.uuid().nullable().optional(),
 })
