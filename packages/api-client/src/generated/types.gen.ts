@@ -1154,7 +1154,7 @@ export type ShopBagAddError = ShopBagAddErrors[keyof ShopBagAddErrors]
 
 export type ShopBagAddResponses = {
   /**
-   * The bag with so many more pieces of this variant. A second time adds them once more. The first piece makes the bag, and brings its cookie. It is refused (409) at `/code` when the variant is not sold in this country, at `/pieces` when fewer are free (`not-enough`) or it would have more than 10 of them (`too-large`), and at the empty field when the bag would have more than 30 pieces.
+   * The bag with so many more pieces of this variant. A second time adds them once more: after a 500, or no answer, they may be in the bag, so read it before you add again. The first piece makes the bag, and brings its cookie. It is refused (409) at `/code` alone when no variant that is sold in this country has this code. Otherwise at `/pieces` when fewer are free (`not-enough`) or it would have more than 10 of them (`too-large`), and at the empty field when the bag would have more than 30 pieces. Those that cannot be bought any more count there too.
    */
   200: Bag
 }
@@ -1185,7 +1185,7 @@ export type ShopBagSetError = ShopBagSetErrors[keyof ShopBagSetErrors]
 
 export type ShopBagSetResponses = {
   /**
-   * The bag with exactly so many pieces of this variant. 0 takes it out. More than before are refused as when they are added. Fewer are not, also of a variant that is not sold any more.
+   * The bag with exactly so many pieces of this variant. 0 takes it out, and one that is not in the bag changes nothing. More than before are refused as when they are added. Fewer are not, also of a variant that is not sold any more.
    */
   200: Bag
 }

@@ -19,12 +19,16 @@ There are no accounts for buyers in version 1 ([owner decision 0007](../client-d
 
 ## 2. A buyer and their bag (today)
 
-- The first piece that goes into a bag brings a cookie, `bag`: 32 random bytes. The database keeps only the SHA-256 of it,
+- The first piece that goes into a bag brings a cookie: 32 random bytes. The database keeps only the SHA-256 of it,
   so whoever reads a copy of the database cannot open a bag ([decision 0034](../adr/0034-from-the-bag-to-the-order.md)).
-- It is `HttpOnly`, so no script reads it, and `SameSite=Lax`, so the page of another site cannot send it with a change. Its
-  path is `/api/shop`. It is `Secure` when the address of the shop, `SHOP_URL`, begins with `https`.
+- It is `HttpOnly`, so no script reads it, and `SameSite=Lax`, so the page of another site cannot send it with a change.
+- **When `SHOP_URL`, the address of the shop, begins with `https`,** it is `Secure` and its name is `__Host-bag`, with the path
+  `/`. A browser takes that name from the shop's own address only. So a sister address, such as `news.shop.example`, cannot
+  put a bag of its own under a buyer, and a cookie `bag` is not read. With `http` it is `bag`, with the path `/api/shop`.
 - It lasts 30 days from the last change. It says nothing about a person, and it is not used for anything else.
-- Routes that change something take JSON only. A form on another page cannot send that.
+- Routes that change something take JSON only, but for pictures and a file. What a form on another page can send is refused
+  with 415 for the whole API, in `create-app.ts`.
+- A code that is not in the shop, or not yet, gets the same answer as one that nobody has.
 - The key of a purchase (step 3) counts only together with this cookie. The order keeps its fingerprint, so a second press
   gets the number only in the browser of the first one.
 - A question without this cookie gets an empty bag, and the database is not asked.
@@ -70,5 +74,6 @@ sequenceDiagram
 
 A name, an address, an e-mail address, a phone number, the cookie of a bag, the key of a purchase, `MAIL_URL`. A log names
 an order by its id. **An error can carry them too:** PostgreSQL may repeat a whole row, and a mail server an address. So of
-such an error only its kind goes into the log or onto the list of work, with the name of the rule. Tests use people who do
+such an error only its kind goes into the log or onto the list of work, with the name of the rule and the place in the code.
+The message of PostgreSQL goes with it only for the kinds that repeat no value (`problem-details.ts`). Tests use people who do
 not exist, and addresses that end in `.example`.

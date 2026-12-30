@@ -118,17 +118,31 @@ function problemOf(error: unknown): ProblemDetails {
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
 }
 
+/** What we use of a question of Fastify: the pattern of its route has no value that somebody typed. */
+interface Question {
+  method: string
+  routeOptions: { url?: string }
+}
+
+/**
+ * The classes of errors whose message names a rule, a table or a database, and never a value (tried on 2026-12-30). The
+ * others can repeat one: `invalid input syntax for type uuid: "..."`.
+ */
+const NAMES_NO_VALUE = ['23', '28', '3D', '53']
+
 /**
  * What the log may hold of an error. PostgreSQL can repeat a whole row in one of its own, and in it the id of a bag, which is
- * the key of a purchase. So of such an error only its code, the names of the rule and of the table, and the places in our code.
+ * the key of a purchase. That row is its `detail`, which is never written. So of such an error only its code, the names of the
+ * rule, the table and the column, its message when that repeats no value, the route, and the places in the code.
  */
-function forTheLog(error: unknown): [message: unknown, places?: string] {
+function forTheLog(error: unknown, { method, routeOptions }: Question): [message: unknown, places?: string] {
   const refused = refusalOfDatabase(error)
   if (!refused) return [error]
-  const { sqlState, constraint, table, stack = '' } = refused
+  const { sqlState = '', constraint, table, column, stack = '' } = refused
   const places = stack.split('\n').filter((line) => /^\s+at /.test(line))
-  const names = [sqlState, constraint, table].filter(Boolean).join(', ')
-  return [`PostgreSQL refused a statement: ${names}`, places.join('\n')]
+  const message = NAMES_NO_VALUE.includes(sqlState.slice(0, 2)) && refused.message
+  const facts = [sqlState, constraint, table, column, message].filter(Boolean).join(', ')
+  return [`PostgreSQL refused a statement at ${method} ${routeOptions.url}: ${facts}`, places.join('\n')]
 }
 
 /** When it refuses a transaction only at its end, Prisma puts that error inside one of its own. */
@@ -145,10 +159,11 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const problem = problemOf(exception)
-    if (problem.status >= 500) this.logger.error(...forTheLog(exception))
+    const http = host.switchToHttp()
+    if (problem.status >= 500) this.logger.error(...forTheLog(exception, http.getRequest<Question>()))
 
     const { httpAdapter } = this.adapterHost
-    const response: unknown = host.switchToHttp().getResponse()
+    const response: unknown = http.getResponse()
     httpAdapter.setHeader(response, 'Content-Type', PROBLEM_CONTENT_TYPE)
     httpAdapter.reply(response, problem, problem.status)
   }

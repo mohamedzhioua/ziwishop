@@ -81,6 +81,8 @@ Each copy of the API takes up to 20 connections of PostgreSQL, which allows 100 
 - [ ] The container recipes build, and the containers start with nothing but their settings.
 - [ ] nginx sends each address to its part and the two groups of routes to the API, with HTTPS, and the certificates renew
       by themselves.
+- [ ] The cookie of the bag says `Secure` and is named `__Host-bag`. When it does not, `SHOP_URL` was forgotten at the API, and
+      nothing else says so.
 - [ ] nginx limits how often one visitor may ask ([decision 0027](adr/0027-how-long-a-shop-page-is-kept.md)). The limit also
       covers addresses that no page has: each of those asks the API for the frame.
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.

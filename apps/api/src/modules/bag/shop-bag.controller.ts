@@ -26,7 +26,7 @@ interface Reply {
 const KeptByNobody = () => Header('Cache-Control', 'no-store')
 
 /**
- * The bag of whoever asks. Only the cookie `bag` says which one that is, and no answer names it. The cookie is not in the
+ * The bag of whoever asks. Only their cookie says which one that is, and no answer names it. The cookie is not in the
  * contract: a browser sends it by itself, and no page can read it.
  */
 @Controller('shop/bag')
@@ -43,7 +43,7 @@ export class ShopBagController {
     description: 'The bag of this browser in this country, with the prices of now. Empty when it has none.',
   })
   async one(@Query({ schema: bagQuery }) asked: BagQuery, @Req() question: Question): Promise<Bag> {
-    const cookie = cookieIn(question.headers.cookie)
+    const cookie = this.cookieOf(question)
     return cookie === null ? this.bags.empty(asked.country) : await this.bags.read({ ...asked, cookie }, new Date())
   }
 
@@ -53,10 +53,11 @@ export class ShopBagController {
   @ApiOkResponse({
     type: Bag,
     description:
-      'The bag with so many more pieces of this variant. A second time adds them once more. The first piece makes the bag, ' +
-      'and brings its cookie. It is refused (409) at `/code` when the variant is not sold in this country, at `/pieces` ' +
+      'The bag with so many more pieces of this variant. A second time adds them once more: after a 500, or no answer, they ' +
+      'may be in the bag, so read it before you add again. The first piece makes the bag, and brings its cookie. It is ' +
+      'refused (409) at `/code` alone when no variant that is sold in this country has this code. Otherwise at `/pieces` ' +
       'when fewer are free (`not-enough`) or it would have more than 10 of them (`too-large`), and at the empty field when ' +
-      'the bag would have more than 30 pieces.',
+      'the bag would have more than 30 pieces. Those that cannot be bought any more count there too.',
   })
   async add(
     @Query({ schema: bagQuery }) asked: BagQuery,
@@ -73,7 +74,8 @@ export class ShopBagController {
   @ApiOkResponse({
     type: Bag,
     description:
-      'The bag with exactly so many pieces of this variant. 0 takes it out. More than before are refused as when they are ' +
+      'The bag with exactly so many pieces of this variant. 0 takes it out, and one that is not in the bag changes nothing. ' +
+      'More than before are refused as when they are ' +
       'added. Fewer are not, also of a variant that is not sold any more.',
   })
   async set(
@@ -83,15 +85,19 @@ export class ShopBagController {
     @Res({ passthrough: true }) reply: Reply,
   ): Promise<Bag> {
     // Whoever has no bag takes nothing out of it, and gets no cookie for that.
-    if (sent.pieces === 0 && cookieIn(question.headers.cookie) === null) return this.bags.empty(asked.country)
+    if (sent.pieces === 0 && this.cookieOf(question) === null) return this.bags.empty(asked.country)
     return await this.change(asked, question, reply, (own) => this.bags.set(own, sent, new Date()))
   }
 
   /** The browser gets its cookie, for 30 days from now, once the change is kept. A refused one brings none. */
   private async change(asked: BagQuery, question: Question, reply: Reply, work: (own: Asked) => Promise<Bag>) {
-    const cookie = cookieIn(question.headers.cookie) ?? newCookie()
+    const cookie = this.cookieOf(question) ?? newCookie()
     const bag = await work({ ...asked, cookie })
     reply.header('Set-Cookie', cookieHeader(cookie, this.config.SHOP_URL))
     return bag
+  }
+
+  private cookieOf({ headers }: Question): string | null {
+    return cookieIn(headers.cookie, this.config.SHOP_URL)
   }
 }

@@ -61,10 +61,11 @@ export class BagService {
     moment: Date,
   ): Promise<Bag> {
     const variantId = await this.catalogue.variantWith(code)
-    if (variantId === null) throw new Refusal([{ field: '/code', code: 'unknown' }])
     // Asked before the save, so that it holds its connection for a moment only. A bag promises nothing: whoever looks at it
     // is told what is so then.
-    const [now] = await this.look([variantId], country, language, moment).then(({ variants }) => variants)
+    const { variants } = await this.look(variantId === null ? [] : [variantId], country, language, moment)
+    // A code that nobody has is told the same as one that is not sold here. So nobody finds out what is not shown yet.
+    const now = variants[0] ?? NOT_SOLD
 
     const lines = await this.database.save('/pieces', async (tx) => {
       // The order of all locks is in part 7: the bag, then the variant. No stock line is needed.
@@ -75,12 +76,12 @@ export class BagService {
       // Fewer are always right, also of what is no longer sold.
       if (pieces > before) {
         const inBag = stored.reduce((sum, line) => sum + line.pieces, 0) - before + pieces
-        const wrong = whatIsWrong(pieces, inBag, now!)
+        const wrong = whatIsWrong(pieces, inBag, now)
         if (wrong.length > 0) throw new Refusal(wrong)
         // The new line will point to the variant. A file may hold that for a minute, and this does not wait for it.
-        if (before === 0) await this.catalogue.holdVariant(variantId, tx)
+        if (before === 0) await this.catalogue.holdVariant(variantId!, tx)
       }
-      await this.bags.write(bag, variantId, pieces, tx)
+      if (variantId !== null) await this.bags.write(bag, variantId, pieces, tx)
       return await this.bags.lines(bag, tx)
     })
     return await this.show(lines, country, language, moment)
@@ -112,6 +113,7 @@ export class BagService {
 }
 
 type Now = Pick<BagLine, 'price'> & { free: number }
+const NOT_SOLD: Now = { price: null, free: 0 }
 
 /** The one place that says why so many pieces of a variant cannot be bought. */
 function problemOf(pieces: number, { price, free }: Now): BagProblem | null {
@@ -122,9 +124,10 @@ function problemOf(pieces: number, { price, free }: Now): BagProblem | null {
 
 /** Everything that keeps so many pieces of a variant out of a bag that would then have `inBag` in all. */
 function whatIsWrong(pieces: number, inBag: number, now: Now): WrongField[] {
-  const wrong: WrongField[] = []
   const problem = problemOf(pieces, now)
-  if (problem === 'not-sold') wrong.push({ field: '/code', code: 'unknown' })
+  // Alone: with more beside it, the answer would tell this code from one that nobody has.
+  if (problem === 'not-sold') return [{ field: '/code', code: 'unknown' }]
+  const wrong: WrongField[] = []
   if (pieces > MOST_OF_A_VARIANT) wrong.push({ field: '/pieces', code: 'too-large' })
   else if (problem === 'sold-out' || problem === 'not-enough') wrong.push({ field: '/pieces', code: 'not-enough' })
   // The empty field is the whole thing: not this number is too large, but the bag.

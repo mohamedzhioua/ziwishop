@@ -137,11 +137,45 @@ describe('the bag', { tags: ['database'] }, () => {
       expect((await buyer.ask('GET', '')).headers['set-cookie']).toBeUndefined()
     })
 
-    it('has a cookie for https alone where the shop has such an address', async () => {
+    it('counts its 30 days from the last change that was kept. A look and a refused change bring none', async () => {
+      await buyer.add('COAT-M')
+      const own = [fingerprint(buyer.cookie)]
+      const isNew = async () => {
+        const bag = `SELECT changed_at > now() - interval '1 day' AS is_new FROM bag WHERE fingerprint = $1`
+        return (await pool.query<{ is_new: boolean }>(bag, own)).rows.map(({ is_new }) => is_new)
+      }
+      for (const change of [() => buyer.set('COAT-M', 2), () => buyer.add('COAT-M'), () => buyer.set('COAT-M', 0)]) {
+        await pool.query(`UPDATE bag SET changed_at = now() - interval '29 days' WHERE fingerprint = $1`, own)
+        await buyer.read()
+        expect((await buyer.add('COAT-M', 10 + 1)).statusCode).toBe(409)
+        expect(await isNew()).toEqual([false])
+
+        expect((await change()).statusCode).toBe(200)
+        expect(await isNew()).toEqual([true])
+      }
+    })
+
+    it('has a cookie for https alone where the shop has such an address, and no other address can set it', async () => {
       const shop = await startApp({ DATABASE_URL: url, SHOP_URL: 'https://shop.example' })
       try {
-        const answer = await browser(shop).add('COAT-M')
-        expect(answer.headers['set-cookie']).toMatch(/^bag=[\w-]{43}; .*; SameSite=Lax; Secure$/)
+        const secure = browser(shop)
+        const answer = await secure.add('COAT-M')
+        // A browser takes a name that begins with `__Host-` only with these three, and never from a sister address.
+        expect(answer.headers['set-cookie']).toMatch(
+          /^__Host-bag=[\w-]{43}; Max-Age=2592000; Path=\/; HttpOnly; SameSite=Lax; Secure$/,
+        )
+        expect(inBag(await secure.read())).toEqual([['COAT-M', 1]])
+
+        // A sister address can set `bag`. Alone it is no cookie of ours, and beside ours it does not count.
+        await buyer.add('COAT-S')
+        expect((await browser(shop, buyer.cookie).read()).lines).toEqual([])
+        expect(inBag(await browser(shop, `${buyer.cookie}; ${secure.cookie}`).read())).toEqual([['COAT-M', 1]])
+        const fresh = browser(shop, buyer.cookie)
+        await fresh.add('COAT-L')
+        expect(fresh.cookie).toMatch(/^__Host-bag=/)
+        expect(inBag(await fresh.read())).toEqual([['COAT-L', 1]])
+        // And with http only `bag` counts.
+        expect((await browser(app, secure.cookie).read()).lines).toEqual([])
       } finally {
         await shop.close()
       }
@@ -274,8 +308,8 @@ describe('the bag', { tags: ['database'] }, () => {
           headers: { 'content-type': type },
           payload,
         })
-        expect(answer.statusCode, type).toBeGreaterThanOrEqual(400)
-        expect(answer.statusCode, type).toBeLessThan(500)
+        expect(answer.statusCode, type).toBe(415)
+        expect(answer.json(), type).toMatchObject({ type: 'about:blank', status: 415 })
       }
       // Whoever was refused has no bag, and no cookie.
       expect((await buyer.add('NO-SUCH-CODE')).statusCode).toBe(409)
@@ -284,6 +318,36 @@ describe('the bag', { tags: ['database'] }, () => {
       expect(buyer.cookie).toBe('')
       expect(await count('bag')).toBe(before)
     })
+  })
+
+  it('says the same of a code that is not shown yet as of one that nobody has', async () => {
+    await buyer.add('SCARF-NAVY-M')
+    await setShown('Coat', false)
+    try {
+      const answersFor = async (code: string) => {
+        const newcomer = browser(app, someCookie())
+        const answers = [
+          await buyer.add(code),
+          await buyer.add(code, 11),
+          await buyer.set(code, 1),
+          await buyer.set(code, 11),
+          await buyer.set(code, 0),
+          await newcomer.set(code, 0),
+          await browser(app).set(code, 0),
+        ]
+        return answers.map(({ statusCode, headers, body }) => {
+          // The moment and the name of a new cookie are never the same.
+          return { statusCode, body, headers: { ...headers, date: '', 'set-cookie': 'set-cookie' in headers } }
+        })
+      }
+      const [hidden, nobodys] = [await answersFor('COAT-M'), await answersFor('NOBODY-M')]
+      expect(hidden).toEqual(nobodys)
+      expect(hidden.map(({ statusCode }) => statusCode)).toEqual([409, 409, 409, 409, 200, 200, 200])
+      for (const { body } of hidden.slice(0, 4)) expect(JSON.parse(body)).toMatchObject(refused(['/code', 'unknown']))
+      expect(inBag(JSON.parse(hidden[4]!.body) as Bag)).toEqual([['SCARF-NAVY-M', 1]])
+    } finally {
+      await setShown('Coat', true)
+    }
   })
 
   describe('names and does not count', () => {
@@ -413,6 +477,8 @@ describe('the bag', { tags: ['database'] }, () => {
 
     it('an add while a file holds that variant is told so at once, and the shop still answers', async () => {
       await buyer.add('COAT-S')
+      const owner = browser(app)
+      await owner.add('COAT-M', 3)
       const file = 'code,for_sale,pieces,pieces_new\r\nCOAT-M,no,50,40\r\n'
       const send = (address: string) =>
         app.inject({
@@ -450,6 +516,12 @@ describe('the bag', { tags: ['database'] }, () => {
           expect(others === 'still waiting' ? others : others.map(({ statusCode }) => statusCode)).toEqual([
             200, 200, 200,
           ])
+          // Whoever has a line of it already needs no hold: only its number changes, or it goes.
+          const numbers = async () => {
+            const answers = [await owner.set('COAT-M', 4), await owner.set('COAT-M', 2), await owner.set('COAT-M', 0)]
+            return answers.map(({ statusCode }) => statusCode)
+          }
+          expect(await atOnce(numbers())).toEqual([200, 200, 200])
         },
       )
       try {
@@ -493,37 +565,68 @@ describe('the bag', { tags: ['database'] }, () => {
     expect(answers.map(({ headers }) => headers['cache-control'])).toEqual(answers.map(() => 'no-store'))
   })
 
-  it('neither the id of a bag nor its cookie stands in an answer or in the log, also when the database refuses it', async () => {
-    const added = await buyer.add('COAT-M')
-    const { rows } = await pool.query<{ id: string }>('SELECT id FROM bag WHERE fingerprint = $1', [
-      fingerprint(buyer.cookie),
-    ])
-    const secrets = [rows[0]!.id, fingerprint(buyer.cookie), buyer.cookie.slice('bag='.length)]
-    const written: string[] = []
-    const keep = (chunk: unknown) => written.push(String(chunk)) > 0
-    const spies = [
-      vi.spyOn(process.stdout, 'write').mockImplementation(keep),
-      vi.spyOn(process.stderr, 'write').mockImplementation(keep),
-    ]
-    // A row that the database refuses: PostgreSQL repeats all of it in its error.
-    await pool.query('ALTER TABLE bag_line ADD CONSTRAINT never_seven CHECK (pieces <> 7)')
-    app.useLogger(new ConsoleLogger())
-    let failed: Awaited<ReturnType<typeof buyer.set>>
-    try {
-      failed = await buyer.set('COAT-M', 7)
-    } finally {
-      app.useLogger(false)
-      for (const spy of spies) spy.mockRestore()
-      await pool.query('ALTER TABLE bag_line DROP CONSTRAINT never_seven')
+  describe('in the log', () => {
+    /** What an API writes into its log while the database refuses the number 7 because of `rule`. */
+    async function logOf(api: NestFastifyApplication, rule: string, from = buyer) {
+      const written: string[] = []
+      const keep = (chunk: unknown) => written.push(String(chunk)) > 0
+      const spies = [
+        vi.spyOn(process.stdout, 'write').mockImplementation(keep),
+        vi.spyOn(process.stderr, 'write').mockImplementation(keep),
+      ]
+      await pool.query(`ALTER TABLE bag_line ADD CONSTRAINT never_seven CHECK (${rule})`)
+      api.useLogger(new ConsoleLogger())
+      try {
+        const failed = await browser(api, from.cookie).set('COAT-M', 7)
+        expect(failed.statusCode).toBe(500)
+        return { log: written.join(''), body: failed.body }
+      } finally {
+        api.useLogger(false)
+        for (const spy of spies) spy.mockRestore()
+        await pool.query('ALTER TABLE bag_line DROP CONSTRAINT never_seven')
+      }
     }
-    expect(failed.statusCode).toBe(500)
-    const log = written.join('')
-    expect(log).toContain('never_seven')
-    for (const secret of secrets) {
-      expect(log).not.toContain(secret)
-      expect(failed.body).not.toContain(secret)
-      expect(added.body).not.toContain(secret)
-    }
+
+    it('and in an answer stands neither the id of a bag nor its cookie, also when the database repeats the row', async () => {
+      const added = await buyer.add('COAT-M')
+      const { rows } = await pool.query<{ id: string }>('SELECT id FROM bag WHERE fingerprint = $1', [
+        fingerprint(buyer.cookie),
+      ])
+      const { log, body } = await logOf(app, 'pieces <> 7')
+      expect(log).toContain('never_seven')
+      for (const secret of [rows[0]!.id, fingerprint(buyer.cookie), buyer.cookie.slice('bag='.length)]) {
+        expect(log).not.toContain(secret)
+        expect(body).not.toContain(secret)
+        expect(added.body).not.toContain(secret)
+      }
+    })
+
+    it('stands what broke, at which route and where in our code, and not what was typed', async () => {
+      await buyer.add('COAT-M')
+      const limit = Error.stackTraceLimit
+      // What Node begins with. The first ten places are all in Prisma.
+      Error.stackTraceLimit = 10
+      const api = await startApp({ DATABASE_URL: url })
+      try {
+        const { log } = await logOf(api, 'pieces <> 7')
+        expect(log).toContain('new row for relation "bag_line" violates check constraint "never_seven"')
+        expect(log).toContain('23514')
+        expect(log).toContain('PUT /api/shop/bag/lines')
+        expect(log).not.toContain('country=fr')
+        expect(log).toMatch(/at .*bag\.repository/)
+      } finally {
+        await api.close()
+        Error.stackTraceLimit = limit
+      }
+    })
+
+    it('stands no message of PostgreSQL that repeats a value, only its code', async () => {
+      await buyer.add('COAT-M')
+      // invalid input syntax for type integer: "typed 7"
+      const { log } = await logOf(app, `pieces <> 7 OR CAST('typed ' || pieces AS int) > 0`)
+      expect(log).toContain('22P02')
+      expect(log).not.toContain('typed 7')
+    })
   })
 })
 

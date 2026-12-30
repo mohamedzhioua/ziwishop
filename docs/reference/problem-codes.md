@@ -12,8 +12,9 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 - `type` is `about:blank` while the status says everything. An error with a meaning of its own gets its own `type`, such as
   `/problems/out-of-stock`, and a row in the second table, in the same commit.
 - The message of an error of the server (500 and above) stays inside: `detail` is then always the same sentence, and the
-  log has the rest. Of an error of PostgreSQL it has the code and the names of the rule and the table only: the message can
-  repeat a whole row ([who may do what](../architecture/auth-flows.md), part 5).
+  log has the rest. Of an error of PostgreSQL it has the code, the names of the rule, the table and the column, the
+  route and the places in the code. Its message is there only when it repeats no value that somebody typed ([who may do
+  what](../architecture/auth-flows.md), part 5).
 
 ## By status, today
 
@@ -24,7 +25,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | 408    | The request did not arrive in time                                                           | no     |
 | 413    | The body is too big: a picture or a file with products may have 20 MB, everything else 1 MB  | yes    |
 | 414    | A part of the address is longer than 100 characters. No product has such an address          | yes    |
-| 415    | This route does not take such a body: a text in place of JSON, or an SVG as a picture        | yes    |
+| 415    | This route does not take such a body: a text or a form in place of JSON, an SVG as a picture | yes    |
 | 431    | The head of the request is too large                                                         | no     |
 | 500    | Something failed inside                                                                      | yes    |
 | 503    | No database (`/api/health/ready`). Five pictures wait. A file: another is read, or 65 s over | yes    |
