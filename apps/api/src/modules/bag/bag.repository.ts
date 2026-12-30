@@ -23,9 +23,20 @@ export class BagRepository {
     return bag?.id ?? null
   }
 
-  /** Takes the bag as `take` does, but only one that is there, and without a change: its 30 days go on. */
-  async takeStored(fingerprint: string, country: Country, tx: Transaction): Promise<StoredBag | null> {
-    return await tx.orm.public.Bag.where({ fingerprint, country }).select('id', 'checkoutEnds').forUpdate().first()
+  /**
+   * Takes the bag as `take` does, but only one that is there, and without a change: its 30 days go on. With an `id` it takes
+   * that one alone, and only when it is the bag of this cookie in this country.
+   */
+  async takeStored(
+    bag: { id?: string; fingerprint: string; country: Country },
+    tx: Transaction,
+  ): Promise<StoredBag | null> {
+    return await tx.orm.public.Bag.where(bag).select('id', 'checkoutEnds').forUpdate().first()
+  }
+
+  /** The bag goes, and its lines with it. */
+  async takeAway(id: string, tx: Transaction): Promise<void> {
+    await tx.orm.public.Bag.where({ id }).deleteAndCount()
   }
 
   async setCheckoutEnd(id: string, checkoutEnds: Date, tx: Transaction): Promise<void> {

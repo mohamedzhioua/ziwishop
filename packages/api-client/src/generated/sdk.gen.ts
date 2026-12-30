@@ -132,6 +132,9 @@ import type {
   ShopNewListData,
   ShopNewListErrors,
   ShopNewListResponses,
+  ShopOrdersBuyData,
+  ShopOrdersBuyErrors,
+  ShopOrdersBuyResponses,
   ShopPicturesFileData,
   ShopPicturesFileErrors,
   ShopPicturesFileResponses,
@@ -578,6 +581,18 @@ export const shopFrameOne = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<ShopFrameOneResponses, ShopFrameOneErrors, ThrowOnError>({
     url: '/api/shop/frame',
     ...options,
+  })
+
+export const shopOrdersBuy = <ThrowOnError extends boolean = false>(
+  options: Options<ShopOrdersBuyData, ThrowOnError>,
+): RequestResult<ShopOrdersBuyResponses, ShopOrdersBuyErrors, ThrowOnError> =>
+  (options.client ?? client).post<ShopOrdersBuyResponses, ShopOrdersBuyErrors, ThrowOnError>({
+    url: '/api/shop/orders',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   })
 
 export const adminStockChange = <ThrowOnError extends boolean = false>(

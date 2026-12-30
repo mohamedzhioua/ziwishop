@@ -8,7 +8,7 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 ## What others may use
 
 - `./catalogue.module.ts`: the module, for `imports`.
-- `./catalogue.service.ts`: `addProduct`, `show`, `addSizes` and `holdVariant` need the caller's transaction, `newProduct`,
+- `./catalogue.service.ts`: `addProduct`, `show`, `addSizes` and `holdVariants` need the caller's transaction, `newProduct`,
   `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` make one. `shopList`, `newList`, `shopProduct`,
   `shopAddresses`, `newTotal`, `newPages`, `variantWith`, `variantsFor`, `adminList`, `adminProduct` and `sizeList` read.
 - `GET /api/admin/facts`: the fibres and the countries that staff choose from. They stand in the code, not in the database.

@@ -7,8 +7,8 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.3.0` is released: [products and stock](plans/done/02-products-and-stock.md). Next is
 [plan 03](plans/active/03-buying.md), buying, on the branch `03-buying`. Home delivery comes first.
 
-1. Slices 1, 2 and 3a are built: the promised pieces, and the bag and its checkout in the API.
-2. Then the purchase with the step's test (3b), before anything else.
+1. Slices 1 to 3b are built, in the API alone: promised pieces, bag, checkout and purchase. The step's test is green.
+2. Then what a country asks for (4), and who buys and where to (5).
 
 ## Done in the last session
 

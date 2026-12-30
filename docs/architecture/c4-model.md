@@ -50,7 +50,7 @@ flowchart LR
   db[("PostgreSQL<br/>today")]
   buyer -->|asks for a page| storefront
   storefront -->|the facts for a page| api
-  buyer -->|"pictures and the bag; the checkout from step 3 on"| api
+  buyer -->|"pictures, the bag and its purchase"| api
   admin -->|what staff see| api
   api -->|reads and writes| db
 ```

@@ -6,6 +6,7 @@ import { HealthController } from './health/health.controller.js'
 import { BagModule } from './modules/bag/bag.module.js'
 import { CatalogueModule } from './modules/catalogue/catalogue.module.js'
 import { ContentModule } from './modules/content/content.module.js'
+import { PaymentModule } from './modules/payment/payment.module.js'
 import { ProblemDetailsFilter } from './problem-details.js'
 
 /** Every module can ask for the settings and for the database without importing this one. */
@@ -15,7 +16,7 @@ export class AppModule {
   static with(config: Config): DynamicModule {
     return {
       module: AppModule,
-      imports: [BagModule, CatalogueModule, ContentModule],
+      imports: [BagModule, CatalogueModule, ContentModule, PaymentModule],
       controllers: [HealthController],
       providers: [
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },

@@ -92,7 +92,7 @@ describe('whatever buyers, staff and the job do at once', { tags: ['database'] }
       },
       () => ask('leave', promises.leave(bag)),
       () => ask('leave', promises.leave(orders.splice(any(orders.length), 1)[0] ?? bag)),
-      () => ask('job', promises.stock.freeWhatRanOut()),
+      () => ask('job', promises.stock.freeWhatRanOut(new Date())),
       async () => change('received', plain(await some(any, 4))),
       async () => change('damaged', plain(await some(any, 4))),
       async () => change('counted', counted(await some(any, 12))),

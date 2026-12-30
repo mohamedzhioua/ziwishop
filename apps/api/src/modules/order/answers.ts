@@ -1,0 +1,35 @@
+import { ApiProperty } from '@nestjs/swagger'
+import { Money } from '../pricing/money.js'
+
+export class OrderLine {
+  @ApiProperty({ type: String, example: 'Merino crew-neck' })
+  name!: string
+
+  @ApiProperty({ type: String, example: 'Navy' })
+  colour!: string
+
+  @ApiProperty({ type: String, example: 'M' })
+  size!: string
+
+  @ApiProperty({ type: 'integer', example: 2 })
+  pieces!: number
+
+  @ApiProperty({ type: Money, description: 'Of one piece.' })
+  price!: Money
+}
+
+/** What the buyer of an order reads of it. */
+export class Order {
+  @ApiProperty({ type: String, example: 'K7MP-3XQ9', description: 'The number for people.' })
+  number!: string
+
+  @ApiProperty({
+    type: [OrderLine],
+    description:
+      'What was bought, in the order of the bag, with the names and prices of that moment, in the language of the purchase.',
+  })
+  lines!: OrderLine[]
+
+  @ApiProperty({ type: Money, description: 'What all of it costs. It can be more than any price.' })
+  total!: Money
+}

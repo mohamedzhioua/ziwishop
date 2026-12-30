@@ -49,9 +49,9 @@ export async function rowsOf(pool: Pool, holder: string) {
   return (await pool.query<Asked & { ends: boolean }>(rows, [holder])).rows
 }
 
-/** As if so much time had gone by that the promises of this holder are over. */
+/** As if so much time had gone by that the promises of this holder are over. The clock is that of the API, as everywhere. */
 export const letItRunOut = (pool: Pool, holder: string) =>
-  pool.query(`UPDATE promised_pieces SET until = now() - interval '1 second' WHERE holder = $1`, [holder])
+  pool.query('UPDATE promised_pieces SET until = $2 WHERE holder = $1', [holder, new Date(Date.now() - 1_000)])
 
 /** The number of each stock line is what its rows add up to. */
 export async function expectSums(pool: Pool) {
@@ -59,4 +59,16 @@ export async function expectSums(pool: Pool) {
     LEFT JOIN promised_pieces AS held USING (variant_id, place_id)
     GROUP BY variant_id, place_id, promised HAVING promised <> coalesce(sum(held.pieces), 0)`
   expect((await pool.query<object>(wrong)).rows).toEqual([])
+}
+
+/**
+ * Takes away the check of the table that no more pieces are promised than there are. Without it, only our statements keep a
+ * piece from being promised twice. Another rule has nearly the same name (`stock_promised_not_null`), so it is told apart.
+ */
+export async function withoutItsCheck(pool: Pool) {
+  const check = `SELECT conname FROM pg_constraint
+    WHERE conrelid = 'stock'::regclass AND contype = 'c' AND conname LIKE 'stock_promised%'`
+  const { rows } = await pool.query<{ conname: string }>(check)
+  expect(rows).toHaveLength(1)
+  await pool.query(`ALTER TABLE stock DROP CONSTRAINT ${rows[0]!.conname}`)
 }

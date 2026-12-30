@@ -413,7 +413,8 @@ describe('the bag', { tags: ['database'] }, () => {
     it('and takes each price from the moment of the question', async () => {
       const { rows } = await pool.query<{ id: string }>(
         `INSERT INTO price (variant_id, amount, currency, holds_from)
-         SELECT id, 7100, 'EUR', now() FROM variant WHERE code = 'COAT-M' RETURNING id`,
+         SELECT id, 7100, 'EUR', $1 FROM variant WHERE code = 'COAT-M' RETURNING id`,
+        [new Date()],
       )
       try {
         expect(await buyer.read()).toMatchObject({

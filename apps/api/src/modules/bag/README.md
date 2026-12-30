@@ -7,7 +7,9 @@ while its checkout is open.
 
 ## What others may use
 
-- `./bag.module.ts`: the module, for `imports`. No other module uses anything of it yet: the order comes with plan 03.
+- `./bag.module.ts`: the module, for `imports`.
+- `./bag.service.ts`: for the order, in its transaction. `takeToBuy` takes a bag by its key and its cookie and says what is
+  bought with it, `takeAway` removes it, and `inTheWay` names the lines that keep it from being bought.
 - `GET /api/shop/bag`: the bag of this browser in one country, with the prices of now.
 - `POST /api/shop/bag/lines`: so many more pieces of a variant. A second time adds them once more.
 - `PUT /api/shop/bag/lines`: exactly so many. 0 takes the variant out. A second time changes nothing.
@@ -16,8 +18,8 @@ while its checkout is open.
 
 ## Rules for this part
 
-- **Whoever has the cookie has the bag, and nobody else.** `cookie.ts` makes it and reads it: `__Host-bag` where `SHOP_URL`
-  begins with `https`, otherwise `bag`, and never the other one. The database keeps its SHA-256 only
+- **Whoever has the cookie has the bag, and nobody else.** `src/bag-cookie.ts` makes it and reads it: `__Host-bag` where
+  `SHOP_URL` begins with `https`, otherwise `bag`, and never the other one. The database keeps its SHA-256 only
   ([who may do what](../../../../../docs/architecture/auth-flows.md), part 2).
 - The cookie comes with the first piece. It begins its 30 days again with each change, and a look brings none. A refused
   change leaves neither a cookie nor a bag.
@@ -31,7 +33,7 @@ while its checkout is open.
   for every route what a form can send. A route without a body takes no `POST`: a page can send that one without any type.
 - **Every change takes the row of the bag first** (`take`), and makes it with the same statement when there is none. So two
   changes of one bag wait in line. What is read of it after that is still so at the end.
-- A new line takes its variant without waiting (`holdVariant` of the catalogue). While a save or a file holds that variant,
+- A new line takes its variant without waiting (`holdVariants` of the catalogue). While a save or a file holds that variant,
   the buyer hears at once that it is being saved elsewhere. A line that is there needs no such hold: only its number
   changes.
 - At most 10 pieces of a variant and 30 in a bag, those that cannot be bought any more too. Both numbers stand in
@@ -45,6 +47,8 @@ while its checkout is open.
   `pieces` nor in `subtotal`.
 - Names, address, picture and price come from `catalogue`, which asks `pricing`, at the moment of the question. The free
   pieces come from `stock`. Nothing of them is kept in the bag.
+- **The purchase takes a bag by key, cookie and country together,** and with it its variants, without waiting. It needs no open
+  checkout: what ran out is promised anew, if it is free.
 - A variant is named by its code, because the shop knows no other name for it. The lines stand in the order in which they
   were put in.
 - `changed_at` is the last change. The job that deletes a bag 30 days later comes with plan 03, slice 6.
@@ -68,7 +72,7 @@ while its checkout is open.
 - **The key is the id of the bag.** It stands in the answer of the checkout alone: in no other answer, no address and no log.
 - **`markOf` makes the mark** of what the buyer agrees to: each variant by its id, with its number and price, and the total.
   What is added to the price one day, such as the delivery, is one line more there. The language and the order of the lines
-  do not count. The purchase works it out again, and compares.
+  do not count. `toBuy` is the one place that asks for it, for the checkout and for the purchase, which compares.
 
 ## Check
 

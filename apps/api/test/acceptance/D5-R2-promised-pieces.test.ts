@@ -5,7 +5,7 @@ import { fillIn } from '../../src/fill-in.js'
 import { inEachCurrency, plainProduct, startApp } from '../support/app.js'
 import { useDatabase } from '../support/database.js'
 import { withoutHurry } from '../support/meeting.js'
-import { expectSums, letItRunOut, notEnough, promisesIn, rowsOf } from '../support/promises.js'
+import { expectSums, letItRunOut, notEnough, promisesIn, rowsOf, withoutItsCheck } from '../support/promises.js'
 
 interface Product {
   id: string
@@ -15,7 +15,7 @@ interface Page {
   colour: { variants: { size: string; soldOut: boolean }[] }
 }
 
-// No route hands pieces over to an order yet. So these tests ask the module, as the bag does. Its route: `checkout.test`.
+// These tests ask the module, as the bag and the order do. Their routes: `checkout.test`, `order.test`.
 describe('a piece in a checkout is not free, and is free again after the set time', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
@@ -40,10 +40,7 @@ describe('a piece in a checkout is not free, and is free again after the set tim
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
     promises = promisesIn(app)
-    // The table has a check of its own. Without it, only our statements keep a piece from being promised twice.
-    const check = `SELECT conname FROM pg_constraint WHERE conrelid = 'stock'::regclass AND conname LIKE 'stock_promised%'`
-    const { rows } = await pool.query<{ conname: string }>(check)
-    await pool.query(`ALTER TABLE stock DROP CONSTRAINT ${rows[0]!.conname}`)
+    await withoutItsCheck(pool)
   })
   beforeEach(async () => {
     coats += 1
@@ -71,13 +68,13 @@ describe('a piece in a checkout is not free, and is free again after the set tim
     await expect(promises.open(other, one)).rejects.toEqual(notEnough(small))
 
     // The time is not over, so the job leaves it.
-    await promises.stock.freeWhatRanOut()
+    await promises.stock.freeWhatRanOut(new Date())
     expect(await soldOut()).toEqual([true, false])
     // The row counts, and not the clock: until the job has taken it away, the piece is held.
     await letItRunOut(pool, bag)
     await expect(promises.open(other, one)).rejects.toEqual(notEnough(small))
 
-    await promises.stock.freeWhatRanOut()
+    await promises.stock.freeWhatRanOut(new Date())
     expect(await rowsOf(pool, bag)).toEqual([])
     expect(await soldOut()).toEqual([false, false])
     await promises.open(other, one)
@@ -100,7 +97,7 @@ describe('a piece in a checkout is not free, and is free again after the set tim
     await letItRunOut(pool, bag)
     await promises.buy(bag, order, lines)
 
-    await promises.stock.freeWhatRanOut()
+    await promises.stock.freeWhatRanOut(new Date())
     expect(await rowsOf(pool, left)).toEqual([])
     expect(await rowsOf(pool, bag)).toEqual([])
     expect(await rowsOf(pool, order)).toEqual(lines.map((line) => ({ ...line, ends: false })))

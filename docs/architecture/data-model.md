@@ -3,7 +3,7 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today step 1, categories, collections, pictures, stock, promised pieces, fabric, size guides, the bar and the bag are
+**Today step 1, categories, collections, pictures, stock, promises, fabric, size guides, the bar, bags, orders and payments are
 there.** A command fills in a product. **Step 3 to 7**: [the roadmap](../../work/ROADMAP.md). **(proposed)**: not accepted.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
@@ -145,7 +145,7 @@ All four belong to the module `stock`. Part 7 of that page says who holds a prom
 
 ## 4. Bag, order and payment
 
-The bag is there today, the others come from step 3 on. [From the bag to the order](bag-and-order.md) says how they work.
+All but the address, the notes and step 4 are there today. [From the bag to the order](bag-and-order.md) says how they work.
 
 | Table                       | One row is                                                                     | Module    |
 | --------------------------- | ------------------------------------------------------------------------------ | --------- |
@@ -153,11 +153,11 @@ The bag is there today, the others come from step 3 on. [From the bag to the ord
 | `Order`, `OrderAddress`     | A bag that was bought, with its number for people; its own copy of the address | `order`   |
 | `OrderLine`                 | One variant in it, with its own copy of name, price and tax, and its discount  | `order`   |
 | `OrderHistory`, `OrderNote` | One change of the order; one note of staff                                     | `order`   |
-| `Payment`                   | One payment for an order, and how it stands                                    | `payment` |
+| `Payment`                   | What is to be paid for an order, in which way, and how it stands               | `payment` |
 | `PaymentMessage`, `Refund`  | One message of the payment company; money that goes back (both step 4)         | `payment` |
 
 - **An order keeps copies,** also of the days and the fee of a return. What changes later does not change it (need R5).
-- **The discount of a line** is there from step 3 on, and stays zero until step 6 brings discounts.
+- **The discount of a line** is there, and stays zero until step 6 brings discounts.
 - **Where the money is, where the pieces are, and what comes back** are three separate states (need R6).
 
 ## 5. Sending and returns

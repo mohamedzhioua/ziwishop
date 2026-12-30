@@ -394,9 +394,16 @@ export class CatalogueRepository {
       .all()
   }
 
-  /** What a row that points to this variant takes by itself, but without waiting: PostgreSQL refuses it at once (55P03). */
-  async holdVariant(id: string, tx: Transaction): Promise<void> {
-    await tx.orm.public.Variant.where({ id }).select('id').forKeyShare({ nowait: true }).first()
+  /**
+   * What rows that point to these variants take by themselves, but in the order of the ids and without waiting: PostgreSQL
+   * refuses it at once (55P03).
+   */
+  async holdVariants(ids: string[], tx: Transaction): Promise<void> {
+    await tx.orm.public.Variant.where((variant) => variant.id.in(ids))
+      .select('id')
+      .orderBy((variant) => variant.id.asc())
+      .forKeyShare({ nowait: true })
+      .all()
   }
 
   /** The product that has a colour at this address, and all that belongs to it. */

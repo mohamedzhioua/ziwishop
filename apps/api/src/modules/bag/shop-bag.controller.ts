@@ -1,11 +1,11 @@
 import { Body, Controller, Get, Header, HttpCode, Inject, Post, Put, Query, Req, Res } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
+import { cookieHeader, cookieIn, newCookie } from '../../bag-cookie.js'
 import { country, language, text, wholeNumberFrom } from '../../check-values.js'
 import { CONFIG, type Config } from '../../config.js'
 import { Bag, Checkout } from './answers.js'
 import { BagService, EmptyBag, type Asked } from './bag.service.js'
-import { cookieHeader, cookieIn, newCookie } from './cookie.js'
 
 const bagQuery = z.object({ country, language })
 type BagQuery = z.infer<typeof bagQuery>

@@ -9,5 +9,6 @@ import { ShopBagController } from './shop-bag.controller.js'
   imports: [CatalogueModule, StockModule],
   controllers: [ShopBagController],
   providers: [BagRepository, BagService],
+  exports: [BagService],
 })
 export class BagModule {}

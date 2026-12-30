@@ -24,18 +24,18 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has forty-six **routes**. A route is one thing to ask for. Two are about the API: `GET /api/health/live` that it
+**Today** it has forty-seven **routes**. A route is one thing to ask for. Two are about the API: `GET /api/health/live` that it
 runs, and its version, `GET /api/health/ready` that the database answers. Seven are for the shop: the products, the new ones,
-one, one category, one collection, the frame, all addresses for search engines. Four are for the bag: a look, more pieces, a
-number, its checkout. Nine are for products in the admin: a list, one, a new one, a save, "show", "hide", a file with all, a
-look at a changed one, its save. Four are for categories: the tree, a new one, a save of one or of the order; four for
-collections. Three are for size guides: the list, a new one, a save; three for the stock: a change, the low levels, the
-history. Two are for sizes, two for the bar, four for pictures. One lists what is low, one has fibres and countries.
+one, one category, one collection, the frame, all addresses for search engines. Five are for the bag: a look, more pieces, a
+number, its checkout, its purchase. Nine are for products in the admin: a list, one, a new one, a save, "show", "hide", a file
+with all, a look at a changed one, its save. Four are for categories: the tree, a new one, a save of one or of the order;
+four for collections. Three are for size guides: the list, a new one, a save; three for the stock: a change, the low levels,
+the history. Two are for sizes, two for the bar, four for pictures. One lists what is low, one has fibres and countries.
 
 ## 2. Modules: what each owns and may use
 
 A **module** is one subject inside the API, in a folder of its own. There will be ten; `catalogue`, `pricing`, `stock`,
-`bag` and `content` are there today. Each is made when its step starts, not before. An arrow means "may use":
+`bag`, `order`, `payment` and `content` are there today. Each is made when its step starts. An arrow means "may use":
 
 ```mermaid
 flowchart TB
@@ -54,7 +54,7 @@ flowchart TB
 | `catalogue` | Products, colours, sizes, variants, pictures, categories, collections, size guides; search | `pricing`, `stock`                     | 1, 2, 6    |
 | `pricing`   | Prices, sale prices, discounts, the cost of delivery, the days and the fee of a return     | nobody                                 | 1, 2, 3, 6 |
 | `stock`     | Pieces of each variant at each place, promised pieces, the history of each change          | nobody                                 | 2, 3, 5    |
-| `bag`       | What a buyer has chosen before paying                                                      | `catalogue`, `pricing`, `stock`        | today, 3   |
+| `bag`       | What a buyer has chosen before paying                                                      | `catalogue`, `pricing`, `stock`        | 3          |
 | `order`     | The order with its own copy of the facts, its history and its notes                        | `bag`, `catalogue`, `pricing`, `stock` | 3, 5       |
 | `payment`   | The ways to pay, each payment, the payment company's messages, money back                  | `order`                                | 3, 4       |
 | `delivery`  | Parcels: a whole order or a part of it, with a tracking number                             | `order`, `stock`                       | 5          |
@@ -71,7 +71,7 @@ The ten come from decision 0001, the owners and the arrows from [decision 0025](
 - **`pricing` and `stock` know a variant only by its id.** They never look into the catalogue.
 - **A setting belongs to the module that uses it.** The cost of delivery and the days and the fee of a return are in
   `pricing`: `order` copies them, and it may not ask `returns` ([0034](../adr/0034-from-the-bag-to-the-order.md)).
-- **No module at all:** the settings of the program, the form of an error, the sending of e-mails. All modules share them.
+- **No module at all:** the settings, the form of an error, the cookie of a bag, the sending of e-mails. All share them.
 - **Without a home yet:** the reports of the admin. Nobody has said what they show (question Q17).
 
 A check that works today holds the borders: a module may import only what another one lists in its `README.md`, and never in
@@ -159,8 +159,8 @@ writes it from its own code, and the client of both fronts is generated from it
 
 A **transaction** is a group of changes that the database makes together or not at all.
 
-- **A purchase is one transaction** (step 3). The order with its lines is written, it takes over the pieces that were
-  promised when its checkout began, and its e-mail goes onto the list of work. If one of the three fails, none has happened.
+- **A purchase is one transaction.** The order with its lines and its payment is written, it takes over the pieces that were
+  promised when its checkout began, and its e-mail goes onto the list of work (step 3). All of it happens, or nothing.
 - **It goes across modules.** `payment` begins, `order` writes the order and asks `stock` to hand over the pieces.
   The service that begins the work opens the transaction and hands it on: every service method that writes, or that must read
   inside it, takes the open transaction as its last argument and gives it to its own repository, and so does the small interface

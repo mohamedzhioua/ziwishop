@@ -274,11 +274,11 @@ export class CatalogueService {
   }
 
   /**
-   * For a new row of another module that will point to this variant, in its transaction: until that is over nobody changes
-   * the code. It never waits. While a save or a file holds the variant, the caller's save ends at once with `BeingSaved`.
+   * For new rows of another module that will point to these variants, in its transaction: until that is over nobody changes
+   * their codes. It never waits. While a save or a file holds one of them, the caller's save ends at once with `BeingSaved`.
    */
-  async holdVariant(id: string, tx: Transaction): Promise<void> {
-    await this.catalogue.holdVariant(id, tx)
+  async holdVariants(ids: string[], tx: Transaction): Promise<void> {
+    await this.catalogue.holdVariants(ids, tx)
   }
 
   /** Every product, also one that is not in the shop, with its texts in all languages. */

@@ -109,6 +109,15 @@ describe('promised pieces', { tags: ['database'] }, () => {
       expect(rows).toEqual([{ until: end }])
     })
 
+    it('are over at the moment that the caller of the job gives, and by no other clock', async () => {
+      const [small] = (await coat(5, 0, 0)).ids
+      await promises.open(randomUUID(), [line(small, 1)], inMinutes(15))
+      await promises.stock.freeWhatRanOut(inMinutes(14))
+      expect(await numbers([small])).toEqual([[5, 1]])
+      await promises.stock.freeWhatRanOut(inMinutes(16))
+      expect(await numbers([small])).toEqual([[5, 0]])
+    })
+
     it('are free again when it is given up, and those of nobody else', async () => {
       const { ids } = await coat(5, 5, 0)
       const [small, medium] = ids
@@ -181,7 +190,7 @@ describe('promised pieces', { tags: ['database'] }, () => {
         let job: Promise<void> | undefined
         await promises.buy(bag, order, [line(small, 2)], async () => {
           // It sees the row of the bag, whose end is over, and waits for the stock line.
-          job = promises.stock.freeWhatRanOut()
+          job = promises.stock.freeWhatRanOut(new Date())
           await expect.poll(async () => (await pool.query(WAITING)).rowCount, { timeout: 10_000 }).toBe(1)
         })
         await job
@@ -198,7 +207,7 @@ describe('promised pieces', { tags: ['database'] }, () => {
       ['a purchase', (lines, bag) => promises.buy(bag, randomUUID(), lines)],
       ['a bag that is given up', (_, bag) => promises.leave(bag)],
       ['a checkout that no longer wants the first', ([other], bag) => promises.open(bag, [other!])],
-      ['the job', () => promises.stock.freeWhatRanOut()],
+      ['the job', () => promises.stock.freeWhatRanOut(new Date())],
     ])('never wait in a circle: %s takes them by their ids', async (_, act) => {
       const { ids } = await coat(5, 5, 5)
       const [first, , last] = ids.toSorted() as [string, string, string]

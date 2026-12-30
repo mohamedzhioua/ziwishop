@@ -1025,6 +1025,32 @@ export type ShopFrame = {
   inMainLanguage: Array<string>
 }
 
+export type OrderLine = {
+  name: string
+  colour: string
+  size: string
+  pieces: number
+  /**
+   * Of one piece.
+   */
+  price: Money
+}
+
+export type Order = {
+  /**
+   * The number for people.
+   */
+  number: string
+  /**
+   * What was bought, in the order of the bag, with the names and prices of that moment, in the language of the purchase.
+   */
+  lines: Array<OrderLine>
+  /**
+   * What all of it costs. It can be more than any price.
+   */
+  total: Money
+}
+
 export type StockLines = {
   lines: Array<StockLine>
 }
@@ -2393,6 +2419,38 @@ export type ShopFrameOneResponses = {
 }
 
 export type ShopFrameOneResponse = ShopFrameOneResponses[keyof ShopFrameOneResponses]
+
+export type ShopOrdersBuyData = {
+  body: {
+    key: string
+    seen: string
+    wayToPay: 'cash'
+  }
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/orders'
+}
+
+export type ShopOrdersBuyErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopOrdersBuyError = ShopOrdersBuyErrors[keyof ShopOrdersBuyErrors]
+
+export type ShopOrdersBuyResponses = {
+  /**
+   * The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag or a price is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.
+   */
+  200: Order
+}
+
+export type ShopOrdersBuyResponse = ShopOrdersBuyResponses[keyof ShopOrdersBuyResponses]
 
 export type AdminStockChangeData = {
   body:

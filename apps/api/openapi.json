@@ -1723,6 +1723,56 @@
         "tags": ["ShopFrame"]
       }
     },
+    "/api/shop/orders": {
+      "post": {
+        "operationId": "ShopOrders_buy",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "seen": { "type": "string", "minLength": 1, "maxLength": 100 },
+                  "wayToPay": { "type": "string", "enum": ["cash"] }
+                },
+                "required": ["key", "seen", "wayToPay"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag or a price is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopOrders"]
+      }
+    },
     "/api/admin/stock/changes": {
       "post": {
         "operationId": "AdminStock_change",
@@ -3236,6 +3286,33 @@
           }
         },
         "required": ["menu", "bar", "mainLanguage", "inMainLanguage"]
+      },
+      "OrderLine": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Merino crew-neck" },
+          "colour": { "type": "string", "example": "Navy" },
+          "size": { "type": "string", "example": "M" },
+          "pieces": { "type": "integer", "example": 2 },
+          "price": { "description": "Of one piece.", "allOf": [{ "$ref": "#/components/schemas/Money" }] }
+        },
+        "required": ["name", "colour", "size", "pieces", "price"]
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "string", "example": "K7MP-3XQ9", "description": "The number for people." },
+          "lines": {
+            "description": "What was bought, in the order of the bag, with the names and prices of that moment, in the language of the purchase.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderLine" }
+          },
+          "total": {
+            "description": "What all of it costs. It can be more than any price.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["number", "lines", "total"]
       },
       "StockLines": {
         "type": "object",

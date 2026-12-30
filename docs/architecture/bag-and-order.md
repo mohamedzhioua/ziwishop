@@ -4,9 +4,10 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has the bag and its checkout: the first three lines of part 1, without the delivery. No page shows them
-yet, and nobody can buy. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
-**step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+**Today** the API has part 1, without the delivery, the address and the e-mail, and what part 2 says of the lines. One can pay
+in cash, in Tunisia. No page shows it yet, and nobody changes an order. **Step 3** is built by
+[plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
+[Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (step 3)
 
@@ -29,13 +30,15 @@ the bag or staff changed a price, the answer is `changed`, nothing is written, a
 
 **The purchase, step by step.** The module `payment` begins it, because it alone knows the way to pay.
 
-1. Is there an order with this key and this cookie? Then its number is the answer.
-2. Take the bag. When it is gone, a first click was faster: ask once more as in 1. No order there either: `/key`, `unknown`.
-3. Take the variants. Is each still for sale here, with a price? Is the mark still the same?
-4. Take the stock lines. The order takes over what the bag holds, and promises what is missing: or `not-enough`, with the
-   line.
-5. Write the order, its lines, its address, the first line of its history and the payment. Put its e-mail on the list of
-   work. Take the bag away.
+1. Take the bag of this key and this cookie. A second click waits here.
+2. When it is gone, it was bought: the order with this key and this cookie is the answer. No such order: `/key`, `unknown`.
+3. Take the variants. Is each still for sale here, with a price? Is the mark still the same? If not, nothing is written.
+4. Write the order, and take the stock lines. It takes over what the bag holds, and promises what is missing: or `not-enough`,
+   with the line.
+5. Write its lines, its address, the first line of its history and the payment. Put its e-mail on the list of work. Take the
+   bag away.
+
+All of it is asked on one connection, that of the save. A look for the order before it would need a second one.
 
 **A buyer who comes too late** gets 409, never a 500: the fields say whether a piece is gone, or whether something has
 changed.
@@ -50,8 +53,8 @@ changed.
   pay ([decision 0012](../adr/0012-payments.md)), and asks for nothing more.
 
 **The number of an order** has eight signs, such as `K7MP-3XQ9`: digits and capital letters, without vowels and without
-those that look alike. It is made by chance, so nobody reads from it how much we sell. Capitals and the small line do not
-matter when somebody types it.
+those that look alike (no B, G, L, S, Z, 0 or 1). It is made by chance, so nobody reads from it how much we sell. Capitals and
+the small line do not matter when somebody types it.
 
 **The tax of a line** is worked out once, from what is paid for the line: the price times the pieces, less the discount. Of
 that amount `a` with a rate of `r` percent, tax is `a × r / (100 + r)`, rounded to a whole coin, half a coin up. The

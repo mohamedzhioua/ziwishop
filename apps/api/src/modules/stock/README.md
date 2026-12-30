@@ -13,7 +13,8 @@ to whom, and the low level of each.
   `canBeBought` says only which variants a buyer can have now: that is all the shop may know. `receive` lets the first
   pieces come in with a product that the command fills in. `import` sets the numbers that a file with products brings.
   `freeFor` says how many of each are free for one holder: its own promise is. `promise`, `handOver` and `free` are for the
-  bag and the order, inside their transaction. `freeWhatRanOut` is the job. Nobody calls it or `handOver` yet: plan 03.
+  bag and the order, inside their transaction. `freeWhatRanOut` is the job, at the moment that its caller gives. Nobody calls
+  it yet: plan 03.
 - `./pieces.ts`: the check of a number of pieces that staff type, here in a file.
 - `./answers.ts`: `StockLine`, a variant with its three numbers, as the contract shows it.
 

@@ -6,6 +6,7 @@ import { MOST_PIECES } from './pieces.js'
 
 const int = (number: number) => param(number, { codecId: 'pg/int4@1' })
 const uuid = (id: string) => param(id, { codecId: 'pg/uuid@1' })
+const time = (moment: Date | null) => param(moment, { codecId: 'pg/timestamptz-date@1' })
 /**
  * Ids for `IN (SELECT ...)`. They are one value, however many there are: a question takes at most 65,535 values. `SELECT` puts
  * them into a table in memory first. With `<> ALL` each line would be compared with each id: seconds instead of a moment.
@@ -186,7 +187,7 @@ export class StockRepository {
         RETURNING variant_id, place_id
       )
       INSERT INTO promised_pieces (holder, variant_id, place_id, pieces, until)
-      SELECT ${who}, variant_id, place_id, ${many}, ${param(until, { codecId: 'pg/timestamptz-date@1' })} FROM promise
+      SELECT ${who}, variant_id, place_id, ${many}, ${time(until)} FROM promise
       ON CONFLICT (holder, variant_id, place_id) DO UPDATE SET pieces = excluded.pieces, until = excluded.until
       RETURNING variant_id AS id`.returnsRow({ id: 'pg/uuid@1' })
     return (await tx.query(statement.build())).length === 1
@@ -203,16 +204,16 @@ export class StockRepository {
     await this.takeAway(sql`holder = ${uuid(holder)} AND variant_id NOT IN (${uuids(sql, butFor)})`, tx)
   }
 
-  /** The variants with a promise whose end is over. */
-  async ranOut(tx: Transaction): Promise<string[]> {
-    const over = tx.raw.sql`SELECT DISTINCT variant_id AS id FROM promised_pieces WHERE until <= now()`
+  /** The variants with a promise whose end is over at `moment`. */
+  async ranOut(moment: Date, tx: Transaction): Promise<string[]> {
+    const over = tx.raw.sql`SELECT DISTINCT variant_id AS id FROM promised_pieces WHERE until <= ${time(moment)}`
     return (await tx.query(over.returnsRow({ id: 'pg/uuid@1' }).build())).map(({ id }) => id)
   }
 
   /** Gives up what of these variants is still over. The stock lines are held. */
-  async giveUpWhatRanOut(variantIds: string[], tx: Transaction): Promise<void> {
+  async giveUpWhatRanOut(variantIds: string[], moment: Date, tx: Transaction): Promise<void> {
     const { sql } = tx.raw
-    await this.takeAway(sql`until <= now() AND variant_id IN (${uuids(sql, variantIds)})`, tx)
+    await this.takeAway(sql`until <= ${time(moment)} AND variant_id IN (${uuids(sql, variantIds)})`, tx)
   }
 
   /** Takes these rows of promises away, and lowers each number by what they held, in one statement. */

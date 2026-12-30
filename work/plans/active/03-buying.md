@@ -25,7 +25,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 
 ## Done means
 
-- [ ] **The step's test:** 50 buyers try to buy 5 pieces at the same moment. Exactly 5 orders exist, no free piece is left,
+- [x] **The step's test:** 50 buyers try to buy 5 pieces at the same moment. Exactly 5 orders exist, no free piece is left,
       nothing is promised twice, and each of the 45 others hears that no piece is left. It runs on a real PostgreSQL. (R3)
 - [ ] The bag shows size, colour, quantity and the full cost (pieces, delivery, total) before the checkout. (B1) An empty
       bag offers a next step. (B8)
@@ -225,7 +225,8 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - **Two wait for each other, or a buyer waits for a file.** One order of locks, in part 7 of the page on stock. Whoever adds
   a lock looks there first. Tests of slices 1, 2 and 3b hold the rows, because two that are sent at once do not meet.
 - **Somebody starts many checkouts and pays none,** so that nothing is free for others. One bag holds 30 pieces for 15
-  minutes, and then gives others two minutes. New bags are free to make: only nginx in plan 07 stops that.
+  minutes, then others have two. New bags are free to make: only nginx in plan 07 stops that. One browser has a bag, and so
+  a turn, in each country: plan 04 decides about that, because until then only Tunisia has a checkout.
 - **Cash orders that nobody means** hold pieces without an end. The list to confirm is the only brake (research 03, C9).
 - **Names and addresses of real people come in for the first time.** No log, no job and no test holds one. As we read it, an
   order is kept 10 years in France and Tunisia and 6 in the United Kingdom. The privacy page of plan 07 says so. Version 1
@@ -286,14 +287,14 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-24 to 26: written, then corrected after plan 11: an order promises, sending lowers the stock; staff cancel (Q14).
 - 2026-12-26 and 27, owner decisions 0007 and 0008: no accounts; bag, tax, delivery and ways to pay belong to a country.
 - 2026-12-28, from a reader of slice 9 of plan 02: the answers about a bag say `no-store`, because nothing may keep them.
-- 2026-12-30: cut into 20 slices, the step's test in the third. The records 0034 to 0036, and new pages on the design.
-- 2026-12-30: the return rule moved from `returns` to `pricing`. An order copies it, and `order` may not ask `returns`.
+- 2026-12-30: cut into 20 slices, the step's test in the third. The return rule moved from `returns` to `pricing`.
 - 2026-12-30, a fresh reader: how a promise lives and who locks what stands once, in part 7. An order's pieces have no end.
 - 2026-12-30, owner decision 0009: home delivery first, three tries for the step's test. A mark, 3 cut in two, A1 is here.
 - 2026-12-30, slice 1: a count takes its line in a statement of its own, or a wait can end in a 500. Pages: also `testing`.
 - 2026-12-30, slice 2: the log held the id of a bag, repaired. Two first adds without a cookie lose one: 8 sends in turn.
 - 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
+- 2026-12-30, slice 3b: green at the first idea. 50 late buyers took 0.8 to 2.8 of the 4 seconds. The bag is taken first.
 
 ## Proof
 
-_The command that shows it works, and the line it printed._
+The step's test: `pnpm --filter @ziwishop/api test R3-fifty-buyers-five-pieces` on 2026-12-30, three times in a row: green.

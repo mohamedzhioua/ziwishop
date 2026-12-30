@@ -11,7 +11,7 @@ import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { browser, inBag, type Opened } from './support/browser.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring, whileItWaits, withoutHurry } from './support/meeting.js'
-import { expectSums } from './support/promises.js'
+import { expectSums, withoutItsCheck } from './support/promises.js'
 
 const MINUTE = 60_000
 const refused = (...fields: [field: string, code: string][]) => ({
@@ -67,7 +67,7 @@ describe('the checkout', { tags: ['database'] }, () => {
     const rows = 'UPDATE promised_pieces SET until = $2 WHERE holder IN (SELECT id FROM bag WHERE fingerprint = $1)'
     await pool.query(rows, own)
   }
-  const job = () => app.get(StockService, { strict: false }).freeWhatRanOut()
+  const job = () => app.get(StockService, { strict: false }).freeWhatRanOut(new Date())
   const holdsBag = ({ cookie } = buyer) => `SELECT 1 FROM bag WHERE fingerprint = '${fingerprint(cookie)}' FOR UPDATE`
   const holdsStock = (code: string) =>
     `SELECT 1 FROM stock WHERE variant_id = (SELECT id FROM variant WHERE code = '${code}') FOR UPDATE`
@@ -77,10 +77,7 @@ describe('the checkout', { tags: ['database'] }, () => {
 
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
-    // The table has a check of its own. Without it, only our statements keep a piece from being promised twice.
-    const check = `SELECT conname FROM pg_constraint WHERE conrelid = 'stock'::regclass AND conname LIKE 'stock_promised%'`
-    const { rows } = await pool.query<{ conname: string }>(check)
-    await pool.query(`ALTER TABLE stock DROP CONSTRAINT ${rows[0]!.conname}`)
+    await withoutItsCheck(pool)
   })
   beforeEach(async () => {
     coats += 1
@@ -475,8 +472,8 @@ describe('the checkout', { tags: ['database'] }, () => {
       // One coin more for the one and one less for the other: the total is the same.
       await pool.query(
         `INSERT INTO price (variant_id, amount, currency, holds_from)
-         SELECT id, CASE code WHEN $1 THEN 5901 ELSE 5899 END, 'EUR', now() FROM variant WHERE code IN ($1, $2)`,
-        [medium, large],
+         SELECT id, CASE code WHEN $1 THEN 5901 ELSE 5899 END, 'EUR', $3 FROM variant WHERE code IN ($1, $2)`,
+        [medium, large, new Date()],
       )
       const other = await buyer.opened()
       expect(other.bag.subtotal.amount).toBe(2 * 5900)

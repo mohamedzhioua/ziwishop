@@ -1,13 +1,14 @@
 import { Injectable } from '@nestjs/common'
+import { fingerprintOf } from '../../bag-cookie.js'
 import { COUNTRIES, type Country } from '../../countries.js'
-import { Database } from '../../database/database.js'
+import { Database, type Transaction } from '../../database/database.js'
 import { MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { CheckoutOver, Refusal, type WrongField } from '../../problem-details.js'
-import { CatalogueService } from '../catalogue/catalogue.service.js'
+import { CatalogueService, type ChosenVariant } from '../catalogue/catalogue.service.js'
+import type { Money } from '../pricing/money.js'
 import { StockService } from '../stock/stock.service.js'
 import type { Bag, BagLine, BagProblem, Checkout } from './answers.js'
 import { BagRepository, type StoredLine } from './bag.repository.js'
-import { fingerprintOf } from './cookie.js'
 import { markOf } from './mark.js'
 
 const MOST_OF_A_VARIANT = 10
@@ -27,6 +28,18 @@ export interface Asked {
 interface Sent {
   code: string
   pieces: number
+}
+
+/** A line of a bag as it is bought: which variant, how many of it, its names, and the price of one piece. */
+interface LineToBuy extends StoredLine, Pick<ChosenVariant, 'name' | 'colour' | 'size'> {
+  price: Money
+}
+/** What a buyer agrees to when they buy a bag. */
+export interface BagToBuy {
+  lines: LineToBuy[]
+  total: Money
+  /** Its mark. */
+  seen: string
 }
 
 /** A bag with nothing in it has no checkout. */
@@ -75,19 +88,14 @@ export class BagService {
   async checkout({ cookie, country, language }: Asked, moment: Date): Promise<Checkout> {
     return await this.database.save('', async (tx) => {
       // Two that open it at once wait here. So the second one finds the end that the first one has written.
-      const bag = await this.bags.takeStored(fingerprintOf(cookie), country, tx)
+      const bag = await this.bags.takeStored({ fingerprint: fingerprintOf(cookie), country }, tx)
       const lines = bag === null ? [] : await this.bags.lines(bag.id, tx)
       if (bag === null || lines.length === 0) throw new EmptyBag()
       const ends = endOf(bag.checkoutEnds, moment)
 
-      const ids = lines.map(({ variantId }) => variantId)
-      const { variants, inMainLanguage } = await this.catalogue.variantsFor(ids, country, language, moment, tx)
+      const { variants, inMainLanguage } = await this.catalogue.variantsFor(idsOf(lines), country, language, moment, tx)
       const sold = lines.filter((_, at) => variants[at]!.price !== null)
-      const missing = await this.stock.promise(bag.id, sold, ends, tx)
-      const wrong = lines.flatMap(({ variantId }, at): WrongField[] => {
-        if (variants[at]!.price === null) return [{ field: `/lines/${at}/code`, code: 'unknown' }]
-        return missing.includes(variantId) ? [{ field: `/lines/${at}/pieces`, code: 'not-enough' }] : []
-      })
+      const wrong = inTheWay(lines, variants, await this.stock.promise(bag.id, sold, ends, tx))
       // Nothing of this is kept then, also no end: no minute of the buyer has begun.
       if (wrong.length > 0) throw new Refusal(wrong)
       if (ends !== bag.checkoutEnds) await this.bags.setCheckoutEnd(bag.id, ends, tx)
@@ -98,12 +106,34 @@ export class BagService {
         country,
         inMainLanguage,
       )
-      const seen = markOf({
-        lines: lines.map((line, at) => ({ ...line, price: variants[at]!.price! })),
-        total: shown.subtotal,
-      })
-      return { key: bag.id, seen, ends, bag: shown }
+      return { key: bag.id, seen: toBuy(lines, variants, country).seen, ends, bag: shown }
     })
+  }
+
+  /**
+   * For a purchase: takes the bag with this key when it is that of this cookie, and then its variants, and says what is bought
+   * with it at `moment`. Null: there is no such bag, or not any more. A line that is not sold is refused, as at the checkout.
+   * What the bag has promised is not looked at. It works in the transaction of the caller, who writes the order.
+   */
+  async takeToBuy(
+    { key, cookie, country, language }: Asked & { key: string },
+    moment: Date,
+    tx: Transaction,
+  ): Promise<BagToBuy | null> {
+    const bag = await this.bags.takeStored({ id: key, fingerprint: fingerprintOf(cookie), country }, tx)
+    if (bag === null) return null
+    const lines = await this.bags.lines(key, tx)
+    // The lines of the order will point to them. A file may hold one for a minute, and this does not wait for it.
+    await this.catalogue.holdVariants(idsOf(lines), tx)
+    const { variants } = await this.catalogue.variantsFor(idsOf(lines), country, language, moment, tx)
+    const wrong = inTheWay(lines, variants, [])
+    if (wrong.length > 0) throw new Refusal(wrong)
+    return toBuy(lines, variants, country)
+  }
+
+  /** This bag was bought. The caller has taken it. */
+  async takeAway(key: string, tx: Transaction): Promise<void> {
+    await this.bags.takeAway(key, tx)
   }
 
   private async change(
@@ -133,7 +163,7 @@ export class BagService {
         const wrong = whatIsWrong(pieces, inBag, now)
         if (wrong.length > 0) throw new Refusal(wrong)
         // The new line will point to the variant. A file may hold that for a minute, and this does not wait for it.
-        if (before === 0) await this.catalogue.holdVariant(variantId!, tx)
+        if (before === 0) await this.catalogue.holdVariants([variantId!], tx)
       }
       if (variantId !== null && pieces !== before) {
         await this.bags.write(bag, variantId, pieces, tx)
@@ -153,8 +183,7 @@ export class BagService {
     moment: Date,
   ): Promise<Bag> {
     if (lines.length === 0) return this.empty(country)
-    const ids = lines.map(({ variantId }) => variantId)
-    const { variants, inMainLanguage } = await this.look(bag, ids, country, language, moment)
+    const { variants, inMainLanguage } = await this.look(bag, idsOf(lines), country, language, moment)
     const shown = variants.map(({ free, ...variant }, at) => {
       const { pieces } = lines[at]!
       return { ...variant, pieces, problem: problemOf(pieces, { ...variant, free }) }
@@ -169,6 +198,38 @@ export class BagService {
     return { variants: variants.map((variant, at) => ({ ...variant, free: free.get(ids[at]!) ?? 0 })), inMainLanguage }
   }
 }
+
+const idsOf = (lines: StoredLine[]) => lines.map(({ variantId }) => variantId)
+
+/** Each line that keeps a bag from being bought: its variant is not sold here, or it is one of those with too few free pieces. */
+export const inTheWay = (
+  lines: Pick<StoredLine, 'variantId'>[],
+  now: { price: Money | null }[],
+  notEnough: string[],
+): WrongField[] =>
+  lines.flatMap(({ variantId }, at): WrongField[] => {
+    if (now[at]!.price === null) return [{ field: `/lines/${at}/code`, code: 'unknown' }]
+    return notEnough.includes(variantId) ? [{ field: `/lines/${at}/pieces`, code: 'not-enough' }] : []
+  })
+
+/**
+ * What a buyer agrees to with these lines, each of which is sold. The one place that works it out, for the checkout and for the
+ * purchase: so both make the same mark of the same thing.
+ */
+function toBuy(stored: StoredLine[], variants: ChosenVariant[], country: Country): BagToBuy {
+  const lines = stored.map(({ variantId, pieces }, at) => {
+    const { name, colour, size, price } = variants[at]!
+    return { variantId, pieces, name, colour, size, price: price! }
+  })
+  const total = costOf(lines, country)
+  return { lines, total, seen: markOf({ lines, total }) }
+}
+
+/** What so many pieces cost together. */
+const costOf = (lines: { pieces: number; price: Money | null }[], country: Country): Money => ({
+  amount: lines.reduce((sum, { pieces, price }) => sum + pieces * price!.amount, 0),
+  currency: COUNTRIES[country].currency,
+})
 
 type Now = Pick<BagLine, 'price'> & { free: number }
 const NOT_SOLD: Now = { price: null, free: 0 }
@@ -210,10 +271,7 @@ function bagWith(lines: BagLine[], country: Country, inMainLanguage: string[]): 
   return {
     lines,
     pieces: counted.reduce((sum, { pieces }) => sum + pieces, 0),
-    subtotal: {
-      amount: counted.reduce((sum, { pieces, price }) => sum + pieces * price!.amount, 0),
-      currency: COUNTRIES[country].currency,
-    },
+    subtotal: costOf(counted, country),
     mainLanguage: MAIN_LANGUAGE,
     inMainLanguage: inMainLanguage.map((path) => `/lines${path}`),
   }

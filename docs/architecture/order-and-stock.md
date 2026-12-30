@@ -6,8 +6,9 @@ somebody buys, [what the database keeps](data-model.md) names the tables, and [h
 what a transaction is.
 
 **Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. The checkout of a bag
-promises pieces as part 7 says. The order and the clock of the job are not there yet: until then, a promise that is over
-holds its pieces. They are **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** follow.
+promises pieces, and its order takes them over, as part 7 says. Nobody cancels an order yet, and nothing starts the job: a
+promise that is over holds its pieces. Both are **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and
+**step 5** follow.
 
 ## 1. The stock of a variant at a place
 
@@ -184,10 +185,10 @@ line of the history is written, because no piece moves. A test adds up the rows 
 
 ### The job
 
-Once a minute, in one transaction: it looks which variants have a row whose end is over, and takes their stock lines, by id.
-Then, in a second statement, it deletes those of their rows that are **still** over, and lowers each number by what it
-deleted. A row that an order took over meanwhile has no end any more and stays. What ran out while the API stood still goes
-with the first run.
+Once a minute, in one transaction: it looks which variants have a row whose end is over, by the clock of the API, which also
+set it, and takes their stock lines, by id. Then, in a second statement, it deletes those of their rows that are **still**
+over, and lowers each number by what it deleted. A row that an order took over meanwhile has no end any more and stays. What
+ran out while the API stood still goes with the first run.
 
 ### A count below the promised pieces
 

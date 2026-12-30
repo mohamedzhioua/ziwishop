@@ -164,12 +164,15 @@ export class StockService {
     await this.stock.giveUp(holder, [], tx)
   }
 
-  /** The job: every promise whose time is over is free again. One that an order has taken over meanwhile stays. */
-  async freeWhatRanOut(): Promise<void> {
+  /**
+   * The job: every promise whose time is over at `moment` is free again. One that an order has taken over meanwhile stays. The
+   * caller gives the moment, as with the end of a promise: so one clock judges both, and never that of the database.
+   */
+  async freeWhatRanOut(moment: Date): Promise<void> {
     await this.database.save('', async (tx) => {
-      const variantIds = await this.stock.ranOut(tx)
+      const variantIds = await this.stock.ranOut(moment, tx)
       await this.stock.hold(variantIds, tx)
-      await this.stock.giveUpWhatRanOut(variantIds, tx)
+      await this.stock.giveUpWhatRanOut(variantIds, moment, tx)
     })
   }
 
