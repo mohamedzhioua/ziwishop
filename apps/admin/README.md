@@ -128,3 +128,7 @@ not run and say so.
   that page once more, and a browser that had it for up to five minutes longer
   ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).
 - **A new page is not in the menu**: the menu is a list of its own, `src/app/menu.ts`.
+
+## Author
+
+[Mohamed Zhioua](https://www.mohamedzhioua.com), under the [MIT licence](../../LICENSE).

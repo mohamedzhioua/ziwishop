@@ -4,13 +4,11 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 ## Start here
 
-`v0.2.0` is released: the first product, from the database to both fronts. [Plan 02](plans/active/02-products-and-stock.md),
-products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
+Steps 0 to 2 are built. [Plan 02](plans/done/02-products-and-stock.md), products and stock, comes out as `v0.3.0`. Next:
 
-1. Every slice of plan 02 is built. An agent that had read none of the admin's code added one product through the pages
-   (owner decision 0009). What stopped it is repaired.
-2. The release `v0.3.0`, [as the page says](../docs/how-to/release.md). Its text says that no person has tried the admin.
-3. [Plan 03](plans/active/03-buying.md), buying. Home delivery comes first.
+1. The release, when [the page of releases](https://github.com/mohamedzhioua/ziwishop/releases) does not show it yet, [as the
+   page says](../docs/how-to/release.md). Its text says that no person has tried the admin.
+2. [Plan 03](plans/active/03-buying.md), buying. Home delivery comes first.
 
 ## Done in the last session
 
@@ -25,6 +23,8 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 
 - Which of [the twenty places](tickets/backlog/007-first-hour-in-the-admin.md) in the admin are
   made easier.
+- The picture for a shared link of the repository: only the owner can upload it (Settings, Social preview).
+- `docs/` links to pages that only the owner can open. Do these links stay?
 - Before the server of plan 07: a trademark check of the name (Q6), the two addresses (Q10), the number of visitors (Q11).
 
 ## Careful

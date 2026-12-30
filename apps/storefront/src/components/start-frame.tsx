@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { heroPhoto } from '@/content/sample'
 
+import { Logo } from './logo'
 import { typefaces } from './typefaces'
 
 import '@/app/globals.css'
@@ -24,7 +25,9 @@ export function StartFrame({ children }: { children: ReactNode }) {
             fetchPriority="high"
             className="absolute inset-0 size-full object-cover object-[70%_50%] brightness-[0.86]"
           />
-          <p className="absolute px-gutter py-4 font-logo text-logo text-page">ZIWI</p>
+          <div className="absolute px-gutter py-4 text-page">
+            <Logo />
+          </div>
         </header>
         <main className="px-gutter py-section md:self-center md:px-section">{children}</main>
       </body>

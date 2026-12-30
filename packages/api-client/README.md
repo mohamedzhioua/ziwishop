@@ -29,3 +29,7 @@ const { data } = await healthLive({ client, throwOnError: true })
 
 - **`src/generated is old`**: the contract changed and the client was not generated again. The message has the command.
 - **An update of the generator changes many files**: it is a 0.x package. Read the difference like code.
+
+## Author
+
+[Mohamed Zhioua](https://www.mohamedzhioua.com), under the [MIT licence](../../LICENSE).

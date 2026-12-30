@@ -54,11 +54,12 @@ to the bar on top, the categories, the collections and the size guides too, and 
   (seen on 2026-12-25).
 - Arabic letters are joined, and their marks do not touch the line above.
 - The Tab key goes through the page in the order it is read, and its mark is always visible.
-- The browser's console shows no error of ours. One is known: neither front has an icon yet, so a first visit asks for
-  `/favicon.ico` and gets a 404. While the API is down, the page that says so also reports the error it stands for.
+- The browser's console shows no error of ours. One is known: while the API is down, the page that says so also reports the
+  error it stands for.
 
 ## The pictures
 
 One sheet per screen: the three languages side by side, wide on top and phone below. In the shop each stands for a country:
 Arabic for Tunisia, French for France, English for the United Kingdom. JPEG, under 100 KB, in `screens/`. They show the shape
-of a page. They are not compared by a check.
+of a page. They are not compared by a check. Those of the shop were taken before 2026-12-30, with the name in letters of the
+typeface where the drawn logo stands now.
