@@ -42,7 +42,7 @@ export async function startShop(settings = {}) {
   const next = createRequire(import.meta.url).resolve('next/dist/bin/next')
   const server = spawn(process.execPath, [next, 'start', '--port', String(port), '--hostname', HOST], {
     cwd: app,
-    env: { ...process.env, ...settings },
+    env: { ...process.env, SHOP_URL: origin, ...settings },
     detached: process.platform !== 'win32',
     stdio: ['ignore', 'pipe', 'pipe'],
   })

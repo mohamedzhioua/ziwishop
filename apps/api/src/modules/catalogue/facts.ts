@@ -95,6 +95,12 @@ export function wrongFacts(
 
 // ---- What the two fronts are told ----
 
+/** The model of a colour as a save brings it. */
+export function modelOf({ models }: StoredFacts, colourId: string): Model {
+  const model = models.get(colourId)
+  return model ? { height: model.height, sizeId: model.sizeId } : null
+}
+
 export const adminFacts = ({ fit, fabric, lining, care, origin }: StoredFacts): AdminFacts => ({
   fit,
   fabric,

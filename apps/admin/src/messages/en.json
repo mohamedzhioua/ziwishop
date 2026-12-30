@@ -42,6 +42,48 @@
     "missingTexts": "Missing texts:",
     "empty": "There are no products on this page."
   },
+  "ProductsFile": {
+    "download": "Download all products",
+    "working": "The file is being made…",
+    "done": "{file} was downloaded. If everything stands in one column when you open it, choose another language at the top of the page and download it again. Look at one price before you change anything: it must be the one of the shop.",
+    "failed": "The file could not be made, and nothing was downloaded. Try again."
+  },
+  "ProductsImport": {
+    "title": "Bring products in",
+    "about": "Download all products, change them in a spreadsheet, then choose that file here. First you see what would change. Nothing is saved before you press “Save all of it”.",
+    "keepHead": "Keep the first row: it has the names of the columns.",
+    "leftOut": "Rows and columns that you delete change nothing. The products stay as they are.",
+    "pieces": "To change how many pieces there are, fill in pieces_new and leave the number in pieces.",
+    "choose": "Choose a file",
+    "kind": "CSV in UTF-8, up to 20 MB",
+    "checking": "{name} is being checked. A big file takes up to a minute…",
+    "saving": "{name} is being saved. A big file takes up to a minute…",
+    "wouldChange": "{name} can be saved. Nothing is changed yet.",
+    "saved": "{name} was saved.",
+    "nothing": "{name} changes nothing. All of it is in the shop already.",
+    "newProducts": "New products",
+    "newVariants": "New sizes of a colour",
+    "changedProducts": "Changed products",
+    "save": "Save all of it",
+    "checkAgain": "Check the file again",
+    "faulty": "Nothing was saved. Faults in {name}: {count, number}. Correct them, save the file and choose it again.",
+    "changed": "One of the products in {name} was saved elsewhere meanwhile. Nothing of the file was saved. Check it again.",
+    "busy": "Another file is being read at the moment. Nothing was saved. Wait a minute, then check {name} again.",
+    "tooBig": "{name} is bigger than 20 MB. Delete the rows of products that do not change, then choose it again.",
+    "tooManyRows": "{name} has more than {most, number} rows. Delete the rows of products that do not change, or bring them in in parts.",
+    "tooSlow": "{name} took longer than a minute. Nothing was saved. Delete the rows of products that do not change, or bring them in in parts.",
+    "lost": "{name} could not be checked. If you changed the file meanwhile, choose it again.",
+    "lostSave": "It is not certain that {name} was saved. Check the file again: if it changes nothing then, it was saved.",
+    "row": "Row {row}",
+    "cell": "Row {row}, column {column}",
+    "variant": "{code}, which is not in the file, column {column}",
+    "more": "And {count, number} more.",
+    "tooManyCells": "This row has too many cells.",
+    "brokenRow": "A quotation mark (\") is not closed in this row.",
+    "noHead": "The first row must have the names of the columns, and one of them is code. Between the cells stands a comma or a semicolon.",
+    "unknownColumn": "There is no column with this name.",
+    "piecesChanged": "There is another number of pieces by now. Download the products again, or empty pieces_new in this row."
+  },
   "Product": {
     "title": "Product",
     "new": "New product",
@@ -278,7 +320,9 @@
     "not-100-percent": "The shares together must make 100%.",
     "changed": "This value has changed since you opened the page.",
     "not-a-picture": "This file cannot be read as a picture (JPEG, PNG or WebP).",
+    "not-utf-8": "This file is not in UTF-8. In Excel, save it as “CSV UTF-8”.",
     "not-enough": "There are fewer pieces than that.",
+    "differs": "This does not fit the other rows, or what the shop has.",
     "not-valid": "This value is not valid."
   }
 }

@@ -6,6 +6,7 @@ import { priceText } from '../lib/price'
 import { List } from './List'
 import { MissingTexts } from './MissingTexts'
 import { Name } from './Name'
+import { ProductsFile } from './ProductsFile'
 import { ProductState } from './ProductState'
 import { productsQuery } from './productsQuery'
 
@@ -28,7 +29,11 @@ export function ProductsPage({ page }: { page: number }) {
         <Link to="/products/low-stock" className={link}>
           {t('LowStock.title')}
         </Link>
+        <Link to="/products/import" className={link}>
+          {t('ProductsImport.title')}
+        </Link>
       </div>
+      <ProductsFile />
       <List list={list} to="/products" empty={list.data?.products.length === 0 ? t('Products.empty') : undefined}>
         {(answer) => <ProductTable list={answer} />}
       </List>

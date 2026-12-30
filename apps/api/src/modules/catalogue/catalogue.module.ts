@@ -5,6 +5,7 @@ import { AdminCategoriesController } from './admin-categories.controller.js'
 import { AdminFactsController } from './admin-facts.controller.js'
 import { AdminLowStockController } from './admin-low-stock.controller.js'
 import { AdminPicturesController } from './admin-pictures.controller.js'
+import { AdminProductsFileController } from './admin-products-file.controller.js'
 import { AdminProductsController } from './admin-products.controller.js'
 import { AdminSizeGuidesController } from './admin-size-guides.controller.js'
 import { AdminSizesController } from './admin-sizes.controller.js'
@@ -17,6 +18,9 @@ import { LowStockService } from './low-stock.service.js'
 import { PictureStore } from './picture-store.js'
 import { PicturesRepository } from './pictures.repository.js'
 import { PicturesService } from './pictures.service.js'
+import { ProductsFileRepository } from './products-file.repository.js'
+import { ProductsFileService } from './products-file.service.js'
+import { ProductsImportService } from './products-import.service.js'
 import { ShopAddressesController } from './shop-addresses.controller.js'
 import { ShopPicturesController } from './shop-pictures.controller.js'
 import { ShopProductsController } from './shop-products.controller.js'
@@ -30,6 +34,7 @@ import { SizeGuidesService } from './size-guides.service.js'
     ShopPicturesController,
     ShopAddressesController,
     AdminProductsController,
+    AdminProductsFileController,
     AdminSizesController,
     AdminCategoriesController,
     AdminSizeGuidesController,
@@ -47,6 +52,9 @@ import { SizeGuidesService } from './size-guides.service.js'
     PicturesRepository,
     PicturesService,
     PictureStore,
+    ProductsFileRepository,
+    ProductsFileService,
+    ProductsImportService,
     SizeGuidesRepository,
     SizeGuidesService,
   ],

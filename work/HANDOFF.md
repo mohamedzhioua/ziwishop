@@ -8,7 +8,7 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 products and stock, is approved and is built on the branch `02-products-and-stock`. Next:
 
 1. The first slice of plan 02 that is not marked "Built" in it. The skill `build-next` says how, also several side by side.
-   1 to 14, 6a, 6b, 19 and 20 are there. A pull request comes when several are read and ready, and is merged when GitHub is
+   1 to 14, 6a, 6b, 19 to 21, 23 and 24 are there. A pull request comes when several are read and ready, and is merged when GitHub is
    green.
 2. The pages in `docs/architecture/` already say what comes, marked "step 2". The slice that builds it writes "today".
 
@@ -16,7 +16,8 @@ products and stock, is approved and is built on the branch `02-products-and-stoc
 
 - The shop: sizes with "sold out" (13), facts (19), a size guide (20), pictures (9), and lists cut by the database (7).
 - The admin: the stock with its history (11), low stock (12), pictures (10), facts, size guides, and names of sizes.
-- Four fresh readers went through them, and repairs followed.
+- All products go out to a file for a spreadsheet, and come back in from it (23, 24). The facts for search engines (21).
+- Fresh readers went through all of it, and repairs followed.
 - One word from the owner, "go", builds the next slice ([ticket 004](tickets/done/004-build-next.md)). What can wait about the
   keyboard and the words stands in [ticket 003](tickets/backlog/003-keyboard-and-words.md).
 

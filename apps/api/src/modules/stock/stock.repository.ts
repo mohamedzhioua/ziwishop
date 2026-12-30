@@ -83,6 +83,39 @@ export class StockRepository {
   }
 
   /**
+   * The same for many variants in one statement: a file may have ten thousand. It takes their lines in the order of their ids,
+   * as every change does, so two of them wait in line, never for each other. Gives back those whose number still was `seen`.
+   */
+  async setEach(
+    lines: { variantId: string; seen: number; pieces: number }[],
+    reason: StockReason,
+    tx: Transaction,
+  ): Promise<Set<string>> {
+    // One value, however many lines there are: a question takes at most 65,535 values.
+    const sent = param(JSON.stringify(lines), { codecId: 'pg/text@1' })
+    const statement = tx.raw.sql`
+      WITH sent AS MATERIALIZED (
+        SELECT * FROM jsonb_to_recordset(CAST(${sent} AS jsonb)) AS line ("variantId" uuid, seen int, pieces int)
+      ), held AS MATERIALIZED (
+        SELECT variant_id FROM stock
+        WHERE variant_id IN (SELECT "variantId" FROM sent) AND place_id = (SELECT id FROM stock_place)
+        ORDER BY variant_id FOR UPDATE
+      ), changed AS (
+        UPDATE stock SET pieces = sent.pieces
+        FROM sent JOIN held ON held.variant_id = sent."variantId"
+        WHERE stock.variant_id = held.variant_id AND stock.place_id = (SELECT id FROM stock_place)
+          AND stock.pieces = sent.seen
+        RETURNING stock.variant_id, stock.place_id, old.pieces AS before, new.pieces AS after
+      ), line AS (
+        INSERT INTO stock_history (variant_id, place_id, change, pieces_after, reason)
+        SELECT variant_id, place_id, after - before, after, ${param(reason, { codecId: 'pg/text@1' })}
+        FROM changed WHERE after <> before ORDER BY variant_id
+      )
+      SELECT variant_id AS id FROM changed`.returnsRow({ id: 'pg/uuid@1' })
+    return new Set((await tx.query(statement.build())).map(({ id }) => id))
+  }
+
+  /**
    * Changes the number and writes its line of the history, in one statement (docs/architecture/order-and-stock.md, part 3).
    * When the number stays as it was, there is no line to write. False: the condition does not hold, or the variant has no
    * stock line. Then nothing was changed.

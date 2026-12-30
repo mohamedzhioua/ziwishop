@@ -20,6 +20,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ContentCategoriesRouteImport } from './routes/content_.categories'
 import { Route as ContentSizeGuidesRouteImport } from './routes/content_.size-guides'
 import { Route as ProductsIdRouteImport } from './routes/products_.$id'
+import { Route as ProductsImportRouteImport } from './routes/products_.import'
 import { Route as ProductsLowStockRouteImport } from './routes/products_.low-stock'
 import { Route as ProductsNewRouteImport } from './routes/products_.new'
 import { Route as ProductsSizesRouteImport } from './routes/products_.sizes'
@@ -83,6 +84,11 @@ const ProductsIdRoute = ProductsIdRouteImport.update({
   path: '/products/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsImportRoute = ProductsImportRouteImport.update({
+  id: '/products_/import',
+  path: '/products/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsLowStockRoute = ProductsLowStockRouteImport.update({
   id: '/products_/low-stock',
   path: '/products/low-stock',
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/content/categories': typeof ContentCategoriesRoute
   '/content/size-guides': typeof ContentSizeGuidesRoute
   '/products/$id': typeof ProductsIdRoute
+  '/products/import': typeof ProductsImportRoute
   '/products/low-stock': typeof ProductsLowStockRoute
   '/products/new': typeof ProductsNewRoute
   '/products/sizes': typeof ProductsSizesRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/content/categories': typeof ContentCategoriesRoute
   '/content/size-guides': typeof ContentSizeGuidesRoute
   '/products/$id': typeof ProductsIdRoute
+  '/products/import': typeof ProductsImportRoute
   '/products/low-stock': typeof ProductsLowStockRoute
   '/products/new': typeof ProductsNewRoute
   '/products/sizes': typeof ProductsSizesRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/content_/categories': typeof ContentCategoriesRoute
   '/content_/size-guides': typeof ContentSizeGuidesRoute
   '/products_/$id': typeof ProductsIdRoute
+  '/products_/import': typeof ProductsImportRoute
   '/products_/low-stock': typeof ProductsLowStockRoute
   '/products_/new': typeof ProductsNewRoute
   '/products_/sizes': typeof ProductsSizesRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/content/categories'
     | '/content/size-guides'
     | '/products/$id'
+    | '/products/import'
     | '/products/low-stock'
     | '/products/new'
     | '/products/sizes'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/content/categories'
     | '/content/size-guides'
     | '/products/$id'
+    | '/products/import'
     | '/products/low-stock'
     | '/products/new'
     | '/products/sizes'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/content_/categories'
     | '/content_/size-guides'
     | '/products_/$id'
+    | '/products_/import'
     | '/products_/low-stock'
     | '/products_/new'
     | '/products_/sizes'
@@ -255,6 +267,7 @@ export interface RootRouteChildren {
   ContentCategoriesRoute: typeof ContentCategoriesRoute
   ContentSizeGuidesRoute: typeof ContentSizeGuidesRoute
   ProductsIdRoute: typeof ProductsIdRoute
+  ProductsImportRoute: typeof ProductsImportRoute
   ProductsLowStockRoute: typeof ProductsLowStockRoute
   ProductsNewRoute: typeof ProductsNewRoute
   ProductsSizesRoute: typeof ProductsSizesRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products_/import': {
+      id: '/products_/import'
+      path: '/products/import'
+      fullPath: '/products/import'
+      preLoaderRoute: typeof ProductsImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products_/low-stock': {
       id: '/products_/low-stock'
       path: '/products/low-stock'
@@ -407,6 +427,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContentCategoriesRoute: ContentCategoriesRoute,
   ContentSizeGuidesRoute: ContentSizeGuidesRoute,
   ProductsIdRoute: ProductsIdRoute,
+  ProductsImportRoute: ProductsImportRoute,
   ProductsLowStockRoute: ProductsLowStockRoute,
   ProductsNewRoute: ProductsNewRoute,
   ProductsSizesRoute: ProductsSizesRoute,

@@ -18,6 +18,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 
 - Ticket [002: Accessibility lint rules are missing in both fronts](tickets/backlog/002-accessibility-lint-rules.md)
 - Ticket [003: Keyboard, screen reader and words in the forms of the admin](tickets/backlog/003-keyboard-and-words.md)
+- Ticket [006: Nobody waits without a limit, and the shop always gets an answer](tickets/backlog/006-long-waits.md)
 
 ## Done
 

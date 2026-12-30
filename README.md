@@ -14,8 +14,9 @@ it on its own page with its pictures, to buyers in Tunisia, France and the Unite
 English. A size that is sold out stands there struck through. In the admin staff make categories and size guides, add a
 product, change its texts, its categories, its size guide, its fabric, fit and care, its colours, the pictures of each, and
 its sizes with a code and a price in each currency, and show it in the shop or hide it. They say how many pieces came in,
-were damaged or were counted, and see the history of each size. The shop does not show the categories yet. Nobody can buy
-yet, and there is no sign-in. What comes next is on [the roadmap](work/ROADMAP.md).
+were damaged or were counted, and see the history of each size. They download all products as a file for a spreadsheet, and
+bring the changed file back in. The shop does not show the categories yet. Nobody can buy yet, and there is no sign-in. What
+comes next is on [the roadmap](work/ROADMAP.md).
 
 ## Start
 

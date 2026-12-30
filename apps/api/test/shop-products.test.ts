@@ -45,6 +45,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
 
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toEqual({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string,
       name: 'Merino crew-neck',
       description: 'Fine knit.',
       colour: {
@@ -65,6 +66,14 @@ describe('the products of the shop', { tags: ['database'] }, () => {
       mainLanguage: 'en',
       inMainLanguage: [],
     })
+  })
+
+  it('gives each colour of a product the same id, in every country and language, and another product another one', async () => {
+    const idAt = async (path: string) => (await ask(path)).json<{ id: string }>().id
+    const id = await idAt('/merino-crew-neck-navy?country=fr&language=en')
+
+    expect(await idAt('/merino-crew-neck-sand?country=tn&language=ar')).toBe(id)
+    expect(await idAt(`/${encodeURIComponent('kaftan-قفطان-navy')}?country=fr&language=en`)).not.toBe(id)
   })
 
   it('takes a missing text from the main language, field by field, and names the field', async () => {

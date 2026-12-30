@@ -20,6 +20,13 @@ export interface StoredFacts {
 const biggestFirst = (one: Share, other: Share) =>
   other.percent - one.percent || fibreCodes.indexOf(one.fibre) - fibreCodes.indexOf(other.fibre)
 
+/** What this part of a product is made of: `main` or `lining`. */
+export const sharesOf = (fabric: (Share & { part: string })[], asked: string): Share[] =>
+  fabric
+    .filter(({ part }) => part === asked)
+    .map(({ fibre, percent }) => ({ fibre, percent }))
+    .toSorted(biggestFirst)
+
 /** The only code that reads or writes the facts of a product, in the tables of the product, its texts and its colours. */
 @Injectable()
 export class FactsRepository {
@@ -27,33 +34,38 @@ export class FactsRepository {
 
   /** The facts of a product that is there. */
   async of(productId: string, tx?: Transaction): Promise<StoredFacts> {
+    return (await this.ofEach([productId], tx)).get(productId)!
+  }
+
+  /** The facts of these products, by their ids. */
+  async ofEach(productIds: string[], tx?: Transaction): Promise<Map<string, StoredFacts>> {
     const { orm } = tx ?? this.database.client
-    const product = await orm.public.Product.where({ id: productId })
-      .select('fit', 'origin')
+    const products = await orm.public.Product.where((product) => product.id.in(productIds))
+      .select('id', 'fit', 'origin')
       .include('fabric')
       .include('texts', (text) => text.select('language', 'care'))
       .include('colours', (colour) =>
         colour.select('id', 'modelHeight', 'modelSizeId').include('modelSize', (size) => size.select('name')),
       )
-      .firstOrThrow()
-    const madeOf = (asked: string) =>
-      product.fabric
-        .filter(({ part }) => part === asked)
-        .map(({ fibre, percent }) => ({ fibre, percent }))
-        .toSorted(biggestFirst)
-    return {
-      // Only a checked fit is ever written.
-      fit: product.fit as Fit | null,
-      origin: product.origin,
-      fabric: madeOf('main'),
-      lining: madeOf('lining'),
-      care: new Map(product.texts.flatMap(({ language, care }) => (care ? [[language, care]] : []))),
-      models: new Map(
-        product.colours.flatMap(({ id, modelHeight: height, modelSizeId: sizeId, modelSize }) =>
-          height !== null && sizeId && modelSize ? [[id, { height, sizeId, size: modelSize.name }]] : [],
-        ),
-      ),
-    }
+      .all()
+    return new Map(
+      products.map(({ id, fit, origin, fabric, texts, colours }) => [
+        id,
+        {
+          // Only a checked fit is ever written.
+          fit: fit as Fit | null,
+          origin,
+          fabric: sharesOf(fabric, 'main'),
+          lining: sharesOf(fabric, 'lining'),
+          care: new Map(texts.flatMap(({ language, care }) => (care ? [[language, care]] : []))),
+          models: new Map(
+            colours.flatMap(({ id, modelHeight: height, modelSizeId: sizeId, modelSize }) =>
+              height !== null && sizeId && modelSize ? [[id, { height, sizeId, size: modelSize.name }]] : [],
+            ),
+          ),
+        },
+      ]),
+    )
   }
 
   /** Writes what a save says. The texts and the colours of the product are there already. What is `undefined` stays. */

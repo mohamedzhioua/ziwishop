@@ -39,7 +39,7 @@ reason, the moment, and who did it. "Who" stays empty until staff can sign in (s
 | `received` | New pieces came in                             | How many came                       | today |
 | `damaged`  | Pieces are broken, dirty or given away         | How many go                         | today |
 | `counted`  | Somebody counted, or puts a wrong number right | How many lie there now              | today |
-| `imported` | The number comes from a file                   | In the file: how many there are now | 2     |
+| `imported` | The number comes from a file                   | In the file: how many there are now | today |
 | `sent`     | A parcel leaves                                | Nothing: the parcel says it         | 5     |
 | `returned` | A piece came back and can be sold again        | Nothing: the return says it         | 5     |
 

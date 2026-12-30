@@ -36,6 +36,7 @@ Next's own docs are in `node_modules/next/dist/docs/`, in the version that is in
 - Here: a list of products stays in the page that the server sends, so that search engines and slow phones have it.
 - Here: the first large picture uses `preload` or `loading="eager"` with `fetchPriority="high"`. `priority` is the old word for it.
 - Here: Next.js makes no sizes of a picture. `next.config.ts` names our four widths, and `src/lib/picture-address.ts` adds one to the `src`. So an `Image` needs true `sizes`, and a folder of four files behind its `src`.
+- Here: a whole address in a kept page comes from `src/lib/shop-address.ts`, never from `headers()`: the page would keep the address that its first visitor asked for.
 - Here: money arrives as whole coins with a currency. It is turned into text for display only, never calculated with.
 - Here: the browser test drives the Chrome or Edge of the machine with `playwright-core`, inside Node's own test runner ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.md)). No `@playwright/test`, and no `playwright install`.
 

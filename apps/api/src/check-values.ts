@@ -19,19 +19,23 @@ const checkerThatNames = (fieldAt: (path: string[]) => string) =>
 
 const parameters = checkerThatNames((path) => path.join('/'))
 
-// A JSON Pointer (RFC 6901): each step begins with `/`, so `~` and `/` inside a name are written `~0` and `~1`.
-const bodies = checkerThatNames((path) =>
-  path.map((step) => `/${step.replaceAll('~', '~0').replaceAll('/', '~1')}`).join(''),
-)
+/** A JSON Pointer (RFC 6901): each step begins with `/`, so `~` and `/` inside a name are written `~0` and `~1`. */
+export const jsonPointer = (path: (string | number)[]) =>
+  path.map((step) => `/${String(step).replaceAll('~', '~0').replaceAll('/', '~1')}`).join('')
+
+const bodies = checkerThatNames(jsonPointer)
 
 /** The types of a body that is a picture. It arrives as its bytes (decision 0028). */
 export const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+/** The type of a body that is a file with products. It arrives as its bytes too. */
+export const PRODUCTS_FILE_TYPE = 'text/csv'
 
 /** The one checker of what comes in: each parameter and each body of a route that names a schema goes through it. */
 export const checkWithZod: PipeTransform = {
   transform(value: unknown, metadata) {
     if (metadata.type !== 'body') return parameters.transform(value, metadata)
-    // Who names a schema for the body takes JSON, never the bytes of a picture.
+    // Who names a schema for the body takes JSON, never the bytes of a file.
     if (metadata.schema && Buffer.isBuffer(value)) throw new UnsupportedMediaTypeException()
     return bodies.transform(value, metadata)
   },

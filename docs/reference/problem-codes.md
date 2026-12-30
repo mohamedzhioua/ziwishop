@@ -21,12 +21,12 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | 400    | The address or the request itself cannot be read                                             | yes    |
 | 404    | No route has this address, the shop shows nothing at it, or nothing in the admin has this id | yes    |
 | 408    | The request did not arrive in time                                                           | no     |
-| 413    | The body is too big: a picture may have 20 MB, everything else 1 MB                          | yes    |
+| 413    | The body is too big: a picture or a file with products may have 20 MB, everything else 1 MB  | yes    |
 | 414    | A part of the address is longer than 100 characters. No product has such an address          | yes    |
 | 415    | This route does not take such a body: a text in place of JSON, or an SVG as a picture        | yes    |
 | 431    | The head of the request is too large                                                         | no     |
 | 500    | Something failed inside                                                                      | yes    |
-| 503    | `/api/health/ready`: the database does not answer. A picture, when five wait already         | yes    |
+| 503    | `/api/health/ready`: no database. A picture, when five wait. A file, while another is read   | yes    |
 
 ## With a type of their own
 
@@ -55,9 +55,9 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 
 - Each entry has the field and a **code**. For a parameter the field is its name. For a value in a body it is the path to it,
   written as a JSON Pointer (RFC 6901): `/colours/0/variants/3/code` is the code of the fourth variant of the first colour,
-  because counting starts at 0. Inside a name `~` is written `~0` and `/` is written `~1`. An empty field is the body
-  itself. "Show" sends only a version, and its fields are those of a save of this product. The list names every wrong value,
-  not only the first.
+  because counting starts at 0. Inside a name `~` is written `~0` and `/` is written `~1`. An empty field is the body itself.
+  In a file with products it is the row, as a spreadsheet counts it, and the column: `/4/price_GBP`. "Show" sends only a
+  version, and its fields are those of a save of this product. The list names every wrong value, not only the first.
 - The code says why, in one or two English words that never change. A front turns it into a sentence in the reader's language,
   beside the field.
 - The codes are a closed list in the contract, `FieldCode`. A front without words for one of them fails its type check.
@@ -70,10 +70,12 @@ Both carry a list of fields ([decision 0024](../adr/0024-rules-of-the-contract.m
 | `not-a-whole-number` | It must be a number without a fraction                                                                                                                   |
 | `too-small`          | The number is below the smallest one allowed, or a picture is less than 800 pixels wide                                                                  |
 | `too-large`          | The number is above the largest one allowed, or a picture has more than 50 million pixels                                                                |
-| `too-long`           | The text has more letters than fit in this field                                                                                                         |
+| `too-long`           | The text has more letters than fit in this field, or a file with products more cells in a row, or more rows, than fit                                    |
 | `taken`              | Another one has it already, such as the name of a size, also in one language, or the code of a variant                                                   |
 | `not-100-percent`    | The shares of a fabric, or of its main lining, do not make 100 together                                                                                  |
 | `changed`            | It is not what it was when the form was opened. Open it again. For a count of pieces, or the pictures of a colour: look at those of now, then save again |
 | `not-a-picture`      | The file cannot be read as one still picture in JPEG, PNG or WebP                                                                                        |
+| `not-utf-8`          | The file with products is not written in UTF-8                                                                                                           |
 | `not-enough`         | Fewer pieces are there than should go                                                                                                                    |
+| `differs`            | In a file with products: it does not fit the other rows of this product or colour, or what the code stands for                                           |
 | `not-valid`          | Wrong otherwise: a number for a text, a zero byte, a name of signs only, a space in a code, a category on a fourth level                                 |

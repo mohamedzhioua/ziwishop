@@ -24,12 +24,13 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has twenty-nine **routes**. A route is one thing to ask for, with its address. Two say how the API is:
-`GET /api/health/live` that it runs and in which version, `GET /api/health/ready` that the database answers. Three are for
-the shop: a list of products, one, and all addresses for search engines. Six are for products in the admin: a list, one, a
-new one with `POST`, and with `PUT` a save, "show" and "hide". Four are for categories: the tree, a new one, a save of one, a
-save of the order. Three are for size guides: the list, a new one, a save. Two read and save the sizes. Three are for the
-stock: a change, the low levels, the history. One lists what is low, one has fibres and countries. Four are for pictures.
+**Today** it has thirty-two **routes**. A route is one thing to ask for, with its address. Two say how the API is:
+`GET /api/health/live` that it runs, and its version, `GET /api/health/ready` that the database answers. Three are for the
+shop: a list of products, one, and all addresses for search engines. Nine are for products in the admin: a list, one, a new
+one with `POST`, with `PUT` a save, "show" and "hide", and a file with all, a look at a changed one and its save. Four are for
+categories: the tree, a new one, a save of one, a save of the order. Three are for size guides: the list, a new one, a save.
+Two are for the sizes. Three are for the stock: a change, the low levels, the history. One lists what is low, one has fibres
+and countries. Four are for pictures.
 
 ## 2. Modules: what each owns and may use
 
@@ -93,15 +94,15 @@ A module lives in a folder under `apps/api/src/modules/`. [Add a part](../how-to
 
 A question passes these stations, in this order:
 
-| Station            | What happens there                                                                       | When it says no                                                   | Step  |
-| ------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----- |
-| 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer                  | It stops nobody                                                   | today |
-| 2. How big         | More than 1 MB is not read. A picture may have 20 MB, and from step 2 on a CSV file 5 MB | 413                                                               | today |
-| 3. Who may         | A route for staff is open only to a role that may use it                                 | "forbidden"                                                       | 7     |
-| 4. Well formed     | zod, one tool for all routes, checks each value                                          | 400, and it names the fields                                      | today |
-| 5. The rule        | The service decides: is there such a product, is a piece free?                           | 404, or an error with its own `type`, such as `/problems/refused` | today |
-| 6. One transaction | All changes are made together, or none                                                   | Nothing was changed                                               | today |
-| 7. The answer      | The facts, or an error. Every error leaves in one form                                   | A fault of the server itself: 500                                 | today |
+| Station            | What happens there                                                                    | When it says no                                                   | Step  |
+| ------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----- |
+| 1. Which page asks | Only a web page named in the setting `CORS_ORIGINS` may read the answer               | It stops nobody                                                   | today |
+| 2. How big         | More than 1 MB is not read. A picture may have 20 MB, and so may a file with products | 413                                                               | today |
+| 3. Who may         | A route for staff is open only to a role that may use it                              | "forbidden"                                                       | 7     |
+| 4. Well formed     | zod, one tool for all routes, checks each value                                       | 400, and it names the fields                                      | today |
+| 5. The rule        | The service decides: is there such a product, is a piece free?                        | 404, or an error with its own `type`, such as `/problems/refused` | today |
+| 6. One transaction | All changes are made together, or none                                                | Nothing was changed                                               | today |
+| 7. The answer      | The facts, or an error. Every error leaves in one form                                | A fault of the server itself: 500                                 | today |
 
 **The first station is no lock.** It only tells a browser whether another page may read the answer. The question is carried out
 for everybody. Until step 7 nothing protects the routes of staff, and so the admin is never online before.

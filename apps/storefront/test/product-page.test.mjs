@@ -101,6 +101,27 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
     assert.ok(arabic.words.includes('A long cotton kaftan.'))
   })
 
+  test('tells search engines nothing about price and stock yet, and leaves out what nobody has written', async () => {
+    const { html } = await open(`/fr/en${navy}`)
+    const facts = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]
+    const { hasVariant, ...group } = JSON.parse(facts)
+
+    assert.deepEqual(Object.keys(group).toSorted(), [
+      '@context',
+      '@type',
+      'brand',
+      'description',
+      'name',
+      'productGroupID',
+      'variesBy',
+    ])
+    const inFull = ['@type', 'color', 'image', 'name', 'size', 'sku']
+    assert.deepEqual(
+      hasVariant.map((variant) => Object.keys(variant).toSorted()),
+      [inFull, inFull, inFull, ['url']],
+    )
+  })
+
   test('is kept for a minute', async () => {
     await open(`/fr/en${navy}`)
     const { response } = await open(`/fr/en${navy}`)
@@ -136,6 +157,14 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
     await api.start()
     assert.equal((await open(`/fr/fr${sand}`)).response.status, 200)
   })
+})
+
+test('the shop does not start with an address of its own that is none, and names the setting', async () => {
+  for (const SHOP_URL of ['shop.example', 'https://shop.example/tn']) {
+    const starts = startShop({ SHOP_URL })
+    starts.then((shop) => shop.stop()).catch(() => {}) // when it starts all the same, nobody else stops it
+    await assert.rejects(starts, /did not start[\s\S]*SHOP_URL: must be an address/)
+  }
 })
 
 /** What a reader sees of a page, in one line. The invisible signs for the direction and the kinds of space are evened out. */

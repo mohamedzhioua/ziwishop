@@ -177,10 +177,15 @@ export class CatalogueRepository {
   }
 
   /** One product with its texts, its colours with their variants, and its categories. Null: none has this id. */
-  async product(id: string, tx?: Transaction) {
+  async product(id: string, tx?: Transaction): Promise<StoredProduct | null> {
+    return (await this.products([id], tx))[0] ?? null
+  }
+
+  /** Those of these products that are there, in no order. */
+  async products(ids: string[], tx?: Transaction) {
     const { orm } = tx ?? this.database.client
-    return await orm.public.Product.where({ id })
-      .select('version', 'isShown', 'firstShownAt', 'sizeGuideId')
+    return await orm.public.Product.where((product) => product.id.in(ids))
+      .select('id', 'version', 'isShown', 'firstShownAt', 'sizeGuideId')
       .include('texts')
       .include('colours', (colour) =>
         colour
@@ -198,7 +203,7 @@ export class CatalogueRepository {
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
       .include('categories', (row) => row.select('categoryId').orderBy((row) => row.categoryId.asc()))
-      .first()
+      .all()
   }
 
   /** The variants that staff have taken off sale: no longer sold, or of a product that is not in the shop. */
@@ -335,4 +340,4 @@ export class CatalogueRepository {
 }
 
 export type WholeProduct = NonNullable<Awaited<ReturnType<CatalogueRepository['productAt']>>>
-export type StoredProduct = NonNullable<Awaited<ReturnType<CatalogueRepository['product']>>>
+export type StoredProduct = Awaited<ReturnType<CatalogueRepository['products']>>[number]
