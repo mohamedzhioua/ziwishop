@@ -27,9 +27,9 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 
 - [x] **The step's test:** 50 buyers try to buy 5 pieces at the same moment. Exactly 5 orders exist, no free piece is left,
       nothing is promised twice, and each of the 45 others hears that no piece is left. It runs on a real PostgreSQL. (R3)
-- [ ] The bag shows size, colour, quantity and the full cost (pieces, delivery, total) before the checkout. (B1) An empty
+- [x] The bag shows size, colour, quantity and the full cost (pieces, delivery, total) before the checkout. (B1) An empty
       bag offers a next step. (B8)
-- [ ] A bag belongs to one country: its prices, delivery and ways to pay are that country's. After a change of country, the
+- [x] A bag belongs to one country: its prices, delivery and ways to pay are that country's. After a change of country, the
       buyer has the bag of that country. Nothing moves between bags, and nothing is lost. (B1)
 - [ ] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order
       number. (B2, B4) What the API refuses is said at its field, in the buyer's language.
@@ -40,7 +40,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 - [ ] Pieces in a checkout are promised for 15 minutes, and are free again when it is left. (R2, D5)
 - [x] The order keeps its own copy of names, prices, tax, address, country, currency and return rule. Changing the product
       later does not change it. (R5) Each line also has a discount, which is zero until plan 06.
-- [ ] Each country has one tax rate, in the list of countries, included in its prices. Each line copies the rate and the
+- [x] Each country has one tax rate, in the list of countries, included in its prices. Each line copies the rate and the
       amount, in whole coins. To start, for the accountant to confirm: 19% in Tunisia, 20% in France and the United Kingdom.
       A rate of 0 is allowed, for a business that charges no tax in a country. (R5)
 - [ ] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that
@@ -286,14 +286,14 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 - 2026-12-24 to 27: written, corrected after plan 11 (staff cancel, Q14), then owner decisions 0007 and 0008.
 - 2026-12-30: cut into 20 slices; locks stand in part 7; the return rule in `pricing`. Owner decision 0009: home delivery first.
-- 2026-12-30, slice 1: a count takes its line in a statement of its own, or a wait can end in a 500. Pages: also `testing`.
-- 2026-12-30, slice 2: the log held the id of a bag, repaired. Two first adds without a cookie lose one: 8 sends in turn.
+- 2026-12-30, slices 1 and 2: a count takes its line in a statement of its own. The log held the id of a bag, repaired.
 - 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
 - 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
 - 2026-12-30, slice 4: without its rule a country has no checkout. Two answers with one class name overwrite each other.
 - 2026-12-30, repair of 4: the checkout answers days and fee of a return. Its migration kept every row of an older database.
 - 2026-12-30, slice 5: PostgreSQL logs a refused row whole. Its server needs `log_error_verbosity=terse`, also in plan 07.
 - 2026-12-30, slice 13: each country is a form of its own. "Free from": 0 is always, null is never.
+- 2026-12-30, slice 8: the bag follows Les Deux. Changes go in turn, also across tabs. No way to a checkout until 11.
 
 ## Proof
 

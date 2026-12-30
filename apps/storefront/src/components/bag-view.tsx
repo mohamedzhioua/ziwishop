@@ -1,0 +1,108 @@
+'use client'
+
+import { useLocale, useTranslations } from 'next-intl'
+import { useEffect, useState, type ReactNode } from 'react'
+
+import type { Locale } from '@/i18n/routing'
+import { lookAtBag, useBag } from '@/lib/bag'
+
+import { BagCosts } from './bag-costs'
+import { BagLine, idOfLine } from './bag-line'
+import { useLeaveFocusTo } from './leave-focus'
+import { OtherBags } from './other-bags'
+
+interface Props {
+  /** Stands where the lines would be when there are none, and leads on. */
+  empty: ReactNode
+  /** Every country and language as they call themselves. The server says it once for every browser. */
+  names: Record<Locale, string>
+}
+
+/** The bag of this browser: its lines, what they cost, and whether one can buy them. Every number comes from the API. */
+export function BagView({ empty, names }: Props) {
+  const t = useTranslations('Bag')
+  const locale = useLocale()
+  const { bag, failed } = useBag()
+  /** For a screen reader: the last change. On the screen the line itself shows it. */
+  const [said, say] = useState('')
+
+  // The header stays when somebody comes here with a click, and what it knows can be old: prices and pieces are those of now.
+  // On a page that has just been opened it knows nothing, and asks itself.
+  const [knewBefore] = useState(bag !== null || failed)
+  useEffect(() => {
+    if (knewBefore) void lookAtBag(locale)
+  }, [knewBefore, locale])
+
+  if (!bag) {
+    if (failed) return <Failed />
+    return (
+      // The foot of the page waits further down, so it does not jump.
+      <p role="status" className="min-h-[60svh] px-gutter pt-6 text-lead text-muted noscript:hidden">
+        {t('loading')}
+      </p>
+    )
+  }
+
+  /** The keyboard was on a line that is gone. It goes on to the one that takes its place, or to the title. */
+  const onTakenOut = (at: number) => {
+    const next = bag.lines[at + 1] ?? bag.lines[at - 1]
+    document.getElementById(next ? idOfLine(next.code) : 'bag')?.focus()
+  }
+
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {said}
+      </p>
+      <p role="status" className="px-gutter text-muted">
+        {failed && t('old')}
+      </p>
+      {bag.lines.length === 0 ? (
+        empty
+      ) : (
+        <div className="grid gap-x-16 gap-y-8 px-gutter pt-4 lg:grid-cols-[3fr_2fr]">
+          <ul className="border-t border-line">
+            {bag.lines.map((line, at) => (
+              <BagLine key={line.code} bag={bag} at={at} onSay={say} onTakenOut={() => onTakenOut(at)} />
+            ))}
+          </ul>
+          <BagCosts bag={bag} />
+        </div>
+      )}
+      <OtherBags names={names} />
+    </>
+  )
+}
+
+function Failed() {
+  const t = useTranslations()
+  const locale = useLocale()
+  const [trying, setTrying] = useState(false)
+  const button = useLeaveFocusTo('bag')
+
+  async function tryAgain() {
+    setTrying(true)
+    await lookAtBag(locale)
+    setTrying(false)
+  }
+
+  return (
+    <div className="grid justify-items-start gap-5 px-gutter pt-6">
+      <p role="alert" className="max-w-[60ch] text-lead text-muted">
+        {t('Bag.failed')}
+      </p>
+      <button
+        ref={button}
+        type="button"
+        aria-disabled={trying || undefined}
+        onClick={() => trying || tryAgain()}
+        className="cursor-pointer bg-accent px-6 py-3 text-on-accent hover:underline"
+      >
+        {t('Unavailable.tryAgain')}
+      </button>
+      <p role="status" className="text-muted">
+        {trying && t('Unavailable.trying')}
+      </p>
+    </div>
+  )
+}

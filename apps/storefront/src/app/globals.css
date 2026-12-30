@@ -93,6 +93,23 @@
   }
 }
 
+/*
+ * A button that takes no press for a moment turns pale, but only when that moment is longer than half a second: else it
+ * would flicker at each press.
+ */
+@utility slow-to-fade {
+  transition: opacity 0s;
+
+  @starting-style {
+    opacity: 1;
+  }
+
+  &:is(:disabled, [aria-disabled='true'], [data-waiting]) {
+    opacity: 0.6;
+    transition-delay: 500ms;
+  }
+}
+
 @layer base {
   /* Arabic letters are joined and carry marks above and below them: no space between letters, more between lines. */
   [lang|='ar'] {
