@@ -17,6 +17,8 @@ const refused = (fields: WrongField[], status = 409) =>
 const name = 'products.csv'
 /** The name as the page shows it: kept apart from the direction of the sentence. */
 const shown = `\u2068${name}\u2069`
+/** The search below reads every kind of space as a plain one. French has another one before ":". */
+const plain = (text: string) => text.replaceAll('\u00a0', ' ')
 
 /** Every question of this page: which one, what it says and what was sent with it. */
 let sent: { path: string; type: string | null; body: string }[]
@@ -86,7 +88,7 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     answer.mockImplementation(() => Promise.resolve(Response.json({ ...found, wrong })))
     await choose()
 
-    expect(await screen.findByText(t('ProductsImport.faulty', { name: shown, count: 4 }))).toBeDefined()
+    expect(await screen.findByText(plain(t('ProductsImport.faulty', { name: shown, count: 4 })))).toBeDefined()
     expect(
       screen
         .getAllByRole('listitem')
@@ -103,7 +105,7 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
   })
 
   test.each([
-    ['not in UTF-8', { field: '', code: 'not-utf-8' }, () => t('FieldCode.not-utf-8')],
+    ['not in UTF-8', { field: '', code: 'not-utf-8' }, () => plain(t('FieldCode.not-utf-8'))],
     ['without its first row', { field: '/1/code', code: 'missing' }, () => t('ProductsImport.noHead')],
     ['with an unknown column', { field: '/1/colour', code: 'unknown' }, () => t('ProductsImport.unknownColumn')],
     ['with an open quotation mark', { field: '/7', code: 'not-valid' }, () => t('ProductsImport.brokenRow')],
@@ -148,7 +150,7 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     await screen.findByText(t('ProductsImport.wouldChange', { name: shown }))
     press(t('ProductsImport.save'))
 
-    expect(await screen.findByText(t('ProductsImport.lostSave', { name: shown }))).toBeDefined()
+    expect(await screen.findByText(plain(t('ProductsImport.lostSave', { name: shown })))).toBeDefined()
     expect(screen.queryByText(t('ProductsImport.saved', { name: shown }))).toBeNull()
   })
 
