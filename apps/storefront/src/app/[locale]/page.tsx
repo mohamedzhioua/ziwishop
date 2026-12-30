@@ -1,13 +1,19 @@
-import { useTranslations } from 'next-intl'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 
 import { heroPhoto } from '@/content/sample'
+import { readFrame } from '@/lib/api'
 
 // This page has no changing part: another country or language is a page that does not exist.
 export const dynamicParams = false
+// The build makes it without a menu and a bar, and a visit after a minute brings that (docs/adr/0030).
+export const revalidate = 60
 
-export default function HomePage() {
-  const t = useTranslations('Sample')
+export default async function HomePage() {
+  // The frame shows the menu and the bar, and lives without them. Asked here too, and not caught: without the API no new
+  // page is made then, and the one that was kept stays, with both.
+  await readFrame(await getLocale())
+  const t = await getTranslations('Sample')
 
   return (
     <>

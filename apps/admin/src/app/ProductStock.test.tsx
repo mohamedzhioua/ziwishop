@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import type {
   AdminProduct,
   CategoryList,
+  CollectionList,
   ProblemDetails,
   SizeList,
   StockHistory,
@@ -45,6 +46,7 @@ const kaftan: Omit<AdminProduct, 'stock'> = {
   texts: names('Kaftan').map((text) => ({ ...text, description: null })),
   colours: [colour('Navy', 'S', 'M'), colour('Sand', 'M'), colour('White')],
   categories: [],
+  collections: [],
   facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
   sizeGuideId: null,
   currencies: ['TND', 'EUR', 'GBP'],
@@ -90,6 +92,8 @@ beforeEach(() => {
     if (pathname === '/api/admin/size-guides') return answer({ sizeGuides: [], mainLanguage: 'en' })
     if (pathname === '/api/admin/categories')
       return answer({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
+    if (pathname === '/api/admin/collections')
+      return answer({ collections: [], mainLanguage: 'en' } satisfies CollectionList)
     if (pathname === '/api/admin/stock/changes') return sendChange(await request.json())
     if (pathname.endsWith('/history')) return readHistory(pathname.split('/').at(-2)!, search)
     return request.method === 'GET' ? readProduct() : saveProduct(await request.json())
@@ -131,7 +135,7 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
   type Part = Awaited<ReturnType<typeof openStock>>
 
   // It would stand there first, and the form would then push it away from whoever came for it.
-  test.each(['sizes', 'categories', 'facts', 'size-guides'])(
+  test.each(['sizes', 'categories', 'collections', 'facts', 'size-guides'])(
     'comes with the form above it: both wait for the %s',
     async (last) => {
       const answerAtOnce = fetch

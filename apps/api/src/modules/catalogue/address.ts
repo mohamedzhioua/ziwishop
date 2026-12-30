@@ -15,6 +15,11 @@ export function categoryAddressFrom(names: string[]): string {
   return joined(names.map((name) => part(name, 30)))
 }
 
+/** The address of a collection, from its name: "summer-linen". */
+export function collectionAddressFrom(name: string): string {
+  return part(name, 60)
+}
+
 /** The address itself, or with "-2", "-3" at its end when it is taken. */
 export async function freeAddress(
   address: string,

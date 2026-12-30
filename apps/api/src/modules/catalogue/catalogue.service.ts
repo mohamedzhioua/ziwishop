@@ -14,23 +14,26 @@ import type {
   AdminProductList,
   ColourNeed,
   ColourText,
+  CountryList,
   PricedColour,
+  ProductLabel,
   ProductState,
   ProductText,
-  ShopAddresses,
   ShopProduct,
   ShopProductList,
   SizeList,
+  SoldColour,
   VariantPrice,
 } from './answers.js'
-import { CatalogueRepository, type StoredProduct, type WholeProduct } from './catalogue.repository.js'
+import { CatalogueRepository, type Only, type StoredProduct, type WholeProduct } from './catalogue.repository.js'
 import { CategoriesRepository } from './categories.repository.js'
-import { pathsOf } from './category-tree.js'
+import { CollectionsRepository } from './collections.repository.js'
 import { picturesInAllLanguages, wrongPictures, type SentPicture } from './colour-pictures.js'
+import { pagesWith } from './country-pages.js'
 import { adminFacts, modelOf, shopFacts, wrongFacts, type Model, type SentFacts } from './facts.js'
 import { FactsRepository, type StoredFacts } from './facts.repository.js'
 import { PicturesRepository } from './pictures.repository.js'
-import { picturesIn } from './shop-picture.js'
+import { picturesIn, type ShopPicture, type StoredPicture } from './shop-picture.js'
 import { sizeGuideInShop } from './size-guide-in-shop.js'
 import { SizeGuidesRepository } from './size-guides.repository.js'
 import { withoutCapitals, wrongTexts, type SentSize } from './size-names.js'
@@ -52,6 +55,7 @@ export interface SentProduct {
   texts: ProductText[]
   colours: { id?: string; texts: ColourText[]; variants: SentVariant[]; pictures?: SentPicture[]; model?: Model }[]
   categories?: string[]
+  collections?: string[]
   facts?: SentFacts
   sizeGuideId?: string | null
 }
@@ -73,6 +77,7 @@ export class CatalogueService {
     private readonly database: Database,
     private readonly catalogue: CatalogueRepository,
     private readonly categories: CategoriesRepository,
+    private readonly collections: CollectionsRepository,
     private readonly pictures: PicturesRepository,
     private readonly pricing: PricingService,
     private readonly stock: StockService,
@@ -83,8 +88,7 @@ export class CatalogueService {
   // ---- What the shop and the admin are shown ----
 
   /**
-   * One page of the products with a colour that the shop of a country shows at `moment`, in one language. Or only of those in
-   * one of these categories.
+   * One page of the products with a colour that the shop of a country shows at `moment`, in one language. Or of `only` some.
    */
   async shopList(
     country: Country,
@@ -92,28 +96,60 @@ export class CatalogueService {
     page: number,
     size: number,
     moment: Date,
-    categoryIds?: string[],
+    only: Only = {},
   ): Promise<ShopProductList> {
     const { currency } = COUNTRIES[country]
     const priced = this.pricing.variantsWithPrice(currency, moment)
-    const cut = await this.catalogue.shopPage(priced, page, size, categoryIds)
+    const cut = await this.catalogue.shopPage(priced, page, size, only)
     const prices = await this.pricing.pricesAt(currency, moment, variantIds(cut.products))
-    // Somebody may have hidden a product since the page was cut.
-    const shown = cut.products.filter((product) => coloursInShop(product, prices).length > 0)
+    const shown = cut.products
+      .map((product) => ({ ...product, colours: coloursInShop(product, prices) }))
+      // Somebody may have hidden a product since the page was cut.
+      .filter(({ colours }) => colours.length > 0)
+    const canBeBought = await this.stock.canBeBought(variantIds(shown))
     const text = new TextsIn(language)
-    const products = shown.map((product, at) => ({
-      name: text.required(product.texts, 'name', `/products/${at}/name`),
-      colours: coloursInShop(product, prices).map((colour, place) => ({
+    const products = shown.map((product, at) => {
+      const path = `/products/${at}`
+      const name = text.required(product.texts, 'name', `${path}/name`)
+      const colours = product.colours.map((colour, place) => ({
         address: colour.address,
-        name: text.required(colour.texts, 'name', `/products/${at}/colours/${place}/name`),
+        name: text.required(colour.texts, 'name', `${path}/colours/${place}/name`),
         ...priceOf(colour, prices),
-      })),
-    }))
+      }))
+      const names = { [`${path}/name`]: name, [`${path}/colours/0/name`]: colours[0]!.name }
+      const [picture] = text.pictures(product.colours[0]!.pictures.slice(0, 1), names, () => `${path}/picture/text`)
+      return { name, label: labelOf(product, prices, canBeBought, moment), picture: picture!, colours }
+    })
     return { page, size, total: cut.total, products, mainLanguage: MAIN_LANGUAGE, inMainLanguage: text.missing }
   }
 
+  /** The same of what is new at `moment`. */
+  async newList(
+    country: Country,
+    language: Language,
+    page: number,
+    size: number,
+    moment: Date,
+  ): Promise<ShopProductList> {
+    return await this.shopList(country, language, page, size, moment, { firstShownAfter: newSince(moment) })
+  }
+
+  /** How many products are new in a country at `moment`. */
+  async newTotal(country: Country, moment: Date): Promise<number> {
+    const priced = this.pricing.variantsWithPrice(COUNTRIES[country].currency, moment)
+    return await this.catalogue.shopTotal(priced, { firstShownAfter: newSince(moment) })
+  }
+
+  /** How many pages the list of what is new has at `moment`, in each country where something is. */
+  async newPages(moment: Date): Promise<CountryList[]> {
+    const totals = await Promise.all(
+      (Object.keys(COUNTRIES) as Country[]).map((country) => this.newTotal(country, moment)),
+    )
+    return pagesWith(totals)
+  }
+
   /** Every address of a colour in the shop at `moment`, each once, with the countries that sell it. */
-  async shopAddresses(moment: Date): Promise<ShopAddresses> {
+  async shopAddresses(moment: Date): Promise<SoldColour[]> {
     const countries = Object.keys(COUNTRIES) as Country[]
     const sold = await Promise.all(
       countries.map((country) =>
@@ -124,22 +160,7 @@ export class CatalogueService {
     for (const [at, addresses] of sold.entries()) {
       for (const address of addresses) soldIn.set(address, [...(soldIn.get(address) ?? []), countries[at]!])
     }
-    return { colours: [...soldIn].map(([address, countries]) => ({ address, countries })) }
-  }
-
-  /** The same of the products in one category, also of those that are only in one below it. Null: none has this address. */
-  async shopCategory(
-    address: string,
-    country: Country,
-    language: Language,
-    page: number,
-    size: number,
-    moment: Date,
-  ): Promise<ShopProductList | null> {
-    const through = pathsOf(await this.categories.all()).filter((path) => path.some((one) => one.address === address))
-    if (through.length === 0) return null
-    const ids = through.map((path) => path.at(-1)!.id)
-    return await this.shopList(country, language, page, size, moment, ids)
+    return [...soldIn].map(([address, countries]) => ({ address, countries }))
   }
 
   /** The product with the colour at `address`, in one language. Null: the country's shop shows no such colour at `moment`. */
@@ -160,12 +181,8 @@ export class CatalogueService {
     const text = new TextsIn(language)
     const name = text.required(product.texts, 'name', '/name')
     const colourName = text.required(asked.texts, 'name', '/colour/name')
-    const names = `${name} – ${colourName}`
-    const pictures = picturesIn(language, asked.pictures, names)
-    // Both names came from the main language, and so did what stands in for the text of a picture.
-    if (['/name', '/colour/name'].every((path) => text.missing.includes(path))) {
-      text.missing.push(...pictures.flatMap((one, at) => (one.text === names ? [`/colour/pictures/${at}/text`] : [])))
-    }
+    const names = { '/name': name, '/colour/name': colourName }
+    const pictures = text.pictures(asked.pictures, names, (at) => `/colour/pictures/${at}/text`)
     return {
       id: product.id,
       name,
@@ -255,6 +272,7 @@ export class CatalogueService {
           model: modelOf(facts, colour.id),
         })),
         categories: product.categories.map(({ categoryId }) => categoryId),
+        collections: product.collections.map(({ collectionId }) => collectionId),
         facts: adminFacts(facts),
         sizeGuideId: product.sizeGuideId,
         stock: variantIds([product]).flatMap((id) => lines.get(id) ?? []),
@@ -304,10 +322,13 @@ export class CatalogueService {
     if (!namesEachOnce(sent.colours, stored.colours)) throw new Refusal([{ field: '/colours', code: 'changed' }])
     const facts = await this.facts.of(id, tx)
     const sizes = await this.sizesFor(sent, stored, facts, tx)
+    const categories = stored.categories.map(({ categoryId }) => categoryId)
+    const collections = stored.collections.map(({ collectionId }) => collectionId)
     const wrong = [
       ...(await this.wrongVariants(sent, stored, sizes, tx)),
       ...wrongPictures(sent.colours, stored.colours),
-      ...(await this.wrongCategories(sent, stored, tx)),
+      ...(await wrongGroups('/categories', sent.categories, categories, this.categories, tx)),
+      ...(await wrongGroups('/collections', sent.collections, collections, this.collections, tx)),
       ...wrongFacts(sent, facts, sizes),
       ...(await this.wrongSizeGuide(sent, stored, tx)),
     ]
@@ -337,9 +358,11 @@ export class CatalogueService {
       )
       if (!isKept) await this.pictures.write(pictures, tx)
     }
-    const categories = stored.categories.map(({ categoryId }) => categoryId)
     if (sent.categories && !isDeepStrictEqual(new Set(sent.categories), new Set(categories))) {
       await this.catalogue.writeCategories(id, sent.categories, tx)
+    }
+    if (sent.collections && !isDeepStrictEqual(new Set(sent.collections), new Set(collections))) {
+      await this.catalogue.writeCollections(id, sent.collections, tx)
     }
     const models = sent.colours.map(({ model }, at) => ({ id: colourIds[at]!, model }))
     await this.facts.write(
@@ -485,21 +508,6 @@ export class CatalogueService {
   }
 
   /**
-   * Each category of a save that is not there. One that the product is in and the save does not name was unticked. But a save
-   * that does not speak of categories at all has forgotten them, and it may not empty them.
-   */
-  private async wrongCategories(sent: SentProduct, stored: StoredProduct, tx: Transaction): Promise<WrongField[]> {
-    if (!sent.categories) return stored.categories.length > 0 ? [{ field: '/categories', code: 'missing' }] : []
-    // One in which the product is already is there. Most saves name no other.
-    const known = new Set(stored.categories.map(({ categoryId }) => categoryId))
-    if (sent.categories.every((id) => known.has(id))) return []
-    for (const id of await this.categories.known(sent.categories, tx)) known.add(id)
-    return sent.categories.flatMap((id, at) =>
-      known.has(id) ? [] : [{ field: `/categories/${at}`, code: 'unknown' as const }],
-    )
-  }
-
-  /**
    * Keeps the names and the order of the sizes as they were sent, if nobody has changed one since the list was opened. One
    * without an id is new. None is deleted: the list is always sent whole, so one that is missing in it was added by somebody
    * else meanwhile. The versions belong to the sizes, not to the list, so what was read of it must still be so at the end.
@@ -594,6 +602,25 @@ export function namesEachOnce(sent: { id?: string }[], stored: { id: string }[])
   return ids.length === stored.length && stored.every(({ id }) => ids.includes(id))
 }
 
+/**
+ * Each category, or each collection, of a save that is not there. One that the product is in and the save does not name was
+ * unticked. But a save that does not speak of them at all has forgotten them, and it may not empty them.
+ */
+async function wrongGroups(
+  field: string,
+  sent: string[] | undefined,
+  stored: string[],
+  groups: { known(ids: string[], tx: Transaction): Promise<Set<string>> },
+  tx: Transaction,
+): Promise<WrongField[]> {
+  if (!sent) return stored.length > 0 ? [{ field, code: 'missing' }] : []
+  // One in which the product is already is there. Most saves name no other.
+  const known = new Set(stored)
+  if (sent.every((id) => known.has(id))) return []
+  for (const id of await groups.known(sent, tx)) known.add(id)
+  return sent.flatMap((id, at) => (known.has(id) ? [] : [{ field: `${field}/${at}`, code: 'unknown' as const }]))
+}
+
 // ---- Texts ----
 
 type TextRow<Field extends string> = { language: string } & Record<Field, string | null>
@@ -652,6 +679,17 @@ export class TextsIn {
     if (text === null) throw new Error(`${path}: the text in the main language is missing`)
     return text
   }
+
+  /** `names` are those of the product and the colour, each at its path. They stand in for a text that is missing. */
+  pictures(stored: StoredPicture[], names: Record<string, string>, pathOf: (at: number) => string): ShopPicture[] {
+    const instead = Object.values(names).join(' – ')
+    const pictures = picturesIn(this.language, stored, instead)
+    // Both names came from the main language, and so did what stands in for the text of a picture.
+    if (Object.keys(names).every((path) => this.missing.includes(path))) {
+      this.missing.push(...pictures.flatMap((one, at) => (one.text === instead ? [pathOf(at)] : [])))
+    }
+    return pictures
+  }
 }
 
 /** A text of nothing but spaces is missing too. */
@@ -702,6 +740,23 @@ const isInShop = <Colour extends Sellable & { address: string | null }>(
 
 const coloursInShop = (product: WholeProduct, prices: Prices) =>
   product.colours.filter((colour) => isInShop(product, colour, prices))
+
+/** For so many days after it was first shown a product is new. */
+const NEW_FOR_DAYS = 30
+/** What was first shown after this is new at `moment`. */
+const newSince = (moment: Date) => new Date(moment.getTime() - NEW_FOR_DAYS * 24 * 60 * 60 * 1000)
+
+/** The one place that says which label a product has. `colours` are those that the shop shows, `canBeBought` its variants. */
+function labelOf(
+  { firstShownAt, colours }: Pick<WholeProduct, 'firstShownAt' | 'colours'>,
+  prices: Prices,
+  canBeBought: ReadonlySet<string>,
+  moment: Date,
+): ProductLabel | null {
+  const sizes = colours.flatMap((colour) => soldVariants(colour, prices))
+  if (!sizes.some(({ id }) => canBeBought.has(id))) return 'sold-out'
+  return firstShownAt !== null && firstShownAt > newSince(moment) ? 'new' : null
+}
 
 // ---- Sizes and prices ----
 

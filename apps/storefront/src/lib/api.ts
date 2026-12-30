@@ -1,10 +1,19 @@
-import { createClient, shopAddressesList, shopProductsOne } from '@ziwishop/api-client'
+import {
+  createClient,
+  shopAddressesList,
+  shopCategoriesOne,
+  shopCollectionsOne,
+  shopFrameOne,
+  shopNewList,
+  shopProductsOne,
+} from '@ziwishop/api-client'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { placeOf, type Locale } from '@/i18n/routing'
 
 import { apiUrl } from './api-url'
+import { lastPage } from './list-pages'
 
 /** The one connection to the API. */
 const client = createClient({
@@ -41,9 +50,62 @@ const askProduct = cache(async (address: string, locale: Locale) => {
 /** The product in the colour that has this address. Leads to the page "not found" when there is none. */
 export const readProduct = (address: string, locale: Locale) => askProduct(readable(address), locale)
 
-/** The address of every colour in the shop, each once, with the countries that sell it. It is the same in all languages. */
+const askCategory = cache(async (address: string, page: number, locale: Locale) => {
+  const { country, language } = placeOf(locale)
+  const query = { country, language, page }
+  const { data, error, response } = await shopCategoriesOne({ client, path: { address }, query })
+  if (response?.status === 404 || response?.status === 414) notFound()
+  if (!data) throw new Error('The API gave no category.', { cause: error })
+  if (page > lastPage(data)) notFound()
+  return data
+})
+
+/** The category at this address, with one page of its products. "Not found" when there is none, or no such page. */
+export const readCategory = (address: string, page: number, locale: Locale) =>
+  askCategory(readable(address), page, locale)
+
+const askCollection = cache(async (address: string, page: number, locale: Locale) => {
+  const { country, language } = placeOf(locale)
+  const query = { country, language, page }
+  const { data, error, response } = await shopCollectionsOne({ client, path: { address }, query })
+  if (response?.status === 404 || response?.status === 414) notFound()
+  if (!data) throw new Error('The API gave no collection.', { cause: error })
+  if (page > lastPage(data)) notFound()
+  return data
+})
+
+/** The collection at this address, with one page of its products. "Not found" as for a category. */
+export const readCollection = (address: string, page: number, locale: Locale) =>
+  askCollection(readable(address), page, locale)
+
+/** One page of what is new in this country. "Not found" when there is no such page. */
+export const readNew = cache(async (page: number, locale: Locale) => {
+  const { country, language } = placeOf(locale)
+  const { data, error } = await shopNewList({ client, query: { country, language, page } })
+  if (!data) throw new Error('The API gave no list of what is new.', { cause: error })
+  if (page > lastPage(data)) notFound()
+  return data
+})
+
+/**
+ * What the API says of the frame around every page: the bar and the menu. The frame and the home page both ask, and `cache`
+ * makes one question of it. Null at the build, which asks the API for nothing.
+ */
+export const readFrame = cache(async (locale: Locale) => {
+  if (process.env.NEXT_PHASE === 'phase-production-build') return null
+  const { country, language } = placeOf(locale)
+  const { data, error } = await shopFrameOne({ client, query: { country, language } })
+  // An answer without a body comes as `{}`.
+  if (!data?.menu) throw new Error('The API gave no frame.', { cause: error })
+  return data
+})
+
+/**
+ * The addresses of all colours, categories and collections, and the pages of New, with the countries that show them. All
+ * languages have the same.
+ */
 export async function readAddresses() {
   const { data, error } = await shopAddressesList({ client })
   if (!data) throw new Error('The API gave no list of addresses.', { cause: error })
-  return data.colours
+  return data
 }

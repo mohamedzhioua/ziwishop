@@ -3,8 +3,11 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import type {
   AdminProduct,
   AdminProductList,
+  Bar,
   Category,
   CategoryList,
+  Collection,
+  CollectionList,
   ProblemDetails,
   SizeGuide,
   SizeGuideList,
@@ -14,7 +17,9 @@ import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
 // The router loads these pages when they open. Loaded here, that costs the first test no time on a busy computer.
+import './BarPage'
 import './CategoryPage'
+import './CollectionPage'
 import './ProductPage'
 import './SizeGuidePage'
 import './SizesPage'
@@ -51,6 +56,7 @@ const product = (id: string, version: number, name: string): AdminProduct => ({
     },
   ],
   categories: [],
+  collections: [],
   facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
   sizeGuideId: null,
   stock: [{ variantId: 'id-1', pieces: 5, lowLevel: 2 }],
@@ -72,6 +78,13 @@ const category = (id: string, version: number, name: string): Category => ({
   texts: names(name),
 })
 const tree = (...categories: Category[]): CategoryList => ({ categories, mainLanguage: 'en' })
+const collection = (id: string, version: number, name: string): Collection => ({
+  id,
+  version,
+  address: id,
+  texts: names(name),
+})
+const group = (...collections: Collection[]): CollectionList => ({ collections, mainLanguage: 'en' })
 const guide = (id: string, version: number, name: string): SizeGuide => ({
   id,
   version,
@@ -79,10 +92,18 @@ const guide = (id: string, version: number, name: string): SizeGuide => ({
   measures: [{ id: 'id-chest', texts: names('Chest'), measurements: [{ sizeId: 'id-s', millimetres: 525 }] }],
 })
 const guides: SizeGuideList = { sizeGuides: [guide('id-knitwear', 1, 'Knitwear')], mainLanguage: 'en' }
+const bar = (version: number, text: string): Bar => ({
+  version,
+  countries: [{ country: 'fr', texts: [{ language: 'en', text }] }],
+  longest: 30,
+  mainLanguage: 'en',
+})
 
 const stored: Record<string, object> = {
+  '/api/admin/bar': bar(1, 'Free returns'),
   '/api/admin/sizes': sizes(1, 'S'),
   '/api/admin/categories': tree(category('id-women', 1, 'Women'), category('id-girls', 1, 'Girls')),
+  '/api/admin/collections': group(collection('id-summer', 1, 'Summer'), collection('id-gifts', 1, 'Gifts')),
   '/api/admin/facts': { fibres: [], countries: [] },
   '/api/admin/size-guides': guides,
   '/api/admin/products': list,
@@ -115,6 +136,7 @@ const forms = [
   { ...typing, address: '/products/sizes', back: 'Menu.products', kept: sizes(2, 'Typed') },
   { ...typing, address: '/products/id-kaftan', back: 'Menu.products', kept: product('id-kaftan', 2, 'Typed') },
   { ...typing, address: '/products/new', back: 'Menu.products', kept: product('id-new', 1, 'Typed') },
+  { ...typing, address: '/content/bar', back: 'Menu.content', kept: bar(2, 'Typed') },
   {
     ...sorting,
     address: '/content/categories',
@@ -132,6 +154,24 @@ const forms = [
     address: '/content/categories/new',
     back: 'Categories.title',
     kept: category('id-new', 1, 'Typed'),
+  },
+  {
+    ...sorting,
+    address: '/content/collections',
+    back: 'Menu.content',
+    kept: group(collection('id-gifts', 2, 'Gifts'), collection('id-summer', 2, 'Summer')),
+  },
+  {
+    ...typing,
+    address: '/content/collections/id-summer',
+    back: 'Collections.title',
+    kept: collection('id-summer', 2, 'Typed'),
+  },
+  {
+    ...typing,
+    address: '/content/collections/new',
+    back: 'Collections.title',
+    kept: collection('id-new', 1, 'Typed'),
   },
   {
     ...typing,

@@ -7,8 +7,8 @@ import { SearchFacts } from '@/components/search-facts'
 import { SizeButtons } from '@/components/size-buttons'
 import { ChosenPrice, SizeChoice } from '@/components/size-choice'
 import { SizeGuide } from '@/components/size-guide'
+import { textsOf } from '@/components/texts-of'
 import { Link } from '@/i18n/navigation'
-import { languages } from '@/i18n/routing'
 import { readProduct } from '@/lib/api'
 import { priceText } from '@/lib/price'
 
@@ -27,20 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const product = await readProduct((await params).address, await getLocale())
-  const { colour, description, facts, inMainLanguage, mainLanguage, otherColours, sizeGuide } = product
+  const { colour, description, facts, otherColours, sizeGuide } = product
   const t = await getTranslations()
   const format = await getFormatter()
   const lowest = priceText(format, colour.lowestPrice)
-
-  // A text that is missing in the reader's language came in the main one, and says so to a screen reader.
-  const said = (path: string, text: string) =>
-    inMainLanguage.includes(path) ? (
-      <span lang={mainLanguage} dir={languages[mainLanguage].dir}>
-        {text}
-      </span>
-    ) : (
-      text
-    )
+  const said = textsOf(product)
 
   return (
     <div className="grid border-t border-line lg:grid-cols-5">

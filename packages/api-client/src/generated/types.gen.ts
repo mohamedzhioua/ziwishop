@@ -21,6 +21,27 @@ export type HealthReady = {
  */
 export type Language = 'ar' | 'fr' | 'en'
 
+/**
+ * `sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither.
+ */
+export type ProductLabel = 'sold-out' | 'new'
+
+export type ShopPicture = {
+  /**
+   * Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`.
+   */
+  path: string
+  /**
+   * Of the picture as it was sent, the right way up.
+   */
+  width: number
+  height: number
+  /**
+   * What it shows. Where staff wrote nothing in the language asked for: the names of the product and the colour.
+   */
+  text: string
+}
+
 export type Money = {
   /**
    * In the smallest coin: 1999 with EUR is 19.99 euros.
@@ -47,6 +68,14 @@ export type PricedColour = {
 
 export type ShopListedProduct = {
   name: string
+  /**
+   * `sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither.
+   */
+  label: ProductLabel | null
+  /**
+   * The first one of the first colour below.
+   */
+  picture: ShopPicture
   colours: Array<PricedColour>
 }
 
@@ -72,22 +101,6 @@ export type ShopProductList = {
    * The paths of the texts that are missing in the language asked for. They came from the main language.
    */
   inMainLanguage: Array<string>
-}
-
-export type ShopPicture = {
-  /**
-   * Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`.
-   */
-  path: string
-  /**
-   * Of the picture as it was sent, the right way up.
-   */
-  width: number
-  height: number
-  /**
-   * What it shows. Where staff wrote nothing in the language asked for: the names of the product and the colour.
-   */
-  text: string
 }
 
 export type ShopVariant = {
@@ -223,11 +236,112 @@ export type SoldColour = {
   countries: Array<'tn' | 'fr' | 'gb'>
 }
 
+export type CountryList = {
+  country: 'tn' | 'fr' | 'gb'
+  /**
+   * How many pages it has there, of 24 products each.
+   */
+  pages: number
+}
+
+export type SoldCategory = {
+  address: string
+  /**
+   * The countries where it has something to show.
+   */
+  lists: Array<CountryList>
+}
+
+export type SoldCollection = {
+  address: string
+  /**
+   * The countries where it has something to show.
+   */
+  lists: Array<CountryList>
+}
+
 export type ShopAddresses = {
   /**
    * Every colour that a country sells, each once.
    */
   colours: Array<SoldColour>
+  /**
+   * The pages of what is new. A country without anything new is not here.
+   */
+  newPages: Array<CountryList>
+  /**
+   * Every category that shows a product in a country, each once.
+   */
+  categories: Array<SoldCategory>
+  /**
+   * Every collection that shows a product in a country, each once.
+   */
+  collections: Array<SoldCollection>
+}
+
+export type CategoryLink = {
+  address: string
+  name: string
+}
+
+export type ShopCategory = {
+  page: number
+  /**
+   * The most products on a page.
+   */
+  size: number
+  /**
+   * The products on all pages together.
+   */
+  total: number
+  /**
+   * The language whose text must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The one that was first shown last comes first.
+   */
+  products: Array<ShopListedProduct>
+  /**
+   * The paths of the texts that are missing in the language asked for. They came from the main language.
+   */
+  inMainLanguage: Array<string>
+  address: string
+  name: string
+  /**
+   * The way to it: those above it, from the top down.
+   */
+  above: Array<CategoryLink>
+  /**
+   * The smaller groups right below it, in the order of the menu. One without a product to show is not here.
+   */
+  below: Array<CategoryLink>
+}
+
+export type ShopCollection = {
+  page: number
+  /**
+   * The most products on a page.
+   */
+  size: number
+  /**
+   * The products on all pages together.
+   */
+  total: number
+  /**
+   * The language whose text must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The one that was first shown last comes first.
+   */
+  products: Array<ShopListedProduct>
+  /**
+   * The paths of the texts that are missing in the language asked for. They came from the main language.
+   */
+  inMainLanguage: Array<string>
+  address: string
+  name: string
 }
 
 /**
@@ -470,6 +584,10 @@ export type AdminProduct = {
    */
   categories: Array<string>
   /**
+   * The ids of the collections that staff put it in.
+   */
+  collections: Array<string>
+  /**
    * The pieces of each variant above. They change with a route of their own, never with a save.
    */
   stock: Array<StockLine>
@@ -585,6 +703,38 @@ export type CategoryList = {
    * In the order of the menu, each right after the one that it stands under.
    */
   categories: Array<Category>
+  /**
+   * The language in which each name must always be there.
+   */
+  mainLanguage: Language
+}
+
+export type CollectionText = {
+  language: Language
+  name: string | null
+}
+
+export type Collection = {
+  id: string
+  /**
+   * Goes up when a save changes it or its place. A save sends back the one it opened.
+   */
+  version: number
+  /**
+   * Made once. It stays when a name changes.
+   */
+  address: string
+  /**
+   * One for each language, also where the text is missing.
+   */
+  texts: Array<CollectionText>
+}
+
+export type CollectionList = {
+  /**
+   * In the order of staff.
+   */
+  collections: Array<Collection>
   /**
    * The language in which each name must always be there.
    */
@@ -717,6 +867,76 @@ export type LowStockList = {
    * The fewest pieces first.
    */
   variants: Array<LowStockVariant>
+}
+
+export type Country = 'tn' | 'fr' | 'gb'
+
+export type BarText = {
+  language: Language
+  text: string | null
+}
+
+export type BarOfCountry = {
+  country: Country
+  /**
+   * One for each language. Null: this one is empty.
+   */
+  texts: Array<BarText>
+}
+
+export type Bar = {
+  /**
+   * Goes up with each save. A save sends back the one that was opened.
+   */
+  version: number
+  /**
+   * One for each country that the shop sells in.
+   */
+  countries: Array<BarOfCountry>
+  /**
+   * The most letters that a text may have.
+   */
+  longest: number
+  /**
+   * The language whose text the shop shows where another one of the same country is empty.
+   */
+  mainLanguage: Language
+}
+
+export type MenuCategory = {
+  address: string
+  name: string
+  /**
+   * The categories right below it, in the order of staff. One without a product to show is not here.
+   */
+  below: Array<CategoryLink>
+}
+
+export type Menu = {
+  /**
+   * True: something is new in the country, so the menu leads to New.
+   */
+  hasNew: boolean
+  /**
+   * The categories at the top, in the order of staff. One without a product to show is not here.
+   */
+  categories: Array<MenuCategory>
+}
+
+export type ShopFrame = {
+  menu: Menu
+  /**
+   * The bar on top. Null: this country has none in this language.
+   */
+  bar: string | null
+  /**
+   * The language whose text must always be there.
+   */
+  mainLanguage: Language
+  /**
+   * The paths of the texts that are missing in the language asked for. They came from the main language.
+   */
+  inMainLanguage: Array<string>
 }
 
 export type StockLines = {
@@ -875,6 +1095,36 @@ export type ShopProductsOneResponses = {
 
 export type ShopProductsOneResponse = ShopProductsOneResponses[keyof ShopProductsOneResponses]
 
+export type ShopNewListData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+    page?: number
+    size?: number
+  }
+  url: '/api/shop/new'
+}
+
+export type ShopNewListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopNewListError = ShopNewListErrors[keyof ShopNewListErrors]
+
+export type ShopNewListResponses = {
+  /**
+   * What is new in the shop of the country. It may be nothing.
+   */
+  200: ShopProductList
+}
+
+export type ShopNewListResponse = ShopNewListResponses[keyof ShopNewListResponses]
+
 export type ShopPicturesFileData = {
   body?: never
   path: {
@@ -927,6 +1177,70 @@ export type ShopAddressesListResponses = {
 }
 
 export type ShopAddressesListResponse = ShopAddressesListResponses[keyof ShopAddressesListResponses]
+
+export type ShopCategoriesOneData = {
+  body?: never
+  path: {
+    address: string
+  }
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+    page?: number
+    size?: number
+  }
+  url: '/api/shop/categories/{address}'
+}
+
+export type ShopCategoriesOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopCategoriesOneError = ShopCategoriesOneErrors[keyof ShopCategoriesOneErrors]
+
+export type ShopCategoriesOneResponses = {
+  /**
+   * The category, with a page of what it shows in the country.
+   */
+  200: ShopCategory
+}
+
+export type ShopCategoriesOneResponse = ShopCategoriesOneResponses[keyof ShopCategoriesOneResponses]
+
+export type ShopCollectionsOneData = {
+  body?: never
+  path: {
+    address: string
+  }
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+    page?: number
+    size?: number
+  }
+  url: '/api/shop/collections/{address}'
+}
+
+export type ShopCollectionsOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopCollectionsOneError = ShopCollectionsOneErrors[keyof ShopCollectionsOneErrors]
+
+export type ShopCollectionsOneResponses = {
+  /**
+   * The collection, with a page of what it shows in the country.
+   */
+  200: ShopCollection
+}
+
+export type ShopCollectionsOneResponse = ShopCollectionsOneResponses[keyof ShopCollectionsOneResponses]
 
 export type AdminProductsListData = {
   body?: never
@@ -1051,6 +1365,7 @@ export type AdminProductsSaveData = {
       }>
     }>
     categories?: Array<string>
+    collections?: Array<string>
     facts?: {
       fit: string | null
       fabric: Array<{
@@ -1417,6 +1732,125 @@ export type AdminCategoriesSaveResponses = {
 
 export type AdminCategoriesSaveResponse = AdminCategoriesSaveResponses[keyof AdminCategoriesSaveResponses]
 
+export type AdminCollectionsListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/collections'
+}
+
+export type AdminCollectionsListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCollectionsListError = AdminCollectionsListErrors[keyof AdminCollectionsListErrors]
+
+export type AdminCollectionsListResponses = {
+  /**
+   * All collections of the shop. None is left out, also no empty one.
+   */
+  200: CollectionList
+}
+
+export type AdminCollectionsListResponse = AdminCollectionsListResponses[keyof AdminCollectionsListResponses]
+
+export type AdminCollectionsAddData = {
+  body: {
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/collections'
+}
+
+export type AdminCollectionsAddErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCollectionsAddError = AdminCollectionsAddErrors[keyof AdminCollectionsAddErrors]
+
+export type AdminCollectionsAddResponses = {
+  /**
+   * The new collection, the last one of the list.
+   */
+  201: Collection
+}
+
+export type AdminCollectionsAddResponse = AdminCollectionsAddResponses[keyof AdminCollectionsAddResponses]
+
+export type AdminCollectionsSaveOrderData = {
+  body: {
+    collections: Array<{
+      id: string
+      version: number
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/collections'
+}
+
+export type AdminCollectionsSaveOrderErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCollectionsSaveOrderError = AdminCollectionsSaveOrderErrors[keyof AdminCollectionsSaveOrderErrors]
+
+export type AdminCollectionsSaveOrderResponses = {
+  /**
+   * All collections in their new order.
+   */
+  200: CollectionList
+}
+
+export type AdminCollectionsSaveOrderResponse =
+  AdminCollectionsSaveOrderResponses[keyof AdminCollectionsSaveOrderResponses]
+
+export type AdminCollectionsSaveData = {
+  body: {
+    texts: Array<{
+      language: 'ar' | 'fr' | 'en'
+      name: string | null
+    }>
+    version: number
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/collections/{id}'
+}
+
+export type AdminCollectionsSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCollectionsSaveError = AdminCollectionsSaveErrors[keyof AdminCollectionsSaveErrors]
+
+export type AdminCollectionsSaveResponses = {
+  /**
+   * The collection as it is now, with its new version.
+   */
+  200: Collection
+}
+
+export type AdminCollectionsSaveResponse = AdminCollectionsSaveResponses[keyof AdminCollectionsSaveResponses]
+
 export type AdminSizeGuidesListData = {
   body?: never
   path?: never
@@ -1664,6 +2098,93 @@ export type AdminLowStockListResponses = {
 }
 
 export type AdminLowStockListResponse = AdminLowStockListResponses[keyof AdminLowStockListResponses]
+
+export type AdminBarOneData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/bar'
+}
+
+export type AdminBarOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminBarOneError = AdminBarOneErrors[keyof AdminBarOneErrors]
+
+export type AdminBarOneResponses = {
+  /**
+   * The bar on top of the shop, for each country in each language.
+   */
+  200: Bar
+}
+
+export type AdminBarOneResponse = AdminBarOneResponses[keyof AdminBarOneResponses]
+
+export type AdminBarSaveData = {
+  body: {
+    version: number
+    countries: Array<{
+      country: 'tn' | 'fr' | 'gb'
+      texts: Array<{
+        language: 'ar' | 'fr' | 'en'
+        text: string | null
+      }>
+    }>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/bar'
+}
+
+export type AdminBarSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminBarSaveError = AdminBarSaveErrors[keyof AdminBarSaveErrors]
+
+export type AdminBarSaveResponses = {
+  /**
+   * The bar as it is now, with its new version.
+   */
+  200: Bar
+}
+
+export type AdminBarSaveResponse = AdminBarSaveResponses[keyof AdminBarSaveResponses]
+
+export type ShopFrameOneData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+    language: 'ar' | 'fr' | 'en'
+  }
+  url: '/api/shop/frame'
+}
+
+export type ShopFrameOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopFrameOneError = ShopFrameOneErrors[keyof ShopFrameOneErrors]
+
+export type ShopFrameOneResponses = {
+  /**
+   * What stands around every page of the country: the bar on top and the menu.
+   */
+  200: ShopFrame
+}
+
+export type ShopFrameOneResponse = ShopFrameOneResponses[keyof ShopFrameOneResponses]
 
 export type AdminStockChangeData = {
   body:

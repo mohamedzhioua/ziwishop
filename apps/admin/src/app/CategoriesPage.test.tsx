@@ -88,7 +88,7 @@ describe.each(Object.keys(languages) as Language[])('the categories in %s', (rea
 
   test('open from Content as lists inside lists, say which names are missing, and lead back', async () => {
     await open('/content')
-    expect(screen.getByText(t('Page.rest', { step: 2 }))).toBeDefined()
+    expect(screen.getByText(t('Page.rest', { step: 6 }))).toBeDefined()
     fireEvent.click(main().getByRole('link', { name: t('Categories.title') }))
     await title(t('Categories.title'))
     await screen.findByRole('link', { name: womenName })

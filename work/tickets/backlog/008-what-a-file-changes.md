@@ -22,7 +22,8 @@ Nobody asked. Two fresh readers went through the import of a file with products.
 
 ## Where it stands
 
-Nothing is begun.
+Nothing is begun. Point 1 is built before `v0.4.0`, as a fourth number, "prices that change" (recommended by Fable, owner
+decision 0009): until somebody can buy, a wrong price costs nothing. Point 2 is still to decide.
 
 ## Proof
 

@@ -2,7 +2,6 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../../src/fill-in.js'
 import { LANGUAGES } from '../../src/languages.js'
-import { CatalogueService } from '../../src/modules/catalogue/catalogue.service.js'
 import { plainProduct, startApp } from '../support/app.js'
 import { useDatabase } from '../support/database.js'
 
@@ -14,7 +13,6 @@ interface Listed {
   products: { id: string; texts: { name: string | null }[] }[]
 }
 
-// The collections join this test with slice 18 of plan 02.
 describe(
   'a product answers under each category and collection it was put in, and under the categories above',
   { tags: ['database'] },
@@ -42,8 +40,8 @@ describe(
     }
     /** What the shop lists in a category, the newest first. */
     const listed = async ({ address }: Category) => {
-      const list = await app.get(CatalogueService).shopCategory(address, 'fr', 'en', 1, 24, new Date())
-      return list!.products.map(({ name }) => name)
+      const answer = await app.inject(`/api/shop/categories/${address}?country=fr&language=en`)
+      return answer.json<{ products: { name: string }[] }>().products.map(({ name }) => name)
     }
 
     beforeAll(async () => {
@@ -70,6 +68,34 @@ describe(
       expect(await listed(women)).toEqual(['Shirt', 'Kaftan'])
       expect(await listed(girlsDresses)).toEqual(['Kaftan'])
       expect(await listed(girls)).toEqual(['Kaftan'])
+    })
+
+    it('is in each collection that staff put it in, beside its category, and in no other', async () => {
+      const makeCollection = async (name: string) => {
+        const texts = LANGUAGES.map((language) => ({ language, name: language === 'en' ? name : null }))
+        const payload = { texts }
+        return (await app.inject({ method: 'POST', url: '/api/admin/collections', payload })).json<Category>()
+      }
+      const names = async (list: string) => {
+        const answer = await app.inject(`/api/shop/${list}?country=fr&language=en`)
+        return answer.json<{ products: { name: string }[] }>().products.map(({ name }) => name)
+      }
+      const gifts = await make('Gifts')
+      const linen = await makeCollection('Summer linen')
+      const presents = await makeCollection('Gifts')
+      const party = await makeCollection('Party')
+
+      const { products } = (await app.inject('/api/admin/products')).json<Listed>()
+      const { id } = products.find(({ texts }) => texts.some((text) => text.name === 'Kaftan'))!
+      const url = `/api/admin/products/${id}`
+      const opened = (await app.inject(url)).json<object>()
+      const payload = { ...opened, categories: [gifts.id], collections: [linen.id, presents.id] }
+      expect((await app.inject({ method: 'PUT', url, payload })).statusCode).toBe(200)
+
+      expect(await names(`collections/${linen.address}`)).toEqual(['Kaftan'])
+      expect(await names(`collections/${presents.address}`)).toEqual(['Kaftan'])
+      expect(await names(`collections/${party.address}`)).toEqual([])
+      expect(await names(`categories/${gifts.address}`)).toEqual(['Kaftan'])
     })
   },
 )

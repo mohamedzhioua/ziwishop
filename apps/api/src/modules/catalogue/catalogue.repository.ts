@@ -8,6 +8,8 @@ type NewTexts = { language: Language; name: string | null }[]
 type ProductTexts = { language: Language; name: string | null; description: string | null }[]
 type Priced = ReturnType<PricingService['variantsWithPrice']>
 type Products = Database['client']['orm']['public']['Product']
+/** What a list of the shop is cut down to: one of these categories, this collection, what was first shown after this moment. */
+export type Only = { categoryIds?: string[]; collectionId?: string; firstShownAfter?: Date }
 
 /** The only code that reads or writes the tables of products, colours, sizes and variants. */
 @Injectable()
@@ -120,6 +122,15 @@ export class CatalogueRepository {
     await ProductInCategory.createAll([...new Set(categoryIds)].map((categoryId) => ({ productId, categoryId })))
   }
 
+  /** Puts the product into each of these collections, and takes it out of every other. */
+  async writeCollections(productId: string, collectionIds: string[], tx: Transaction) {
+    const { ProductInCollection } = tx.orm.public
+    await ProductInCollection.where({ productId }).deleteAll()
+    await ProductInCollection.createAll(
+      [...new Set(collectionIds)].map((collectionId) => ({ productId, collectionId })),
+    )
+  }
+
   /** Null: from now on it names none. */
   async nameSizeGuide(id: string, sizeGuideId: string | null, tx: Transaction) {
     await tx.orm.public.Product.where({ id }).updateFirst({ sizeGuideId })
@@ -176,7 +187,7 @@ export class CatalogueRepository {
     return (await tx.orm.public.Colour.where({ address }).select('id').first()) !== null
   }
 
-  /** One product with its texts, its colours with their variants, and its categories. Null: none has this id. */
+  /** One product with its texts, its colours with their variants, its categories and its collections. Null: none has this id. */
   async product(id: string, tx?: Transaction): Promise<StoredProduct | null> {
     return (await this.products([id], tx))[0] ?? null
   }
@@ -203,6 +214,7 @@ export class CatalogueRepository {
           .orderBy([(c) => c.place.asc(), (c) => c.id.asc()]),
       )
       .include('categories', (row) => row.select('categoryId').orderBy((row) => row.categoryId.asc()))
+      .include('collections', (row) => row.select('collectionId').orderBy((row) => row.collectionId.asc()))
       .all()
   }
 
@@ -237,8 +249,21 @@ export class CatalogueRepository {
    * One page of the products that the shop shows, and how many there are on all pages. The one that was first shown last comes
    * first. `priced` are the variants with a price in the currency that is asked for.
    */
-  async shopPage(priced: Priced, page: number, size: number, categoryIds?: string[]) {
-    const inShop = this.database.client.orm.public.Product.where({ isShown: true })
+  async shopPage(priced: Priced, page: number, size: number, only: Only) {
+    const newest = this.inShop(priced, only).orderBy([
+      (product) => product.firstShownAt.desc(),
+      (product) => product.id.desc(),
+    ])
+    return await this.cut(newest, page, size)
+  }
+
+  /** How many products are on all pages of that list together. */
+  async shopTotal(priced: Priced, only: Only): Promise<number> {
+    return await this.count(this.inShop(priced, only))
+  }
+
+  private inShop(priced: Priced, { categoryIds, collectionId, firstShownAfter }: Only) {
+    return this.database.client.orm.public.Product.where({ isShown: true })
       .where((product, { fns }) => {
         const own = this.sellable(priced).where((colour, fns) => fns.eq(colour.product_id, product.id))
         // `offset(0)` changes no answer, here and in `sellable`. With it PostgreSQL looks at one product after the other and
@@ -250,8 +275,12 @@ export class CatalogueRepository {
         (products) =>
           categoryIds && products.where(({ categories }) => categories.some((row) => row.categoryId.in(categoryIds))),
       )
-    const newest = inShop.orderBy([(product) => product.firstShownAt.desc(), (product) => product.id.desc()])
-    return await this.cut(newest, page, size)
+      .with(
+        (products) =>
+          collectionId &&
+          products.where(({ collections }) => collections.some((row) => row.collectionId.eq(collectionId))),
+      )
+      .with((products) => firstShownAfter && products.where((product) => product.firstShownAt.gt(firstShownAfter)))
   }
 
   /** The address of every colour that the shop shows, each once. `priced` as in `shopPage`. */
@@ -260,6 +289,42 @@ export class CatalogueRepository {
     const shown = product.select('id').where((product, fns) => fns.eq(product.is_shown, true))
     const inShop = this.sellable(priced).where((colour, fns) => fns.in(colour.product_id, shown))
     return (await this.database.client.query(inShop.build())).map(({ address }) => address!)
+  }
+
+  /** Which categories, or which of these, have a product in the shop right in them. `priced` as in `shopPage`. */
+  async filledCategories(priced: Priced, categoryIds?: string[]): Promise<Set<string>> {
+    const all = this.inCategories(priced).distinct()
+    const rows = categoryIds ? all.where((row, fns) => fns.in(row.category_id, categoryIds)) : all
+    return new Set((await this.database.client.query(rows.build())).map((row) => row.category_id))
+  }
+
+  /** Every product of the shop with each category that staff put it in. `priced` as in `shopPage`. */
+  async productsInCategories(priced: Priced): Promise<{ productId: string; categoryId: string }[]> {
+    const rows = this.inCategories(priced).select('product_id')
+    return (await this.database.client.query(rows.build())).map((row) => ({
+      productId: row.product_id,
+      categoryId: row.category_id,
+    }))
+  }
+
+  /** The collection of each product of the shop, once for each that it is in. `priced` as in `shopPage`. */
+  async collectionsOfProducts(priced: Priced): Promise<string[]> {
+    const { product, product_in_collection } = this.database.client.sql.public
+    const shown = product.select('id').where((product, fns) => fns.eq(product.is_shown, true))
+    const rows = product_in_collection.select('collection_id').where((row, fns) => {
+      const own = this.sellable(priced).where((colour, fns) => fns.eq(colour.product_id, row.product_id))
+      return fns.and(fns.in(row.product_id, shown), fns.exists(own.offset(0)))
+    })
+    return (await this.database.client.query(rows.build())).map((row) => row.collection_id)
+  }
+
+  private inCategories(priced: Priced) {
+    const { product, product_in_category } = this.database.client.sql.public
+    const shown = product.select('id').where((product, fns) => fns.eq(product.is_shown, true))
+    return product_in_category.select('category_id').where((row, fns) => {
+      const own = this.sellable(priced).where((colour, fns) => fns.eq(colour.product_id, row.product_id))
+      return fns.and(fns.in(row.product_id, shown), fns.exists(own.offset(0)))
+    })
   }
 
   /**
@@ -296,7 +361,7 @@ export class CatalogueRepository {
 
   /** First the ids of one page, then these products with all that belongs to them, in the same order. */
   private async cut(sorted: Products, page: number, size: number) {
-    const { total } = await sorted.aggregate((all) => ({ total: all.count() }))
+    const total = await this.count(sorted)
     // Prisma takes no larger number. A page that far away is empty in any case.
     const before = Math.min((page - 1) * size, Number.MAX_SAFE_INTEGER)
     const ids = (await sorted.select('id').offset(before).limit(size).all()).map(({ id }) => id)
@@ -305,6 +370,10 @@ export class CatalogueRepository {
       .where((product) => product.id.in(ids))
       .all()
     return { total, products: products.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)) }
+  }
+
+  private async count(products: Products): Promise<number> {
+    return (await products.aggregate((all) => ({ total: all.count() }))).total
   }
 
   /** The product that has a colour at this address, and all that belongs to it. */

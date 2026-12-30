@@ -26,7 +26,7 @@ export class ShopPicture {
   text!: string
 }
 
-interface Stored {
+export interface StoredPicture {
   id: string
   width: number
   height: number
@@ -34,7 +34,7 @@ interface Stored {
 }
 
 /** The pictures of a colour in one language. `names` stands in for a text that is missing there. */
-export const picturesIn = (language: Language, pictures: Stored[], names: string): ShopPicture[] =>
+export const picturesIn = (language: Language, pictures: StoredPicture[], names: string): ShopPicture[] =>
   pictures.map(({ id, width, height, texts }) => ({
     path: `/api/shop/pictures/${id}`,
     width,

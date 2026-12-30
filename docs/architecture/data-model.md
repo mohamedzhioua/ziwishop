@@ -3,8 +3,8 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today step 1, categories, pictures, stock, fabric and size guides are there.** One command fills in a product. **Step 2 to
-step 7** are those of [the roadmap](../../work/ROADMAP.md). **(proposed)** marks what the owner has not accepted yet.
+**Today step 1, categories, collections, pictures, stock, fabric, size guides and the bar are there.** A command fills in a
+product. **Step 3 to 7** are those of [the roadmap](../../work/ROADMAP.md). **(proposed)**: the owner has not accepted it.
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
 here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
@@ -21,8 +21,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
   language,** today English, and the admin marks what is missing. So that one must always be there
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). This is about the texts that staff
   write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
-- **What staff edit on a page of its own keeps a version.** It goes up with a save, and with a new place. A save with an older
-  one is refused ([0029](../adr/0029-refusals-and-two-who-save.md)). Products, categories, sizes and size guides have one.
+- **What staff edit on a page of its own keeps a version:** products, categories, collections, sizes, size guides, the bar.
+  It goes up with a save and a new place. An older one is refused ([0029](../adr/0029-refusals-and-two-who-save.md)).
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022).
@@ -61,17 +61,18 @@ a variant has a price and a stock number, never a product.
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------- |
 | Name and description, in three languages                                                      | Its name, in three languages                        | Its code (SKU)                            |
 | Fit (slim, regular or relaxed), fabric, care (a text in each language) and origin (a country) | Its address in the shop, the same in every language | Its size                                  |
-| The categories it is in; its collections (step 2)                                             | Its place among the colours of the product          | Its price in each currency                |
+| The categories and the collections it is in                                                   | Its place among the colours of the product          | Its price in each currency                |
 | Its size guide, or none                                                                       | Its pictures, in an order, each with a text         | Its stock and its low level at each place |
 | Whether it is shown now, and when it first was                                                | Height of the model and the size worn               | Whether it is for sale                    |
 
-**An address** belongs to one colour of a product and is made from the names of the product and the colour in the main language:
-lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as they are, each
-run of other signs one `-`, and `-2`, `-3` at its end when it is taken. A long name is cut between two words: the product's after
-at most 60 letters, the colour's after at most 30. An example: `merino-crew-neck-navy`. It is made once and stays when a name changes, so
-a link that somebody saved still works (0023). A colour that staff add has none until they show its product in the shop, so a
-first try such as "Test" leaves no trace. [The catalogue](../../apps/api/src/modules/catalogue/README.md) says more. A
-category gets one at its first save, with the names above it: `women-dresses`. So will a collection (step 2).
+**An address** belongs to one colour of a product and is made from the names of the product and the colour in the main
+language: lower case, accents of Latin, Greek and Cyrillic letters taken off, the letters and digits of any alphabet kept as
+they are, each run of other signs one `-`, and `-2`, `-3` at its end when it is taken. A long name is cut between two words:
+the product's after at most 60 letters, the colour's after at most 30. An example: `merino-crew-neck-navy`. It is made once
+and stays when a name changes, so a link that somebody saved still works (0023). A colour that staff add has none until they
+show its product in the shop, so a first try such as "Test" leaves no trace.
+[The catalogue](../../apps/api/src/modules/catalogue/README.md) says more. A category gets one at its first save, with the
+names above it: `women-dresses`. So does a collection, from its own name.
 
 **Sizes** come from one shared list, sorted from small to large, because the filter and the size guide need the same ones.
 
@@ -174,8 +175,8 @@ Names only, all from step 3 on. The page on orders and stock will say how they w
 - **A customer** is a buyer with an order, as staff see them (step 3). Plan 03 says whether that is a table or is read from the
   orders. Version 1 has **no accounts for buyers**.
 - **Names and addresses are kept** as long as the law on accounts asks ([the years](../open-questions.md), plan 03).
-- **The bar on top** is one row in `Bar`, with its text in each language in `BarText` (step 2, module `content`). The home
-  page, menus and simple pages (step 6) belong to the same module, and plan 06 names their tables.
+- **The bar on top** is one row in `Bar`, with its text for each country and language in `BarText` (module `content`). The
+  home page, menus and simple pages (step 6) belong to the same module, and plan 06 names their tables.
 
 ## 7. What the database itself refuses
 

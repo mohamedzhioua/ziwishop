@@ -123,7 +123,10 @@ describe(
         })
 
       const list = await ask('/api/shop/addresses')
-      assert.deepEqual([list.status, Object.keys(JSON.parse(list.body))], [200, ['colours']])
+      assert.deepEqual(
+        [list.status, Object.keys(JSON.parse(list.body))],
+        [200, ['colours', 'newPages', 'categories', 'collections']],
+      )
       // What the API says of a wrong question arrives as it is.
       const wrong = await ask('/api/shop/products/x?country=de&language=en')
       assert.deepEqual([wrong.status, JSON.parse(wrong.body).type], [400, '/problems/wrong-value'])
@@ -156,7 +159,13 @@ describe(
     })
 
     test('a colour whose last picture was taken away has no page and is not in the list of pages', async () => {
-      const list = async () => await (await fetch(`${shop.origin}/sitemap.xml`)).text()
+      /** The list of pages, with each further list that it names. */
+      const list = async () => {
+        const read = async (address) => await (await fetch(address)).text()
+        const first = await read(`${shop.origin}/sitemap.xml`)
+        const more = [...first.matchAll(/<loc>([^<]*\.xml)<\/loc>/g)].map(([, address]) => read(address))
+        return [first, ...(await Promise.all(more))].join('')
+      }
       const address = encodeURI(white)
       assert.ok((await list()).includes(address))
       const { status } = await fetch(`${api.origin}/api/admin/pictures/${ofWhite[0][0]}`, { method: 'DELETE' })
@@ -164,7 +173,9 @@ describe(
 
       // A page of the French country in English: nobody has opened it before.
       assert.equal((await fetch(`${shop.origin}/fr/en${address}`)).status, 404)
-      assert.ok(!(await list()).includes(address))
+      const after = await list()
+      assert.ok(!after.includes(address))
+      assert.ok(after.includes(navy)) // so it is a list, and no page that says "error"
     })
 
     /** Opens a colour on such a screen: the width of each picture on the page, and the file that the browser took for it. */

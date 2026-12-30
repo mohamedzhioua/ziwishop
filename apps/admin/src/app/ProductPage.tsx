@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { wrongFields } from '../lib/wrongFields'
 import { categoriesQuery } from './categoriesQuery'
+import { collectionsQuery } from './collectionsQuery'
 import { factsQuery } from './factsQuery'
 import { Form } from './Form'
 import { FormPage } from './FormPage'
@@ -12,6 +13,7 @@ import { languages, type Language } from './languages'
 import { LowLevels } from './LowLevels'
 import { Name } from './Name'
 import { ProductCategories } from './ProductCategories'
+import { ProductCollections } from './ProductCollections'
 import { ProductColours } from './ProductColours'
 import { ProductFacts } from './ProductFacts'
 import { ProductInShop } from './ProductInShop'
@@ -34,6 +36,7 @@ export function ProductPage({ id }: { id: string }) {
   const asked = useQuery(productQuery(id))
   const sizes = useQuery(sizesQuery)
   const categories = useQuery(categoriesQuery)
+  const collections = useQuery(collectionsQuery)
   const choices = useQuery(factsQuery)
   const guides = useQuery(sizeGuidesQuery)
   const product = asked.data
@@ -46,12 +49,12 @@ export function ProductPage({ id }: { id: string }) {
     <>
       <FormPage
         title={product ? <Name {...product} /> : t('Product.title')}
-        asked={[asked, sizes, categories, choices, guides]}
+        asked={[asked, sizes, categories, collections, choices, guides]}
         queryKey={productQuery(id).queryKey}
         failed={t('Page.failed')}
       >
         {(openAgain) => {
-          if (!product || !sizes.data || !categories.data || !choices.data || !guides.data) return
+          if (!product || !sizes.data || !categories.data || !collections.data || !choices.data || !guides.data) return
           const { id, version, texts, colours, facts, sizeGuideId, stock, mainLanguage, currencies } = product
           return (
             <>
@@ -62,7 +65,16 @@ export function ProductPage({ id }: { id: string }) {
               )}
               <Form
                 // Only what a save sends. Whether it is in the shop, and its pieces, can change while somebody types.
-                stored={{ id, version, texts, colours, categories: product.categories, facts, sizeGuideId }}
+                stored={{
+                  id,
+                  version,
+                  texts,
+                  colours,
+                  categories: product.categories,
+                  collections: product.collections,
+                  facts,
+                  sizeGuideId,
+                }}
                 saving={productSave}
                 withNow={withPicturesOfNow}
                 onDiscard={openAgain}
@@ -73,6 +85,7 @@ export function ProductPage({ id }: { id: string }) {
                     <div>
                       <ProductTexts {...form} mainLanguage={mainLanguage} />
                       <ProductCategories {...form} list={categories.data} />
+                      <ProductCollections {...form} list={collections.data} />
                       <ProductColours
                         {...form}
                         mainLanguage={mainLanguage}
@@ -92,12 +105,18 @@ export function ProductPage({ id }: { id: string }) {
       </FormPage>
       <PicturesOnTheWay productId={id} />
       {/* Not before the form above is there, or it would push them away from whoever came for them. */}
-      {known && known.stock.length > 0 && sizes.data && categories.data && choices.data && guides.data && (
-        <>
-          <ProductStock product={known} sizes={sizes.data.sizes} />
-          <LowLevels product={known} sizes={sizes.data.sizes} />
-        </>
-      )}
+      {known &&
+        known.stock.length > 0 &&
+        sizes.data &&
+        categories.data &&
+        collections.data &&
+        choices.data &&
+        guides.data && (
+          <>
+            <ProductStock product={known} sizes={sizes.data.sizes} />
+            <LowLevels product={known} sizes={sizes.data.sizes} />
+          </>
+        )}
     </>
   )
 }
@@ -107,6 +126,7 @@ const newProduct: SentProduct = {
   texts: (Object.keys(languages) as Language[]).map((language) => ({ language, name: null, description: null })),
   colours: [],
   categories: [],
+  collections: [],
   sizeGuideId: null,
 }
 

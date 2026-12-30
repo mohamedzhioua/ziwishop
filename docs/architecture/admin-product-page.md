@@ -10,7 +10,8 @@ of one thing: [how the admin is built](admin-design.md), part 5, says it. This p
   the other. What a page sends goes out one after the other. A link at the top leads to it, because on a phone the first
   form is long.
 - **On the page of a product** the categories that it is in stand above the tree. In the tree each person is a fold, so 40
-  categories do not fill a phone. One that is not there any more stands apart with its reason until it is unticked.
+  categories do not fill a phone. The collections stand under it as one plain list. One that is not there any more stands
+  apart with its reason until it is unticked.
 
 ## 2. Stock and low levels
 

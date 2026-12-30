@@ -28,6 +28,7 @@ const kaftan: AdminProduct = {
   texts: names({ en: 'Kaftan' }).map((text) => ({ ...text, description: null })),
   colours: [],
   categories: [],
+  collections: [],
   facts: { fit: null, fabric: [], lining: [], care: [], origin: null },
   sizeGuideId: null,
   stock: [],
@@ -43,6 +44,7 @@ beforeEach(() => {
     const { pathname } = new URL(request.url)
     if (pathname === '/api/admin/sizes') return answer({ sizes: [] } satisfies SizeList)
     if (pathname === '/api/admin/categories') return answer({ categories: [], mainLanguage: 'en' })
+    if (pathname === '/api/admin/collections') return answer({ collections: [], mainLanguage: 'en' })
     if (pathname === '/api/admin/facts') return answer({ fibres: [], countries: [] })
     if (pathname !== '/api/admin/size-guides') return read()
     return answer({ sizeGuides: [trousers, knitwear], mainLanguage: 'en' } satisfies SizeGuideList)

@@ -29,7 +29,8 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
   ([problem codes](../reference/problem-codes.md)).
 - The names and texts of products are not in these files. They come from the database, once per language (D23).
 - The names of the fibres and of the countries that a piece can come from are not there either. The API sends them:
-  `fibres.ts` and `origins.ts` in its module `catalogue`. Browsers do not all have the same names of countries.
+  `fibres.ts` and `origins.ts` in its module `catalogue`. Browsers do not all have the same names of countries. The three
+  countries that the shop sells in have their names in the admin's file, `Country`.
 - A share is written as Zara writes it in Arabic (Tunisia and the Emirates, seen on 2026-12-28): `80% صوف`, the digits 0 to
   9, the sign `%` behind them, then the fibre.
 
@@ -47,7 +48,7 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
 | ------- | ---------- | --------- | -------------------------------------------------------------------------------------------------------- |
 | Bag     | Panier     | الحقيبة   | Ounass and Mango say it in Arabic (seen on 2026-12-25)                                                   |
 | Sale    | Promotions | التخفيضات | Level Shoes says it in Arabic. In France "Soldes" is kept by law for set weeks (Code de commerce L310-3) |
-| New     | Nouveautés | وصل حديثًا | Close to what Etoile La Boutique says                                                                    |
+| New     | Nouveautés | وصل حديثًا | Close to what Etoile La Boutique says. On the card of one product: `Nouveauté`, `جديد`                   |
 
 The person in the pictures is `العارض/ة`, for a man and for a woman, as Zara writes it (seen on 2026-12-28). The sentence
 beside it has no verb, because an Arabic verb would say which of the two it is.

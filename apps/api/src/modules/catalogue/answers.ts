@@ -1,4 +1,5 @@
 import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
+import { PAGE_SIZE } from '../../check-values.js'
 import { COUNTRIES, type Country } from '../../countries.js'
 import { CURRENCIES, type Currency } from '../../currencies.js'
 import { LANGUAGES, type Language } from '../../languages.js'
@@ -16,6 +17,10 @@ export type ProductState = (typeof PRODUCT_STATES)[number]
 /** What a colour needs before the shop can show it. */
 const COLOUR_NEEDS = ['size-for-sale', 'picture'] as const
 export type ColourNeed = (typeof COLOUR_NEEDS)[number]
+
+/** What the card of a product may say of it. One at most, and only when it is true. */
+const PRODUCT_LABELS = ['sold-out', 'new'] as const
+export type ProductLabel = (typeof PRODUCT_LABELS)[number]
 
 const nullable = { type: String, nullable: true } as const
 const language = { enum: LANGUAGES, enumName: 'Language' } as const
@@ -148,6 +153,18 @@ export class ShopListedProduct {
   @ApiProperty({ type: String, example: 'Merino crew-neck' })
   name!: string
 
+  @ApiProperty({
+    enum: PRODUCT_LABELS,
+    enumName: 'ProductLabel',
+    nullable: true,
+    description:
+      '`sold-out`: no size of any colour below can be bought now. `new`: it is in the list of what is new. Null: neither.',
+  })
+  label!: ProductLabel | null
+
+  @ApiProperty({ type: ShopPicture, description: 'The first one of the first colour below.' })
+  picture!: ShopPicture
+
   @ApiProperty({ type: [PricedColour] })
   colours!: PricedColour[]
 }
@@ -168,9 +185,46 @@ export class SoldColour {
   countries!: Country[]
 }
 
+export class CountryList {
+  @ApiProperty({ enum: Object.keys(COUNTRIES) })
+  country!: Country
+
+  @ApiProperty({
+    type: 'integer',
+    example: 2,
+    description: `How many pages it has there, of ${PAGE_SIZE} products each.`,
+  })
+  pages!: number
+}
+
+export class SoldCategory {
+  @ApiProperty({ type: String, example: 'women-dresses' })
+  address!: string
+
+  @ApiProperty({ type: [CountryList], description: 'The countries where it has something to show.' })
+  lists!: CountryList[]
+}
+
+export class SoldCollection extends SoldCategory {}
+
 export class ShopAddresses {
   @ApiProperty({ type: [SoldColour], description: 'Every colour that a country sells, each once.' })
   colours!: SoldColour[]
+
+  @ApiProperty({
+    type: [CountryList],
+    description: 'The pages of what is new. A country without anything new is not here.',
+  })
+  newPages!: CountryList[]
+
+  @ApiProperty({ type: [SoldCategory], description: 'Every category that shows a product in a country, each once.' })
+  categories!: SoldCategory[]
+
+  @ApiProperty({
+    type: [SoldCollection],
+    description: 'Every collection that shows a product in a country, each once.',
+  })
+  collections!: SoldCollection[]
 }
 
 // ---- The admin: all three languages ----
@@ -329,6 +383,9 @@ export class AdminProduct {
   })
   categories!: string[]
 
+  @ApiProperty({ type: [String], format: 'uuid', description: 'The ids of the collections that staff put it in.' })
+  collections!: string[]
+
   @ApiProperty({
     type: [StockLine],
     description: 'The pieces of each variant above. They change with a route of their own, never with a save.',
@@ -403,6 +460,34 @@ export class CategoryList {
     description: 'In the order of the menu, each right after the one that it stands under.',
   })
   categories!: Category[]
+
+  @ApiProperty({ ...language, description: 'The language in which each name must always be there.' })
+  mainLanguage!: Language
+}
+
+export class CollectionText extends ColourText {}
+
+export class Collection {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id!: string
+
+  @ApiProperty({
+    type: 'integer',
+    example: 1,
+    description: 'Goes up when a save changes it or its place. A save sends back the one it opened.',
+  })
+  version!: number
+
+  @ApiProperty({ type: String, example: 'summer-linen', description: 'Made once. It stays when a name changes.' })
+  address!: string
+
+  @ApiProperty({ type: [CollectionText], description: 'One for each language, also where the text is missing.' })
+  texts!: CollectionText[]
+}
+
+export class CollectionList {
+  @ApiProperty({ type: [Collection], description: 'In the order of staff.' })
+  collections!: Collection[]
 
   @ApiProperty({ ...language, description: 'The language in which each name must always be there.' })
   mainLanguage!: Language

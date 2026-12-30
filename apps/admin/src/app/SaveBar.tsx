@@ -42,7 +42,7 @@ export function SaveBar({ save: { status, error }, typed, isNew, isAction, onDis
   }, [status])
 
   return (
-    <div className={`sticky bottom-0 mt-4 ${typed ? 'border-t border-line bg-page py-3' : ''}`}>
+    <div className={`sticky bottom-0 mt-4 bg-page ${typed ? 'border-t border-line py-3' : ''}`}>
       <p ref={line} role="status" tabIndex={-1} className={status === 'error' ? 'text-problem' : 'text-ink-soft'}>
         {status === 'pending' && t('saving')}
         {status === 'success' && !typed && t('saved')}

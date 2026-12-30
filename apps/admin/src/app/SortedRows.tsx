@@ -3,7 +3,7 @@ import { useTranslations } from 'use-intl'
 
 interface Props<Row> {
   /** Which texts name the buttons. */
-  texts: 'Sizes' | 'Colours' | 'Categories' | 'Measures' | 'Pictures'
+  texts: 'Sizes' | 'Colours' | 'Categories' | 'Collections' | 'Measures' | 'Pictures'
   /** What the ids of the buttons begin with. Rows that stand on one page more than once need one each. */
   id?: string
   rows: Row[]

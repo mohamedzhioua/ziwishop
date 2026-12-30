@@ -1,5 +1,5 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { CatalogueService } from '../src/modules/catalogue/catalogue.service.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
@@ -104,10 +104,14 @@ describe('the products of the shop', { tags: ['database'] }, () => {
       products: [
         {
           name: 'Kaftan قفطان',
+          label: 'sold-out',
+          picture: { path: aPath, width: 800, height: 1000, text: 'Kaftan قفطان – Navy' },
           colours: [{ address: 'kaftan-قفطان-navy', name: 'Navy', lowestPrice: eur(5900), samePrice: true }],
         },
         {
           name: 'Pull en mérinos',
+          label: 'sold-out',
+          picture: { path: aPath, width: 800, height: 1000, text: 'Pull en mérinos – Marine' },
           colours: [
             { address: 'merino-crew-neck-navy', name: 'Marine', lowestPrice: eur(5900), samePrice: false },
             { address: 'merino-crew-neck-sand', name: 'Sand', lowestPrice: eur(5500), samePrice: true },
@@ -115,7 +119,13 @@ describe('the products of the shop', { tags: ['database'] }, () => {
         },
       ],
       mainLanguage: 'en',
-      inMainLanguage: ['/products/0/name', '/products/0/colours/0/name', '/products/1/colours/1/name'],
+      // The names stand in for the text of a picture. One of them is in French at the second product.
+      inMainLanguage: [
+        '/products/0/name',
+        '/products/0/colours/0/name',
+        '/products/0/picture/text',
+        '/products/1/colours/1/name',
+      ],
     })
   })
 
@@ -429,28 +439,56 @@ describe('a list with many products', { tags: ['database'] }, () => {
     // The products of every second round. The category stands under another one, and the products are in both.
     await database.pool.query(
       `WITH above AS (INSERT INTO category (address, place) VALUES ('women', 1) RETURNING id),
-            below AS (INSERT INTO category (address, place, parent_id) SELECT 'women-shirts', 1, id FROM above RETURNING id)
+            below AS (INSERT INTO category (address, place, parent_id) SELECT 'women-shirts', 1, id FROM above RETURNING id),
+            names AS (INSERT INTO category_text (category_id, language, name)
+              SELECT id, 'en', 'Women' FROM (TABLE above UNION ALL TABLE below) category)
        INSERT INTO product_in_category (product_id, category_id)
          SELECT product_id, category.id FROM product_text, (TABLE above UNION ALL TABLE below) category
          WHERE substring(name FROM '[0-9]+')::int / ${WAYS.length} % 2 = 0`,
     )
-    const inIt = soldIn('fr').filter((name) => Math.floor(Number(name.split(' ')[1]) / WAYS.length) % 2 === 0)
-    const page = async (page: number) => {
-      const list = await app.get(CatalogueService).shopCategory('women', 'fr', 'en', page, 24, new Date())
-      return { total: list!.total, names: list!.products.map(({ name }) => name) }
-    }
+    const inIt = (country: string) =>
+      soldIn(country).filter((name) => Math.floor(Number(name.split(' ')[1]) / WAYS.length) % 2 === 0)
+    const path = '/api/shop/categories/women?country=fr&language=en&'
+    const { totals, pages } = await pagesOf(path, ({ name }: { name: string }) => name)
 
-    expect(await page(1)).toEqual({ total: inIt.length, names: inIt.slice(0, 24) })
-    expect(await page(2)).toEqual({ total: inIt.length, names: inIt.slice(24, 48) })
-    expect(inIt.length).toBeGreaterThan(24)
+    expect(totals).toEqual([inIt('fr').length])
+    expect(pages).toEqual(pages.map((_, at) => inIt('fr').slice(at * 24, (at + 1) * 24)))
+    expect(pages.flat()).toEqual(inIt('fr'))
+    expect(pages.length).toBeGreaterThan(1)
+    // The list for search engines names as many pages as there are, for a product that is in both once.
+    const { categories } = (await app.inject('/api/shop/addresses')).json<{ categories: object[] }>()
+    const lists = ALL.map((country) => ({ country, pages: Math.ceil(inIt(country).length / 24) }))
+    expect(categories).toEqual(['women', 'women-shirts'].map((address) => ({ address, lists })))
+  })
+
+  it('cuts a collection in the same way', async () => {
+    // The products of every third round.
+    await database.pool.query(
+      `WITH one AS (INSERT INTO collection (address, place) VALUES ('gifts', 1) RETURNING id),
+            names AS (INSERT INTO collection_text (collection_id, language, name) SELECT id, 'en', 'Gifts' FROM one)
+       INSERT INTO product_in_collection (product_id, collection_id)
+         SELECT product_id, one.id FROM product_text, one
+         WHERE substring(name FROM '[0-9]+')::int / ${WAYS.length} % 3 = 0`,
+    )
+    const inIt = (country: string) =>
+      soldIn(country).filter((name) => Math.floor(Number(name.split(' ')[1]) / WAYS.length) % 3 === 0)
+    const path = '/api/shop/collections/gifts?country=fr&language=en&'
+    const { totals, pages } = await pagesOf(path, ({ name }: { name: string }) => name)
+
+    expect(totals).toEqual([inIt('fr').length])
+    expect(pages).toEqual(pages.map((_, at) => inIt('fr').slice(at * 24, (at + 1) * 24)))
+    expect(pages.flat()).toEqual(inIt('fr'))
+    expect(pages.length).toBeGreaterThan(1)
+    const { collections } = (await app.inject('/api/shop/addresses')).json<{ collections: object[] }>()
+    const lists = ALL.map((country) => ({ country, pages: Math.ceil(inIt(country).length / 24) }))
+    expect(collections).toEqual([{ address: 'gifts', lists }])
   })
 
   it('names every colour of the shop once at /api/shop/addresses, with the countries that sell it, and no other', async () => {
     const answer = await app.inject('/api/shop/addresses')
 
     expect(answer.statusCode).toBe(200)
-    const { colours, ...rest } = answer.json<{ colours: { address: string; countries: string[] }[] }>()
-    expect(rest).toEqual({})
+    const { colours } = answer.json<{ colours: { address: string; countries: string[] }[] }>()
     const wanted = products.flatMap(({ colours }) =>
       colours.filter(({ sold }) => sold.length > 0).map(({ address, sold }) => ({ address, countries: sold })),
     )
@@ -458,6 +496,21 @@ describe('a list with many products', { tags: ['database'] }, () => {
       a.address! < b.address! ? -1 : 1
     expect(colours.toSorted(byAddress)).toEqual(wanted.toSorted(byAddress))
     expect(colours.length).toBeGreaterThan(100)
+  })
+
+  it('goes through the shop once for all who ask for the addresses at the same time, and again for the next', async () => {
+    const reads = vi.spyOn(app.get(CatalogueService), 'shopAddresses')
+    const ask = () => app.inject('/api/shop/addresses')
+    const answers = await Promise.all(Array.from({ length: 9 }, ask))
+    expect(reads).toHaveBeenCalledTimes(1)
+    expect(new Set(answers.map(({ statusCode, body }) => `${statusCode} ${body}`)).size).toBe(1)
+
+    // One that fails is told to those who wait for it, and to nobody after them.
+    reads.mockRejectedValueOnce(new Error('The connection broke.'))
+    expect((await ask()).statusCode).toBe(500)
+    expect((await ask()).body).toBe(answers[0]!.body)
+    expect(reads).toHaveBeenCalledTimes(3)
+    reads.mockRestore()
   })
 
   it('says the same on the page of each colour as in the lists', async () => {

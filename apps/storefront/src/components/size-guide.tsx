@@ -1,13 +1,13 @@
 import type { ShopSizeGuide } from '@ziwishop/api-client'
 import { getFormatter, getTranslations } from 'next-intl/server'
-import type { ReactNode } from 'react'
 
 import { centimetresText } from '@/lib/centimetres'
 
+import type { Said } from './texts-of'
+
 interface Props {
   guide: ShopSizeGuide
-  /** A text of the product, marked with its language where it came in the main one. `path` says which text it is. */
-  said: (path: string, text: string) => ReactNode
+  said: Said
 }
 
 const cell = 'border-b border-line py-2.5 pe-5 text-start font-normal'

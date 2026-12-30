@@ -77,7 +77,7 @@ S22 comes in three parts: the list of pages with step 1, the facts of each produ
 | B1  | Bag with size, colour, quantity, full cost                                                                             | Macy's                       | 3    |
 | B2  | Buy without an account                                                                                                 | Macy's and seven help pages  | 3    |
 | B3  | Card, PayPal, Apple Pay, Google Pay                                                                                    | H&M, Colorful Standard       | 4    |
-| B4  | Home delivery and pick-up point                                                                                        | 5 of 5                       | 3    |
+| B4  | Home delivery first, and pick-up points later (owner decision 0009)                                                    | 5 of 5                       | 3    |
 | B5  | Free delivery above an amount                                                                                          | 10 of 11                     | 3    |
 | B6  | Discount code                                                                                                          | Macy's                       | 6    |
 | B7  | 10% for the first e-mail sign-up                                                                                       | 6 of 9                       | 6    |

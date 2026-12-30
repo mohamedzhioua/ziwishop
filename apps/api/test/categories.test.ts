@@ -3,7 +3,6 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { LANGUAGES, type Language } from '../src/languages.js'
-import { CatalogueService } from '../src/modules/catalogue/catalogue.service.js'
 import { plainProduct, priceList, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring } from './support/meeting.js'
@@ -430,8 +429,12 @@ describe('the categories', { tags: ['database'] }, () => {
   })
 
   describe('and what the shop lists in them', () => {
-    const listed = (address: string, page = 1, size = 24) =>
-      app.get(CatalogueService).shopCategory(address, 'fr', 'en', page, size, new Date())
+    /** Null: no category has this address. */
+    const listed = async (address: string, page = 1, size = 24) => {
+      const asked = `${encodeURIComponent(address)}?country=fr&language=en&page=${page}&size=${size}`
+      const answer = await app.inject(`/api/shop/categories/${asked}`)
+      return answer.statusCode === 404 ? null : answer.json<{ products: object[] }>()
+    }
 
     beforeAll(async () => {
       await pool.query('TRUNCATE product CASCADE')

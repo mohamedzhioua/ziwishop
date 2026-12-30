@@ -8,6 +8,7 @@
   },
   "Header": {
     "menu": "Main menu",
+    "all": "See all",
     "search": "Search",
     "bag": "Bag ({count})"
   },
@@ -51,6 +52,23 @@
     "regular": "Regular fit",
     "relaxed": "Relaxed fit"
   },
+  "List": {
+    "way": "You are here",
+    "groups": "Smaller groups",
+    "colours": "{count, plural, one {# colour} other {# colours}}",
+    "empty": "There is nothing here yet.",
+    "toNew": "See what is new",
+    "pages": "Pages",
+    "page": "Page {page}",
+    "previous": "Previous",
+    "next": "Next",
+    "titleOfPage": "{title} – page {page}"
+  },
+  "New": {
+    "title": "New",
+    "label": "New",
+    "empty": "Nothing is new at the moment."
+  },
   "Unavailable": {
     "title": "Page not available",
     "heading": "We cannot show this page right now",
@@ -59,12 +77,6 @@
     "trying": "Trying again…"
   },
   "Sample": {
-    "announcement": "Delivery in 2 to 4 working days. 30 days to return.",
-    "menu": {
-      "new": "New",
-      "collection": "Collection",
-      "sale": "Sale"
-    },
     "hero": {
       "title": "Winter coats",
       "line": "Long wool shapes for cold, open days.",

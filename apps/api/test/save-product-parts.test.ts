@@ -22,6 +22,7 @@ interface Product {
     model: { height: number; sizeId: string } | null
   }[]
   categories: string[]
+  collections: string[]
   facts: {
     fit: string | null
     fabric: { fibre: string; percent: number }[]
@@ -46,7 +47,7 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
   /** A coat with everything that a product can have. */
   let id: string
   /** What the cases below put in place of what is there. */
-  let other: { size: string; guide: string; categories: string[] }
+  let other: { size: string; guide: string; categories: string[]; collections: string[] }
 
   /** The pieces come in the order of the colours. Here they stand in one of their own, so a case need not turn them too. */
   const productIn = (answer: { json: <T>() => T }): Product => {
@@ -87,6 +88,7 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
     const [small, medium] = ['S', 'M'].map((asked) => sizes.find(({ name }) => name === asked)!.id)
     const guide = (name: string) => make('size-guides', { texts: inEachLanguage(name), measures: [] })
     const category = (name: string) => make('categories', { parentId: null, texts: inEachLanguage(name) })
+    const collection = (name: string) => make('collections', { texts: inEachLanguage(name) })
 
     const product = await read()
     const [navy, sand] = product.colours
@@ -106,8 +108,15 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
       origin: 'PT',
     }
     const categories = [await category('Coats'), await category('Gifts')]
-    await kept({ ...product, colours: [navy!, sand!], facts, categories, sizeGuideId: await guide('Outerwear') })
-    other = { size: medium!, guide: await guide('Knitwear'), categories: [await category('New here')] }
+    const collections = [await collection('For the rain'), await collection('Winter')]
+    const sizeGuideId = await guide('Outerwear')
+    await kept({ ...product, colours: [navy!, sand!], facts, categories, collections, sizeGuideId })
+    other = {
+      size: medium!,
+      guide: await guide('Knitwear'),
+      categories: [await category('New here')],
+      collections: [await collection('For the snow')],
+    }
   })
   afterAll(() => app.close())
 
@@ -132,6 +141,9 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
     ['as many categories, but one is another', (product) => (product.categories[1] = other.categories[0]!)],
     ['one category more', ({ categories }) => categories.push(other.categories[0]!)],
     ['no category any more', (product) => (product.categories = [])],
+    ['as many collections, but one is another', (product) => (product.collections[1] = other.collections[0]!)],
+    ['one collection more', ({ collections }) => collections.push(other.collections[0]!)],
+    ['no collection any more', (product) => (product.collections = [])],
     ['the fit', ({ facts }) => (facts.fit = 'relaxed')],
     ['the shares of the fabric', ({ facts }) => ([facts.fabric[0]!.percent, facts.fabric[1]!.percent] = [70, 30])],
     ['no lining any more', ({ facts }) => (facts.lining = [])],
@@ -152,10 +164,11 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
     expect(await kept({ ...before, version: before.version + 1 })).toEqual({ ...before, version: before.version + 2 })
   })
 
-  it('raises only the version when nothing is new, in whatever order the sizes and the categories come', async () => {
+  it('raises only the version when nothing is new, in whatever order the sizes and what it is in come', async () => {
     const before = await read()
     const colours = before.colours.map((colour) => ({ ...colour, variants: colour.variants.toReversed() }))
-    const answer = await kept({ ...before, colours, categories: before.categories.toReversed() })
+    const [categories, collections] = [before.categories.toReversed(), before.collections.toReversed()]
+    const answer = await kept({ ...before, colours, categories, collections })
     expect(answer).toEqual({ ...before, version: before.version + 1 })
   })
 
@@ -171,6 +184,28 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
 
     expect(await kept(sent)).toEqual({ ...sent, version: sent.version + 1 })
     expect(await read()).toEqual({ ...sent, version: sent.version + 1 })
+  })
+
+  it('leaves the collections as they are when a file brings a new price: it has no column for them', async () => {
+    const before = await read()
+    expect(before.collections).toHaveLength(2)
+    const bringIn = async (path: string) => {
+      const answer = await app.inject({
+        method: 'POST',
+        url: `/api/admin/products/${path}`,
+        headers: { 'content-type': 'text/csv' },
+        payload: `code,price_EUR\r\n${before.colours[0]!.variants[0]!.code},61.00\r\n`,
+      })
+      expect(answer.statusCode, answer.body).toBe(200)
+      return answer.json<{ seen: string; wrong: object[] }>()
+    }
+    const { seen, wrong } = await bringIn('file/look')
+    expect(wrong).toEqual([])
+    await bringIn(`file?seen=${seen}`)
+
+    const after = structuredClone(before)
+    after.colours[0]!.variants[0]!.prices.find(({ currency }) => currency === 'EUR')!.amount = 6100
+    expect(await read()).toEqual({ ...after, version: before.version + 1 })
   })
 
   it('keeps the first of two saves that meet, and the second does not put back what it had opened', async () => {

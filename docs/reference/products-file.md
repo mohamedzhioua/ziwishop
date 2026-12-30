@@ -35,7 +35,8 @@ there `colour` is empty too. Such a row names no variant, only its product and i
 
 ## The rules of the file
 
-- **Not in it:** the pictures, the size guide, the place of a colour, the addresses of the colours.
+- **Not in it:** the collections, the pictures, the size guide, the place of a colour, the addresses of the colours. An import
+  leaves them as they are.
 - **The separator and the decimals** are those that a spreadsheet expects, and that hangs on the region of its computer.
   We do not know it, so the language of the admin stands for it: `,` and a point in English, `;` and a comma in French and
   Arabic.

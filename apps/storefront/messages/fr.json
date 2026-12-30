@@ -8,6 +8,7 @@
   },
   "Header": {
     "menu": "Menu principal",
+    "all": "Tout voir",
     "search": "Rechercher",
     "bag": "Panier ({count})"
   },
@@ -51,6 +52,23 @@
     "regular": "Coupe droite",
     "relaxed": "Coupe ample"
   },
+  "List": {
+    "way": "Vous êtes ici",
+    "groups": "Sous-catégories",
+    "colours": "{count, plural, one {# couleur} many {# de couleurs} other {# couleurs}}",
+    "empty": "Il n’y a encore rien ici.",
+    "toNew": "Voir les nouveautés",
+    "pages": "Pages",
+    "page": "Page {page}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "titleOfPage": "{title} – page {page}"
+  },
+  "New": {
+    "title": "Nouveautés",
+    "label": "Nouveauté",
+    "empty": "Il n’y a pas de nouveautés pour le moment."
+  },
   "Unavailable": {
     "title": "Page indisponible",
     "heading": "Cette page est indisponible pour le moment",
@@ -59,12 +77,6 @@
     "trying": "Nouvelle tentative…"
   },
   "Sample": {
-    "announcement": "Livraison en 2 à 4 jours ouvrés. 30 jours pour les retours.",
-    "menu": {
-      "new": "Nouveautés",
-      "collection": "Collection",
-      "sale": "Promotions"
-    },
     "hero": {
       "title": "Manteaux d’hiver",
       "line": "De longues coupes en laine pour les jours froids, au grand air.",
