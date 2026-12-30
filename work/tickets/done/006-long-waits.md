@@ -28,7 +28,7 @@ Points 3 and 4 were smaller. They are now [ticket 008](../backlog/008-what-a-fil
 
 ## Where it stands
 
-Both points are built, and wait for the check of the whole repository.
+Done. A fresh reader went through it, and repairs followed.
 
 - A save that waits 4 seconds for another is given up, keeps nothing and is not done again: 503, `/problems/being-saved`. The
   admin says it in three languages, and what was typed stays.
@@ -42,8 +42,8 @@ Both points are built, and wait for the check of the whole repository.
 
 ## Proof
 
-`pnpm --filter @ziwishop/api exec vitest run` on 2026-12-30: `Tests  644 passed (644)`. The proof of this ticket is
-`test/long-waits.test.ts`. `pnpm verify` has not run yet.
+Every check of `pnpm verify` on `3b27ede`, 2026-12-30: green. API `Tests  644 passed (644)`, admin `Tests  811 passed (811)`,
+shop front `pass 97`, `fail 0`. The proof of this ticket is `test/long-waits.test.ts`.
 
 Measured with ten saves of one product that is held: before, the shop answered 500 after 5 seconds. Now it answers in 64 to 172
 milliseconds, and each save is told after 4.1 seconds.

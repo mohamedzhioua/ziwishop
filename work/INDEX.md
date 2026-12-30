@@ -13,7 +13,6 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 ## Being built
 
 - Plan [02: Products and stock](plans/active/02-products-and-stock.md)
-- Ticket [006: Nobody waits without a limit, and the shop always gets an answer](tickets/in-progress/006-long-waits.md)
 
 ## Not started
 
@@ -31,6 +30,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 - Plan [11: One structure, the missing pages, and releases](plans/done/11-structure-and-releases.md)
 - Ticket [001: Files the safety guard did not let the agents write](tickets/done/001-guarded-files.md)
 - Ticket [004: one word from the owner, and the work goes on](tickets/done/004-build-next.md)
+- Ticket [006: Nobody waits without a limit, and the shop always gets an answer](tickets/done/006-long-waits.md)
 
 ## Needs
 
