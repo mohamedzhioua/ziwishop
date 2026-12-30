@@ -1,0 +1,127 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { CountrySettings } from '@ziwishop/api-client'
+import { useState } from 'react'
+import { useFormatter, useTranslations } from 'use-intl'
+import { CostField } from './CostField'
+import { Form, type FormFields } from './Form'
+import { FormPage } from './FormPage'
+import { NumberField } from './NumberField'
+import { settingsQuery, settingsSave, typedRule, type TypedCost, type TypedRule } from './settingsQuery'
+
+/** What each country asks for a delivery and a return. Each one is a form of its own, with a save of its own. */
+export function SettingsPage() {
+  const t = useTranslations()
+  const settings = useQuery(settingsQuery)
+
+  return (
+    <FormPage
+      back={null}
+      title={t('Menu.settings')}
+      about={t('Settings.about')}
+      asked={[settings]}
+      queryKey={settingsQuery.queryKey}
+      failed={t('Page.failed')}
+    >
+      {() => settings.data?.countries.map((one) => <CountryPart key={one.country} settings={one} />)}
+    </FormPage>
+  )
+}
+
+function CountryPart({ settings }: { settings: CountrySettings }) {
+  const t = useTranslations()
+  const format = useFormatter()
+  const queryClient = useQueryClient()
+  const [opened, setOpened] = useState(1)
+  const { country, taxRate, waysToPay, rule } = settings
+  const name = t(`Country.${country}`)
+  const title = `settings-${country}`
+  const missing = [...(rule ? [] : [t('Settings.noRule')]), ...(waysToPay.length > 0 ? [] : [t('Settings.noWay')])]
+
+  /** A new form with what this country asks now. What is typed for another one stays. */
+  function openAgain() {
+    setOpened(opened + 1)
+    void queryClient.invalidateQueries({ queryKey: settingsQuery.queryKey })
+    // The button that was pressed is gone. The keyboard begins again at the title.
+    document.getElementById(title)?.focus()
+  }
+
+  return (
+    <section aria-labelledby={title} className="mt-10 max-w-2xl">
+      <h2 id={title} tabIndex={-1} className="text-lg font-semibold">
+        {name}
+      </h2>
+      {/* A save can change it, so a screen reader reads it out. */}
+      <div role="status" className="mt-1">
+        <p className={missing.length > 0 ? 'text-waiting' : 'text-ok'}>
+          {t(missing.length > 0 ? 'Settings.closed' : 'Settings.open')}
+        </p>
+        {missing.map((text) => (
+          <p key={text} className="text-ink-soft">
+            {text}
+          </p>
+        ))}
+      </div>
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+        <dt className="text-ink-soft">{t('Settings.taxRate')}</dt>
+        <dd>{format.number(taxRate / 100, { style: 'percent', maximumFractionDigits: 2, numberingSystem: 'latn' })}</dd>
+        <dt className="text-ink-soft">{t('Settings.waysToPay')}</dt>
+        <dd>{waysToPay.length > 0 ? format.list(waysToPay.map((way) => t(`WayToPay.${way}`))) : t('Settings.none')}</dd>
+      </dl>
+      <Form
+        key={opened}
+        stored={typedRule(settings)}
+        saving={settingsSave(country)}
+        question={t('Settings.question', { country: name })}
+        onDiscard={openAgain}
+        className="max-w-2xl"
+      >
+        {(form) => <RuleFields {...form} id={title} />}
+      </Form>
+    </section>
+  )
+}
+
+/** The four values. `id` begins every id in here. */
+function RuleFields({ id, values: rule, change, sent, wrong }: FormFields<TypedRule> & { id: string }) {
+  const t = useTranslations()
+  const { delivery, freeFrom, returnDays, typedDays } = rule
+  const { currency } = delivery
+  /** What the API said of this value or of a part of it. */
+  const codeAt = (field: string) => wrong.find((one) => `${one.field}/`.startsWith(`/${field}/`))?.code
+
+  /** A reason belongs to the value that was sent, and goes away when that one is changed. */
+  const cost = (field: 'delivery' | 'freeFrom' | 'returnFee') => {
+    const isSent = sent?.[field].typed === rule[field].typed && sent?.[field].amount === rule[field].amount
+    return {
+      id: `${id}-${field}`,
+      label: t(`Settings.${field}`, { currency }),
+      value: rule[field],
+      reason: isSent ? codeAt(field) : undefined,
+      onChange: (value: TypedCost) => change({ ...rule, [field]: value }),
+    }
+  }
+  const areDaysSent = sent?.returnDays === returnDays && sent.typedDays === typedDays
+
+  return (
+    <div className="grid gap-5">
+      <CostField {...cost('delivery')} about={t('Settings.aboutDelivery')} />
+      <CostField
+        {...cost('freeFrom')}
+        about={t('Settings.aboutFreeFrom')}
+        // It is allowed. But whoever wants no free delivery types 0 here too, and then every delivery costs nothing.
+        warning={freeFrom.amount === 0 && delivery.amount ? t('Settings.alwaysFree') : undefined}
+      />
+      <div className="md:max-w-52">
+        <NumberField
+          id={`${id}-days`}
+          label={t('Settings.returnDays')}
+          value={returnDays}
+          typed={typedDays}
+          reason={areDaysSent && codeAt('returnDays') ? t('Settings.notDays') : undefined}
+          onChange={(returnDays, typedDays) => change({ ...rule, returnDays, typedDays })}
+        />
+      </div>
+      <CostField {...cost('returnFee')} about={t('Settings.aboutReturnFee')} />
+    </div>
+  )
+}

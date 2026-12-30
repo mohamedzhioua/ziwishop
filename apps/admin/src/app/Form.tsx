@@ -29,6 +29,8 @@ interface Props<Values, Kept> {
   isAction?: boolean
   /** The question before what was typed is lost, where the page has another form that asks too. */
   asks?: 'questionLevels'
+  /** That question as a whole sentence, where the forms of a page are alike and each has to name what it is about. */
+  question?: string
   onSaved?: (kept: Kept) => void
   /** Puts what the API holds by now into what was typed, after it refused that. */
   renew?: (typed: Values, refused: WrongField[]) => Values
@@ -60,7 +62,8 @@ const asText = (values: unknown) =>
  * was typed is lost.
  */
 export function Form<Values, Kept>(props: Props<Values, Kept>) {
-  const { stored, saving, isNew, isAction, asks, onSaved, renew, withNow, onDiscard, className, children } = props
+  const { stored, saving, isNew, isAction, asks, question, onSaved, renew, withNow, onDiscard, className, children } =
+    props
   const save = useMutation(saving)
   // True from the press on. `save` says so only at the next drawing, and a double click can be faster than that.
   const sending = useRef(false)
@@ -125,6 +128,7 @@ export function Form<Values, Kept>(props: Props<Values, Kept>) {
       {leaving.status === 'blocked' && unsaved && !save.isPending && (
         <LeaveQuestion
           asks={asks ?? (isAction ? 'questionAction' : 'question')}
+          question={question}
           onStay={leaving.reset}
           onLeave={leaving.proceed}
         />

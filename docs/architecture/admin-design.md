@@ -31,7 +31,8 @@ and the one form that every list and every page of a single thing has.
 | Collections, one collection, and a new one | Reached from Content: every collection in its order; the names of one in three languages, and its address in the shop                                                                                                                                                                                                                                                           | today    |
 | Size guides, one guide, and a new one      | Reached from Content: every guide; the names of one in three languages, its measures in their order, its sizes, and a number in centimetres for each                                                                                                                                                                                                                            | today    |
 | The bar on top                             | Reached from Content: a text for each country in each language, in one form with one save                                                                                                                                                                                                                                                                                       | today    |
-| Orders, one order, customers, settings     | What a purchase needs                                                                                                                                                                                                                                                                                                                                                           | 3        |
+| Settings                                   | For each country whether one can buy there and what is missing, its tax rate and its ways to pay, and the four values that staff type: the delivery, the amount from which it is free, the days and the fee of a return                                                                                                                                                         | today    |
+| Orders, one order, customers               | What a purchase needs                                                                                                                                                                                                                                                                                                                                                           | 3        |
 | Content                                    | The ways to the bar on top, the categories, the collections and the size guides. Later the home page, menus, pages and looks                                                                                                                                                                                                                                                    | today, 6 |
 | Discounts, reports                         | Codes and sale prices; what Reports shows is open                                                                                                                                                                                                                                                                                                                               | 6        |
 
@@ -46,7 +47,7 @@ of it. A page that is reached from another one, such as one product, has no entr
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked and what is saved:
    `productsQuery.ts`, `productsFileQuery.ts`, `productsImportQuery.ts`, `productQuery.ts`, `picturesQuery.ts`,
    `categoriesQuery.ts`, `collectionsQuery.ts`, `barQuery.ts`, `sizeGuidesQuery.ts`, `sizesQuery.ts`, `factsQuery.ts`,
-   `stockQuery.ts`, `lowStockQuery.ts`.
+   `stockQuery.ts`, `lowStockQuery.ts`, `settingsQuery.ts`.
 4. Every question and every save goes through the contract client and `src/lib/api.ts`. After five seconds without an answer
    it ends. A picture or a file with products on its way in gets sixty, the download of all products ten minutes.
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
@@ -93,15 +94,15 @@ Tabs with counts, filters and actions on many rows come with the list of orders 
 ## 5. Every page of one thing has this form
 
 `src/app/FormPage.tsx` is the page around a form, and `src/app/Form.tsx` the form itself. Every page with a form uses both: a
-product, the list of sizes, the tree of the categories, the collections, one category, one collection, one size guide and
-the bar on top.
+product, the list of sizes, the tree of the categories, the collections, one category, one collection, one size guide,
+the bar on top, and each country in Settings.
 What follows comes from the admin systems we studied: [the research, part 13](../research/02-admin-and-operations.md).
 
 - **Two columns.** On the main side what can be changed, beside it the state and a summary. On a phone one column, with the
-  main side first. A product has both. A new one, the sizes, the categories, the collections, the size guides and the bar
-  have only the first: there is nothing to put beside it.
+  main side first. A product has both. A new one, the sizes, the categories, the collections, the size guides, the bar
+  and Settings have only the first: there is nothing to put beside it.
 - **A way back** above the title, to the page that this one is reached from: from a product to the list, from a category to
-  the tree. An address that names nothing says "Page not found".
+  the tree. Settings stands in the menu itself and has none. An address that names nothing says "Page not found".
 - **A page with several parts has a file for each,** such as `ProductTexts.tsx`, `ProductCategories.tsx` and
   `ProductColours.tsx`. All of them change the same copy, and one save carries them. A page that needs several answers, such
   as a product, the list of sizes and the categories, waits for all of them.
@@ -113,6 +114,11 @@ What follows comes from the admin systems we studied: [the research, part 13](..
   change of stock, and a picture that comes or goes.
 - **The page of a product** has more than one form, and fields for stock, prices and pictures:
   [the page of a product](admin-product-page.md) says how they work.
+- **Settings has a form for each country** (`SettingsPage.tsx`), and a save touches that country alone. What is typed for
+  another one stays, also when the new version of the first is opened. Whoever leaves is asked for each country by its name.
+- **An amount that a country asks may be 0,** other than a price: `CostField.tsx` says beside it what 0 does. With 0 in "free
+  from" every delivery is free. When the delivery costs something, a line says so at once and refuses nothing. The API has no
+  value for "never free": staff type an amount that no order reaches. What is no amount goes out as -1, never as 0.
 - **What was typed** is a whole copy that begins with the first change. Until then the page shows what the API says. While it
   is being saved nothing can be changed. "Discard changes" throws the copy away and asks the API again, and the keyboard
   begins again at the title.

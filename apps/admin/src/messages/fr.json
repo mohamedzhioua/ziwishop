@@ -260,6 +260,30 @@
     "fr": "France",
     "gb": "Royaume-Uni"
   },
+  "Settings": {
+    "about": "Ce que coûtent la livraison et le retour dans chaque pays. Chaque pays s’enregistre séparément. Les nouvelles commandes suivent ce qui est enregistré ; celles passées avant gardent leurs conditions. Le taux de TVA et les moyens de paiement font partie du programme : ici, vous pouvez seulement les lire.",
+    "open": "Les clients peuvent acheter dans ce pays.",
+    "closed": "Personne ne peut encore acheter dans ce pays.",
+    "noRule": "Les quatre valeurs ci-dessous ne sont pas encore enregistrées. Elles sont toutes nécessaires.",
+    "noWay": "Il n’y a pas encore de moyen de paiement. Cela ne se change pas sur cette page.",
+    "taxRate": "TVA, comprise dans les prix",
+    "waysToPay": "Moyens de paiement",
+    "none": "Aucun pour le moment",
+    "delivery": "Livraison ({currency})",
+    "aboutDelivery": "Ce que le client paie pour la livraison d’une commande. 0 signifie qu’elle est toujours gratuite.",
+    "freeFrom": "Livraison gratuite à partir de ({currency})",
+    "aboutFreeFrom": "Quand les pièces d’une commande atteignent ce montant, sa livraison est gratuite. 0 signifie que toutes les livraisons sont gratuites. Si la livraison ne doit jamais être gratuite, saisissez un montant qu’aucune commande n’atteint, par exemple 100000.",
+    "alwaysFree": "Avec 0 ici, toutes les livraisons sont gratuites, même si un prix est saisi au-dessus. Si ce n’est pas ce que vous voulez, saisissez un montant.",
+    "returnDays": "Jours pour un retour, de 1 à 365",
+    "returnFee": "Retour ({currency})",
+    "aboutReturnFee": "Ce que le client paie pour renvoyer un article. 0 signifie que le retour est gratuit.",
+    "notAnAmount": "Ce n’est pas un montant. Écrivez par exemple {example}, ou 0 pour rien.",
+    "notDays": "Écrivez un nombre entier de jours, de 1 à 365.",
+    "question": "{country} : si vous quittez cette page maintenant, vos modifications non enregistrées seront perdues."
+  },
+  "WayToPay": {
+    "cash": "Paiement à la livraison, en espèces"
+  },
   "Stock": {
     "title": "Stock",
     "whatHappened": "Que s’est-il passé ?",
