@@ -10,7 +10,7 @@
     "menu": "Menu principal",
     "all": "Tout voir",
     "search": "Rechercher",
-    "bag": "Panier ({count})"
+    "bag": "Panier"
   },
   "Footer": {
     "countries": "Pays et langue",
@@ -69,6 +69,54 @@
     "title": "Nouveautés",
     "label": "Nouveauté",
     "empty": "Il n’y a pas de nouveautés pour le moment."
+  },
+  "AddToBag": {
+    "chooseSize": "Choisissez une taille",
+    "chooseFirst": "Choisissez d’abord une taille.",
+    "add": "Ajouter au panier",
+    "added": "Dans votre panier :",
+    "toBag": "Voir le panier",
+    "noScript": "Pour ajouter un article au panier, activez JavaScript dans votre navigateur."
+  },
+  "Refused": {
+    "soldOut": "Cette taille vient d’être épuisée.",
+    "noMore": "Votre panier contient déjà tout ce qu’il nous reste dans cette taille.",
+    "gone": "Cette taille n’est plus vendue dans votre pays.",
+    "tooManyOfOne": "Votre panier peut contenir au maximum {most} articles de la même taille.",
+    "tooMany": "Un panier peut contenir au maximum {most} articles, y compris ceux qui ne sont plus disponibles. Retirez d’abord un article.",
+    "beingSaved": "Cette taille est en cours de mise à jour. Réessayez dans un instant.",
+    "failed": "Cela n’a pas fonctionné. Réessayez dans un instant.",
+    "unsure": "Nous n’avons pas reçu de réponse et ne savons pas si l’article est dans votre panier. Réessayez : il ne sera pas ajouté deux fois."
+  },
+  "Bag": {
+    "title": "Votre panier",
+    "loading": "Ouverture de votre panier…",
+    "empty": "Votre panier est vide.",
+    "failed": "Nous ne pouvons pas afficher votre panier pour le moment. Vos articles ne sont pas perdus.",
+    "noScript": "Le panier a besoin de JavaScript. Activez-le dans votre navigateur.",
+    "size": "Taille {size}",
+    "each": "{price} l’unité",
+    "quantity": "Quantité",
+    "fewer": "Un de moins",
+    "more": "Un de plus",
+    "takeOut": "Retirer",
+    "now": "{name} : {count, plural, one {# article} many {# d’articles} other {# articles}}",
+    "takenOut": "{name} n’est plus dans votre panier.",
+    "not-sold": "Cet article n’est plus vendu dans votre pays. Il n’est pas compté dans le total.",
+    "sold-out": "Épuisé pour le moment. Cet article n’est pas compté dans le total.",
+    "not-enough": "Il n’en reste pas autant. Réduisez la quantité, sinon l’article n’est pas compté dans le total.",
+    "nothingToBuy": "Aucun article de votre panier n’est disponible pour le moment.",
+    "costs": "Récapitulatif",
+    "pieces": "{count, plural, one {# article} many {# d’articles} other {# articles}}",
+    "delivery": "Livraison",
+    "free": "Offerte",
+    "notKnown": "Pas encore connue",
+    "total": "Total",
+    "notYet": "Vous ne pouvez pas encore commander : cette partie de la boutique est en construction. Vos articles restent dans votre panier.",
+    "noCheckout": "Il n’est pas encore possible de commander dans ce pays.",
+    "no-delivery": "Les frais de livraison ne sont pas encore fixés.",
+    "no-way-to-pay": "Aucun moyen de paiement n’est encore disponible.",
+    "otherBags": "Chaque pays a son propre panier. Vous avez aussi des articles ici :"
   },
   "Unavailable": {
     "title": "Page indisponible",

@@ -13,7 +13,7 @@ Written by `scripts/map.mjs` from the code and from each part's `README.md`. Do 
 | [apps/api/src/modules/payment/](../apps/api/src/modules/payment/README.md) | Owns the ways to pay and what is to be paid for each order, and begins every purchase, because only it knows how it... | order | 5 |
 | [apps/api/src/modules/pricing/](../apps/api/src/modules/pricing/README.md) | Owns the prices: what each variant costs at a given moment, in each currency of the countries that the shop sells in. | none | 9 |
 | [apps/api/src/modules/stock/](../apps/api/src/modules/stock/README.md) | Owns how many pieces of each variant lie at the stock place, the history of every change, how many of them are... | none | 7 |
-| [apps/storefront/](../apps/storefront/README.md) | Shows the shop to buyers. | api-client | 104 |
+| [apps/storefront/](../apps/storefront/README.md) | Shows the shop to buyers. | api-client | 116 |
 | [packages/api-client/](../packages/api-client/README.md) | Gives both fronts one typed function for each route of the API. | none | 21 |
 
 Other folders: `scripts/` 18 files.

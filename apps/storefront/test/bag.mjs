@@ -1,0 +1,56 @@
+// What the tests of the bag do in a page and with the settings of a country, in one place.
+
+const CURRENCY = { tn: 'TND', fr: 'EUR', gb: 'GBP' }
+
+/** Staff say what a country asks for a delivery, in its smallest coin. A database of a test begins without it. */
+export async function setCountry(api, country, { delivery, freeFrom }) {
+  const cost = (amount) => ({ amount, currency: CURRENCY[country] })
+  const response = await fetch(`${api.origin}/api/admin/countries/${country}`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      version: null,
+      delivery: cost(delivery),
+      freeFrom: cost(freeFrom),
+      returnDays: 30,
+      returnFee: cost(0),
+    }),
+  })
+  if (!response.ok) throw new Error(`nothing was set for ${country}: ${await response.text()}`)
+}
+
+/** What a person reads: without the invisible signs for the direction, and with one kind of space. */
+export const asRead = (text) =>
+  text
+    .replaceAll(/[\u200e\u200f\u2066-\u2069]/g, '')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+
+/** The way to the bag in the header, once it says so many pieces. */
+export const bagLink = (page, name, count) =>
+  page.getByRole('banner').getByRole('link', { name: `${name} (${count})`, exact: true })
+
+/** Chooses a size on the page of a product and puts it into the bag. `texts` are those of `AddToBag`. */
+export async function addToBag(page, size, { add }) {
+  await page.getByRole('radiogroup').getByText(size, { exact: true }).click()
+  await page.getByRole('button', { name: add }).click()
+}
+
+/** What each line of the bag says. */
+export async function linesOf(page) {
+  const lines = page.getByRole('main').getByRole('list').first().getByRole('listitem')
+  await lines.first().waitFor()
+  return (await lines.allInnerTexts()).map(asRead)
+}
+
+/** The costs under the bag, each with what stands beside it. */
+export async function costsOf(page) {
+  const costs = page.getByRole('main').locator('dl > div')
+  await costs.first().waitFor()
+  return await Promise.all(
+    (await costs.all()).map(async (cost) => [
+      asRead(await cost.locator('dt').innerText()),
+      asRead(await cost.locator('dd').innerText()),
+    ]),
+  )
+}
