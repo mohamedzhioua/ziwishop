@@ -198,10 +198,18 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const [number] = (await inDoubt.innerText()).match(/[0-9A-Z]{4}-[0-9A-Z]{4}/)
     await isTrue(api, `SELECT number = '${number}' FROM "order"`)
 
-    // The next order has its answer, so nothing is in doubt any more.
+    // What the API says of this bag says nothing of the one before.
     await page.getByRole('main').getByRole('link', { name: Bag.toCheckout }).click()
     await order(page).waitFor()
     await typeIn(page, Checkout)
+    await api.run('UPDATE country_rule SET delivery = 9000')
+    await order(page).click()
+    await says(page, Checkout.changed)
+    await page.goto(`${shop.origin}/tn/en/bag`)
+    await inDoubt.waitFor()
+
+    // The next order has its answer, so nothing is in doubt any more.
+    await page.getByRole('main').getByRole('link', { name: Bag.toCheckout }).click()
     await order(page).click()
     await numberOn(page, Ordered)
     await fill({ L: 1 })
@@ -212,6 +220,40 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await sleep(500)
     assert.deepEqual(asked, [])
     assert.equal(await inDoubt.count(), 0)
+  })
+
+  test('a refusal that comes only while the bag is still there ends the doubt: the press before made no order', async () => {
+    // An order of the same day. Its number must not be taken for one of the press that is lost.
+    await fill({ M: 1 })
+    const page = await ready()
+    await order(page).click()
+    await numberOn(page, Ordered)
+    await fill({ M: 1 })
+    const asked = []
+    page.on('request', (request) => request.url().includes('/orders/last') && asked.push(request.url()))
+    const noDelivery = { status: 409, json: { type: '/problems/no-checkout', status: 409, why: ['no-delivery'] } }
+    for (const [refuse, sentence] of [
+      [() => api.run('UPDATE country_rule SET delivery = 9000'), Checkout.changed],
+      [() => page.route(ORDERS, (route) => route.fulfill(noDelivery), { times: 1 }), Bag['no-delivery']],
+      [() => minutesGoBy(20).then(() => setStock('M', 0)), Checkout['sold-out']],
+    ]) {
+      await page.goto(`${shop.origin}/tn/en/checkout`)
+      await order(page).waitFor()
+      await typeIn(page, Checkout)
+      await page.route(ORDERS, (route) => route.abort(), { times: 1 })
+      await order(page).click()
+      await says(page, Checkout.unsure)
+      await refuse()
+      await afterThat()
+      await order(page).click()
+      await says(page, sentence)
+      await page.goto(`${shop.origin}/tn/en/bag`)
+      await page.getByRole('main').getByText(Bag.costs, { exact: true }).waitFor()
+      await sleep(500)
+      assert.deepEqual(asked, [], sentence)
+      assert.equal(await page.getByText(Bag.lastOrderInDoubt.split(' {number}')[0]).count(), 0, sentence)
+    }
+    await orders(1)
   })
 
   test('while an order is on its way nothing can be put right that would not count', async () => {
@@ -394,7 +436,8 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await page.clock.install({ time: Date.now() - 60 * 60_000 })
     await page.goto(`${shop.origin}/tn/en/checkout`)
     await typeIn(page, Checkout)
-    await minutesGoBy(15.5)
+    // Of the two minutes for the others 54 seconds are over a whole one: time enough for a slow computer.
+    await minutesGoBy(15.1)
     await page.reload()
     const over = page.getByRole('main').getByText(Checkout.over.split(' {minutes')[0])
     await over.waitFor()

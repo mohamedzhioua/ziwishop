@@ -87,10 +87,10 @@ categories, and the footer. The home page is a sample. [How it is built](../../d
   is the same button with the same key, so no press makes a second order (`buy` in `src/lib/checkout.ts`). A purchase waits 20
   seconds. Without an answer the page says that it does not know, and that one can press again. While it waits, no field can
   be changed: a correction would not go with the order.
-- **A press without an answer is remembered in its tab** (`isInDoubt`), until an answer brings the number or the empty bag
-  has shown it. Until then a bag that is full again names the last order too, and a key that the API does not know any more
-  leads to "we do not know", not to "nothing was ordered". The empty bag never takes no answer for "no order": it says that
-  it could not check, with "Try again".
+- **A press without an answer is remembered in its tab** (`isInDoubt`), until an answer brings the number, the empty bag has
+  shown it, or a refusal shows that the same bag is still there, so that nobody bought it. Until then a bag that is full
+  again names the last order too, and a key that the API does not know any more leads to "we do not know", not to "nothing
+  was ordered". The empty bag never takes no answer for "no order": it says that it could not check, with "Try again".
 - **Nothing is bought that the buyer has not seen.** When the API says `changed`, the page opens the checkout again, shows what is
   so now, says what is different and waits for another press. The keyboard leaves the button meanwhile.
 - **What is wrong is said at its field, in our words.** The page checks nothing by itself: it sends what was typed, and the API

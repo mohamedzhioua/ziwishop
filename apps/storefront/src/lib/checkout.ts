@@ -84,6 +84,15 @@ export const isInDoubt = (locale: Locale) => readTab(doubtOf(locale)) !== null
 export const endDoubt = (locale: Locale) => writeTab(doubtOf(locale), null)
 
 /**
+ * The API says this only of a bag that it has found, and a bag that was bought is gone: no press with its key made an order.
+ * That one cannot pay so in this country it says before it looks for the bag.
+ */
+const isUnbought = (bought: Bought) =>
+  bought.is === 'changed' ||
+  bought.is === 'inTheWay' ||
+  (bought.is === 'noCheckout' && bought.why.includes('no-delivery'))
+
+/**
  * Buys what this checkout shows. The same key again makes no second order, so after no answer the same press is right. When the
  * bag, a price or a rule is another one by now, nothing is bought: the buyer has to see it first.
  */
@@ -93,8 +102,9 @@ export const buy = (locale: Locale, checkout: Checkout, typed: Typed): Promise<B
     writeTab(doubtOf(locale), checkout.key)
     const bought = await send(locale, checkout, typed)
     if (bought.is === 'ordered' || bought.is === 'alreadyOrdered') endDoubt(locale)
-    // A refusal says nothing of an earlier press: that one stays in doubt.
-    else if (bought.is !== 'unsure') writeTab(doubtOf(locale), before)
+    // Another refusal says nothing of an earlier press, and none says anything of another bag: that press stays in doubt.
+    else if (bought.is !== 'unsure')
+      writeTab(doubtOf(locale), before === checkout.key && isUnbought(bought) ? null : before)
     return bought.is === 'lost' && before === checkout.key ? { is: 'lostInDoubt' } : bought
   })
 
