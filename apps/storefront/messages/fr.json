@@ -79,6 +79,9 @@
     "toBag": "Voir le panier",
     "noScript": "Pour ajouter un article au panier, activez JavaScript dans votre navigateur."
   },
+  "SizeOnCard": {
+    "add": "Ajouter au panier : {size}"
+  },
   "Refused": {
     "soldOut": "Cette taille vient d’être épuisée.",
     "noMore": "Votre panier contient déjà tout ce qu’il nous reste dans cette taille.",

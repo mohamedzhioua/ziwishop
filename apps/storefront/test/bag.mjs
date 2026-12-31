@@ -57,3 +57,13 @@ export async function costsOf(page) {
     ]),
   )
 }
+
+/** The card of a product in a list. */
+export const cardOf = (page, name) =>
+  page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('heading', { level: 2, name }) })
+
+/** What a card says of each of its sizes. */
+export const sizesOf = async (card) => (await card.getByRole('listitem').allInnerTexts()).map(asRead)
