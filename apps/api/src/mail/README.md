@@ -23,8 +23,10 @@ keeps what became of it.
   corrects in the morning, loses no e-mail. The first try that fails a day after the purchase, or the 145th, is the last
   one: then the history says `mail-given-up`. An API that was off for longer than a day still sends it, when the server
   takes it at once.
-- **One e-mail at a time.** A server that hangs costs ten seconds for each. So when more than about sixty wait, each is
-  tried less often than every ten minutes, but its day does not get longer by much: it ends with the first try after it.
+- **One e-mail at a time, the oldest first.** A server that never answers costs ten seconds for each, and one that greets and
+  then hangs up to ninety. So when more than about sixty wait, or seven of the second kind, each is tried less often than
+  every ten minutes, and newer ones wait for the older ones. The day of each does not get longer by much: it ends with the
+  first try after it.
 - **Only an address that is wrong itself is given up at once:** a 5xx at `RCPT TO` whose second code says so, which is
   5.1.1, 5.1.2, 5.1.3, 5.1.4, 5.1.6 or 5.1.10 (RFC 3463, RFC 7505). Everything else can be a setting of ours, a limit of the
   day or a rule of the server, and somebody can repair that. Otherwise one wrong setting would give up every e-mail in a

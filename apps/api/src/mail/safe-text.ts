@@ -1,5 +1,7 @@
 /** What turns the direction of all that follows, until somebody closes it. Marks such as U+200E turn nothing, and stay. */
 const TURNS = /[\u202a-\u202e\u2066-\u2069]/gu
+/** It has no width, and still counts as a space in `\s`: a joint beside it would not be found. */
+const NO_SPACE = /\ufeff/gu
 /** A line break, and every other sign that is none. */
 const BREAKS = /[\p{Cc}\p{Zl}\p{Zp}]+/gu
 
@@ -9,7 +11,7 @@ const BREAKS = /[\p{Cc}\p{Zl}\p{Zp}]+/gu
  * (caniemail.com, read on 2026-12-31).
  */
 export const closedOff = (text: string) => `\u2068${onItsLine(text)}\u2069`
-const onItsLine = (text: string) => text.replace(TURNS, '').replace(BREAKS, ' ')
+const onItsLine = (text: string) => text.replace(TURNS, '').replace(NO_SPACE, '').replace(BREAKS, ' ')
 
 /** What makes a web address or an e-mail address of a word: a dot (also the wide ones), an @ or a colon inside it, and `//`. */
 const JOINTS = /(?<=\S)[.\u3002\uff0e\uff61@:](?=\S)|\/(?=\/)/gu
