@@ -36,16 +36,19 @@ export async function addToBag(page, size, { add }) {
   await page.getByRole('button', { name: add }).click()
 }
 
+/** The page of the bag. After a click the page before it still stands for a moment, and that one has lists and costs of its own. */
+const inBag = (page) => page.locator('main:has(h1#bag)')
+
 /** What each line of the bag says. */
 export async function linesOf(page) {
-  const lines = page.getByRole('main').getByRole('list').first().getByRole('listitem')
+  const lines = inBag(page).getByRole('list').first().getByRole('listitem')
   await lines.first().waitFor()
   return (await lines.allInnerTexts()).map(asRead)
 }
 
 /** The costs under the bag, each with what stands beside it. */
 export async function costsOf(page) {
-  const costs = page.getByRole('main').locator('dl > div')
+  const costs = inBag(page).locator('dl > div')
   await costs.first().waitFor()
   return await Promise.all(
     (await costs.all()).map(async (cost) => [
