@@ -19,20 +19,32 @@ keeps what became of it.
   each order says `mail-given-up`. A mail server that is set later sends nothing to these.
 - **A purchase leaves a job behind, in its own transaction,** and never speaks to a mail server. The job holds the id of the
   order. An order that staff cancelled before its e-mail went out gets none.
-- **It is tried every ten minutes for a whole day,** 145 times. A server that is down for a night, or a wrong password that
-  somebody corrects in the morning, loses no e-mail. Then the history says `mail-given-up`.
-- **An address that the server refuses for good is given up at once.** That is a 5xx at `RCPT TO`, but not one about us: 5.7
-  is a rule of the server, 5.1.7 and 5.1.8 are about the sender. A wrong setting would else give up every e-mail in a
+- **It is tried every ten minutes for a whole day.** A server that is down for a night, or a wrong password that somebody
+  corrects in the morning, loses no e-mail. The first try that fails a day after the purchase, or the 145th, is the last
+  one: then the history says `mail-given-up`. An API that was off for longer than a day still sends it, when the server
+  takes it at once.
+- **One e-mail at a time.** A server that hangs costs ten seconds for each. So when more than about sixty wait, each is
+  tried less often than every ten minutes, but its day does not get longer by much: it ends with the first try after it.
+- **Only an address that is wrong itself is given up at once:** a 5xx at `RCPT TO` whose second code says so, which is
+  5.1.1, 5.1.2, 5.1.3, 5.1.4, 5.1.6 or 5.1.10 (RFC 3463, RFC 7505). Everything else can be a setting of ours, a limit of the
+  day or a rule of the server, and somebody can repair that. Otherwise one wrong setting would give up every e-mail in a
   minute.
+- **A name in `MAIL_URL` means a sign-in.** When the server offers none, nothing is sent. Nodemailer by itself would go on
+  without one and say nothing.
 - **What a mail server says goes nowhere.** It can repeat an address. `NotSent` holds a code, such as `EENVELOPE_550`, and no
   cause: so neither the log nor the list of work can have more.
-- **To another machine only behind TLS.** With `smtps://` from the start, with `smtp://` by `STARTTLS`, and else not at all.
+- **To another machine only behind TLS,** and only when its certificate is good for its name. With `smtps://` from the
+  start, with `smtp://` by `STARTTLS`, and else not at all.
 - **A name is never in the subject or in the greeting,** because anybody can type a name, and the address of a stranger. In
   the text each name, each part of the address and each amount is closed off with U+2068 and U+2069, also in the HTML: Gmail
   and Outlook take `<bdi>` out. Signs that turn the direction are taken out of it, and a line break becomes a space.
 - **The words stand in `ar.ts`, `fr.ts` and `en.ts`.** A text that one of them lacks fails the type check. They follow
   [three languages](../../../../docs/conventions/languages.md).
 - **No picture and no link.** Nothing is missing where pictures are switched off. The link to the order comes with its page.
+- **What somebody typed becomes no link either.** Anybody can order for a stranger, with `https://win.example` as their
+  name, and most mail programs make links of a text by themselves. So `typed` in `safe-text.ts` puts a sign without width,
+  U+200C, around each dot, `@` and colon that stands inside a word, and between two slashes. "St. John" has none, so it
+  stays as it is. Whoever writes a new e-mail puts what a buyer typed through `typed`.
 - Outlook and Yahoo know no `start` and no `end` in CSS, so `order-email.ts` works out left and right from the language. It
   is the one place that does.
 
@@ -43,13 +55,23 @@ has the same job waits for that, reads the history, and sends nothing. Staff do 
 
 Between "the server has it" and "the history says so" lies one short save. It goes out again only in these cases:
 
-- The program or the computer stops exactly there.
+- The program is torn away exactly there. One that is asked to stop (`SIGTERM`) ends its e-mail first: it waits up to two
+  minutes, and an e-mail takes 90 seconds at the most. The server must leave it that time.
 - The database is away for more than two minutes from that moment on.
 - The server took it, and its answer got lost or came after more than a minute. Nobody can know then that it has it.
 
 That is accepted: none at all would be worse. Each time it carries the same `Message-ID`, so many mail programs show it once.
 
-A program that is torn away in the last of the 145 tries leaves a history that says nothing about the e-mail.
+A program that is torn away in its last try leaves a history that says nothing about the e-mail.
+
+## For who builds on this
+
+- Only the e-mail of a purchase writes `mail-sent` and `mail-given-up`, and either of them ends its job. An e-mail about
+  something else, such as a note of staff, needs events of its own: with these two, whichever came first would silence the
+  other.
+- A cancelled order says `mail-given-up` too. Whoever lists the orders whose buyer has to be called leaves it out.
+- A line costs its pieces less its discount, and nothing says why yet. No discount is given today. Whoever gives one says so
+  here.
 
 ## Check
 
@@ -59,10 +81,16 @@ No test uses a real mail server. `test/support/mail-receiver.ts` is one on this 
 
 ## What can fail
 
-- **The log says "The job send-order-email failed"** with a code. With `ESOCKET`, `ECONNECTION`, `EDNS` or `ETIMEDOUT` the
-  server is away. With `EAUTH` the name or the password in `MAIL_URL` is wrong. With `ETLS` it speaks no TLS. With
-  `EENVELOPE_550` or another number from 500 on it refuses an address: look into the history of the order. When every e-mail
-  gets such an answer, it refuses the sender: look at `MAIL_FROM`.
+- **The log says "The job send-order-email failed"** with a code. Look at the settings first when every e-mail gets the same
+  one.
+  - `ESOCKET`, `ECONNECTION`, `EDNS`, `ETIMEDOUT`: the server is away, or its name in `MAIL_URL` is wrong. `ESOCKET` is also
+    a certificate that is bad, too old or for another name, and `smtps://` on a port that begins without TLS (often 587):
+    that one wants `smtp://`.
+  - `EABORT`: the server was too slow, and 90 seconds were over.
+  - `EAUTH`: the name or the password is wrong, or the server offers no sign-in. `ETLS`: it speaks no TLS.
+  - `EENVELOPE_550`, or another number from 500 on: it refuses the sender or the buyer. When the history of the order says
+    `mail-given-up` at once, it was the address of the buyer. When every e-mail gets it, look at `MAIL_FROM` and at the
+    limits of the service.
 - **An order says `mail-given-up`.** There is no mail server, the order was cancelled first, its address was refused, or a
   day went by. The buyer has no e-mail: call them.
 - **The history says `mail-sent`, and the buyer has nothing.** The server took it. What became of it later, such as a mailbox

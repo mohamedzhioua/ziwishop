@@ -46,7 +46,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 - [ ] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that
       nobody confirms by phone is cancelled too. (owner decision 0007)
 - [x] Payment state and delivery state are separate, and each change is in the order's history. (R6, D6)
-- [ ] The buyer gets an e-mail in the language of the purchase. It names the business with its facts. The job that sends it
+- [x] The buyer gets an e-mail in the language of the purchase. It names the business with its facts. The job that sends it
       is made in the same transaction as the order.
 - [ ] A buyer without an account follows an order with their e-mail address and the order number. The API limits wrong
       tries. (owner decision 0007) (A1) Plan 05 adds the parcel to that page.
@@ -55,7 +55,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 - [ ] Admin: the order list with tabs and counts and actions on many orders (D7), the order page with one next action and
       the history (D8), private and customer notes (D9), a customer page with past orders (D14), Home with tasks and four
       numbers (D17).
-- [ ] In Tunisia: cash on delivery, with a list of orders to confirm by phone. (B9)
+- [x] In Tunisia: cash on delivery, with a list of orders to confirm by phone. (B9)
 
 ## Slices
 
@@ -290,10 +290,10 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
 - 2026-12-30, slice 4: without its rule a country has no checkout. Its migration kept every row of an older database.
 - 2026-12-30, slice 5: PostgreSQL logs a refused row whole. Its server needs `log_error_verbosity=terse`, also in plan 07.
-- 2026-12-30, slice 13: each country is a form of its own. "Free from": 0 is always, null is never.
-- 2026-12-30, slice 8: the bag follows Les Deux. Changes go in turn, also across tabs. No way to a checkout until 11.
-- 2026-12-31, slice 14: each act takes the order, then looks. Added: search by number. The sizes for 9 are in the list.
-- 2026-12-31, slice 6: the try passed. What fails for good stops no other. `database:migrate` has to run before the API.
+- 2026-12-30, slices 8 and 13: the bag follows Les Deux, and changes in turn. "Free from": 0 is always, null is never.
+- 2026-12-31, slices 6 and 14: the try passed. `database:migrate` runs before the API. Added: search by number.
+- 2026-12-31, slice 15: a question goes with its tab. A confirmed order is not cancelled as "nobody confirmed it".
+- 2026-12-31, slice 7: tried for a day; only a wrong address is given up at once. A typed name becomes no link.
 
 ## Proof
 

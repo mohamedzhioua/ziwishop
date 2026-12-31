@@ -206,6 +206,25 @@ describe('the list of work', { tags: ['database'] }, () => {
     },
   )
 
+  it(
+    'tells the last try by the time too: a list that was busy or off does not begin the count anew',
+    LONG,
+    async () => {
+      const isLast: boolean[] = []
+      const fails: Work = (_, isLastTry) => {
+        isLast.push(isLastTry)
+        return Promise.reject(new TypeError('never'))
+      }
+      const late = noted(fails, { tries: { times: 3, apart: 60 } })
+      await add(newList([late]), late)
+      // Its last try was due after two minutes, and this one is the first.
+      const clock = new TestClock(Date.now() + 130 * SECOND)
+      await startList([late], clock)
+      await clock.tick(5 * SECOND)
+      await expect.poll(() => isLast, SOON).toEqual([true])
+    },
+  )
+
   it('is not started with the API of a test: only `main.ts` starts it', async () => {
     const other = await startApp({ DATABASE_URL: url })
     const connections = `SELECT application_name FROM pg_stat_activity

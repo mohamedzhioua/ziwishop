@@ -2,7 +2,10 @@
 export interface Kind {
   /** When it is due: the five fields of cron, in the time of Tunis. Without it, only `add` brings one. */
   every?: string
-  /** How many times it is tried in all, and how many seconds lie between two. Without it: three times, at once. */
+  /**
+   * How many times it is tried in all, and how many seconds lie between two. The first try that fails after all that time is the
+   * last one too, also when there were fewer. Without it: three times, at once.
+   */
   tries?: { times: number; apart: number }
 }
 
