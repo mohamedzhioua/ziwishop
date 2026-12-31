@@ -129,13 +129,14 @@ function Changes({ name, found, isSaved }: { name: string; found: ProductsImport
     <>
       <p>{t(isSaved ? 'saved' : 'wouldChange', { name })}</p>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-        {(['newProducts', 'newVariants', 'changedProducts'] as const).map((part) => (
+        {(['newProducts', 'newVariants', 'changedProducts', 'changedPrices'] as const).map((part) => (
           <div key={part} className="contents">
             <dt className="text-ink-soft">{t(part)}</dt>
             <dd className="tabular-nums">{format.number(found[part])}</dd>
           </div>
         ))}
       </dl>
+      <p className="mt-2 text-sm text-ink-soft">{t('pricesCounted')}</p>
     </>
   )
 }

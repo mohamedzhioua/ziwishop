@@ -77,11 +77,16 @@ async function open(locale: Locale): Promise<Opened> {
   return data ? { is: 'open', checkout: data } : ((await shutBy(error, locale, response)) ?? { is: 'failed' })
 }
 
-/** The key of the last purchase that this tab sent and got no answer to, also when its page was thrown away meanwhile. */
+/**
+ * The keys of the purchases that this tab sent and got no answer to, also when their page was thrown away meanwhile. Each bag has
+ * its own key.
+ */
 const doubtOf = (locale: Locale) => `unanswered-${placeOf(locale).country}`
-export const isInDoubt = (locale: Locale) => readTab(doubtOf(locale)) !== null
+const keysInDoubt = (locale: Locale) => readTab<string[]>(doubtOf(locale)) ?? []
+const keepInDoubt = (locale: Locale, keys: string[]) => writeTab(doubtOf(locale), keys.length > 0 ? keys : null)
+export const isInDoubt = (locale: Locale) => keysInDoubt(locale).length > 0
 /** There is an answer, or the buyer has read the number of the order. */
-export const endDoubt = (locale: Locale) => writeTab(doubtOf(locale), null)
+export const endDoubt = (locale: Locale) => keepInDoubt(locale, [])
 
 /**
  * The API says this only of a bag that it has found, and a bag that was bought is gone: no press with its key made an order.
@@ -98,14 +103,14 @@ const isUnbought = (bought: Bought) =>
  */
 export const buy = (locale: Locale, checkout: Checkout, typed: Typed): Promise<Bought> =>
   changeInTurn<Bought>({ is: 'failed' }, async () => {
-    const before = readTab(doubtOf(locale))
-    writeTab(doubtOf(locale), checkout.key)
+    const before = keysInDoubt(locale)
+    const others = before.filter((key) => key !== checkout.key)
+    keepInDoubt(locale, [...others, checkout.key])
     const bought = await send(locale, checkout, typed)
     if (bought.is === 'ordered' || bought.is === 'alreadyOrdered') endDoubt(locale)
     // Another refusal says nothing of an earlier press, and none says anything of another bag: that press stays in doubt.
-    else if (bought.is !== 'unsure')
-      writeTab(doubtOf(locale), before === checkout.key && isUnbought(bought) ? null : before)
-    return bought.is === 'lost' && before === checkout.key ? { is: 'lostInDoubt' } : bought
+    else if (bought.is !== 'unsure') keepInDoubt(locale, isUnbought(bought) ? others : before)
+    return bought.is === 'lost' && before.includes(checkout.key) ? { is: 'lostInDoubt' } : bought
   })
 
 async function send(locale: Locale, { key, seen, addressNeeds }: Checkout, typed: Typed): Promise<Bought> {
@@ -131,12 +136,7 @@ async function send(locale: Locale, { key, seen, addressNeeds }: Checkout, typed
     return { is: 'alreadyOrdered', number }
   }
   const says = saysIn(error)
-  const fields = Object.fromEntries(
-    FIELDS.flatMap((field) => {
-      const code = says(`/${field}`)
-      return code ? [[field, code === 'missing' ? code : code === 'too-long' ? 'tooLong' : 'notValid']] : []
-    }),
-  ) as Partial<Record<Field, Wrong>>
+  const fields = wrongIn(error, FIELDS)
   if (Object.keys(fields).length > 0) return { is: 'wrong', fields }
   if (says('/seen')) return { is: 'changed' }
   if (says('/key')) return { is: 'lost' }
@@ -154,6 +154,17 @@ export async function lastNumber(locale: Locale): Promise<string | null | undefi
 function saysIn(error: unknown) {
   const { fields = [] } = (error ?? {}) as Partial<ProblemDetails>
   return (field: string) => fields.find((wrong) => wrong.field === field)?.code
+}
+
+/** Which of these fields a refusal names, each with what is wrong in it. */
+export function wrongIn<Name extends string>(error: unknown, names: readonly Name[]) {
+  const says = saysIn(error)
+  return Object.fromEntries(
+    names.flatMap((name) => {
+      const code = says(`/${name}`)
+      return code ? [[name, code === 'missing' ? code : code === 'too-long' ? 'tooLong' : 'notValid']] : []
+    }),
+  ) as Partial<Record<Name, Wrong>>
 }
 
 /** What a refusal says of the whole checkout. Null: it was none, but an error. */

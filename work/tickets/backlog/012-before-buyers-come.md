@@ -9,7 +9,7 @@ Branch:
 ## The request, word for word
 
 Nobody asked. The purchase is right as it is. These points come with names, addresses and e-mails, and each belongs to a slice
-of [plan 03](../../plans/active/03-buying.md). Whoever builds that slice reads them here first.
+of [plan 03](../../plans/done/03-buying.md). Whoever builds that slice reads them here first.
 
 ## Done when
 

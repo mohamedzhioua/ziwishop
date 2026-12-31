@@ -114,7 +114,7 @@ export class ProductsImportService {
     const known = [...codes.values()].filter((code) => code !== undefined)
     const places = await this.products.placesOf(known, tx)
     const seen = createHash('sha256').update(bytes)
-    const found = { newProducts: 0, newVariants: 0, changedProducts: 0 }
+    const found = { newProducts: 0, newVariants: 0, changedProducts: 0, changedPrices: 0 }
     const counts: Count[] = []
 
     for await (const { id, rows, stored, now } of this.withStored(productsIn(codes, places, faults), tx)) {
@@ -129,6 +129,7 @@ export class ProductsImportService {
       // A product that stays as it is does not go through the form: that one asks for a price where none was before.
       if (!over.isChanged || (await this.keep(id, over, now, tx))) counts.push(...over.counts)
       found.newVariants += over.newVariants
+      found.changedPrices += over.changedPrices
       if (!stored) found.newProducts += 1
       else if (over.isChanged || over.counts.length > 0) found.changedProducts += 1
     }

@@ -26,6 +26,8 @@ interface AskedList {
   variant?: string
   /** As somebody typed it. */
   number?: string
+  customer?: string
+  mail?: 'given-up'
 }
 
 /** What staff see of the orders, and what they do with them. */
@@ -39,8 +41,8 @@ export class StaffOrdersService {
   ) {}
 
   /** One page of a tab at `moment`, and how many orders each tab has. */
-  async list({ tab, page, size, variant, number }: AskedList, moment: Date): Promise<AdminOrderList> {
-    const asked = { variantId: variant, number: number === undefined ? undefined : cleanNumber(number) }
+  async list({ tab, page, size, variant, number, ...more }: AskedList, moment: Date): Promise<AdminOrderList> {
+    const asked = { ...more, variantId: variant, number: number === undefined ? undefined : cleanNumber(number) }
     const counts = await this.orders.counts(asked)
     const total = counts[tab]
     const before = (page - 1) * size
@@ -61,6 +63,12 @@ export class StaffOrdersService {
       variant: variant === undefined ? null : await this.catalogue.variantForStaff(variant),
       orders,
     }
+  }
+
+  /** How many orders wait for a call, and how many have a buyer who did not get an e-mail. As the list says it. */
+  async toDo(): Promise<{ toConfirm: number; mailGivenUp: number }> {
+    const [all, unread] = await Promise.all([this.orders.counts({}), this.orders.counts({ mail: 'given-up' })])
+    return { toConfirm: all['to-confirm'], mailGivenUp: unread.all }
   }
 
   /** One order at `moment`, with what can be done to it. Null: none has this id. */

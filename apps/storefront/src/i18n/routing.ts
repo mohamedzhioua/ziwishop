@@ -44,6 +44,7 @@ export const routing = defineRouting({
     '/checkout': '/checkout',
     '/collections/[address]/[[...page]]': '/collections/[address]/[[...page]]',
     '/new/[[...page]]': '/new/[[...page]]',
+    '/order': '/order',
     '/products/[address]': '/products/[address]',
   },
 })

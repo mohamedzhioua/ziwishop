@@ -493,6 +493,7 @@ model Order {
   address       OrderAddress?
   lines         OrderLine[]
   history       OrderHistory[]
+  notes         OrderNote[]
   payments      Payment[]
 
   @@index([fingerprint, sort(orderedAt, Desc)])
@@ -500,9 +501,10 @@ model Order {
   @@map("order")
 }
 
-// Who bought, and where the parcel goes, in the country of the order. Alone in a table, so that it can go while the order stays.
-// Orders from before it was there have none. No log and no job may hold anything of it, and an answer to the shop its town alone. What a country
-// needs is asked for in the code (`src/countries.ts`).
+// Who bought, and where the parcel goes, in the country of the order. Alone in a table, so that it can go while the order
+// stays. Orders from before it was there have none. No log and no job may hold anything of it, and an answer to the shop
+// its town alone. What a country needs is asked for in the code (`src/countries.ts`). A customer is all orders with one
+// e-mail address, whatever its capitals: the index finds them.
 model OrderAddress {
   id           Uuid    @id @default(sql`uuidv7()`)
   orderId      Uuid    @unique @map("order_id")
@@ -515,6 +517,7 @@ model OrderAddress {
   town         String
   order        Order   @relation(fields: [orderId], references: [id], index: false)
 
+  @@index(expression: sql`lower(email)`, name: "order_address_customer")
   @@map("order_address")
 }
 
@@ -571,6 +574,39 @@ model OrderHistory {
 
   @@index([orderId, sort(id, Desc)])
   @@map("order_history")
+}
+
+// What staff wrote about an order. Without an `email` it is for staff alone. `key` comes from the page, one for each note
+// that somebody begins: the same key again writes nothing more. `who` is empty until staff can sign in. A text can say
+// something about a person, so it goes with the address when somebody is erased.
+model OrderNote {
+  id        Uuid            @id @default(sql`uuidv7()`)
+  orderId   Uuid            @map("order_id")
+  key       Uuid            @unique
+  text      String
+  writtenAt DateTime        @map("written_at")
+  who       Uuid?
+  order     Order           @relation(fields: [orderId], references: [id], index: false)
+  email     OrderNoteEmail?
+
+  @@index([orderId, sort(id, Desc)])
+  @@map("order_note")
+}
+
+// The e-mail of a note that goes to the customer, as staff looked at it before they sent it. Nothing makes one later, so a
+// note for staff alone can never go out. Both moments are empty while it is still tried.
+model OrderNoteEmail {
+  id        Uuid      @id @default(sql`uuidv7()`)
+  noteId    Uuid      @unique @map("note_id")
+  subject   String
+  html      String
+  text      String
+  sentAt    DateTime? @map("sent_at")
+  givenUpAt DateTime? @map("given_up_at")
+  note      OrderNote @relation(fields: [noteId], references: [id], index: false)
+
+  @@check(expression: sql`sent_at IS NULL OR given_up_at IS NULL`, name: "order_note_email_became")
+  @@map("order_note_email")
 }
 
 // ---- Module payment ----

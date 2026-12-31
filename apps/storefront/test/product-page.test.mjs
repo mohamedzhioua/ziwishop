@@ -101,7 +101,7 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
     assert.ok(arabic.words.includes('A long cotton kaftan.'))
   })
 
-  test('tells search engines nothing about price and stock yet, and leaves out what nobody has written', async () => {
+  test('tells search engines nothing about price and stock where one cannot pay, and leaves out what nobody has written', async () => {
     const { html } = await open(`/fr/en${navy}`)
     const facts = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]
     const { hasVariant, ...group } = JSON.parse(facts)

@@ -3,9 +3,13 @@ import type { Words } from './words.js'
 export const en: Words = {
   subject: (number) => `Your order ${number}`,
   thanks: 'Thank you for your order',
+  aboutSubject: (number) => `About your order ${number}`,
+  about: 'A message about your order',
   order: (number) => `Order ${number}`,
   received: 'We have received your order.',
   weCall: 'We will call you to confirm it before we send your parcel.',
+  follow: 'Follow your order',
+  followWith: 'You need the order number and this e-mail address there.',
   items: 'Your order',
   kind: (colour, size) => `${colour}, size ${size}`,
   pieces: 'Pieces',

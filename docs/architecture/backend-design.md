@@ -24,13 +24,13 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has fifty-seven **routes**. A route is one thing to ask for. Two are about the API: `/api/health/live` (it runs,
-its version) and `/api/health/ready` (the database answers). Seven are for the shop: the products, the new ones, one, one
+**Today** it has sixty-five **routes**, each one thing to ask for. Two are about the API: `/api/health/live` (it runs, its
+version) and `/api/health/ready` (the database answers). Seven are for the shop: the products, the new ones, one, one
 category, one collection, the frame, all addresses. Seven are for bag and order: a look, more pieces, a number, checkout,
-purchase, the last one, one by number. Six for orders: a list, one, four acts. Nine for products: a list, one, a new one, a
-save, "show", "hide", a file with all, a look at a changed one, its save. Four for categories, four for collections: all, a
-new one, a save of one or of the order. Three are for size guides: all, a new one, a save; three for stock: a change, low
-levels, history. Two each are for sizes, the bar and country rules, four for pictures, one for low stock, one for fibres.
+purchase, the last one, one by number. Six for orders: a list, one, four acts. Four for notes: all, one of each kind, a look.
+Nine for products: a list, one, a new one, a save, "show", "hide", a file with all, a look at a changed one, its save. Four
+for categories, four for collections: all, a new one, a save of one or of the order. Three for size guides, three for stock.
+Two each for customers, Home, sizes, the bar and country rules, four for pictures, one for low stock, one for fibres.
 
 ## 2. Modules: what each owns and may use
 
@@ -71,7 +71,7 @@ The ten come from decision 0001, the owners and the arrows from [decision 0025](
 - **`pricing` and `stock` know a variant only by its id.** They never look into the catalogue.
 - **A setting belongs to the module that uses it.** The cost of delivery and the days and the fee of a return are in
   `pricing`: `order` copies them, and it may not ask `returns` ([0034](../adr/0034-from-the-bag-to-the-order.md)).
-- **No module at all:** the settings, the form of an error, the cookie of a bag, the list of work, the sending of e-mails.
+- **No module at all:** settings, the form of an error, the cookie of a bag, the list of work, e-mails; Home: it only asks.
 - **Without a home yet:** the reports of the admin. Nobody has said what they show (question Q17).
 
 A check that works today holds the borders: a module may import only what another one lists in its `README.md`, and never in
@@ -176,11 +176,11 @@ A **transaction** is a group of changes that the database makes together or not 
 - **A rule about a whole list** is covered by no version. Every save of the sizes asks for PostgreSQL's strictest level,
   `Serializable`, and every save of a category or a collection first locks their table. So what was read still holds.
 
-**Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
-keeps the list of work in PostgreSQL ([0011](../adr/0011-background-work.md), [0035](../adr/0035-the-list-of-work.md)). It
-runs inside the API, behind one small interface (`work-list.ts`). `known-jobs.ts` names its jobs. Today: free what somebody left in
-a checkout, forget old bags and browsers by night, send the e-mail of an order. Later: ask about payments that hang,
-compare our list with that of the payment company once a day (step 4), send the e-mail about a parcel (step 5).
+**Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss,
+which keeps the list in PostgreSQL ([0011](../adr/0011-background-work.md), [0035](../adr/0035-the-list-of-work.md)). It runs
+inside the API, behind one small interface (`work-list.ts`). `known-jobs.ts` names its jobs. Today: free what somebody left
+in a checkout, forget old bags and browsers by night, send the e-mail of an order or a note. Later: ask about payments that
+hang, compare our list with that of the payment company once a day (step 4), send the e-mail about a parcel (step 5).
 
 ## 7. Not known yet, and what is built meanwhile
 

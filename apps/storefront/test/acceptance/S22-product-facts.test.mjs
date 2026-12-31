@@ -1,5 +1,5 @@
 // S22, second part: the facts of a product for search engines, as Google asks for them (docs/architecture/storefront-design.md).
-// Price and "in stock" come with step 3, so that there is none yet is a case of `../product-page.test.mjs`.
+// Price and "in stock" have a test of their own, `S22-price-and-stock.test.mjs`. In this one nobody can buy yet.
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { after, before, describe, test } from 'node:test'

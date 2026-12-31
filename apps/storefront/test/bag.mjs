@@ -2,21 +2,25 @@
 
 const CURRENCY = { tn: 'TND', fr: 'EUR', gb: 'GBP' }
 
-/** Staff say what a country asks for a delivery, in its smallest coin. A database of a test begins without it. */
-export async function setCountry(api, country, { delivery, freeFrom }) {
+/**
+ * Staff say what a country asks for a delivery and a return, in its smallest coin. A database of a test begins without it.
+ * Gives the version, which the next save for this country sends back.
+ */
+export async function setCountry(api, country, { delivery, freeFrom, returnDays = 30, returnFee = 0, version = null }) {
   const cost = (amount) => ({ amount, currency: CURRENCY[country] })
   const response = await fetch(`${api.origin}/api/admin/countries/${country}`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
-      version: null,
+      version,
       delivery: cost(delivery),
-      freeFrom: cost(freeFrom),
-      returnDays: 30,
-      returnFee: cost(0),
+      freeFrom: freeFrom === null ? null : cost(freeFrom),
+      returnDays,
+      returnFee: cost(returnFee),
     }),
   })
   if (!response.ok) throw new Error(`nothing was set for ${country}: ${await response.text()}`)
+  return (await response.json()).version
 }
 
 /** What a person reads: without the invisible signs for the direction, and with one kind of space. */

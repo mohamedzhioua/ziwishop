@@ -225,6 +225,35 @@ describe('the list of work', { tags: ['database'] }, () => {
     },
   )
 
+  it(
+    'tries once more when a program was torn away in the last try, and that one is the last one too',
+    LONG,
+    async () => {
+      const isLast: boolean[] = []
+      const fails: Work = (_, isLastTry) => {
+        isLast.push(isLastTry)
+        return Promise.reject(new TypeError('never'))
+      }
+      const torn = noted(fails, { tries: { times: 3, apart: 100 } })
+      await add(newList([torn]), torn)
+      // What such a program leaves: the third try has begun, and nobody ended it.
+      await pool.query(
+        `UPDATE pgboss.job SET state = 'active', retry_count = 2, started_on = now() - interval '1 hour' WHERE name = $1`,
+        [torn.name],
+      )
+      const clock = new TestClock()
+      await startList([torn], clock)
+      const state = async () => (await jobs(torn.name))[0]?.state
+      await clock.tick(65 * SECOND)
+      await expect.poll(state, SOON).toBe('retry')
+      // The time of three tries is not over yet: only their number says that this is the last one.
+      await clock.tick(105 * SECOND)
+      await expect.poll(state, SOON).toBe('failed')
+      await clock.tick(130 * SECOND)
+      expect(isLast).toEqual([true])
+    },
+  )
+
   it('is not started with the API of a test: only `main.ts` starts it', async () => {
     const other = await startApp({ DATABASE_URL: url })
     const connections = `SELECT application_name FROM pg_stat_activity

@@ -43,8 +43,14 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await buyer?.close()
     buyer = await browser.newContext()
     buyer.setDefaultTimeout(60_000) // the whole check may keep the computer busy
-    await api.run(`TRUNCATE bag, "order", promised_pieces CASCADE; UPDATE stock SET promised = 0, pieces = 10;
-      UPDATE variant SET for_sale = true; UPDATE country_rule SET delivery = 8000, return_days = 30, return_fee = 0`)
+    const begin = () =>
+      api.run(`TRUNCATE bag, "order", promised_pieces CASCADE; UPDATE stock SET promised = 0, pieces = 10;
+        UPDATE variant SET for_sale = true; UPDATE country_rule SET delivery = 8000, return_days = 30, return_fee = 0`)
+    // A job of the API can hold these tables in another order. Then PostgreSQL ends one of the two, and it may be this one.
+    await begin().catch((error) => {
+      if (error.code !== '40P01') throw error
+      return begin()
+    })
   })
 
   const open = async (address = '/checkout', language = 'en') => {
@@ -198,11 +204,15 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const [number] = (await inDoubt.innerText()).match(/[0-9A-Z]{4}-[0-9A-Z]{4}/)
     await isTrue(api, `SELECT number = '${number}' FROM "order"`)
 
-    // What the API says of this bag says nothing of the one before.
+    // What the API says of this bag says nothing of the one before, also when a press on this one had no answer either.
     await page.getByRole('main').getByRole('link', { name: Bag.toCheckout }).click()
     await order(page).waitFor()
     await typeIn(page, Checkout)
+    await page.route(ORDERS, (route) => route.abort(), { times: 1 })
+    await order(page).click()
+    await says(page, Checkout.unsure)
     await api.run('UPDATE country_rule SET delivery = 9000')
+    await afterThat()
     await order(page).click()
     await says(page, Checkout.changed)
     await page.goto(`${shop.origin}/tn/en/bag`)
@@ -403,6 +413,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await main.getByRole('link', { name: Bag.toCheckout }).click()
     await order(page).waitFor()
     assert.deepEqual(await typedIn(page, Checkout), BUYER)
+    await afterThat()
     await order(page).click()
     await numberOn(page, Ordered)
   })
@@ -519,10 +530,10 @@ describe('the checkout, when something is in the way', { skip: api === null && '
       const page = await ready('/checkout', language)
       for (const [problem, ...sentences] of [
         [refused({ field: '/key', code: 'unknown' }), Checkout.lost],
-        [{ type: type('being-saved'), status: 503 }, Checkout.beingSaved],
         [{ type: 'about:blank', status: 500 }, Checkout.unsure],
         ['<html>Bad gateway</html>', Checkout.unsure],
-        // One of the two before may have made an order.
+        [{ type: type('being-saved'), status: 503 }, Checkout.beingSaved],
+        // One of the two without an answer may have made an order, and "being saved" says nothing of them.
         [refused({ field: '/key', code: 'unknown' }), Checkout.lostInDoubt],
         [refused({ field: '/wayToPay', code: 'unknown' }), Bag.noCheckout, Bag['no-way-to-pay']],
         [{ type: type('no-checkout'), status: 409, why: ['no-delivery'] }, Bag.noCheckout, Bag['no-delivery']],

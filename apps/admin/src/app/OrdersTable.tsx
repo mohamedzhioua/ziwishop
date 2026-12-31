@@ -1,9 +1,7 @@
-import { Link } from '@tanstack/react-router'
 import type { ListedOrder } from '@ziwishop/api-client'
 import { useFormatter, useTranslations } from 'use-intl'
 import { piecesText } from '../lib/pieces'
-import { priceText } from '../lib/price'
-import { OrderStand } from './OrderStand'
+import { OrderNumber, OrderStates, OrderTotal } from './OrderCells'
 
 interface Props {
   orders: ListedOrder[]
@@ -91,8 +89,7 @@ interface RowProps {
 function OrderRow({ order, isChosen, onChoose }: RowProps) {
   const t = useTranslations()
   const format = useFormatter()
-  const { id, number, name, country, tabs, waits, paymentState, acts, total, pieces, piecesOfVariant } = order
-  const moment = new Date(order.orderedAt)
+  const { id, name, country, acts, piecesOfVariant } = order
 
   return (
     <tr className={`grid grid-cols-[auto_1fr_auto] border-t border-line pe-3 pb-2 ${wide}`}>
@@ -110,20 +107,7 @@ function OrderRow({ order, isChosen, onChoose }: RowProps) {
         </label>
       </td>
       <th scope="row" className={`${cell} ${parts} pt-3 text-start font-normal`}>
-        {/* Larger than it looks, so that a finger finds it. The line stays as high as it was. */}
-        <Link
-          id={`order-${id}`}
-          to="/orders/$id"
-          params={{ id }}
-          dir="ltr"
-          className="-my-3 inline-block w-fit py-3 font-medium whitespace-nowrap underline underline-offset-4"
-        >
-          {number}
-        </Link>{' '}
-        <span className="text-ink-soft *:whitespace-nowrap">
-          <span>{format.dateTime(moment, { dateStyle: 'medium', numberingSystem: 'latn' })}</span>{' '}
-          <span>{format.dateTime(moment, { timeStyle: 'short', numberingSystem: 'latn' })}</span>
-        </span>
+        <OrderNumber order={order} />
       </th>
       <td className={`${cell} ${parts} wrap-anywhere`}>
         {/* The span is the line. `bdi` as a line would stand at the side where its own language begins. */}
@@ -133,14 +117,10 @@ function OrderRow({ order, isChosen, onChoose }: RowProps) {
         <span className="text-ink-soft">{t(`Country.${country}`)}</span>
       </td>
       <td className={`${cell} ${parts} col-span-2 col-start-2 row-start-3`}>
-        <OrderStand tabs={tabs} waits={waits} />{' '}
-        <span className={paymentState === 'paid' ? 'text-ok' : 'text-ink-soft'}>
-          {t(`Orders.payment.${paymentState}`)}
-        </span>
+        <OrderStates order={order} />
       </td>
       <td className={`${cell} col-start-3 row-span-2 row-start-1 ps-3 pt-3 text-end tabular-nums`}>
-        <span className="whitespace-nowrap">{priceText(format, total)}</span>{' '}
-        <span className="block text-ink-soft">{t('Orders.pieces', { count: pieces })}</span>
+        <OrderTotal order={order} />
         {piecesOfVariant !== null && (
           <span className="block font-medium whitespace-nowrap">
             {' '}

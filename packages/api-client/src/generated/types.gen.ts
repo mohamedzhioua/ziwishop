@@ -813,6 +813,10 @@ export type ProductsImport = {
    */
   changedProducts: number
   /**
+   * Prices that would be other ones than now, each of one size in one currency. The first price in a currency counts too, the prices of a new variant do not.
+   */
+  changedPrices: number
+  /**
    * Every fault. The field is a JSON Pointer to the row, as a spreadsheet counts it, and the column: `/4/price_GBP`. The head is row 1. `/variants/COAT-S/price_GBP` is a variant that no row names. With one fault nothing can be saved.
    */
   wrong: Array<WrongField>
@@ -1120,6 +1124,62 @@ export type ShopFrame = {
   inMainLanguage: Array<string>
 }
 
+export type HomeTasks = {
+  /**
+   * The orders on the tab `to-confirm`.
+   */
+  toConfirm: number
+  /**
+   * The variants on the page of what is low.
+   */
+  lowStock: number
+  /**
+   * Where nobody can buy, because staff have not said yet what a delivery and a return cost there.
+   */
+  withoutRule: Array<'tn' | 'fr' | 'gb'>
+  /**
+   * The orders whose buyer did not get an e-mail: those of the list of orders with `mail=given-up`.
+   */
+  mailGivenUp: number
+}
+
+export type PeriodNumbers = {
+  /**
+   * The first day, in `timeZone`.
+   */
+  from: string
+  /**
+   * The last day, up to this time.
+   */
+  to: string
+  orders: number
+  /**
+   * What these orders cost together, with their deliveries.
+   */
+  sales: Money
+  /**
+   * Sales by orders, in whole coins. Null: no order.
+   */
+  average: Money | null
+  pieces: number
+}
+
+export type HomeNumbers = {
+  country: 'tn' | 'fr' | 'gb'
+  /**
+   * A day begins at midnight there.
+   */
+  timeZone: string
+  /**
+   * Today until now, and the 29 days before it.
+   */
+  now: PeriodNumbers
+  /**
+   * The 30 days before those. Its last day ends at the time that it is now, so both are equally long.
+   */
+  before: PeriodNumbers
+}
+
 /**
  * What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again.
  */
@@ -1265,18 +1325,57 @@ export type StockHistory = {
   lines: Array<StockHistoryLine>
 }
 
-export type OrderCounts = {
-  all: number
-  'to-confirm': number
-  'to-send': number
-  cancelled: number
+export type BoughtInCountry = {
+  country: 'tn' | 'fr' | 'gb'
+  /**
+   * Without the cancelled ones.
+   */
+  orders: number
+  /**
+   * What these cost together, with their deliveries, paid or not.
+   */
+  total: Money
 }
 
-export type AskedVariant = {
+export type ListedCustomer = {
+  /**
+   * The id of their newest order. The page of a customer is found by the id of any of their orders.
+   */
+  id: string
+  /**
+   * As in their newest order.
+   */
   name: string
-  colour: string
-  size: string
-  code: string
+  /**
+   * As in their newest order. All orders with this address are of one customer, whatever its capitals.
+   */
+  email: string
+  lastOrderedAt: string
+  /**
+   * All their orders, also the cancelled ones.
+   */
+  orders: number
+  cancelled: number
+  /**
+   * One for each country and currency. Two of them are never added. Empty: every order is cancelled.
+   */
+  bought: Array<BoughtInCountry>
+}
+
+export type CustomerList = {
+  page: number
+  /**
+   * The most customers on a page.
+   */
+  size: number
+  /**
+   * The customers on all pages together.
+   */
+  total: number
+  /**
+   * Whoever ordered last comes first.
+   */
+  customers: Array<ListedCustomer>
 }
 
 /**
@@ -1340,6 +1439,123 @@ export type ListedOrder = {
    * What all of it costs, with its delivery.
    */
   total: Money
+}
+
+export type PastOrders = {
+  page: number
+  /**
+   * The most orders on a page.
+   */
+  size: number
+  /**
+   * The orders on all pages together.
+   */
+  total: number
+  /**
+   * As on the list of orders, the newest first.
+   */
+  orders: Array<ListedOrder>
+}
+
+export type Customer = {
+  /**
+   * The id of their newest order. The page of a customer is found by the id of any of their orders.
+   */
+  id: string
+  /**
+   * As in their newest order.
+   */
+  name: string
+  /**
+   * As in their newest order. All orders with this address are of one customer, whatever its capitals.
+   */
+  email: string
+  lastOrderedAt: string
+  /**
+   * All their orders, also the cancelled ones.
+   */
+  orders: number
+  cancelled: number
+  /**
+   * One for each country and currency. Two of them are never added. Empty: every order is cancelled.
+   */
+  bought: Array<BoughtInCountry>
+  /**
+   * As in their newest order.
+   */
+  phone: string | null
+  pastOrders: PastOrders
+}
+
+/**
+ * `waiting`: it is on its way, or is tried again for a day. `given-up`: the customer does not have it.
+ */
+export type NoteEmailState = 'waiting' | 'sent' | 'given-up'
+
+export type NoteEmail = {
+  /**
+   * `waiting`: it is on its way, or is tried again for a day. `given-up`: the customer does not have it.
+   */
+  state: NoteEmailState
+  /**
+   * When it was sent or given up. Null while it waits.
+   */
+  moment: string | null
+}
+
+export type OrderNote = {
+  id: string
+  writtenAt: string
+  /**
+   * As it was typed, with its lines.
+   */
+  text: string
+  /**
+   * Null: it is for staff alone.
+   */
+  email: NoteEmail | null
+}
+
+export type OrderNotes = {
+  /**
+   * The newest first.
+   */
+  notes: Array<OrderNote>
+}
+
+export type NoteLook = {
+  to: string
+  /**
+   * That of the purchase.
+   */
+  language: Language
+  subject: string
+  /**
+   * A whole page of HTML. It has no script and loads nothing.
+   */
+  html: string
+  /**
+   * The same for programs that show no HTML.
+   */
+  text: string
+  /**
+   * A mark of all this and of the order. Who sends the note sends it back.
+   */
+  seen: string
+}
+
+export type OrderCounts = {
+  all: number
+  'to-confirm': number
+  'to-send': number
+  cancelled: number
+}
+
+export type AskedVariant = {
+  name: string
+  colour: string
+  size: string
+  code: string
 }
 
 export type AdminOrderList = {
@@ -2857,6 +3073,58 @@ export type ShopFrameOneResponses = {
 
 export type ShopFrameOneResponse = ShopFrameOneResponses[keyof ShopFrameOneResponses]
 
+export type AdminHomeTasksData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/home/tasks'
+}
+
+export type AdminHomeTasksErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminHomeTasksError = AdminHomeTasksErrors[keyof AdminHomeTasksErrors]
+
+export type AdminHomeTasksResponses = {
+  /**
+   * What waits for staff.
+   */
+  200: HomeTasks
+}
+
+export type AdminHomeTasksResponse = AdminHomeTasksResponses[keyof AdminHomeTasksResponses]
+
+export type AdminHomeNumbersData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+  }
+  url: '/api/admin/home/numbers'
+}
+
+export type AdminHomeNumbersErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminHomeNumbersError = AdminHomeNumbersErrors[keyof AdminHomeNumbersErrors]
+
+export type AdminHomeNumbersResponses = {
+  /**
+   * How one country sells, in 30 days beside the 30 before. An order counts on the day it was made, as it is now: paid or not, and not when it is cancelled.
+   */
+  200: HomeNumbers
+}
+
+export type AdminHomeNumbersResponse = AdminHomeNumbersResponses[keyof AdminHomeNumbersResponses]
+
 export type AdminPaymentsReceivedData = {
   body: {
     orders: Array<string>
@@ -3124,6 +3392,182 @@ export type AdminStockHistoryResponses = {
 
 export type AdminStockHistoryResponse = AdminStockHistoryResponses[keyof AdminStockHistoryResponses]
 
+export type AdminCustomersSearchData = {
+  body: {
+    page?: number
+    size?: number
+    search: string | null
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/customers/search'
+}
+
+export type AdminCustomersSearchErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCustomersSearchError = AdminCustomersSearchErrors[keyof AdminCustomersSearchErrors]
+
+export type AdminCustomersSearchResponses = {
+  /**
+   * One page of the customers. It changes nothing. `search` leaves those with this text in their e-mail address or in the name of one of their orders, whatever the capitals. Null: all of them.
+   */
+  200: CustomerList
+}
+
+export type AdminCustomersSearchResponse = AdminCustomersSearchResponses[keyof AdminCustomersSearchResponses]
+
+export type AdminCustomersOneData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: {
+    page?: number
+    size?: number
+  }
+  url: '/api/admin/customers/{id}'
+}
+
+export type AdminCustomersOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCustomersOneError = AdminCustomersOneErrors[keyof AdminCustomersOneErrors]
+
+export type AdminCustomersOneResponses = {
+  /**
+   * The customer whose order has this id, with one page of all their orders. An order whose address was erased belongs to nobody, and is answered with 404.
+   */
+  200: Customer
+}
+
+export type AdminCustomersOneResponse = AdminCustomersOneResponses[keyof AdminCustomersOneResponses]
+
+export type AdminNotesAllData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/orders/{id}/notes'
+}
+
+export type AdminNotesAllErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminNotesAllError = AdminNotesAllErrors[keyof AdminNotesAllErrors]
+
+export type AdminNotesAllResponses = {
+  /**
+   * All notes of one order.
+   */
+  200: OrderNotes
+}
+
+export type AdminNotesAllResponse = AdminNotesAllResponses[keyof AdminNotesAllResponses]
+
+export type AdminNotesWriteData = {
+  body: {
+    key: string
+    text: string
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/orders/{id}/notes'
+}
+
+export type AdminNotesWriteErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminNotesWriteError = AdminNotesWriteErrors[keyof AdminNotesWriteErrors]
+
+export type AdminNotesWriteResponses = {
+  /**
+   * Keeps a note for staff alone. The page makes a new `key` for each note that somebody begins: the same one again writes nothing more, and `taken` at `/key` says that another note has it.
+   */
+  200: OrderNote
+}
+
+export type AdminNotesWriteResponse = AdminNotesWriteResponses[keyof AdminNotesWriteResponses]
+
+export type AdminNotesLookData = {
+  body: {
+    text: string
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/orders/{id}/notes/look'
+}
+
+export type AdminNotesLookErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminNotesLookError = AdminNotesLookErrors[keyof AdminNotesLookErrors]
+
+export type AdminNotesLookResponses = {
+  /**
+   * The e-mail of a note as it will go out, in the language of the purchase around the words of staff. Nothing is written or sent. `/problems/no-address`: the order has none, so no e-mail can go out.
+   */
+  200: NoteLook
+}
+
+export type AdminNotesLookResponse = AdminNotesLookResponses[keyof AdminNotesLookResponses]
+
+export type AdminNotesSendData = {
+  body: {
+    key: string
+    text: string
+    seen: string
+  }
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/orders/{id}/notes/send'
+}
+
+export type AdminNotesSendErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminNotesSendError = AdminNotesSendErrors[keyof AdminNotesSendErrors]
+
+export type AdminNotesSendResponses = {
+  /**
+   * Keeps a note for the customer and sends its e-mail, exactly as `look` showed it. `changed` at `/seen`: it would be another one now, or the order was cancelled or got another e-mail since, so staff look again. `key` as for a note for staff alone.
+   */
+  200: OrderNote
+}
+
+export type AdminNotesSendResponse = AdminNotesSendResponses[keyof AdminNotesSendResponses]
+
 export type AdminOrdersListData = {
   body?: never
   path?: never
@@ -3133,6 +3577,7 @@ export type AdminOrdersListData = {
     size?: number
     variant?: string
     number?: string
+    mail?: 'given-up'
   }
   url: '/api/admin/orders'
 }
@@ -3148,7 +3593,7 @@ export type AdminOrdersListError = AdminOrdersListErrors[keyof AdminOrdersListEr
 
 export type AdminOrdersListResponses = {
   /**
-   * One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. The counts are those of what is left.
+   * One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. `mail=given-up` leaves those whose buyer did not get an e-mail, while nobody has called or written a note since. The counts are those of what is left.
    */
   200: AdminOrderList
 }

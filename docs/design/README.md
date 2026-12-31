@@ -17,6 +17,12 @@ filled in green, a sold-out one pale and struck through. Ours are higher, 44 pix
 sold-out one is as dark as the second-level text, so that it can be read. Where the sizes differ in
 price, each box has its own: on the pages that we saw, one price held for all sizes.
 
+"Few left" and the lines about delivery and return follow the same page of **Les Deux**, seen on 2026-12-31. There a small
+orange dot stands at a size with few pieces, and once that one is chosen, "Only 2 left" comes under the boxes and moves the
+button. Ours says it in words under the box of its size from the start, so nothing moves, in the colour of the second-level
+text and without a number. Delivery and return stand there below the button, each on a line that opens. Ours stand open,
+with title and value beside each other, as **Buck Mason** has its line "Returns – 365 days", seen on the same day.
+
 Its facts stand as on the page of **ASKET**, seen again on 2026-12-28: a line for each, its title where the line starts, the
 value beside it, a hairline between two. There a line opens a panel. Ours stands open, because each value is short. The words
 follow **Zara** in Tunisia and in the Emirates, seen on the same day.
@@ -43,6 +49,12 @@ goes to the first one. Ours differs: the label stands above the box and stays th
 delivery and the way to pay are plain text, because there is one of each. On a wide screen it stays one column. Left out: the
 quick ways to pay, the sign-in, the letter with news and the discount. The page after a purchase was seen at no shop, because
 that takes a real order. Ours has the title and the lists of the bag.
+
+The page that follows an order is that of **ASKET**, seen on 2026-12-31 on a phone and on a wide screen, with nothing typed:
+the title, one sentence, the field for the number, the one for the e-mail address, and a button as wide as both. From **Buck
+Mason**, seen on the same day, comes the line in small letters that says where the number stands. There one of the two is
+enough. Ours asks for both, has the labels and the fields of our checkout, and its order looks as it does after the purchase:
+how an order looks at a shop was not seen, because that takes a real one.
 
 The page of a category follows the one of **Les Deux**, seen on 2026-12-28: the way to it in small letters, the title, the
 smaller groups in one row, then the photographs from edge to edge with a hairline between them, two beside each other on a
@@ -83,11 +95,11 @@ photograph with the logo on one side, and beside it a title and plain links, one
 left out, because of rules 1 and 2. That each link is written in its own language comes from **Nike**, seen on the same day.
 
 The e-mail of an order follows three shops, seen on 2026-12-31 as pictures on reallygoodemails.com. From **River Island**:
-one narrow column with a hairline between its parts, thanks and number first, and the total larger than the other costs.
-From **Everlane**: the rule for returns and who the business is, in the last lines. From **Roark**: colour and size in small
-letters under the name, then how many. Three things are left out. No name of the buyer stands in the
-greeting, because anybody can type one. There is no photograph, so nothing is missing where pictures are switched off. And
-there is no button until the page of an order is there. It has the colours of the shop and the typefaces that stand behind
+one narrow column with a hairline between its parts, thanks and number first, and the total larger than the other costs. From
+**Everlane**: the rule for returns and who the business is, in the last lines. From **Roark**: colour and size in small
+letters under the name, then how many. Two things are left out. No name of the buyer stands in the greeting, because anybody
+can type one. And there is no photograph, so nothing is missing where pictures are switched off. Its one button, in the green
+of the shop, leads to the page that follows an order. It has the colours of the shop and the typefaces that stand behind
 ours, because most mail programs load no typeface.
 
 ## The rules

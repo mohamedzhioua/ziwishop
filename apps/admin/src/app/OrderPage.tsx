@@ -7,6 +7,7 @@ import { OrderActs } from './OrderActs'
 import { OrderBought } from './OrderBought'
 import { OrderCustomer } from './OrderCustomer'
 import { OrderHistory } from './OrderHistory'
+import { OrderNotes } from './OrderNotes'
 import { orderQuery } from './orderQuery'
 import { UnknownPage } from './UnknownPage'
 
@@ -40,6 +41,7 @@ export function OrderPage({ id }: { id: string }) {
               <OrderCustomer order={order} />
               <div className="grid min-w-0 gap-4">
                 <OrderBought order={order} />
+                <OrderNotes order={order} />
                 <OrderHistory order={order} />
               </div>
             </div>

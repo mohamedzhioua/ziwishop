@@ -1723,6 +1723,47 @@
         "tags": ["ShopFrame"]
       }
     },
+    "/api/admin/home/tasks": {
+      "get": {
+        "operationId": "AdminHome_tasks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "What waits for staff.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HomeTasks" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminHome"]
+      }
+    },
+    "/api/admin/home/numbers": {
+      "get": {
+        "operationId": "AdminHome_numbers",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How one country sells, in 30 days beside the 30 before. An order counts on the day it was made, as it is now: paid or not, and not when it is cancelled.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HomeNumbers" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminHome"]
+      }
+    },
     "/api/admin/orders/money-received": {
       "post": {
         "operationId": "AdminPayments_received",
@@ -2127,6 +2168,240 @@
         "tags": ["AdminStock"]
       }
     },
+    "/api/admin/customers/search": {
+      "post": {
+        "operationId": "AdminCustomers_search",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+                  "size": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 },
+                  "search": { "nullable": true, "type": "string", "maxLength": 100 }
+                },
+                "required": ["search"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One page of the customers. It changes nothing. `search` leaves those with this text in their e-mail address or in the name of one of their orders, whatever the capitals. Null: all of them.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CustomerList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCustomers"]
+      }
+    },
+    "/api/admin/customers/{id}": {
+      "get": {
+        "operationId": "AdminCustomers_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The customer whose order has this id, with one page of all their orders. An order whose address was erased belongs to nobody, and is answered with 404.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Customer" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminCustomers"]
+      }
+    },
+    "/api/admin/orders/{id}/notes": {
+      "get": {
+        "operationId": "AdminNotes_all",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All notes of one order.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderNotes" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminNotes"]
+      },
+      "post": {
+        "operationId": "AdminNotes_write",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "text": { "type": "string", "minLength": 1, "maxLength": 2000 }
+                },
+                "required": ["key", "text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Keeps a note for staff alone. The page makes a new `key` for each note that somebody begins: the same one again writes nothing more, and `taken` at `/key` says that another note has it.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderNote" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminNotes"]
+      }
+    },
+    "/api/admin/orders/{id}/notes/look": {
+      "post": {
+        "operationId": "AdminNotes_look",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 2000 } },
+                "required": ["text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The e-mail of a note as it will go out, in the language of the purchase around the words of staff. Nothing is written or sent. `/problems/no-address`: the order has none, so no e-mail can go out.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NoteLook" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminNotes"]
+      }
+    },
+    "/api/admin/orders/{id}/notes/send": {
+      "post": {
+        "operationId": "AdminNotes_send",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+                  "seen": { "type": "string", "minLength": 1, "maxLength": 100 }
+                },
+                "required": ["key", "text", "seen"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Keeps a note for the customer and sends its e-mail, exactly as `look` showed it. `changed` at `/seen`: it would be another one now, or the order was cancelled or got another e-mail since, so staff look again. `key` as for a note for staff alone.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderNote" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminNotes"]
+      }
+    },
     "/api/admin/orders": {
       "get": {
         "operationId": "AdminOrders_list",
@@ -2164,11 +2439,12 @@
             "required": false,
             "in": "query",
             "schema": { "type": "string", "minLength": 1, "maxLength": 100 }
-          }
+          },
+          { "name": "mail", "required": false, "in": "query", "schema": { "type": "string", "enum": ["given-up"] } }
         ],
         "responses": {
           "200": {
-            "description": "One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. The counts are those of what is left.",
+            "description": "One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. `mail=given-up` leaves those whose buyer did not get an e-mail, while nobody has called or written a note since. The counts are those of what is left.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminOrderList" } } }
           },
           "default": {
@@ -3385,6 +3661,11 @@
             "example": 40,
             "description": "Products that were there and get another value, a new variant or another number of pieces."
           },
+          "changedPrices": {
+            "type": "integer",
+            "example": 75,
+            "description": "Prices that would be other ones than now, each of one size in one currency. The first price in a currency counts too, the prices of a new variant do not."
+          },
           "wrong": {
             "description": "Every fault. The field is a JSON Pointer to the row, as a spreadsheet counts it, and the column: `/4/price_GBP`. The head is row 1. `/variants/COAT-S/price_GBP` is a variant that no row names. With one fault nothing can be saved.",
             "type": "array",
@@ -3395,7 +3676,7 @@
             "description": "Stands for this file and for the products that it names as they are now. A save sends it back."
           }
         },
-        "required": ["newProducts", "newVariants", "changedProducts", "wrong", "seen"]
+        "required": ["newProducts", "newVariants", "changedProducts", "changedPrices", "wrong", "seen"]
       },
       "SizeText": {
         "type": "object",
@@ -3813,6 +4094,70 @@
         },
         "required": ["menu", "bar", "mainLanguage", "inMainLanguage"]
       },
+      "HomeTasks": {
+        "type": "object",
+        "properties": {
+          "toConfirm": { "type": "integer", "example": 4, "description": "The orders on the tab `to-confirm`." },
+          "lowStock": { "type": "integer", "example": 2, "description": "The variants on the page of what is low." },
+          "withoutRule": {
+            "type": "array",
+            "description": "Where nobody can buy, because staff have not said yet what a delivery and a return cost there.",
+            "items": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          "mailGivenUp": {
+            "type": "integer",
+            "example": 1,
+            "description": "The orders whose buyer did not get an e-mail: those of the list of orders with `mail=given-up`."
+          }
+        },
+        "required": ["toConfirm", "lowStock", "withoutRule", "mailGivenUp"]
+      },
+      "PeriodNumbers": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-02",
+            "description": "The first day, in `timeZone`."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-31",
+            "description": "The last day, up to this time."
+          },
+          "orders": { "type": "integer", "example": 40 },
+          "sales": {
+            "description": "What these orders cost together, with their deliveries.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "average": {
+            "nullable": true,
+            "description": "Sales by orders, in whole coins. Null: no order.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "pieces": { "type": "integer", "example": 70 }
+        },
+        "required": ["from", "to", "orders", "sales", "average", "pieces"]
+      },
+      "HomeNumbers": {
+        "type": "object",
+        "properties": {
+          "country": { "type": "string", "enum": ["tn", "fr", "gb"] },
+          "timeZone": { "type": "string", "example": "Africa/Tunis", "description": "A day begins at midnight there." },
+          "now": {
+            "description": "Today until now, and the 29 days before it.",
+            "allOf": [{ "$ref": "#/components/schemas/PeriodNumbers" }]
+          },
+          "before": {
+            "description": "The 30 days before those. Its last day ends at the time that it is now, so both are equally long.",
+            "allOf": [{ "$ref": "#/components/schemas/PeriodNumbers" }]
+          }
+        },
+        "required": ["country", "timeZone", "now", "before"]
+      },
       "WhyNot": {
         "type": "string",
         "enum": ["unknown", "is-cancelled", "is-confirmed", "needs-no-call", "is-paid", "is-not-paid", "being-saved"],
@@ -3985,25 +4330,56 @@
         },
         "required": ["page", "size", "total", "lines"]
       },
-      "OrderCounts": {
+      "BoughtInCountry": {
         "type": "object",
         "properties": {
-          "all": { "type": "integer", "example": 60 },
-          "to-confirm": { "type": "integer", "example": 4 },
-          "to-send": { "type": "integer", "example": 12 },
-          "cancelled": { "type": "integer", "example": 2 }
+          "country": { "type": "string", "enum": ["tn", "fr", "gb"] },
+          "orders": { "type": "integer", "example": 3, "description": "Without the cancelled ones." },
+          "total": {
+            "description": "What these cost together, with their deliveries, paid or not.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
         },
-        "required": ["all", "to-confirm", "to-send", "cancelled"]
+        "required": ["country", "orders", "total"]
       },
-      "AskedVariant": {
+      "ListedCustomer": {
         "type": "object",
         "properties": {
-          "name": { "type": "string", "example": "Merino crew-neck" },
-          "colour": { "type": "string", "example": "Navy" },
-          "size": { "type": "string", "example": "M" },
-          "code": { "type": "string", "example": "CREW-NAVY-M" }
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The id of their newest order. The page of a customer is found by the id of any of their orders."
+          },
+          "name": { "type": "string", "example": "Amal Exemple", "description": "As in their newest order." },
+          "email": {
+            "type": "string",
+            "example": "amal@example.com",
+            "description": "As in their newest order. All orders with this address are of one customer, whatever its capitals."
+          },
+          "lastOrderedAt": { "type": "string", "format": "date-time" },
+          "orders": { "type": "integer", "example": 4, "description": "All their orders, also the cancelled ones." },
+          "cancelled": { "type": "integer", "example": 1 },
+          "bought": {
+            "description": "One for each country and currency. Two of them are never added. Empty: every order is cancelled.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BoughtInCountry" }
+          }
         },
-        "required": ["name", "colour", "size", "code"]
+        "required": ["id", "name", "email", "lastOrderedAt", "orders", "cancelled", "bought"]
+      },
+      "CustomerList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most customers on a page." },
+          "total": { "type": "integer", "example": 40, "description": "The customers on all pages together." },
+          "customers": {
+            "description": "Whoever ordered last comes first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ListedCustomer" }
+          }
+        },
+        "required": ["page", "size", "total", "customers"]
       },
       "OrderTab": {
         "type": "string",
@@ -4082,6 +4458,136 @@
           "piecesOfVariant",
           "total"
         ]
+      },
+      "PastOrders": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most orders on a page." },
+          "total": { "type": "integer", "example": 4, "description": "The orders on all pages together." },
+          "orders": {
+            "description": "As on the list of orders, the newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ListedOrder" }
+          }
+        },
+        "required": ["page", "size", "total", "orders"]
+      },
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The id of their newest order. The page of a customer is found by the id of any of their orders."
+          },
+          "name": { "type": "string", "example": "Amal Exemple", "description": "As in their newest order." },
+          "email": {
+            "type": "string",
+            "example": "amal@example.com",
+            "description": "As in their newest order. All orders with this address are of one customer, whatever its capitals."
+          },
+          "lastOrderedAt": { "type": "string", "format": "date-time" },
+          "orders": { "type": "integer", "example": 4, "description": "All their orders, also the cancelled ones." },
+          "cancelled": { "type": "integer", "example": 1 },
+          "bought": {
+            "description": "One for each country and currency. Two of them are never added. Empty: every order is cancelled.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BoughtInCountry" }
+          },
+          "phone": { "type": "string", "nullable": true, "description": "As in their newest order." },
+          "pastOrders": { "$ref": "#/components/schemas/PastOrders" }
+        },
+        "required": ["id", "name", "email", "lastOrderedAt", "orders", "cancelled", "bought", "phone", "pastOrders"]
+      },
+      "NoteEmailState": {
+        "type": "string",
+        "enum": ["waiting", "sent", "given-up"],
+        "description": "`waiting`: it is on its way, or is tried again for a day. `given-up`: the customer does not have it."
+      },
+      "NoteEmail": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "description": "`waiting`: it is on its way, or is tried again for a day. `given-up`: the customer does not have it.",
+            "allOf": [{ "$ref": "#/components/schemas/NoteEmailState" }]
+          },
+          "moment": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When it was sent or given up. Null while it waits."
+          }
+        },
+        "required": ["state", "moment"]
+      },
+      "OrderNote": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "writtenAt": { "type": "string", "format": "date-time" },
+          "text": {
+            "type": "string",
+            "example": "Rang once. Nobody there.",
+            "description": "As it was typed, with its lines."
+          },
+          "email": {
+            "nullable": true,
+            "description": "Null: it is for staff alone.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/NoteEmail" }]
+          }
+        },
+        "required": ["id", "writtenAt", "text", "email"]
+      },
+      "OrderNotes": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderNote" }
+          }
+        },
+        "required": ["notes"]
+      },
+      "NoteLook": {
+        "type": "object",
+        "properties": {
+          "to": { "type": "string", "example": "amal@example.com" },
+          "language": {
+            "description": "That of the purchase.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "subject": { "type": "string", "example": "About your order K7MP-3XQ9" },
+          "html": { "type": "string", "description": "A whole page of HTML. It has no script and loads nothing." },
+          "text": { "type": "string", "description": "The same for programs that show no HTML." },
+          "seen": {
+            "type": "string",
+            "description": "A mark of all this and of the order. Who sends the note sends it back."
+          }
+        },
+        "required": ["to", "language", "subject", "html", "text", "seen"]
+      },
+      "OrderCounts": {
+        "type": "object",
+        "properties": {
+          "all": { "type": "integer", "example": 60 },
+          "to-confirm": { "type": "integer", "example": 4 },
+          "to-send": { "type": "integer", "example": 12 },
+          "cancelled": { "type": "integer", "example": 2 }
+        },
+        "required": ["all", "to-confirm", "to-send", "cancelled"]
+      },
+      "AskedVariant": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Merino crew-neck" },
+          "colour": { "type": "string", "example": "Navy" },
+          "size": { "type": "string", "example": "M" },
+          "code": { "type": "string", "example": "CREW-NAVY-M" }
+        },
+        "required": ["name", "colour", "size", "code"]
       },
       "AdminOrderList": {
         "type": "object",

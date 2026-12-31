@@ -710,6 +710,27 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     expect(screen.queryByText(plain(t('Orders.noneHolds')))).toBeNull()
   })
 
+  test('shows the orders whose customer got no e-mail, says how one leaves the list, and leads back to all', async () => {
+    open('/orders?mail=given-up')
+    await table()
+    expect(asked).toHaveBeenLastCalledWith('?mail=given-up')
+    expect(text()).toContain(plain(t('Orders.withoutEmail')))
+    fireEvent.click(tabs()[1]!)
+    await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith('?tab=to-confirm&mail=given-up'), SOON)
+
+    orders = []
+    fireEvent.click(tabs()[0]!)
+    await says_(t('Orders.noneWithoutEmail'))
+    // On this tab none stands, but on another one.
+    says.mockReturnValue({ counts: { all: 1, 'to-confirm': 0, 'to-send': 1, cancelled: 0 } })
+    fireEvent.click(tabs()[1]!)
+    await says_(t('Orders.empty'))
+
+    fireEvent.click(screen.getByRole('link', { name: t('Orders.showAll') }))
+    await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith(''), SOON)
+    expect(text()).not.toContain(plain(t('Orders.withoutEmail')))
+  })
+
   test('finds an order by the number that a buyer says on the phone, whatever it looks like', async () => {
     const router = open('/orders?tab=cancelled')
     await says_(t('Orders.none.cancelled'))

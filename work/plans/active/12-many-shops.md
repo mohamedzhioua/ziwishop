@@ -1,0 +1,147 @@
+# 12: Many shops in one program
+
+Approved: the owner, 2026-12-31, in the chat: "do the recomended". This was the answer to the question whether plan 12 is approved with the four suggested choices under "Open points", to be built right after `v0.4.0`.
+
+Needs: S24, D24, D25, R9
+
+Branch: 12-many-shops
+
+Nothing here is built before plan 03 is released as `v0.4.0`.
+
+- **Step:** 3b of [the roadmap](../../ROADMAP.md), between buying and online payment
+- **Needs first:** plan 03, released as `v0.4.0`
+- **Rests on:** [owner decision 0011](../../../docs/client-decisions/0011-many-shops.md), decisions 0004, 0022, 0025, 0027, 0028,
+  0032 and 0034, and a new one: [0037](../../../docs/adr/0037-many-shops-in-one-database.md), accepted with this plan
+
+## The request, word for word
+
+> as we still in dev we could go with One program for many shops (real multi-tenancy)
+>
+> 1 and 2 do the recomended ,3 : for now im not going to give each shop a adress as i cant afford bying a wildcard domaine
+>
+> for now keep them all under the same url domain that the website will have and in future we will do it
+
+## Goal
+
+One program, one database and one address hold many shops. ZIWI is the first. Each has its own products, buyers, orders,
+prices, countries, name, logo, colours and texts, and no shop ever sees anything of another. The owner opens a new one.
+
+## How it works
+
+- **An address begins with the shop:** `/ziwi/tn/ar/products/...`, and in the admin `/ziwi/orders`. Inside the shop front a page
+  always knows its shop from its path, so a kept page can never show another one. Later a shop with an address of its own needs
+  a line that says so and a redirect; the pages stay.
+- **Each question to the API names the shop,** as it names the country and the language: `/api/shop/ziwi/...` for buyers,
+  `/api/admin/ziwi/...` for staff. There is no shop "by default". A place that forgot it fails the type check.
+- **The database refuses by itself.** Each row carries its shop. PostgreSQL gives out and takes in only rows of the shop that
+  the connection works for at this moment, and none when it works for no shop. This holds also where our code forgets a
+  condition, and in the statements that we write by hand.
+- **The API uses a user of the database that cannot switch this off.** Only the migrations use the owner of the tables.
+
+## Done means
+
+- [ ] **The step's test:** two shops sell a product at the same address with other names and prices. Asked in turn, in all
+      countries and languages, each page, list, bag, order and e-mail names only its own. (R9)
+- [ ] One test goes through every route of the contract: without a shop it is refused, and with the shop A no answer has a row
+      of shop B, also when somebody writes an id of B into it. A route that is added later is in that test by itself. (R9)
+- [ ] One test goes through every table: it carries a shop, the rule of the database is on, also for the owner of the table, and
+      each link between two tables stays inside one shop. A new table without them turns it red. (R9)
+- [ ] The API does not start with a user of the database that may pass over the rule, and says so in one sentence. (R9)
+- [ ] The bag of one shop is not seen in another, in the same browser. Nor are the chosen country, a purchase in doubt and
+      what somebody typed at the checkout. (S24, R9)
+- [ ] An address without a shop, or with one that is not there, shows "not found" with no shop's name on it, in three languages.
+      It never shows the first shop instead. "/" leads as point 1 under "Open points" says. (S24)
+- [ ] Staff set name, logo, icon, colours and the short text about the shop, in each language, and which countries it sells in.
+      They see it before they save. Colours that cannot be read on each other are refused, with the reason. (D24, R8)
+- [ ] Each shop has its own facts of the business, its sender's name in e-mails, its icon and name on a phone, its list of pages
+      and its facts for search engines. (S24, D24)
+- [ ] The owner opens a shop with one command: its address and its name. It is closed for buyers until the owner opens it, and
+      the admin says what is still missing. A word that the program needs itself, such as `api`, is refused. (D25)
+- [ ] The admin says on every page which shop it shows. Two tabs with two shops never save into each other. (R9)
+- [ ] All that is in the database today belongs to ZIWI after the migration, with nothing lost and nothing changed. (R9)
+- [ ] The middle of the answers for a page, a list and a purchase is at most 10 ms slower than before, with 20 shops and
+      50,000 orders. The numbers stand in the log. (R9)
+
+## Slices
+
+1. **Two trials, thrown away afterwards,** a few hours at most. (a) How a question tells PostgreSQL its shop: in a transaction
+   for each question, or when a connection is handed out and taken back. Measured both ways, also with an error, a lost
+   connection and 50 at once. (b) The shop in front of the country in the addresses of Next.js and next-intl, with kept pages.
+   The record 0037 gets the result. If one fails, the work stops here and the owner hears it.
+2. **The tables.** A table for the shops, the shop in each row, the unique rules within a shop, the links within a shop, the rule
+   of the database, the second user, and the migration of what is there. The API works for ZIWI alone, and all old tests pass.
+3. **The API.** The shop in each address, the list of work shop by shop, the pictures of each shop in a folder of its own,
+   and the tests through every route and every table.
+4. **The shop front.** The shop in each address, link, cookie and memory of the browser. The page "not found" without a shop.
+5. **The admin.** The shop in each address, its name on every page, the list of shops at the start, the change between them.
+6. **What a shop is called and how it looks:** name, logo, icon, colours, text, countries, facts of the business, in the API, in
+   the admin, in the shop front and in the e-mail. ZIWI stands nowhere in the code any more, except in tests and pictures.
+7. **Opening a shop:** the command, the list of what is missing, and a second shop beside ZIWI on a laptop, with another
+   look, as the example for whoever tries the project.
+8. **The whole way in a real browser** in both shops, then a fresh reader who tries to break in, and what they find.
+
+2 needs 1. 3 needs 2. 4 and 5 need 3 and go side by side. 6 needs 4 and 5. 7 needs 6.
+
+## Not in this plan
+
+- An address of its own for a shop, and a free one under the shop's domain: later, when the owner wants it. Each of
+  the slices 3 and 4 keeps the one place where that will change: `proxy.ts` and the function that makes a whole address.
+- Shops that open by themselves, subscriptions, and bills for the shops: nobody asked for them.
+- Who may work in which shop: there is no sign-in yet, so whoever opens the admin sees all shops, as today. Accounts with a
+  right for each shop come with [plan 07](07-safe-to-open.md), which gets a line for it.
+- Another layout for one shop, a look at all shops at once, a product that two shops share, deleting a shop.
+- A payment company for each shop: [plan 04](04-online-payment.md) builds it so from the start.
+
+## Open points
+
+None is open any more: on 2026-12-31 the owner took what is suggested in all four.
+
+1. What does "/" show, when all shops stand under one address? Suggested: it leads to the first shop, and a setting names it.
+   There is no public list of all shops.
+2. Does the address begin with the shop alone, `/ziwi/tn/ar`, or with a word before it, `/s/ziwi/tn/ar`? Suggested: the shop alone,
+   which is shorter. The program keeps a list of words that no shop may have.
+3. A logo is a picture (PNG or WebP), and no drawing file (SVG), because such a file can hold a program. ZIWI keeps its drawn
+   logo, which stands in the code as one of the logos that come with the program. Suggested: yes.
+4. The example shop that comes with the project: suggested is a small one with another look and invented products, so that
+   whoever tries it sees at once what the program can do.
+
+## Docs that change
+
+- `AGENTS.md`, `README.md`, `GLOSSARY.md` ("shop" has two meanings from now on), `apps/api/README.md`,
+  `apps/storefront/README.md`, `apps/admin/README.md`
+- `docs/architecture/`, `docs/requirements.md`, `docs/open-questions.md`, `docs/reference/`, `docs/conventions/`
+- `docs/adr/`: 0037 accepted with this plan, and a line in 0032 and in 0026: an address no longer begins with the country, and
+  the versions move by one
+- `docs/how-to/`: a new page, how to open a shop, and `change-a-table.md`
+- `work/plans/active/04-online-payment.md`, `work/plans/active/05-after-the-sale.md`,
+  `work/plans/active/06-find-and-sell.md` and `work/plans/active/07-safe-to-open.md`: their version, and what is for each shop
+
+## Risks
+
+- **One shop sees the buyers of another.** The worst that can happen. So three walls stand: the type check, the condition in
+  the API and the rule in the database. The tests take the first two away and look whether the third holds.
+- **A connection keeps the shop of the question before.** Trial 1a looks for it, and the shop is set in a way that ends with
+  the transaction or is taken off before the connection goes back.
+- **Links and unique rules look past the rule of the database.** PostgreSQL says so itself. So each link carries the shop too, and
+  each unique rule counts within a shop. Otherwise somebody learns from a refusal that another shop has this address.
+- **All becomes slower.** Measured in slice 1, before anything is built on it.
+- **A kept page of one shop is shown in another.** Next.js keeps a page by its path, and the shop stands in it.
+- **Much changes at once.** Slice 2 leaves the behaviour as it is, and every old test has to pass before slice 3 begins.
+
+## Tests and settings that change
+
+- New, in `apps/api/test/acceptance/`: `R9-every-route`, `R9-every-table`, `R9-two-shops`, `D25-open-a-shop`.
+- New, in `apps/storefront/test/acceptance/`: `S24-R9-two-shops`, and in `apps/admin/src/acceptance/`: `D24-look-of-a-shop`,
+  `R9-two-tabs`.
+- Changed: every test in a folder `acceptance/` that writes an address: the shop stands in front, and nothing else changes.
+  What each of them proves stays.
+- Changed: `D22-three-languages`: the title of the admin names the shop that is open.
+- Settings of the API: `DATABASE_URL` names the user without rights over the tables, and `MIGRATE_DATABASE_URL` the owner of
+  them. `compose.yaml` stays as it is. `apps/api/package.json`: the scripts `shop:open` and `database:migrate`.
+- Packages: none.
+
+## Log
+
+- 2026-12-31: approved by the owner, with the four suggested choices.
+- 2026-12-31: written, after two advisors had looked at the addresses and the installed version of Prisma was found to
+  write the rules of the database itself.

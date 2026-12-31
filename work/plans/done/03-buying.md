@@ -31,11 +31,11 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
       bag offers a next step. (B8)
 - [x] A bag belongs to one country: its prices, delivery and ways to pay are that country's. After a change of country, the
       buyer has the bag of that country. Nothing moves between bags, and nothing is lost. (B1)
-- [ ] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order
+- [x] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order
       number. (B2, B4) What the API refuses is said at its field, in the buyer's language.
-- [ ] The size can be chosen on the card. (S9) The cost of delivery and the return rule of the page's country are on the
+- [x] The size can be chosen on the card. (S9) The cost of delivery and the return rule of the page's country are on the
       product page. (S16)
-- [ ] The cost of delivery, the amount from which it is free, and the days and the fee of a return are set in the admin for
+- [x] The cost of delivery, the amount from which it is free, and the days and the fee of a return are set in the admin for
       each country, in its currency. The product page reads them there. (B5, S16)
 - [x] Pieces in a checkout are promised for 15 minutes, and are free again when it is left. (R2, D5)
 - [x] The order keeps its own copy of names, prices, tax, address, country, currency and return rule. Changing the product
@@ -43,16 +43,16 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 - [x] Each country has one tax rate, in the list of countries, included in its prices. Each line copies the rate and the
       amount, in whole coins. To start, for the accountant to confirm: 19% in Tunisia, 20% in France and the United Kingdom.
       A rate of 0 is allowed, for a business that charges no tax in a country. (R5)
-- [ ] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that
+- [x] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that
       nobody confirms by phone is cancelled too. (owner decision 0007)
 - [x] Payment state and delivery state are separate, and each change is in the order's history. (R6, D6)
 - [x] The buyer gets an e-mail in the language of the purchase. It names the business with its facts. The job that sends it
       is made in the same transaction as the order.
-- [ ] A buyer without an account follows an order with their e-mail address and the order number. The API limits wrong
+- [x] A buyer without an account follows an order with their e-mail address and the order number. The API limits wrong
       tries. (owner decision 0007) (A1) Plan 05 adds the parcel to that page.
-- [ ] The facts for search engines hold price and "in stock", the same as the page shows. (S22, last part)
-- [ ] The "few left" sign shows only when the free pieces are under the low level. (S19)
-- [ ] Admin: the order list with tabs and counts and actions on many orders (D7), the order page with one next action and
+- [x] The facts for search engines hold price and "in stock", the same as the page shows. (S22, last part)
+- [x] The "few left" sign shows only when the free pieces are under the low level. (S19)
+- [x] Admin: the order list with tabs and counts and actions on many orders (D7), the order page with one next action and
       the history (D8), private and customer notes (D9), a customer page with past orders (D14), Home with tasks and four
       numbers (D17).
 - [x] In Tunisia: cash on delivery, with a list of orders to confirm by phone. (B9)
@@ -287,14 +287,14 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 ## Log
 
-- 2026-12-24 to 30: written, corrected (plan 11, owner decisions 0007 to 0009), then cut into 20 slices.
 - 2026-12-30, slices 1 to 5: a purchase asks 18 times, not 24. PostgreSQL needs `log_error_verbosity=terse`, also in plan 07.
 - 2026-12-31, slices 8, 9, 11 and 13: bag and checkout follow Les Deux; one tap adds. "Free from": 0 is always, null is never.
-- 2026-12-31, slices 6 and 7: `database:migrate` runs before the API. An e-mail is tried for a day.
-- 2026-12-31, slices 14 to 16: added: search by number. A pressed number calls by the country of the order.
-- 2026-12-31, API of 10 and 12: a follower reads the town alone. Added to the tests that change: `hidden-products`.
+- 2026-12-31, 6 and 7: `database:migrate` before the API; an e-mail is tried for a day. 14 to 16: search by number.
+- 2026-12-31, 10 and 12: `?size=` opens a size, for the facts. The page of an order keeps nothing. Changed: `hidden-products`.
+- 2026-12-31, 17 to 20: notes, customers and Home in the admin; the whole way is green. 50,000 old orders: under 0.25 s.
 - 2026-12-31, owner decision 0010: 15 days for a return, from the day the parcel arrives, and three tests may change.
 
 ## Proof
 
-The step's test: `pnpm --filter @ziwishop/api test R3-fifty-buyers-five-pieces` on 2026-12-30, three times in a row: green.
+On 2026-12-31, every check of `pnpm verify` on `edf3bdb`: API 1196 passed, admin 1320, shop front 220, scripts 2138, 0 failed.
+The step's test is `R3-fifty-buyers-five-pieces`, the whole way `apps/storefront/test/step-3.test.mjs`.

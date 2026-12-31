@@ -1,14 +1,15 @@
-import type { AdminOrder, Country } from '@ziwishop/api-client'
-import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import type { AdminOrder } from '@ziwishop/api-client'
 import { useTranslations } from 'use-intl'
-import { callAddress } from '../lib/phone'
+import { Fact } from './Fact'
 import { languages } from './languages'
+import { Phone } from './Phone'
 
 /**
  * Who bought, and where the parcel goes. A buyer typed most of it, in any language: `bdi` closes each piece off, so that it turns
  * nothing around that stands beside it.
  */
-export function OrderCustomer({ order: { address, country, language } }: { order: AdminOrder }) {
+export function OrderCustomer({ order: { id, address, country, language } }: { order: AdminOrder }) {
   const t = useTranslations()
 
   return (
@@ -58,28 +59,16 @@ export function OrderCustomer({ order: { address, country, language } }: { order
           <span lang={language}>{languages[language].name}</span>
         </Fact>
       </dl>
+      {/* An order without an address belongs to nobody. */}
+      {address && (
+        <Link
+          to="/customers/$id"
+          params={{ id }}
+          className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+        >
+          {t('Order.allOrders')}
+        </Link>
+      )}
     </section>
-  )
-}
-
-const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
-  <div>
-    <dt className="text-ink-soft">{name}</dt> <dd>{children}</dd>
-  </div>
-)
-
-/** A press on it calls. It is always read from left to right. */
-function Phone({ number, country }: { number: string; country: Country }) {
-  const address = callAddress(number, country)
-  const shown = <bdi dir="ltr">{number}</bdi>
-  if (address === undefined) return shown
-
-  return (
-    <a
-      href={address}
-      className="-my-2 flex min-h-11 w-fit items-center text-base font-medium underline underline-offset-4"
-    >
-      {shown}
-    </a>
   )
 }

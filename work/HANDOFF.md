@@ -4,19 +4,19 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 ## Start here
 
-`v0.3.0` is released: [products and stock](plans/done/02-products-and-stock.md). Next is
-[plan 03](plans/active/03-buying.md), buying, on the branch `03-buying`. Home delivery comes first.
+[Plan 03](plans/done/03-buying.md), buying, is done, and its release is `v0.4.0`. Next is
+[plan 12](plans/active/12-many-shops.md), many shops. Home delivery comes first.
 
-1. Slices 1 to 9, 11 and 13 to 16 are built: a buyer in Tunisia orders and pays in cash, gets an e-mail, and staff see the
-   order and act on it. Of 10 and 12 the API's part is there.
-2. Next: the pages of 10 (delivery and "few left" on a product) and 12 (following an order), then notes, customers and Home
-   of the admin (17 to 19), and the whole way in a real browser (20). Then `v0.4.0`.
-3. After it, before plan 04, comes a plan that is not written yet: many shops in one program, all under one address at
-   first (the owner, 2026-12-31).
+1. What there is now: a buyer in Tunisia orders, pays in cash, gets an e-mail and follows the order. Staff see it,
+   act on it, write notes, look at customers, and find on Home what there is to do.
+2. Plan 12 comes before plan 04: many shops in one program, all under one address at first. The owner approved it on
+   2026-12-31. It gets a branch of its own, `12-many-shops`, and begins with two trials.
+3. Before the API of `v0.4.0` starts on an older database: `pnpm --filter @ziwishop/api database:migrate`.
 
 ## Done in the last session
 
-- The checkout, the e-mail of an order, the orders for staff, the size on a card, and the list of work.
+- Delivery and "few left" on a product, the page that follows an order, notes, customers and Home in the admin.
+- The whole way in a real browser (`step-3.test.mjs`). A file with products says how many prices it changes.
 - Fresh readers went through each slice. What they saw coming stands in [ticket 012](tickets/backlog/012-before-buyers-come.md).
 - One word from the owner, "go", builds the next slice ([ticket 004](tickets/done/004-build-next.md)). What can wait about the
   keyboard and the words stands in [ticket 003](tickets/backlog/003-keyboard-and-words.md).

@@ -158,6 +158,13 @@ export class AlreadyOrdered extends ConflictException {
   }
 }
 
+/** No e-mail can go to the buyer of this order: it is from before addresses were kept, or its address was erased. */
+export class NoAddress extends ConflictException {
+  constructor() {
+    super('This order has no e-mail address.')
+  }
+}
+
 /** Somebody tried a wrong pair of number and e-mail address too often. It says nothing of either. */
 export class TooManyTries extends HttpException {
   constructor(readonly until: Date) {
@@ -193,6 +200,7 @@ function problemOf(error: unknown): ProblemDetails {
   if (error instanceof AlreadyOrdered) {
     return { ...toProblem(409, error.message), type: '/problems/already-ordered', number: error.number }
   }
+  if (error instanceof NoAddress) return { ...toProblem(409, error.message), type: '/problems/no-address' }
   if (error instanceof TooManyTries) {
     return { ...toProblem(429, error.message), type: '/problems/too-many-tries', until: error.until.toISOString() }
   }

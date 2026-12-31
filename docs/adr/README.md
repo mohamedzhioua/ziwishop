@@ -44,6 +44,7 @@ a test or an answer say **Proposed**.
 | 0034 | [From the bag to the order](0034-from-the-bag-to-the-order.md)                           | Accepted |
 | 0035 | [How the list of work is set up](0035-the-list-of-work.md)                               | Accepted |
 | 0036 | [E-mails go out over SMTP](0036-e-mails-over-smtp.md)                                    | Accepted |
+| 0037 | [Many shops in one database](0037-many-shops-in-one-database.md)                         | Accepted |
 
 A new record: the `record-decision` skill has the steps. What the owner decided, in his own words, is in
 [owner decisions](../client-decisions/).

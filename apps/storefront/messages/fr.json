@@ -13,6 +13,7 @@
     "bag": "Panier"
   },
   "Footer": {
+    "followOrder": "Suivre votre commande",
     "countries": "Pays et langue",
     "sample": "Les photos et les textes de ce site sont des exemples.",
     "author": "Un projet de <link>{name}</link>"
@@ -30,6 +31,7 @@
     "otherColours": "Autres couleurs",
     "sizes": "Tailles",
     "soldOut": "Épuisé",
+    "fewLeft": "Dernières pièces",
     "allSoldOut": "Cette couleur est épuisée dans toutes les tailles.",
     "size": "Taille",
     "sizeGuide": "Guide des tailles",
@@ -52,6 +54,14 @@
     "slim": "Coupe ajustée",
     "regular": "Coupe droite",
     "relaxed": "Coupe ample"
+  },
+  "DeliveryAndReturns": {
+    "title": "Livraison et retours",
+    "freeFrom": "{cost}, offerte dès {amount} d’achat",
+    "alwaysFree": "Offerte pour toutes les commandes",
+    "returns": "Retours",
+    "returnFree": "Vous avez {days, plural, one {# jour} many {# de jours} other {# jours}} après la réception de votre colis pour renvoyer un article. Le retour est gratuit.",
+    "returnFee": "Vous avez {days, plural, one {# jour} many {# de jours} other {# jours}} après la réception de votre colis pour renvoyer un article. Le retour vous coûte {fee}."
   },
   "List": {
     "way": "Vous êtes ici",
@@ -158,9 +168,6 @@
     "wayToPay": "Paiement",
     "cash": "Paiement à la livraison : vous payez en espèces à la réception du colis.",
     "yours": "Votre commande",
-    "returns": "Retours",
-    "returnFree": "Vous avez {days, plural, one {# jour} many {# de jours} other {# jours}} après la réception de votre colis pour renvoyer un article. Le retour est gratuit.",
-    "returnFee": "Vous avez {days, plural, one {# jour} many {# de jours} other {# jours}} après la réception de votre colis pour renvoyer un article. Le retour vous coûte {fee}.",
     "agree": "En commandant, vous vous engagez à payer le total et vous acceptez ces conditions de retour.",
     "order": "Commander et payer à la livraison",
     "ordering": "Envoi de votre commande…",
@@ -189,7 +196,32 @@
     "nextAbout": "Nous vous appelons pour confirmer votre commande. Ensuite, nous l’envoyons et vous payez en espèces à la réception.",
     "already": "Ce panier avait déjà été commandé.",
     "alreadyAbout": "La commande part avec les coordonnées et l’adresse indiquées la première fois. Ce que vous venez de saisir n’y a rien changé. En cas d’erreur, dites-le-nous lors de notre appel.",
+    "follow": "<link>Suivez votre commande</link> avec ce numéro et l’adresse e-mail de la commande.",
     "goOn": "Aller à la page d’accueil"
+  },
+  "FollowOrder": {
+    "title": "Suivre votre commande",
+    "about": "Indiquez le numéro de votre commande et l’adresse e-mail donnée lors de l’achat.",
+    "loading": "Ouverture de la page…",
+    "noScript": "Pour suivre une commande, activez JavaScript dans votre navigateur.",
+    "number": "Numéro de commande",
+    "numberWhere": "Huit lettres et chiffres, par exemple K7MP-3XQ9. Il figure dans l’e-mail de votre commande.",
+    "missingNumber": "Indiquez votre numéro de commande.",
+    "show": "Afficher la commande",
+    "asking": "Recherche de votre commande…",
+    "wrongPair": "Aucune commande ne correspond à la fois à ce numéro et à cette adresse e-mail. Vérifiez les deux.",
+    "tooManyTries": "Trop de tentatives pour ce numéro de commande. Vous pourrez réessayer à partir de {time}. Si vous avez reçu l’e-mail de la commande, vous y trouverez les articles achetés.",
+    "noAnswer": "Nous n’avons pas reçu de réponse. Vérifiez votre connexion, puis réessayez.",
+    "away": "Nous ne pouvons pas rechercher les commandes pour le moment. Réessayez dans un instant.",
+    "orderedOn": "Commande passée le {day}",
+    "state": "État de la commande",
+    "to-confirm": "Nous avons bien reçu votre commande. Nous vous appelons pour la confirmer avant tout envoi.",
+    "to-send": "Votre commande est confirmée. Vous payez à la réception du colis.",
+    "paid": "Votre commande est payée.",
+    "cancelled": "Cette commande a été annulée. Rien ne sera envoyé et vous n’avez rien à payer.",
+    "town": "Ville de livraison",
+    "townAlone": "Pour protéger votre adresse, seule la ville est affichée ici.",
+    "another": "Suivre une autre commande"
   },
   "Unavailable": {
     "title": "Page indisponible",

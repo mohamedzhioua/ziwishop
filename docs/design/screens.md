@@ -8,22 +8,26 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: the question for the country, also as "not found"                            | `/`, and any address without a country, such as `/none`    | 2026-12-28 | [shop-start.jpg](screens/shop-start.jpg)                               |
 | Shop front: home (sample content)                                                        | `/tn/ar`, `/fr/fr`, `/gb/en`, and six more like them       | 2026-12-30 | [shop-home.jpg](screens/shop-home.jpg)                                 |
 | Shop front: the menu, opened                                                             | every page of a country, a click on a name such as "Women" | 2026-12-29 | [shop-menu.jpg](screens/shop-menu.jpg)                                 |
-| Shop front: an address without a page, and a product that is gone                        | any other in a country, such as `/fr/fr/none`              | 2026-12-30 | [shop-not-found.jpg](screens/shop-not-found.jpg)                       |
-| Shop front: a product, here with a size chosen and one sold out                          | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-30 | [shop-product.jpg](screens/shop-product.jpg)                           |
-| Shop front: a product, right after a press on "Add to bag"                               | the same                                                   | 2026-12-30 | [shop-add-to-bag.jpg](screens/shop-add-to-bag.jpg)                     |
-| Shop front: the size guide of a product, opened                                          | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-30 | [shop-size-guide.jpg](screens/shop-size-guide.jpg)                     |
+| Shop front: an address without a page, and a product that is gone                        | any other in a country, such as `/fr/fr/none`              | 2026-12-31 | [shop-not-found.jpg](screens/shop-not-found.jpg)                       |
+| Shop front: a product, here with one size sold out and few left of another               | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-31 | [shop-product.jpg](screens/shop-product.jpg)                           |
+| Shop front: a product, right after a press on "Add to bag"                               | the same                                                   | 2026-12-31 | [shop-add-to-bag.jpg](screens/shop-add-to-bag.jpg)                     |
+| Shop front: the size guide of a product, opened                                          | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-31 | [shop-size-guide.jpg](screens/shop-size-guide.jpg)                     |
 | Shop front: the bag, here with a piece of each kind that cannot be bought                | `/tn/ar/bag`, and eight like it                            | 2026-12-31 | [shop-bag.jpg](screens/shop-bag.jpg)                                   |
-| Shop front: the bag when it is empty                                                     | the same                                                   | 2026-12-30 | [shop-bag-empty.jpg](screens/shop-bag-empty.jpg)                       |
+| Shop front: the bag when it is empty                                                     | the same                                                   | 2026-12-31 | [shop-bag-empty.jpg](screens/shop-bag-empty.jpg)                       |
 | Shop front: the checkout, here with everything typed                                     | `/tn/ar/checkout`, and two like it                         | 2026-12-31 | [shop-checkout.jpg](screens/shop-checkout.jpg)                         |
 | Shop front: the checkout with fields that are refused                                    | the same                                                   | 2026-12-31 | [shop-checkout-refused.jpg](screens/shop-checkout-refused.jpg)         |
 | Shop front: after the purchase                                                           | the same                                                   | 2026-12-31 | [shop-ordered.jpg](screens/shop-ordered.jpg)                           |
-| Shop front: further down on a product, with every fact filled in                         | the same                                                   | 2026-12-30 | [shop-product-facts.jpg](screens/shop-product-facts.jpg)               |
+| Shop front: the page that follows an order                                               | `/tn/ar/order`, and eight like it                          | 2026-12-31 | [shop-order.jpg](screens/shop-order.jpg)                               |
+| Shop front: the same page, after a pair that does not match                              | the same                                                   | 2026-12-31 | [shop-order-wrong-pair.jpg](screens/shop-order-wrong-pair.jpg)         |
+| Shop front: an order that is followed                                                    | the same                                                   | 2026-12-31 | [shop-order-shown.jpg](screens/shop-order-shown.jpg)                   |
+| Shop front: an order that was cancelled                                                  | the same                                                   | 2026-12-31 | [shop-order-cancelled.jpg](screens/shop-order-cancelled.jpg)           |
+| Shop front: further down on a product: delivery, returns and every fact                  | the same                                                   | 2026-12-31 | [shop-product-facts.jpg](screens/shop-product-facts.jpg)               |
 | Shop front: a category, here right after a tap on a size                                 | `/gb/en/categories/<address>`, `/2` behind it, and more    | 2026-12-31 | [shop-category.jpg](screens/shop-category.jpg)                         |
 | Shop front: a collection, here with sample photographs                                   | `/gb/en/collections/<address>`, `/2` behind it, and more   | 2026-12-31 | [shop-collection.jpg](screens/shop-collection.jpg)                     |
 | Shop front: what is new, here with some sold out                                         | `/gb/en/new`, `/2` behind it, and eight like it            | 2026-12-31 | [shop-new.jpg](screens/shop-new.jpg)                                   |
-| Shop front: a page while the API is down                                                 | any page of a product that was not kept                    | 2026-12-30 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                   |
-| The e-mail of an order, on a phone, here before the owner gave the facts of the business | sent to the buyer                                          | 2026-12-31 | [email-order.jpg](screens/email-order.jpg)                             |
-| Admin: the frame and Home                                                                | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)                               |
+| Shop front: a page while the API is down                                                 | any page of a product that was not kept                    | 2026-12-31 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                   |
+| The e-mail of an order, wide and on a phone, here before the owner gave the shop's facts | sent to the buyer                                          | 2026-12-31 | [email-order.jpg](screens/email-order.jpg)                             |
+| Admin: the frame and Home, with work to do                                               | `/`                                                        | 2026-12-31 | [admin-home.jpg](screens/admin-home.jpg)                               |
 | Admin: the list of products, here with all downloaded as a file                          | `/products`                                                | 2026-12-30 | [admin-products.jpg](screens/admin-products.jpg)                       |
 | Admin: a product with a size no longer sold and a price missing                          | `/products/<id of a product>`                              | 2026-12-28 | [admin-product.jpg](screens/admin-product.jpg)                         |
 | Admin: the same page further up, with the categories of the product                      | `/products/<id of a product>`                              | 2026-12-28 | [admin-product-categories.jpg](screens/admin-product-categories.jpg)   |
@@ -35,7 +39,7 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the stock of a product, here a count below the promised pieces                    | `/products/<id of a product>#stock`                        | 2026-12-31 | [admin-stock.jpg](screens/admin-stock.jpg)                             |
 | Admin: what happened to the pieces of one size                                           | "History" beside a size of that page                       | 2026-12-28 | [admin-stock-history.jpg](screens/admin-stock-history.jpg)             |
 | Admin: the low level of each size, further down the same page                            | `/products/<id of a product>#low-levels`                   | 2026-12-30 | [admin-low-levels.jpg](screens/admin-low-levels.jpg)                   |
-| Admin: products from a file, here with four faults, and one that can be saved            | `/products/import`                                         | 2026-12-30 | [admin-products-import.jpg](screens/admin-products-import.jpg)         |
+| Admin: products from a file, here with four faults, and one that can be saved            | `/products/import`                                         | 2026-12-31 | [admin-products-import.jpg](screens/admin-products-import.jpg)         |
 | Admin: a new product                                                                     | `/products/new`                                            | 2026-12-27 | [admin-product-new.jpg](screens/admin-product-new.jpg)                 |
 | Admin: the list of low stock                                                             | `/products/low-stock`                                      | 2026-12-30 | [admin-low-stock.jpg](screens/admin-low-stock.jpg)                     |
 | Admin: the list of sizes, here with a French name that is refused                        | `/products/sizes`                                          | 2026-12-28 | [admin-sizes.jpg](screens/admin-sizes.jpg)                             |
@@ -54,6 +58,9 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the question before orders are cancelled                                          | "Cancel" on that page                                      | 2026-12-31 | [admin-orders-cancel.jpg](screens/admin-orders-cancel.jpg)             |
 | Admin: an order that waits for its call                                                  | `/orders/<id of an order>`                                 | 2026-12-31 | [admin-order.jpg](screens/admin-order.jpg)                             |
 | Admin: a cancelled order, with everything that happened to it                            | the same                                                   | 2026-12-31 | [admin-order-cancelled.jpg](screens/admin-order-cancelled.jpg)         |
+| Admin: further down on an order, the e-mail of a note before it is sent                  | the same, "Look at the e-mail"                             | 2026-12-31 | [admin-order-note.jpg](screens/admin-order-note.jpg)                   |
+| Admin: the customers                                                                     | `/customers`                                               | 2026-12-31 | [admin-customers.jpg](screens/admin-customers.jpg)                     |
+| Admin: one customer, with orders in two countries                                        | `/customers/<id of an order>`                              | 2026-12-31 | [admin-customer.jpg](screens/admin-customer.jpg)                       |
 | Admin: the question before typed work is lost                                            | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                             |
 
 The button under the sizes and the page of the bag follow **Les Deux**, seen on 2026-12-30, and the checkout the one of the same
@@ -73,8 +80,24 @@ thing that its design system publishes: two columns, the way back above the titl
 From **WooCommerce**, in its guide: the history also says that an e-mail was sent. Ours puts the next action first, with a
 sentence and the only dark button. On a phone the customer comes before what was bought, because staff call from there.
 
-The other four pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways
-to the bar on top, the categories, the collections and the size guides too, and says that of the rest.
+The notes of an order follow two admins, seen on 2026-12-31. From **WooCommerce**, in the picture of its guide: one field,
+the choice who a note is for, a button whose words change with it, and the notes below, with a head on those for the
+customer. There one press sends the e-mail. From **Shopify**, in its guide: a button that only shows the e-mail, and then
+"Send" and "Back". Ours says under each choice what the customer sees, because a wish of a shop that uses WooCommerce tells
+that "private" was read as "to this customer alone".
+
+The customers follow two admins, seen on 2026-12-31. From **Medusa**, in the pictures of its guide: one table with one
+search, and a page with how to reach somebody and their orders in a table under it. There, too, whoever buys without an
+account is a customer. From **WooCommerce**, in the guide of its report of customers: the columns with the last order, how
+many there are and what was spent, and a search that takes a part of a name. Ours never shows one sum for two countries.
+
+Home follows two admins, seen on 2026-12-31 in their guides. From **Shopify**: the open tasks with their number come first,
+each leads to its page, and four numbers of the last 30 days. From **WooCommerce**, in its overview of numbers: each one
+with its name, its value, and the change from the period before. Ours writes that change in words, without the green and the
+red that such pages often have.
+
+The other three pages of the admin have the same frame and one sentence that says which step builds them. Content has the
+ways to the bar on top, the categories, the collections and the size guides too, and says that of the rest.
 
 ## What to look for
 

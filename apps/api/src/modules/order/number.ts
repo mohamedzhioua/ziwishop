@@ -12,6 +12,13 @@ export function newNumber(): string {
 
 /**
  * A number as somebody types it, such as `k7mp 3xq9`, in the form in which it is kept. One that is copied from an Arabic text
- * brings signs that nobody sees (`\p{Cf}`). What is no number becomes one that no order has.
+ * brings signs that nobody sees (`\p{Cf}`), and some phones that are set to Arabic give only the digits from ٠ to ٩. What is no
+ * number becomes one that no order has.
  */
-export const cleanNumber = (typed: string) => inTwoHalves(typed.toUpperCase().replaceAll(/[\s\p{Pd}\p{Cf}]/gu, ''))
+export const cleanNumber = (typed: string) =>
+  inTwoHalves(
+    typed
+      .toUpperCase()
+      .replaceAll(/[\s\p{Pd}\p{Cf}]/gu, '')
+      .replaceAll(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660)),
+  )

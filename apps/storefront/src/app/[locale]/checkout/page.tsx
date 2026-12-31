@@ -14,12 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CheckoutPage() {
   const t = await getTranslations('Checkout')
-  const { Bag, Checkout, Ordered, Unavailable } = await getMessages()
+  const { Bag, Checkout, DeliveryAndReturns, Ordered, Unavailable } = await getMessages()
 
   return (
     <div className="border-t border-line">
       <div className="mx-auto max-w-[36rem] px-gutter">
-        <NextIntlClientProvider messages={{ Bag, Checkout, Ordered, Unavailable }}>
+        <NextIntlClientProvider messages={{ Bag, Checkout, DeliveryAndReturns, Ordered, Unavailable }}>
           <CheckoutView />
         </NextIntlClientProvider>
         <noscript>
