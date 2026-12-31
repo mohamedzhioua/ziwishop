@@ -69,9 +69,9 @@ moves when the page is drawn. [Content](../../apps/api/src/modules/content/READM
 
 **The page of a list** (`src/components/product-list.tsx` has the cards, `page-links.tsx` the way to the other pages) shows
 24 products. `/1`, `/0`, `/02` and a page after the last one are "not found". The nine links in the footer lead to the first
-page: a list can have fewer pages in another country. The card of a product is one link, to its first colour, with the first
-picture of that colour. It says how many colours this country sells when there is more than one, and has one label or none:
-"Sold out", or else "New". The API says which. It stands on the picture, and a screen reader says it after the name.
+page: a list can have fewer pages in another country. A card is one link, to the first colour of a product, with its first
+picture. It counts the colours when there are more, and has one label or none: "Sold out", or else "New". The API says which,
+and a screen reader says it after the name. Beside the link stand the sizes of that colour: one tap puts one into the bag.
 
 **New** is what was first shown in the last 30 days, the newest first. No part of its address changes, so Next.js would make
 the page at the build, where no API answers. The optional page number behind it prevents that

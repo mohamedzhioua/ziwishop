@@ -421,6 +421,53 @@
     "keep": "{count, plural, one {Keep the order} other {Keep the orders}}",
     "holders": "Show the orders with this size"
   },
+  "Order": {
+    "title": "Order",
+    "numbered": "Order {number}",
+    "stand": "Where it stands",
+    "order": "Order",
+    "payment": "Payment",
+    "delivery": "Delivery",
+    "deliveryState": {
+      "not-sent": "Not sent"
+    },
+    "next": {
+      "confirm": "Next: call the customer, then confirm the order.",
+      "money-received": "Next: mark the order as paid once the money is here."
+    },
+    "nextNoPhone": "Next: confirm the order. There is no phone number to call.",
+    "name": "Name",
+    "phone": "Phone",
+    "noPhone": "Not given",
+    "email": "E-mail",
+    "address": "Delivery address",
+    "country": "Country",
+    "language": "Language in the shop",
+    "noAddress": "This order has no name, phone number, e-mail address or address. It is from before these were kept, or they were erased.",
+    "bought": "What was bought",
+    "product": "Product",
+    "quantity": "Pieces",
+    "price": "Price of one",
+    "pieces": "Pieces",
+    "return": "Return",
+    "returnDays": "The customer has {days, plural, one {# day} other {# days}} to return a piece.",
+    "returnFee": "A return costs {fee}.",
+    "returnFree": "A return is free.",
+    "noRule": "No rule for returns was set when this was bought. The customer was told nothing about it.",
+    "history": "History",
+    "event": {
+      "ordered": "Ordered",
+      "confirmed": "Confirmed by phone",
+      "paid": "Marked as paid",
+      "not-paid": "Marked as not paid",
+      "cancelled": "Cancelled",
+      "mail-sent": "The e-mail about the order was sent",
+      "mail-given-up": "The e-mail about the order was not sent"
+    },
+    "notCertain": "It is not certain that this was done. Look at the history before you press again.",
+    "notReadAgain": "This page could not be loaded again. It shows how things were before.",
+    "leaving": "This is still being done. If you leave this page now, you will not see whether it worked."
+  },
   "LowStock": {
     "title": "Low stock",
     "about": "Sizes for sale in the shop with fewer free pieces than their low level. A promised piece is not free. The sold-out ones come first.",
