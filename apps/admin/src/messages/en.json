@@ -407,6 +407,7 @@
     "paidFirst": "It is marked as paid, so it cannot be cancelled. If the money is not there, mark it as not paid first.",
     "notCertain": "It is not certain which of the chosen orders were changed. Look at them in the list before you press again.",
     "notReadAgain": "The list could not be loaded again. It shows how things were before.",
+    "leaving": "What you chose is still being done. If you leave this page now, you will not see which orders were refused.",
     "question": "{count, plural, one {Cancel this order?} other {Cancel these # orders?}}",
     "questionAbout": "This cannot be undone. The pieces can be sold again. The customer gets no message about it.",
     "reason": "Reason",

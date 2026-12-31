@@ -85,7 +85,7 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
 | Staff confirm it by phone      | It needs a call, has had none, and is not cancelled | -                  | -              | -          | 3    |
 | The money came, in cash        | Payment is waiting, and it is not cancelled         | paid               | -              | -          | 3    |
 | "The money came" was a mistake | It was paid in cash                                 | waiting            | -              | -          | 3    |
-| Staff cancel it                | Not sent, not paid, not cancelled                   | -                  | -              | free       | 3    |
+| Staff cancel it                | Not sent, paid or cancelled, and the reason is true | -                  | -              | free       | 3    |
 | The company says "paid"        | The message is genuine and new                      | paid               | -              | -          | 4    |
 | Money goes back                | Not more than was paid                              | refunded (in part) | -              | -          | 4    |
 | A parcel leaves                | Confirmed or paid, and not cancelled                | -                  | sent (in part) | gone       | 5    |
@@ -109,7 +109,8 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
   of the finger holds no piece for ever: staff take it back, and then they can cancel.
 - **A cancelled order stays,** with its number and its reason: nobody confirmed it (`not-confirmed`), the buyer asked
   (`buyer-asked`), a piece is missing (`no-piece`), or `other`. It is a closed list, because a typed text could say something
-  about a person. One that is really paid can be cancelled from step 4 on, when money can go back.
+  about a person. Once somebody has confirmed it, `not-confirmed` is refused with `is-confirmed`. One that is really paid can
+  be cancelled from step 4 on, when money can go back.
 - **Nobody confirms a cash order?** Staff cancel it (owner decision 0007). No clock does that: the list says how long each
   one waits, the oldest first, and its pieces stay promised until then.
 

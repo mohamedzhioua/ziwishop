@@ -1,4 +1,11 @@
-import { ORDER_ACTS, type OrderAct, type OrderTab, type PaymentState, type WhyNot } from './staff-answers.js'
+import {
+  ORDER_ACTS,
+  type CancelReason,
+  type OrderAct,
+  type OrderTab,
+  type PaymentState,
+  type WhyNot,
+} from './staff-answers.js'
 
 /** All that the rules below look at. Nothing is sent before plan 05: from then on they look at the delivery too. */
 export interface OrderState {
@@ -11,14 +18,16 @@ export interface OrderState {
 /**
  * Why an act cannot be done to an order as it is now. Null: it can. The one place that says so, for the act itself and for the page
  * that offers it (docs/architecture/bag-and-order.md, part 3). Every way to pay is cash until plan 04, so money can always be
- * taken back.
+ * taken back. A cancel says its `reason`: that nobody confirmed the order is not true any more once somebody has.
  */
 export function whyNot(
   act: OrderAct,
   { needsCall, paymentState, confirmedAt, cancelledAt }: OrderState,
+  reason?: CancelReason,
 ): WhyNot | null {
   if (act === 'money-taken-back') return paymentState === 'paid' ? null : 'is-not-paid'
   if (cancelledAt !== null) return 'is-cancelled'
+  if (reason === 'not-confirmed' && confirmedAt !== null) return 'is-confirmed'
   if (act !== 'confirm') return paymentState === 'paid' ? 'is-paid' : null
   if (!needsCall) return 'needs-no-call'
   return confirmedAt === null ? null : 'is-confirmed'

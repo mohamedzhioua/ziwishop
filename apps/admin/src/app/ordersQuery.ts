@@ -30,11 +30,13 @@ export const ordersQuery = (asked: AskedOrders) =>
       return data
     },
     placeholderData: keepPreviousData,
+    // A page that stays open says how long each order waits, and shows the new ones.
+    refetchInterval: 60_000,
     ...asking,
   })
 
 /** One act for each of these orders. A cancel says why. */
-export type OrdersToAct = { orders: ListedOrder[] } & (
+export type OrdersToAct = { orders: Pick<ListedOrder, 'id' | 'number'>[] } & (
   { act: 'cancel'; reason: CancelReason } | { act: Exclude<OrderAct, 'cancel'> }
 )
 

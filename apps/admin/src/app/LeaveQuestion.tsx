@@ -3,8 +3,8 @@ import { useTranslations } from 'use-intl'
 
 interface Props {
   /** What is lost. Each part of a page asks for itself, in its own words. */
-  asks: 'question' | 'questionAction' | 'questionLevels' | 'questionPictures'
-  /** The whole sentence, when none of these says what is lost. */
+  asks?: 'question' | 'questionAction' | 'questionLevels' | 'questionPictures'
+  /** The whole sentence, when none of these says what is lost. Alone it is about something on its way, not about typed work. */
   question?: string
   onStay: () => void
   onLeave: () => void
@@ -33,7 +33,7 @@ export function LeaveQuestion({ asks, question, onStay, onLeave }: Props) {
       className="m-auto max-w-[min(26rem,100%-2rem)] rounded border border-line bg-panel p-4 text-ink backdrop:bg-ink/40 md:p-6"
     >
       <p id={sentence} className="text-balance">
-        {question ?? t(asks)}
+        {question ?? t(asks ?? 'question')}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button
@@ -48,7 +48,7 @@ export function LeaveQuestion({ asks, question, onStay, onLeave }: Props) {
           onClick={() => dialog.current?.close('leave')}
           className={`${button} border-line hover:bg-page`}
         >
-          {t(asks === 'questionPictures' ? 'leaveNow' : 'leave')}
+          {t(asks === undefined || asks === 'questionPictures' ? 'leaveNow' : 'leave')}
         </button>
       </div>
     </dialog>

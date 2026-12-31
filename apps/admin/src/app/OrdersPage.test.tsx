@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act as inReact, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { AdminOrderList, ListedOrder, OrdersActedOn, ProblemDetails } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -81,6 +81,7 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   for (const mock of [says, act, asked]) mock.mockReset()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -372,6 +373,14 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     expect(row(second.number).textContent).toContain(t('Orders.is.to-confirm'))
     expect(chosen()).toHaveLength(2)
     expect(screen.queryByText(plain(t('Orders.notReadAgain')))).toBeNull()
+
+    // It names those that it means, also when others are chosen by then.
+    const meant = () =>
+      [...screen.getByRole('list', { name: t('Orders.notCertain') }).children].map((one) => one.textContent)
+    expect(meant()).toEqual([first.number, second.number])
+    fireEvent.click(box(first.number))
+    fireEvent.click(box(third.number))
+    expect(meant()).toEqual([first.number, second.number])
   })
 
   test('says when the list could not be read again after that, and asks for it once more', async () => {
@@ -428,6 +437,136 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     await says_(t('Orders.paidFirst'))
   })
 
+  test('takes the question back when somebody goes to another tab while it is open', async () => {
+    const router = open('/orders?tab=to-send')
+    await says_(t('Orders.none.to-send'))
+    fireEvent.click(tabs()[1]!)
+    await table()
+    fireEvent.click(box(first.number))
+    press(actName('cancel'))
+    await screen.findByRole('alertdialog')
+    inReact(() => router.history.back())
+    await says_(t('Orders.none.to-send'))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+
+    inReact(() => router.history.forward())
+    await table()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  test('is read again each minute. A question stays open, and what left the page is no longer chosen', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    open('/orders?tab=to-confirm')
+    await table()
+    fireEvent.click(box(first.number))
+    fireEvent.click(box(second.number))
+    press(actName('cancel', 2))
+    const dialog = within(await screen.findByRole('alertdialog'))
+    fireEvent.click(dialog.getByRole('radio', { name: t('Orders.reasons.other') }))
+
+    become({ waits: 240 }, first)
+    become({ tabs: ['to-send'], waits: null }, second)
+    vi.advanceTimersByTime(60_000)
+    await vi.waitFor(() =>
+      expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 4 }))),
+    )
+    expect(plain(tabs()[1]!.textContent)).toContain('(2)')
+    expect(dialog.getByRole<HTMLInputElement>('radio', { name: t('Orders.reasons.other') }).checked).toBe(true)
+    fireEvent.click(dialog.getByRole('button', { name: plain(t('Orders.keep', { count: 2 })) }))
+
+    await says_(t('Orders.chosen', { count: 1 }))
+    expect(chosen()).toEqual([`order-${first.id}`])
+    act.mockImplementation(() => actedOn([first.id]))
+    press(actName('confirm'))
+    await vi.waitFor(() => expect(act).toHaveBeenLastCalledWith('confirm', { orders: [first.id] }))
+  })
+
+  test('asks whoever leaves while something is being done, and goes on by itself when nothing was refused', async () => {
+    const router = open()
+    await table()
+    let answers: (answer: Response) => void
+    act.mockImplementation(() => new Promise((done) => (answers = done)))
+    const refused = { done: [], refused: [{ id: first.id, why: 'being-saved' }] } satisfies OrdersActedOn
+    const leave = () => fireEvent.click(screen.getByRole('link', { name: t('Menu.reports') }))
+    const question = () => screen.findByRole('alertdialog', { name: t('Orders.leaving') })
+    const isClosed = () => vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    const begin = async () => {
+      press(actName('confirm'))
+      await says_(t('Orders.working'))
+      leave()
+      await question()
+    }
+    fireEvent.click(box(first.number))
+
+    await begin()
+    fireEvent.click(screen.getByRole('button', { name: t('Form.stay') }))
+    await isClosed()
+    answers!(Response.json(refused))
+    await says_(t('Orders.why.being-saved'))
+
+    // Who was refused has to be seen, so the page stays.
+    await begin()
+    answers!(Response.json(refused))
+    await isClosed()
+    await says_(t('Orders.why.being-saved'))
+    expect(router.state.location.pathname).toBe('/orders')
+
+    await begin()
+    answers!(Response.json({ done: [first.id], refused: [] } satisfies OrdersActedOn))
+    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.reports') })).toBeDefined()
+
+    // Nothing is on its way any more, so nobody is asked.
+    fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
+    await table()
+    leave()
+    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.reports') })).toBeDefined()
+  })
+
+  test('after an act, no other tab shows an order as it was before', async () => {
+    open('/orders?tab=to-confirm')
+    await table()
+    fireEvent.click(tabs()[0]!)
+    await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith(''))
+    await says_(t('List.page', { page: 1, pages: 1 }))
+    fireEvent.click(box(first.number))
+    act.mockImplementation(() => {
+      become({ tabs: ['to-send'], waits: null }, first)
+      return actedOn([first.id])
+    })
+    press(actName('confirm'))
+    await says_(t('Orders.done.confirm', { count: 1 }))
+
+    says.mockReturnValue({ type: 'about:blank', title: '', status: 500, detail: '' })
+    fireEvent.click(tabs()[1]!)
+    await says_(t('List.failed'))
+    expect(screen.queryByText(first.number)).toBeNull()
+  })
+
+  test('after a cancel, the page of a product and the list of low stock forget how many pieces were promised', async () => {
+    const router = open()
+    await table()
+    const { queryClient } = router.options.context
+    const keys = [
+      ['product', 'id-kaftan'],
+      ['products', 'low-stock', 1],
+    ]
+    for (const key of keys) queryClient.setQueryData(key, 'as it was')
+    const known = () => keys.map((key) => queryClient.getQueryData(key))
+    act.mockImplementation(() => actedOn([first.id]))
+    fireEvent.click(box(first.number))
+    press(actName('confirm'))
+    await says_(t('Orders.done.confirm', { count: 1 }))
+    expect(known()).toEqual(['as it was', 'as it was'])
+
+    fireEvent.click(box(first.number))
+    press(actName('cancel'))
+    const dialog = within(await screen.findByRole('alertdialog'))
+    fireEvent.click(dialog.getByRole('radio', { name: t('Orders.reasons.other') }))
+    fireEvent.click(dialog.getByRole('button', { name: actName('cancel') }))
+    await says_(t('Orders.done.cancel', { count: 1 }))
+    expect(known()).toEqual([undefined, undefined])
+  })
+
   test('shows the orders that hold a size, with how many pieces of it, and the way back to all of them', async () => {
     const variant = { name: 'Merino crew-neck', colour: 'Navy', size: 'M', code: 'CREW-NAVY-M' }
     become({ piecesOfVariant: 2 }, first, second, third)
@@ -464,7 +603,8 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
       counts: { all: 1, 'to-confirm': 0, 'to-send': 1, cancelled: 0 },
     })
     open('/orders?tab=to-confirm&variant=id-variant')
-    await says_(t('Orders.none.to-confirm'))
+    // Not that no order waits for a call: another one can, without this size.
+    await says_(t('Orders.empty'))
     expect(screen.queryByText(plain(t('Orders.noneHolds')))).toBeNull()
 
     cleanup()
@@ -501,11 +641,37 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     fireEvent.change(field(), { target: { value: 'none' } })
     press(t('Orders.find'))
     await vi.waitFor(() => expect(text()).toContain(plain(t('Orders.noneWithNumber', { number: '\u2066none\u2069' }))))
+    expect(field().value).toBe('none')
 
     fireEvent.change(field(), { target: { value: '' } })
     press(t('Orders.find'))
     await table()
     expect(asked).toHaveBeenLastCalledWith('')
+  })
+
+  test('says of an order that is found, but not on this tab, only that nothing is here', async () => {
+    says.mockReturnValue({ counts: { all: 1, 'to-confirm': 1, 'to-send': 0, cancelled: 0 } })
+    open('/orders?tab=cancelled&number=23456789')
+    await says_(t('Orders.empty'))
+  })
+
+  test('leaves the keyboard where it is when it searches, and shows the number that the address has', async () => {
+    const router = open()
+    await table()
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: t('Orders.number') })
+    const find = screen.getByRole('button', { name: t('Orders.find') })
+    for (const [at, number] of [
+      [find, 'first'],
+      [field, 'second'],
+    ] as const) {
+      fireEvent.change(field, { target: { value: number } })
+      at.focus()
+      fireEvent.click(find)
+      await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith(`?number=${number}`))
+      expect(document.activeElement).toBe(at)
+    }
+    inReact(() => router.history.back())
+    await vi.waitFor(() => expect(field.value).toBe('first'))
   })
 
   test('has a sentence for each empty tab, which is another one than for a page after the last', async () => {
@@ -536,6 +702,17 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     expect(asked).toHaveBeenLastCalledWith('?tab=to-confirm&page=2')
     expect(chosen()).toEqual([])
     expect(tabs()[1]!.getAttribute('aria-current')).toBe('page')
+
+    // The last orders of a later page were done: there are two pages less by now.
+    cleanup()
+    says.mockImplementation((query) =>
+      query.get('page') === '3' ? { page: 3, total: 24, orders: [] } : { page: 1, total: 24 },
+    )
+    open('/orders?tab=to-confirm&page=3')
+    await says_(t('Orders.empty'))
+    fireEvent.click(screen.getByRole('link', { name: t('List.previous') }))
+    await table()
+    expect(asked).toHaveBeenLastCalledWith('?tab=to-confirm&page=1')
 
     cleanup()
     const fields = [{ field: 'variant', code: 'not-valid' as const }]
