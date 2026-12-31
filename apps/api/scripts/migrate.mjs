@@ -1,6 +1,7 @@
 // Brings a database up to date: our own tables with Prisma's tool, then those of the list of work with the tool of pg-boss
 // (docs/adr/0035). `--db <address>` names the database. Without it, it is the one of `compose.yaml`. No variable is read, so
-// both tools always get the same one.
+// both tools always get the same one. The address, with its password, stands in the words of this command and in those of
+// Prisma's tool, where other programs of the machine can read it (docs/devops-ci-note.md, what step 7 must still prove).
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -18,5 +19,5 @@ const run = (tool, words, env = {}) => {
 }
 
 run('prisma.mjs', ['db', 'migrate', '--db', db])
-// Its address goes in a variable of this one call: other programs of the machine can read the words of a command.
+// This tool also takes it from a variable, so it does not stand there a third time.
 run('../node_modules/pg-boss/dist/cli.js', ['migrate', '--schema', 'pgboss'], { PGBOSS_DATABASE_URL: db })

@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
+import { once } from 'node:events'
+import { connect, createServer, type AddressInfo, type Socket } from 'node:net'
 import type { LoggerService } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import type { Pool } from 'pg'
@@ -7,10 +9,11 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, i
 import { Database } from '../src/database/database.js'
 import { fillIn } from '../src/fill-in.js'
 import { jobsOf } from '../src/jobs.js'
+import { JOBS, type Kind } from '../src/known-jobs.js'
 import { BagService } from '../src/modules/bag/bag.service.js'
 import { OrderService } from '../src/modules/order/order.service.js'
 import { StockService } from '../src/modules/stock/stock.service.js'
-import { WorkList, type Job } from '../src/work-list.js'
+import { WorkList, type Work } from '../src/work-list.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { browser } from './support/browser.js'
 import { useDatabase } from './support/database.js'
@@ -35,40 +38,56 @@ function logOf(app: NestFastifyApplication) {
   return lines
 }
 
-/** A job that only keeps what it was given. */
-function noted(run: Job['run'] = () => Promise.resolve()) {
+/** A job of a test, which keeps what it was given. */
+function noted(run: Work = () => Promise.resolve(), kind: Kind = {}) {
   const seen: Record<string, string>[] = []
-  const name = `noted-${randomUUID()}`
-  const job: Job = {
-    name,
-    run: async (ids) => {
-      seen.push(ids)
-      await run(ids)
-    },
+  const work: Work = async (ids, isLastTry) => {
+    seen.push(ids)
+    await run(ids, isLastTry)
   }
-  return { name, job, seen }
+  return { name: `noted-${randomUUID()}`, kind, work, seen }
+}
+type Noted = ReturnType<typeof noted>
+
+/** A list that knows these jobs of a test and no other. */
+const listFor = (url: string, known: Noted[], clock?: TestClock) =>
+  new WorkList<string>(url, Object.fromEntries(known.map(({ name, kind }) => [name, kind])), clock)
+const worksOf = (known: Noted[]) => Object.fromEntries(known.map(({ name, work }) => [name, work]))
+
+/** The part of a list that ends it. */
+type Ends = Pick<WorkList, 'beforeApplicationShutdown' | 'onApplicationShutdown'>
+const stop = async (list: Ends) => {
+  await list.beforeApplicationShutdown()
+  await list.onApplicationShutdown()
 }
 
 describe('the list of work', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
-  let started: WorkList[]
+  let started: Ends[]
   let coats = 0
   let code: string
 
-  /** The list of an API that was started, with these jobs. It ends with its test. */
-  async function startList(jobs: Job[], clock?: TestClock) {
-    const list = new WorkList(url, clock)
+  /** A list with these jobs of a test. It ends with its test. */
+  function newList(known: Noted[], clock?: TestClock) {
+    const list = listFor(url, known, clock)
     started.push(list)
-    await list.start(jobs)
     return list
   }
-  const stop = async (list: WorkList) => {
-    await list.beforeApplicationShutdown()
-    await list.onApplicationShutdown()
+  async function startList(known: Noted[], clock?: TestClock) {
+    const list = newList(known, clock)
+    await list.start(worksOf(known))
+    return list
   }
-  const add = (name: string, ids: Record<string, string> = {}, api = app) =>
-    api.get(Database).save('', (tx) => api.get(WorkList).add(name, ids, tx))
+  /** The list of the API that was started, with its own jobs. */
+  async function startOurs(clock: TestClock) {
+    const list = new WorkList(url, JOBS, clock)
+    started.push(list)
+    await list.start(jobsOf(app))
+    return list
+  }
+  const add = (list: WorkList<string>, { name }: { name: string }, ids: Record<string, string> = {}) =>
+    app.get(Database).save('', (tx) => list.add(name, ids, tx))
   const jobs = async (name: string) =>
     (
       await pool.query<{ state: string; data: object; output: object | null }>(
@@ -91,6 +110,9 @@ describe('the list of work', { tags: ['database'] }, () => {
   })
   beforeEach(async () => {
     started = []
+    // The clocks of these tests run ahead. What one of them left would keep the jobs of the next one from being due.
+    await pool.query('DELETE FROM pgboss.schedule')
+    await pool.query('UPDATE pgboss.version SET cron_on = NULL')
     coats += 1
     code = `COAT-${coats}`
     const variants = [{ size: 'M', code, prices: inEachCurrency(5900) }]
@@ -105,39 +127,84 @@ describe('the list of work', { tags: ['database'] }, () => {
 
   describe('takes a job in the transaction of the caller', () => {
     it('and does it when that is kept, with its ids. Of one that is undone nothing is there, and it never runs', async () => {
-      const { name, job, seen } = noted()
+      const probe = noted()
       const [kept, undone] = [randomUUID(), randomUUID()]
-      await startList([job])
+      const list = await startList([probe])
       const failed = app.get(Database).save('', async (tx) => {
-        await app.get(WorkList).add(name, { orderId: undone }, tx)
+        await list.add(probe.name, { orderId: undone }, tx)
         throw new Error('its last step failed')
       })
       await expect(failed).rejects.toThrow('its last step failed')
       await app.get(Database).save('', async (tx) => {
-        await app.get(WorkList).add(name, { orderId: kept }, tx)
-        expect(await jobs(name)).toEqual([])
+        await list.add(probe.name, { orderId: kept }, tx)
+        expect(await jobs(probe.name)).toEqual([])
       })
 
-      await expect.poll(() => jobs(name), SOON).toEqual([{ state: 'completed', data: { orderId: kept }, output: null }])
-      expect(seen).toEqual([{ orderId: kept }])
+      const done = [{ state: 'completed', data: { orderId: kept }, output: null }]
+      await expect.poll(() => jobs(probe.name), SOON).toEqual(done)
+      expect(probe.seen).toEqual([{ orderId: kept }])
     })
 
     it('also where nobody does a job: it waits for whoever starts the list', async () => {
-      const { name, job, seen } = noted()
+      const probe = noted()
       const orderId = randomUUID()
-      await add(name, { orderId })
-      expect(await jobs(name)).toEqual([{ state: 'created', data: { orderId }, output: null }])
+      await add(newList([probe]), probe, { orderId })
+      expect(await jobs(probe.name)).toEqual([{ state: 'created', data: { orderId }, output: null }])
 
-      await startList([job])
-      await expect.poll(() => seen, SOON).toEqual([{ orderId }])
+      await startList([probe])
+      await expect.poll(() => probe.seen, SOON).toEqual([{ orderId }])
     })
 
     it('with ids and nothing else', async () => {
-      const { name } = noted()
-      await expect(add(name, { orderId: randomUUID(), to: 'amal@example.com' })).rejects.toThrow('may hold ids only')
-      expect(await jobs(name)).toEqual([])
+      const probe = noted()
+      const wrong = add(newList([probe]), probe, { orderId: randomUUID(), to: 'amal@example.com' })
+      await expect(wrong).rejects.toThrow('may hold ids only')
+      expect(await jobs(probe.name)).toEqual([])
+    })
+
+    it('only under a name that the program knows', async () => {
+      const list: WorkList = app.get(WorkList)
+      // @ts-expect-error -- the check of the types refuses it as well, and this line proves that.
+      const mistyped = app.get(Database).save('', (tx) => list.add('forget-browser', {}, tx))
+      await expect(mistyped).rejects.toThrow('No job is named forget-browser')
+      expect(await jobs('forget-browser')).toEqual([])
     })
   })
+
+  it(
+    'tries a job as often as it says and so long apart, also when its queue was there first, and tells the last try',
+    LONG,
+    async () => {
+      const isLast: boolean[] = []
+      const fails: Work = (_, isLastTry) => {
+        isLast.push(isLastTry)
+        return Promise.reject(new TypeError('never'))
+      }
+      const mail = noted(fails, { tries: { times: 3, apart: 300 } })
+      // A purchase made the queue, with a list that was not started and that knew nothing of the tries.
+      await add(newList([{ ...mail, kind: {} }]), mail)
+      await pool.query('DELETE FROM pgboss.job WHERE name = $1', [mail.name])
+
+      const clock = new TestClock()
+      const list = await startList([mail], clock)
+      await add(list, mail)
+      const state = async () => (await jobs(mail.name))[0]?.state
+      // The worker looks every two seconds of this clock.
+      const looked = async (seconds: number, tries: boolean[]) => {
+        await clock.tick(seconds * SECOND)
+        await expect.poll(() => isLast, SOON).toEqual(tries)
+      }
+      await looked(5, [false])
+      await expect.poll(state, SOON).toBe('retry')
+      await looked(280, [false])
+      await looked(30, [false, false])
+      await expect.poll(state, SOON).toBe('retry')
+      await looked(280, [false, false])
+      await looked(30, [false, false, true])
+      await expect.poll(state, SOON).toBe('failed')
+      await looked(900, [false, false, true])
+    },
+  )
 
   it('is not started with the API of a test: only `main.ts` starts it', async () => {
     const other = await startApp({ DATABASE_URL: url })
@@ -162,14 +229,18 @@ describe('the list of work', { tags: ['database'] }, () => {
         await tx.orm.public.Bag.where({ id: words }).deleteAll()
       })
     })
+    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- so does pg-boss tell of some errors
+    const plain = noted(() => Promise.reject({ message: words }))
     const log = logOf(app)
-    await startList([refused.job, broken.job, row.job])
-    for (const { name } of [refused, broken, row]) await add(name)
+    const known = [refused, broken, row, plain]
+    const list = await startList(known)
+    for (const one of known) await add(list, one)
 
     const outputOf = async ({ name }: { name: string }) => (await jobs(name))[0]?.output
     await expect.poll(() => outputOf(refused), SOON).toEqual({ code: 'EENVELOPE' })
     await expect.poll(() => outputOf(broken), SOON).toEqual({ code: 'TypeError' })
     await expect.poll(() => outputOf(row), SOON).toEqual({ code: expect.stringMatching(/^[A-Z0-9_.]+$/) as string })
+    await expect.poll(() => outputOf(plain), SOON).toEqual({ code: 'unknown' })
     const all = log.join('\n')
     expect(all).toContain(`The job ${refused.name} failed: EENVELOPE`)
     expect(all).toContain('work.test.ts')
@@ -193,7 +264,7 @@ describe('the list of work', { tags: ['database'] }, () => {
         expect(await promised()).toBe(6)
 
         const clock = new TestClock()
-        await startList(jobsOf(app), clock)
+        await startOurs(clock)
         expect(await promised()).toBe(6)
         await clock.tick(75 * SECOND)
         await expect.poll(() => promised(), SOON).toBe(3)
@@ -256,6 +327,18 @@ describe('the list of work', { tags: ['database'] }, () => {
         expect(await stillPromised()).toEqual([])
       })
 
+      it('a line that cannot be freed keeps no other one behind it from being freed, and the job says that it failed', async () => {
+        await pool.query(`ALTER TABLE stock ADD CONSTRAINT stuck CHECK (variant_id <> '${ids[5]}' OR promised > 0)`)
+        try {
+          await expect(service.stock().freeWhatRanOut(new Date())).rejects.toThrow('stuck')
+          expect(await stillPromised()).toEqual(ids.slice(0, 50))
+        } finally {
+          await pool.query('ALTER TABLE stock DROP CONSTRAINT stuck')
+        }
+        await service.stock().freeWhatRanOut(new Date())
+        expect(await stillPromised()).toEqual([])
+      })
+
       it('a buyer who wants one of them at that moment gets it, although the job has to wait for another', async () => {
         const other = await pool.connect()
         try {
@@ -296,29 +379,26 @@ describe('the list of work', { tags: ['database'] }, () => {
       await touchedAgo(opened.key, 30 * DAY + MINUTE)
       await orderedAgo(order.opened.key, 30 * DAY + MINUTE)
 
-      // Without this, a night that lies between the test before and this one is done at once: whether one does hangs on the hour.
-      await pool.query('DELETE FROM pgboss.schedule')
       // Tunis is an hour before UTC.
       const clock = new TestClock(new Date(new Date(Date.now() + DAY).setUTCHours(2, 27, 30, 0)))
-      const nightly = jobsOf(app).filter(({ name }) => name === 'forget-by-night')
-      const list = await startList(nightly, clock)
+      const list = await startOurs(clock)
       await clock.tick(2 * MINUTE)
-      expect(await jobs('forget-by-night')).toEqual([])
+      expect([await jobs('delete-old-bags'), await jobs('forget-browsers')]).toEqual([[], []])
       expect(await isThere(opened.key)).toBe(true)
 
       await clock.tick(75 * SECOND)
       await expect.poll(() => isThere(opened.key), SOON).toBe(false)
-      expect(await fingerprintOf(order.opened.key)).toBe(null)
+      await expect.poll(() => fingerprintOf(order.opened.key), SOON).toBe(null)
       await stop(list)
 
       // Then the API stands still for two nights. What it missed is done once, by day, and not twice.
       const late = await atCheckout(app, [[code, 2]])
       await touchedAgo(late.opened.key, 30 * DAY + MINUTE)
       const later = new TestClock(clock.now() + 3 * DAY - 12 * 60 * MINUTE)
-      await startList(nightly, later)
+      await startOurs(later)
       await later.tick(75 * SECOND)
       await expect.poll(() => isThere(late.opened.key), SOON).toBe(false)
-      expect(await jobs('forget-by-night')).toHaveLength(2)
+      expect(await jobs('delete-old-bags')).toHaveLength(2)
     })
 
     it('a bag goes 30 days after its last change, with its lines, and what it promised is free first', async () => {
@@ -341,6 +421,25 @@ describe('the list of work', { tags: ['database'] }, () => {
 
       expect(await isThere(opened.key)).toBe(true)
       expect(await promised()).toBe(2)
+    })
+
+    it('a bag that cannot be deleted keeps no other one from going, and the job says that it failed', async () => {
+      const spare = `SPARE-${coats}`
+      const variants = [{ size: 'M', code: spare, prices: inEachCurrency(5900) }]
+      await fillIn(app, plainProduct(`Spare ${coats}`, { colours: [{ texts: { en: { name: 'Navy' } }, variants }] }), 1)
+      const [stuck, old] = [await atCheckout(app, [[code, 2]]), await atCheckout(app, [[spare, 1]])]
+      for (const { opened } of [stuck, old]) await touchedAgo(opened.key, 31 * DAY)
+      const line = `(SELECT id FROM variant WHERE code = '${code}')`
+      const { rows } = await pool.query<{ id: string }>(`SELECT ${line} AS id`)
+      await pool.query(`ALTER TABLE stock ADD CONSTRAINT stuck CHECK (variant_id <> '${rows[0]!.id}' OR promised > 0)`)
+      try {
+        await expect(service.bags().deleteOld(new Date())).rejects.toThrow('stuck')
+        expect([await isThere(stuck.opened.key), await isThere(old.opened.key)]).toEqual([true, false])
+      } finally {
+        await pool.query('ALTER TABLE stock DROP CONSTRAINT stuck')
+      }
+      await service.bags().deleteOld(new Date())
+      expect(await isThere(stuck.opened.key)).toBe(false)
     })
 
     it('all old bags go, however many there are', async () => {
@@ -399,12 +498,17 @@ describe('the list of work', { tags: ['database'] }, () => {
       await other.get(Database).ping()
       order.push('the job')
     })
-    await other.get(WorkList).start([slow.job])
-    await add(slow.name, {}, other)
+    // One of ours, because this is the list of the API itself. Tests before this one did it too.
+    const name = 'delete-old-bags'
+    await pool.query('DELETE FROM pgboss.job WHERE name = $1', [name])
+    const list = other.get(WorkList)
+    const addSlow = () => other.get(Database).save('', (tx) => list.add(name, {}, tx))
+    await list.start({ [name]: slow.work })
+    await addSlow()
     await expect.poll(() => slow.seen.length, SOON).toBe(1)
 
     const closed = other.close().then(() => order.push('the API'))
-    await add(slow.name, {}, other)
+    await addSlow()
     // Longer than a worker needs to ask for the next job.
     await new Promise((resolve) => setTimeout(resolve, 2_500))
     expect(order).toEqual([])
@@ -412,7 +516,7 @@ describe('the list of work', { tags: ['database'] }, () => {
     await closed
 
     expect(order).toEqual(['the job', 'the API'])
-    expect((await jobs(slow.name)).map(({ state }) => state).toSorted()).toEqual(['completed', 'created'])
+    expect((await jobs(name)).map(({ state }) => state).toSorted()).toEqual(['completed', 'created'])
     const connections = `SELECT 1 FROM pg_stat_activity
       WHERE datname = current_database() AND application_name LIKE 'pgboss%' AND backend_start > $1`
     await expect.poll(async () => (await pool.query(connections, [from])).rowCount, SOON).toBe(0)
@@ -423,6 +527,8 @@ describe('the list of work, when the database is not there', { tags: ['database'
   const name = `ziwi_test_${randomBytes(6).toString('hex')}`
   let app: NestFastifyApplication
   let log: string[]
+  let list: WorkList<string>
+  const probe = noted()
 
   const about = (words: string) => log.filter((line) => line.includes(words)).length
   /** As when the server of the database goes away: every connection breaks, and no new one comes. */
@@ -430,14 +536,14 @@ describe('the list of work, when the database is not there', { tags: ['database'
     await onServer(`ALTER DATABASE ${name} ALLOW_CONNECTIONS false`)
     await onServer(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${name}'`)
   }
-  const isDone = async (probe: ReturnType<typeof noted>) => {
+  const isDone = async () => {
     const before = probe.seen.length
     await expect
       .poll(
         async () => {
           await app
             .get(Database)
-            .save('', (tx) => app.get(WorkList).add(probe.name, {}, tx))
+            .save('', (tx) => list.add(probe.name, {}, tx))
             .catch(() => undefined)
           return probe.seen.length
         },
@@ -449,8 +555,11 @@ describe('the list of work, when the database is not there', { tags: ['database'
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: addressOf(name) })
     log = logOf(app)
+    // Without our own jobs: a run of one that meets the end of the database would write a line too.
+    list = listFor(addressOf(name), [probe])
   }, 60_000)
   afterAll(async () => {
+    await stop(list)
     await app.close()
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
   }, 60_000)
@@ -459,14 +568,13 @@ describe('the list of work, when the database is not there', { tags: ['database'
     'the API starts, and the jobs are done once it is there. When it goes away they go on by themselves',
     { timeout: 90_000 },
     async () => {
-      const probe = noted()
-      await app.get(WorkList).start([...jobsOf(app), probe.job])
+      await list.start(worksOf([probe]))
       expect((await app.inject('/api/health/live')).statusCode).toBe(200)
       expect((await app.inject('/api/health/ready')).statusCode).toBe(503)
       expect([about('has trouble'), about('goes on.')]).toEqual([1, 0])
 
       await onServer(`CREATE DATABASE ${name} TEMPLATE ${inject('builtDatabase')}`)
-      await isDone(probe)
+      await isDone()
       expect([about('has trouble'), about('goes on.')]).toEqual([1, 1])
 
       await cutOff()
@@ -476,7 +584,7 @@ describe('the list of work, when the database is not there', { tags: ['database'
       expect([about('has trouble'), about('goes on.')]).toEqual([2, 1])
 
       await onServer(`ALTER DATABASE ${name} ALLOW_CONNECTIONS true`)
-      await isDone(probe)
+      await isDone()
       // And no other line: a failed look for jobs, every two seconds, is not one.
       const [trouble, over] = [
         /^The list of work has trouble, and goes on by itself when it is over: /,
@@ -488,8 +596,79 @@ describe('the list of work, when the database is not there', { tags: ['database'
       // Without a database it also ends, and soon.
       await cutOff()
       const from = performance.now()
-      await app.get(WorkList).beforeApplicationShutdown()
+      await list.beforeApplicationShutdown()
       expect(performance.now() - from).toBeLessThan(5_000)
     },
   )
+})
+
+/** Stands between a program and PostgreSQL. `hang()`: it still takes connections and all that comes, and nothing comes back. */
+async function standIn() {
+  let isHanging = false
+  const sockets = new Set<Socket>()
+  const server = createServer((from) => {
+    const to = connect(5435, '127.0.0.1')
+    const pass = (one: Socket, other: Socket) => {
+      sockets.add(one)
+      one.on('data', (part) => isHanging || other.write(part))
+      one.on('error', () => other.destroy())
+      one.on('close', () => other.destroy())
+    }
+    pass(from, to)
+    pass(to, from)
+  })
+  await once(server.listen(0, '127.0.0.1'), 'listening')
+  return {
+    port: (server.address() as AddressInfo).port,
+    hang: () => (isHanging = true),
+    goOn: () => (isHanging = false),
+    close: () => {
+      for (const socket of sockets) socket.destroy()
+      server.close()
+    },
+  }
+}
+
+describe('the list of work, when the database takes a connection and then hangs', { tags: ['database'] }, () => {
+  const { url } = useDatabase()
+
+  it('says so once, goes on when it answers again, and ends all the same', { timeout: 120_000 }, async () => {
+    const between = await standIn()
+    const through = new URL(url)
+    through.port = String(between.port)
+    const app = await startApp({ DATABASE_URL: url })
+    const log = logOf(app)
+    const about = (words: string) => log.filter((line) => line.includes(words)).length
+    const probe = noted()
+    const list = listFor(through.href, [probe])
+    try {
+      await list.start(worksOf([probe]))
+      between.hang()
+      await expect.poll(() => about('has trouble'), { timeout: 20_000 }).toBe(1)
+
+      between.goOn()
+      await expect
+        .poll(
+          async () => {
+            await app
+              .get(Database)
+              .save('', (tx) => list.add(probe.name, {}, tx))
+              .catch(() => undefined)
+            return probe.seen.length
+          },
+          { timeout: 30_000, interval: 500 },
+        )
+        .toBeGreaterThan(0)
+      expect([about('has trouble'), about('goes on.')]).toEqual([1, 1])
+
+      between.hang()
+      const from = performance.now()
+      await stop(list)
+      expect(performance.now() - from).toBeLessThan(20_000)
+    } finally {
+      between.close()
+      await stop(list)
+      await app.close()
+    }
+  })
 })

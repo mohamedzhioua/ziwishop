@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { Database, IN_THE_BACKGROUND, type Transaction } from '../../database/database.js'
+import { eachInTurn } from '../../each-in-turn.js'
 import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
 import type { StockHistory, StockLine, StockReason } from './answers.js'
 import { StockRepository, type NotSet } from './stock.repository.js'
@@ -171,24 +172,22 @@ export class StockService {
    * The job: every promise whose time is over at `moment` is free again. One that an order has taken over meanwhile stays. The
    * caller gives the moment, as with the end of a promise: so one clock judges both, and never that of the database. It takes
    * some lines after the others, each time in a transaction of its own, so that a buyer who wants one of them never waits long.
+   * Lines that cannot be freed stay as they are, and those behind them are freed all the same.
    */
   async freeWhatRanOut(moment: Date): Promise<void> {
-    let found: number
-    do {
-      found = await this.database.save(
-        '',
-        async (tx) => {
-          const variantIds = await this.stock.ranOut(moment, AT_ONCE, tx)
-          if (variantIds.length > 0) {
+    await eachInTurn(
+      (behind) => this.stock.ranOut(moment, behind, AT_ONCE),
+      (variantIds) =>
+        this.database.save(
+          '',
+          async (tx) => {
             await this.stock.hold(variantIds, tx)
             await this.stock.giveUpWhatRanOut(variantIds, moment, tx)
-          }
-          return variantIds.length
-        },
-        'ReadCommitted',
-        IN_THE_BACKGROUND,
-      )
-    } while (found === AT_ONCE)
+          },
+          'ReadCommitted',
+          IN_THE_BACKGROUND,
+        ),
+    )
   }
 
   /**

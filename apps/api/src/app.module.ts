@@ -8,6 +8,7 @@ import { CatalogueModule } from './modules/catalogue/catalogue.module.js'
 import { ContentModule } from './modules/content/content.module.js'
 import { PaymentModule } from './modules/payment/payment.module.js'
 import { ProblemDetailsFilter } from './problem-details.js'
+import { JOBS } from './known-jobs.js'
 import { WorkList } from './work-list.js'
 
 /** Every module can ask for the settings, the database and the list of work without importing this one. */
@@ -23,7 +24,7 @@ export class AppModule {
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
         { provide: CONFIG, useValue: config },
         { provide: Database, useFactory: () => new Database(config.DATABASE_URL) },
-        { provide: WorkList, useFactory: () => new WorkList(config.DATABASE_URL) },
+        { provide: WorkList, useFactory: () => new WorkList(config.DATABASE_URL, JOBS) },
       ],
       exports: [CONFIG, Database, WorkList],
     }

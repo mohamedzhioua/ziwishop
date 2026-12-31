@@ -219,16 +219,20 @@ function forTheLog(error: unknown, { method, routeOptions }: Question): [message
 }
 
 /**
- * What may be kept of an error in the work that nobody waits for: its code, or the name of its class when it has none, and the
- * places in the code. Its message can repeat what somebody typed, such as an address that a mail server refused.
+ * What may be kept of an error in the work that nobody waits for: its code, or the name of its class when it has none, or
+ * `unknown` when it is no error at all, and the places in the code. Its message can repeat what somebody typed, such as an
+ * address that a mail server refused.
  */
 export function withoutWords(error: unknown): { code: string; places: string } {
   const thrown = refusalOfDatabase(error) ?? error
   const known = SqlQueryError.is(thrown) ? thrown.sqlState : (thrown as { code?: unknown } | null)?.code
-  const code = typeof known === 'string' && /^[A-Z0-9_.]+$/.test(known) ? known : (error?.constructor.name ?? 'nothing')
+  const code = typeof known === 'string' && /^[A-Z0-9_.]+$/.test(known) ? known : nameOf(error)
   const cause = error instanceof Error ? error.cause : undefined
   return { code, places: [error, cause].flatMap(placesOf).join('\n') }
 }
+
+/** pg-boss tells of some errors with a plain object. */
+const nameOf = (error: unknown) => (error instanceof Error ? error.constructor.name : 'unknown')
 
 /** The places in the code where it was thrown, without its message. */
 const placesOf = (error: unknown) =>

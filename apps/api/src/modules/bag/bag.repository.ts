@@ -34,10 +34,17 @@ export class BagRepository {
     return await tx.orm.public.Bag.where(bag).select('id', 'checkoutEnds').forUpdate().first()
   }
 
-  /** Some bags that nobody has changed since then, at most so many. */
-  async unchangedSince(since: Date, most: number): Promise<string[]> {
-    const old = this.database.client.orm.public.Bag.where((bag) => bag.changedAt.lte(since))
-    return (await old.select('id').limit(most).all()).map(({ id }) => id)
+  /** The first bag behind this one, by their ids, that nobody has changed since then. */
+  async nextUnchanged(since: Date, behind: string): Promise<string[]> {
+    const old = this.database.client.orm.public.Bag.where((bag) => bag.changedAt.lte(since)).where((bag) =>
+      bag.id.gt(behind),
+    )
+    const next = await old
+      .select('id')
+      .orderBy((bag) => bag.id.asc())
+      .limit(1)
+      .all()
+    return next.map(({ id }) => id)
   }
 
   /** Takes this bag when still nobody has changed it since then. False: somebody has, or it is gone. */

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { fingerprintOf, forgottenSince } from '../../bag-cookie.js'
 import { COUNTRIES, type Country } from '../../countries.js'
 import { Database, IN_THE_BACKGROUND, type Transaction } from '../../database/database.js'
+import { eachInTurn } from '../../each-in-turn.js'
 import { MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { CheckoutOver, NoCheckout, Refusal, type WrongField } from '../../problem-details.js'
 import { CatalogueService, type ChosenVariant, type VariantNames } from '../catalogue/catalogue.service.js'
@@ -18,10 +19,11 @@ const MOST_IN_A_BAG = 30
 const MINUTE = 60_000
 /** So long a checkout holds its pieces. */
 const HOLDS = 15 * MINUTE
-/** And so long after that others have their turn. The job frees the pieces in the first of these minutes. */
+/**
+ * And so long after that others have their turn. The job frees the pieces up to about 72 seconds after the
+ * end: it is due each minute, and the list looks every 10 seconds for what is due, and every 2 for what is to do.
+ */
 const RESTS = 2 * MINUTE
-/** So many old bags are looked for at once. */
-const AT_ONCE = 100
 
 /** Whose bag, for which country, and in which language the answer is. */
 export interface Asked {
@@ -157,22 +159,24 @@ export class BagService {
 
   /**
    * Deletes each bag that nobody has changed for 30 days, and frees what it has promised. Each in a transaction of its own: a
-   * bag takes its stock lines in their order, and two of them together would not.
+   * bag takes its stock lines in their order, and two of them together would not. One that cannot be deleted stays, and the
+   * others go.
    */
   async deleteOld(moment: Date): Promise<void> {
     const since = forgottenSince(moment)
-    let found: string[]
-    do {
-      found = await this.bags.unchangedSince(since, AT_ONCE)
-      for (const id of found) {
+    await eachInTurn(
+      (behind) => this.bags.nextUnchanged(since, behind),
+      async (ids) => {
         const remove = async (tx: Transaction) => {
-          if (!(await this.bags.takeUnchanged(id, since, tx))) return
-          await this.stock.free(id, tx)
-          await this.bags.takeAway(id, tx)
+          for (const id of ids) {
+            if (!(await this.bags.takeUnchanged(id, since, tx))) continue
+            await this.stock.free(id, tx)
+            await this.bags.takeAway(id, tx)
+          }
         }
         await this.database.save('', remove, 'ReadCommitted', IN_THE_BACKGROUND)
-      }
-    } while (found.length === AT_ONCE)
+      },
+    )
   }
 
   private async change(

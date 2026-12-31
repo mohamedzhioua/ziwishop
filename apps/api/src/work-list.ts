@@ -1,22 +1,28 @@
 import { setTimeout as pause } from 'node:timers/promises'
 import { Logger, type BeforeApplicationShutdown, type OnApplicationShutdown } from '@nestjs/common'
 import { param } from '@prisma/orm-postgres/runtime'
-import { PgBoss, systemClock, type Clock, type ConstructorOptions, type Db, type JobResult } from 'pg-boss'
+import {
+  PgBoss,
+  systemClock,
+  type Clock,
+  type ConstructorOptions,
+  type Db,
+  type JobResult,
+  type JobWithMetadata,
+} from 'pg-boss'
 import type { Transaction } from './database/database.js'
+import type { JobName, Kind } from './known-jobs.js'
 import { withoutWords } from './problem-details.js'
 
 /** What a job holds: ids. pg-boss keeps a finished one for 7 days, so nothing of a person may lie there (docs/adr/0035). */
 type Ids = Record<string, string>
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
-/** One kind of work. */
-export interface Job {
-  name: string
-  /** When it is due: the five fields of cron, in the time of Tunis. Without it, only `add` brings one. */
-  every?: string
-  /** It may run twice, also at the same moment in two APIs. So it looks first what is still to do. */
-  run: (ids: Ids) => Promise<void>
-}
+/**
+ * Does one job. It may run twice, also at the same moment in two APIs, so it looks first what is still to do. `isLastTry`: when
+ * it fails now, it is not tried again. A program that is torn away in its last try has nobody who says so.
+ */
+export type Work = (ids: Ids, isLastTry: boolean) => Promise<void>
 
 /** The one clock for "each night". Tunis has no summer time, so no night has its hour twice, or not at all. */
 const TIME_ZONE = 'Africa/Tunis'
@@ -24,9 +30,11 @@ const TIME_ZONE = 'Africa/Tunis'
 const LOOKS_EVERY = 10
 /** So long it waits before it tries again to begin, in milliseconds. */
 const TRIES_AGAIN = 5_000
+/** So long PostgreSQL may take for an answer, in milliseconds. One that hangs never says no, and the end would wait for it. */
+const PATIENCE = 5_000
 
 /** The work that nobody waits for. pg-boss keeps it in PostgreSQL, and no other file here knows that (docs/adr/0011). */
-export class WorkList implements BeforeApplicationShutdown, OnApplicationShutdown {
+export class WorkList<Name extends string = JobName> implements BeforeApplicationShutdown, OnApplicationShutdown {
   private readonly logger = new Logger(WorkList.name)
   private readonly end = new AbortController()
   private beginning: Promise<void> | undefined
@@ -40,6 +48,7 @@ export class WorkList implements BeforeApplicationShutdown, OnApplicationShutdow
 
   constructor(
     private readonly url: string,
+    private readonly kinds: Record<Name, Kind>,
     private readonly clock: Clock = systemClock,
   ) {}
 
@@ -47,7 +56,8 @@ export class WorkList implements BeforeApplicationShutdown, OnApplicationShutdow
    * From now on these jobs are done. It never throws: without a database it tries again until there is one, and it comes back
    * after the first try. `main.ts` calls it. `createApp` does not, so no test has it that does not ask for it.
    */
-  async start(jobs: Job[]): Promise<void> {
+  async start(works: Partial<Record<Name, Work>>): Promise<void> {
+    const jobs = Object.entries(works) as [Name, Work][]
     const first = this.begin(jobs)
     this.beginning = first.then(async (isBegun) => {
       while (!isBegun && !this.end.signal.aborted) {
@@ -62,14 +72,15 @@ export class WorkList implements BeforeApplicationShutdown, OnApplicationShutdow
    * Puts a job on the list, in the open transaction of the caller: when that one is undone, there is no job. A job that was
    * put there is done soon after the transaction is kept.
    */
-  async add(name: string, ids: Ids, tx: Transaction): Promise<void> {
+  async add(name: Name, ids: Ids, tx: Transaction): Promise<void> {
+    if (!Object.hasOwn(this.kinds, name)) throw new Error(`No job is named ${name}.`)
     if (!Object.values(ids).every((id) => ID.test(id))) throw new Error(`The job ${name} may hold ids only.`)
     const writer = await this.openWriter()
     if (!this.names.has(name)) {
       await writer.createQueue(name)
       this.names.add(name)
     }
-    await writer.send(name, ids, { db: within(tx) })
+    await writer.send(name, ids, { ...triesOf(this.kinds[name]), db: within(tx) })
   }
 
   /** Takes no new job, and waits until each that has begun is done. The database closes only after this. */
@@ -85,22 +96,25 @@ export class WorkList implements BeforeApplicationShutdown, OnApplicationShutdow
     await writer?.stop()
   }
 
-  private async begin(jobs: Job[]): Promise<boolean> {
+  private async begin(jobs: [Name, Work][]): Promise<boolean> {
     const worker = this.connect({ max: 2, cronMonitorIntervalSeconds: LOOKS_EVERY })
     try {
       await worker.start()
       // A queue is a row and no table, so it is made here. One that is there stays as it is.
-      for (const { name, every } of jobs) {
+      for (const [name] of jobs) {
         await worker.createQueue(name)
         this.names.add(name)
         // What was due while no API ran is done once, now.
-        if (every) await worker.schedule(name, every, null, { tz: TIME_ZONE, missed: 'once' })
+        const { every } = this.kinds[name]
+        const when = { tz: TIME_ZONE, missed: 'once' } as const
+        if (every) await worker.schedule(name, every, null, { ...triesOf(this.kinds[name]), ...when })
       }
       // Now, so that whoever adds a job in a transaction does not wait for a second connection with the first in hand.
       await this.openWriter()
-      for (const job of jobs) {
-        await worker.work<Ids | null>(job.name, { perJobResults: true }, (due) =>
-          Promise.all(due.map(({ id, data }) => this.carryOut(job, id, data ?? {}))),
+      for (const [name, work] of jobs) {
+        const does = { perJobResults: true, includeMetadata: true } as const
+        await worker.work(name, does, (due: JobWithMetadata<Ids | null>[]) =>
+          Promise.all(due.map((job) => this.carryOut(name, work, job))),
         )
       }
     } catch (error) {
@@ -115,10 +129,11 @@ export class WorkList implements BeforeApplicationShutdown, OnApplicationShutdow
   }
 
   /** What pg-boss keeps of a job that failed is the code, and the log gets no more than that and the places. */
-  private async carryOut({ name, run }: Job, id: string, ids: Ids): Promise<JobResult> {
+  private async carryOut(name: Name, work: Work, job: JobWithMetadata<Ids | null>): Promise<JobResult> {
+    const { id, data, retryCount, retryLimit } = job
     this.sayGoesOn()
     try {
-      await run(ids)
+      await work(data ?? {}, retryCount >= retryLimit)
       return { id, status: 'completed' }
     } catch (error) {
       const { code, places } = withoutWords(error)
@@ -140,7 +155,10 @@ export class WorkList implements BeforeApplicationShutdown, OnApplicationShutdow
 
   private connect(options: ConstructorOptions): PgBoss {
     // `migrate: false`: only `database:migrate` changes a table.
-    const boss = new PgBoss({ ...options, connectionString: this.url, clock: this.clock, migrate: false })
+    const own = { connectionString: this.url, clock: this.clock, migrate: false }
+    // pg-boss hands all of it on to `pg`, also what its types do not name.
+    const patience = { connectionTimeoutMillis: PATIENCE, query_timeout: PATIENCE }
+    const boss = new PgBoss({ ...options, ...own, ...patience })
     // Without the first one, Node would end the API when the database goes away.
     boss.on('error', (error) => this.sayTrouble(withoutWords(error).code))
     boss.on('warning', ({ message }) => this.logger.warn(message))
@@ -159,6 +177,9 @@ export class WorkList implements BeforeApplicationShutdown, OnApplicationShutdow
     this.hasTrouble = false
   }
 }
+
+/** With each job, not with its queue: a purchase can make the queue first, and one that is there keeps its settings. */
+const triesOf = ({ tries }: Kind) => (tries ? { retryLimit: tries.times - 1, retryDelay: tries.apart } : {})
 
 /** Our open transaction, as pg-boss asks for one: SQL with `$1` and the values beside it. All that comes back is an id. */
 const within = (tx: Transaction): Db => ({

@@ -204,11 +204,13 @@ export class StockRepository {
     await this.takeAway(sql`holder = ${uuid(holder)} AND variant_id NOT IN (${uuids(sql, butFor)})`, tx)
   }
 
-  /** The first variants, by their ids, with a promise whose end is over at `moment`. At most so many. */
-  async ranOut(moment: Date, most: number, tx: Transaction): Promise<string[]> {
-    const over = tx.raw.sql`
-      SELECT DISTINCT variant_id AS id FROM promised_pieces WHERE until <= ${time(moment)} ORDER BY id LIMIT ${int(most)}`
-    return (await tx.query(over.returnsRow({ id: 'pg/uuid@1' }).build())).map(({ id }) => id)
+  /** The first variants behind this one, by their ids, with a promise whose end is over at `moment`. At most so many. */
+  async ranOut(moment: Date, behind: string, most: number): Promise<string[]> {
+    const { client } = this.database
+    const over = client.raw.sql`
+      SELECT DISTINCT variant_id AS id FROM promised_pieces
+      WHERE until <= ${time(moment)} AND variant_id > ${uuid(behind)} ORDER BY id LIMIT ${int(most)}`
+    return (await client.query(over.returnsRow({ id: 'pg/uuid@1' }).build())).map(({ id }) => id)
   }
 
   /** Gives up what of these variants is still over. The stock lines are held. */

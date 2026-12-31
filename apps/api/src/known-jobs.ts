@@ -1,0 +1,16 @@
+/** What the program knows of a kind of work before anybody does it. What it does stands in `jobs.ts`. */
+export interface Kind {
+  /** When it is due: the five fields of cron, in the time of Tunis. Without it, only `add` brings one. */
+  every?: string
+  /** How many times it is tried in all, and how many seconds lie between two. Without it: three times, at once. */
+  tries?: { times: number; apart: number }
+}
+
+/** Every job of the API. */
+export const JOBS = {
+  'free-what-ran-out': { every: '* * * * *' },
+  'forget-browsers': { every: '30 3 * * *' },
+  'delete-old-bags': { every: '30 3 * * *' },
+} as const satisfies Record<string, Kind>
+
+export type JobName = keyof typeof JOBS

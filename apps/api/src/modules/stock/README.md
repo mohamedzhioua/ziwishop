@@ -48,7 +48,8 @@ to whom, and the low level of each.
 - **Whoever holds nothing gets no statement about it:** no row is passed on or given up. What `hold` saw can only become less
   after that, because the caller holds the bag or the order. So of 50 who come too late each keeps the line for one statement.
 - **The job takes 50 stock lines at a time,** each time in a transaction of its own, and waits one second at most. A buyer waits
-  four. So the job is the one that gives way, and what is left goes a minute later.
+  four. So the job is the one that gives way, and what is left goes a minute later. When
+  some 50 cannot be freed, it goes on behind them, and says at its end that it failed.
 - `promise` and `handOver` give back what is not free. The caller then throws: the rest of the lines is written by then.
 - There is one place. It is found here, and no route and no caller names it.
 - **A file with products sets many numbers at once** (`import`, reason `imported`), inside the save of the catalogue. Each

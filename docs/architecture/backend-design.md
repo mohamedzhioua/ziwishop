@@ -178,7 +178,7 @@ A **transaction** is a group of changes that the database makes together or not 
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([0011](../adr/0011-background-work.md), [0035](../adr/0035-the-list-of-work.md)). It
-runs inside the API, behind one small interface (`work-list.ts`). `jobs.ts` names its jobs. Today: free what somebody left in
+runs inside the API, behind one small interface (`work-list.ts`). `known-jobs.ts` names its jobs. Today: free what somebody left in
 a checkout, and forget old bags and browsers by night. Later: send the e-mail of an order (step 3), ask about payments that
 hang, compare our list with that of the payment company once a day (step 4), send the e-mail about a parcel (step 5).
 

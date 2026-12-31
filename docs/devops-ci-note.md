@@ -50,7 +50,7 @@ in the background runs inside the API. [The picture](architecture/c4-model.md) s
 takes up to 23 connections of PostgreSQL: ten for questions, ten for saves, two that do the jobs and one that writes them.
 PostgreSQL allows 100 unless it is told otherwise. Two copies may do the same job at once: nothing is done twice. Before a
 new version starts, `database:migrate` brings the tables up to date, ours and those of the list of work: the API never does.
-When it is stopped (`SIGTERM`), it ends the job that has begun, for at most 30 seconds. PostgreSQL is started with
+When it is stopped (`SIGTERM`), it ends the job that has begun, for at most 30 seconds, also when the database hangs. PostgreSQL is started with
 `log_error_verbosity=terse`, as in `compose.yaml`: otherwise its log holds the address of a refused order.
 
 ## Rules
@@ -97,6 +97,9 @@ When it is stopped (`SIGTERM`), it ends the job that has begun, for at most 30 s
       [19.8, Error Reporting and Logging](https://www.postgresql.org/docs/18/runtime-config-logging.html).
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
+- [ ] Nobody else on the server can read the words of a running command: `database:migrate` gets the address of the database
+      there, with its password, and hands it on to Prisma's tool in the same way.
+- [ ] The API gets `SIGTERM`, ends by itself, and `pgboss.instance` says so (`stopped_on`). The server waits 60 seconds for it.
 - [ ] A backup of the database and of the folder with the pictures is made every night, leaves the server, and **was really
       restored** on another machine.
 - [ ] Somebody brings the updates of the server itself, at set times, and the shop comes back by itself after a restart.
