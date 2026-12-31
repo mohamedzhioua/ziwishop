@@ -18,8 +18,9 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
   `/problems/out-of-stock`, and a row in the second table, in the same commit.
 - The message of an error of the server (500 and above) stays inside: `detail` is then always the same sentence, and the
   log has the rest. Of an error of PostgreSQL it has the code, the names of the rule, the table and the column, the
-  route and the places in the code. Its message is there only when it repeats no value that somebody typed ([who may do
-  what](../architecture/auth-flows.md), part 5).
+  route and the places in the code. Its message is there only when it repeats no value that somebody typed. Of an error of
+  Prisma it has the code, the route and the places, and never the message ([who may do what](../architecture/auth-flows.md),
+  part 5).
 
 ## By status, today
 
