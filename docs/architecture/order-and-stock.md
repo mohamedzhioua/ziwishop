@@ -187,7 +187,7 @@ line of the history is written, because no piece moves. A test adds up the rows 
 Once a minute it looks which variants have a row whose end is over, by the clock of the API, which also set it, and takes
 their stock lines, by id. Then, in a second statement, it deletes those of their rows that are **still** over, and lowers each
 number by what it deleted. A row that an order took over meanwhile has no end any more and stays. It does so for 50 variants
-in one transaction, then for the next 50. It waits one second for a line that somebody holds, then goes on behind those 50: a
+in one transaction, then for the next 50. It waits one second for a line that somebody holds, then does the 50 one by one: a
 buyer waits four, so none is refused because of it. What ran out while the API stood still goes with the first run.
 
 Each night another job deletes the bags that nobody changed for 30 days. It takes the bag, then the lines of what it promised.

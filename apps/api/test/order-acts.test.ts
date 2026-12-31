@@ -183,6 +183,31 @@ describe('what staff do with an order', { tags: ['database'] }, () => {
       expect(payments).toEqual([happened === 'paid' ? 'paid' : 'waiting'])
     })
 
+    it('a buyer who said yes on the phone meanwhile is not cancelled as one whom nobody reached', async () => {
+      const id = await newOrder()
+      const acts = [
+        () => staff(app).send('confirm', [id]),
+        () => staff(app).send('cancel', [id], { reason: 'not-confirmed' }),
+      ]
+      const answers = await savesDuring(pool, holdsOrder(id), acts, 'ROLLBACK')
+      expect(answers.map((answer) => answer.json<object>())).toEqual([done(id), refused(id, 'is-confirmed')])
+      expect(await kept(pool, id)).toMatchObject({ history: ['ordered', 'confirmed'], promised: 1 })
+
+      // Paid as well: that it was confirmed is what makes the reason wrong.
+      const cancel = async (id: string, reason: string) =>
+        (await staff(app).send('cancel', [id], { reason })).json<object>()
+      await staff(app).does('money-received', id)
+      expect(await cancel(id, 'not-confirmed')).toEqual(refused(id, 'is-confirmed'))
+      // Every other reason can be true of a confirmed one, and this one of an order that nobody confirmed.
+      for (const reason of ['buyer-asked', 'no-piece', 'other']) {
+        const other = await newOrder()
+        await staff(app).does('confirm', other)
+        expect(await cancel(other, reason), reason).toEqual(done(other))
+      }
+      const silent = await newOrder()
+      expect(await cancel(silent, 'not-confirmed')).toEqual(done(silent))
+    })
+
     it('money taken back twice is one line of the history', async () => {
       const id = await newOrder()
       await staff(app).does('money-received', id)

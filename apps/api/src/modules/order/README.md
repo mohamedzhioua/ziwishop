@@ -61,6 +61,7 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
 - **What staff can do with an order is said once:** `whyNot` in `order-state.ts`. An act asks it after it has taken the row
   of the order (`FOR UPDATE`), so of two who press at once the second one reads what the first one wrote. The page of an
   order and each row of the list ask it too, so they never offer what would be refused.
+  Only a cancel can still be: with the reason `not-confirmed`, once somebody has confirmed the order (`is-confirmed`).
 - **The tabs are said twice,** in `tabsOf` for one order and in `TABS` of `staff-orders.repository.ts` for the database,
   which counts and cuts. `order-acts.test` compares them for each state of `STATES`: a new state goes there too. From plan 05
   on both have to look at the delivery, and so does "holds pieces of this variant".

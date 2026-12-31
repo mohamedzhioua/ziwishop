@@ -106,11 +106,17 @@ export class StaffOrdersService {
   /** Each of these is not sent any more, and its pieces are free again. */
   async cancel(ids: string[], cancelReason: CancelReason, moment: Date): Promise<OrdersActedOn> {
     return await oneByOne(this.database, ids, (id, tx) =>
-      this.act('cancel', id, tx, async () => {
-        await this.orders.change(id, { cancelledAt: moment, cancelReason }, 'cancelled', moment, tx)
-        // The order of all locks: the order, then its stock lines.
-        await this.stock.free(id, tx)
-      }),
+      this.act(
+        'cancel',
+        id,
+        tx,
+        async () => {
+          await this.orders.change(id, { cancelledAt: moment, cancelReason }, 'cancelled', moment, tx)
+          // The order of all locks: the order, then its stock lines.
+          await this.stock.free(id, tx)
+        },
+        cancelReason,
+      ),
     )
   }
 
@@ -132,10 +138,16 @@ export class StaffOrdersService {
    * Takes the order, asks the rules, and only then writes. So of two people who press at once the second one reads what the
    * first one wrote.
    */
-  private async act(act: OrderAct, id: string, tx: Transaction, write: () => Promise<void>): Promise<WhyNot | null> {
+  private async act(
+    act: OrderAct,
+    id: string,
+    tx: Transaction,
+    write: () => Promise<void>,
+    reason?: CancelReason,
+  ): Promise<WhyNot | null> {
     const order = await this.orders.take(id, tx)
     if (order === null) return 'unknown'
-    const why = whyNot(act, order)
+    const why = whyNot(act, order, reason)
     if (why === null) await write()
     return why
   }

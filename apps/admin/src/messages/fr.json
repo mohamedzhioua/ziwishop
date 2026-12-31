@@ -405,8 +405,9 @@
       "being-saved": "Elle est en cours de modification ailleurs, ou son tour n’est pas venu à temps. Réessayez dans un instant."
     },
     "paidFirst": "Elle est marquée comme payée et ne peut donc pas être annulée. Si l’argent n’est pas arrivé, choisissez d’abord « Paiement non reçu ».",
-    "notCertain": "Il n’est pas certain que toutes les commandes sélectionnées aient été modifiées. Vérifiez-les dans la liste avant de réessayer.",
+    "notCertain": "On ne sait pas lesquelles des commandes sélectionnées ont été modifiées. Vérifiez-les dans la liste avant de réessayer.",
     "notReadAgain": "La liste n’a pas pu être rechargée. Elle montre la situation d’avant.",
+    "leaving": "L’opération est encore en cours. Si vous quittez cette page maintenant, vous ne verrez pas quelles commandes n’ont pas été modifiées.",
     "question": "{count, plural, one {Annuler cette commande ?} other {Annuler ces # commandes ?}}",
     "questionAbout": "Cette action est définitive. Les pièces pourront de nouveau être vendues. Le client ne reçoit aucun message.",
     "reason": "Motif",
