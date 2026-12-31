@@ -95,6 +95,8 @@
     "newProducts": "New products",
     "newVariants": "New sizes of a colour",
     "changedProducts": "Changed products",
+    "changedPrices": "Changed prices",
+    "pricesCounted": "Each size counts once for each currency in which its price changes. The prices of new sizes are not in this number.",
     "save": "Save all of it",
     "checkAgain": "Check the file again",
     "faulty": "Nothing was saved. Faults in {name}: {count, number}. Correct them, save the file and choose it again.",

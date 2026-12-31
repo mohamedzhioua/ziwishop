@@ -10,8 +10,15 @@ import './ProductsImportPage'
 import { createAppRouter } from './router'
 
 const seen = 'a'.repeat(64)
-const found: ProductsImport = { newProducts: 1, newVariants: 3, changedProducts: 1200, wrong: [], seen }
-const nothing: ProductsImport = { ...found, newProducts: 0, newVariants: 0, changedProducts: 0 }
+const found: ProductsImport = {
+  newProducts: 1,
+  newVariants: 3,
+  changedProducts: 1200,
+  changedPrices: 2500,
+  wrong: [],
+  seen,
+}
+const nothing: ProductsImport = { ...found, newProducts: 0, newVariants: 0, changedProducts: 0, changedPrices: 0 }
 const refused = (fields: WrongField[], status = 409) =>
   Response.json({ type: '/problems/refused', title: 'Refused', status, fields }, { status })
 const name = 'products.csv'
@@ -60,7 +67,7 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
 
     expect(await screen.findByText(t('ProductsImport.wouldChange', { name: shown }))).toBeDefined()
     const numbers = screen.getAllByRole('definition').map(({ textContent }) => textContent)
-    expect(numbers).toEqual([1, 3, 1200].map((number) => new Intl.NumberFormat(language).format(number)))
+    expect(numbers).toEqual([1, 3, 1200, 2500].map((number) => new Intl.NumberFormat(language).format(number)))
     // As CSV, whatever the browser takes the file for.
     expect(sent).toEqual([{ path: '/api/admin/products/file/look', type: 'text/csv', body: 'code\r\nA\r\n' }])
 
@@ -68,6 +75,18 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     expect(await screen.findByText(t('ProductsImport.saved', { name: shown }))).toBeDefined()
     expect(sent[1]).toMatchObject({ path: `/api/admin/products/file?seen=${seen}`, body: 'code\r\nA\r\n' })
     expect(screen.queryByRole('button', { name: t('ProductsImport.save') })).toBeNull()
+  })
+
+  test('say how many prices change before anything is saved, and what is counted', async () => {
+    const onlyPrices = { ...nothing, changedProducts: 1, changedPrices: 3 }
+    answer.mockImplementation(() => Promise.resolve(Response.json(onlyPrices)))
+    await choose()
+
+    const prices = await screen.findByText(t('ProductsImport.changedPrices'))
+    expect(prices.nextElementSibling!.textContent).toBe('3')
+    expect(screen.getByText(t('ProductsImport.pricesCounted'))).toBeDefined()
+    expect(screen.getByRole('button', { name: t('ProductsImport.save') })).toBeDefined()
+    expect(sent).toHaveLength(1)
   })
 
   test('cannot be saved when nothing would change', async () => {

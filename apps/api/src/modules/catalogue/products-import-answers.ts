@@ -17,6 +17,15 @@ export class ProductsImport {
   changedProducts!: number
 
   @ApiProperty({
+    type: 'integer',
+    example: 75,
+    description:
+      'Prices that would be other ones than now, each of one size in one currency. The first price in a currency counts too, ' +
+      'the prices of a new variant do not.',
+  })
+  changedPrices!: number
+
+  @ApiProperty({
     type: [WrongField],
     description:
       'Every fault. The field is a JSON Pointer to the row, as a spreadsheet counts it, and the column: `/4/price_GBP`. The ' +

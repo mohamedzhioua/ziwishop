@@ -36,5 +36,5 @@
 | API                     | Vitest, through HTTP                                                                     | `apps/api/test/`                       |
 | Shop front              | Node's own test runner, on the built app                                                 | `apps/storefront/test/`                |
 | Admin                   | Vitest in a DOM, the network stubbed at `fetch`. `*.database.test.tsx` asks the real API | `apps/admin/src/`                      |
-| The whole way of a step | Node's own test runner, with `playwright-core`                                           | `apps/storefront/test/step-2.test.mjs` |
+| The whole way of a step | Node's own test runner, with `playwright-core`                                           | `apps/storefront/test/step-*.test.mjs` |
 | The checks themselves   | Node's own test runner, on small repositories in a temporary folder                      | `scripts/test/`                        |

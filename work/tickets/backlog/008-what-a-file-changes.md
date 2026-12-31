@@ -22,8 +22,10 @@ Nobody asked. Two fresh readers went through the import of a file with products.
 
 ## Where it stands
 
-Nothing is begun. Point 1 is built before `v0.4.0`, as a fourth number, "prices that change" (recommended by Fable, owner
-decision 0009): until somebody can buy, a wrong price costs nothing. Point 2 is still to decide.
+- **Point 1 is built,** 2026-12-31, as a fourth number, "Changed prices" (recommended by Fable, owner decision 0009). Each
+  size counts once for each currency in which its price changes, the first price in a currency too. The prices of new sizes
+  are not in it, and the page says so. It names no price: the file has them. Test: `apps/api/test/changed-prices.test.ts`.
+- **Point 2 is still open:** the owner has not said whether an id may tell when a product was made.
 
 ## Proof
 

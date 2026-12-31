@@ -95,6 +95,8 @@
     "newProducts": "Nouveaux produits",
     "newVariants": "Nouvelles tailles d’une couleur",
     "changedProducts": "Produits modifiés",
+    "changedPrices": "Prix modifiés",
+    "pricesCounted": "Chaque taille compte une fois pour chaque devise dans laquelle son prix change. Les prix des nouvelles tailles ne sont pas comptés.",
     "save": "Tout enregistrer",
     "checkAgain": "Vérifier à nouveau le fichier",
     "faulty": "Rien n’a été enregistré. Erreurs dans {name} : {count, number}. Corrigez-les, enregistrez le fichier et choisissez-le à nouveau.",

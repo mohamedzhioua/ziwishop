@@ -292,7 +292,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-31, slices 8, 9, 11 and 13: bag and checkout follow Les Deux; one tap adds. "Free from": 0 is always, null is never.
 - 2026-12-31, 6 and 7: `database:migrate` before the API; an e-mail is tried for a day. 14 to 16: search by number.
 - 2026-12-31, 10 and 12: `?size=` opens a size, for the facts. The page of an order keeps nothing. Changed: `hidden-products`.
-- 2026-12-31, 17 to 19: notes on an order, customers, and Home with tasks and four numbers, in the admin.
+- 2026-12-31, 17 to 20: notes, customers and Home in the admin; the whole way is green. 50,000 old orders: under 0.25 s.
 - 2026-12-31, owner decision 0010: 15 days for a return, from the day the parcel arrives, and three tests may change.
 
 ## Proof

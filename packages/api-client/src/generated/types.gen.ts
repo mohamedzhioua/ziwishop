@@ -813,6 +813,10 @@ export type ProductsImport = {
    */
   changedProducts: number
   /**
+   * Prices that would be other ones than now, each of one size in one currency. The first price in a currency counts too, the prices of a new variant do not.
+   */
+  changedPrices: number
+  /**
    * Every fault. The field is a JSON Pointer to the row, as a spreadsheet counts it, and the column: `/4/price_GBP`. The head is row 1. `/variants/COAT-S/price_GBP` is a variant that no row names. With one fault nothing can be saved.
    */
   wrong: Array<WrongField>

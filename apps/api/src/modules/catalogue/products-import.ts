@@ -253,6 +253,17 @@ export class ProductOver {
     return this.draft.colours.flatMap(({ variants }) => variants).filter(({ id }) => id === undefined).length
   }
 
+  /** Each price that is another one than now: of one size, in one currency. Those of a new size are new, and not changed. */
+  get changedPrices(): number {
+    const variantsOf = (draft: Draft | null) => draft?.colours.flatMap(({ variants }) => variants) ?? []
+    const before = new Map(variantsOf(this.before).map(({ id, prices }) => [id, prices]))
+    return variantsOf(this.draft).flatMap(({ id, prices }) => {
+      const old = id === undefined ? undefined : before.get(id)
+      // Both are copies of one list, so a currency has the same place in each.
+      return old ? prices.filter(({ amount }, at) => amount !== old[at]!.amount) : []
+    }).length
+  }
+
   /** Only a code finds something again. Without one the same file would make it a second time. */
   private askForCode(rows: PlacedRow[]) {
     if (rows.every(({ code }) => code === undefined)) this.faults.say(rows[0]!.row, 'code', 'missing')
