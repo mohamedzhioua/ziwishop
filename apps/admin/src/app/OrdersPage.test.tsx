@@ -495,12 +495,15 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
 
     says.mockReturnValue(undefined)
     become({ waits: 240 }, first)
+    screen.getByRole('button', { name: t('List.tryAgain') }).focus()
     press(t('List.tryAgain'))
     await vi.waitFor(() =>
       expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 4 }))),
     )
     expect(screen.queryByText(plain(t('Orders.notReadAgain')))).toBeNull()
     expect(screen.queryByRole('button', { name: t('List.tryAgain') })).toBeNull()
+    // The button is gone. The keyboard goes on from where it stood.
+    expect(document.activeElement!.matches('[role="status"]')).toBe(true)
   })
 
   test('asks whoever leaves while something is being done, and goes on by itself when nothing was refused', async () => {

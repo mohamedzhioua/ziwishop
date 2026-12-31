@@ -1,4 +1,4 @@
-import type { AdminOrder } from '@ziwishop/api-client'
+import type { AdminOrder, Country } from '@ziwishop/api-client'
 import type { ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 import { callAddress } from '../lib/phone'
@@ -27,7 +27,7 @@ export function OrderCustomer({ order: { address, country, language } }: { order
               {address.phone === null ? (
                 <span className="text-ink-soft">{t('Order.noPhone')}</span>
               ) : (
-                <Phone number={address.phone} />
+                <Phone number={address.phone} country={country} />
               )}
             </Fact>
             <Fact name={t('Order.email')}>
@@ -69,8 +69,8 @@ const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
 )
 
 /** A press on it calls. It is always read from left to right. */
-function Phone({ number }: { number: string }) {
-  const address = callAddress(number)
+function Phone({ number, country }: { number: string; country: Country }) {
+  const address = callAddress(number, country)
   const shown = <bdi dir="ltr">{number}</bdi>
   if (address === undefined) return shown
 

@@ -1,6 +1,6 @@
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 import type { OrdersActedOn } from '@ziwishop/api-client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 import type { OrdersToAct } from './ordersQuery'
 
@@ -49,16 +49,33 @@ export function ActAnswer({ act: { status, data, variables }, shown, isOne = fal
         {status === 'success' && <Outcome sent={variables} answer={data!} />}
         {isOld && <p className="text-problem">{t(isOne ? 'Order.notReadAgain' : 'Orders.notReadAgain')}</p>}
       </div>
-      {isOld && (
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          className="mt-2 min-h-11 rounded border border-line px-4 text-sm font-medium hover:bg-panel"
-        >
-          {t('List.tryAgain')}
-        </button>
-      )}
+      {isOld && <TryAgain onPress={() => void refetch()} onGone={() => line.current?.focus()} />}
     </>
+  )
+}
+
+/** Goes away once it worked, or once the page was read again by itself. `onGone` says so when the keyboard stood on it. */
+function TryAgain({ onPress, onGone }: { onPress: () => void; onGone: () => void }) {
+  const t = useTranslations('List')
+  const button = useRef<HTMLButtonElement>(null)
+  const gone = useRef(onGone)
+  // This runs just before the button is taken out. Afterwards nobody can say any more where the keyboard was.
+  useLayoutEffect(() => {
+    const [here, tell] = [button.current, gone.current]
+    return () => {
+      if (document.activeElement === here) tell()
+    }
+  }, [])
+
+  return (
+    <button
+      ref={button}
+      type="button"
+      onClick={onPress}
+      className="mt-2 min-h-11 rounded border border-line px-4 text-sm font-medium hover:bg-panel"
+    >
+      {t('tryAgain')}
+    </button>
   )
 }
 
