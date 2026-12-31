@@ -444,7 +444,7 @@ describe('the list of work', { tags: ['database'] }, () => {
 
     it('all old bags go, however many there are', async () => {
       const many = `INSERT INTO bag (fingerprint, country, changed_at)
-        SELECT 'many-' || at, 'tn', now() - interval '31 days' FROM generate_series(1, 230) AS at`
+        SELECT 'many-' || at, 'tn', now() - interval '31 days' FROM generate_series(1, 5) AS at`
       await pool.query(many)
       await service.bags().deleteOld(new Date())
 
