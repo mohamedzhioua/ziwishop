@@ -42,6 +42,12 @@ test sends a 503 again, as staff would. It does so now (decision 0010).
 Also seen, by reading: `countsNoPressAtOnce` in `OrderPage.test.tsx` and `OrdersPage.test.tsx` of the admin has to press within
 one second after a change. On a very busy laptop it can be red with nothing broken, never green when it should be red.
 
+On 2026-12-31 three tries to release `v0.4.0` stopped here, while other programs kept the laptop at 100%. Once the guard gave up
+on a call of 16 MiB, and again when it was sent once more. Once `R3-fifty-buyers-five-pieces` had 21 answers of 503, and never
+more than five orders: 0.6 s when the laptop is quiet, about 4 then. Its numbers stay as they are, so it needs a quiet laptop.
+Once the first page of `SettingsPage.test.tsx` took longer than a second. The 22 files of the admin that had that limit wait
+ten seconds now, as the newer ones do.
+
 Red in the whole check of 2026-12-31, and repaired: to make and to drop a database took more than a minute, one test of the list
 of work took 63 s (35 s the day before), one waited for a job while its own clock stood still, and one counted the question that
 opens a connection. None of these is a test of a need.

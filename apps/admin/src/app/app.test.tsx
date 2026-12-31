@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { languages, rememberLanguage, type Language } from './languages'
@@ -7,6 +7,10 @@ import { languages, rememberLanguage, type Language } from './languages'
 import './HomePage'
 import './ProductsPage'
 import { createAppRouter } from './router'
+
+// Seen on a busy computer: the first page of a file took longer than the second that is usual here.
+configure({ asyncUtilTimeout: 10_000 })
+vi.setConfig({ testTimeout: 30_000 })
 
 const fetchStub = vi.fn<typeof fetch>()
 

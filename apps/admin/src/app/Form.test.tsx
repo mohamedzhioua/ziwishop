@@ -1,5 +1,5 @@
 import { createBrowserHistory, createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type {
   AdminProduct,
   AdminProductList,
@@ -26,6 +26,10 @@ import './SettingsPage'
 import './SizeGuidePage'
 import './SizesPage'
 import { createAppRouter } from './router'
+
+// Seen on a busy computer: the first page of a file took longer than the second that is usual here.
+configure({ asyncUtilTimeout: 10_000 })
+vi.setConfig({ testTimeout: 30_000 })
 
 // The question before typed work is lost. What each form saves, and what it says then, stands in the tests of its page.
 

@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type {
   CheckoutBlock,
   Country,
@@ -14,6 +14,10 @@ import { languages, rememberLanguage, type Language } from './languages'
 import { createAppRouter } from './router'
 // The router loads this page when it opens. Loaded here, that costs the first test no time on a busy computer.
 import './SettingsPage'
+
+// Seen on a busy computer: the first page of a file took longer than the second that is usual here.
+configure({ asyncUtilTimeout: 10_000 })
+vi.setConfig({ testTimeout: 30_000 })
 
 const currencies = { tn: 'TND', fr: 'EUR', gb: 'GBP' } as const
 /** "Free from" null: never. */
