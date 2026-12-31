@@ -35,6 +35,11 @@ describe('what a phone calls when somebody presses a number', () => {
     ['+44 (0)20 7946 0000', london],
     ['0044 020 7946 0000', london],
     ['44 20 7946 0000', london],
+    // A few British towns have one digit less.
+    ['+44 (0)1632 96000', 'tel:+44163296000'],
+    // Copied from elsewhere, with spaces and dashes at which no line may break.
+    ['+33\u00a06\u202f39\u00a098\u00a000\u00a012', paris],
+    ['+44 7700\u2011900123', mobile],
   ])('a number with its country says the same on every order: "%s" is %s', (typed, address) => {
     for (const country of ['tn', 'fr', 'gb'] as const) expect(callAddress(typed, country)).toBe(address)
   })
@@ -57,8 +62,6 @@ describe('what a phone calls when somebody presses a number', () => {
     ['fr', '06 39 98 00 12', paris],
     ['gb', '07700 900123', mobile],
     ['gb', '(020) 7946 0000', london],
-    // A few towns have one digit less.
-    ['gb', '01632 96000', 'tel:+44163296000'],
   ] as const)(
     'a number without its country has the form of the order’s own: %s, "%s" is %s',
     (country, typed, address) => {
@@ -73,6 +76,9 @@ describe('what a phone calls when somebody presses a number', () => {
     ['fr', '00 000 123'],
     ['fr', '07700 900123'],
     ['gb', '00 000 123'],
+    // A nought and nine digits can be from France, or from a few British towns: nobody can tell.
+    ['gb', '06 39 98 00 12'],
+    ['gb', '01632 96000'],
     // Without its nought, a digit too few, one too many.
     ['fr', '6 39 98 00 12'],
     ['fr', '+33 06 39 98 00 1'],

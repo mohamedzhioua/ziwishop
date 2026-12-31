@@ -450,7 +450,7 @@
     "price": "Prix unitaire",
     "pieces": "Articles",
     "return": "Retour",
-    "returnDays": "Le client a {days, plural, one {# jour} other {# jours}} pour retourner un article.",
+    "returnDays": "Le client a {days, plural, one {# jour} other {# jours}} après la réception du colis pour retourner un article.",
     "returnFee": "Les frais de retour s’élèvent à {fee}.",
     "returnFree": "Le retour est gratuit.",
     "noRule": "Aucune règle de retour n’était fixée au moment de l’achat. Le client n’en a donc pas été informé.",

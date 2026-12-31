@@ -127,7 +127,7 @@ pnpm --filter @ziwishop/admin run dev
 Look at <http://localhost:3000/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin. The page shows a plain
 colour where the pictures above show a photograph: add your own in the admin.
 
-`pnpm verify` is the one check. Without the database it leaves out the database tests and says so; with it, five tests
+`pnpm verify` is the one check. Without the database it leaves out the database tests and says so; with it, some tests
 also need Chrome or Edge. `docker compose stop` stops the database and keeps what is in it.
 
 ## The parts

@@ -178,7 +178,11 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       const next = await bought()
 
       await receiver.comeBack()
-      await clock.tick(605 * SECOND)
+      // Ten minutes of this clock would ask the database hundreds of times. So most of the wait is taken off the job itself.
+      const sooner = `UPDATE pgboss.job SET start_after = start_after - interval '590 seconds'
+        WHERE name = 'send-order-email' AND state = 'retry' AND start_after > pgboss.job_now() + interval '590 seconds'`
+      expect((await pool.query(sooner)).rowCount).toBe(1)
+      await clock.tick(15 * SECOND)
       await expect.poll(() => became(id), SOON).toEqual(['mail-sent'])
       await expect.poll(() => became(next.id), SOON).toEqual(['mail-sent'])
       expect(receiver.received).toHaveLength(2)
@@ -322,7 +326,9 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
     expect(text).toMatch(/2 × \u2068TND\u00a0177\.000\u200e\u2069 = \u2068TND\u00a0354\.000\u200e\u2069/)
     expect(text).toMatch(/Delivery: \u2068TND\u00a07\.000/)
     expect(text).toMatch(/Total: \u2068TND\u00a0361\.000/)
-    expect(text).toMatch(/You have 14 days to return a piece\. A return costs \u2068TND\u00a03\.500/)
+    expect(text).toMatch(
+      /You have 14 days from the day your parcel arrives to return a piece\. A return costs \u2068TND\u00a03\.500/,
+    )
   })
 
   describe('when the mail server refuses', () => {

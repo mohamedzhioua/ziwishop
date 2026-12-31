@@ -1,11 +1,16 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { act as inReact, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act as inReact, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type { AdminOrderList, ListedOrder, OrdersActedOn, ProblemDetails } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { priceText } from '../lib/price'
 import { languages, rememberLanguage, type Language } from './languages'
 import { createAppRouter } from './router'
+
+// The first page of a file reads its code first, and beside other work on the computer that can take longer than one second.
+const SOON = { timeout: 10_000 }
+configure({ asyncUtilTimeout: SOON.timeout })
+vi.setConfig({ testTimeout: 30_000 })
 
 // The list of orders. That a list waits, fails and is asked again stands in ProductsPage.test.tsx: both use List.tsx.
 
@@ -182,8 +187,8 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
       [3, third.number, 'cancelled'],
     ] as const) {
       fireEvent.click(tabs()[at]!)
-      await vi.waitFor(() => expect(screen.getAllByRole('rowheader')).toHaveLength(1))
-      await vi.waitFor(() => expect(row(number)).toBeDefined())
+      await vi.waitFor(() => expect(screen.getAllByRole('rowheader')).toHaveLength(1), SOON)
+      await vi.waitFor(() => expect(row(number)).toBeDefined(), SOON)
       expect(here()).toEqual([0, 1, 2, 3].map((place) => place === at))
       expect(asked).toHaveBeenLastCalledWith(`?tab=${name}`)
     }
@@ -331,7 +336,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
       return actedOn([third.id])
     })
     press(actName('confirm'))
-    await vi.waitFor(() => expect(act).toHaveBeenLastCalledWith('confirm', { orders: [third.id] }))
+    await vi.waitFor(() => expect(act).toHaveBeenLastCalledWith('confirm', { orders: [third.id] }), SOON)
     await says_(t('Orders.none.to-confirm'))
     await says_(t('Orders.done.confirm', { count: 1 }))
     expect(screen.queryByRole('list', { name: t('Orders.notDone') })).toBeNull()
@@ -347,7 +352,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     expect(screen.queryByText(plain(t('Orders.working')))).toBeNull()
 
     const button = screen.getByRole('button', { name: actName(name) })
-    await vi.waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 10_000 })
+    await vi.waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), SOON)
     press(actName(name))
     await says_(t('Orders.working'))
     expect(act).toHaveBeenCalledTimes(sent + 1)
@@ -365,7 +370,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     act.mockImplementationOnce(isConfirmed)
     press(actName('confirm'))
     await says_(t('Orders.why.is-confirmed'))
-    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']))
+    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']), SOON)
     await countsNoPressAtOnce('money-received')
   })
 
@@ -376,7 +381,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     fireEvent.click(box(first.number))
     become(toSend, first)
     vi.advanceTimersByTime(60_000)
-    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']))
+    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']), SOON)
     await countsNoPressAtOnce('money-received')
   })
 
@@ -396,7 +401,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     act.mockImplementationOnce(isConfirmed)
     press(actName('confirm'))
     await says_(t('Orders.why.is-confirmed'))
-    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']))
+    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']), SOON)
     fireEvent.click(box(third.number))
     expect(canPress('confirm', 2)).toBe(true)
   })
@@ -462,7 +467,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     says.mockReturnValue(undefined)
     become({ tabs: ['to-send'], waits: null }, first)
     press(t('List.tryAgain'))
-    await vi.waitFor(() => expect(row(first.number).textContent).toContain(t('Orders.is.to-send')))
+    await vi.waitFor(() => expect(row(first.number).textContent).toContain(t('Orders.is.to-send')), SOON)
     expect(screen.queryByText(plain(t('Orders.notReadAgain')))).toBeNull()
   })
 
@@ -475,7 +480,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     press(actName('cancel', 2))
     let dialog = within(await screen.findByRole('alertdialog', { name: question }))
     fireEvent.click(dialog.getByRole('button', { name: plain(t('Orders.keep', { count: 2 })) }))
-    await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), SOON)
     expect(act).not.toHaveBeenCalled()
     expect(chosen()).toHaveLength(2)
 
@@ -531,8 +536,9 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     become({ waits: 240 }, first)
     become({ tabs: ['to-send'], waits: null }, second)
     vi.advanceTimersByTime(60_000)
-    await vi.waitFor(() =>
-      expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 4 }))),
+    await vi.waitFor(
+      () => expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 4 }))),
+      SOON,
     )
     expect(plain(tabs()[1]!.textContent)).toContain('(2)')
     expect(dialog.getByRole<HTMLInputElement>('radio', { name: t('Orders.reasons.other') }).checked).toBe(true)
@@ -542,7 +548,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     expect(chosen()).toEqual([`order-${first.id}`])
     act.mockImplementation(() => actedOn([first.id]))
     press(actName('confirm'))
-    await vi.waitFor(() => expect(act).toHaveBeenLastCalledWith('confirm', { orders: [first.id] }))
+    await vi.waitFor(() => expect(act).toHaveBeenLastCalledWith('confirm', { orders: [first.id] }), SOON)
   })
 
   test('says so when it could not be read again after a minute, also when nobody did anything', async () => {
@@ -561,8 +567,9 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     become({ waits: 240 }, first)
     screen.getByRole('button', { name: t('List.tryAgain') }).focus()
     press(t('List.tryAgain'))
-    await vi.waitFor(() =>
-      expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 4 }))),
+    await vi.waitFor(
+      () => expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 4 }))),
+      SOON,
     )
     expect(screen.queryByText(plain(t('Orders.notReadAgain')))).toBeNull()
     expect(screen.queryByRole('button', { name: t('List.tryAgain') })).toBeNull()
@@ -578,7 +585,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     const refused = { done: [], refused: [{ id: first.id, why: 'being-saved' }] } satisfies OrdersActedOn
     const leave = () => fireEvent.click(screen.getByRole('link', { name: t('Menu.reports') }))
     const question = () => screen.findByRole('alertdialog', { name: t('Orders.leaving') })
-    const isClosed = () => vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    const isClosed = () => vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), SOON)
     const begin = async () => {
       press(actName('confirm'))
       await says_(t('Orders.working'))
@@ -615,7 +622,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     open('/orders?tab=to-confirm')
     await table()
     fireEvent.click(tabs()[0]!)
-    await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith(''))
+    await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith(''), SOON)
     await says_(t('List.page', { page: 1, pages: 1 }))
     fireEvent.click(box(first.number))
     act.mockImplementation(() => {
@@ -669,11 +676,11 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.ofThisSize', { count: 2 })))
     // The tabs keep to this size.
     fireEvent.click(tabs()[1]!)
-    await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith('?tab=to-confirm&variant=id-variant'))
+    await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith('?tab=to-confirm&variant=id-variant'), SOON)
 
     become({ piecesOfVariant: null }, first, second, third)
     fireEvent.click(screen.getByRole('link', { name: t('Orders.showAll') }))
-    await vi.waitFor(() => expect(text()).not.toContain('CREW-NAVY-M'))
+    await vi.waitFor(() => expect(text()).not.toContain('CREW-NAVY-M'), SOON)
     expect(asked).toHaveBeenLastCalledWith('')
   })
 
@@ -715,7 +722,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     })
     fireEvent.change(field(), { target: { value: ' 23456789 ' } })
     press(t('Orders.find'))
-    await vi.waitFor(() => expect(screen.getAllByRole('rowheader')).toHaveLength(1))
+    await vi.waitFor(() => expect(screen.getAllByRole('rowheader')).toHaveLength(1), SOON)
     expect(row(second.number)).toBeDefined()
     expect(asked).toHaveBeenLastCalledWith('?number=23456789')
     expect(field().value).toBe('23456789')
@@ -729,7 +736,10 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
 
     fireEvent.change(field(), { target: { value: 'none' } })
     press(t('Orders.find'))
-    await vi.waitFor(() => expect(text()).toContain(plain(t('Orders.noneWithNumber', { number: '\u2066none\u2069' }))))
+    await vi.waitFor(
+      () => expect(text()).toContain(plain(t('Orders.noneWithNumber', { number: '\u2066none\u2069' }))),
+      SOON,
+    )
     expect(field().value).toBe('none')
 
     fireEvent.change(field(), { target: { value: '' } })
@@ -756,11 +766,11 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
       fireEvent.change(field, { target: { value: number } })
       at.focus()
       fireEvent.click(find)
-      await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith(`?number=${number}`))
+      await vi.waitFor(() => expect(asked).toHaveBeenLastCalledWith(`?number=${number}`), SOON)
       expect(document.activeElement).toBe(at)
     }
     inReact(() => router.history.back())
-    await vi.waitFor(() => expect(field.value).toBe('first'))
+    await vi.waitFor(() => expect(field.value).toBe('first'), SOON)
   })
 
   test('has a sentence for each empty tab, which is another one than for a page after the last', async () => {

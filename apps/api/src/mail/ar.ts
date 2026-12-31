@@ -25,7 +25,7 @@ export const ar: Words = {
   total: 'المجموع',
   pay: { cash: (total) => `الدفع نقدًا عند الاستلام: ${total}` },
   address: 'عنوان التوصيل',
-  returnDays: (count) => `يمكنك إرجاع القطع خلال ${days(count)}.`,
+  returnDays: (count) => `يمكنك إرجاع القطع خلال ${days(count)} من يوم استلام الطرد.`,
   returnFree: 'الإرجاع مجاني.',
   returnCosts: (fee) => `رسوم الإرجاع: ${fee}`,
   is: (what, value) => `${what}: ${value}`,

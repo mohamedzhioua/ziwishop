@@ -17,7 +17,7 @@ pnpm run audit:prod
 ```
 
 - Beside the job runs PostgreSQL 18, the same image as in `compose.yaml` and at the same address. Raise both together.
-- Five tests open a real browser: the Chrome that GitHub's machine has. The first one passed there on 2026-12-27, so no
+- Some tests open a real browser: the Chrome that GitHub's machine has. The first one passed there on 2026-12-27, so no
   step of the workflow fetches one.
 - It passes or fails. What did not pass is not deployed.
 - It needs the whole git history: the work check compares with `main`.

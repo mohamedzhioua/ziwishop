@@ -26,7 +26,7 @@ the footer. The home page is a sample. [How it is built](../../docs/architecture
 | `src/content/sample.ts`        | The sample photograph, until the admin supplies the real ones                                                                                                                                                                                                                                         |
 | `public/icons/`                | The icons that `src/app/manifest.ts` names for phones. Those for browsers stand in `src/app/`: [the logo](../../docs/design/logo/README.md)                                                                                                                                                           |
 | `public/sample/`               | Sample photographs in the four widths of every picture, and their credits                                                                                                                                                                                                                             |
-| `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. Five tests use them in a real browser: the way of step 2 with the admin, the two of the bag, and the two of the size on a card                                                                                      |
+| `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. Those that call `openBrowser()` do so in a real browser                                                                                                                                                             |
 
 ## What others may use
 
@@ -100,7 +100,7 @@ the footer. The home page is a sample. [How it is built](../../docs/architecture
 
 ## Check
 
-`pnpm --filter @ziwishop/storefront run test`, after the build of all three apps: `pnpm run build`. Five tests need
+`pnpm --filter @ziwishop/storefront run test`, after the build of all three apps: `pnpm run build`. Some tests need
 Chrome or Edge ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.md)).
 
 ## What can fail

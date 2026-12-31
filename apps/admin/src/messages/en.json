@@ -450,7 +450,7 @@
     "price": "Price of one",
     "pieces": "Pieces",
     "return": "Return",
-    "returnDays": "The customer has {days, plural, one {# day} other {# days}} to return a piece.",
+    "returnDays": "The customer has {days, plural, one {# day} other {# days}} from the day the parcel arrives to return a piece.",
     "returnFee": "A return costs {fee}.",
     "returnFree": "A return is free.",
     "noRule": "No rule for returns was set when this was bought. The customer was told nothing about it.",

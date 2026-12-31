@@ -14,7 +14,8 @@ export const en: Words = {
   total: 'Total',
   pay: { cash: (total) => `You pay ${total} in cash when your parcel arrives.` },
   address: 'Delivery address',
-  returnDays: (days) => `You have ${days} ${days === 1 ? 'day' : 'days'} to return a piece.`,
+  returnDays: (days) =>
+    `You have ${days} ${days === 1 ? 'day' : 'days'} from the day your parcel arrives to return a piece.`,
   returnFree: 'Returns are free.',
   returnCosts: (fee) => `A return costs ${fee}.`,
   is: (what, value) => `${what}: ${value}`,

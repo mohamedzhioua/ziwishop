@@ -15,7 +15,8 @@ export const fr: Words = {
   total: 'Total',
   pay: { cash: (total) => `Vous réglerez ${total} en espèces à la livraison.` },
   address: 'Adresse de livraison',
-  returnDays: (days) => `Vous avez ${days} ${days === 1 ? 'jour' : 'jours'} pour nous retourner un article.`,
+  returnDays: (days) =>
+    `Vous avez ${days} ${days === 1 ? 'jour' : 'jours'} après la réception de votre colis pour nous retourner un article.`,
   returnFree: 'Le retour est gratuit.',
   returnCosts: (fee) => `Les frais de retour s’élèvent à ${fee}.`,
   is: (what, value) => `${what}\u00a0: ${value}`,

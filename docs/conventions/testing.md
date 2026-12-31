@@ -25,8 +25,8 @@
   else, and `D7-order-list` and `D8-order-page` orders that were really bought. No answer of the API is written by hand
   there.
 - One test for each step goes the whole way in a real browser: the built admin, the built API, the built shop. Without
-  Chrome or Edge it fails and says what to install ([decision 0031](../adr/0031-a-real-browser-in-the-tests.md)). The two
-  tests of the bag and the two of the size on a card use one as well: what they check happens in the browser alone.
+  Chrome or Edge it fails and says what to install ([decision 0031](../adr/0031-a-real-browser-in-the-tests.md)). Others
+  use one as well where what they check happens in the browser alone, such as the bag: whatever calls `openBrowser()`.
 - Without a database those tests do not run, and a line says so: `database tests: NOT RUN`. That is not a pass. On GitHub
   it is a failure.
 - When a test is wrong, say so and correct it. Do not loosen it to make it pass.

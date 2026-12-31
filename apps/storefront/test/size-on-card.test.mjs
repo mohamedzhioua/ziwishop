@@ -169,8 +169,8 @@ describe('the size on a card, when something is in the way', { skip: api === nul
       await route.continue()
     })
     await size('S').tap()
-    // Without the wait of `tap()` for a button that takes presses: this one takes none now.
-    await size('S').tap({ force: true })
+    // A slow one: the browser counts it as a first click again, so nothing but the open question can stop it.
+    await size('S').dispatchEvent('click', { detail: 1 })
     letGo()
     await bagHas(1)
     // Long enough for one more to come, if the second tap had sent it.

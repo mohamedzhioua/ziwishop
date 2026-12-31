@@ -57,7 +57,7 @@ line, which then begins with "Dropped". A new need takes the number after the hi
 | S13 | Height of the model and size worn                                                                                                                              | 8 of 10   | 2       |
 | S14 | Fit in words: slim, regular, relaxed                                                                                                                           | 9 of 9    | 2       |
 | S15 | Fabric, care and origin                                                                                                                                        | 9 of 9    | 2       |
-| S16 | Delivery cost and return rule on the product page                                                                                                              | 10 of 11  | 3       |
+| S16 | Delivery cost and return rule on the product page, with the days counted from the day the parcel arrives (owner decision 0010)                                 | 10 of 11  | 3       |
 | S17 | Shop the look, chosen by hand                                                                                                                                  | 6 of 8    | 6       |
 | S18 | Similar products                                                                                                                                               | 8 of 9    | 6       |
 | S19 | "Few left" sign, only when it is true                                                                                                                          | 3 of 5    | 3       |

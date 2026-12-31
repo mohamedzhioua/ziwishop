@@ -90,12 +90,17 @@ describe(
     })
 
     it('also when many people change the same variants at the same moment', async () => {
+      // Whoever waits too long hears "please try again in a moment" (503), and nothing of it was kept. Staff would do that.
+      const again = async (...what: Parameters<typeof change>): Promise<number> => {
+        const status = await change(...what)
+        return status === 503 ? again(...what) : status
+      }
       await change('received', ...ids.map((variantId) => ({ variantId, pieces: 4 })))
       const answers = await Promise.all(
         Array.from({ length: 24 }, (_, at) => {
           const order = at % 2 === 0 ? ids : ids.toReversed()
-          if (at % 3 === 0) return change('counted', ...order.map((variantId) => ({ variantId, seen: 4, pieces: at })))
-          return change(at % 3 === 1 ? 'received' : 'damaged', ...order.map((variantId) => ({ variantId, pieces: 3 })))
+          if (at % 3 === 0) return again('counted', ...order.map((variantId) => ({ variantId, seen: 4, pieces: at })))
+          return again(at % 3 === 1 ? 'received' : 'damaged', ...order.map((variantId) => ({ variantId, pieces: 3 })))
         }),
       )
 

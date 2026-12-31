@@ -78,7 +78,7 @@ Amal Exemple
 Exempleville
 +216 00 000 000
 
-Vous avez 30 jours pour nous retourner un article. Le retour est gratuit.
+Vous avez 30 jours après la réception de votre colis pour nous retourner un article. Le retour est gratuit.
 
 Exemple SARL
 1 rue Exemple, Exempleville
@@ -133,7 +133,7 @@ Téléphone : +216 00 000 001`)
     [100, '100 يوم'],
     [103, '103 أيام'],
   ])('counts %i as Arabic does', (returnDays, days) => {
-    expect(orderEmail({ ...ORDER, language: 'ar', returnDays }).text).toContain(`خلال ${days}.`)
+    expect(orderEmail({ ...ORDER, language: 'ar', returnDays }).text).toContain(`خلال ${days} من يوم استلام الطرد.`)
   })
 
   it('leaves out what nobody had said: a rule for returns, a call that was made', () => {

@@ -1,11 +1,16 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { act as inReact, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act as inReact, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type { AdminOrder, OrdersActedOn, WhyNot } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { priceText } from '../lib/price'
 import { languages, rememberLanguage, type Language } from './languages'
 import { createAppRouter } from './router'
+
+// The first page of a file reads its code first, and beside other work on the computer that can take longer than one second.
+const SOON = { timeout: 10_000 }
+configure({ asyncUtilTimeout: SOON.timeout })
+vi.setConfig({ testTimeout: 30_000 })
 
 // The page of one order. That one act does something to several, and how the question before a cancel works, stands in
 // OrdersPage.test.tsx: both pages use the same parts.
@@ -149,7 +154,7 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     isGone(t('Orders.working'))
 
     const button = screen.getByRole('button', { name: actName(name) })
-    await vi.waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 10_000 })
+    await vi.waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), SOON)
     press(actName(name))
     await says_(t('Orders.working'))
     expect(act).toHaveBeenCalledTimes(sent + 1)
@@ -337,7 +342,7 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
       await isThere()
       become(rest)
       vi.advanceTimersByTime(60_000)
-      await vi.waitFor(() => expect(buttons()).toEqual(now.map(actName)))
+      await vi.waitFor(() => expect(buttons()).toEqual(now.map(actName)), SOON)
       await countsNoPressAtOnce(name)
     },
   )
@@ -405,7 +410,7 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     says.mockReset()
     become(confirmed)
     press(t('List.tryAgain'))
-    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(t('Orders.is.to-send')))
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(t('Orders.is.to-send')), SOON)
     isGone(t('Order.notReadAgain'))
   })
 
@@ -492,7 +497,7 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     fireEvent.click(dialog.getByRole('radio', { name: t('Orders.reasons.other') }))
     become({ waits: 240 })
     vi.advanceTimersByTime(60_000)
-    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(plain(t('Orders.waits.hours', { count: 4 }))))
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(plain(t('Orders.waits.hours', { count: 4 }))), SOON)
     expect(dialog.getByRole<HTMLInputElement>('radio', { name: t('Orders.reasons.other') }).checked).toBe(true)
   })
 
@@ -512,7 +517,7 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     says.mockReset()
     become({ waits: 240 })
     vi.advanceTimersByTime(60_000)
-    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(plain(t('Orders.waits.hours', { count: 4 }))))
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(plain(t('Orders.waits.hours', { count: 4 }))), SOON)
     isGone(t('Order.notReadAgain'))
     expect(document.activeElement).toBe(document.body)
 
@@ -523,7 +528,7 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     become({ waits: 300 })
     again.focus()
     fireEvent.click(again)
-    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(plain(t('Orders.waits.hours', { count: 5 }))))
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(plain(t('Orders.waits.hours', { count: 5 }))), SOON)
     isGone(t('Order.notReadAgain'))
     // The button is gone. The keyboard goes on from where it stood.
     expect(document.activeElement!.matches('[role="status"]')).toBe(true)
@@ -554,19 +559,19 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     // The first reading after it shows what the reason means.
     says.mockReset()
     press(t('List.tryAgain'))
-    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(t('Orders.payment.paid')))
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(t('Orders.payment.paid')), SOON)
     await says_(t('Orders.why.is-paid'))
     // Nothing of its state is new.
     become({ history: [{ moment: '2026-12-31T09:00:00.000Z', event: 'mail-sent' }, ...fresh.history] })
     vi.advanceTimersByTime(60_000)
-    await vi.waitFor(() => expect(within(part(t('Order.history'))).getAllByRole('listitem')).toHaveLength(3))
+    await vi.waitFor(() => expect(within(part(t('Order.history'))).getAllByRole('listitem')).toHaveLength(3), SOON)
     await says_(t('Orders.why.is-paid'))
 
     become(confirmed)
     become({ paymentState: 'waiting' })
     vi.advanceTimersByTime(60_000)
-    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(t('Orders.payment.waiting')))
-    await vi.waitFor(() => isGone(t('Orders.why.is-paid')))
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(t('Orders.payment.waiting')), SOON)
+    await vi.waitFor(() => isGone(t('Orders.why.is-paid')), SOON)
     isGone(t('Orders.done.money-received', { count: 0 }))
   })
 

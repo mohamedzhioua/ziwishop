@@ -192,8 +192,8 @@ needs all.
    they come with the French one: 70% of buyers there use them (`docs/research/02-admin-and-operations.md`, 8).
 2. **How long do we try, when the step's test stays red?** Settled: three tries. Owner decision 0009 says what counts
    as one. Then the work stops, shows the numbers and asks. Moving the core to Vendure is the owner's word alone.
-3. **The values of each country,** which staff type in: delivery, free from, days and fee of a return. Suggested: 30 days.
-   As we read it, the law gives at least 14 in France and the United Kingdom, and 10 working days in Tunisia
+3. **The values of each country,** which staff type in: delivery, free from, days and fee of a return. 15 days from the
+   day the parcel arrives (owner decision 0010). As we read it, the law gives at least 14 in France and the United Kingdom, and 10 working days in Tunisia
    (`docs/research/02-admin-and-operations.md`, 4). Four of the seven shops we saw charge a fee. Christmas is in plan 05.
 4. **The facts of the business,** for the e-mail: name, legal form, registration and VAT numbers, address, contact.
 5. **Tax,** for the accountant: the three rates, the rounding of each line, the tax of the delivery, and what an invoice
@@ -245,7 +245,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
     `apps/api/.env.example`.
   - `apps/api/package.json`: `database:migrate` also brings the tables of pg-boss (6).
   - The records 0034 to 0036 are accepted with this plan.
-- Stays as it is: `D5-R2-stock-history`, `S8-product-card`, `S11-sizes`, every other test in a folder `acceptance/` that is
+- Stays as it is: `S8-product-card`, `S11-sizes`, every other test in a folder `acceptance/` that is
   not named below, the settings of lint, format, tests and TypeScript, `knip.json`, `.github/workflows/verify.yml`,
   `scripts/`.
 - New, in the API:
@@ -263,6 +263,9 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
   - `S22-price-and-stock`: "the facts hold the same price and "in stock" as the page, for a free size and a sold-out one".
 - New, in the admin: `D7-order-list`, `D8-order-page`, `D9-notes`, `D14-customer`, `D17-home`: "each does its need".
 - Changed:
+  - With the owner's yes (decision 0010): `apps/storefront/test/acceptance/B1-B8-bag.test.mjs` (11) waits for the link to the
+    checkout; `apps/api/test/acceptance/D5-R2-stock-history.test.ts` tries again after a 503;
+    `apps/api/test/acceptance/D3-import-export.test.ts` waits longer than a second.
   - `apps/storefront/test/acceptance/S22-product-facts.test.mjs` (10): its first comment, which says that no price is there
     yet. What it proves stays. `apps/storefront/test/product-page.test.mjs` (10): from no price in the facts anywhere to
     none where one cannot pay.
@@ -284,16 +287,13 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 ## Log
 
-- 2026-12-24 to 27: written, corrected after plan 11 (staff cancel, Q14), then owner decisions 0007 and 0008.
-- 2026-12-30: cut into 20 slices; locks stand in part 7; the return rule in `pricing`. Owner decision 0009: home delivery first.
-- 2026-12-30, slices 1 to 3a: a count takes its line in a statement of its own. Forms get 415. A save reads with its `tx`.
-- 2026-12-30, slices 3b and 4: a purchase asks 18 times, not 24. Without its rule a country has no checkout.
-- 2026-12-30, slice 5: PostgreSQL logs a refused row whole. Its server needs `log_error_verbosity=terse`, also in plan 07.
-- 2026-12-30, slices 8 and 13: the bag follows Les Deux, and changes in turn. "Free from": 0 is always, null is never.
-- 2026-12-31, slices 6, 14 and 15: `database:migrate` runs before the API. Added: search by number.
-- 2026-12-31, slice 7: tried for a day; only a wrong address is given up at once. A typed name becomes no link.
-- 2026-12-31, slices 9 and 16: one tap adds, and nothing moves. A pressed number calls by the country of the order.
+- 2026-12-24 to 30: written, corrected (plan 11, owner decisions 0007 to 0009), then cut into 20 slices.
+- 2026-12-30, slices 1 to 5: a purchase asks 18 times, not 24. PostgreSQL needs `log_error_verbosity=terse`, also in plan 07.
+- 2026-12-31, slices 8, 9 and 13: the bag follows Les Deux, and one tap adds. "Free from": 0 is always, null is never.
+- 2026-12-31, slices 6 and 7: `database:migrate` runs before the API. An e-mail is tried for a day.
+- 2026-12-31, slices 14 to 16: added: search by number. A pressed number calls by the country of the order.
 - 2026-12-31, API of 10 and 12: a follower reads the town alone. Added to the tests that change: `hidden-products`.
+- 2026-12-31, owner decision 0010: 15 days for a return, from the day the parcel arrives, and three tests may change.
 
 ## Proof
 
