@@ -79,6 +79,9 @@
     "toBag": "See the bag",
     "noScript": "Adding to the bag needs JavaScript. Please switch it on in your browser."
   },
+  "SizeOnCard": {
+    "add": "Add to bag: {size}"
+  },
   "Refused": {
     "soldOut": "This size has just sold out.",
     "noMore": "Your bag already has every piece we have left in this size.",

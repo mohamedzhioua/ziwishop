@@ -18,9 +18,9 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: the checkout with fields that are refused                                    | the same                                                   | 2026-12-31 | [shop-checkout-refused.jpg](screens/shop-checkout-refused.jpg)         |
 | Shop front: after the purchase                                                           | the same                                                   | 2026-12-31 | [shop-ordered.jpg](screens/shop-ordered.jpg)                           |
 | Shop front: further down on a product, with every fact filled in                         | the same                                                   | 2026-12-30 | [shop-product-facts.jpg](screens/shop-product-facts.jpg)               |
-| Shop front: a category, here with sample photographs                                     | `/gb/en/categories/<address>`, `/2` behind it, and more    | 2026-12-29 | [shop-category.jpg](screens/shop-category.jpg)                         |
-| Shop front: a collection, here with sample photographs                                   | `/gb/en/collections/<address>`, `/2` behind it, and more   | 2026-12-30 | [shop-collection.jpg](screens/shop-collection.jpg)                     |
-| Shop front: what is new, here with some sold out                                         | `/gb/en/new`, `/2` behind it, and eight like it            | 2026-12-29 | [shop-new.jpg](screens/shop-new.jpg)                                   |
+| Shop front: a category, here right after a tap on a size                                 | `/gb/en/categories/<address>`, `/2` behind it, and more    | 2026-12-31 | [shop-category.jpg](screens/shop-category.jpg)                         |
+| Shop front: a collection, here with sample photographs                                   | `/gb/en/collections/<address>`, `/2` behind it, and more   | 2026-12-31 | [shop-collection.jpg](screens/shop-collection.jpg)                     |
+| Shop front: what is new, here with some sold out                                         | `/gb/en/new`, `/2` behind it, and eight like it            | 2026-12-31 | [shop-new.jpg](screens/shop-new.jpg)                                   |
 | Shop front: a page while the API is down                                                 | any page of a product that was not kept                    | 2026-12-30 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                   |
 | The e-mail of an order, on a phone, here before the owner gave the facts of the business | sent to the buyer                                          | 2026-12-31 | [email-order.jpg](screens/email-order.jpg)                             |
 | Admin: the frame and Home                                                                | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)                               |
@@ -52,6 +52,8 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the settings of each country, here never free in one                              | `/settings`                                                | 2026-12-30 | [admin-settings.jpg](screens/admin-settings.jpg)                       |
 | Admin: the orders, here one that was refused because it was confirmed before             | `/orders`                                                  | 2026-12-31 | [admin-orders.jpg](screens/admin-orders.jpg)                           |
 | Admin: the question before orders are cancelled                                          | "Cancel" on that page                                      | 2026-12-31 | [admin-orders-cancel.jpg](screens/admin-orders-cancel.jpg)             |
+| Admin: an order that waits for its call                                                  | `/orders/<id of an order>`                                 | 2026-12-31 | [admin-order.jpg](screens/admin-order.jpg)                             |
+| Admin: a cancelled order, with everything that happened to it                            | the same                                                   | 2026-12-31 | [admin-order-cancelled.jpg](screens/admin-order-cancelled.jpg)         |
 | Admin: the question before typed work is lost                                            | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                             |
 
 The button under the sizes and the page of the bag follow **Les Deux**, seen on 2026-12-30, and the checkout the one of the same
@@ -63,6 +65,13 @@ design system publishes: the columns, a box in front of each order, acts that co
 order on three lines, with the number and the day, the name and the total, and where it stands. From **WooCommerce**, in the
 picture of its guide: the tabs as links with their counts in brackets, and one field with a button to search. Ours looks for
 the number alone.
+
+The page of one order follows three admins, seen on 2026-12-31. From **Medusa**, in the pictures of its guide: number and
+moment on top, what was bought with its costs under it, the customer in a panel at the side, payment and delivery as two
+states, and the history with the newest line first and its time where the line ends. From **Shopify**, in the page of a single
+thing that its design system publishes: two columns, the way back above the title, and the acts of a part inside that part.
+From **WooCommerce**, in its guide: the history also says that an e-mail was sent. Ours puts the next action first, with a
+sentence and the only dark button. On a phone the customer comes before what was bought, because staff call from there.
 
 The other four pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways
 to the bar on top, the categories, the collections and the size guides too, and says that of the rest.
@@ -82,4 +91,5 @@ to the bar on top, the categories, the collections and the size guides too, and 
 One sheet per screen: the three languages side by side, wide on top and phone below. In the shop each stands for a country:
 Arabic for Tunisia, French for France, English for the United Kingdom. The checkout is in Tunisia in all three. JPEG, under
 100 KB, in `screens/`. They show the shape of a page. They are not compared by a check. Those of the shop show the name in
-letters of the typeface where the drawn logo stands now, except the ones of a product, of the bag and of the checkout.
+letters of the typeface where the drawn logo stands now, except the ones of a product, of the bag, of the checkout and of the
+three lists.

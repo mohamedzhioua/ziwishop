@@ -6,8 +6,8 @@ Shows the shop to buyers. Built with Next.js and Tailwind CSS, in the Atelier lo
 
 Today it asks for the country first, and then shows what is new, each category and each collection with its products, and
 each product on its own page, with facts from the API, its sizes and the prices of that country, in Arabic, French and
-English. A buyer puts a size into the bag, changes it there, and orders it at the checkout without an account: in Tunisia,
-with cash on delivery. Around it stand the bar on top, which staff write for each country, the menu, which is made from the
+English. A buyer puts a size into the bag, from its page or from a list, changes it there, and orders it at the checkout
+without an account: in Tunisia, with cash on delivery. Around it stand the bar on top, which staff write for each country, the menu, which is made from the
 categories, and the footer. The home page is a sample. [How it is built](../../docs/architecture/storefront-design.md).
 
 | Path                           | Job                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -26,7 +26,7 @@ categories, and the footer. The home page is a sample. [How it is built](../../d
 | `src/content/sample.ts`        | The sample photograph, until the admin supplies the real ones                                                                                                                                                                                                                                                                                                                             |
 | `public/icons/`                | The icons that `src/app/manifest.ts` names for phones. Those for browsers stand in `src/app/`: [the logo](../../docs/design/logo/README.md)                                                                                                                                                                                                                                               |
 | `public/sample/`               | Sample photographs in the four widths of every picture, and their credits                                                                                                                                                                                                                                                                                                                 |
-| `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. Five tests use them in a real browser: the way of step 2 with the admin, the two of the bag and the two of the checkout                                                                                                                                                                                 |
+| `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. Seven tests use them in a real browser: the way of step 2 with the admin, the two of the bag, the two of the checkout and the two of the size on a card                                                                                                                                                 |
 
 ## What others may use
 
@@ -45,6 +45,14 @@ categories, and the footer. The home page is a sample. [How it is built](../../d
   there, with its price where they differ, and a sentence says that the bag needs one. A script only puts the price of the
   chosen one beside the name.
 - **The label of a card,** "Sold out" or "New", comes from the API. The page never works it out.
+- **The sizes on a card stand beside its link, never in it,** and are those of the colour in its picture. A tap puts one
+  piece into the bag at once. One that is sold out is no button. One that costs something else than the card says shows its
+  price. They come with the page as words, and the script makes buttons of them: without one nothing looks as if it could be
+  pressed.
+- **What a tap on a card led to stands on the lower edge of its picture,** not under the sizes: so nothing on the page
+  moves, also with the longest sentence on a phone. It stays until the next tap on this card.
+- **A press for the bag is the same on a card and on the page of a product:** `use-adding.ts` sends it, and `outcome.tsx`
+  says what came of it.
 - **The frame may catch an error, a page never does** ([decision 0030](../../docs/adr/0030-lists-menu-and-bar.md)). Without
   the API `site-frame.tsx` leaves out the menu and the bar, and writes why into the log. The home page asks the same question
   and catches nothing, so it is not made anew without them. The build asks for nothing.
@@ -52,7 +60,7 @@ categories, and the footer. The home page is a sample. [How it is built](../../d
   on Escape, and when the Tab key leaves it. It also marks the page that is open.
 - **The page is kept, so what it says of a size can be old:** for a minute, and then until somebody has opened it once more. In
   that time a buyer can choose a size whose last piece is gone, or still sees one as sold out that is back. The page promises
-  nothing. The bag asks the API again. The same holds for the label of a card.
+  nothing. The bag asks the API again. The same holds for the label and the sizes of a card.
 - A picture is an `Image` of Next.js with the start of its address as `src`, as the API gives it. `src/lib/picture-address.ts`
   adds the width: 400, 800, 1200 or 1600. The four files are always there, and Next.js makes none.
 - **What search engines are told, the page shows as well.** A new fact in `src/components/search-facts.tsx` needs its place on
@@ -69,8 +77,8 @@ categories, and the footer. The home page is a sample. [How it is built](../../d
   somebody comes back to its tab or its window, and when there is a connection again. One that fails leaves what was known
   on the page, and the page of the bag says that it can be old.
 - **After an error, or no answer, the bag is read before anything is said or sent again.** When the bag does not answer
-  either, the buyer hears that another try does not add the piece twice (`added`). On the page of a product that holds
-  for the next press for this size, also when the bag was seen in between.
+  either, the buyer hears that another try does not add the piece twice (`added`). On a card and on the page of a
+  product that holds for the next press for this size, also when the bag was seen in between.
 - **In the bag a press is another try only while the buyer cannot see what became of the one before.** So a "−" without an
   answer does not take out two (`asked`), and a "+" or "−" counts as a new wish once a look has shown the line. What counts is
   what was seen at the press, not when its turn comes.
@@ -113,7 +121,7 @@ categories, and the footer. The home page is a sample. [How it is built](../../d
 
 ## Check
 
-`pnpm --filter @ziwishop/storefront run test`, after the build of all three apps: `pnpm run build`. Five tests need
+`pnpm --filter @ziwishop/storefront run test`, after the build of all three apps: `pnpm run build`. Seven tests need
 Chrome or Edge ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.md)).
 
 ## What can fail

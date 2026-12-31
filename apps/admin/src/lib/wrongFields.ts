@@ -9,3 +9,7 @@ export const wrongFields = (error: unknown): WrongField[] => (error as Partial<P
 /** Whether the API gave this save up because the same thing is being saved elsewhere. Then it is certain that nothing was kept. */
 export const isBeingSaved = (error: unknown) =>
   (error as Partial<ProblemDetails> | null)?.type === '/problems/being-saved'
+
+/** Whether the API has nothing with the id in the address, or says that it is no id at all. */
+export const isUnknown = (error: unknown) =>
+  (error as Partial<ProblemDetails> | null)?.status === 404 || wrongFields(error).length > 0

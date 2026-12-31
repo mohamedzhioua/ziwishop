@@ -481,6 +481,28 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     await vi.waitFor(() => expect(act).toHaveBeenLastCalledWith('confirm', { orders: [first.id] }))
   })
 
+  test('says so when it could not be read again after a minute, also when nobody did anything', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    open()
+    await table()
+    expect(screen.queryByText(plain(t('Orders.notReadAgain')))).toBeNull()
+
+    says.mockReturnValue({ type: 'about:blank', title: '', status: 500, detail: '' })
+    vi.advanceTimersByTime(60_000)
+    await says_(t('Orders.notReadAgain'))
+    // What was there before stays on the screen.
+    expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 3 })))
+
+    says.mockReturnValue(undefined)
+    become({ waits: 240 }, first)
+    press(t('List.tryAgain'))
+    await vi.waitFor(() =>
+      expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 4 }))),
+    )
+    expect(screen.queryByText(plain(t('Orders.notReadAgain')))).toBeNull()
+    expect(screen.queryByRole('button', { name: t('List.tryAgain') })).toBeNull()
+  })
+
   test('asks whoever leaves while something is being done, and goes on by itself when nothing was refused', async () => {
     const router = open()
     await table()
