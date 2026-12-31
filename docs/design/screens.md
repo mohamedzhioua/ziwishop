@@ -15,9 +15,9 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: the bag, here with a piece of each kind that cannot be bought                | `/tn/ar/bag`, and eight like it                            | 2026-12-30 | [shop-bag.jpg](screens/shop-bag.jpg)                                   |
 | Shop front: the bag when it is empty                                                     | the same                                                   | 2026-12-30 | [shop-bag-empty.jpg](screens/shop-bag-empty.jpg)                       |
 | Shop front: further down on a product, with every fact filled in                         | the same                                                   | 2026-12-30 | [shop-product-facts.jpg](screens/shop-product-facts.jpg)               |
-| Shop front: a category, here with sample photographs                                     | `/gb/en/categories/<address>`, `/2` behind it, and more    | 2026-12-29 | [shop-category.jpg](screens/shop-category.jpg)                         |
-| Shop front: a collection, here with sample photographs                                   | `/gb/en/collections/<address>`, `/2` behind it, and more   | 2026-12-30 | [shop-collection.jpg](screens/shop-collection.jpg)                     |
-| Shop front: what is new, here with some sold out                                         | `/gb/en/new`, `/2` behind it, and eight like it            | 2026-12-29 | [shop-new.jpg](screens/shop-new.jpg)                                   |
+| Shop front: a category, here right after a tap on a size                                 | `/gb/en/categories/<address>`, `/2` behind it, and more    | 2026-12-31 | [shop-category.jpg](screens/shop-category.jpg)                         |
+| Shop front: a collection, here with sample photographs                                   | `/gb/en/collections/<address>`, `/2` behind it, and more   | 2026-12-31 | [shop-collection.jpg](screens/shop-collection.jpg)                     |
+| Shop front: what is new, here with some sold out                                         | `/gb/en/new`, `/2` behind it, and eight like it            | 2026-12-31 | [shop-new.jpg](screens/shop-new.jpg)                                   |
 | Shop front: a page while the API is down                                                 | any page of a product that was not kept                    | 2026-12-30 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                   |
 | The e-mail of an order, on a phone, here before the owner gave the facts of the business | sent to the buyer                                          | 2026-12-31 | [email-order.jpg](screens/email-order.jpg)                             |
 | Admin: the frame and Home                                                                | `/`                                                        | 2026-12-25 | [admin-home.jpg](screens/admin-home.jpg)                               |
@@ -87,4 +87,4 @@ to the bar on top, the categories, the collections and the size guides too, and 
 One sheet per screen: the three languages side by side, wide on top and phone below. In the shop each stands for a country:
 Arabic for Tunisia, French for France, English for the United Kingdom. JPEG, under 100 KB, in `screens/`. They show the shape
 of a page. They are not compared by a check. Those of the shop show the name in letters of the typeface where the drawn logo
-stands now, except the ones of a product and of the bag.
+stands now, except the ones of a product, of the bag and of the three lists.

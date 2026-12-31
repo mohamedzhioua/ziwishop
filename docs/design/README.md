@@ -43,6 +43,15 @@ under the list come from the theme that **Shopify** gives its shops, read on the
 shape, four wide and five high. One of another shape is cut at its edges, around its middle. On the page of the product it
 is whole.
 
+The sizes on a card follow the same list of **Les Deux**, seen on 2026-12-31: under the name, where the line starts, one
+line of small letters without boxes. There it comes only when a pointer goes over the card, and nobody can press it: a sign
+on the picture opens a small window with boxes and a button. **Percival** and **Kotn** have such a sign too, and on a phone
+all three need three presses. On the cards of **Buck Mason**, on a wide screen, each size can be pressed by itself, and a
+sold-out one is pale. That press opens a panel. Three things are ours, because the plan wants one tap on a phone, and no
+shop that we saw has them: the line always stands there, a press puts the size into the bag at once, and a size that costs
+more has its price behind it. A sold-out one is struck through, as on the page of a product. What came of the press stands
+on the lower edge of the picture, where Buck Mason has its sizes, on a patch like the one of the label.
+
 The page New and the label of a card follow the page "New Arrivals" of **Les Deux**, seen on 2026-12-28: the same list under
 its own title, and on the photograph a few small letters in the corner where the line starts. There every photograph has one
 pale wall, so the letters stand on it bare. Ours stand on a patch in the colour of the page, so that they can be read on a
