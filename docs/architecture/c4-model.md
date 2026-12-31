@@ -23,7 +23,7 @@ flowchart LR
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
   buyer -->|look today, buy from step 3 on| ziwi
-  staff -->|look after products and stock today, orders from step 3 on| ziwi
+  staff -->|look after products, stock and orders| ziwi
   ziwi -.->|sends messages| mail
   ziwi <-.->|asks for money, hears that it came| pay
   staff -.->|hand over parcels| courier

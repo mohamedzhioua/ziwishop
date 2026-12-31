@@ -148,8 +148,8 @@ describe.each(Object.keys(languages) as Language[])('the categories of a product
     // The one that is saved goes away and comes back, and with it comes another one that goes away again.
     for (const name of [`${womenName} › Dresses › Summer`, womenName]) fireEvent.click(box(name))
     for (const name of [`${womenName} › Dresses › Summer`, womenName]) fireEvent.click(box(name))
-    fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
-    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.orders') })).toBeDefined()
+    fireEvent.click(screen.getByRole('link', { name: t('Menu.reports') }))
+    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.reports') })).toBeDefined()
   })
 
   test('say when a product is in none, and lead to the tree beside this page, also when it is empty', async () => {

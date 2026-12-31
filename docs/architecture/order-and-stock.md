@@ -194,5 +194,5 @@ ran out while the API stood still goes with the first run.
 
 It is refused with the code `promised`, also in a file. When the number is not the one that was seen, the code is `changed`,
 as before. Five lie there, four are promised, and somebody finds three: one buyer will get nothing, and a person has to
-choose who. The API lists the orders that hold this variant (`?variant=`): staff call a buyer, cancel that order, and
-count again. When a checkout holds the piece, a quarter of an hour settles it.
+choose who. The field of the count leads to the orders that hold this variant: staff call a buyer, cancel that order,
+and count again. When a checkout holds the piece, a quarter of an hour settles it.

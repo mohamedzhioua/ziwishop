@@ -21,7 +21,7 @@ of one thing: [how the admin is built](admin-design.md), part 5, says it. This p
   so a 0 there is left out: a delivery note has one for a size that did not come. A count of 0 is sent. A count is compared
   with the number that stood there when it was typed. When that one has changed, its field says the new number, the others
   stay, and a second save counts against it. Under the pieces of a size stands how many of them are promised, when some are:
-  fewer than those cannot be counted.
+  fewer than those cannot be counted, and the field then leads to the orders that hold them.
 - **The low levels** are a form of their own under the stock, `LowLevels.tsx`: a level is a setting, and no piece moves. Each
   field shows the level of now, and only those that were changed are sent. When somebody else set one meanwhile, the bar
   says so as for a product.

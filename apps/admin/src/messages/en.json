@@ -336,6 +336,90 @@
     "regular": "Regular",
     "relaxed": "Relaxed"
   },
+  "Orders": {
+    "tabs": "Which orders",
+    "tab": {
+      "all": "All",
+      "to-confirm": "To confirm",
+      "to-send": "To send",
+      "cancelled": "Cancelled"
+    },
+    "number": "Order number",
+    "find": "Find",
+    "showAll": "Show all orders",
+    "holding": "Orders that hold pieces of this size:",
+    "unknownSize": "This size does not exist.",
+    "noneHolds": "No order holds a piece of this size. If pieces are promised, a buyer at the checkout has them. Within about 15 minutes they are bought, or free again.",
+    "noneWithNumber": "No order has the number {number}.",
+    "none": {
+      "all": "There are no orders yet.",
+      "to-confirm": "No order is waiting for a call.",
+      "to-send": "No order is waiting to be sent.",
+      "cancelled": "No order is cancelled."
+    },
+    "empty": "There are no orders on this page.",
+    "chooseAll": "Choose all on this page",
+    "order": "Order",
+    "customer": "Customer",
+    "noName": "No name",
+    "state": "State",
+    "total": "Total",
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "ofThisSize": "Of this size: {count}",
+    "is": {
+      "to-confirm": "To confirm",
+      "to-send": "To send",
+      "cancelled": "Cancelled"
+    },
+    "waits": {
+      "minutes": "Waiting for {count, plural, =0 {less than a minute} one {# minute} other {# minutes}}",
+      "hours": "Waiting for {count, plural, one {# hour} other {# hours}}",
+      "days": "Waiting for {count, plural, one {# day} other {# days}}"
+    },
+    "payment": {
+      "waiting": "Not paid",
+      "paid": "Paid"
+    },
+    "chosen": "{count, plural, one {# order chosen} other {# orders chosen}}",
+    "act": {
+      "confirm": "Confirm",
+      "money-received": "Mark as paid",
+      "money-taken-back": "Mark as not paid",
+      "cancel": "{count, plural, one {Cancel the order} other {Cancel the orders}}"
+    },
+    "working": "One moment…",
+    "done": {
+      "confirm": "{count, plural, =0 {No order was confirmed.} one {# order was confirmed.} other {# orders were confirmed.}}",
+      "money-received": "{count, plural, =0 {No order was marked as paid.} one {# order was marked as paid.} other {# orders were marked as paid.}}",
+      "money-taken-back": "{count, plural, =0 {No order was marked as not paid.} one {# order was marked as not paid.} other {# orders were marked as not paid.}}",
+      "cancel": "{count, plural, =0 {No order was cancelled.} one {# order was cancelled.} other {# orders were cancelled.}}"
+    },
+    "notDone": "Nothing was changed here:",
+    "why": {
+      "unknown": "This order does not exist any more.",
+      "is-cancelled": "It is already cancelled.",
+      "is-confirmed": "It is already confirmed.",
+      "needs-no-call": "It needs no confirmation by phone.",
+      "is-paid": "It is already marked as paid.",
+      "is-not-paid": "It is not marked as paid.",
+      "being-saved": "It is being changed elsewhere, or its turn did not come in time. Press again in a moment."
+    },
+    "paidFirst": "It is marked as paid, so it cannot be cancelled. If the money is not there, mark it as not paid first.",
+    "notCertain": "It is not certain which of the chosen orders were changed. Look at them in the list before you press again.",
+    "notReadAgain": "The list could not be loaded again. It shows how things were before.",
+    "question": "{count, plural, one {Cancel this order?} other {Cancel these # orders?}}",
+    "questionAbout": "This cannot be undone. The pieces can be sold again. The customer gets no message about it.",
+    "reason": "Reason",
+    "reasons": {
+      "not-confirmed": "Nobody confirmed it by phone",
+      "buyer-asked": "The customer asked for it",
+      "no-piece": "A piece is missing",
+      "other": "Another reason"
+    },
+    "noReason": "Choose a reason.",
+    "keep": "{count, plural, one {Keep the order} other {Keep the orders}}",
+    "holders": "Show the orders with this size"
+  },
   "LowStock": {
     "title": "Low stock",
     "about": "Sizes for sale in the shop with fewer free pieces than their low level. A promised piece is not free. The sold-out ones come first.",

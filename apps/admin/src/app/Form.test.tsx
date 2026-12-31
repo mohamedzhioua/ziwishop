@@ -452,7 +452,7 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
     press(t('Form.save'))
     await screen.findByText(t('Form.saving'))
     chooseOrders()
-    await expect(screen.findByText(t('Page.planned', { step: 3 }), undefined, { timeout: 200 })).rejects.toThrow()
+    await expect(screen.findByRole('heading', { level: 1, name: t('Menu.orders') }, { timeout: 200 })).rejects.toThrow()
     await arrive()
     // Also a new product: the page that somebody chose, not its own one.
     await title(t('Menu.orders'))
