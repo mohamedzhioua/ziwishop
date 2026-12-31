@@ -43,8 +43,14 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await buyer?.close()
     buyer = await browser.newContext()
     buyer.setDefaultTimeout(60_000) // the whole check may keep the computer busy
-    await api.run(`TRUNCATE bag, "order", promised_pieces CASCADE; UPDATE stock SET promised = 0, pieces = 10;
-      UPDATE variant SET for_sale = true; UPDATE country_rule SET delivery = 8000, return_days = 30, return_fee = 0`)
+    const begin = () =>
+      api.run(`TRUNCATE bag, "order", promised_pieces CASCADE; UPDATE stock SET promised = 0, pieces = 10;
+        UPDATE variant SET for_sale = true; UPDATE country_rule SET delivery = 8000, return_days = 30, return_fee = 0`)
+    // A job of the API can hold these tables in another order. Then PostgreSQL ends one of the two, and it may be this one.
+    await begin().catch((error) => {
+      if (error.code !== '40P01') throw error
+      return begin()
+    })
   })
 
   const open = async (address = '/checkout', language = 'en') => {

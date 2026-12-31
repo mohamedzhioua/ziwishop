@@ -33,7 +33,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
     shop = await startShop({ API_URL: api.origin })
     await api.fill('first', word)
     await setCountry(api, 'tn', { delivery: 8_000, freeFrom: 900_000 })
-    await api.run('UPDATE country_rule SET return_days = 15')
+    await api.run('UPDATE country_rule SET return_days = 15; UPDATE stock SET pieces = 100')
   })
   after(async () => {
     await browser?.close()
