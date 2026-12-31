@@ -37,7 +37,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
       product page. (S16)
 - [ ] The cost of delivery, the amount from which it is free, and the days and the fee of a return are set in the admin for
       each country, in its currency. The product page reads them there. (B5, S16)
-- [ ] Pieces in a checkout are promised for 15 minutes, and are free again when it is left. (R2, D5)
+- [x] Pieces in a checkout are promised for 15 minutes, and are free again when it is left. (R2, D5)
 - [x] The order keeps its own copy of names, prices, tax, address, country, currency and return rule. Changing the product
       later does not change it. (R5) Each line also has a discount, which is zero until plan 06.
 - [x] Each country has one tax rate, in the list of countries, included in its prices. Each line copies the rate and the
@@ -45,7 +45,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
       A rate of 0 is allowed, for a business that charges no tax in a country. (R5)
 - [ ] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that
       nobody confirms by phone is cancelled too. (owner decision 0007)
-- [ ] Payment state and delivery state are separate, and each change is in the order's history. (R6, D6)
+- [x] Payment state and delivery state are separate, and each change is in the order's history. (R6, D6)
 - [ ] The buyer gets an e-mail in the language of the purchase. It names the business with its facts. The job that sends it
       is made in the same transaction as the order.
 - [ ] A buyer without an account follows an order with their e-mail address and the order number. The API limits wrong
@@ -286,14 +286,14 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 - 2026-12-24 to 27: written, corrected after plan 11 (staff cancel, Q14), then owner decisions 0007 and 0008.
 - 2026-12-30: cut into 20 slices; locks stand in part 7; the return rule in `pricing`. Owner decision 0009: home delivery first.
-- 2026-12-30, slices 1 and 2: a count takes its line in a statement of its own. The log held the id of a bag, repaired.
-- 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
+- 2026-12-30, slices 1 to 3a: a count takes its line in a statement of its own. Forms get 415. A save reads with its `tx`.
 - 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
-- 2026-12-30, slice 4: without its rule a country has no checkout. Two answers with one class name overwrite each other.
-- 2026-12-30, repair of 4: the checkout answers days and fee of a return. Its migration kept every row of an older database.
+- 2026-12-30, slice 4: without its rule a country has no checkout. Its migration kept every row of an older database.
 - 2026-12-30, slice 5: PostgreSQL logs a refused row whole. Its server needs `log_error_verbosity=terse`, also in plan 07.
 - 2026-12-30, slice 13: each country is a form of its own. "Free from": 0 is always, null is never.
 - 2026-12-30, slice 8: the bag follows Les Deux. Changes go in turn, also across tabs. No way to a checkout until 11.
+- 2026-12-31, slice 14: each act takes the order, then looks. Added: search by number. The sizes for 9 are in the list.
+- 2026-12-31, slice 6: the try passed. What fails for good stops no other. `database:migrate` has to run before the API.
 
 ## Proof
 

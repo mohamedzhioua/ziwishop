@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { fingerprintOf } from '../../bag-cookie.js'
+import { fingerprintOf, forgottenSince } from '../../bag-cookie.js'
 import { COUNTRIES, type Country } from '../../countries.js'
 import type { Transaction } from '../../database/database.js'
 import type { Language } from '../../languages.js'
@@ -107,6 +107,11 @@ export class OrderService {
    */
   async lastNumber(cookie: string, country: Country, moment: Date): Promise<string | null> {
     return await this.orders.lastNumber(fingerprintOf(cookie), country, new Date(moment.getTime() - DAY))
+  }
+
+  /** Empties the fingerprint of each order that is 30 days old: from then on, nothing in it says which browser it came from. */
+  async forgetBrowsers(moment: Date): Promise<void> {
+    await this.orders.emptyFingerprints(forgottenSince(moment))
   }
 }
 

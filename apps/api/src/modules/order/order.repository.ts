@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import type { Country } from '../../countries.js'
-import { Database, type Transaction } from '../../database/database.js'
+import { Database, IN_THE_BACKGROUND, type Transaction } from '../../database/database.js'
 
 export interface NewOrder {
   key: string
@@ -71,6 +71,19 @@ export class OrderRepository {
       .orderBy((order) => order.orderedAt.desc())
       .first()
     return last?.number ?? null
+  }
+
+  /** The orders that were made until then lose their fingerprint. */
+  async emptyFingerprints(until: Date): Promise<void> {
+    await this.database.save(
+      '',
+      (tx) =>
+        tx.orm.public.Order.where((order) => order.orderedAt.lte(until))
+          .where((order) => order.fingerprint.isNotNull())
+          .updateAndCount({ fingerprint: null }),
+      'ReadCommitted',
+      IN_THE_BACKGROUND,
+    )
   }
 
   /** Writes the order without its lines, and gives back its id: the pieces are promised to it before the rest is written. */

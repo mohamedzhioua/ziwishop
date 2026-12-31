@@ -6,9 +6,8 @@ somebody buys, [what the database keeps](data-model.md) names the tables, and [h
 what a transaction is.
 
 **Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. The checkout of a bag
-promises pieces, its order takes them over, and a cancelled one gives them back, as part 7 says. Nothing starts the job yet:
-a promise that is over holds its pieces. That is **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and
-**step 5** follow.
+promises pieces, its order takes them over, a cancelled one gives them back, and a job frees those that somebody left, as part
+7 says. All of it is **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** follow.
 
 ## 1. The stock of a variant at a place
 
@@ -133,7 +132,7 @@ transaction. **Everything about promises stands here, once.** Other pages lead h
 | Its checkout opens                    | It begins, for every piece or for none. The bag gets an end: 15 minutes from now               |
 | The checkout opens again before that  | It stays, with the first end. What is missing is promised until that end                       |
 | The bag is changed                    | It is given up. The end stays on the bag: no new minutes. The same number again is no change   |
-| The end has come                      | The job takes the row away, at most a minute later                                             |
+| The end has come                      | The job takes the row away, about a minute later                                               |
 | The checkout opens after the end      | Not for two minutes, so others have their turn: it says until when. Then it begins anew        |
 | The bag is bought, before or after it | The order takes over the rows that are there, whatever their time. What is missing is promised |
 | Now the order is the holder           | **Its rows have no end,** so the job never sees them                                           |
@@ -185,10 +184,13 @@ line of the history is written, because no piece moves. A test adds up the rows 
 
 ### The job
 
-Once a minute, in one transaction: it looks which variants have a row whose end is over, by the clock of the API, which also
-set it, and takes their stock lines, by id. Then, in a second statement, it deletes those of their rows that are **still**
-over, and lowers each number by what it deleted. A row that an order took over meanwhile has no end any more and stays. What
-ran out while the API stood still goes with the first run.
+Once a minute it looks which variants have a row whose end is over, by the clock of the API, which also set it, and takes
+their stock lines, by id. Then, in a second statement, it deletes those of their rows that are **still** over, and lowers each
+number by what it deleted. A row that an order took over meanwhile has no end any more and stays. It does so for 50 variants
+in one transaction, then for the next 50. It waits one second for a line that somebody holds, then goes on behind those 50: a
+buyer waits four, so none is refused because of it. What ran out while the API stood still goes with the first run.
+
+Each night another job deletes the bags that nobody changed for 30 days. It takes the bag, then the lines of what it promised.
 
 ### A count below the promised pieces
 

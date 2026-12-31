@@ -20,6 +20,11 @@ interface Limits {
 }
 /** The admin gives a save up after five seconds. By then it has to know that nothing was saved. */
 const A_FORM: Limits = { waits: 4_000, takes: 4_500 }
+/**
+ * For the list of work. Nobody waits for it, but somebody can wait for what it holds, and a form does so for 4 seconds. So it
+ * lets go long before that, and does the rest the next time.
+ */
+export const IN_THE_BACKGROUND: Limits = { waits: 1_000, takes: 4_500 }
 
 /** Ten connections. Whoever finds all of them taken waits so long for one. */
 const connectTo = (url: string, connectionTimeoutMillis: number) =>
