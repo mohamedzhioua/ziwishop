@@ -7,8 +7,9 @@ buyer.
 **Today** the API has part 1, all of part 2, and what part 3 marks with step 3. One can pay in cash, in Tunisia, once staff
 have said what that country asks for a delivery and a return, and whoever knows its number and e-mail address can read an
 order. The shop shows the bag, and the admin [the orders](admin-orders.md): the list, and each one. No page has a checkout
-yet, or follows an order. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
-**step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+yet, follows an order, or shows a note, a customer or the numbers of Home: the API has all of these. **Step 3** is built by
+[plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05. [Decision
+0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (step 3)
 
@@ -126,4 +127,30 @@ that one can be cancelled after it was sent.
 
 A customer is read from the orders with the same e-mail address, whatever its capitals. There is no table for them, because
 nobody has an account. Name and phone number are those of the newest order. Their page is found by the id of one of their
-orders, so no e-mail address stands in a link or in a log.
+orders, so no e-mail address stands in a link or in a log. What staff look for comes in the body of the question, for the
+same reason.
+
+- **Bought is what is not cancelled,** paid or not: cash comes weeks after the order. So say the sums of a customer and the
+  numbers on Home. A cancelled order is counted beside them, and somebody who only has such orders stays on the list.
+- **A sum belongs to one country and its currency.** Two of them are never added.
+- **An order without an address belongs to nobody.** So whoever is erased is on no list and found by no search.
+
+## 6. A note, and an e-mail to the customer (step 3)
+
+A note is for staff alone, or for the customer. The two have a route each, and only the second one makes an e-mail, so a note
+for staff has none that could ever go out. The [module `order`](../../apps/api/src/modules/order/README.md) has the rules.
+
+- **Staff look at the e-mail before it goes.** What is sent is what was looked at: it is kept as it was. When the order was
+  cancelled since, or got another note for its customer, the answer is `changed` at `/seen`, and they look again.
+- **It goes to a cancelled order too,** because staff may write why. Without an address there is no such note.
+- The history of the order says nothing about it: each note says itself whether its e-mail waits, was sent or was given up.
+
+## 7. Home (step 3)
+
+- **What there is to do:** orders to confirm, sizes that are low, countries without what a delivery and a return cost, and
+  orders whose buyer did not get an e-mail. Each number is that of its own page.
+- **An e-mail that was given up** counts until somebody calls or writes a note after that moment. That of the purchase does
+  not count in a cancelled order: nobody waits for it. That of a note does: it may be about the cancelling.
+- **The numbers** are of one country: today and the 29 days before it, beside the 30 days before those. A day begins at
+  midnight there (Tunis, Paris, London), and an order counts on the day it was made, as it is now. The earlier 30 days end at
+  the same time of the day, so a morning is not compared with a whole day. The average is sales by orders, in whole coins.

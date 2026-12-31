@@ -74,6 +74,6 @@ import { SizeGuidesService } from './size-guides.service.js'
     SizeGuidesRepository,
     SizeGuidesService,
   ],
-  exports: [CatalogueService, ShopCategoriesService],
+  exports: [CatalogueService, LowStockService, ShopCategoriesService],
 })
 export class CatalogueModule {}

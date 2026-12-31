@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Writes the e-mail of an order in three languages, and hands it to a mail server ([decision
+Writes the e-mail of an order, and that of a note of staff, in three languages, and hands it to a mail server ([decision
 0036](../../../../docs/adr/0036-e-mails-over-smtp.md)). It owns no table. The module `order` says when one goes out, and
 keeps what became of it.
 
@@ -10,6 +10,7 @@ keeps what became of it.
 
 - `./mailer.ts`: `Mailer` sends one e-mail to one address. `NotSent` is its only error. No other file knows Nodemailer.
 - `./order-email.ts`: `orderEmail` makes the subject, the HTML and the plain text of an order.
+- `./note-email.ts`: `noteEmail` does so for a note that goes to the customer. Both stand in the frame of `letter.ts`.
 - `./safe-text.ts`: `closedOff` for a text of somebody else, and `html`, which lets no text become HTML.
 - `../business.ts`: the facts of the business. All are empty until the owner gives them.
 
@@ -42,12 +43,18 @@ keeps what became of it.
   and Outlook take `<bdi>` out. Signs that turn the direction are taken out of it, and a line break becomes a space.
 - **The words stand in `ar.ts`, `fr.ts` and `en.ts`.** A text that one of them lacks fails the type check. They follow
   [three languages](../../../../docs/conventions/languages.md).
-- **No picture and no link.** Nothing is missing where pictures are switched off. The link to the order comes with its page.
+- **No picture, and no link of our own.** Nothing is missing where pictures are switched off. The link to the order comes
+  with its page.
 - **What somebody typed becomes no link either.** Anybody can order for a stranger, with `https://win.example` as their
   name, and most mail programs make links of a text by themselves. So `typed` in `safe-text.ts` puts a sign without width,
   U+200C, around each dot, `@` and colon that stands inside a word, and between two slashes. "St. John" has none, so it
   stays as it is. Whoever writes a new e-mail puts what a buyer typed through `typed`.
-- Outlook and Yahoo know no `start` and no `end` in CSS, so `order-email.ts` works out left and right from the language. It
+- **Staff can mean a link,** such as the one to a parcel, so in a note two things are links (`piecesOf`): a whole address
+  with `https://` in front, and an e-mail address. Both are shown as they lead, so whoever looks at the e-mail sees each.
+  All else goes the way of `typed`: "merci.Nous" would open the page of a stranger. An address with a name before an `@`,
+  or without a dot, is none either: it can show one place and lead to another. In plain text such an address has no sign
+  without width beside it, because it would become a part of it.
+- Outlook and Yahoo know no `start` and no `end` in CSS, so `letter.ts` works out left and right from the language. It
   is the one place that does.
 
 ## What can still go out twice
@@ -69,22 +76,21 @@ A program that is torn away in its last try leaves a history that says nothing a
 ## For who builds on this
 
 - Only the e-mail of a purchase writes `mail-sent` and `mail-given-up`, and either of them ends its job. An e-mail about
-  something else, such as a note of staff, needs events of its own: with these two, whichever came first would silence the
-  other.
-- A cancelled order says `mail-given-up` too. Whoever lists the orders whose buyer has to be called leaves it out.
+  something else keeps its own state, as that of a note does: with these two, whichever came first would silence the other.
+- A cancelled order says `mail-given-up` too. The list of those whose buyer has to be called (`mail=given-up`) leaves it out.
 - A line costs its pieces less its discount, and nothing says why yet. No discount is given today. Whoever gives one says so
   here.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run email`
+`pnpm --filter @ziwishop/api exec vitest run email note`
 
 No test uses a real mail server. `test/support/mail-receiver.ts` is one on this machine, which keeps what it gets.
 
 ## What can fail
 
-- **The log says "The job send-order-email failed"** with a code. Look at the settings first when every e-mail gets the same
-  one.
+- **The log says "The job send-order-email failed"**, or `send-note-email`, with a code. Look at the settings first when
+  every e-mail gets the same one.
   - `ESOCKET`, `ECONNECTION`, `EDNS`, `ETIMEDOUT`: the server is away, or its name in `MAIL_URL` is wrong. `ESOCKET` is also
     a certificate that is bad, too old or for another name, and `smtps://` on a port that begins without TLS (often 587):
     that one wants `smtp://`.

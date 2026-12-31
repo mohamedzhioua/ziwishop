@@ -4,6 +4,8 @@ import type { Words } from './words.js'
 export const fr: Words = {
   subject: (number) => `Votre commande ${number}`,
   thanks: 'Merci pour votre commande',
+  aboutSubject: (number) => `À propos de votre commande ${number}`,
+  about: 'Un message au sujet de votre commande',
   order: (number) => `Commande ${number}`,
   received: 'Nous avons bien reçu votre commande.',
   weCall: 'Nous vous appellerons pour la confirmer avant d’expédier votre colis.',

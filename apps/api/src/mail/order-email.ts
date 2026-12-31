@@ -1,6 +1,7 @@
 import { BUSINESS, type Business } from '../business.js'
 import type { Country, WayToPay } from '../countries.js'
 import type { Language } from '../languages.js'
+import { beginsIn, factsOf, inPlainText, letter, muted, part, sidesOf } from './letter.js'
 import { closedOff, html, typed, type Html } from './safe-text.js'
 import { WORDS } from './words.js'
 
@@ -46,14 +47,6 @@ function contentOf(order: OrderInEmail, business: Business) {
   const { name, phone, addressLine1, addressLine2, postcode, town } = order.address
   const together = (...parts: (string | null)[]) => parts.filter(Boolean).join(' ')
   const fee = order.returnFee === 0 ? words.returnFree : words.returnCosts(price(order.returnFee))
-  const facts: [label: string, fact: string][] = [
-    ['', together(business.name, business.legalForm)],
-    ['', business.address],
-    [words.registration, business.registration],
-    [words.vatNumber, business.vatNumber],
-    [words.email, business.email],
-    [words.phone, business.phone],
-  ]
   return {
     subject: words.subject(order.number),
     thanks: words.thanks,
@@ -77,10 +70,7 @@ function contentOf(order: OrderInEmail, business: Business) {
       .filter((line) => line !== null)
       .map(typed),
     returns: order.returnDays === 0 ? null : together(words.returnDays(order.returnDays), fee),
-    // An empty fact takes the words in front of it along.
-    business: facts
-      .filter(([, fact]) => fact !== '')
-      .map(([label, fact]) => (label === '' ? closedOff(fact) : words.is(label, closedOff(fact)))),
+    business: factsOf(business, words),
   }
 }
 type Content = ReturnType<typeof contentOf>
@@ -99,28 +89,13 @@ function textOf(content: Content, language: Language): string {
     returns === null ? [] : [returns],
     business,
   ]
-  // A program takes the direction of a line from its first letter, and a name that is closed off does not count.
-  const begins = language === 'ar' ? '\u200f' : ''
-  return parts
-    .filter((part) => part.length > 0)
-    .map((part) => part.map((line) => begins + line).join('\n'))
-    .join('\n\n')
+  return inPlainText(parts.map((part) => part.map(beginsIn(language))))
 }
 
-/** The colours of the look (docs/design/README.md). */
-const LOOK = { page: '#faf6ef', ink: '#211d18', muted: '#6a6156', line: '#ddd5c7' }
-// The typefaces of the shop cannot come along: most programs load none. These stand behind them there too.
-const TEXT = "'Segoe UI',Arial,sans-serif"
-const TITLE = "Georgia,'Times New Roman',serif"
-
-/** One column without a picture, so nothing is missing where pictures are switched off. The styles stand at each piece. */
 function htmlOf(content: Content, language: Language): Html {
   const { subject, thanks, order, news, items, lines, costs, total, pay, addressTitle, address, returns, business } =
     content
-  // Outlook and Yahoo know no `start` and no `end` (caniemail.com, read on 2026-12-31), so the side is worked out here.
-  const [direction, start, end] = language === 'ar' ? ['rtl', 'right', 'left'] : ['ltr', 'left', 'right']
-  // Arabic letters are joined and stand higher.
-  const [titleFont, titleHeight] = language === 'ar' ? [TEXT, '1.4'] : [TITLE, '1.2']
+  const { start, end } = sidesOf(language)
 
   const eachOnALine = (texts: string[]) => texts.map((text) => html`<div>${text}</div>`)
   const row = (first: Html, last: string, style = '') =>
@@ -141,73 +116,31 @@ function htmlOf(content: Content, language: Language): Html {
     >
       ${rows}
     </table>`
-  const part = (title: string | null, inside: Html | Html[]) =>
-    html` <div style="border-top:1px solid ${LOOK.line};padding:20px 0">
-      ${title === null ? [] : html`<h2 style="margin:0 0 8px;font-size:16px;font-weight:600">${title}</h2>`} ${inside}
-    </div>`
-  const muted = (text: string) => html`<div style="color:${LOOK.muted};font-size:14px">${text}</div>`
 
-  return html`<!doctype html>
-    <html lang="${language}" dir="${direction}">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>${subject}</title>
-      </head>
-      <body style="margin:0;padding:0;background:${LOOK.page}">
-        <div
-          lang="${language}"
-          dir="${direction}"
-          style="background:${LOOK.page};color:${LOOK.ink};font-family:${TEXT};font-size:16px;line-height:1.55;text-align:${start}"
-        >
-          <table
-            role="presentation"
-            align="center"
-            width="100%"
-            cellpadding="0"
-            cellspacing="0"
-            border="0"
-            style="max-width:552px;margin:0 auto;font:inherit;color:inherit"
-          >
-            <tr>
-              <td style="padding:28px 16px;text-align:${start}">
-                <div style="padding-bottom:20px;font-family:${TITLE};font-size:22px;letter-spacing:3px">ZIWI</div>
-                <div style="border-top:1px solid ${LOOK.line};padding:24px 0">
-                  <h1
-                    style="margin:0 0 6px;font-family:${titleFont};font-size:27px;font-weight:400;line-height:${titleHeight}"
-                  >
-                    ${thanks}
-                  </h1>
-                  <div style="font-weight:600">${order}</div>
-                  <p style="margin:14px 0 0">${news}</p>
-                </div>
-                ${part(
-                  items,
-                  table(
-                    lines.map(({ name, kind, pieces, cost }) =>
-                      row(
-                        html`<div>${name}</div>
-                          ${muted(kind)}${muted(pieces)}`,
-                        cost,
-                      ),
-                    ),
-                  ),
-                )}
-                ${part(null, [
-                  table([
-                    ...costs.map(({ what, cost }) => row(html`${what}`, cost)),
-                    row(html`${total.what}`, total.cost, 'font-size:19px;font-weight:600'),
-                  ]),
-                  html`<p style="margin:10px 0 0">${pay}</p>`,
-                ])}
-                ${part(addressTitle, eachOnALine(address))} ${returns === null ? [] : part(null, html`${returns}`)}
-                ${business.length === 0 ? [] : part(null, business.map(muted))}
-              </td>
-            </tr>
-          </table>
-        </div>
-      </body>
-    </html> `
+  return letter({ subject, title: thanks, order, says: html`<p style="margin:14px 0 0">${news}</p>` }, language, [
+    part(
+      items,
+      table(
+        lines.map(({ name, kind, pieces, cost }) =>
+          row(
+            html`<div>${name}</div>
+              ${muted(kind)}${muted(pieces)}`,
+            cost,
+          ),
+        ),
+      ),
+    ),
+    part(null, [
+      table([
+        ...costs.map(({ what, cost }) => row(html`${what}`, cost)),
+        row(html`${total.what}`, total.cost, 'font-size:19px;font-weight:600'),
+      ]),
+      html`<p style="margin:10px 0 0">${pay}</p>`,
+    ]),
+    part(addressTitle, eachOnALine(address)),
+    returns === null ? [] : part(null, html`${returns}`),
+    business.length === 0 ? [] : part(null, business.map(muted)),
+  ])
 }
 
 /** The e-mail of an order, in the language in which it was bought. */

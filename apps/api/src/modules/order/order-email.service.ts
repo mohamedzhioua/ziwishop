@@ -2,19 +2,25 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { Injectable } from '@nestjs/common'
 import type { Country, WayToPay } from '../../countries.js'
 import type { Language } from '../../languages.js'
-import { Mailer, NotSent } from '../../mail/mailer.js'
+import { Mailer, NotSent, type Email } from '../../mail/mailer.js'
 import { orderEmail } from '../../mail/order-email.js'
+import { NotesRepository } from './notes.repository.js'
 import { OrderRepository, type OrderForEmail } from './order.repository.js'
 
 /** So long it tries to write down what became of an e-mail, in milliseconds. */
 const WRITES = 2 * 60_000
 const WRITES_AGAIN = 1_000
 
-/** The e-mail that a buyer gets for an order. The list of work calls it: no purchase waits for a mail server. */
+/** What an e-mail became. */
+type Became = 'sent' | 'given-up'
+type WriteDown = (what: Became, moment: Date) => Promise<void>
+
+/** Every e-mail that a buyer gets about an order. The list of work calls it: nobody waits for a mail server. */
 @Injectable()
 export class OrderEmailService {
   constructor(
     private readonly orders: OrderRepository,
+    private readonly notes: NotesRepository,
     private readonly mailer: Mailer,
   ) {}
 
@@ -28,28 +34,47 @@ export class OrderEmailService {
         return
       const { address, cancelledAt } = order
       // To an order that staff have cancelled meanwhile, "we will call you" is wrong.
-      if (address === null || cancelledAt !== null || !this.mailer.isOn) {
-        return await this.write(orderId, 'mail-given-up')
-      }
-      try {
-        const { email: to, ...where } = address
-        await this.mailer.send({ id: `order.${orderId}`, to, ...orderEmail(inEmail(order, where, way)) })
-      } catch (error) {
-        const isForGood = error instanceof NotSent && error.isForGood
-        if (isForGood || isLastTry) await this.write(orderId, 'mail-given-up')
-        // So the list of work logs it. When it comes again, there is nothing left to do.
-        throw error
-      }
-      await this.write(orderId, 'mail-sent')
+      const became = (what: Became, moment: Date) => this.orders.addEmailEvent(orderId, `mail-${what}`, moment)
+      if (address === null || cancelledAt !== null) return await this.write('given-up', became)
+      const { email: to, ...where } = address
+      await this.deliver({ id: `order.${orderId}`, to, ...orderEmail(inEmail(order, where, way)) }, isLastTry, became)
     })
   }
 
+  /**
+   * The same for the e-mail of a note, exactly as staff looked at it. It also goes out for a cancelled order: it may say
+   * why. The history says nothing of it, because that one speaks of the e-mail of the purchase.
+   */
+  async sendNote(noteId: string, isLastTry: boolean): Promise<void> {
+    await this.notes.holdingAddress(noteId, async (email) => {
+      if (email === null || email.sentAt !== null || email.givenUpAt !== null) return
+      const became = (what: Became, moment: Date) => this.notes.became(noteId, what, moment)
+      const { to, subject, html, text } = email
+      if (to === null) return await this.write('given-up', became)
+      await this.deliver({ id: `note.${noteId}`, to, subject, html, text }, isLastTry, became)
+    })
+  }
+
+  /** One try. `became` writes down how it ended, unless it is to be tried again. */
+  private async deliver(email: Email, isLastTry: boolean, became: WriteDown): Promise<void> {
+    if (!this.mailer.isOn) return await this.write('given-up', became)
+    try {
+      await this.mailer.send(email)
+    } catch (error) {
+      const isForGood = error instanceof NotSent && error.isForGood
+      if (isForGood || isLastTry) await this.write('given-up', became)
+      // So the list of work logs it. When it comes again, there is nothing left to do.
+      throw error
+    }
+    await this.write('sent', became)
+  }
+
   /** Without this line an e-mail that is out goes out again, so a database that is away for a moment is asked again. */
-  private async write(orderId: string, event: 'mail-sent' | 'mail-given-up'): Promise<void> {
+  private async write(what: Became, became: WriteDown): Promise<void> {
     const [moment, from] = [new Date(), performance.now()]
     for (;;) {
       try {
-        return await this.orders.addEmailEvent(orderId, event, moment)
+        return await became(what, moment)
       } catch (error) {
         if (performance.now() - from > WRITES) throw error
         await pause(WRITES_AGAIN)

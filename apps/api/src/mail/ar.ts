@@ -14,6 +14,8 @@ const days = (count: number): string => {
 export const ar: Words = {
   subject: (number) => `طلبك رقم ${number}`,
   thanks: 'شكرًا على طلبك',
+  aboutSubject: (number) => `بخصوص طلبك رقم ${number}`,
+  about: 'رسالة بخصوص طلبك',
   order: (number) => `الطلب رقم ${number}`,
   received: 'لقد استلمنا طلبك.',
   weCall: 'سنتصل بك هاتفيًا لتأكيده قبل إرسال الطرد.',

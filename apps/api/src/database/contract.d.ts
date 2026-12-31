@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'55fefb151b8b7e5c2d9ac70f61e2837d49c017f08f0ad68d669d295cb28382b4'>;
+  StorageHashBase<'33b0646cb2fcf52562eb843a66f225b846eb193fb6610204c78f49667c451f5d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -563,8 +563,9 @@ export namespace Models {
     address: public_OrderAddress | null;
     history: public_OrderHistory[];
     lines: public_OrderLine[];
+    notes: public_OrderNote[];
     payments: public_Payment[];
-    readonly [RelationKeys]?: 'address' | 'history' | 'lines' | 'payments';
+    readonly [RelationKeys]?: 'address' | 'history' | 'lines' | 'notes' | 'payments';
   };
   export type public_OrderAddress = {
     addressLine1: FieldOutputTypes['public']['OrderAddress']['addressLine1'];
@@ -606,6 +607,28 @@ export namespace Models {
     order: public_Order;
     variant: public_Variant;
     readonly [RelationKeys]?: 'order' | 'variant';
+  };
+  export type public_OrderNote = {
+    id: FieldOutputTypes['public']['OrderNote']['id'];
+    key: FieldOutputTypes['public']['OrderNote']['key'];
+    orderId: FieldOutputTypes['public']['OrderNote']['orderId'];
+    text: FieldOutputTypes['public']['OrderNote']['text'];
+    who: FieldOutputTypes['public']['OrderNote']['who'];
+    writtenAt: FieldOutputTypes['public']['OrderNote']['writtenAt'];
+    email: public_OrderNoteEmail | null;
+    order: public_Order;
+    readonly [RelationKeys]?: 'email' | 'order';
+  };
+  export type public_OrderNoteEmail = {
+    givenUpAt: FieldOutputTypes['public']['OrderNoteEmail']['givenUpAt'];
+    html: FieldOutputTypes['public']['OrderNoteEmail']['html'];
+    id: FieldOutputTypes['public']['OrderNoteEmail']['id'];
+    noteId: FieldOutputTypes['public']['OrderNoteEmail']['noteId'];
+    sentAt: FieldOutputTypes['public']['OrderNoteEmail']['sentAt'];
+    subject: FieldOutputTypes['public']['OrderNoteEmail']['subject'];
+    text: FieldOutputTypes['public']['OrderNoteEmail']['text'];
+    note: public_OrderNote;
+    readonly [RelationKeys]?: 'note';
   };
   export type public_Payment = {
     amount: FieldOutputTypes['public']['Payment']['amount'];
@@ -784,6 +807,8 @@ export declare const models: {
     OrderAddress: Models.public_OrderAddress;
     OrderHistory: Models.public_OrderHistory;
     OrderLine: Models.public_OrderLine;
+    OrderNote: Models.public_OrderNote;
+    OrderNoteEmail: Models.public_OrderNoteEmail;
     Payment: Models.public_Payment;
     Picture: Models.public_Picture;
     PictureText: Models.public_PictureText;
@@ -1771,7 +1796,14 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['order_id'] }];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'order_address_customer_17273133';
+                  readonly prefix: 'order_address_customer';
+                  readonly expression: 'lower(email)';
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
@@ -1973,6 +2005,141 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly order_note: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly key: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly order_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly who: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly written_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['key'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'order_note_order_id_id_idx_d7a86180';
+                  readonly prefix: 'order_note_order_id_id_idx';
+                  readonly columns: readonly [
+                    'order_id',
+                    { readonly name: 'id'; readonly direction: 'desc' },
+                  ];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order_note';
+                    readonly columns: readonly ['order_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly order_note_email: {
+              columns: {
+                readonly given_up_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly html: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly note_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sent_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly subject: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['note_id'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order_note_email';
+                    readonly columns: readonly ['note_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order_note';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3009,6 +3176,14 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'OrderLine';
     };
+    readonly order_note: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OrderNote';
+    };
+    readonly order_note_email: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OrderNoteEmail';
+    };
     readonly payment: { readonly namespace: 'public' & NamespaceId; readonly model: 'Payment' };
     readonly picture: { readonly namespace: 'public' & NamespaceId; readonly model: 'Picture' };
     readonly picture_text: {
@@ -3926,6 +4101,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['orderId'];
                 };
               };
+              readonly notes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OrderNote';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['orderId'];
+                };
+              };
               readonly payments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4188,6 +4374,143 @@ type ContractBase = Omit<
                 readonly tax: { readonly column: 'tax' };
                 readonly taxRate: { readonly column: 'tax_rate' };
                 readonly variantId: { readonly column: 'variant_id' };
+              };
+            };
+          };
+          readonly OrderNote: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly orderId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly text: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly who: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly writtenAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly email: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OrderNoteEmail';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['noteId'];
+                };
+              };
+              readonly order: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Order';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['orderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'order_note';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly key: { readonly column: 'key' };
+                readonly orderId: { readonly column: 'order_id' };
+                readonly text: { readonly column: 'text' };
+                readonly who: { readonly column: 'who' };
+                readonly writtenAt: { readonly column: 'written_at' };
+              };
+            };
+          };
+          readonly OrderNoteEmail: {
+            readonly fields: {
+              readonly givenUpAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly html: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly noteId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly sentAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly subject: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly text: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly note: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OrderNote';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['noteId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'order_note_email';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly givenUpAt: { readonly column: 'given_up_at' };
+                readonly html: { readonly column: 'html' };
+                readonly id: { readonly column: 'id' };
+                readonly noteId: { readonly column: 'note_id' };
+                readonly sentAt: { readonly column: 'sent_at' };
+                readonly subject: { readonly column: 'subject' };
+                readonly text: { readonly column: 'text' };
               };
             };
           };

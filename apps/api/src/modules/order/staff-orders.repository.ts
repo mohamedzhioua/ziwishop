@@ -10,6 +10,10 @@ export interface Asked {
   variantId?: string
   /** The one with this number, as `cleanNumber` writes it. */
   number?: string
+  /** Those of this customer: an e-mail address in small letters, as the database writes them. */
+  customer?: string
+  /** Those whose buyer did not get an e-mail, while nobody has taken care of it. */
+  mail?: 'given-up'
 }
 
 type Sql = Transaction['raw']['sql']
@@ -23,15 +27,36 @@ const TABS = (sql: Sql) => ({
 })
 
 /** An order holds its pieces until it is cancelled. From plan 05 on also until they are sent. */
-function askedFor(sql: Sql, { variantId, number }: Asked) {
+function askedFor(sql: Sql, { variantId, number, customer, mail }: Asked) {
   const holds = sql`cancelled_at IS NULL AND id IN (
     SELECT order_id FROM order_line WHERE variant_id = ${param(variantId ?? null, { codecId: 'pg/uuid@1' })})`
   const isIt = sql`number = ${param(number ?? null, { codecId: 'pg/text@1' })}`
-  const [variant, own] = [variantId === undefined ? sql`true` : holds, number === undefined ? sql`true` : isIt].map(
-    (part) => part.returns('pg/bool@1'),
-  )
-  return sql`${variant!} AND ${own!}`.returns('pg/bool@1')
+  const isTheirs = sql`id IN (
+    SELECT order_id FROM order_address WHERE lower(email) = ${param(customer ?? null, { codecId: 'pg/text@1' })})`
+  const all = sql`true`
+  const [variant, own, theirs, unread] = [
+    variantId === undefined ? all : holds,
+    number === undefined ? all : isIt,
+    customer === undefined ? all : isTheirs,
+    mail === undefined ? all : mailGivenUp(sql),
+  ].map((part) => part.returns('pg/bool@1'))
+  return sql`${variant!} AND ${own!} AND ${theirs!} AND ${unread!}`.returns('pg/bool@1')
 }
+
+/**
+ * The e-mail of the purchase was given up, and nobody has called or written a note since. In a cancelled order nobody
+ * waits for that one. Or the last note was for the customer and was given up, and nobody has called since: that one may be
+ * about the cancelling.
+ */
+const mailGivenUp = (sql: Sql) => sql`id IN (
+    SELECT bought.id FROM order_history AS line JOIN "order" AS bought ON bought.id = line.order_id
+    WHERE event = 'mail-given-up' AND cancelled_at IS NULL AND moment > coalesce(confirmed_at, '-infinity')
+      AND NOT EXISTS (SELECT FROM order_note WHERE order_note.order_id = bought.id AND written_at > moment)
+    UNION ALL
+    SELECT bought.id FROM order_note_email JOIN order_note AS note ON note.id = note_id
+      JOIN "order" AS bought ON bought.id = note.order_id
+    WHERE given_up_at > coalesce(confirmed_at, '-infinity')
+      AND NOT EXISTS (SELECT FROM order_note AS later WHERE later.order_id = bought.id AND later.id > note.id))`
 
 const STATE = ['id', 'needsCall', 'paymentState', 'deliveryState', 'confirmedAt', 'cancelledAt'] as const
 

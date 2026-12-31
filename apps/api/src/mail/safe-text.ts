@@ -21,7 +21,46 @@ const JOINTS = /(?<=\S)[.\u3002\uff0e\uff61@:](?=\S)|\/(?=\/)/gu
  * Around each joint stands U+200C, which has no width. A browser refuses a web address with that sign in its name, while it drops
  * U+200B and U+2060 and would open the page. "St. John" has no joint: a space follows its dot.
  */
-export const typed = (text: string) => `\u2068${onItsLine(text).replace(JOINTS, '\u200c$&\u200c')}\u2069`
+export const typed = (text: string) => `\u2068${withoutLink(onItsLine(text))}\u2069`
+const withoutLink = (text: string) => text.replace(JOINTS, '\u200c$&\u200c')
+
+/**
+ * What staff mean as a link: a web address with `https://` in front, or an e-mail address. It begins a word, and the sign
+ * that ends the sentence behind it is no part of it.
+ */
+const MEANT =
+  /(?<![^\s(["'«“‘])(?:https:\/\/[^\s<>"«»“”\p{Cf}]*[^\s<>"«»“”\p{Cf}.,;:!?)\]'’…،؛؟]|[\p{L}\p{N}][\p{L}\p{N}._+-]*@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+)/gu
+
+/** A piece of a line. With `href` it is a link that somebody means. */
+export interface Piece {
+  text: string
+  href?: string
+}
+
+/**
+ * One line that staff typed, in its pieces. A link that they mean is one, letter for letter as they typed it. Everything
+ * else becomes none, as with `typed`: "merci.Nous" would lead to somebody's shop.
+ */
+export function piecesOf(line: string): Piece[] {
+  const text = onItsLine(line)
+  const pieces: Piece[] = []
+  let at = 0
+  for (const { 0: meant, index } of text.matchAll(MEANT)) {
+    if (!isSafe(meant)) continue
+    pieces.push({ text: withoutLink(text.slice(at, index)) })
+    pieces.push({ text: meant, href: meant.startsWith('https://') ? meant : `mailto:${meant}` })
+    at = index + meant.length
+  }
+  return [...pieces, { text: withoutLink(text.slice(at)) }].filter(({ text }) => text !== '')
+}
+
+/** `https://shop.example@win.example` shows one place and leads to another, and a name without a dot is no place at all. */
+function isSafe(address: string): boolean {
+  if (!address.startsWith('https://')) return true
+  if (!URL.canParse(address)) return false
+  const { hostname, username, password } = new URL(address)
+  return hostname.includes('.') && username === '' && password === ''
+}
 
 /** HTML that is safe to send. Only `html` makes it. */
 class Html {

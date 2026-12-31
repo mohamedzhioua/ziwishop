@@ -11,6 +11,9 @@ import { fr } from './fr.js'
 export interface Words {
   subject: (number: string) => string
   thanks: string
+  /** Of the e-mail with a note of staff, which says nothing else of its own. */
+  aboutSubject: (number: string) => string
+  about: string
   order: (number: string) => string
   received: string
   /** For an order that somebody still has to confirm by phone. */
