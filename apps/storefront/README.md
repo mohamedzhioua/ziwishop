@@ -47,10 +47,11 @@ the footer. The home page is a sample. [How it is built](../../docs/architecture
 - **The label of a card,** "Sold out" or "New", comes from the API. The page never works it out.
 - **The sizes on a card stand beside its link, never in it,** and are those of the colour in its picture. A tap puts one
   piece into the bag at once. One that is sold out is no button. One that costs something else than the card says shows its
-  price. They come with the page as words, and the script makes buttons of them: without one nothing looks as if it could be
-  pressed.
+  price. A long name goes on in the next line of its card. They come with the page as words, and the script makes buttons of
+  them: without one nothing looks as if it could be pressed.
 - **What a tap on a card led to stands on the lower edge of its picture,** not under the sizes: so nothing on the page
-  moves, also with the longest sentence on a phone. It stays until the next tap on this card.
+  moves, also with the longest sentence on a phone. It stays until the next tap on this card. A tap on its words opens the
+  product, as one on the picture does; only its link leads to the bag.
 - **A press for the bag is the same on a card and on the page of a product:** `use-adding.ts` sends it, and `outcome.tsx`
   says what came of it.
 - **The frame may catch an error, a page never does** ([decision 0030](../../docs/adr/0030-lists-menu-and-bar.md)). Without

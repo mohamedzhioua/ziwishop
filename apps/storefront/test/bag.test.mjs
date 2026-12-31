@@ -8,7 +8,7 @@ import { after, before, beforeEach, describe, test } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 import { startApi } from '../../api/test/support/running-api.mjs'
-import { addToBag, asRead, bagLink, costsOf, linesOf, setCountry } from './bag.mjs'
+import { addToBag, asRead, bagLink, clicksAgain, costsOf, linesOf, setCountry } from './bag.mjs'
 import { openBrowser } from './browser.mjs'
 import { startShop } from './shop.mjs'
 
@@ -109,20 +109,6 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
       const at = event === 'visibilitychange' ? ownerDocument : view
       at.dispatchEvent(new view.Event(event))
     }, event)
-  /** A second single click of a finger, as soon as the first one is answered: when the number in the header changes. */
-  const clicksAgain = (page, selector) =>
-    page.locator('html').evaluate(({ ownerDocument }, selector) => {
-      const view = ownerDocument.defaultView
-      const link = [...ownerDocument.querySelectorAll('header a')].at(-1)
-      const watcher = new view.MutationObserver(() => {
-        watcher.disconnect()
-        view.setTimeout(() => {
-          const click = new view.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })
-          ownerDocument.querySelector(selector).dispatchEvent(click)
-        }, 100)
-      })
-      watcher.observe(link, { subtree: true, childList: true, characterData: true })
-    }, selector)
   /** Writes down what a screen reader hears from now on. Gives the function that reads it. */
   const hear = async (page) => {
     const html = page.locator('html')

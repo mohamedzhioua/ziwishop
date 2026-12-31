@@ -23,16 +23,17 @@ export function SizesOnCard({ labelledBy, sizes }: Props) {
   const t = useTranslations()
   const isReady = useIsReady()
   const { said, add, isSending } = useAdding()
-  // A size stands in the middle of its place, so that a finger does not find the one beside it.
-  const place = 'inline-flex min-h-11 min-w-9 items-center justify-center gap-x-1 px-2 whitespace-nowrap'
+  // A size stands in the middle of its place, so that a finger does not find the one beside it. A long one gets more lines.
+  const place =
+    'inline-flex min-h-11 max-w-full min-w-9 flex-wrap items-center justify-center gap-x-1 px-2 py-1 wrap-anywhere'
 
   return (
     <>
       <ul aria-labelledby={labelledBy} className="flex flex-wrap ps-1 text-small">
         {sizes.map(({ size, code, price, soldOut }) => {
-          const ownPrice = price && <span className="text-muted">{price}</span>
+          const ownPrice = price && <span className="whitespace-nowrap text-muted">{price}</span>
           return (
-            <li key={code}>
+            <li key={code} className="max-w-full">
               {isReady && !soldOut ? (
                 <button
                   type="button"
@@ -54,9 +55,9 @@ export function SizesOnCard({ labelledBy, sizes }: Props) {
           )
         })}
       </ul>
-      {/* As large as the picture, which can be clicked through it. */}
+      {/* As large as the picture. Only a link in it takes clicks: all others go through it, to the product. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-4/5 items-end p-2">
-        <p role="status" className="pointer-events-auto w-full text-small wrap-anywhere">
+        <p role="status" className="w-full text-small wrap-anywhere [&_a]:pointer-events-auto">
           {said.map((one) => (
             <span key={one.size?.code} className="block bg-page px-2 py-1.5 empty:hidden">
               <Outcome {...one} />
