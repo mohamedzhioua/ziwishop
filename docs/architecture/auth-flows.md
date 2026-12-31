@@ -1,9 +1,10 @@
 # Who may do what
 
 This page says how the API knows who is asking, and what that person may do. Three kinds of people ask it: a buyer without an
-account, somebody who follows an order, and staff. **Step 3** marks what [plan 03](../../work/plans/active/03-buying.md)
-builds, **step 7** what plan 07 builds. **Today** the API finds a bag, its checkout and its purchase by its cookie. Nobody
-else is asked who they are, **also not whoever reads or changes the orders as staff**, and nothing of ZIWI is online.
+account, somebody who follows an order, and staff. **Step 7** marks what plan 07 builds. **Today** the API finds a bag, its
+checkout and its purchase by its cookie, and one order by its number and e-mail address. The page for that comes with [plan
+03](../../work/plans/active/03-buying.md). Nobody else is asked who they are, **also not whoever reads or changes the orders
+as staff**, and nothing of ZIWI is online.
 
 ## 1. In one table
 
@@ -11,7 +12,7 @@ else is asked who they are, **also not whoever reads or changes the orders as st
 | -------------------- | ---------------------------------------------------- | --------------------------------------------------- | ----- |
 | Anybody              | It does not                                          | Read what is in the shop                            | 1     |
 | A buyer with a bag   | By a cookie that only their browser has              | Read and change this bag. Open the checkout, buy it | today |
-| Who follows an order | By its number and the e-mail address of the purchase | Read this one order                                 | 3     |
+| Who follows an order | By its number and the e-mail address of the purchase | Read this one order                                 | today |
 | Staff                | By signing in, with a second code                    | What their role allows (question Q13)               | 7     |
 | The payment company  | By the signature of its message                      | Say that an order is paid                           | 4     |
 
@@ -37,7 +38,7 @@ There are no accounts for buyers in version 1 ([owner decision 0007](../client-d
 - A question without this cookie gets an empty bag, and the database is not asked.
 - Every answer about a bag, a checkout or an order says `no-store`: no browser and nothing in between keeps it.
 
-## 3. Who follows an order (step 3)
+## 3. Who follows an order (today in the API)
 
 ```mermaid
 sequenceDiagram
@@ -49,18 +50,24 @@ sequenceDiagram
   alt both belong to one order
     api-->>front: The order: its lines, its costs, how it stands
   else one of them is wrong
-    api-->>front: 404, the same for both
-  else the sixth wrong try for this number in 15 minutes
+    api-->>front: 404, the same for both, after the same time
+  else five wrong tries for this number in 15 minutes came before
     api-->>front: 429, with the time to wait
   end
 ```
 
-- **The answer never says which of the two was wrong,** and a number that nobody has is counted like any other.
+- **The answer never says which of the two was wrong,** and a number that nobody has is counted like any other. However a
+  number is typed, it is the same one.
+- **It gives of the address the town alone,** no name and no phone number: whoever knows both need not be the buyer. The
+  [module `order`](../../apps/api/src/modules/order/README.md) has the reasons, and says what a link to the page may hold.
 - **Both travel in the body,** so neither stands in a link, in the history of a browser or in the log of a server. The
   e-mail links to the page and names the number in its text.
 - **The count is kept in the memory of the API,** for the newest 10,000 numbers. It is one program, so that is enough, and a
-  new start forgets it. Who knows a number can so keep its buyer out for 15 minutes; the e-mail has the order as well. How
-  often one visitor may ask at all is limited by nginx in step 7, because only nginx knows who asks.
+  new start forgets it. How often one visitor may ask at all is limited by nginx in step 7, because only nginx knows who asks.
+- **Who only knows a number cannot keep its buyer out for good.** A number waits until 15 minutes after the oldest of its five
+  wrong tries. What is tried meanwhile, also the right pair, is refused and makes it no longer. Who begins again each time can
+  keep others out, but not the browser that bought it: with its cookie, and both values, it never waits. The e-mail has the
+  order as well.
 - Right after a purchase the page shows the number and what was bought, from the answer. Loaded again, it asks for the
   address.
 
@@ -69,8 +76,8 @@ sequenceDiagram
 - **Nobody signs in until plan 07, so nothing protects the routes under `/api/admin/`.** Since plan 03 they show who bought,
   with address and phone number, and confirm and cancel orders for anybody who asks. So until step 7 the admin and these
   routes stay on one machine, and only orders that somebody made up go in.
-- **Of a buyer staff see no more than they need:** the list of orders has the name alone, the page of one order all of it.
-  No answer about an order is kept anywhere (`no-store`), and none of it goes into a log. The shop never gets it.
+- **Of a buyer staff see no more than they need:** the list of orders has the name alone, the page of one order all of it. No
+  answer about an order is kept anywhere (`no-store`), and none of it goes into a log. The shop gets the town alone (part 3).
 - Plan 07 closes everything outside `/api/shop/`, except the two health routes, in one place ([decision
   0024](../adr/0024-rules-of-the-contract.md)). A new route of staff therefore begins with `/api/admin/`.
 - Every history keeps an empty place for who did it. Step 7 fills it from then on. The lines from before stay empty.

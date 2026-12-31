@@ -5,6 +5,7 @@ import {
   Catch,
   ConflictException,
   HttpException,
+  HttpStatus,
   Logger,
   ServiceUnavailableException,
   type ArgumentsHost,
@@ -85,7 +86,9 @@ export class ProblemDetails {
     type: String,
     format: 'date-time',
     required: false,
-    description: 'Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.',
+    description:
+      'With `/problems/checkout-over`: from this moment on the checkout can be opened again. With `/problems/too-many-tries`: ' +
+      'from this moment on the same number can be tried again.',
   })
   until?: string
 
@@ -155,6 +158,13 @@ export class AlreadyOrdered extends ConflictException {
   }
 }
 
+/** Somebody tried a wrong pair of number and e-mail address too often. It says nothing of either. */
+export class TooManyTries extends HttpException {
+  constructor(readonly until: Date) {
+    super('Too many wrong tries for this number.', HttpStatus.TOO_MANY_REQUESTS)
+  }
+}
+
 /** The one place that decides what a caller may read: the message of a 5xx stays inside. */
 function toProblem(status: number, message: string): ProblemDetails {
   return {
@@ -182,6 +192,9 @@ function problemOf(error: unknown): ProblemDetails {
   }
   if (error instanceof AlreadyOrdered) {
     return { ...toProblem(409, error.message), type: '/problems/already-ordered', number: error.number }
+  }
+  if (error instanceof TooManyTries) {
+    return { ...toProblem(429, error.message), type: '/problems/too-many-tries', until: error.until.toISOString() }
   }
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
 }

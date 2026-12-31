@@ -168,11 +168,11 @@ export type PricedColour = {
   address: string
   name: string
   /**
-   * The lowest price among the variants of this colour.
+   * The lowest price among the sizes of this colour that can be bought now. When all are sold out, among all of them.
    */
   lowestPrice: Money
   /**
-   * False: the variants differ in price, so a page writes "from".
+   * False: the sizes differ in price, the sold-out ones too, so a page writes "from".
    */
   samePrice: boolean
 }
@@ -248,6 +248,10 @@ export type ShopVariant = {
    * True: nobody can buy it now. How many pieces there are is not said.
    */
   soldOut: boolean
+  /**
+   * True: it can be bought, but fewer pieces are free than the low level that staff set. Never together with `soldOut`. Neither number is said.
+   */
+  fewLeft: boolean
 }
 
 export type ShopModel = {
@@ -265,11 +269,11 @@ export type ShopColour = {
   address: string
   name: string
   /**
-   * The lowest price among the variants of this colour.
+   * The lowest price among the sizes of this colour that can be bought now. When all are sold out, among all of them.
    */
   lowestPrice: Money
   /**
-   * False: the variants differ in price, so a page writes "from".
+   * False: the sizes differ in price, the sold-out ones too, so a page writes "from".
    */
   samePrice: boolean
   /**
@@ -335,6 +339,28 @@ export type ShopSizeGuide = {
   sizes: Array<MeasuredSize>
 }
 
+export type CountryDelivery = {
+  /**
+   * What the delivery of an order costs. 0: every delivery is free.
+   */
+  cost: Money
+  /**
+   * From this amount on it costs nothing. It counts what the pieces of an order cost together. Null: there is no such amount, because every delivery is free, or none ever is.
+   */
+  freeFrom: Money | null
+}
+
+export type CountryReturn = {
+  /**
+   * So many days a buyer has to send something back.
+   */
+  days: number
+  /**
+   * What a return costs the buyer. 0: nothing.
+   */
+  fee: Money
+}
+
 export type ShopProduct = {
   /**
    * The same for each of its colours, in every country and language.
@@ -352,6 +378,18 @@ export type ShopProduct = {
    * The measures of the garment, for the sizes that it has here. Null: there are none.
    */
   sizeGuide: ShopSizeGuide | null
+  /**
+   * What a delivery costs in this country. Null: nobody has said it yet, so a page says nothing about it.
+   */
+  delivery: CountryDelivery | null
+  /**
+   * What holds for a return in this country. Null: as with `delivery`.
+   */
+  returnRule: CountryReturn | null
+  /**
+   * Why nobody can buy in this country yet, as a bag of it says too. Empty: one can. Only then do the facts for search engines name a price and "in stock".
+   */
+  noCheckout: Array<CheckoutBlock>
   /**
    * The language whose text must always be there.
    */
@@ -1431,6 +1469,45 @@ export type AdminOrder = {
   next: OrderAct | null
 }
 
+/**
+ * `to-confirm`: we call the buyer before anything is sent. `to-send`: it needs no call, or had it. `cancelled`: nothing is sent. It never says why.
+ */
+export type FollowedState = 'to-confirm' | 'to-send' | 'cancelled'
+
+export type FollowedOrder = {
+  /**
+   * The number for people, as it is kept.
+   */
+  number: string
+  orderedAt: string
+  /**
+   * Where it was bought, and where the parcel goes. It need not be the country of the page.
+   */
+  country: 'tn' | 'fr' | 'gb'
+  /**
+   * The language of the purchase, and so of the names in `lines`. It need not be that of the page.
+   */
+  language: Language
+  /**
+   * `to-confirm`: we call the buyer before anything is sent. `to-send`: it needs no call, or had it. `cancelled`: nothing is sent. It never says why.
+   */
+  state: FollowedState
+  paymentState: PaymentState
+  /**
+   * With the names and prices of that moment, in the order of the bag.
+   */
+  lines: Array<OrderLine>
+  costs: OrderCosts
+  /**
+   * What the buyer was told about a return. Null: nothing.
+   */
+  returnRule: OrderReturnRule | null
+  /**
+   * Where the parcel goes: the town alone. The whole address stands in the e-mail of the order.
+   */
+  town: string
+}
+
 export type LastOrder = {
   /**
    * The number for people. Null: this browser has ordered nothing in this country for a day.
@@ -1448,7 +1525,7 @@ export type ProblemDetails = {
    */
   fields?: Array<WrongField>
   /**
-   * Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.
+   * With `/problems/checkout-over`: from this moment on the checkout can be opened again. With `/problems/too-many-tries`: from this moment on the same number can be tried again.
    */
   until?: string
   /**
@@ -3159,6 +3236,34 @@ export type AdminOrdersCancelResponses = {
 }
 
 export type AdminOrdersCancelResponse = AdminOrdersCancelResponses[keyof AdminOrdersCancelResponses]
+
+export type ShopFollowedOrderOneData = {
+  body: {
+    number: string
+    email: string
+  }
+  path?: never
+  query?: never
+  url: '/api/shop/orders/follow'
+}
+
+export type ShopFollowedOrderOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopFollowedOrderOneError = ShopFollowedOrderOneErrors[keyof ShopFollowedOrderOneErrors]
+
+export type ShopFollowedOrderOneResponses = {
+  /**
+   * The order with this number and the e-mail address of its purchase, for a buyer without an account. Capitals do not count in either, nor do spaces and the small line in the number. When one of them is wrong it is a 404, the same for both. After five wrong tries for a number within 15 minutes the next one is refused (429) with `/problems/too-many-tries`, also when it is right: `until` says when to try again. The browser that bought the order does not have to wait. Put neither value into an address.
+   */
+  200: FollowedOrder
+}
+
+export type ShopFollowedOrderOneResponse = ShopFollowedOrderOneResponses[keyof ShopFollowedOrderOneResponses]
 
 export type ShopLastOrderOneData = {
   body?: never

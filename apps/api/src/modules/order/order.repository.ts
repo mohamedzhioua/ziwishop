@@ -73,6 +73,11 @@ export class OrderRepository {
     return last?.number ?? null
   }
 
+  /** The order with this number, as `cleanNumber` writes it, for whoever follows it. Null: none has it. */
+  async followed(number: string) {
+    return await readToFollow(number, this.database)
+  }
+
   /**
    * Hands over an order for its e-mail, and holds its address until `work` is done: nobody else needs that row, so no staff wait
    * for a mail server. Whoever comes for the same one waits here, and then reads what `work` has written. Null: there is no such
@@ -125,6 +130,31 @@ export class OrderRepository {
     await tx.orm.public.OrderAddress.createAll([{ orderId, ...address }])
   }
 }
+
+/** What follows an order: what its buyer reads, and what a try is judged by. Of its address no more than that. */
+const readToFollow = (number: string, { client }: Database) =>
+  client.orm.public.Order.where({ number })
+    .select(
+      'number',
+      'country',
+      'language',
+      'currency',
+      'fingerprint',
+      'needsCall',
+      'paymentState',
+      'orderedAt',
+      'confirmedAt',
+      'cancelledAt',
+      'delivery',
+      'returnDays',
+      'returnFee',
+    )
+    .include('lines', (line) =>
+      line.select('name', 'colour', 'size', 'pieces', 'price', 'discount').orderBy((line) => line.place.asc()),
+    )
+    .include('address', (address) => address.select('email', 'town'))
+    .first()
+export type OrderToFollow = NonNullable<Awaited<ReturnType<typeof readToFollow>>>
 
 /** What the e-mail of an order needs. */
 const readForEmail = (id: string, tx: Transaction) =>

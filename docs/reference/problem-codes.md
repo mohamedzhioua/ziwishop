@@ -9,7 +9,8 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 - **`status` and `type` are the code.** The fronts choose their words from these two, in the reader's language. With
   `/problems/wrong-value` and `/problems/refused` they also read the list of fields, below.
 - With `/problems/already-ordered` they read `number`: that of the order which was made of this bag before.
-- With `/problems/checkout-over` they read `until`: the moment from which the checkout can be opened again.
+- With `/problems/checkout-over` they read `until`: the moment from which the checkout can be opened again. With
+  `/problems/too-many-tries` it is the moment from which the same number can be tried again.
 - With `/problems/no-checkout` they read `why`, a closed list: `no-delivery` (staff have not said yet what this country asks
   for a delivery and a return) and `no-way-to-pay`. The bag says the same in `noCheckout`, before anybody asks for the
   checkout.
@@ -31,6 +32,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | ------ | -------------------------------------------------------------------------------------------- | ------ |
 | 400    | The address or the request itself cannot be read                                             | yes    |
 | 404    | No route has this address, the shop shows nothing at it, or nothing in the admin has this id | yes    |
+| 404    | No order has this number and this e-mail address together. Which one is wrong is not said    | yes    |
 | 408    | The request did not arrive in time                                                           | no     |
 | 413    | The body is too big: a picture or a file with products may have 20 MB, everything else 1 MB  | yes    |
 | 414    | A part of the address is longer than 100 characters. No product has such an address          | yes    |
@@ -46,6 +48,7 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | `/problems/checkout-over`   | 409    | The 15 minutes of a checkout are over. For two minutes others have their turn: `until` says how long. Nothing was promised   | yes    |
 | `/problems/already-ordered` | 409    | This bag was bought before, and now its key came with another contact or address. The first ones hold, nothing was written   | yes    |
 | `/problems/no-checkout`     | 409    | Nobody can buy in this country yet, whatever is in the bag: `why` says what is missing. Nothing was promised or written      | yes    |
+| `/problems/too-many-tries`  | 429    | Five wrong pairs came for this number of an order in 15 minutes, whether one has it or not. `until` says when to try again   | yes    |
 | `/problems/being-saved`     | 503    | The same thing is being saved elsewhere, for longer than a save waits. A bag waits for no variant: at once. Nothing was kept | yes    |
 | `/problems/wrong-value`     | 400    | A parameter, or a value in the body, is missing or not well formed. `fields` names each of them                              | yes    |
 | `/problems/refused`         | 409    | The request is well formed, and a rule says no. `fields` names each value, or the whole thing                                | yes    |

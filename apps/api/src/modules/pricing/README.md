@@ -13,7 +13,8 @@ what each country asks for a delivery and a return.
   `variantsWithPrice` is for a list that is cut into pages by it: a part of a question to the database, the ids of the variants
   that have a price at a moment in one currency. The catalogue writes `variant.id in (...)` around it.
 - `./country-rules.service.ts`: `ruleOf` says what a country asks, or null while staff have not said so. `./country-rule.ts`
-  has its form, `deliveryOf`: what the delivery of pieces for so much costs, and `blocksOf`: why nobody can buy in a country.
+  has its form, `deliveryOf`: what the delivery of pieces for so much costs, `deliveryToShow`: what a page says of it before
+  anything is in a bag, and `blocksOf`: why nobody can buy in a country.
 - `GET /api/admin/countries`: every country with its rule, beside its currency, its tax rate and its ways to pay, which stand
   in `src/countries.ts`. `PUT /api/admin/countries/{country}` saves the rule of one.
 - `./money.ts`: `Money`, an amount with its currency, as the contract shows it.
@@ -42,6 +43,8 @@ what each country asks for a delivery and a return.
 - **`deliveryOf` is the one place that says when the delivery costs nothing:** from the amount itself on. One coin below it
   costs. It is compared with what the pieces cost together, without those that cannot be bought. 0 means always free, and
   null never. Left out it is refused: somebody forgot it.
+- **A page never has to know that.** `deliveryToShow` asks `deliveryOf` for a delivery of nothing. When that is 0, every
+  delivery is free, and it names no amount to reach.
 - Every amount is in the currency of the country, from 0 on. A return has 1 to 365 days: an order keeps them for good, so a
   slip of the finger is stopped here.
 - **It has a version, as every form.** The first save sends `null`: there was none. When two send the first one, the second
@@ -51,7 +54,7 @@ what each country asks for a delivery and a return.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run pricing save-product R4 country-rules B5`
+`pnpm --filter @ziwishop/api exec vitest run pricing save-product R4 country-rules before-buying B5`
 
 ## What can fail
 

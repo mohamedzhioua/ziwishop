@@ -84,13 +84,12 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
   with `not-valid`, and a place that is not there with `unknown`.
 - **Every save of a category first locks their table,** and reads the tree after that. Two moves can each be right and make a
   circle together, and no version shows it. Meanwhile everybody can read, and put a product into a category.
-- A category has a version, as a product has. It also goes up when a new order gives the category another place.
+- A category has a version, which also goes up when a new order gives it another place. No route deletes one or a collection.
 - The order is saved for the whole tree at once: every category with its version. It counts within each level, and moves none
   to another one. When anything in the tree has changed meanwhile, it is refused at `/categories` with `changed`. One that is
   new or was moved comes last.
 - The address of a category is made once, from the names in the main language from the top down to it, each cut after at most
   30 letters: `women-dresses`. It follows no new name and no new place.
-- No route deletes a category or a collection.
 - A save of a product names every category it is in, and takes it out of the others. One that is not there is refused at its
   own field, such as `/categories/1`, with `unknown`, and a forgotten list with `missing` when the product is in one.
 - Only the categories into which staff put a product are written down. The shop finds it under those above them too:
@@ -145,11 +144,12 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
   `unknown`, and a save without the field with `missing` when the product names one: it was forgotten.
 - **`sizeGuideInShop` is the one place that says what the shop shows of a guide:** the sizes in which a buyer in this country
   can have the product, in any colour. A size, a measure or a guide without a number is left out.
-- A price is asked from `pricing` and the pieces from `stock`, never read from their tables.
+- Prices, the delivery and the rule for a return are asked from `pricing`, the pieces from `stock`, never read from a table.
+- **"From" is the lowest price among the sizes that can be bought:** `priceOf` alone says so, for a page and for a card.
 - A variant gets its stock line, with 0 pieces, in the save that adds it: `writeVariants` in the service, for the form and for
   the command. No other save touches the stock. `adminProduct` shows the pieces beside the colours, the shop never does.
-- **The shop learns only whether a size is sold out.** `shopProduct` asks `stock` once, for all sizes of the page. A sold-out
-  size, and a colour in which all of them are, stay in the shop with their prices: `isInShop` does not look at the pieces.
+- **The shop learns only whether a size is sold out, and whether few are left** (`forShop` of `stock`). A sold-out size, and
+  a colour in which all of them are, stay in the shop with their prices: `isInShop` does not look at the pieces.
 - For the cut of a list `pricing` gives a part of the question, `variantsWithPrice`: the variants that have a price in this
   currency today. So each page of a country is full, although other products have no price there.
 - **A list of the shop asks the database five questions,** however long it is: how many there are, the ids of one page, these

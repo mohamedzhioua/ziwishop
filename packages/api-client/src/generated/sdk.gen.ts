@@ -150,6 +150,9 @@ import type {
   ShopCollectionsOneData,
   ShopCollectionsOneErrors,
   ShopCollectionsOneResponses,
+  ShopFollowedOrderOneData,
+  ShopFollowedOrderOneErrors,
+  ShopFollowedOrderOneResponses,
   ShopFrameOneData,
   ShopFrameOneErrors,
   ShopFrameOneResponses,
@@ -731,6 +734,18 @@ export const adminOrdersCancel = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminOrdersCancelResponses, AdminOrdersCancelErrors, ThrowOnError> =>
   (options.client ?? client).post<AdminOrdersCancelResponses, AdminOrdersCancelErrors, ThrowOnError>({
     url: '/api/admin/orders/cancel',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const shopFollowedOrderOne = <ThrowOnError extends boolean = false>(
+  options: Options<ShopFollowedOrderOneData, ThrowOnError>,
+): RequestResult<ShopFollowedOrderOneResponses, ShopFollowedOrderOneErrors, ThrowOnError> =>
+  (options.client ?? client).post<ShopFollowedOrderOneResponses, ShopFollowedOrderOneErrors, ThrowOnError>({
+    url: '/api/shop/orders/follow',
     ...options,
     headers: {
       'Content-Type': 'application/json',
