@@ -30,6 +30,7 @@
     "otherColours": "Other colours",
     "sizes": "Sizes",
     "soldOut": "Sold out",
+    "fewLeft": "Few left",
     "allSoldOut": "This colour is sold out in every size.",
     "size": "Size",
     "sizeGuide": "Size guide",
@@ -52,6 +53,14 @@
     "slim": "Slim fit",
     "regular": "Regular fit",
     "relaxed": "Relaxed fit"
+  },
+  "DeliveryAndReturns": {
+    "title": "Delivery and returns",
+    "freeFrom": "{cost}, free on orders of {amount} or more",
+    "alwaysFree": "Free on every order",
+    "returns": "Returns",
+    "returnFree": "You have {days, plural, one {# day} other {# days}} from the day your parcel arrives to send something back. It costs you nothing.",
+    "returnFee": "You have {days, plural, one {# day} other {# days}} from the day your parcel arrives to send something back. It costs you {fee}."
   },
   "List": {
     "way": "You are here",
@@ -158,9 +167,6 @@
     "wayToPay": "Payment",
     "cash": "Cash on delivery: you pay when your parcel arrives.",
     "yours": "Your order",
-    "returns": "Returns",
-    "returnFree": "You have {days, plural, one {# day} other {# days}} from the day your parcel arrives to send something back. It costs you nothing.",
-    "returnFee": "You have {days, plural, one {# day} other {# days}} from the day your parcel arrives to send something back. It costs you {fee}.",
     "agree": "By ordering you agree to pay the total and to this rule for returns.",
     "order": "Order and pay on delivery",
     "ordering": "Placing your order…",

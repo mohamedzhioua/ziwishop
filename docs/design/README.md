@@ -17,6 +17,12 @@ filled in green, a sold-out one pale and struck through. Ours are higher, 44 pix
 sold-out one is as dark as the second-level text, so that it can be read. Where the sizes differ in
 price, each box has its own: on the pages that we saw, one price held for all sizes.
 
+"Few left" and the lines about delivery and return follow the same page of **Les Deux**, seen on 2026-12-31. There a small
+orange dot stands at a size with few pieces, and once that one is chosen, "Only 2 left" comes under the boxes and moves the
+button. Ours says it in words under the box of its size from the start, so nothing moves, in the colour of the second-level
+text and without a number. Delivery and return stand there below the button, each on a line that opens. Ours stand open,
+with title and value beside each other, as **Buck Mason** has its line "Returns – 365 days", seen on the same day.
+
 Its facts stand as on the page of **ASKET**, seen again on 2026-12-28: a line for each, its title where the line starts, the
 value beside it, a hairline between two. There a line opens a panel. Ours stands open, because each value is short. The words
 follow **Zara** in Tunisia and in the Emirates, seen on the same day.

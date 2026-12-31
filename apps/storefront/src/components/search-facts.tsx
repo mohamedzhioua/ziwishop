@@ -1,16 +1,18 @@
 import type { ShopProduct } from '@ziwishop/api-client'
 import { getLocale } from 'next-intl/server'
 
-import { getPathname } from '@/i18n/navigation'
 import pictureAddress from '@/lib/picture-address'
+import { priceForSearch } from '@/lib/price'
+import { productAddress } from '@/lib/product-address'
 import { wholeAddress } from '@/lib/shop-address'
 
 /**
  * The facts of a product for search engines, unseen by a buyer: a `ProductGroup` as Google asks a shop for it that has one
  * page for each colour (docs/architecture/storefront-design.md). Only what the page shows may stand here.
  */
-export async function SearchFacts({ id, name, description, facts, colour, otherColours }: ShopProduct) {
+export async function SearchFacts({ id, name, description, facts, colour, otherColours, noCheckout }: ShopProduct) {
   const locale = await getLocale()
+  const canBuyHere = noCheckout.length === 0
   const image = colour.pictures.map(({ path }) => wholeAddress(pictureAddress({ src: path, width: 1600 })))
 
   const group = {
@@ -24,18 +26,26 @@ export async function SearchFacts({ id, name, description, facts, colour, otherC
     material: facts.fabric.map((share) => share.name).join('/') || undefined,
     variesBy: ['https://schema.org/color', 'https://schema.org/size'],
     hasVariant: [
-      ...colour.variants.map(({ code, size }) => ({
+      ...colour.variants.map(({ code, size, price, soldOut }) => ({
         '@type': 'Product',
         sku: code,
         name: `${name} – ${colour.name} – ${size}`,
         color: colour.name,
         size,
         image,
+        // Only where one can buy (owner decision 0007). A size with few left is in stock like any other.
+        offers: canBuyHere
+          ? {
+              '@type': 'Offer',
+              url: productAddress(locale, colour.address, code),
+              price: priceForSearch(price),
+              priceCurrency: price.currency,
+              availability: `https://schema.org/${soldOut ? 'OutOfStock' : 'InStock'}`,
+            }
+          : undefined,
       })),
       // The page of another colour says the rest about it.
-      ...otherColours.map(({ address }) => ({
-        url: wholeAddress(getPathname({ locale, href: { pathname: '/products/[address]', params: { address } } })),
-      })),
+      ...otherColours.map(({ address }) => ({ url: productAddress(locale, address) })),
     ],
   }
 

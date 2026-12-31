@@ -33,9 +33,9 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
       buyer has the bag of that country. Nothing moves between bags, and nothing is lost. (B1)
 - [ ] A buyer finishes a purchase without an account: contact, address, delivery, way to pay, and a page with the order
       number. (B2, B4) What the API refuses is said at its field, in the buyer's language.
-- [ ] The size can be chosen on the card. (S9) The cost of delivery and the return rule of the page's country are on the
+- [x] The size can be chosen on the card. (S9) The cost of delivery and the return rule of the page's country are on the
       product page. (S16)
-- [ ] The cost of delivery, the amount from which it is free, and the days and the fee of a return are set in the admin for
+- [x] The cost of delivery, the amount from which it is free, and the days and the fee of a return are set in the admin for
       each country, in its currency. The product page reads them there. (B5, S16)
 - [x] Pieces in a checkout are promised for 15 minutes, and are free again when it is left. (R2, D5)
 - [x] The order keeps its own copy of names, prices, tax, address, country, currency and return rule. Changing the product
@@ -50,8 +50,8 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
       is made in the same transaction as the order.
 - [ ] A buyer without an account follows an order with their e-mail address and the order number. The API limits wrong
       tries. (owner decision 0007) (A1) Plan 05 adds the parcel to that page.
-- [ ] The facts for search engines hold price and "in stock", the same as the page shows. (S22, last part)
-- [ ] The "few left" sign shows only when the free pieces are under the low level. (S19)
+- [x] The facts for search engines hold price and "in stock", the same as the page shows. (S22, last part)
+- [x] The "few left" sign shows only when the free pieces are under the low level. (S19)
 - [ ] Admin: the order list with tabs and counts and actions on many orders (D7), the order page with one next action and
       the history (D8), private and customer notes (D9), a customer page with past orders (D14), Home with tasks and four
       numbers (D17).
@@ -292,7 +292,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-31, slices 8, 9, 11 and 13: bag and checkout follow Les Deux; one tap adds. "Free from": 0 is always, null is never.
 - 2026-12-31, slices 6 and 7: `database:migrate` runs before the API. An e-mail is tried for a day.
 - 2026-12-31, slices 14 to 16: added: search by number. A pressed number calls by the country of the order.
-- 2026-12-31, API of 10 and 12: a follower reads the town alone. Added to the tests that change: `hidden-products`.
+- 2026-12-31, 10 and the API of 12: `?size=` opens a size, for the facts. A follower reads the town alone. Changed: `hidden-products`.
 - 2026-12-31, owner decision 0010: 15 days for a return, from the day the parcel arrives, and three tests may change.
 
 ## Proof

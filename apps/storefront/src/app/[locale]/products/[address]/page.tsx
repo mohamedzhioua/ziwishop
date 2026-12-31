@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 
+import { DeliveryAndReturns } from '@/components/delivery-and-returns'
 import { ProductFacts } from '@/components/product-facts'
 import { ProductPictures } from '@/components/product-pictures'
 import { SearchFacts } from '@/components/search-facts'
@@ -11,6 +12,7 @@ import { textsOf } from '@/components/texts-of'
 import { Link } from '@/i18n/navigation'
 import { readProduct } from '@/lib/api'
 import { priceText } from '@/lib/price'
+import { productAddress } from '@/lib/product-address'
 
 // Kept for a minute, and made when it is first asked for: the build asks the API for nothing (docs/adr/0027).
 export const revalidate = 60
@@ -21,8 +23,13 @@ export function generateStaticParams() {
 type Props = PageProps<'/[locale]/products/[address]'>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await readProduct((await params).address, await getLocale())
-  return { title: `${product.name} – ${product.colour.name}` }
+  const locale = await getLocale()
+  const { name, colour } = await readProduct((await params).address, locale)
+  return {
+    title: `${name} – ${colour.name}`,
+    // The addresses of its sizes open this page too, so it says which one is its own (docs/architecture/storefront-design.md).
+    alternates: { canonical: productAddress(locale, colour.address) },
+  }
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -76,6 +83,7 @@ export default async function ProductPage({ params }: Props) {
           {sizeGuide && <SizeGuide guide={sizeGuide} said={said} />}
         </SizeButtons>
 
+        <DeliveryAndReturns {...product} />
         <ProductFacts facts={facts} model={colour.model} care={facts.care && said('/facts/care', facts.care)} />
       </SizeChoice>
     </div>

@@ -5,10 +5,11 @@
 Shows the shop to buyers. Built with Next.js and Tailwind CSS, in the Atelier look.
 
 Today it asks for the country first, and then shows what is new, each category and each collection with its products, and
-each product on its own page, with facts from the API, its sizes and the prices of that country, in Arabic, French and
-English. A buyer puts a size into the bag, from its page or from a list, changes it there, and orders it at the checkout
-without an account: in Tunisia, with cash on delivery. Around it stand the bar on top, which staff write for each country, the menu, which is made from the
-categories, and the footer. The home page is a sample. [How it is built](../../docs/architecture/storefront-design.md).
+each product on its own page, with facts from the API, its sizes, the prices of that country, and what a delivery and a
+return cost there, in Arabic, French and English. A buyer puts a size into the bag, from its page or from a list, changes
+it there, and orders it at the checkout without an account: in Tunisia, with cash on delivery. Around it stand the bar on
+top, which staff write for each country, the menu, which is made from the categories, and the footer. The home page is a
+sample. [How it is built](../../docs/architecture/storefront-design.md).
 
 | Path                           | Job                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,6 +45,14 @@ categories, and the footer. The home page is a sample. [How it is built](../../d
 - **A size that is sold out stays visible** and cannot be chosen. The page can be read without a script: each size stands
   there, with its price where they differ, and a sentence says that the bag needs one. A script only puts the price of the
   chosen one beside the name.
+- **"Few left" stands under the box of its size, outside the label:** `S11-sizes` reads every label as a size. A screen reader
+  hears it with the button. It has the colour of the second-level text and no number, and a card does not say it.
+- **Delivery and return are said as the API gives them,** and while staff have typed nothing, nothing stands there. The days of
+  a return count from the day the parcel arrives, as the owner decided. The checkout says the same sentence.
+- **An address can name a size:** `?size=<code>`, made in `src/lib/product-address.ts`. The script chooses it, never the server:
+  the page is kept once, whatever stands behind the "?". What the buyer chose before the script was there wins. Another choice
+  takes the size out of the address, so "back" and a reload ask for a size again. A size that is sold out or unknown is not
+  chosen. The facts for search engines name such an address wherever they name a price.
 - **The label of a card,** "Sold out" or "New", comes from the API. The page never works it out.
 - **The sizes on a card stand beside its link, never in it,** and are those of the colour in its picture. A tap puts one
   piece into the bag at once. One that is sold out is no button. One that costs something else than the card says shows its

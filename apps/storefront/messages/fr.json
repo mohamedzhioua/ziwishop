@@ -30,6 +30,7 @@
     "otherColours": "Autres couleurs",
     "sizes": "Tailles",
     "soldOut": "Épuisé",
+    "fewLeft": "Dernières pièces",
     "allSoldOut": "Cette couleur est épuisée dans toutes les tailles.",
     "size": "Taille",
     "sizeGuide": "Guide des tailles",
@@ -52,6 +53,14 @@
     "slim": "Coupe ajustée",
     "regular": "Coupe droite",
     "relaxed": "Coupe ample"
+  },
+  "DeliveryAndReturns": {
+    "title": "Livraison et retours",
+    "freeFrom": "{cost}, offerte dès {amount} d’achat",
+    "alwaysFree": "Offerte pour toutes les commandes",
+    "returns": "Retours",
+    "returnFree": "Vous avez {days, plural, one {# jour} many {# de jours} other {# jours}} après la réception de votre colis pour renvoyer un article. Le retour est gratuit.",
+    "returnFee": "Vous avez {days, plural, one {# jour} many {# de jours} other {# jours}} après la réception de votre colis pour renvoyer un article. Le retour vous coûte {fee}."
   },
   "List": {
     "way": "Vous êtes ici",
@@ -158,9 +167,6 @@
     "wayToPay": "Paiement",
     "cash": "Paiement à la livraison : vous payez en espèces à la réception du colis.",
     "yours": "Votre commande",
-    "returns": "Retours",
-    "returnFree": "Vous avez {days, plural, one {# jour} many {# de jours} other {# jours}} après la réception de votre colis pour renvoyer un article. Le retour est gratuit.",
-    "returnFee": "Vous avez {days, plural, one {# jour} many {# de jours} other {# jours}} après la réception de votre colis pour renvoyer un article. Le retour vous coûte {fee}.",
     "agree": "En commandant, vous vous engagez à payer le total et vous acceptez ces conditions de retour.",
     "order": "Commander et payer à la livraison",
     "ordering": "Envoi de votre commande…",

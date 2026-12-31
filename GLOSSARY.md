@@ -15,6 +15,7 @@ One word for one thing, in the code, the admin and the docs.
 | For sale         | A variant that we still sell. A sold-out one is for sale: it has no free piece at the moment.                        |
 | Size             | S, M, 42: one list for all products. It may have a name in a language, such as "Taille unique".                      |
 | Sold out         | No piece of a size, or of any size of a product, can be bought now. It stays visible.                                |
+| Few left         | Some pieces of a size are free, but fewer than its low level. The shop says so, and never how many.                  |
 | New              | First shown in the last 30 days. Hidden and shown again, a product is not new again.                                 |
 | Size guide       | A table of garment measurements, not of the body. Each product names one or none.                                    |
 | Measure          | One column of a size guide, such as chest width. Its numbers are kept in whole millimetres.                          |

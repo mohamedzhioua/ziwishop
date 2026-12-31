@@ -13,6 +13,7 @@ import { textsOf } from './texts-of'
 /** What is ordered, what all of it costs, and the rule for a return: everything that the buyer agrees to. */
 export function CheckoutOrder({ bag, returnDays, returnFee }: Checkout) {
   const t = useTranslations('Checkout')
+  const ofReturns = useTranslations('DeliveryAndReturns')
   const inBag = useTranslations('Bag')
   const format = useFormatter()
   const said = textsOf(bag)
@@ -55,11 +56,11 @@ export function CheckoutOrder({ bag, returnDays, returnFee }: Checkout) {
         ))}
       </ul>
       <CostList bag={bag} />
-      <h3 className="mt-4 border-t border-line pt-4 font-text font-semibold">{t('returns')}</h3>
+      <h3 className="mt-4 border-t border-line pt-4 font-text font-semibold">{ofReturns('returns')}</h3>
       <p className="mt-1">
         {returnFee.amount === 0
-          ? t('returnFree', { days: returnDays })
-          : t('returnFee', { days: returnDays, fee: priceText(format, returnFee) })}
+          ? ofReturns('returnFree', { days: returnDays })
+          : ofReturns('returnFee', { days: returnDays, fee: priceText(format, returnFee) })}
       </p>
     </section>
   )

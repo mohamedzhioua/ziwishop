@@ -403,6 +403,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await main.getByRole('link', { name: Bag.toCheckout }).click()
     await order(page).waitFor()
     assert.deepEqual(await typedIn(page, Checkout), BUYER)
+    await afterThat()
     await order(page).click()
     await numberOn(page, Ordered)
   })

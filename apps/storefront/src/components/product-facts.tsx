@@ -43,13 +43,22 @@ export async function ProductFacts({ facts, model, care }: Props) {
       <h2 className="font-text text-body">{t('Facts.title')}</h2>
       <dl className="mt-3">
         {known.map((fact) => (
-          <div key={fact} className="grid grid-cols-3 gap-4 border-t border-line py-2.5 last:border-b">
-            <dt className="text-muted">{t(`Facts.${fact}`)}</dt>
-            {/* The care may have several lines. */}
-            <dd className="col-span-2 wrap-anywhere whitespace-pre-line">{lines[fact]}</dd>
-          </div>
+          <Fact key={fact} title={t(`Facts.${fact}`)}>
+            {lines[fact]}
+          </Fact>
         ))}
       </dl>
     </section>
+  )
+}
+
+/** One line of such a list: its title where the line starts, and beside it what is known. */
+export function Fact({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-3 gap-4 border-t border-line py-2.5 last:border-b">
+      <dt className="text-muted">{title}</dt>
+      {/* The care may have several lines. */}
+      <dd className="col-span-2 text-pretty wrap-anywhere whitespace-pre-line">{children}</dd>
+    </div>
   )
 }
