@@ -1,7 +1,9 @@
+import { Link } from '@tanstack/react-router'
 import type { ListedOrder } from '@ziwishop/api-client'
 import { useFormatter, useTranslations } from 'use-intl'
 import { piecesText } from '../lib/pieces'
 import { priceText } from '../lib/price'
+import { OrderStand } from './OrderStand'
 
 interface Props {
   orders: ListedOrder[]
@@ -108,9 +110,16 @@ function OrderRow({ order, isChosen, onChoose }: RowProps) {
         </label>
       </td>
       <th scope="row" className={`${cell} ${parts} pt-3 text-start font-normal`}>
-        <span id={`order-${id}`} dir="ltr" className="font-medium whitespace-nowrap">
+        {/* Larger than it looks, so that a finger finds it. The line stays as high as it was. */}
+        <Link
+          id={`order-${id}`}
+          to="/orders/$id"
+          params={{ id }}
+          dir="ltr"
+          className="-my-3 inline-block w-fit py-3 font-medium whitespace-nowrap underline underline-offset-4"
+        >
           {number}
-        </span>{' '}
+        </Link>{' '}
         <span className="text-ink-soft *:whitespace-nowrap">
           <span>{format.dateTime(moment, { dateStyle: 'medium', numberingSystem: 'latn' })}</span>{' '}
           <span>{format.dateTime(moment, { timeStyle: 'short', numberingSystem: 'latn' })}</span>
@@ -124,14 +133,7 @@ function OrderRow({ order, isChosen, onChoose }: RowProps) {
         <span className="text-ink-soft">{t(`Country.${country}`)}</span>
       </td>
       <td className={`${cell} ${parts} col-span-2 col-start-2 row-start-3`}>
-        {tabs.includes('to-confirm') && <span className="text-waiting">{t('Orders.is.to-confirm')}</span>}{' '}
-        {waits !== null && (
-          <span className="whitespace-nowrap text-waiting">
-            <Waits minutes={waits} />
-          </span>
-        )}{' '}
-        {tabs.includes('to-send') && <span>{t('Orders.is.to-send')}</span>}{' '}
-        {tabs.includes('cancelled') && <span>{t('Orders.is.cancelled')}</span>}{' '}
+        <OrderStand tabs={tabs} waits={waits} />{' '}
         <span className={paymentState === 'paid' ? 'text-ok' : 'text-ink-soft'}>
           {t(`Orders.payment.${paymentState}`)}
         </span>
@@ -148,15 +150,4 @@ function OrderRow({ order, isChosen, onChoose }: RowProps) {
       </td>
     </tr>
   )
-}
-
-const HOUR = 60
-const DAY = 24 * HOUR
-
-/** For how long a buyer has waited for the call, in the largest whole part: 185 minutes are 3 hours. */
-function Waits({ minutes }: { minutes: number }) {
-  const t = useTranslations('Orders.waits')
-  if (minutes < HOUR) return t('minutes', { count: minutes })
-  if (minutes < DAY) return t('hours', { count: Math.floor(minutes / HOUR) })
-  return t('days', { count: Math.floor(minutes / DAY) })
 }

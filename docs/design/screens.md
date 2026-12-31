@@ -49,6 +49,8 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the settings of each country, here never free in one                              | `/settings`                                                | 2026-12-30 | [admin-settings.jpg](screens/admin-settings.jpg)                       |
 | Admin: the orders, here one that was refused because it was confirmed before             | `/orders`                                                  | 2026-12-31 | [admin-orders.jpg](screens/admin-orders.jpg)                           |
 | Admin: the question before orders are cancelled                                          | "Cancel" on that page                                      | 2026-12-31 | [admin-orders-cancel.jpg](screens/admin-orders-cancel.jpg)             |
+| Admin: an order that waits for its call                                                  | `/orders/<id of an order>`                                 | 2026-12-31 | [admin-order.jpg](screens/admin-order.jpg)                             |
+| Admin: a cancelled order, with everything that happened to it                            | the same                                                   | 2026-12-31 | [admin-order-cancelled.jpg](screens/admin-order-cancelled.jpg)         |
 | Admin: the question before typed work is lost                                            | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                             |
 
 The button under the sizes and the page of the bag follow **Les Deux**, seen on 2026-12-30: [the look](README.md) says what
@@ -59,6 +61,13 @@ design system publishes: the columns, a box in front of each order, acts that co
 order on three lines, with the number and the day, the name and the total, and where it stands. From **WooCommerce**, in the
 picture of its guide: the tabs as links with their counts in brackets, and one field with a button to search. Ours looks for
 the number alone.
+
+The page of one order follows three admins, seen on 2026-12-31. From **Medusa**, in the pictures of its guide: number and
+moment on top, what was bought with its costs under it, the customer in a panel at the side, payment and delivery as two
+states, and the history with the newest line first and its time where the line ends. From **Shopify**, in the page of a single
+thing that its design system publishes: two columns, the way back above the title, and the acts of a part inside that part.
+From **WooCommerce**, in its guide: the history also says that an e-mail was sent. Ours puts the next action first, with a
+sentence and the only dark button. On a phone the customer comes before what was bought, because staff call from there.
 
 The other four pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways
 to the bar on top, the categories, the collections and the size guides too, and says that of the rest.

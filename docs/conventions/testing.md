@@ -22,7 +22,8 @@
 - In each front one test follows a product the whole way: `startApi()` of `apps/api/test/support/running-api.mjs` starts the
   built API on such a copy. The database behind these copies stays on the server for the next run. In the admin three more
   tests follow a size, a category and a product through their forms, with a refusal at its field and a save of somebody
-  else, and `D7-order-list` orders that were really bought. No answer of the API is written by hand there.
+  else, and `D7-order-list` and `D8-order-page` orders that were really bought. No answer of the API is written by hand
+  there.
 - One test for each step goes the whole way in a real browser: the built admin, the built API, the built shop. Without
   Chrome or Edge it fails and says what to install ([decision 0031](../adr/0031-a-real-browser-in-the-tests.md)). The two
   tests of the bag use one as well: what they check happens in the browser alone.
