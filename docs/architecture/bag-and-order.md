@@ -6,8 +6,8 @@ buyer.
 
 **Today** the API has part 1, all of part 2, and what part 3 marks with step 3; the shop has part 1. One can pay in cash, in
 Tunisia, once staff have said what that country asks for a delivery and a return, and whoever knows its number and e-mail
-address can read an order. The admin shows [the orders](admin-orders.md): the list, and each one. No page follows an order
-yet, or shows a note, a customer or the numbers of Home. **Step 3** is built by
+address can read an order, on a page of the shop. The admin shows [the orders](admin-orders.md): the list, and each one. No
+page shows a note, a customer or the numbers of Home yet. **Step 3** is built by
 [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
 [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
@@ -104,6 +104,9 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
 - **Many at once:** each order has a transaction of its own, and 100 is the most. The answer names those that were refused,
   each with its reason. The others are done. When something fails that nobody expected, the answer names none, and those
   before it stay done: the page then says that it is not certain which were changed, and reads the list again.
+- **What a buyer reads** of an order is one sentence: we call before anything is sent, it is confirmed, it is paid, or it is
+  cancelled. "Paid" comes before the first two: with cash the money comes with the parcel, so of a paid order nobody can say
+  that it is still to be sent. Step 5 says more, with the parcel.
 - **What staff read is worked out,** and not kept. "To confirm": it needs a call and had none. "To send": it is confirmed or
   paid, and not sent. Neither holds a cancelled one. The tabs of the list come from this. An order that is paid before
   anybody has called stands on both.

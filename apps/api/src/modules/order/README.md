@@ -137,6 +137,8 @@ own one. Reads the customers and the sales from them.
   The name, the phone number and the e-mail address say nothing that the buyer has to look up. All of it stands in the e-mail
   of the order.
 - It has no reason of a cancel, no id, no history, no fingerprint, and nothing about an e-mail or a parcel.
+- **A number is the same however it is typed** (`cleanNumber`): capitals, spaces, lines, and the digits ٠ to ٩, which some
+  phones that are set to Arabic give. Staff find an order in the same way.
 - **`WrongTries` counts by the cleaned number,** at most five in 15 minutes. A try counts before the database is asked, and
   is taken back when it was right or when the fault was ours: so many at the same moment get no more than five. It keeps the
   newest 10,000 numbers, about 4 MB. It keeps their fingerprints: a piece of a long text can hold the whole text in memory.
@@ -149,8 +151,8 @@ own one. Reads the customers and the sales from them.
 - **A link to the page of the order holds the address of that page and nothing else,** in the e-mail and beside the number
   after a purchase. Neither the number nor the e-mail address nor a mark made from them stands in it, also not behind a `?` or
   a `#`: a link stays in the history of a browser, is forwarded, and is opened by programs that check e-mails. The e-mail
-  names the number in its text. The page after a purchase can hand the number on in its memory, or ask
-  `GET /api/shop/orders/last` for it.
+  names the number in its text, and the page after a purchase shows it beside the link. The address of that page stands in
+  `order-email.service.ts`, and in `src/i18n/routing.ts` of the shop front.
 - `state` is one word for the buyer (`stateForBuyer`). An order that is paid online (plan 04) needs another one while its
   money is not there.
 

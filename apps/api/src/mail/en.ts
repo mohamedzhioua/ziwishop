@@ -8,6 +8,8 @@ export const en: Words = {
   order: (number) => `Order ${number}`,
   received: 'We have received your order.',
   weCall: 'We will call you to confirm it before we send your parcel.',
+  follow: 'Follow your order',
+  followWith: 'You need the order number and this e-mail address there.',
   items: 'Your order',
   kind: (colour, size) => `${colour}, size ${size}`,
   pieces: 'Pieces',

@@ -9,6 +9,8 @@ export const fr: Words = {
   order: (number) => `Commande ${number}`,
   received: 'Nous avons bien reçu votre commande.',
   weCall: 'Nous vous appellerons pour la confirmer avant d’expédier votre colis.',
+  follow: 'Suivre votre commande',
+  followWith: 'Il vous faudra le numéro de la commande et cette adresse e-mail.',
   items: 'Votre commande',
   kind: (colour, size) => `${colour}, taille ${size}`,
   pieces: 'Articles',

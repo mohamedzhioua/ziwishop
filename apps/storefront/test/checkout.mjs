@@ -54,3 +54,24 @@ export async function numberOn(page, { number }) {
 /** Fails unless `condition` is true in the database of this API. */
 export const isTrue = (api, condition) =>
   api.run(`DO $check$ BEGIN ASSERT (${condition}), $what$not so: ${condition}$what$; END $check$`)
+
+/**
+ * Somebody buys these pieces of the product with this word, with a browser of their own and without a page. Gives back what the shop
+ * answers: the number, the lines and the total. `typed` says what is another one than in `BUYER`.
+ */
+export async function buyWithoutPage(browser, shop, { word, pieces, language = 'en', typed = {} }) {
+  const buyer = await browser.newContext()
+  const ask = async (method, address, data) => {
+    const url = `${shop.origin}/api/shop/${address}?country=tn&language=${language}`
+    const answer = await buyer.request.fetch(url, { method, data })
+    assert.equal(answer.status(), 200, `${address}: ${await answer.text()}`)
+    return answer.json()
+  }
+  const { variants } = (await ask('GET', `products/merino-crew-neck-${word}-navy`)).colour
+  for (const [size, count] of Object.entries(pieces))
+    await ask('POST', 'bag/lines', { code: variants.find((one) => one.size === size).code, pieces: count })
+  const { key, seen } = await ask('PUT', 'bag/checkout')
+  const order = await ask('POST', 'orders', { key, seen, wayToPay: 'cash', ...BUYER, postcode: null, ...typed })
+  await buyer.close()
+  return order
+}

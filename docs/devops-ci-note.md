@@ -87,7 +87,7 @@ would otherwise go out twice. Mostly that takes no second, and it answers its vi
 - [ ] nginx sends each address to its part and the two groups of routes to the API, with HTTPS, and the certificates renew
       by themselves.
 - [ ] The cookie of the bag says `Secure` and is named `__Host-bag`. When it does not, `SHOP_URL` was forgotten at the API, and
-      nothing else says so.
+      only the link in an e-mail shows it too: it leads to `localhost`.
 - [ ] `MAIL_URL` and `MAIL_FROM` are set, and the start of the API does not say that no e-mail is sent. Our domain proves
       that it may send (SPF, DKIM, DMARC), and one e-mail reaches a real address in each country ([decision
       0036](adr/0036-e-mails-over-smtp.md)).

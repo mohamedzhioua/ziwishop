@@ -43,8 +43,10 @@ keeps what became of it.
   and Outlook take `<bdi>` out. Signs that turn the direction are taken out of it, and a line break becomes a space.
 - **The words stand in `ar.ts`, `fr.ts` and `en.ts`.** A text that one of them lacks fails the type check. They follow
   [three languages](../../../../docs/conventions/languages.md).
-- **No picture, and no link of our own.** Nothing is missing where pictures are switched off. The link to the order comes
-  with its page.
+- **No picture, and one link of our own,** in the e-mail of a purchase: to the page of the shop that follows an order, in the
+  country and the language of the purchase. It begins with `SHOP_URL`. It holds nothing of the order: a link is forwarded,
+  and opened by programs that check e-mails. In the plain text it ends its line and is not closed off, because a mail program
+  takes what stands behind it for a part of it.
 - **What somebody typed becomes no link either.** Anybody can order for a stranger, with `https://win.example` as their
   name, and most mail programs make links of a text by themselves. So `typed` in `safe-text.ts` puts a sign without width,
   U+200C, around each dot, `@` and colon that stands inside a word, and between two slashes. "St. John" has none, so it
@@ -102,5 +104,6 @@ No test uses a real mail server. `test/support/mail-receiver.ts` is one on this 
     limits of the service.
 - **An order says `mail-given-up`.** There is no mail server, the order was cancelled first, its address was refused, or a
   day went by. The buyer has no e-mail: call them.
+- **The link in it leads to `localhost`**: `SHOP_URL` is not set at the API.
 - **The history says `mail-sent`, and the buyer has nothing.** The server took it. What became of it later, such as a mailbox
   that does not exist, comes back as an e-mail to `MAIL_FROM`. Nobody here reads that.

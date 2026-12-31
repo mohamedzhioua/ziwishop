@@ -140,6 +140,14 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       expect(one!.html).toContain('<html lang="en" dir="ltr">')
       expect(two!.header('subject')).toEqual([`طلبك رقم ${arabic.number}`])
       expect(two!.html).toContain('<html lang="ar" dir="rtl">')
+      // The page of an order, in the country and the language of the purchase. Nothing else stands in the link.
+      for (const [email, page] of [
+        [one, 'http://localhost:3000/tn/en/order'],
+        [two, 'http://localhost:3000/tn/ar/order'],
+      ] as const) {
+        expect(email!.html.match(/href="[^"]*"/g)).toEqual([`href="${page}"`])
+        expect(email!.text.match(/http.*/g)).toEqual([page])
+      }
       for (const read of [two!.html, two!.text]) {
         expect(read).toContain('معطف')
         expect(read).toContain('كحلي')

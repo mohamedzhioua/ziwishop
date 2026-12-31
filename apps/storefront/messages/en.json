@@ -13,6 +13,7 @@
     "bag": "Bag"
   },
   "Footer": {
+    "followOrder": "Follow your order",
     "countries": "Country and language",
     "sample": "The pictures and texts on this site are sample content.",
     "author": "A project by <link>{name}</link>"
@@ -195,7 +196,32 @@
     "nextAbout": "We call you to confirm your order. Then we send it, and you pay in cash when it arrives.",
     "already": "This bag had already been ordered.",
     "alreadyAbout": "The order goes to the contact and the address that you gave the first time. What you entered now has changed nothing. If something is wrong, tell us when we call.",
+    "follow": "<link>Follow your order</link> with this number and the e-mail address of the order.",
     "goOn": "Go to the home page"
+  },
+  "FollowOrder": {
+    "title": "Follow your order",
+    "about": "Enter your order number and the e-mail address that you gave when you ordered.",
+    "loading": "Opening the page…",
+    "noScript": "Following an order needs JavaScript. Please switch it on in your browser.",
+    "number": "Order number",
+    "numberWhere": "Eight letters and digits, such as K7MP-3XQ9. The e-mail about your order has it.",
+    "missingNumber": "Please enter your order number.",
+    "show": "Show the order",
+    "asking": "Looking for your order…",
+    "wrongPair": "We find no order with this number and this e-mail address together. Please check both.",
+    "tooManyTries": "There were too many tries for this order number. You can try again from {time}. If you have our e-mail about the order, it says what was bought.",
+    "noAnswer": "We got no answer. Please check your connection and try again.",
+    "away": "We cannot look for orders right now. Please try again in a moment.",
+    "orderedOn": "Ordered on {day}",
+    "state": "How it stands",
+    "to-confirm": "We have your order. We call you to confirm it before we send anything.",
+    "to-send": "Your order is confirmed. You pay when your parcel arrives.",
+    "paid": "Your order is paid.",
+    "cancelled": "This order has been cancelled. Nothing will be sent, and you have nothing to pay.",
+    "town": "Delivery town",
+    "townAlone": "To protect your address, only the town is shown here.",
+    "another": "Follow another order"
   },
   "Unavailable": {
     "title": "Page not available",

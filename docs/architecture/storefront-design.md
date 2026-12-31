@@ -23,21 +23,21 @@ Each of the three countries has all three languages. `src/i18n/routing.ts` lists
 refuses a link to an address that is not there, and a country that the API does not have. In the table, `…` is a country
 and a language.
 
-| Address                     | What it shows                                                                                | How it is made                                     | Step  |
-| --------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----- |
-| `/`                         | The question: which country, in which language                                               | at the build                                       | today |
-| `…`                         | Home, with sample content                                                                    | at the build, and anew at a visit after 60 seconds | today |
-| `…/products/<address>`      | One product in one colour: its sizes, their prices there, delivery and return, and its facts | at its first visit                                 | today |
-| `…/categories/<address>`    | The products of a category and of those below it, with the way to it and its smaller groups  | at its first visit                                 | today |
-| `…/new`                     | What was first shown in the last 30 days                                                     | at its first visit                                 | today |
-| `…/collections/<address>`   | A group of products, made by hand                                                            | at its first visit                                 | today |
-| `/2`, `/3` behind the three | The next pages of the list. Page 1 has only the short address                                | at its first visit                                 | today |
-| `/sitemap.xml`              | For search engines: where the nine lists of pages are                                        | on each visit, never kept                          | today |
-| `…/sitemap.xml`             | All pages of one country in one language                                                     | on each visit, never kept                          | today |
-| any other                   | "Not found", in the language of the address, or in all three when it has none                | on each visit                                      | today |
-| `/api/shop/…`               | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx     | on each visit                                      | today |
-| `…/bag`, `…/checkout`       | What one buyer has chosen, and where they order it: the number stands there afterwards       | on each visit, its content in the browser          | today |
-| "Sale"                      | The products with a sale price                                                               | plan 06 says how                                   | 6     |
+| Address                          | What it shows                                                                                | How it is made                                     | Step  |
+| -------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----- |
+| `/`                              | The question: which country, in which language                                               | at the build                                       | today |
+| `…`                              | Home, with sample content                                                                    | at the build, and anew at a visit after 60 seconds | today |
+| `…/products/<address>`           | One product in one colour: its sizes, their prices there, delivery and return, and its facts | at its first visit                                 | today |
+| `…/categories/<address>`         | The products of a category and of those below it, with the way to it and its smaller groups  | at its first visit                                 | today |
+| `…/new`                          | What was first shown in the last 30 days                                                     | at its first visit                                 | today |
+| `…/collections/<address>`        | A group of products, made by hand                                                            | at its first visit                                 | today |
+| `/2`, `/3` behind the three      | The next pages of the list. Page 1 has only the short address                                | at its first visit                                 | today |
+| `/sitemap.xml`                   | For search engines: where the nine lists of pages are                                        | on each visit, never kept                          | today |
+| `…/sitemap.xml`                  | All pages of one country in one language                                                     | on each visit, never kept                          | today |
+| any other                        | "Not found", in the language of the address, or in all three when it has none                | on each visit                                      | today |
+| `/api/shop/…`                    | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx     | on each visit                                      | today |
+| `…/bag`, `…/checkout`, `…/order` | What one buyer has chosen, where they order it, and where they follow an order               | on each visit, its content in the browser          | today |
+| "Sale"                           | The products with a sale price                                                               | plan 06 says how                                   | 6     |
 
 **A colour has its own address,** the same in every country and language, so a buyer can send exactly what they see. It is
 made once from the names in the main language and does not follow a new name

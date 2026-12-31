@@ -19,6 +19,8 @@ export const ar: Words = {
   order: (number) => `الطلب رقم ${number}`,
   received: 'لقد استلمنا طلبك.',
   weCall: 'سنتصل بك هاتفيًا لتأكيده قبل إرسال الطرد.',
+  follow: 'تتبّع طلبك',
+  followWith: 'ستحتاج هناك إلى رقم الطلب وهذا البريد الإلكتروني.',
   items: 'محتوى الطلب',
   kind: (colour, size) => `${colour}، المقاس ${size}`,
   pieces: 'القطع',

@@ -42,7 +42,11 @@ export function BagCosts({ bag }: { bag: Bag }) {
 }
 
 /** The pieces, the delivery and both together. */
-export function CostList({ bag: { pieces, subtotal, delivery, total } }: { bag: Bag }) {
+export function CostList({
+  bag: { pieces, subtotal, delivery, total },
+}: {
+  bag: Pick<Bag, 'pieces' | 'subtotal' | 'delivery' | 'total'>
+}) {
   const t = useTranslations('Bag')
   const format = useFormatter()
 

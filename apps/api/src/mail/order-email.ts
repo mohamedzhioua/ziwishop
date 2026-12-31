@@ -1,13 +1,15 @@
 import { BUSINESS, type Business } from '../business.js'
 import type { Country, WayToPay } from '../countries.js'
 import type { Language } from '../languages.js'
-import { beginsIn, factsOf, inPlainText, letter, muted, part, sidesOf } from './letter.js'
+import { beginsIn, button, factsOf, inPlainText, letter, muted, part, sidesOf } from './letter.js'
 import { closedOff, html, typed, type Html } from './safe-text.js'
 import { WORDS } from './words.js'
 
 /** What the e-mail of an order tells. All of it is the order's own copy. */
 export interface OrderInEmail {
   number: string
+  /** The address of the page where a buyer follows an order, and nothing of this one in it. */
+  page: string
   country: Country
   language: Language
   currency: string
@@ -52,6 +54,7 @@ function contentOf(order: OrderInEmail, business: Business) {
     thanks: words.thanks,
     order: words.order(closedOff(order.number)),
     news: together(words.received, order.waitsForCall ? words.weCall : null),
+    follow: { what: words.follow, page: order.page, with: words.followWith },
     items: words.items,
     lines: lines.map(({ name, colour, size, pieces, price: each, cost }) => ({
       name: closedOff(name),
@@ -76,12 +79,15 @@ function contentOf(order: OrderInEmail, business: Business) {
 type Content = ReturnType<typeof contentOf>
 
 function textOf(content: Content, language: Language): string {
-  const { thanks, order, news, items, lines, costs, total, pay, addressTitle, address, returns, business } = content
+  const { thanks, order, news, follow, items, lines, costs, total, pay, addressTitle, address, returns, business } =
+    content
   const cost = ({ what, cost }: Content['total']) => WORDS[language].is(what, cost)
   const parts = [
     ['ZIWI'],
     [thanks, order],
     [news],
+    // The address is not closed off: a mail program would take the sign behind it for a part of it.
+    [WORDS[language].is(follow.what, follow.page), follow.with],
     [items, ...lines.flatMap(({ name, kind, pieces, cost }) => [`- ${name}`, `  ${kind}`, `  ${pieces} = ${cost}`])],
     [...costs.map(cost), cost(total)],
     [pay],
@@ -93,8 +99,22 @@ function textOf(content: Content, language: Language): string {
 }
 
 function htmlOf(content: Content, language: Language): Html {
-  const { subject, thanks, order, news, items, lines, costs, total, pay, addressTitle, address, returns, business } =
-    content
+  const {
+    subject,
+    thanks,
+    order,
+    news,
+    follow,
+    items,
+    lines,
+    costs,
+    total,
+    pay,
+    addressTitle,
+    address,
+    returns,
+    business,
+  } = content
   const { start, end } = sidesOf(language)
 
   const eachOnALine = (texts: string[]) => texts.map((text) => html`<div>${text}</div>`)
@@ -117,7 +137,9 @@ function htmlOf(content: Content, language: Language): Html {
       ${rows}
     </table>`
 
-  return letter({ subject, title: thanks, order, says: html`<p style="margin:14px 0 0">${news}</p>` }, language, [
+  const says = html`<p style="margin:14px 0 0">${news}</p>
+    ${button(follow.what, follow.page)} ${muted(follow.with)}`
+  return letter({ subject, title: thanks, order, says }, language, [
     part(
       items,
       table(

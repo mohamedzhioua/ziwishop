@@ -16,7 +16,8 @@ interface Kept {
 }
 
 const KEPT = 30 * 60_000
-const isOld = (at: number) => Date.now() - at >= KEPT
+/** Whether half an hour has gone by since then: so long the shop shows what somebody typed. */
+export const isOld = (at: number) => Date.now() - at >= KEPT
 
 const keyOf = (country: Country) => `checkout-${country}`
 

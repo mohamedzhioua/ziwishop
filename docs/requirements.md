@@ -100,6 +100,8 @@ Which ways to pay are possible depends on the country: [decision 0012](adr/0012-
 | A7  | Refuse cookies on the first screen                                          | Mango, Colorful Standard           | 7    |
 | A8  | Contact page: who runs the shop and how to reach them (owner decision 0008) | not seen; the research asks for it | 7    |
 
+A1 comes in two parts: the page with the order with step 3, and its parcel with step 5.
+
 ## Admin, Version 1
 
 Menu: Search (Ctrl+K), Home, Orders, Products, Customers, Discounts, Content, Reports, Settings.

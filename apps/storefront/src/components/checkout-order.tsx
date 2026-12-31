@@ -1,10 +1,12 @@
 'use client'
 
-import type { Checkout, Order } from '@ziwishop/api-client'
+import type { Checkout, Money, Order, OrderLine } from '@ziwishop/api-client'
 import { useFormatter, useTranslations } from 'next-intl'
 import Image from 'next/image'
+import type { ReactNode } from 'react'
 
 import { Link } from '@/i18n/navigation'
+import { languages, type Language } from '@/i18n/routing'
 import { priceText } from '@/lib/price'
 
 import { Cost, CostList } from './bag-costs'
@@ -13,7 +15,6 @@ import { textsOf } from './texts-of'
 /** What is ordered, what all of it costs, and the rule for a return: everything that the buyer agrees to. */
 export function CheckoutOrder({ bag, returnDays, returnFee }: Checkout) {
   const t = useTranslations('Checkout')
-  const ofReturns = useTranslations('DeliveryAndReturns')
   const inBag = useTranslations('Bag')
   const format = useFormatter()
   const said = textsOf(bag)
@@ -56,13 +57,23 @@ export function CheckoutOrder({ bag, returnDays, returnFee }: Checkout) {
         ))}
       </ul>
       <CostList bag={bag} />
-      <h3 className="mt-4 border-t border-line pt-4 font-text font-semibold">{ofReturns('returns')}</h3>
-      <p className="mt-1">
-        {returnFee.amount === 0
-          ? ofReturns('returnFree', { days: returnDays })
-          : ofReturns('returnFee', { days: returnDays, fee: priceText(format, returnFee) })}
-      </p>
+      <ReturnRule days={returnDays} fee={returnFee} />
     </section>
+  )
+}
+
+/** The rule for a return. Its days count from the arrival of the parcel. */
+export function ReturnRule({ days, fee }: { days: number; fee: Money }) {
+  const t = useTranslations('DeliveryAndReturns')
+  const format = useFormatter()
+
+  return (
+    <>
+      <h3 className="mt-4 border-t border-line pt-4 font-text font-semibold">{t('returns')}</h3>
+      <p className="mt-1 text-pretty">
+        {fee.amount === 0 ? t('returnFree', { days }) : t('returnFee', { days, fee: priceText(format, fee) })}
+      </p>
+    </>
   )
 }
 
@@ -76,7 +87,47 @@ const deliveryOf = ({ lines, total }: Order) => ({
 })
 
 /** The keyboard and the screen reader go on here: the button that was pressed is gone. */
-const takeFocus = (title: HTMLElement | null) => title?.focus()
+export const takeFocus = (title: HTMLElement | null) => title?.focus()
+
+/** The number of an order, large enough to be read out, with what is said about it. */
+export function OrderNumber({ number, children }: { number: string; children: ReactNode }) {
+  const t = useTranslations('Ordered')
+
+  return (
+    <div>
+      <p className="text-muted">{t('number')}</p>
+      <p className="text-h2">
+        <bdi>{number}</bdi>
+      </p>
+      <p className="mt-1">{children}</p>
+    </div>
+  )
+}
+
+/** What was bought. `language`: that of the purchase, where it need not be the one of the page. */
+export function OrderLines({ lines, language }: { lines: OrderLine[]; language?: Language }) {
+  const inBag = useTranslations('Bag')
+  const format = useFormatter()
+
+  return (
+    <ul className="border-t border-line">
+      {lines.map(({ name, colour, size, pieces, price }, at) => (
+        <li key={at} className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 wrap-anywhere">
+          <span>
+            <span {...(language && { lang: language, dir: languages[language].dir })}>
+              {name} – {colour}
+            </span>{' '}
+            – <bdi>{size}</bdi>
+          </span>
+          <span className="whitespace-nowrap">
+            {inBag('pieces', { count: pieces })} –{' '}
+            {pieces === 1 ? priceText(format, price) : inBag('each', { price: priceText(format, price) })}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 /**
  * What stands there after the purchase: the number, what comes next, and what was bought. Without `order` this bag was bought
@@ -94,38 +145,29 @@ export function Ordered({ number, order }: { number: string; order?: Order }) {
         {t(order ? 'title' : 'already')}
       </h1>
       {!order && <p>{t('alreadyAbout')}</p>}
-      <div>
-        <p className="text-muted">{t('number')}</p>
-        <p className="text-h2">
-          <bdi>{number}</bdi>
-        </p>
-        <p className="mt-1">{t('keep')}</p>
-      </div>
+      <OrderNumber number={number}>{t('keep')}</OrderNumber>
       <div>
         <h2 className="text-h3">{t('next')}</h2>
         <p className="mt-1">{t('nextAbout')}</p>
       </div>
       {order && delivery && (
         <div>
-          <ul className="border-t border-line">
-            {order.lines.map(({ name, colour, size, pieces, price }, at) => (
-              <li key={at} className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 wrap-anywhere">
-                <span>
-                  {name} – {colour} – <bdi>{size}</bdi>
-                </span>
-                <span className="whitespace-nowrap">
-                  {inBag('pieces', { count: pieces })} –{' '}
-                  {pieces === 1 ? priceText(format, price) : inBag('each', { price: priceText(format, price) })}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <OrderLines lines={order.lines} />
           <dl className="mt-3">
             <Cost name={inBag('delivery')} cost={delivery.amount === 0 ? inBag('free') : priceText(format, delivery)} />
             <Cost name={inBag('total')} cost={priceText(format, order.total)} isTotal />
           </dl>
         </div>
       )}
+      <p>
+        {t.rich('follow', {
+          link: (words) => (
+            <Link href="/order" className="py-2.5 underline underline-offset-4 hover:text-accent">
+              {words}
+            </Link>
+          ),
+        })}
+      </p>
       <p>
         <Link href="/" className="inline-block py-2.5 underline underline-offset-4 hover:text-accent">
           {t('goOn')}

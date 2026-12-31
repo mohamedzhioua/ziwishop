@@ -4,7 +4,7 @@ import { closedOff, html, type Html } from './safe-text.js'
 import type { Words } from './words.js'
 
 /** The colours of the look (docs/design/README.md). */
-const LOOK = { page: '#faf6ef', ink: '#211d18', muted: '#6a6156', line: '#ddd5c7' }
+const LOOK = { page: '#faf6ef', ink: '#211d18', muted: '#6a6156', line: '#ddd5c7', accent: '#2f4a35' }
 // The typefaces of the shop cannot come along: most programs load none. These stand behind them there too.
 const TEXT = "'Segoe UI',Arial,sans-serif"
 const TITLE = "Georgia,'Times New Roman',serif"
@@ -21,6 +21,15 @@ export const part = (title: string | null, inside: Html | Html[]) =>
     ${title === null ? [] : html`<h2 style="margin:0 0 8px;font-size:16px;font-weight:600">${title}</h2>`} ${inside}
   </div>`
 export const muted = (text: string) => html`<div style="color:${LOOK.muted};font-size:14px">${text}</div>`
+/** A link as a button. Outlook gives no room to a link, but it does to a cell with a colour. */
+export const button = (what: string, page: string) =>
+  html` <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 8px;font:inherit">
+    <tr>
+      <td bgcolor="${LOOK.accent}" style="padding:12px 24px;background:${LOOK.accent}">
+        <a href="${page}" style="color:${LOOK.page};text-decoration:none">${what}</a>
+      </td>
+    </tr>
+  </table>`
 
 interface Letter {
   subject: string

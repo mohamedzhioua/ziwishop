@@ -1,5 +1,6 @@
 import { setTimeout as pause } from 'node:timers/promises'
-import { Injectable } from '@nestjs/common'
+import { Inject, Injectable } from '@nestjs/common'
+import { CONFIG, type Config } from '../../config.js'
 import type { Country, WayToPay } from '../../countries.js'
 import type { Language } from '../../languages.js'
 import { Mailer, NotSent, type Email } from '../../mail/mailer.js'
@@ -22,6 +23,7 @@ export class OrderEmailService {
     private readonly orders: OrderRepository,
     private readonly notes: NotesRepository,
     private readonly mailer: Mailer,
+    @Inject(CONFIG) private readonly config: Config,
   ) {}
 
   /**
@@ -37,7 +39,11 @@ export class OrderEmailService {
       const became = (what: Became, moment: Date) => this.orders.addEmailEvent(orderId, `mail-${what}`, moment)
       if (address === null || cancelledAt !== null) return await this.write('given-up', became)
       const { email: to, ...where } = address
-      await this.deliver({ id: `order.${orderId}`, to, ...orderEmail(inEmail(order, where, way)) }, isLastTry, became)
+      await this.deliver(
+        { id: `order.${orderId}`, to, ...orderEmail(inEmail(order, where, way, this.config.SHOP_URL)) },
+        isLastTry,
+        became,
+      )
     })
   }
 
@@ -89,8 +95,11 @@ const inEmail = (
   order: OrderForEmail,
   address: Omit<NonNullable<OrderForEmail['address']>, 'email'>,
   way: WayToPay,
+  shop: string,
 ) => ({
   ...order,
+  // As the shop front names it (`src/i18n/routing.ts` there), in the country and the language of the purchase.
+  page: `${shop}/${order.country}/${order.language}/order`,
   // Only a purchase writes these two, and it checks them.
   country: order.country as Country,
   language: order.language as Language,

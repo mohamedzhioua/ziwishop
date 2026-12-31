@@ -6,6 +6,7 @@ import { orderEmail, type OrderInEmail } from '../src/mail/order-email.js'
 /** Nobody is called so, and none of these exists. */
 const ORDER: OrderInEmail = {
   number: 'K7MP-3XQ9',
+  page: 'https://shop.example/tn/fr/order',
   country: 'tn',
   language: 'fr',
   currency: 'TND',
@@ -39,9 +40,10 @@ const FACTS: Business = {
 
 /** The words that a reader sees, without what closes a name off. */
 const readable = (text: string) => text.replace(/[\u200e\u200f\u2068\u2069]/g, '')
-/** What is in the HTML beside its tags. */
+/** What is in the HTML beside its tags, and where its links lead. */
 const seenIn = (html: string) =>
   readable(html)
+    .replace(/<a href="([^"]*)"/g, '$1<a ')
     .replace(/<title>.*<\/title>/, '')
     .replace(/<[^>]*>/g, '\n')
     .split('\n')
@@ -57,6 +59,9 @@ Merci pour votre commande
 Commande K7MP-3XQ9
 
 Nous avons bien reçu votre commande. Nous vous appellerons pour la confirmer avant d’expédier votre colis.
+
+Suivre votre commande : https://shop.example/tn/fr/order
+Il vous faudra le numéro de la commande et cette adresse e-mail.
 
 Votre commande
 - Chemise
@@ -109,9 +114,16 @@ Téléphone : +216 00 000 001`)
     expect(Object.values(BUSINESS).filter(Boolean)).toEqual([])
   })
 
-  it.each(LANGUAGES)('has no picture and no link, so nothing is missing and nothing leads nowhere: %s', (language) => {
-    expect(orderEmail({ ...ORDER, language }, FACTS).html).not.toMatch(/<img|<a |url\(|src=|href=/)
-  })
+  it.each(LANGUAGES)(
+    'has no picture, and one link: to the page of the order, with nothing of it inside: %s',
+    (language) => {
+      const { html, text } = orderEmail({ ...ORDER, language }, FACTS)
+      expect(html).not.toMatch(/<img|url\(|src=/)
+      expect(html.match(/<a |href=[^ >]*/g)).toEqual(['<a ', `href="${ORDER.page}"`])
+      // A mail program takes what follows an address on its line for a part of it.
+      expect(text.match(/https?:.*/g)).toEqual([ORDER.page])
+    },
+  )
 
   it('has the signs of each language', () => {
     const [ar, fr, en] = LANGUAGES.map((language) => {

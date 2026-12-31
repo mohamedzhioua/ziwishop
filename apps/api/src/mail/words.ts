@@ -18,6 +18,10 @@ export interface Words {
   received: string
   /** For an order that somebody still has to confirm by phone. */
   weCall: string
+  /** The way to the page of the order. */
+  follow: string
+  /** What the reader types there: the link holds neither. */
+  followWith: string
   items: string
   kind: (colour: string, size: string) => string
   pieces: string

@@ -198,11 +198,15 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const [number] = (await inDoubt.innerText()).match(/[0-9A-Z]{4}-[0-9A-Z]{4}/)
     await isTrue(api, `SELECT number = '${number}' FROM "order"`)
 
-    // What the API says of this bag says nothing of the one before.
+    // What the API says of this bag says nothing of the one before, also when a press on this one had no answer either.
     await page.getByRole('main').getByRole('link', { name: Bag.toCheckout }).click()
     await order(page).waitFor()
     await typeIn(page, Checkout)
+    await page.route(ORDERS, (route) => route.abort(), { times: 1 })
+    await order(page).click()
+    await says(page, Checkout.unsure)
     await api.run('UPDATE country_rule SET delivery = 9000')
+    await afterThat()
     await order(page).click()
     await says(page, Checkout.changed)
     await page.goto(`${shop.origin}/tn/en/bag`)
@@ -520,10 +524,10 @@ describe('the checkout, when something is in the way', { skip: api === null && '
       const page = await ready('/checkout', language)
       for (const [problem, ...sentences] of [
         [refused({ field: '/key', code: 'unknown' }), Checkout.lost],
-        [{ type: type('being-saved'), status: 503 }, Checkout.beingSaved],
         [{ type: 'about:blank', status: 500 }, Checkout.unsure],
         ['<html>Bad gateway</html>', Checkout.unsure],
-        // One of the two before may have made an order.
+        [{ type: type('being-saved'), status: 503 }, Checkout.beingSaved],
+        // One of the two without an answer may have made an order, and "being saved" says nothing of them.
         [refused({ field: '/key', code: 'unknown' }), Checkout.lostInDoubt],
         [refused({ field: '/wayToPay', code: 'unknown' }), Bag.noCheckout, Bag['no-way-to-pay']],
         [{ type: type('no-checkout'), status: 409, why: ['no-delivery'] }, Bag.noCheckout, Bag['no-delivery']],

@@ -21,6 +21,8 @@ const { email } = BUYER
 const NOBODY = 'nobody@example.com'
 /** Well formed, and no order has it: a number has no 0. */
 const NO_NUMBER = '0000-0000'
+/** As a phone that is set to Arabic writes them. */
+const inArabicDigits = (text: string) => text.replace(/\d/g, (digit) => String.fromCharCode(0x660 + Number(digit)))
 
 describe('whoever follows an order', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
@@ -92,6 +94,7 @@ describe('whoever follows an order', { tags: ['database'] }, () => {
         ` ${signs.slice(0, 4)} ${signs.slice(4)} `,
         number.replace('-', '–'),
         `\u2066${number}\u2069`,
+        inArabicDigits(number),
       ]) {
         expect(await statusOf(typed, email), typed).toBe(200)
       }
