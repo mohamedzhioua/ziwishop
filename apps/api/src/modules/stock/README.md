@@ -8,13 +8,13 @@ to whom, and the low level of each.
 ## What others may use
 
 - `./stock.module.ts`: the module, for `imports`.
-- `./stock.service.ts`: `addLines` gives new variants their stock line inside the transaction of the caller, `linesOf`
-  says how many pieces there are, and `low` gives one page of the lines with fewer free pieces than their low level.
-  `canBeBought` says only which variants a buyer can have now: that is all the shop may know. `receive` lets the first
-  pieces come in with a product that the command fills in. `import` sets the numbers that a file with products brings.
-  `freeFor` says how many of each are free for one holder: its own promise is. `promise`, `handOver` and `free` are for the
-  bag and the order, inside their transaction. `freeWhatRanOut` is the job, at the moment that its caller gives. Nobody calls
-  it yet: plan 03.
+- `./stock.service.ts`: `addLines` gives new variants their stock line inside the transaction of the caller, `linesOf` says
+  how many pieces there are, and `low` gives one page of the lines with fewer free pieces than their low level. `forShop`
+  says which variants a buyer can have now, and of which of these few are left: that is all the shop may know. `receive` lets
+  the first pieces come in with a product that the command fills in. `import` sets the numbers that a file with products
+  brings. `freeFor` says how many of each are free for one holder: its own promise is. `promise`, `handOver` and `free` are
+  for the bag and the order, inside their transaction. `freeWhatRanOut` is the job of each minute, at the moment that its
+  caller gives (`src/jobs.ts`).
 - `./pieces.ts`: the check of a number of pieces that staff type, here in a file.
 - `./answers.ts`: `StockLine`, a variant with its three numbers, as the contract shows it.
 
@@ -38,6 +38,10 @@ to whom, and the low level of each.
   them has the names.
 - **The low level is a setting.** No piece moves, so it writes no history. A save brings the level that the person saw, and
   is refused with `changed` when another one is stored. The same save sent twice is fine. 0 means: never on the list.
+- **"Few left" is said while some are free, but fewer than the low level** (need S19). So the number that warns staff also
+  decides what buyers read, and with 0 it is never said. The shop hears yes or no, and neither number is said: how many
+  pieces lie here says how well we sell. It is no secret either: a bag refuses more pieces than are free, so whoever tries
+  learns the number up to 10.
 - `low` is told which variants to leave out, because only the catalogue knows what is for sale. It counts, sorts and cuts in
   the database.
 - **Free is pieces minus promised.** Sold out, `damaged`, the low level, a count and a file go by it. Part 7 of
@@ -47,6 +51,9 @@ to whom, and the low level of each.
 - **At most one of `promise`, `handOver` and `free` in a transaction,** once, for one holder. Part 7 says why.
 - **Whoever holds nothing gets no statement about it:** no row is passed on or given up. What `hold` saw can only become less
   after that, because the caller holds the bag or the order. So of 50 who come too late each keeps the line for one statement.
+- **The job takes 50 stock lines at a time,** each time in a transaction of its own, and waits one second at most. A buyer waits
+  four. So the job is the one that gives way, and what is left goes a minute later. When
+  one of them cannot be freed, it does these 50 one by one, so the other 49 are free. At its end it says that it failed.
 - `promise` and `handOver` give back what is not free. The caller then throws: the rest of the lines is written by then.
 - There is one place. It is found here, and no route and no caller names it.
 - **A file with products sets many numbers at once** (`import`, reason `imported`), inside the save of the catalogue. Each
@@ -55,7 +62,7 @@ to whom, and the low level of each.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run stock D5 promised-pieces`
+`pnpm --filter @ziwishop/api exec vitest run stock D5 promised-pieces before-buying`
 
 ## What can fail
 

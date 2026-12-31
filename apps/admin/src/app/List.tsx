@@ -13,7 +13,7 @@ interface Page {
 interface Props<Answer> {
   list: UseQueryResult<Answer>
   /** The address of the list, for the links to its other pages. */
-  to: '/products' | '/products/low-stock'
+  to: '/products' | '/products/low-stock' | '/orders'
   /** What to say when the page that came has no rows. */
   empty?: string
   /** The table. */
@@ -30,6 +30,8 @@ export function List<Answer extends Page>({ list, to, empty, children }: Props<A
   const failed = list.isFetched && (waits || !data)
   const wrong = wrongFields(list.error)
   const pages = data ? Math.ceil(data.total / data.size) : 0
+  // A page can be behind the last one, when what stood there is done or gone.
+  const previous = data ? Math.max(1, Math.min(data.page - 1, pages)) : 1
 
   return (
     <>
@@ -58,17 +60,17 @@ export function List<Answer extends Page>({ list, to, empty, children }: Props<A
           {t('List.tryAgain')}
         </button>
       )}
-      {data && empty === undefined && (
+      {data && (empty === undefined || data.page > 1) && (
         <div className="mt-4 max-w-3xl text-sm">
-          {children(data)}
+          {empty === undefined && children(data)}
           <div className="mt-2 flex justify-between">
             {data.page > 1 && (
-              <Link to={to} search={{ page: data.page - 1 }} className={link}>
+              <Link to={to} search={(now) => ({ ...now, page: previous })} className={link}>
                 {t('List.previous')}
               </Link>
             )}
             {data.page < pages && (
-              <Link to={to} search={{ page: data.page + 1 }} className={`${link} ms-auto`}>
+              <Link to={to} search={(now) => ({ ...now, page: data.page + 1 })} className={`${link} ms-auto`}>
                 {t('List.next')}
               </Link>
             )}

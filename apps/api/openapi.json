@@ -1723,6 +1723,86 @@
         "tags": ["ShopFrame"]
       }
     },
+    "/api/admin/orders/money-received": {
+      "post": {
+        "operationId": "AdminPayments_received",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orders": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": ["orders"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The money came, in cash. It moves no delivery. Each order for itself: `refused` names those it was not done to.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrdersActedOn" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminPayments"]
+      }
+    },
+    "/api/admin/orders/money-taken-back": {
+      "post": {
+        "operationId": "AdminPayments_takenBack",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orders": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": ["orders"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "That the money came was a mistake. Both lines stay in the history. Each order for itself: `refused` names those it was not done to.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrdersActedOn" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminPayments"]
+      }
+    },
     "/api/shop/orders": {
       "post": {
         "operationId": "ShopOrders_buy",
@@ -2047,6 +2127,199 @@
         "tags": ["AdminStock"]
       }
     },
+    "/api/admin/orders": {
+      "get": {
+        "operationId": "AdminOrders_list",
+        "parameters": [
+          {
+            "name": "tab",
+            "required": false,
+            "in": "query",
+            "schema": { "default": "all", "type": "string", "enum": ["all", "to-confirm", "to-send", "cancelled"] }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 1, "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "variant",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "number",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. The counts are those of what is left.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminOrderList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminOrders"]
+      }
+    },
+    "/api/admin/orders/{id}": {
+      "get": {
+        "operationId": "AdminOrders_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One order, from its own copy alone, and what staff can do with it now.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminOrder" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminOrders"]
+      }
+    },
+    "/api/admin/orders/confirm": {
+      "post": {
+        "operationId": "AdminOrders_confirm",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orders": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": ["orders"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Somebody called, and the buyer wants the order. Each order for itself: `refused` names those it was not done to.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrdersActedOn" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminOrders"]
+      }
+    },
+    "/api/admin/orders/cancel": {
+      "post": {
+        "operationId": "AdminOrders_cancel",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orders": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "reason": { "type": "string", "enum": ["not-confirmed", "buyer-asked", "no-piece", "other"] }
+                },
+                "required": ["orders", "reason"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order is not sent any more, and its pieces are free again. It keeps its number, its states and this reason. Each order for itself: `refused` names those it was not done to.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrdersActedOn" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminOrders"]
+      }
+    },
+    "/api/shop/orders/follow": {
+      "post": {
+        "operationId": "ShopFollowedOrder_one",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "number": { "type": "string", "minLength": 1, "maxLength": 100 },
+                  "email": { "type": "string", "minLength": 1, "maxLength": 254 }
+                },
+                "required": ["number", "email"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order with this number and the e-mail address of its purchase, for a buyer without an account. Capitals do not count in either, nor do spaces and the small line in the number. When one of them is wrong it is a 404, the same for both. After five wrong tries for a number within 15 minutes the next one is refused (429) with `/problems/too-many-tries`, also when it is right: `until` says when to try again. The browser that bought the order does not have to wait, for 30 days. Any other one waits for as long as somebody goes on trying. Put neither value into an address.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FollowedOrder" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopFollowedOrder"]
+      }
+    },
     "/api/shop/orders/last": {
       "get": {
         "operationId": "ShopLastOrder_one",
@@ -2274,15 +2547,34 @@
           "address": { "type": "string", "example": "merino-crew-neck-navy" },
           "name": { "type": "string", "example": "Navy" },
           "lowestPrice": {
-            "description": "The lowest price among the variants of this colour.",
+            "description": "The lowest price among the sizes of this colour that can be bought now. When all are sold out, among all of them.",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
           },
           "samePrice": {
             "type": "boolean",
-            "description": "False: the variants differ in price, so a page writes \"from\"."
+            "description": "False: the sizes differ in price, the sold-out ones too, so a page writes \"from\"."
           }
         },
         "required": ["address", "name", "lowestPrice", "samePrice"]
+      },
+      "CardSize": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "example": "M",
+            "description": "The name of the size in the language asked for."
+          },
+          "code": { "type": "string", "example": "CREW-NAVY-M", "description": "The code that goes into a bag." },
+          "price": {
+            "nullable": true,
+            "description": "Null: it costs the lowest price of its colour, which the card shows.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "soldOut": { "type": "boolean", "description": "True: no piece is free, so nobody can buy it now." }
+        },
+        "required": ["size", "code", "price", "soldOut"]
       },
       "ShopListedProduct": {
         "type": "object",
@@ -2297,9 +2589,14 @@
             "description": "The first one of the first colour below.",
             "allOf": [{ "$ref": "#/components/schemas/ShopPicture" }]
           },
-          "colours": { "type": "array", "items": { "$ref": "#/components/schemas/PricedColour" } }
+          "colours": { "type": "array", "items": { "$ref": "#/components/schemas/PricedColour" } },
+          "sizes": {
+            "description": "Those of the first colour above, the one in the picture, from the smallest to the largest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CardSize" }
+          }
         },
-        "required": ["name", "label", "picture", "colours"]
+        "required": ["name", "label", "picture", "colours", "sizes"]
       },
       "ShopProductList": {
         "type": "object",
@@ -2338,9 +2635,13 @@
           "soldOut": {
             "type": "boolean",
             "description": "True: nobody can buy it now. How many pieces there are is not said."
+          },
+          "fewLeft": {
+            "type": "boolean",
+            "description": "True: it can be bought, but fewer pieces are free than the low level that staff set. Never together with `soldOut`. Neither number is said."
           }
         },
-        "required": ["size", "code", "price", "soldOut"]
+        "required": ["size", "code", "price", "soldOut", "fewLeft"]
       },
       "ShopModel": {
         "type": "object",
@@ -2356,12 +2657,12 @@
           "address": { "type": "string", "example": "merino-crew-neck-navy" },
           "name": { "type": "string", "example": "Navy" },
           "lowestPrice": {
-            "description": "The lowest price among the variants of this colour.",
+            "description": "The lowest price among the sizes of this colour that can be bought now. When all are sold out, among all of them.",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
           },
           "samePrice": {
             "type": "boolean",
-            "description": "False: the variants differ in price, so a page writes \"from\"."
+            "description": "False: the sizes differ in price, the sold-out ones too, so a page writes \"from\"."
           },
           "pictures": {
             "description": "In the order of staff. There is always one.",
@@ -2449,6 +2750,37 @@
         },
         "required": ["name", "measures", "sizes"]
       },
+      "CountryDelivery": {
+        "type": "object",
+        "properties": {
+          "cost": {
+            "description": "What the delivery of an order costs. 0: every delivery is free.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "freeFrom": {
+            "nullable": true,
+            "description": "From this amount on it costs nothing. It counts what the pieces of an order cost together. Null: there is no such amount, because every delivery is free, or none ever is.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["cost", "freeFrom"]
+      },
+      "CountryReturn": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "example": 30,
+            "description": "So many days a buyer has to send something back."
+          },
+          "fee": {
+            "description": "What a return costs the buyer. 0: nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["days", "fee"]
+      },
       "ShopProduct": {
         "type": "object",
         "properties": {
@@ -2471,6 +2803,23 @@
             "type": "object",
             "allOf": [{ "$ref": "#/components/schemas/ShopSizeGuide" }]
           },
+          "delivery": {
+            "nullable": true,
+            "description": "What a delivery costs in this country. Null: nobody has said it yet, so a page says nothing about it.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/CountryDelivery" }]
+          },
+          "returnRule": {
+            "nullable": true,
+            "description": "What holds for a return in this country. Null: as with `delivery`.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/CountryReturn" }]
+          },
+          "noCheckout": {
+            "type": "array",
+            "description": "Why nobody can buy in this country yet, as a bag of it says too. Empty: one can. Only then do the facts for search engines name a price and \"in stock\".",
+            "items": { "$ref": "#/components/schemas/CheckoutBlock" }
+          },
           "mainLanguage": {
             "description": "The language whose text must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
@@ -2490,6 +2839,9 @@
           "facts",
           "otherColours",
           "sizeGuide",
+          "delivery",
+          "returnRule",
+          "noCheckout",
           "mainLanguage",
           "inMainLanguage"
         ]
@@ -3461,6 +3813,38 @@
         },
         "required": ["menu", "bar", "mainLanguage", "inMainLanguage"]
       },
+      "WhyNot": {
+        "type": "string",
+        "enum": ["unknown", "is-cancelled", "is-confirmed", "needs-no-call", "is-paid", "is-not-paid", "being-saved"],
+        "description": "What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again."
+      },
+      "OrderRefused": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "why": {
+            "description": "What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again.",
+            "allOf": [{ "$ref": "#/components/schemas/WhyNot" }]
+          }
+        },
+        "required": ["id", "why"]
+      },
+      "OrdersActedOn": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "description": "The orders to which it was done.",
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "refused": {
+            "description": "The others. Nothing of them was changed.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderRefused" }
+          }
+        },
+        "required": ["done", "refused"]
+      },
       "OrderLine": {
         "type": "object",
         "properties": {
@@ -3601,6 +3985,340 @@
         },
         "required": ["page", "size", "total", "lines"]
       },
+      "OrderCounts": {
+        "type": "object",
+        "properties": {
+          "all": { "type": "integer", "example": 60 },
+          "to-confirm": { "type": "integer", "example": 4 },
+          "to-send": { "type": "integer", "example": 12 },
+          "cancelled": { "type": "integer", "example": 2 }
+        },
+        "required": ["all", "to-confirm", "to-send", "cancelled"]
+      },
+      "AskedVariant": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Merino crew-neck" },
+          "colour": { "type": "string", "example": "Navy" },
+          "size": { "type": "string", "example": "M" },
+          "code": { "type": "string", "example": "CREW-NAVY-M" }
+        },
+        "required": ["name", "colour", "size", "code"]
+      },
+      "OrderTab": {
+        "type": "string",
+        "enum": ["all", "to-confirm", "to-send", "cancelled"],
+        "description": "The tabs on which it stands, beside `all`. `to-confirm`: it needs a call and had none. `to-send`: it is confirmed or paid, and not sent. One that is paid and had no call yet stands on both. One that is cancelled on neither."
+      },
+      "PaymentState": { "type": "string", "enum": ["waiting", "paid"] },
+      "DeliveryState": { "type": "string", "enum": ["not-sent"], "description": "It never moves with the payment." },
+      "OrderAct": {
+        "type": "string",
+        "enum": ["confirm", "cancel", "money-received", "money-taken-back"],
+        "description": "What staff can do with it now. Every other act would be refused."
+      },
+      "ListedOrder": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string", "example": "K7MP-3XQ9", "description": "The number for people." },
+          "orderedAt": { "type": "string", "format": "date-time" },
+          "country": {
+            "type": "string",
+            "enum": ["tn", "fr", "gb"],
+            "description": "Where it was bought, and where the parcel goes."
+          },
+          "tabs": {
+            "type": "array",
+            "description": "The tabs on which it stands, beside `all`. `to-confirm`: it needs a call and had none. `to-send`: it is confirmed or paid, and not sent. One that is paid and had no call yet stands on both. One that is cancelled on neither.",
+            "items": { "$ref": "#/components/schemas/OrderTab" }
+          },
+          "waits": {
+            "type": "integer",
+            "nullable": true,
+            "example": 185,
+            "description": "For how many whole minutes it has waited for its call. Null: it is not to be confirmed."
+          },
+          "paymentState": { "allOf": [{ "$ref": "#/components/schemas/PaymentState" }] },
+          "deliveryState": {
+            "description": "It never moves with the payment.",
+            "allOf": [{ "$ref": "#/components/schemas/DeliveryState" }]
+          },
+          "acts": {
+            "type": "array",
+            "description": "What staff can do with it now. Every other act would be refused.",
+            "items": { "$ref": "#/components/schemas/OrderAct" }
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Amal Exemple",
+            "description": "Who bought. Null: an order without an address. Everything else of it is on the page of the order."
+          },
+          "pieces": { "type": "integer", "example": 3, "description": "All pieces of all its lines." },
+          "piecesOfVariant": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2,
+            "description": "How many of these are of the variant that was asked for. Null: none was."
+          },
+          "total": {
+            "description": "What all of it costs, with its delivery.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "orderedAt",
+          "country",
+          "tabs",
+          "waits",
+          "paymentState",
+          "deliveryState",
+          "acts",
+          "name",
+          "pieces",
+          "piecesOfVariant",
+          "total"
+        ]
+      },
+      "AdminOrderList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "size": { "type": "integer", "example": 24, "description": "The most orders on a page." },
+          "total": { "type": "integer", "example": 4, "description": "The orders on all pages of this tab together." },
+          "counts": {
+            "description": "How many orders each tab has, of those that were asked for.",
+            "allOf": [{ "$ref": "#/components/schemas/OrderCounts" }]
+          },
+          "variant": {
+            "nullable": true,
+            "description": "The variant that was asked for with `variant`, also when no order holds a piece of it. With the names of today, in the main language. Null: none was asked for, or none has this id.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/AskedVariant" }]
+          },
+          "orders": {
+            "description": "On `to-confirm` the one that waits longest comes first, on every other tab the newest.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ListedOrder" }
+          }
+        },
+        "required": ["page", "size", "total", "counts", "variant", "orders"]
+      },
+      "CancelReason": { "type": "string", "enum": ["not-confirmed", "buyer-asked", "no-piece", "other"] },
+      "OrderCosts": {
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "description": "What the pieces cost together.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "delivery": { "$ref": "#/components/schemas/Money" },
+          "total": {
+            "description": "Both together. That is what the buyer pays.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["pieces", "delivery", "total"]
+      },
+      "OrderReturnRule": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "example": 30,
+            "description": "So many days the buyer has to send something back."
+          },
+          "fee": { "$ref": "#/components/schemas/Money" }
+        },
+        "required": ["days", "fee"]
+      },
+      "OrderContact": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "example": "amal@example.com" },
+          "name": { "type": "string", "example": "Amal Exemple" },
+          "phone": { "type": "string", "nullable": true },
+          "addressLine1": { "type": "string", "example": "12 rue Exemple" },
+          "addressLine2": { "type": "string", "nullable": true },
+          "postcode": { "type": "string", "nullable": true },
+          "town": { "type": "string", "example": "Exempleville" }
+        },
+        "required": ["email", "name", "phone", "addressLine1", "addressLine2", "postcode", "town"]
+      },
+      "OrderEvent": {
+        "type": "string",
+        "enum": ["ordered", "confirmed", "paid", "not-paid", "cancelled", "mail-sent", "mail-given-up"]
+      },
+      "OrderHistoryLine": {
+        "type": "object",
+        "properties": {
+          "moment": { "type": "string", "format": "date-time" },
+          "event": { "allOf": [{ "$ref": "#/components/schemas/OrderEvent" }] }
+        },
+        "required": ["moment", "event"]
+      },
+      "AdminOrder": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "number": { "type": "string", "example": "K7MP-3XQ9", "description": "The number for people." },
+          "orderedAt": { "type": "string", "format": "date-time" },
+          "country": {
+            "type": "string",
+            "enum": ["tn", "fr", "gb"],
+            "description": "Where it was bought, and where the parcel goes."
+          },
+          "tabs": {
+            "type": "array",
+            "description": "The tabs on which it stands, beside `all`. `to-confirm`: it needs a call and had none. `to-send`: it is confirmed or paid, and not sent. One that is paid and had no call yet stands on both. One that is cancelled on neither.",
+            "items": { "$ref": "#/components/schemas/OrderTab" }
+          },
+          "waits": {
+            "type": "integer",
+            "nullable": true,
+            "example": 185,
+            "description": "For how many whole minutes it has waited for its call. Null: it is not to be confirmed."
+          },
+          "paymentState": { "allOf": [{ "$ref": "#/components/schemas/PaymentState" }] },
+          "deliveryState": {
+            "description": "It never moves with the payment.",
+            "allOf": [{ "$ref": "#/components/schemas/DeliveryState" }]
+          },
+          "acts": {
+            "type": "array",
+            "description": "What staff can do with it now. Every other act would be refused.",
+            "items": { "$ref": "#/components/schemas/OrderAct" }
+          },
+          "language": {
+            "description": "The language in which the buyer read the shop.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null: nobody has confirmed it by phone."
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null: it is not cancelled."
+          },
+          "cancelReason": { "nullable": true, "allOf": [{ "$ref": "#/components/schemas/CancelReason" }] },
+          "lines": {
+            "description": "With the names of that moment, in the main language.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderLine" }
+          },
+          "costs": { "$ref": "#/components/schemas/OrderCosts" },
+          "returnRule": {
+            "nullable": true,
+            "description": "What the buyer was told about a return. Null: nothing, because nobody had said yet what holds there.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/OrderReturnRule" }]
+          },
+          "address": {
+            "nullable": true,
+            "description": "Who bought, and where the parcel goes. Null: it was bought before addresses were kept, or it was erased.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/OrderContact" }]
+          },
+          "history": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderHistoryLine" }
+          },
+          "next": {
+            "nullable": true,
+            "description": "The one of these that comes next. Null: nothing is waited for.",
+            "allOf": [{ "$ref": "#/components/schemas/OrderAct" }]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "orderedAt",
+          "country",
+          "tabs",
+          "waits",
+          "paymentState",
+          "deliveryState",
+          "acts",
+          "language",
+          "confirmedAt",
+          "cancelledAt",
+          "cancelReason",
+          "lines",
+          "costs",
+          "returnRule",
+          "address",
+          "history",
+          "next"
+        ]
+      },
+      "FollowedState": {
+        "type": "string",
+        "enum": ["to-confirm", "to-send", "cancelled"],
+        "description": "`to-confirm`: we call the buyer before anything is sent. `to-send`: it needs no call, or had it. `cancelled`: nothing is sent. It never says why."
+      },
+      "FollowedOrder": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "example": "K7MP-3XQ9",
+            "description": "The number for people, as it is kept."
+          },
+          "orderedAt": { "type": "string", "format": "date-time" },
+          "country": {
+            "type": "string",
+            "enum": ["tn", "fr", "gb"],
+            "description": "Where it was bought, and where the parcel goes. It need not be the country of the page."
+          },
+          "language": {
+            "description": "The language of the purchase, and so of the names in `lines`. It need not be that of the page.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "state": {
+            "description": "`to-confirm`: we call the buyer before anything is sent. `to-send`: it needs no call, or had it. `cancelled`: nothing is sent. It never says why.",
+            "allOf": [{ "$ref": "#/components/schemas/FollowedState" }]
+          },
+          "paymentState": { "allOf": [{ "$ref": "#/components/schemas/PaymentState" }] },
+          "lines": {
+            "description": "With the names and prices of that moment, in the order of the bag.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderLine" }
+          },
+          "costs": { "$ref": "#/components/schemas/OrderCosts" },
+          "returnRule": {
+            "nullable": true,
+            "description": "What the buyer was told about a return. Null: nothing.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/OrderReturnRule" }]
+          },
+          "town": {
+            "type": "string",
+            "example": "Exempleville",
+            "description": "Where the parcel goes: the town alone. The whole address stands in the e-mail of the order."
+          }
+        },
+        "required": [
+          "number",
+          "orderedAt",
+          "country",
+          "language",
+          "state",
+          "paymentState",
+          "lines",
+          "costs",
+          "returnRule",
+          "town"
+        ]
+      },
       "LastOrder": {
         "type": "object",
         "properties": {
@@ -3628,7 +4346,7 @@
           "until": {
             "type": "string",
             "format": "date-time",
-            "description": "Only with `/problems/checkout-over`: from this moment on the checkout can be opened again."
+            "description": "With `/problems/checkout-over`: from this moment on the checkout can be opened again. With `/problems/too-many-tries`: from this moment on the same number can be tried again."
           },
           "why": {
             "type": "array",

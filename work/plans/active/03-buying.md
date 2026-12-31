@@ -37,7 +37,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
       product page. (S16)
 - [ ] The cost of delivery, the amount from which it is free, and the days and the fee of a return are set in the admin for
       each country, in its currency. The product page reads them there. (B5, S16)
-- [ ] Pieces in a checkout are promised for 15 minutes, and are free again when it is left. (R2, D5)
+- [x] Pieces in a checkout are promised for 15 minutes, and are free again when it is left. (R2, D5)
 - [x] The order keeps its own copy of names, prices, tax, address, country, currency and return rule. Changing the product
       later does not change it. (R5) Each line also has a discount, which is zero until plan 06.
 - [x] Each country has one tax rate, in the list of countries, included in its prices. Each line copies the rate and the
@@ -45,8 +45,8 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
       A rate of 0 is allowed, for a business that charges no tax in a country. (R5)
 - [ ] Staff can cancel an order as long as its parcel is not sent, and its pieces are free again. An order in cash that
       nobody confirms by phone is cancelled too. (owner decision 0007)
-- [ ] Payment state and delivery state are separate, and each change is in the order's history. (R6, D6)
-- [ ] The buyer gets an e-mail in the language of the purchase. It names the business with its facts. The job that sends it
+- [x] Payment state and delivery state are separate, and each change is in the order's history. (R6, D6)
+- [x] The buyer gets an e-mail in the language of the purchase. It names the business with its facts. The job that sends it
       is made in the same transaction as the order.
 - [ ] A buyer without an account follows an order with their e-mail address and the order number. The API limits wrong
       tries. (owner decision 0007) (A1) Plan 05 adds the parcel to that page.
@@ -55,7 +55,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
 - [ ] Admin: the order list with tabs and counts and actions on many orders (D7), the order page with one next action and
       the history (D8), private and customer notes (D9), a customer page with past orders (D14), Home with tasks and four
       numbers (D17).
-- [ ] In Tunisia: cash on delivery, with a list of orders to confirm by phone. (B9)
+- [x] In Tunisia: cash on delivery, with a list of orders to confirm by phone. (B9)
 
 ## Slices
 
@@ -192,8 +192,8 @@ needs all.
    they come with the French one: 70% of buyers there use them (`docs/research/02-admin-and-operations.md`, 8).
 2. **How long do we try, when the step's test stays red?** Settled: three tries. Owner decision 0009 says what counts
    as one. Then the work stops, shows the numbers and asks. Moving the core to Vendure is the owner's word alone.
-3. **The values of each country,** which staff type in: delivery, free from, days and fee of a return. Suggested: 30 days.
-   As we read it, the law gives at least 14 in France and the United Kingdom, and 10 working days in Tunisia
+3. **The values of each country,** which staff type in: delivery, free from, days and fee of a return. 15 days from the
+   day the parcel arrives (owner decision 0010). As we read it, the law gives at least 14 in France and the United Kingdom, and 10 working days in Tunisia
    (`docs/research/02-admin-and-operations.md`, 4). Four of the seven shops we saw charge a fee. Christmas is in plan 05.
 4. **The facts of the business,** for the e-mail: name, legal form, registration and VAT numbers, address, contact.
 5. **Tax,** for the accountant: the three rates, the rounding of each line, the tax of the delivery, and what an invoice
@@ -245,7 +245,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
     `apps/api/.env.example`.
   - `apps/api/package.json`: `database:migrate` also brings the tables of pg-boss (6).
   - The records 0034 to 0036 are accepted with this plan.
-- Stays as it is: `D5-R2-stock-history`, `S8-product-card`, `S11-sizes`, every other test in a folder `acceptance/` that is
+- Stays as it is: `S8-product-card`, `S11-sizes`, every other test in a folder `acceptance/` that is
   not named below, the settings of lint, format, tests and TypeScript, `knip.json`, `.github/workflows/verify.yml`,
   `scripts/`.
 - New, in the API:
@@ -263,6 +263,9 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
   - `S22-price-and-stock`: "the facts hold the same price and "in stock" as the page, for a free size and a sold-out one".
 - New, in the admin: `D7-order-list`, `D8-order-page`, `D9-notes`, `D14-customer`, `D17-home`: "each does its need".
 - Changed:
+  - With the owner's yes (decision 0010): `apps/storefront/test/acceptance/B1-B8-bag.test.mjs` (11) waits for the link to the
+    checkout; `apps/api/test/acceptance/D5-R2-stock-history.test.ts` tries again after a 503;
+    `apps/api/test/acceptance/D3-import-export.test.ts` waits longer than a second.
   - `apps/storefront/test/acceptance/S22-product-facts.test.mjs` (10): its first comment, which says that no price is there
     yet. What it proves stays. `apps/storefront/test/product-page.test.mjs` (10): from no price in the facts anywhere to
     none where one cannot pay.
@@ -274,8 +277,8 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
     `apps/api/test/low-stock.test.ts`, `apps/api/test/save-product.test.ts`, `apps/api/test/admin-products.test.ts`,
     `apps/admin/src/app/ProductStock.test.tsx`, `apps/admin/src/app/ProductPage.database.test.tsx`,
     `apps/admin/src/app/LowLevels.test.tsx`, `apps/admin/src/app/LowStockPage.test.tsx`, `apps/admin/src/app/Form.test.tsx`
-    and `apps/storefront/test/step-2.test.mjs` (promised, 1); `apps/api/test/shop-products.test.ts` and
-    `apps/api/test/shop-categories.test.ts` (sizes in a list, 9; the first also delivery, returns and few left, 10).
+    and `apps/storefront/test/step-2.test.mjs` (promised, 1); `apps/api/test/shop-categories.test.ts` (sizes, 9),
+    `apps/api/test/shop-products.test.ts` (9, 10) and `apps/api/test/hidden-products.test.ts` (few left, 10).
   - `apps/api/test/config.test.ts`: the new defaults (2, 7). `apps/api/test/migrations.test.ts`,
     `apps/api/test/support/built-database.ts`, `apps/api/test/support/kept-database.mjs` and
     `apps/api/test/support/running-api.mjs`: the tables of pg-boss (6).
@@ -284,16 +287,13 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 ## Log
 
-- 2026-12-24 to 27: written, corrected after plan 11 (staff cancel, Q14), then owner decisions 0007 and 0008.
-- 2026-12-30: cut into 20 slices; locks stand in part 7; the return rule in `pricing`. Owner decision 0009: home delivery first.
-- 2026-12-30, slices 1 and 2: a count takes its line in a statement of its own. The log held the id of a bag, repaired.
-- 2026-12-30, slice 3a: a purchase needs no check against forms: 415 for all. What it reads in its save, it reads with `tx`.
-- 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
-- 2026-12-30, slice 4: without its rule a country has no checkout. Two answers with one class name overwrite each other.
-- 2026-12-30, repair of 4: the checkout answers days and fee of a return. Its migration kept every row of an older database.
-- 2026-12-30, slice 5: PostgreSQL logs a refused row whole. Its server needs `log_error_verbosity=terse`, also in plan 07.
-- 2026-12-30, slice 13: each country is a form of its own. "Free from": 0 is always, null is never.
-- 2026-12-30, slice 8: the bag follows Les Deux. Changes go in turn, also across tabs. No way to a checkout until 11.
+- 2026-12-24 to 30: written, corrected (plan 11, owner decisions 0007 to 0009), then cut into 20 slices.
+- 2026-12-30, slices 1 to 5: a purchase asks 18 times, not 24. PostgreSQL needs `log_error_verbosity=terse`, also in plan 07.
+- 2026-12-31, slices 8, 9, 11 and 13: bag and checkout follow Les Deux; one tap adds. "Free from": 0 is always, null is never.
+- 2026-12-31, slices 6 and 7: `database:migrate` runs before the API. An e-mail is tried for a day.
+- 2026-12-31, slices 14 to 16: added: search by number. A pressed number calls by the country of the order.
+- 2026-12-31, API of 10 and 12: a follower reads the town alone. Added to the tests that change: `hidden-products`.
+- 2026-12-31, owner decision 0010: 15 days for a return, from the day the parcel arrives, and three tests may change.
 
 ## Proof
 

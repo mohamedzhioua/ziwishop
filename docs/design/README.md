@@ -35,6 +35,15 @@ press, but one sentence under the button leads to the bag. The steps are 44 pixe
 no other products are offered there: nobody asked for them yet. The number in brackets behind the word "Bag" is that of
 ASKET.
 
+The checkout follows the one of **Les Deux**, seen on 2026-12-31 with a shirt in its bag, on a phone and on a wide screen, also
+after a press with nothing typed. One column: contact, address, delivery, payment, the pieces with the total, and a green button
+as wide as the column. Each field is a box with a thin line over the whole width, what need not be filled in says "(optional)",
+and the rule for a return stands beside the total. A refused field gets a thicker line and a sentence under it, and the keyboard
+goes to the first one. Ours differs: the label stands above the box and stays there, no red is used because of rule 2, and the
+delivery and the way to pay are plain text, because there is one of each. On a wide screen it stays one column. Left out: the
+quick ways to pay, the sign-in, the letter with news and the discount. The page after a purchase was seen at no shop, because
+that takes a real order. Ours has the title and the lists of the bag.
+
 The page of a category follows the one of **Les Deux**, seen on 2026-12-28: the way to it in small letters, the title, the
 smaller groups in one row, then the photographs from edge to edge with a hairline between them, two beside each other on a
 phone and four on a wide screen, and under each the name and the price. On a phone the row of groups is swiped. Its filters,
@@ -42,6 +51,15 @@ its number of products and its photographs between the cards are left out: nobod
 under the list come from the theme that **Shopify** gives its shops, read on the same day. All pictures of a list have one
 shape, four wide and five high. One of another shape is cut at its edges, around its middle. On the page of the product it
 is whole.
+
+The sizes on a card follow the same list of **Les Deux**, seen on 2026-12-31: under the name, where the line starts, one
+line of small letters without boxes. There it comes only when a pointer goes over the card, and nobody can press it: a sign
+on the picture opens a small window with boxes and a button. **Percival** and **Kotn** have such a sign too, and on a phone
+all three need three presses. On the cards of **Buck Mason**, on a wide screen, each size can be pressed by itself, and a
+sold-out one is pale. That press opens a panel. Three things are ours, because the plan wants one tap on a phone, and no
+shop that we saw has them: the line always stands there, a press puts the size into the bag at once, and a size that costs
+more has its price behind it. A sold-out one is struck through, as on the page of a product. What came of the press stands
+on the lower edge of the picture, where Buck Mason has its sizes, on a patch like the one of the label.
 
 The page New and the label of a card follow the page "New Arrivals" of **Les Deux**, seen on 2026-12-28: the same list under
 its own title, and on the photograph a few small letters in the corner where the line starts. There every photograph has one
@@ -63,6 +81,14 @@ There it is one line. Ours may take two on a phone, because French needs more ro
 The page that asks for the country follows the one of **NN07**, seen on 2026-12-27: a page of its own at the bare address, a
 photograph with the logo on one side, and beside it a title and plain links, one for each country and language. Its flags are
 left out, because of rules 1 and 2. That each link is written in its own language comes from **Nike**, seen on the same day.
+
+The e-mail of an order follows three shops, seen on 2026-12-31 as pictures on reallygoodemails.com. From **River Island**:
+one narrow column with a hairline between its parts, thanks and number first, and the total larger than the other costs.
+From **Everlane**: the rule for returns and who the business is, in the last lines. From **Roark**: colour and size in small
+letters under the name, then how many. Three things are left out. No name of the buyer stands in the
+greeting, because anybody can type one. There is no photograph, so nothing is missing where pictures are switched off. And
+there is no button until the page of an order is there. It has the colours of the shop and the typefaces that stand behind
+ours, because most mail programs load no typeface.
 
 ## The rules
 

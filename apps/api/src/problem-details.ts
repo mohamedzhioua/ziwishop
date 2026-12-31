@@ -5,6 +5,7 @@ import {
   Catch,
   ConflictException,
   HttpException,
+  HttpStatus,
   Logger,
   ServiceUnavailableException,
   type ArgumentsHost,
@@ -85,7 +86,9 @@ export class ProblemDetails {
     type: String,
     format: 'date-time',
     required: false,
-    description: 'Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.',
+    description:
+      'With `/problems/checkout-over`: from this moment on the checkout can be opened again. With `/problems/too-many-tries`: ' +
+      'from this moment on the same number can be tried again.',
   })
   until?: string
 
@@ -155,6 +158,13 @@ export class AlreadyOrdered extends ConflictException {
   }
 }
 
+/** Somebody tried a wrong pair of number and e-mail address too often. It says nothing of either. */
+export class TooManyTries extends HttpException {
+  constructor(readonly until: Date) {
+    super('Too many wrong tries for this number.', HttpStatus.TOO_MANY_REQUESTS)
+  }
+}
+
 /** The one place that decides what a caller may read: the message of a 5xx stays inside. */
 function toProblem(status: number, message: string): ProblemDetails {
   return {
@@ -182,6 +192,9 @@ function problemOf(error: unknown): ProblemDetails {
   }
   if (error instanceof AlreadyOrdered) {
     return { ...toProblem(409, error.message), type: '/problems/already-ordered', number: error.number }
+  }
+  if (error instanceof TooManyTries) {
+    return { ...toProblem(429, error.message), type: '/problems/too-many-tries', until: error.until.toISOString() }
   }
   return error instanceof HttpException ? toProblem(error.getStatus(), error.message) : toProblem(500, '')
 }
@@ -217,6 +230,22 @@ function forTheLog(error: unknown, { method, routeOptions }: Question): [message
   const facts = [sqlState, constraint, table, column, message].filter(Boolean).join(', ')
   return [`PostgreSQL refused a statement at ${method} ${routeOptions.url}: ${facts}`, placesOf(refused).join('\n')]
 }
+
+/**
+ * What may be kept of an error in the work that nobody waits for: its code, or the name of its class when it has none, or
+ * `unknown` when it is no error at all, and the places in the code. Its message can repeat what somebody typed, such as an
+ * address that a mail server refused.
+ */
+export function withoutWords(error: unknown): { code: string; places: string } {
+  const thrown = refusalOfDatabase(error) ?? error
+  const known = SqlQueryError.is(thrown) ? thrown.sqlState : (thrown as { code?: unknown } | null)?.code
+  const code = typeof known === 'string' && /^[A-Z0-9_.]+$/.test(known) ? known : nameOf(error)
+  const cause = error instanceof Error ? error.cause : undefined
+  return { code, places: [error, cause].flatMap(placesOf).join('\n') }
+}
+
+/** pg-boss tells of some errors with a plain object. */
+const nameOf = (error: unknown) => (error instanceof Error ? error.constructor.name : 'unknown')
 
 /** The places in the code where it was thrown, without its message. */
 const placesOf = (error: unknown) =>

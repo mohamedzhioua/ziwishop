@@ -501,7 +501,7 @@ model Order {
 }
 
 // Who bought, and where the parcel goes, in the country of the order. Alone in a table, so that it can go while the order stays.
-// Orders from before it was there have none. No log, no job and no answer to the shop may hold anything of it. What a country
+// Orders from before it was there have none. No log and no job may hold anything of it, and an answer to the shop its town alone. What a country
 // needs is asked for in the code (`src/countries.ts`).
 model OrderAddress {
   id           Uuid    @id @default(sql`uuidv7()`)

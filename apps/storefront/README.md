@@ -6,27 +6,27 @@ Shows the shop to buyers. Built with Next.js and Tailwind CSS, in the Atelier lo
 
 Today it asks for the country first, and then shows what is new, each category and each collection with its products, and
 each product on its own page, with facts from the API, its sizes and the prices of that country, in Arabic, French and
-English. A buyer puts a size into the bag and changes it there. The checkout is not built yet. Around it stand the bar on
-top, which staff write for each country, the menu, which is made from the categories, and the footer. The home page is a
-sample. [How it is built](../../docs/architecture/storefront-design.md).
+English. A buyer puts a size into the bag, from its page or from a list, changes it there, and orders it at the checkout
+without an account: in Tunisia, with cash on delivery. Around it stand the bar on top, which staff write for each country, the menu, which is made from the
+categories, and the footer. The home page is a sample. [How it is built](../../docs/architecture/storefront-design.md).
 
-| Path                           | Job                                                                                                                                                                                                                                                                                                   |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/(start)/`             | The page at `/`, which asks for the country                                                                                                                                                                                                                                                           |
-| `src/app/[locale]/`            | The pages of a country, "not found" for a product, and the page when the API is down                                                                                                                                                                                                                  |
-| `src/app/sitemap.xml/`         | Names the nine lists of pages for search engines, which `src/app/[locale]/sitemap.ts` makes                                                                                                                                                                                                           |
-| `src/lib/`                     | The questions of the server to the API (`api.ts`), those of the browser about the bag (`bag.ts`), the one place that writes a price and the one that writes a measure, a text in all three languages at once, the address of a picture, and whole addresses of the shop                               |
-| `src/app/global-not-found.tsx` | The page for an address that no page has. It speaks three languages when the address names no country                                                                                                                                                                                                 |
-| `src/app/globals.css`          | The values of the look, in one place                                                                                                                                                                                                                                                                  |
-| `src/components/`              | The frame around the pages of a country with its bar and its menu, the one for a page without a country, the list of countries in both, the pictures, the size buttons, the button to the bag, the facts, the size guide and the search facts of a product, the parts of a list, and those of the bag |
-| `src/i18n/`                    | The countries with their languages, the list of addresses, and the links that keep both                                                                                                                                                                                                               |
-| `src/proxy.ts`                 | Puts an address right that lacks a part, leads "/" to the country that was chosen, keeps a choice, and passes `/api/shop/` on to the API                                                                                                                                                              |
-| `src/instrumentation.ts`       | Next.js calls it at the start, and it stops there when `SHOP_URL` is no address                                                                                                                                                                                                                       |
-| `messages/`                    | The texts, one file per language                                                                                                                                                                                                                                                                      |
-| `src/content/sample.ts`        | The sample photograph, until the admin supplies the real ones                                                                                                                                                                                                                                         |
-| `public/icons/`                | The icons that `src/app/manifest.ts` names for phones. Those for browsers stand in `src/app/`: [the logo](../../docs/design/logo/README.md)                                                                                                                                                           |
-| `public/sample/`               | Sample photographs in the four widths of every picture, and their credits                                                                                                                                                                                                                             |
-| `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. Three tests use them in a real browser: the way of step 2 with the admin, and the two of the bag                                                                                                                    |
+| Path                           | Job                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/(start)/`             | The page at `/`, which asks for the country                                                                                                                                                                                                                                                                                                                                               |
+| `src/app/[locale]/`            | The pages of a country, "not found" for a product, and the page when the API is down                                                                                                                                                                                                                                                                                                      |
+| `src/app/sitemap.xml/`         | Names the nine lists of pages for search engines, which `src/app/[locale]/sitemap.ts` makes                                                                                                                                                                                                                                                                                               |
+| `src/lib/`                     | The questions of the server to the API (`api.ts`), those of the browser about the bag (`bag.ts`) and its checkout (`checkout.ts`), what somebody types there (`typed.ts`), the memory of one tab (`tab-memory.ts`), the one place that writes a price and the one that writes a measure, a text in all three languages at once, the address of a picture, and whole addresses of the shop |
+| `src/app/global-not-found.tsx` | The page for an address that no page has. It speaks three languages when the address names no country                                                                                                                                                                                                                                                                                     |
+| `src/app/globals.css`          | The values of the look, in one place                                                                                                                                                                                                                                                                                                                                                      |
+| `src/components/`              | The frame around the pages of a country with its bar and its menu, the one for a page without a country, the list of countries in both, the pictures, the size buttons, the button to the bag, the facts, the size guide and the search facts of a product, the parts of a list, those of the bag, and those of the checkout                                                              |
+| `src/i18n/`                    | The countries with their languages, the list of addresses, and the links that keep both                                                                                                                                                                                                                                                                                                   |
+| `src/proxy.ts`                 | Puts an address right that lacks a part, leads "/" to the country that was chosen, keeps a choice, passes `/api/shop/` on to the API, and lets no other address show a page in a frame                                                                                                                                                                                                    |
+| `src/instrumentation.ts`       | Next.js calls it at the start, and it stops there when `SHOP_URL` is no address                                                                                                                                                                                                                                                                                                           |
+| `messages/`                    | The texts, one file per language                                                                                                                                                                                                                                                                                                                                                          |
+| `src/content/sample.ts`        | The sample photograph, until the admin supplies the real ones                                                                                                                                                                                                                                                                                                                             |
+| `public/icons/`                | The icons that `src/app/manifest.ts` names for phones. Those for browsers stand in `src/app/`: [the logo](../../docs/design/logo/README.md)                                                                                                                                                                                                                                               |
+| `public/sample/`               | Sample photographs in the four widths of every picture, and their credits                                                                                                                                                                                                                                                                                                                 |
+| `test/`                        | Starts the built app, and the API on a database of its own, and checks the pages. Those that call `openBrowser()` do so in a real browser                                                                                                                                                                                                                                                 |
 
 ## What others may use
 
@@ -45,6 +45,15 @@ sample. [How it is built](../../docs/architecture/storefront-design.md).
   there, with its price where they differ, and a sentence says that the bag needs one. A script only puts the price of the
   chosen one beside the name.
 - **The label of a card,** "Sold out" or "New", comes from the API. The page never works it out.
+- **The sizes on a card stand beside its link, never in it,** and are those of the colour in its picture. A tap puts one
+  piece into the bag at once. One that is sold out is no button. One that costs something else than the card says shows its
+  price. A long name goes on in the next line of its card. They come with the page as words, and the script makes buttons of
+  them: without one nothing looks as if it could be pressed.
+- **What a tap on a card led to stands on the lower edge of its picture,** not under the sizes: so nothing on the page
+  moves, also with the longest sentence on a phone. It stays until the next tap on this card. A tap on its words opens the
+  product, as one on the picture does; only its link leads to the bag.
+- **A press for the bag is the same on a card and on the page of a product:** `use-adding.ts` sends it, and `outcome.tsx`
+  says what came of it.
 - **The frame may catch an error, a page never does** ([decision 0030](../../docs/adr/0030-lists-menu-and-bar.md)). Without
   the API `site-frame.tsx` leaves out the menu and the bar, and writes why into the log. The home page asks the same question
   and catches nothing, so it is not made anew without them. The build asks for nothing.
@@ -52,7 +61,7 @@ sample. [How it is built](../../docs/architecture/storefront-design.md).
   on Escape, and when the Tab key leaves it. It also marks the page that is open.
 - **The page is kept, so what it says of a size can be old:** for a minute, and then until somebody has opened it once more. In
   that time a buyer can choose a size whose last piece is gone, or still sees one as sold out that is back. The page promises
-  nothing. The bag asks the API again. The same holds for the label of a card.
+  nothing. The bag asks the API again. The same holds for the label and the sizes of a card.
 - A picture is an `Image` of Next.js with the start of its address as `src`, as the API gives it. `src/lib/picture-address.ts`
   adds the width: 400, 800, 1200 or 1600. The four files are always there, and Next.js makes none.
 - **What search engines are told, the page shows as well.** A new fact in `src/components/search-facts.tsx` needs its place on
@@ -69,8 +78,8 @@ sample. [How it is built](../../docs/architecture/storefront-design.md).
   somebody comes back to its tab or its window, and when there is a connection again. One that fails leaves what was known
   on the page, and the page of the bag says that it can be old.
 - **After an error, or no answer, the bag is read before anything is said or sent again.** When the bag does not answer
-  either, the buyer hears that another try does not add the piece twice (`added`). On the page of a product that holds
-  for the next press for this size, also when the bag was seen in between.
+  either, the buyer hears that another try does not add the piece twice (`added`). On a card and on the page of a
+  product that holds for the next press for this size, also when the bag was seen in between.
 - **In the bag a press is another try only while the buyer cannot see what became of the one before.** So a "−" without an
   answer does not take out two (`asked`), and a "+" or "−" counts as a new wish once a look has shown the line. What counts is
   what was seen at the press, not when its turn comes.
@@ -81,9 +90,31 @@ sample. [How it is built](../../docs/architecture/storefront-design.md).
 - **A change goes on when its page is left** (`keepalive`): its answer can bring the cookie of a first bag.
 - **The number of pieces is chosen in the bag,** not on the page of a product: `S11-sizes` takes every label there for a
   size.
-- **The bag says why nobody can buy yet.** Where the API names a reason (`noCheckout`), it says that one. Elsewhere it
-  says that the checkout is still being built, and has no button to it. Plan 03, slice 11, puts the button there and takes
-  away the text `Bag.notYet`.
+- **The bag leads to the checkout only where that can open.** Where the API names a reason (`noCheckout`), the bag says that
+  one. The checkout holds all pieces or none, so with a line that cannot be bought the bag says to take that one out first.
+- **At the checkout only the button orders.** It says that one has to pay, and Enter in a field does nothing. After any answer it
+  is the same button with the same key, so no press makes a second order (`buy` in `src/lib/checkout.ts`). A purchase waits 20
+  seconds. Without an answer the page says that it does not know, and that one can press again. While it waits, no field can
+  be changed: a correction would not go with the order.
+- **A press without an answer is remembered in its tab** (`isInDoubt`), until an answer brings the number, the empty bag has
+  shown it, or a refusal shows that the same bag is still there, so that nobody bought it. Until then a bag that is full
+  again names the last order too, and a key that the API does not know any more leads to "we do not know", not to "nothing
+  was ordered". The empty bag never takes no answer for "no order": it says that it could not check, with "Try again".
+- **Nothing is bought that the buyer has not seen.** When the API says `changed`, the page opens the checkout again, shows what is
+  so now, says what is different and waits for another press. The keyboard leaves the button meanwhile.
+- **What is wrong is said at its field, in our words.** The page checks nothing by itself: it sends what was typed, and the API
+  names all that is wrong at once. The numbers in `MOST` stand only in the sentence.
+- **The checkout asks for what the country needs, and not more:** phone and postcode only where `addressNeeds` names them.
+- **What was typed lives in the memory of its tab** (`src/lib/typed.ts`): it outlives a reload, a look at the bag and another
+  language. It goes with the order and half an hour after the last key, in the fields too, on whatever page of the shop the
+  tab stands (`useTypedEnds`). What a closed tab does is in [who may do what](../../docs/architecture/auth-flows.md), part 5.
+- **The pieces are held until a time that the page names once,** without a clock that runs. After it one can still order as
+  long as they are free, so nothing happens on the page when it is over. When it is the turn of others, the page says for how many
+  minutes, by the clock of the answer: the one of a phone can be wrong.
+- **After the purchase the page shows the number, and nothing keeps it.** Loaded again, the checkout finds an empty bag and leads
+  to it, and the empty bag names the last order, for one day.
+- **No page of another address shows one of ours in a frame** (`src/proxy.ts`). It holds for all of them: inside a frame a click
+  leads from the bag to the checkout without a new answer.
 - **Each country has its own bag.** The page of the bag asks for the other two as well, and leads to one that is not
   empty. So whoever changed the country reads there that nothing is lost.
 - What is not built yet is plain text: nothing looks clickable and does nothing.
@@ -91,7 +122,7 @@ sample. [How it is built](../../docs/architecture/storefront-design.md).
 
 ## Check
 
-`pnpm --filter @ziwishop/storefront run test`, after the build of all three apps: `pnpm run build`. Three tests need
+`pnpm --filter @ziwishop/storefront run test`, after the build of all three apps: `pnpm run build`. Some tests need
 Chrome or Edge ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.md)).
 
 ## What can fail
@@ -114,6 +145,8 @@ Chrome or Edge ([decision 0031](../../docs/adr/0031-a-real-browser-in-the-tests.
   `http`. Then the browser throws the cookie away ([the bag](../api/src/modules/bag/README.md)).
 - **Nobody can buy in Tunisia, and the bag says that the cost of delivery is not set**: staff have not saved it yet, or the
   database is new. Settings in the admin takes it.
+- **The checkout says that it is the turn of others**: its 15 minutes are over, and the API opens it again two minutes later. In a
+  test, `checkout_ends` of the bag is the time that counts.
 - **A page shows braces such as `{count}`**: the text got no value for that argument.
 - **The shop front does not start, and the log says "Bad environment"**: `SHOP_URL` is no address
   ([settings](../../docs/reference/env.md)).

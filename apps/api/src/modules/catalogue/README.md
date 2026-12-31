@@ -9,8 +9,8 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 
 - `./catalogue.module.ts`: the module, for `imports`.
 - `./catalogue.service.ts`: `addProduct`, `show`, `addSizes` and `holdVariants` need the caller's transaction, `newProduct`,
-  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` make one. `shopList`, `newList`, `shopProduct`,
-  `shopAddresses`, `newTotal`, `newPages`, `variantWith`, `variantsFor`, `adminList`, `adminProduct` and `sizeList` read.
+  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` make one. `newTotal`, `newPages`, `variantWith`, `variantsFor`,
+  `variantForStaff`, `adminList`, `adminProduct`, `sizeList`, `shopList`, `newList`, `shopProduct` and `shopAddresses` read.
 - `GET /api/admin/facts`: the fibres and the countries that staff choose from. They stand in the code, not in the database.
 - `./shop-categories.service.ts`: `menu`, the first two levels of the tree. `./shop-category.ts` has the form of an entry.
 - `./low-stock.service.ts`: `list` gives one page of what is low. `./shop-picture.ts` has the form of a picture in the shop.
@@ -84,13 +84,12 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
   with `not-valid`, and a place that is not there with `unknown`.
 - **Every save of a category first locks their table,** and reads the tree after that. Two moves can each be right and make a
   circle together, and no version shows it. Meanwhile everybody can read, and put a product into a category.
-- A category has a version, as a product has. It also goes up when a new order gives the category another place.
+- A category has a version, which also goes up when a new order gives it another place. No route deletes one or a collection.
 - The order is saved for the whole tree at once: every category with its version. It counts within each level, and moves none
   to another one. When anything in the tree has changed meanwhile, it is refused at `/categories` with `changed`. One that is
   new or was moved comes last.
 - The address of a category is made once, from the names in the main language from the top down to it, each cut after at most
   30 letters: `women-dresses`. It follows no new name and no new place.
-- No route deletes a category or a collection.
 - A save of a product names every category it is in, and takes it out of the others. One that is not there is refused at its
   own field, such as `/categories/1`, with `unknown`, and a forgotten list with `missing` when the product is in one.
 - Only the categories into which staff put a product are written down. The shop finds it under those above them too:
@@ -107,8 +106,8 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 - **The shop gets the pictures of the colour that is asked for,** in the order of staff, each with the size it was sent in,
   the start of its address (`/api/shop/pictures/<id>`, then `/400.webp` and so on) and a text: `shop-picture.ts`. Where staff
   wrote no text in this language, it says the names of the product and the colour in it: "Merino crew-neck – Navy". A text in
-  another language never stands in for it, because those names are nearly always there. A list brings only the first picture
-  of the first colour that the country sells. It comes with the products, without a question of its own.
+  another language never stands in for it, because those names are nearly always there. A list brings of the first colour
+  that the country sells one picture and the sizes, each with a price if it is not the card's. No card costs a question.
 - **Only `picture-store.ts` touches the folder of the pictures.** Each has a folder in it, named by its id, with its four
   files and the one that was sent, which no address gives away. No file is written twice: a changed picture is a new one.
 - First the files, then the row. Taking away goes the other way round. So no row is ever without its files. When the program
@@ -145,11 +144,12 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
   `unknown`, and a save without the field with `missing` when the product names one: it was forgotten.
 - **`sizeGuideInShop` is the one place that says what the shop shows of a guide:** the sizes in which a buyer in this country
   can have the product, in any colour. A size, a measure or a guide without a number is left out.
-- A price is asked from `pricing` and the pieces from `stock`, never read from their tables.
+- Prices, the delivery and the rule for a return are asked from `pricing`, the pieces from `stock`, never read from a table.
+- **"From" is the lowest price among the sizes that can be bought:** `priceOf` alone says so, for a page and for a card.
 - A variant gets its stock line, with 0 pieces, in the save that adds it: `writeVariants` in the service, for the form and for
   the command. No other save touches the stock. `adminProduct` shows the pieces beside the colours, the shop never does.
-- **The shop learns only whether a size is sold out.** `shopProduct` asks `stock` once, for all sizes of the page. A sold-out
-  size, and a colour in which all of them are, stay in the shop with their prices: `isInShop` does not look at the pieces.
+- **The shop hears only whether a size is sold out, and whether few are left** (`forShop` of `stock`). A sold-out size, and
+  a colour in which all of them are, stay in the shop with their prices: `isInShop` does not look at the pieces.
 - For the cut of a list `pricing` gives a part of the question, `variantsWithPrice`: the variants that have a price in this
   currency today. So each page of a country is full, although other products have no price there.
 - **A list of the shop asks the database five questions,** however long it is: how many there are, the ids of one page, these

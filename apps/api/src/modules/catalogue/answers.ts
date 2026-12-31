@@ -3,6 +3,8 @@ import { PAGE_SIZE } from '../../check-values.js'
 import { COUNTRIES, type Country } from '../../countries.js'
 import { CURRENCIES, type Currency } from '../../currencies.js'
 import { LANGUAGES, type Language } from '../../languages.js'
+import { CHECKOUT_BLOCKS, type CheckoutBlock } from '../../problem-details.js'
+import { CountryDelivery, CountryReturn } from '../pricing/country-rule.js'
 import { Money } from '../pricing/money.js'
 import { StockLine } from '../stock/answers.js'
 import { AdminFacts, Model, ShopFacts, ShopModel } from './facts-answers.js'
@@ -72,10 +74,17 @@ export class ColourLink {
 }
 
 export class PricedColour extends ColourLink {
-  @ApiProperty({ type: Money, description: 'The lowest price among the variants of this colour.' })
+  @ApiProperty({
+    type: Money,
+    description:
+      'The lowest price among the sizes of this colour that can be bought now. When all are sold out, among all of them.',
+  })
   lowestPrice!: Money
 
-  @ApiProperty({ type: Boolean, description: 'False: the variants differ in price, so a page writes "from".' })
+  @ApiProperty({
+    type: Boolean,
+    description: 'False: the sizes differ in price, the sold-out ones too, so a page writes "from".',
+  })
   samePrice!: boolean
 }
 
@@ -95,6 +104,14 @@ export class ShopVariant {
 
   @ApiProperty({ type: Boolean, description: 'True: nobody can buy it now. How many pieces there are is not said.' })
   soldOut!: boolean
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'True: it can be bought, but fewer pieces are free than the low level that staff set. Never together with `soldOut`. ' +
+      'Neither number is said.',
+  })
+  fewLeft!: boolean
 }
 
 export class ShopColour extends PricedColour {
@@ -142,11 +159,55 @@ export class ShopProduct {
   })
   sizeGuide!: ShopSizeGuide | null
 
+  @ApiProperty({
+    type: CountryDelivery,
+    nullable: true,
+    description:
+      'What a delivery costs in this country. Null: nobody has said it yet, so a page says nothing about it.',
+  })
+  delivery!: CountryDelivery | null
+
+  @ApiProperty({
+    type: CountryReturn,
+    nullable: true,
+    description: 'What holds for a return in this country. Null: as with `delivery`.',
+  })
+  returnRule!: CountryReturn | null
+
+  @ApiProperty({
+    enum: CHECKOUT_BLOCKS,
+    enumName: 'CheckoutBlock',
+    isArray: true,
+    description:
+      'Why nobody can buy in this country yet, as a bag of it says too. Empty: one can. Only then do the facts for search ' +
+      'engines name a price and "in stock".',
+  })
+  noCheckout!: CheckoutBlock[]
+
   @ApiProperty({ ...language, description: 'The language whose text must always be there.' })
   mainLanguage!: Language
 
   @ApiProperty(inMainLanguage)
   inMainLanguage!: string[]
+}
+
+/** A size as a card offers it: what a bag needs, and no more. */
+export class CardSize {
+  @ApiProperty({ type: String, example: 'M', description: 'The name of the size in the language asked for.' })
+  size!: string
+
+  @ApiProperty({ type: String, example: 'CREW-NAVY-M', description: 'The code that goes into a bag.' })
+  code!: string
+
+  @ApiProperty({
+    type: Money,
+    nullable: true,
+    description: 'Null: it costs the lowest price of its colour, which the card shows.',
+  })
+  price!: Money | null
+
+  @ApiProperty({ type: Boolean, description: 'True: no piece is free, so nobody can buy it now.' })
+  soldOut!: boolean
 }
 
 export class ShopListedProduct {
@@ -167,6 +228,12 @@ export class ShopListedProduct {
 
   @ApiProperty({ type: [PricedColour] })
   colours!: PricedColour[]
+
+  @ApiProperty({
+    type: [CardSize],
+    description: 'Those of the first colour above, the one in the picture, from the smallest to the largest.',
+  })
+  sizes!: CardSize[]
 }
 
 export class ShopProductList extends List {

@@ -44,7 +44,7 @@ everyone can use it, and a failure can be recovered from.
 ## Slices
 
 1. Staff accounts, roles, the second code, the history of changes. The admin goes online only after this slice.
-2. The server: free memory and disk first, then containers, nginx, the way from a `v` tag to the server, and back to the tag before. Who brings the updates of the server itself, and when. The first tag there already holds slice 1. Home of the admin gets another way to ask whether the API runs, because nginx does not pass the health routes on. nginx limits how often one visitor may ask, because the shop keeps a page for each unknown address too (decision 0027). After each release, the nine home pages are opened once (decision 0030).
+2. The server: free memory and disk first, then containers, nginx, the way from a `v` tag to the server, and back to the tag before. Who brings the updates of the server itself, and when. The first tag there already holds slice 1. Home of the admin gets another way to ask whether the API runs, because nginx does not pass the health routes on. nginx limits how often one visitor may ask, because the shop keeps a page for each unknown address too (decision 0027). The route that follows an order gets a limit of its own ([ticket 012](../../tickets/backlog/012-before-buyers-come.md)). After each release, the nine home pages are opened once (decision 0030).
 3. Backups, and the restore.
 4. The legal pages of each country, the withdrawal link, the contact page (A8), and who makes a garment. The file with the facts of the business gets the responsible person in the EU.
 5. Consent for cookies.

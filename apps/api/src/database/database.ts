@@ -20,6 +20,14 @@ interface Limits {
 }
 /** The admin gives a save up after five seconds. By then it has to know that nothing was saved. */
 const A_FORM: Limits = { waits: 4_000, takes: 4_500 }
+/**
+ * For the list of work. Nobody waits for it, but somebody can wait for what it holds, and a form does so for 4 seconds. So it
+ * lets go long before that, and does the rest the next time.
+ */
+export const IN_THE_BACKGROUND: Limits = { waits: 1_000, takes: 4_500 }
+
+/** So long somebody may hold a row while they do something outside the database. */
+const HOLDS = 5 * 60_000
 
 /** Ten connections. Whoever finds all of them taken waits so long for one. */
 const connectTo = (url: string, connectionTimeoutMillis: number) =>
@@ -127,6 +135,24 @@ export class Database implements OnApplicationShutdown {
       }
     }
     throw new Refusal([{ field, code: 'changed' }])
+  }
+
+  /**
+   * For work outside the database that only one may do at a time, such as sending an e-mail. `take` takes a row and says what is
+   * so, and whoever comes for the same row waits until `work` is done. It holds one connection of the questions for so long, so
+   * only the list of work may do this, one after the other. `work` writes with `save()`: then what it wrote is kept at once.
+   */
+  async holding<Found>(
+    take: (tx: Transaction) => Promise<Found>,
+    work: (found: Found) => Promise<void>,
+  ): Promise<void> {
+    await this.client.transaction(
+      async (tx) => {
+        await setLimits(tx, { lock_timeout: HOLDS })
+        await work(await take(tx))
+      },
+      { timeout: HOLDS },
+    )
   }
 
   // Not `onModuleDestroy`: that one runs while the last requests are still being answered.

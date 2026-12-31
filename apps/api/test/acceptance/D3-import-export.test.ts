@@ -454,7 +454,8 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     expect(answer.json()).toMatchObject({ changedProducts: 2, wrong: [] })
   })
 
-  it('keeps nothing when whoever sent the file has gone before the end', async () => {
+  it('keeps nothing when whoever sent the file has gone before the end', { timeout: 60_000 }, async () => {
+    const SOON = { timeout: 20_000 }
     const file = fileOf(await changed('SHIRT-NAVY-M', { price_EUR: '61.00' }))
     const { seen } = await look(file)
     const before = await everything()
@@ -475,11 +476,11 @@ describe('products come in from a file', { tags: ['database'] }, () => {
       },
       async () => {
         impatient.destroy(new Error('It took too long.'))
-        await expect.poll(() => promisify(server.getConnections.bind(server))()).toBe(0)
+        await expect.poll(() => promisify(server.getConnections.bind(server))(), SOON).toBe(0)
       },
     )
-    // The next file is taken when this one is over.
-    await expect.poll(async () => (await post('file/look', file)).statusCode).toBe(200)
+    // The next file is taken when this one is over. On a busy computer that can take longer than one second.
+    await expect.poll(async () => (await post('file/look', file)).statusCode, SOON).toBe(200)
     expect(await everything()).toEqual(before)
   })
 

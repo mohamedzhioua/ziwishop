@@ -15,22 +15,22 @@ It does:
   ([decision 0001](../adr/0001-own-code-one-core.md)). The fronts show and ask.
 - **It alone opens the database.** No front ever does.
 - **It believes no browser.** It works out each price, each stock number and each right itself.
-- **It does the work that nobody waits for,** such as sending an e-mail, from step 3 on.
+- **It does the work that nobody waits for,** such as freeing what somebody left in a checkout.
 
 It does not:
 
 - **It makes no pages.** It answers with facts, and the fronts make pages from them.
-- **It writes no sentence for buyers,** but in an e-mail (step 3). An error carries codes, and each front has the words.
+- **It writes no sentence for buyers,** but in an e-mail. An error carries codes, and each front has the words.
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
-**Today** it has fifty **routes**. A route is one thing to ask for. Two are about the API: `GET /api/health/live` that it
-runs, and its version, `GET /api/health/ready` that the database answers. Seven are for the shop: the products, the new ones,
-one, one category, one collection, the frame, all addresses for search engines. Six are for the bag: a look, more pieces, a
-number, its checkout, its purchase, the last order. Nine are for products: a list, one, a new one, a save, "show", "hide", a file
-with all, a look at a changed one, its save. Four are for categories: the tree, a new one, a save of one or of the order;
-four for collections. Three are for size guides: the list, a new one, a save; three for the stock: a change, the low levels,
-the history. Two are for sizes, two for the bar, two for country rules, four for pictures. One lists what is low, one has fibres.
+**Today** it has fifty-seven **routes**. A route is one thing to ask for. Two are about the API: `/api/health/live` (it runs,
+its version) and `/api/health/ready` (the database answers). Seven are for the shop: the products, the new ones, one, one
+category, one collection, the frame, all addresses. Seven are for bag and order: a look, more pieces, a number, checkout,
+purchase, the last one, one by number. Six for orders: a list, one, four acts. Nine for products: a list, one, a new one, a
+save, "show", "hide", a file with all, a look at a changed one, its save. Four for categories, four for collections: all, a
+new one, a save of one or of the order. Three are for size guides: all, a new one, a save; three for stock: a change, low
+levels, history. Two each are for sizes, the bar and country rules, four for pictures, one for low stock, one for fibres.
 
 ## 2. Modules: what each owns and may use
 
@@ -71,7 +71,7 @@ The ten come from decision 0001, the owners and the arrows from [decision 0025](
 - **`pricing` and `stock` know a variant only by its id.** They never look into the catalogue.
 - **A setting belongs to the module that uses it.** The cost of delivery and the days and the fee of a return are in
   `pricing`: `order` copies them, and it may not ask `returns` ([0034](../adr/0034-from-the-bag-to-the-order.md)).
-- **No module at all:** the settings, the form of an error, the cookie of a bag, the sending of e-mails. All share them.
+- **No module at all:** the settings, the form of an error, the cookie of a bag, the list of work, the sending of e-mails.
 - **Without a home yet:** the reports of the admin. Nobody has said what they show (question Q17).
 
 A check that works today holds the borders: a module may import only what another one lists in its `README.md`, and never in
@@ -160,7 +160,7 @@ writes it from its own code, and the client of both fronts is generated from it
 A **transaction** is a group of changes that the database makes together or not at all.
 
 - **A purchase is one transaction.** The order with its lines and its payment is written, it takes over the pieces that were
-  promised when its checkout began, and its e-mail goes onto the list of work (step 3). All of it happens, or nothing.
+  promised when its checkout began, and its e-mail goes onto the list of work. All of it happens, or nothing.
 - **It goes across modules.** `payment` begins, `order` writes the order and asks `stock` to hand over the pieces.
   The service that begins the work opens the transaction and hands it on: every service method that writes, or that must read
   inside it, takes the open transaction as its last argument and gives it to its own repository, and so does the small interface
@@ -170,7 +170,7 @@ A **transaction** is a group of changes that the database makes together or not 
 - **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who
   want five pieces get five ([orders and stock](order-and-stock.md)).
 - **Two saves that meet:** one that the database refuses is done again by `save()` in `database.ts`, at most three times (0029).
-  One that waits 4 seconds, or takes 4.5 in all, is given up (503). Saves have ten connections, and the shop ten others.
+  One that waits 4 seconds, or takes 4.5 in all, is given up (503). Saves have ten connections, the shop ten, the jobs three.
 - **What has one version, such as a product, raises it first.** That takes the row: a second save waits, then finds an old
   number. What a rule reads is read after that. "Show" (it only compares the number) and "hide" leave it as it is.
 - **A rule about a whole list** is covered by no version. Every save of the sizes asks for PostgreSQL's strictest level,
@@ -178,9 +178,9 @@ A **transaction** is a group of changes that the database makes together or not 
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([0011](../adr/0011-background-work.md), [0035](../adr/0035-the-list-of-work.md)). It
-runs inside the program of the API, behind one small interface, so that it can move out later. Its jobs: send the e-mail of
-an order and free the pieces of a checkout that somebody left (step 3), ask about payments that hang and compare our list
-with the one of the payment company once a day (step 4), send the e-mail that a parcel is on its way (step 5).
+runs inside the API, behind one small interface (`work-list.ts`). `known-jobs.ts` names its jobs. Today: free what somebody left in
+a checkout, forget old bags and browsers by night, send the e-mail of an order. Later: ask about payments that hang,
+compare our list with that of the payment company once a day (step 4), send the e-mail about a parcel (step 5).
 
 ## 7. Not known yet, and what is built meanwhile
 

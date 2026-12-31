@@ -8,8 +8,10 @@ export interface RunningApi {
   fill(product: 'first' | 'second', word: string): Promise<void>
   /** Gives a colour one more picture, of one plain colour, and gives back its id. Without a size it is 800 by 1000 pixels. */
   addPicture(colourId: string, width?: number, height?: number): Promise<string>
-  /** Runs one statement in its database, for a state that no command and no page of the admin makes. */
-  run(statement: string): Promise<void>
+  /** Runs one statement in its database, and gives back its rows: for a state that no command and no page of the admin makes. */
+  run(statement: string): Promise<Record<string, unknown>[]>
+  /** All that it has printed since it was started. */
+  said(): string
   stop(): Promise<void>
   start(): Promise<void>
   /** Stops the API, drops its database and removes its pictures. */

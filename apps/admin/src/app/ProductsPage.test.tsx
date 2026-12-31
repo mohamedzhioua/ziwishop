@@ -87,7 +87,7 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
       ]
       return Response.json(list)
     })
-    openList('/orders')
+    openList('/reports')
     fireEvent.click(await screen.findByRole('link', { name: t('Menu.products') }))
 
     const format = createFormatter({ locale: language })

@@ -45,6 +45,24 @@ import type {
   AdminLowStockListData,
   AdminLowStockListErrors,
   AdminLowStockListResponses,
+  AdminOrdersCancelData,
+  AdminOrdersCancelErrors,
+  AdminOrdersCancelResponses,
+  AdminOrdersConfirmData,
+  AdminOrdersConfirmErrors,
+  AdminOrdersConfirmResponses,
+  AdminOrdersListData,
+  AdminOrdersListErrors,
+  AdminOrdersListResponses,
+  AdminOrdersOneData,
+  AdminOrdersOneErrors,
+  AdminOrdersOneResponses,
+  AdminPaymentsReceivedData,
+  AdminPaymentsReceivedErrors,
+  AdminPaymentsReceivedResponses,
+  AdminPaymentsTakenBackData,
+  AdminPaymentsTakenBackErrors,
+  AdminPaymentsTakenBackResponses,
   AdminPicturesAddData,
   AdminPicturesAddErrors,
   AdminPicturesAddResponses,
@@ -132,6 +150,9 @@ import type {
   ShopCollectionsOneData,
   ShopCollectionsOneErrors,
   ShopCollectionsOneResponses,
+  ShopFollowedOrderOneData,
+  ShopFollowedOrderOneErrors,
+  ShopFollowedOrderOneResponses,
   ShopFrameOneData,
   ShopFrameOneErrors,
   ShopFrameOneResponses,
@@ -592,6 +613,30 @@ export const shopFrameOne = <ThrowOnError extends boolean = false>(
     ...options,
   })
 
+export const adminPaymentsReceived = <ThrowOnError extends boolean = false>(
+  options: Options<AdminPaymentsReceivedData, ThrowOnError>,
+): RequestResult<AdminPaymentsReceivedResponses, AdminPaymentsReceivedErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminPaymentsReceivedResponses, AdminPaymentsReceivedErrors, ThrowOnError>({
+    url: '/api/admin/orders/money-received',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminPaymentsTakenBack = <ThrowOnError extends boolean = false>(
+  options: Options<AdminPaymentsTakenBackData, ThrowOnError>,
+): RequestResult<AdminPaymentsTakenBackResponses, AdminPaymentsTakenBackErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminPaymentsTakenBackResponses, AdminPaymentsTakenBackErrors, ThrowOnError>({
+    url: '/api/admin/orders/money-taken-back',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
 export const shopOrdersBuy = <ThrowOnError extends boolean = false>(
   options: Options<ShopOrdersBuyData, ThrowOnError>,
 ): RequestResult<ShopOrdersBuyResponses, ShopOrdersBuyErrors, ThrowOnError> =>
@@ -654,6 +699,58 @@ export const adminStockHistory = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError>({
     url: '/api/admin/stock/{variantId}/history',
     ...options,
+  })
+
+export const adminOrdersList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminOrdersListData, ThrowOnError>,
+): RequestResult<AdminOrdersListResponses, AdminOrdersListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminOrdersListResponses, AdminOrdersListErrors, ThrowOnError>({
+    url: '/api/admin/orders',
+    ...options,
+  })
+
+export const adminOrdersOne = <ThrowOnError extends boolean = false>(
+  options: Options<AdminOrdersOneData, ThrowOnError>,
+): RequestResult<AdminOrdersOneResponses, AdminOrdersOneErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminOrdersOneResponses, AdminOrdersOneErrors, ThrowOnError>({
+    url: '/api/admin/orders/{id}',
+    ...options,
+  })
+
+export const adminOrdersConfirm = <ThrowOnError extends boolean = false>(
+  options: Options<AdminOrdersConfirmData, ThrowOnError>,
+): RequestResult<AdminOrdersConfirmResponses, AdminOrdersConfirmErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminOrdersConfirmResponses, AdminOrdersConfirmErrors, ThrowOnError>({
+    url: '/api/admin/orders/confirm',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminOrdersCancel = <ThrowOnError extends boolean = false>(
+  options: Options<AdminOrdersCancelData, ThrowOnError>,
+): RequestResult<AdminOrdersCancelResponses, AdminOrdersCancelErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminOrdersCancelResponses, AdminOrdersCancelErrors, ThrowOnError>({
+    url: '/api/admin/orders/cancel',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const shopFollowedOrderOne = <ThrowOnError extends boolean = false>(
+  options: Options<ShopFollowedOrderOneData, ThrowOnError>,
+): RequestResult<ShopFollowedOrderOneResponses, ShopFollowedOrderOneErrors, ThrowOnError> =>
+  (options.client ?? client).post<ShopFollowedOrderOneResponses, ShopFollowedOrderOneErrors, ThrowOnError>({
+    url: '/api/shop/orders/follow',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   })
 
 export const shopLastOrderOne = <ThrowOnError extends boolean = false>(

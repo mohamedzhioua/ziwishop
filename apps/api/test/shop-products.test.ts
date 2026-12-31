@@ -55,14 +55,17 @@ describe('the products of the shop', { tags: ['database'] }, () => {
         lowestPrice: eur(5900),
         samePrice: false,
         variants: [
-          { size: 'S', code: 'CREW-NAVY-S', price: eur(6400), soldOut: true },
-          { size: 'L', code: 'CREW-NAVY-L', price: eur(5900), soldOut: true },
+          { size: 'S', code: 'CREW-NAVY-S', price: eur(6400), soldOut: true, fewLeft: false },
+          { size: 'L', code: 'CREW-NAVY-L', price: eur(5900), soldOut: true, fewLeft: false },
         ],
         model: null,
       },
       facts: { fit: null, fabric: [], lining: [], care: null, origin: null },
       otherColours: [{ address: 'merino-crew-neck-sand', name: 'Sand' }],
       sizeGuide: null,
+      delivery: null,
+      returnRule: null,
+      noCheckout: ['no-delivery', 'no-way-to-pay'],
       mainLanguage: 'en',
       inMainLanguage: [],
     })
@@ -107,6 +110,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
           label: 'sold-out',
           picture: { path: aPath, width: 800, height: 1000, text: 'Kaftan قفطان – Navy' },
           colours: [{ address: 'kaftan-قفطان-navy', name: 'Navy', lowestPrice: eur(5900), samePrice: true }],
+          sizes: [{ size: 'M', code: 'KAFTAN-NAVY-M', price: null, soldOut: true }],
         },
         {
           name: 'Pull en mérinos',
@@ -115,6 +119,10 @@ describe('the products of the shop', { tags: ['database'] }, () => {
           colours: [
             { address: 'merino-crew-neck-navy', name: 'Marine', lowestPrice: eur(5900), samePrice: false },
             { address: 'merino-crew-neck-sand', name: 'Sand', lowestPrice: eur(5500), samePrice: true },
+          ],
+          sizes: [
+            { size: 'S', code: 'CREW-NAVY-S', price: eur(6400), soldOut: true },
+            { size: 'L', code: 'CREW-NAVY-L', price: null, soldOut: true },
           ],
         },
       ],

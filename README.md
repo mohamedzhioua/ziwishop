@@ -12,8 +12,8 @@ direction of one person. The requests, plans, decisions and proofs are files in 
 made.
 
 > [!WARNING]
-> Not finished. Nobody can buy yet and there is no sign-in, so do not put it on the internet: whoever reaches the admin can
-> change products and prices.
+> Not finished, and not online. In Tunisia one can buy, on your own machine and with made-up people. There is no sign-in, so do
+> not put it on the internet: whoever reaches the admin can change products and prices.
 
 | English, prices in pounds                                                                                                                                    | Arabic, prices in dinars                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -49,6 +49,9 @@ What already works:
 - **Arabic, French and English everywhere,** in the shop and in the admin. Arabic turns the whole page around.
 - **A menu that staff make.** It comes from the categories, and an entry stands there only when it leads to something that is
   sold in that country.
+- **Buying without an account,** in Tunisia, with cash on delivery. The checkout holds the pieces for 15 minutes, and a button
+  that is pressed twice makes one order. Staff see the orders as a list; the page of one order is not
+  built yet.
 - **All products as a file.** Staff change it in a spreadsheet and bring it back. First they see what it would change, then
   all of it is saved or nothing.
 
@@ -127,14 +130,14 @@ pnpm --filter @ziwishop/admin run dev
 Look at <http://localhost:3000/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin. The page shows a plain
 colour where the pictures above show a photograph: add your own in the admin.
 
-`pnpm verify` is the one check. Without the database it leaves out the database tests and says so; with it, three tests
+`pnpm verify` is the one check. Without the database it leaves out the database tests and says so; with it, some tests
 also need Chrome or Edge. `docker compose stop` stops the database and keeps what is in it.
 
 ## The parts
 
 | Part                                                 | What it is                                        | Built with                             |
 | ---------------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
-| [apps/api](apps/api/README.md)                       | The rules: products, prices, stock; later orders  | NestJS on Fastify, Prisma, PostgreSQL  |
+| [apps/api](apps/api/README.md)                       | The rules: products, prices, stock, orders        | NestJS on Fastify, Prisma, PostgreSQL  |
 | [apps/storefront](apps/storefront/README.md)         | The shop buyers see                               | Next.js, Tailwind CSS                  |
 | [apps/admin](apps/admin/README.md)                   | Where staff run the shop                          | Vite, React, TanStack Router and Query |
 | [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |

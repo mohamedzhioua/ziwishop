@@ -36,7 +36,7 @@ and a language.
 | `…/sitemap.xml`             | All pages of one country in one language                                                      | on each visit, never kept                          | today |
 | any other                   | "Not found", in the language of the address, or in all three when it has none                 | on each visit                                      | today |
 | `/api/shop/…`               | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx      | on each visit                                      | today |
-| `…/bag`                     | What one buyer has chosen. The checkout comes with step 3                                     | on each visit, its content in the browser          | today |
+| `…/bag`, `…/checkout`       | What one buyer has chosen, and where they order it: the number stands there afterwards        | on each visit, its content in the browser          | today |
 | "Sale"                      | The products with a sale price                                                                | plan 06 says how                                   | 6     |
 
 **A colour has its own address,** the same in every country and language, so a buyer can send exactly what they see. It is
@@ -69,9 +69,9 @@ moves when the page is drawn. [Content](../../apps/api/src/modules/content/READM
 
 **The page of a list** (`src/components/product-list.tsx` has the cards, `page-links.tsx` the way to the other pages) shows
 24 products. `/1`, `/0`, `/02` and a page after the last one are "not found". The nine links in the footer lead to the first
-page: a list can have fewer pages in another country. The card of a product is one link, to its first colour, with the first
-picture of that colour. It says how many colours this country sells when there is more than one, and has one label or none:
-"Sold out", or else "New". The API says which. It stands on the picture, and a screen reader says it after the name.
+page: a list can have fewer pages in another country. A card is one link, to the first colour of a product, with its first
+picture. It counts the colours when there are more, and has one label or none: "Sold out", or else "New". The API says which,
+and a screen reader says it after the name. Beside the link stand the sizes of that colour: one tap puts one into the bag.
 
 **New** is what was first shown in the last 30 days, the newest first. No part of its address changes, so Next.js would make
 the page at the build, where no API answers. The optional page number behind it prevents that
@@ -166,7 +166,7 @@ from there to the routes of staff.
   again comes from the server.
 - **A cache in front of the shop, if there ever is one, must pass "/" on.** Next.js allows it to keep that page, and then
   nobody would read the cookie.
-- **Money that is paid never comes from a kept page:** the browser [asks for the bag](../../apps/storefront/README.md).
+- **Money that is paid never comes from a kept page:** the browser [asks for bag and checkout](../../apps/storefront/README.md).
 
 ## 5. When something is missing
 

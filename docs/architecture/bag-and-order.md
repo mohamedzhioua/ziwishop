@@ -4,12 +4,13 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has part 1, without the e-mail, and all of part 2. One can pay in cash, in Tunisia, once staff have said
-what that country asks for a delivery and a return. The shop shows the bag. No page has a checkout yet, and nobody changes an
-order. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
-[Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+**Today** the API has part 1, all of part 2, and what part 3 marks with step 3; the shop has part 1. One can pay in cash, in
+Tunisia, once staff have said what that country asks for a delivery and a return, and whoever knows its number and e-mail
+address can read an order. No page of the shop follows an order yet. The admin shows [the orders](admin-orders.md): the
+list, and each one. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
+**step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
-## 1. The way of a purchase (step 3)
+## 1. The way of a purchase (today)
 
 | What the buyer does     | What the API does                                                                                                 |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -18,7 +19,7 @@ order. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), *
 | Opens the checkout      | Promises all pieces, or names the lines that it cannot. Gives out the key, the mark and the end                   |
 | Presses "Order and pay" | Writes the order, in one transaction (below)                                                                      |
 | Presses it twice        | Finds the order of this key, and gives the same number                                                            |
-| Loses the answer        | Presses again with the same key. After a reload the page asks for the number of the last order, for one day       |
+| Loses the answer        | Finds the order of this key when pressed again. After a reload the bag asks for the last number, for one day      |
 
 **The key** is the id of the bag. A bag is bought once. The key counts only together with the cookie of that bag, and the
 order keeps the fingerprint of that cookie. So a key alone tells nobody a number.
@@ -26,7 +27,7 @@ order keeps the fingerprint of that cookie. So a key alone tells nobody a number
 **The same key with another contact or address** makes no second order and changes nothing in the first. The answer is
 `/problems/already-ordered` with its number, so that nobody thinks that the second address counts. After a reload the page has
 no key any more. Then the cookie alone finds one thing: the number of the last order in this country, for one day. 30 days
-after the order its fingerprint is emptied, so that nothing ties the orders of one browser together (step 3, slice 6).
+after the order its fingerprint is emptied, so that nothing ties the orders of one browser together.
 
 **The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total,
 and the days and the fee of a return. The checkout answers all of these, so a page can show them. The purchase sends the
@@ -54,7 +55,7 @@ All of it is asked on one connection, that of the save. A look for the order bef
 **A buyer who comes too late** gets 409, never a 500: the fields say whether a piece is gone, or whether something has
 changed.
 
-## 2. What an order keeps (step 3)
+## 2. What an order keeps (today)
 
 - **The language of the purchase.** The e-mails and the page of the order use it.
 - **Names of product, colour and size in two languages:** that of the purchase, for the buyer, and the main one, for staff.
@@ -74,7 +75,7 @@ the small line do not matter when somebody types it.
 that amount `a` with a rate of `r` percent, tax is `a × r / (100 + r)`, rounded to a whole coin, half a coin up. The
 delivery is worked out in the same way.
 
-## 3. The states of an order (step 3)
+## 3. The states of an order (today)
 
 An order has two states that never move each other (need R6), a third one from step 5 on, and two moments: when it was
 confirmed by phone, and when it was cancelled. "-" means: stays as it is.
@@ -85,23 +86,32 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
 | Staff confirm it by phone      | It needs a call, has had none, and is not cancelled | -                  | -              | -          | 3    |
 | The money came, in cash        | Payment is waiting, and it is not cancelled         | paid               | -              | -          | 3    |
 | "The money came" was a mistake | It was paid in cash                                 | waiting            | -              | -          | 3    |
-| Staff cancel it                | Not sent, not paid, not cancelled                   | -                  | -              | free       | 3    |
+| Staff cancel it                | Not sent, paid or cancelled, and the reason is true | -                  | -              | free       | 3    |
 | The company says "paid"        | The message is genuine and new                      | paid               | -              | -          | 4    |
 | Money goes back                | Not more than was paid                              | refunded (in part) | -              | -          | 4    |
 | A parcel leaves                | Confirmed or paid, and not cancelled                | -                  | sent (in part) | gone       | 5    |
 | It arrives                     | It was sent                                         | -                  | delivered      | -          | 5    |
 | Nobody accepts it              | It was sent                                         | -                  | came back      | -          | 5    |
 
-- **Each is one statement with its condition,** and writes one line of the order's history in the same transaction. That the
-  e-mail went out (`mail-sent`), or was given up (`mail-given-up`), is a line there too, and changes no state. When two
-  people press at once, the second changes nothing and is told `changed`.
+- **Each takes the order first, and then reads what it rests on.** So when two people press at once, the second waits, reads
+  what the first one wrote, changes nothing and is told what is so now, such as `is-cancelled`. The change and its line in
+  the order's history are one transaction. That the e-mail went out (`mail-sent`), or was given up (`mail-given-up`), is a
+  line there too, and changes no state: [how it is sent](../../apps/api/src/mail/README.md).
+- **One place has the rules,** `whyNot` in the module `order`. The act asks it, and so do the list and the page of an order.
+  They offer exactly what can be done now, and the page also the one that comes next: the call, then the money. In step 5 the
+  parcel comes between them.
+- **Many at once:** each order has a transaction of its own, and 100 is the most. The answer names those that were refused,
+  each with its reason. The others are done. When something fails that nobody expected, the answer names none, and those
+  before it stay done: the page then says that it is not certain which were changed, and reads the list again.
 - **What staff read is worked out,** and not kept. "To confirm": it needs a call and had none. "To send": it is confirmed or
-  paid, and not sent. Neither holds a cancelled one. The tabs of the list come from this.
+  paid, and not sent. Neither holds a cancelled one. The tabs of the list come from this. An order that is paid before
+  anybody has called stands on both.
 - **"The money came"** and its way back are in `payment`, which tells `order`. Both leave a line in the history. So a slip
   of the finger holds no piece for ever: staff take it back, and then they can cancel.
 - **A cancelled order stays,** with its number and its reason: nobody confirmed it (`not-confirmed`), the buyer asked
   (`buyer-asked`), a piece is missing (`no-piece`), or `other`. It is a closed list, because a typed text could say something
-  about a person. One that is really paid can be cancelled from step 4 on, when money can go back.
+  about a person. Once somebody has confirmed it, `not-confirmed` is refused with `is-confirmed`. One that is really paid can
+  be cancelled from step 4 on, when money can go back.
 - **Nobody confirms a cash order?** Staff cancel it (owner decision 0007). No clock does that: the list says how long each
   one waits, the oldest first, and its pieces stay promised until then.
 

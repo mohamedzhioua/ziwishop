@@ -27,6 +27,30 @@ export class CountryRule {
   returnFee!: Money
 }
 
+/** What a delivery costs in a country, for a buyer who has nothing in the bag yet. */
+export class CountryDelivery {
+  @ApiProperty({ type: Money, description: 'What the delivery of an order costs. 0: every delivery is free.' })
+  cost!: Money
+
+  @ApiProperty({
+    type: Money,
+    nullable: true,
+    description:
+      'From this amount on it costs nothing. It counts what the pieces of an order cost together. Null: there is no such ' +
+      'amount, because every delivery is free, or none ever is.',
+  })
+  freeFrom!: Money | null
+}
+
+/** What a country says about a piece that comes back. */
+export class CountryReturn {
+  @ApiProperty({ type: 'integer', example: 30, description: 'So many days a buyer has to send something back.' })
+  days!: number
+
+  @ApiProperty({ type: Money, description: 'What a return costs the buyer. 0: nothing.' })
+  fee!: Money
+}
+
 export class CountrySettings {
   @ApiProperty({ enum: names, enumName: 'Country' })
   country!: Country
@@ -77,6 +101,12 @@ export class AllCountrySettings {
 /** What the delivery of pieces for so much costs. The one place that says from where on it costs nothing. */
 export const deliveryOf = ({ delivery, freeFrom }: CountryRule, amount: number): Money =>
   freeFrom !== null && amount >= freeFrom.amount ? { ...delivery, amount: 0 } : delivery
+
+/** The delivery as a page says it before anything is in a bag. An amount to reach stands there only when it changes the cost. */
+export function deliveryToShow(rule: CountryRule): CountryDelivery {
+  const cost = deliveryOf(rule, 0)
+  return { cost, freeFrom: cost.amount === 0 ? null : rule.freeFrom }
+}
 
 /** Why nobody can buy in this country. Empty: one can. The one place that says so. */
 export const blocksOf = (country: Country, rule: CountryRule | null): CheckoutBlock[] => [

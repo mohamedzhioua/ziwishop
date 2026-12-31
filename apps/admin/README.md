@@ -5,7 +5,7 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it has twenty-three pages, in Arabic, French and English. Products lists every product with its variants, and downloads
+Today it has twenty-four pages, in Arabic, French and English. Products lists every product with its variants, and downloads
 all of them as a file. From there staff come to five more: a product, where they write its name and its description in the
 three languages, tick its categories and its collections, add, name and sort its colours, give each colour its pictures, its
 model and its sizes with a code and a price in each currency, choose its size guide, write its fit, fabric, care and origin,
@@ -15,9 +15,12 @@ they add, rename and sort the sizes that all products share, and give one a name
 the bar on top, where they write a text for each country in each language; the tree of the categories, where they sort it;
 one category, where they name and move it; the list of the collections, where they sort them; one collection, with its names
 and its address; the list of the size guides; one guide, where they name it and its measures and type the numbers; and a new
-one of each. Settings says for each country whether one can buy there, and takes what a delivery and a return cost. Home
-shows whether the API runs. The other four say which step builds them, and Content which one builds the rest of it.
-[How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
+one of each. Settings says for each country whether one can buy there, and takes what a delivery and a return cost. Orders
+lists every order in tabs, says how long each one waits for its call, and confirms, cancels or marks several as paid. From
+there staff come to one order: what comes next, who bought what and where it goes, all costs, and its history. Home shows
+whether the API runs. The other three say which step builds them, and Content which one builds the rest of it.
+[How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page, and
+[orders in the admin](../../docs/architecture/admin-orders.md) what only orders have.
 
 | Path                                                          | Job                                                                                                              |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -53,6 +56,18 @@ shows whether the API runs. The other four say which step builds them, and Conte
 | `src/app/LowLevels.tsx`                                       | The low level of each size, a form of its own under the stock                                                    |
 | `src/app/Pieces.tsx`                                          | The pieces of a size with how many of them are promised, on the page of a product and in the list of low stock   |
 | `src/app/StockHistory.tsx`                                    | The window with everything that happened to one size                                                             |
+| `src/app/OrdersPage.tsx`, `src/app/ordersQuery.ts`            | The list of orders with its tabs and its search, and what it asks and sends                                      |
+| `src/app/OrdersTable.tsx`                                     | The orders of one page, each with a box to choose it                                                             |
+| `src/app/OrdersBar.tsx`                                       | What can be done to those chosen                                                                                 |
+| `src/app/OrderPage.tsx`, `src/app/orderQuery.ts`              | One order, and what this page asks                                                                               |
+| `src/app/OrderActs.tsx`                                       | Where an order stands, what comes next, and what else can be done                                                |
+| `src/app/OrderCustomer.tsx`                                   | Who bought, with a phone number that can be pressed, and where the parcel goes                                   |
+| `src/app/OrderBought.tsx`                                     | What was bought, every cost, and the rule for a return                                                           |
+| `src/app/OrderHistory.tsx`                                    | What happened to an order, the newest first                                                                      |
+| `src/app/useOrdersAct.ts`, `src/app/ActAnswer.tsx`            | An act on one order or several, for the list and the page; what became of it                                     |
+| `src/app/CancelQuestion.tsx`                                  | The question before orders are cancelled, with its reason                                                        |
+| `src/app/OrderStand.tsx`                                      | What an order waits for and for how long, in the list and on its page                                            |
+| `src/app/Moment.tsx`                                          | A day with its time                                                                                              |
 | `src/app/SettingsPage.tsx`, `src/app/settingsQuery.ts`        | What each country asks for a delivery and a return, and what this page asks and saves                            |
 | `src/app/CostField.tsx`                                       | An amount that a country asks, which may be 0                                                                    |
 | `src/app/ValueField.tsx`                                      | A field for a price, a number of pieces or a code, with its hint and its reason                                  |
@@ -80,11 +95,12 @@ shows whether the API runs. The other four say which step builds them, and Conte
 | `src/app/SaveBar.tsx`                                         | The end of every form: how the save went, and the buttons                                                        |
 | `src/app/LeaveQuestion.tsx`                                   | The question of every form before typed work is lost                                                             |
 | `src/lib/api.ts`                                              | The one connection to the API                                                                                    |
-| `src/lib/wrongFields.ts`                                      | Which values the API refused, and why                                                                            |
+| `src/lib/wrongFields.ts`                                      | Which values the API refused, and why; whether it has nothing with the id in the address                         |
 | `src/lib/price.ts`                                            | The one place that turns a price into text, and reads the one that staff type                                    |
 | `src/lib/centimetres.ts`                                      | The same for a measure: whole millimetres, shown and typed as centimetres                                        |
 | `src/lib/pieces.ts`                                           | The same for a number of pieces                                                                                  |
 | `src/lib/wholeNumber.ts`                                      | Reads a whole number that staff type                                                                             |
+| `src/lib/phone.ts`                                            | What a phone calls when somebody presses the number of a buyer                                                   |
 | `src/routes/`                                                 | One file per page                                                                                                |
 | `src/routeTree.gen.ts`                                        | Written by the router's plugin. Never edited by hand                                                             |
 
@@ -121,9 +137,9 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
-The seven files `src/app/*.database.test.tsx` start the built API, each on a database of its own in the PostgreSQL of
-`compose.yaml`. Build the API first, and start the database (`docker compose up --detach --wait`). Without a database they do
-not run and say so.
+The seven files `src/app/*.database.test.tsx`, and `D7-order-list` and `D8-order-page` in `src/acceptance/`, start the built
+API, each on a database of its own in the PostgreSQL of `compose.yaml`. Build the API first, and start the database
+(`docker compose up --detach --wait`). Without a database they do not run and say so.
 
 ## What can fail
 
@@ -137,6 +153,9 @@ not run and say so.
   still have saved. Saving again is safe: when the first try did arrive, the second one is refused. Only a new product,
   category, collection or size guide would then be there twice, so look in the list first. Pieces that came in or were
   damaged would be written twice as well: look in the history of the size first.
+- **The list of orders says "It is not certain which of the chosen orders were changed"**, or the page of one that it is not
+  certain whether this was done: the same. The list and the page are read again, so look there. Pressing once more is safe:
+  what was done already is refused, with its reason.
 - **A hidden product still opens in the shop**: a page that was kept shows it until a minute is over and somebody has opened
   that page once more, and a browser that had it for up to five minutes longer
   ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).

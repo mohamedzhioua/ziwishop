@@ -59,7 +59,9 @@ while its checkout is open.
   checkout: what ran out is promised anew, if it is free.
 - A variant is named by its code, because the shop knows no other name for it. The lines stand in the order in which they
   were put in.
-- `changed_at` is the last change. The job that deletes a bag 30 days later comes with plan 03, slice 6.
+- `changed_at` is the last change. **30 days later the job of the night deletes the bag** (`deleteOld`), and frees what it has
+  promised. The browser has lost its cookie by then. Each bag goes in a transaction of its own, and one that somebody changes at
+  that moment stays.
 
 ### The checkout
 

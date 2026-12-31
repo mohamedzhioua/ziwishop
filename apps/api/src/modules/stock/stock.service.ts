@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
-import { Database, type Transaction } from '../../database/database.js'
+import { Database, IN_THE_BACKGROUND, type Transaction } from '../../database/database.js'
+import { eachInTurn } from '../../each-in-turn.js'
 import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
 import type { StockHistory, StockLine, StockReason } from './answers.js'
 import { StockRepository, type NotSet } from './stock.repository.js'
@@ -9,6 +10,9 @@ interface Sent {
   variantId: string
   pieces: number
 }
+
+/** So many stock lines the job takes in one transaction. */
+const AT_ONCE = 50
 
 @Injectable()
 export class StockService {
@@ -28,10 +32,18 @@ export class StockService {
     return variantIds.flatMap((id) => lines.get(id) ?? [])
   }
 
-  /** Those of these variants of which a piece is free: a buyer can have it now. The others are sold out. */
-  async canBeBought(variantIds: string[]): Promise<Set<string>> {
-    const lines = await this.stock.lines(variantIds)
-    return new Set(lines.filter(({ pieces, promised }) => pieces > promised).map(({ variantId }) => variantId))
+  /**
+   * What the shop says of these variants. `canBeBought`: a piece is free, so a buyer can have it now. The others are sold
+   * out. `fewLeft`: some are free, but fewer than the low level. How many is not said, but the bag refuses more than are free: so
+   * whoever tries can find out, up to 10.
+   */
+  async forShop(variantIds: string[]): Promise<{ canBeBought: Set<string>; fewLeft: Set<string> }> {
+    const lines = (await this.stock.lines(variantIds)).map((line) => ({ ...line, free: line.pieces - line.promised }))
+    const idsOf = (some: typeof lines) => new Set(some.map(({ variantId }) => variantId))
+    return {
+      canBeBought: idsOf(lines.filter(({ free }) => free > 0)),
+      fewLeft: idsOf(lines.filter(({ free, lowLevel }) => free > 0 && free < lowLevel)),
+    }
   }
 
   /** So many new pieces of each of these variants came in, inside the transaction of the caller. */
@@ -166,14 +178,24 @@ export class StockService {
 
   /**
    * The job: every promise whose time is over at `moment` is free again. One that an order has taken over meanwhile stays. The
-   * caller gives the moment, as with the end of a promise: so one clock judges both, and never that of the database.
+   * caller gives the moment, as with the end of a promise: so one clock judges both, and never that of the database. It takes
+   * some lines after the others, each time in a transaction of its own, so that a buyer who wants one of them never waits long.
+   * Lines that cannot be freed stay as they are, and those behind them are freed all the same.
    */
   async freeWhatRanOut(moment: Date): Promise<void> {
-    await this.database.save('', async (tx) => {
-      const variantIds = await this.stock.ranOut(moment, tx)
-      await this.stock.hold(variantIds, tx)
-      await this.stock.giveUpWhatRanOut(variantIds, moment, tx)
-    })
+    await eachInTurn(
+      (behind) => this.stock.ranOut(moment, behind, AT_ONCE),
+      (variantIds) =>
+        this.database.save(
+          '',
+          async (tx) => {
+            await this.stock.hold(variantIds, tx)
+            await this.stock.giveUpWhatRanOut(variantIds, moment, tx)
+          },
+          'ReadCommitted',
+          IN_THE_BACKGROUND,
+        ),
+    )
   }
 
   /**

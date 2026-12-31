@@ -19,11 +19,11 @@ flowchart LR
   buyer([Buyers])
   staff([Shop staff])
   ziwi["ZIWI<br/>shop front and admin"]
-  mail["E-mail service<br/>step 3"]
+  mail["E-mail service"]
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
-  buyer -->|look today, buy from step 3 on| ziwi
-  staff -->|look after products and stock today, orders from step 3 on| ziwi
+  buyer -->|look and buy in Tunisia today, elsewhere from step 4 on| ziwi
+  staff -->|look after products, stock and orders| ziwi
   ziwi -.->|sends messages| mail
   ziwi <-.->|asks for money, hears that it came| pay
   staff -.->|hand over parcels| courier
@@ -67,21 +67,22 @@ flowchart LR
 
 - **The shop front asks the API** while it makes a page: for what the page shows, and for the menu and the bar. Only the
   pictures and words of its home page are still a sample. [How the shop front is built](storefront-design.md).
-- **The browser of a buyer asks the API itself** for pictures and for the bag, and soon for the checkout (step 3). It asks
+- **The browser of a buyer asks the API itself** for pictures, for the bag and for its checkout. It asks
   at the address of the shop, and nginx or the shop front passes that on. The bag belongs to one person, so it is never
   kept with a page.
 - **The admin asks the API** from the browser of staff: for the products with their stock, the sizes, the size guides,
   the categories, the collections and the bar, which it also saves there, and on Home whether it runs.
   [How the admin is built](admin-design.md).
-- **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
+- **Only the API talks to PostgreSQL,** to the e-mail service, once `MAIL_URL` names one, and to the payment company (step
+  4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
   the API.
 
 **Inside the API** there will be ten modules, one for each subject, such as `pricing` or `stock`.
 [The page on the API](backend-design.md) says what each one owns and may use.
 
-**Work that nobody waits for,** such as sending an e-mail, starts with step 3. It runs inside the program of the API until it
-gets in the way there ([decision 0011](../adr/0011-background-work.md)).
+**Work that nobody waits for,** such as freeing what somebody left in a checkout, runs inside the program of the API until
+it gets in the way there ([decision 0011](../adr/0011-background-work.md)).
 
 **What holds the parts together.** The API writes down what it promises in one file, the contract: `apps/api/openapi.json`.
 The contract client is generated from it, and both fronts use it.
