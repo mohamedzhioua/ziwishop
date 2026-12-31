@@ -41,6 +41,7 @@ of plain text, and anybody can type the address of a stranger. And:
 (`forTheLog` in `problem-details.ts`). When one can repeat what somebody typed, only its kind may go there.
 
 **With slice 11** (the checkout in the shop): no page of another address shows it in a frame (`frame-ancestors 'none'`).
+Built with it, for every page of the shop: inside a frame a click leads from the bag to the checkout without a new answer.
 
 **With slice 12** (follow an order): wrong tries are counted by the cleaned number, so that `k7mp3xq9` and `K7MP-3XQ9` share one
 count. nginx limits this route by itself in plan 07.

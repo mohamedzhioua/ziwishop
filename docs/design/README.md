@@ -35,6 +35,15 @@ press, but one sentence under the button leads to the bag. The steps are 44 pixe
 no other products are offered there: nobody asked for them yet. The number in brackets behind the word "Bag" is that of
 ASKET.
 
+The checkout follows the one of **Les Deux**, seen on 2026-12-31 with a shirt in its bag, on a phone and on a wide screen, also
+after a press with nothing typed. One column: contact, address, delivery, payment, the pieces with the total, and a green button
+as wide as the column. Each field is a box with a thin line over the whole width, what need not be filled in says "(optional)",
+and the rule for a return stands beside the total. A refused field gets a thicker line and a sentence under it, and the keyboard
+goes to the first one. Ours differs: the label stands above the box and stays there, no red is used because of rule 2, and the
+delivery and the way to pay are plain text, because there is one of each. On a wide screen it stays one column. Left out: the
+quick ways to pay, the sign-in, the letter with news and the discount. The page after a purchase was seen at no shop, because
+that takes a real order. Ours has the title and the lists of the bag.
+
 The page of a category follows the one of **Les Deux**, seen on 2026-12-28: the way to it in small letters, the title, the
 smaller groups in one row, then the photographs from edge to edge with a hairline between them, two beside each other on a
 phone and four on a wide screen, and under each the name and the price. On a phone the row of groups is swiped. Its filters,

@@ -1,10 +1,12 @@
 'use client'
 
+import type { Bag } from '@ziwishop/api-client'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import type { Locale } from '@/i18n/routing'
 import { lookAtBag, useBag } from '@/lib/bag'
+import { lastNumber } from '@/lib/checkout'
 
 import { BagCosts } from './bag-costs'
 import { BagLine, idOfLine } from './bag-line'
@@ -58,7 +60,10 @@ export function BagView({ empty, names }: Props) {
         {failed && t('old')}
       </p>
       {bag.lines.length === 0 ? (
-        empty
+        <>
+          <LastOrder bag={bag} />
+          {empty}
+        </>
       ) : (
         <div className="grid gap-x-16 gap-y-8 px-gutter pt-4 lg:grid-cols-[3fr_2fr]">
           <ul className="border-t border-line">
@@ -71,6 +76,27 @@ export function BagView({ empty, names }: Props) {
       )}
       <OtherBags names={names} />
     </>
+  )
+}
+
+/**
+ * The number of the last order, for one day. Whoever loaded the checkout again after a purchase, or never got its answer, finds it
+ * here. It is asked for again with each look at the bag.
+ */
+function LastOrder({ bag }: { bag: Bag }) {
+  const t = useTranslations('Bag')
+  const locale = useLocale()
+  const [number, setNumber] = useState<string | null>(null)
+
+  useEffect(() => {
+    void lastNumber(locale).then((last) => last && setNumber(last))
+  }, [bag, locale])
+
+  return (
+    <p role="status" className={`max-w-[60ch] px-gutter text-lead text-pretty ${number ? 'pt-4' : ''}`}>
+      {/* The two signs keep the number in its own direction. */}
+      {number && t('lastOrder', { number: `\u2068${number}\u2069` })}
+    </p>
   )
 }
 

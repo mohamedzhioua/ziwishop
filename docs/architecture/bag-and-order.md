@@ -4,12 +4,12 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has part 1, without the e-mail, and all of part 2. One can pay in cash, in Tunisia, once staff have said
-what that country asks for a delivery and a return. The shop shows the bag. No page has a checkout yet, and nobody changes an
-order. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
+**Today** the API and the shop have part 1, without the e-mail, and the API all of part 2. One can pay in cash, in Tunisia,
+once staff have said what that country asks for a delivery and a return. Nobody changes an order. **Step 3** is built by
+[plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
 [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
-## 1. The way of a purchase (step 3)
+## 1. The way of a purchase (today)
 
 | What the buyer does     | What the API does                                                                                                 |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +54,7 @@ All of it is asked on one connection, that of the save. A look for the order bef
 **A buyer who comes too late** gets 409, never a 500: the fields say whether a piece is gone, or whether something has
 changed.
 
-## 2. What an order keeps (step 3)
+## 2. What an order keeps (today)
 
 - **The language of the purchase.** The e-mails and the page of the order use it.
 - **Names of product, colour and size in two languages:** that of the purchase, for the buyer, and the main one, for staff.

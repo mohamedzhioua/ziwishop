@@ -12,8 +12,11 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: a product, here with a size chosen and one sold out               | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-30 | [shop-product.jpg](screens/shop-product.jpg)                           |
 | Shop front: a product, right after a press on "Add to bag"                    | the same                                                   | 2026-12-30 | [shop-add-to-bag.jpg](screens/shop-add-to-bag.jpg)                     |
 | Shop front: the size guide of a product, opened                               | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-30 | [shop-size-guide.jpg](screens/shop-size-guide.jpg)                     |
-| Shop front: the bag, here with a piece of each kind that cannot be bought     | `/tn/ar/bag`, and eight like it                            | 2026-12-30 | [shop-bag.jpg](screens/shop-bag.jpg)                                   |
+| Shop front: the bag, here with a piece of each kind that cannot be bought     | `/tn/ar/bag`, and eight like it                            | 2026-12-31 | [shop-bag.jpg](screens/shop-bag.jpg)                                   |
 | Shop front: the bag when it is empty                                          | the same                                                   | 2026-12-30 | [shop-bag-empty.jpg](screens/shop-bag-empty.jpg)                       |
+| Shop front: the checkout, here with everything typed                          | `/tn/ar/checkout`, and two like it                         | 2026-12-31 | [shop-checkout.jpg](screens/shop-checkout.jpg)                         |
+| Shop front: the checkout with fields that are refused                         | the same                                                   | 2026-12-31 | [shop-checkout-refused.jpg](screens/shop-checkout-refused.jpg)         |
+| Shop front: after the purchase                                                | the same                                                   | 2026-12-31 | [shop-ordered.jpg](screens/shop-ordered.jpg)                           |
 | Shop front: further down on a product, with every fact filled in              | the same                                                   | 2026-12-30 | [shop-product-facts.jpg](screens/shop-product-facts.jpg)               |
 | Shop front: a category, here with sample photographs                          | `/gb/en/categories/<address>`, `/2` behind it, and more    | 2026-12-29 | [shop-category.jpg](screens/shop-category.jpg)                         |
 | Shop front: a collection, here with sample photographs                        | `/gb/en/collections/<address>`, `/2` behind it, and more   | 2026-12-30 | [shop-collection.jpg](screens/shop-collection.jpg)                     |
@@ -48,7 +51,8 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the settings of each country, here never free in one                   | `/settings`                                                | 2026-12-30 | [admin-settings.jpg](screens/admin-settings.jpg)                       |
 | Admin: the question before typed work is lost                                 | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                             |
 
-The button under the sizes and the page of the bag follow **Les Deux**, seen on 2026-12-30: [the look](README.md) says what
+The button under the sizes and the page of the bag follow **Les Deux**, seen on 2026-12-30, and the checkout the one of the same
+shop, seen on 2026-12-31: [the look](README.md) says what
 is taken from there and what is not.
 
 The other five pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways
@@ -67,6 +71,6 @@ to the bar on top, the categories, the collections and the size guides too, and 
 ## The pictures
 
 One sheet per screen: the three languages side by side, wide on top and phone below. In the shop each stands for a country:
-Arabic for Tunisia, French for France, English for the United Kingdom. JPEG, under 100 KB, in `screens/`. They show the shape
-of a page. They are not compared by a check. Those of the shop show the name in letters of the typeface where the drawn logo
-stands now, except the ones of a product and of the bag.
+Arabic for Tunisia, French for France, English for the United Kingdom. The checkout is in Tunisia in all three. JPEG, under
+100 KB, in `screens/`. They show the shape of a page. They are not compared by a check. Those of the shop show the name in
+letters of the typeface where the drawn logo stands now, except the ones of a product, of the bag and of the checkout.

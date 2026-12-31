@@ -5,13 +5,15 @@ import { placeOf, type Locale } from '@/i18n/routing'
 
 /**
  * The browser's own connection to the API, at the address of the shop: only so does the cookie of the bag go with it. The
- * one of the server is in `api.ts`. The API gives up a change after four seconds, so an answer that takes longer than this
- * does not come any more.
+ * one of the server is in `api.ts`. After so many milliseconds without an answer it gives up.
  */
-const client = createClient({
-  parseAs: 'json',
-  fetch: (request) => fetch(request, { signal: AbortSignal.timeout(10_000) }),
-})
+export const connection = (patience: number) =>
+  createClient({
+    parseAs: 'json',
+    fetch: (request) => fetch(request, { signal: AbortSignal.timeout(patience) }),
+  })
+/** The API gives up a change after four seconds, so an answer that takes longer than this does not come any more. */
+const client = connection(10_000)
 
 /** The most that the API takes. It alone decides (`bag.service.ts`): here they stand for the sentence that says so. */
 export const MOST = { tooManyOfOne: 10, tooMany: 30 } as const
@@ -68,7 +70,7 @@ export const useBag = () =>
 
 let last: Promise<unknown> = Promise.resolve()
 /** One question of this page after the other, so that no old answer comes after a new one. */
-function inTurn<Result>(work: () => Promise<Result>): Promise<Result> {
+export function inTurn<Result>(work: () => Promise<Result>): Promise<Result> {
   const turn = last.then(work)
   last = turn.catch(() => {})
   return turn
@@ -77,22 +79,23 @@ function inTurn<Result>(work: () => Promise<Result>): Promise<Result> {
 /**
  * One change after the other, also from the other tabs of this browser. Two first pieces at once would make two bags, and one
  * of them would be lost (README of the module `bag`). The lock for that is only there with https and on `localhost`. When it is
- * refused, or another tab keeps it for too long, nothing was sent. A look needs no lock, so no other tab can stop a page.
+ * refused, or another tab keeps it for too long, nothing was sent, and `notSent` is the answer. A look needs no lock, so no
+ * other tab can stop a page.
  */
-const changeInTurn = (work: () => Promise<Reason | null>) =>
+export const changeInTurn = <Result>(notSent: Result, work: () => Promise<Result>) =>
   inTurn(async () => {
     if (!navigator.locks) return await work()
     try {
       return await navigator.locks.request('bag', { signal: AbortSignal.timeout(10_000) }, work)
     } catch {
-      return 'failed'
+      return notSent
     }
   })
 
 /** A change goes on when its page is left meanwhile: its answer can bring the cookie of the bag. */
 const keepalive = true
 
-const queryOf = (locale: Locale) => {
+export const queryOf = (locale: Locale) => {
   const { country, language } = placeOf(locale)
   return { country, language }
 }
@@ -100,10 +103,14 @@ const queryOf = (locale: Locale) => {
 /** The bag of now. Null: no answer. */
 const ask = async (locale: Locale) => (await shopBagOne({ client, query: queryOf(locale) })).data ?? null
 
-async function look(locale: Locale) {
+/** For whoever has the turn already: any other one asks with `lookAtBag`. */
+export async function look(locale: Locale) {
   learn(await ask(locale))
   return !known.failed
 }
+
+/** The bag as this page knows it. */
+export const knownBag = () => known.bag
 
 const lineOf = (code: string) => known.bag?.lines.find((line) => line.code === code)
 /** So many pieces of this variant are in the bag, as far as this page knows. */
@@ -116,12 +123,15 @@ export const lookAtBag = (locale: Locale) => inTurn(() => look(locale))
  * Puts one more piece into the bag. Null: it is there. After one without an answer the buyer was told that another try does not
  * add it twice. That holds for the next one, whatever is known of the bag since: the page of a product does not show it.
  */
-export const addPiece = (locale: Locale, code: string) => changeInTurn(() => add(locale, code, true))
+export const addPiece = (locale: Locale, code: string) =>
+  changeInTurn<Reason | null>('failed', () => add(locale, code, true))
 
 /** One more piece of a line. Null: done, or the line is gone since the press. It never takes out what another tab put in. */
 export function oneMore(locale: Locale, code: string) {
   const isAgain = unseen(added, code) !== undefined
-  return changeInTurn(async () => (piecesOf(code) === 0 ? null : await add(locale, code, isAgain)))
+  return changeInTurn<Reason | null>('failed', async () =>
+    piecesOf(code) === 0 ? null : await add(locale, code, isAgain),
+  )
 }
 
 async function add(locale: Locale, code: string, isAgain: boolean): Promise<Reason | null> {
@@ -150,11 +160,12 @@ async function add(locale: Locale, code: string, isAgain: boolean): Promise<Reas
 /** One piece fewer of a line, but never the last one. Null: done, or the line is gone since the press. */
 export function oneFewer(locale: Locale, code: string) {
   const before = unseen(asked, code)
-  return changeInTurn(() => set(locale, code, (now) => Math.max(1, now - 1), before))
+  return changeInTurn<Reason | null>('failed', () => set(locale, code, (now) => Math.max(1, now - 1), before))
 }
 
 /** Takes a line out. Null: it is gone. */
-export const takeOut = (locale: Locale, code: string) => changeInTurn(() => set(locale, code, () => 0))
+export const takeOut = (locale: Locale, code: string) =>
+  changeInTurn<Reason | null>('failed', () => set(locale, code, () => 0))
 
 /** Gives a line another number of pieces, seen from the one that it has now. `again`: the change that this is another try of. */
 async function set(

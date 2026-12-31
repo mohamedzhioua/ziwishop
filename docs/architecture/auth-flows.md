@@ -85,4 +85,9 @@ The message of PostgreSQL goes with it only for the kinds that repeat no value, 
 `log_error_verbosity=terse`: then the log names the rule and the statement, whose values stand as `$1`. The server of plan 07
 needs the same setting.
 
+**What a buyer types at the checkout** stays in the memory of that tab (`sessionStorage`), and goes with the order, with the tab,
+or half an hour after the last key. So it outlives a reload and another language, and the next person at a shared computer does
+not find it for long. It stands in no address: only the button sends it, in the body. The page of the order shows the number
+and what was bought, and nothing of who bought it.
+
 Tests use people who do not exist, numbers that nobody has, and addresses at `example.com`.
