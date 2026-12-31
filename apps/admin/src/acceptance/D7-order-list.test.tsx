@@ -15,6 +15,7 @@ import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
+import { buy } from './buy'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -44,28 +45,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-/** Somebody that nobody is called, who buys so many pieces of a size in Tunisia. It gives back the number of the order. */
-async function buy(code: string, pieces: number, name: string) {
-  let cookie = ''
-  const ask = async (method: string, path: string, body?: object) => {
-    const answer = await fetch(`${running!.origin}/api/shop${path}?country=tn&language=ar`, {
-      method,
-      headers: { ...(body && { 'content-type': 'application/json' }), ...(cookie && { cookie }) },
-      body: body && JSON.stringify(body),
-    })
-    if (!answer.ok) throw new Error(`${path}: ${await answer.text()}`)
-    cookie = answer.headers.getSetCookie()[0]?.split(';')[0] ?? cookie
-    return (await answer.json()) as { key: string; seen: string; number: string }
-  }
-  await ask('POST', '/bag/lines', { code, pieces })
-  const { key, seen } = await ask('PUT', '/bag/checkout')
-  const { number } = await ask('POST', '/orders', {
-    ...{ key, seen, wayToPay: 'cash', name, email: 'amal@example.com', phone: '+216 00 000 000' },
-    ...{ addressLine1: '12 rue Exemple', town: 'Exempleville', addressLine2: null, postcode: null },
-  })
-  return number
-}
-
 describe(
   'the order list, from the database',
   { skip: running === null }, // no database answers
@@ -87,7 +66,7 @@ describe(
       const [variant] = data.products[0]!.colours[0]!.variants
       product = { id: data.products[0]!.id, variantId: variant!.id, code: variant!.code }
       for (const name of ['Amal Exemple', 'أمل مثال', 'Sami Exemple', 'Lina Exemple']) {
-        numbers.push(await buy(product.code, 2, name))
+        numbers.push((await buy(running!.origin, product.code, name)).number)
       }
     })
     afterAll(() => running!.close())

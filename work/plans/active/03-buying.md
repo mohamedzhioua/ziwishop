@@ -274,8 +274,8 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
     `apps/api/test/low-stock.test.ts`, `apps/api/test/save-product.test.ts`, `apps/api/test/admin-products.test.ts`,
     `apps/admin/src/app/ProductStock.test.tsx`, `apps/admin/src/app/ProductPage.database.test.tsx`,
     `apps/admin/src/app/LowLevels.test.tsx`, `apps/admin/src/app/LowStockPage.test.tsx`, `apps/admin/src/app/Form.test.tsx`
-    and `apps/storefront/test/step-2.test.mjs` (promised, 1); `apps/api/test/shop-products.test.ts` and
-    `apps/api/test/shop-categories.test.ts` (sizes in a list, 9; the first also delivery, returns and few left, 10).
+    and `apps/storefront/test/step-2.test.mjs` (promised, 1); `apps/api/test/shop-categories.test.ts` (sizes, 9),
+    `apps/api/test/shop-products.test.ts` (9, 10) and `apps/api/test/hidden-products.test.ts` (few left, 10).
   - `apps/api/test/config.test.ts`: the new defaults (2, 7). `apps/api/test/migrations.test.ts`,
     `apps/api/test/support/built-database.ts`, `apps/api/test/support/kept-database.mjs` and
     `apps/api/test/support/running-api.mjs`: the tables of pg-boss (6).
@@ -287,13 +287,13 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-24 to 27: written, corrected after plan 11 (staff cancel, Q14), then owner decisions 0007 and 0008.
 - 2026-12-30: cut into 20 slices; locks stand in part 7; the return rule in `pricing`. Owner decision 0009: home delivery first.
 - 2026-12-30, slices 1 to 3a: a count takes its line in a statement of its own. Forms get 415. A save reads with its `tx`.
-- 2026-12-30, slice 3b: green at the first idea. After two readers a purchase asks 18 times, not 24. Ticket 012 is new.
-- 2026-12-30, slice 4: without its rule a country has no checkout. Its migration kept every row of an older database.
+- 2026-12-30, slices 3b and 4: a purchase asks 18 times, not 24. Without its rule a country has no checkout.
 - 2026-12-30, slice 5: PostgreSQL logs a refused row whole. Its server needs `log_error_verbosity=terse`, also in plan 07.
 - 2026-12-30, slices 8 and 13: the bag follows Les Deux, and changes in turn. "Free from": 0 is always, null is never.
-- 2026-12-31, slices 6 and 14: the try passed. `database:migrate` runs before the API. Added: search by number.
-- 2026-12-31, slice 15: a question goes with its tab. A confirmed order is not cancelled as "nobody confirmed it".
+- 2026-12-31, slices 6, 14 and 15: `database:migrate` runs before the API. Added: search by number.
 - 2026-12-31, slice 7: tried for a day; only a wrong address is given up at once. A typed name becomes no link.
+- 2026-12-31, slices 9 and 16: one tap adds, and nothing moves. A pressed number calls by the country of the order.
+- 2026-12-31, API of 10 and 12: a follower reads the town alone. Added to the tests that change: `hidden-products`.
 
 ## Proof
 

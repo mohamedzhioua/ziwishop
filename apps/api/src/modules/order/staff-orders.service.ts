@@ -4,6 +4,7 @@ import { Database, type Transaction } from '../../database/database.js'
 import type { Language } from '../../languages.js'
 import { CatalogueService } from '../catalogue/catalogue.service.js'
 import { StockService } from '../stock/stock.service.js'
+import { costOf, costsOf, returnRuleOf } from './costs.js'
 import { cleanNumber } from './number.js'
 import { oneByOne } from './one-by-one.js'
 import { actsOf, nextOf, tabsOf, waitsOf, whyNot } from './order-state.js'
@@ -66,8 +67,7 @@ export class StaffOrdersService {
   async one(id: string, moment: Date): Promise<AdminOrder | null> {
     const order = await this.orders.one(id)
     if (order === null) return null
-    const { lines, address, history, currency, delivery, returnDays, returnFee } = order
-    const money = (amount: number) => ({ amount, currency })
+    const { lines, address, history, currency } = order
     const both = inAdmin(order, moment)
     return {
       ...both,
@@ -81,15 +81,10 @@ export class StaffOrdersService {
         colour: staffColour,
         size: staffSize,
         pieces,
-        price: money(price),
+        price: { amount: price, currency },
       })),
-      costs: {
-        pieces: money(costOf(lines)),
-        delivery: money(delivery),
-        total: money(costOf(lines) + delivery),
-      },
-      // Nobody had said it yet: a rule has at least 1 day.
-      returnRule: returnDays === 0 ? null : { days: returnDays, fee: money(returnFee) },
+      costs: costsOf(order),
+      returnRule: returnRuleOf(order),
       address,
       history,
       next: nextOf(both.acts),
@@ -154,10 +149,8 @@ export class StaffOrdersService {
 }
 
 type Row = NonNullable<Awaited<ReturnType<StaffOrdersRepository['one']>>>
-type Lines = Pick<Row['lines'][number], 'pieces' | 'price' | 'discount'>[]
 
 const piecesOf = (lines: { pieces: number }[]) => lines.reduce((sum, { pieces }) => sum + pieces, 0)
-const costOf = (lines: Lines) => lines.reduce((sum, { pieces, price, discount }) => sum + pieces * price - discount, 0)
 
 /** What the list and the page of one order both say. */
 function inAdmin(

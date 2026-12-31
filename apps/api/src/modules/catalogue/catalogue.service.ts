@@ -5,6 +5,8 @@ import { CURRENCIES } from '../../currencies.js'
 import { Database, type Transaction } from '../../database/database.js'
 import { LANGUAGES, MAIN_LANGUAGE, type Language } from '../../languages.js'
 import { Refusal, type FieldCode, type WrongField } from '../../problem-details.js'
+import { blocksOf, deliveryToShow } from '../pricing/country-rule.js'
+import { CountryRulesService } from '../pricing/country-rules.service.js'
 import type { Money } from '../pricing/money.js'
 import { PricingService } from '../pricing/pricing.service.js'
 import { StockService } from '../stock/stock.service.js'
@@ -94,6 +96,7 @@ export class CatalogueService {
     private readonly collections: CollectionsRepository,
     private readonly pictures: PicturesRepository,
     private readonly pricing: PricingService,
+    private readonly rules: CountryRulesService,
     private readonly stock: StockService,
     private readonly facts: FactsRepository,
     private readonly sizeGuides: SizeGuidesRepository,
@@ -120,7 +123,7 @@ export class CatalogueService {
       .map((product) => ({ ...product, colours: coloursInShop(product, prices) }))
       // Somebody may have hidden a product since the page was cut.
       .filter(({ colours }) => colours.length > 0)
-    const canBeBought = await this.stock.canBeBought(variantIds(shown))
+    const { canBeBought } = await this.stock.forShop(variantIds(shown))
     const { [language]: sizeNames } = await this.catalogue.sizeNamesIn([language])
     const text = new TextsIn(language)
     const products = shown.map((product, at) => {
@@ -129,7 +132,7 @@ export class CatalogueService {
       const colours = product.colours.map((colour, place) => ({
         address: colour.address,
         name: text.required(colour.texts, 'name', `${path}/colours/${place}/name`),
-        ...priceOf(colour, prices),
+        ...priceOf(colour, prices, canBeBought),
       }))
       const names = { [`${path}/name`]: name, [`${path}/colours/0/name`]: colours[0]!.name }
       const [picture] = text.pictures(product.colours[0]!.pictures.slice(0, 1), names, () => `${path}/picture/text`)
@@ -201,7 +204,8 @@ export class CatalogueService {
     const guide = product.sizeGuideId === null ? null : await this.sizeGuides.one(product.sizeGuideId)
     const sold = soldVariants(asked, prices)
     const { [language]: sizeNames } = await this.catalogue.sizeNamesIn([language])
-    const canBeBought = await this.stock.canBeBought(sold.map(({ id }) => id))
+    const { canBeBought, fewLeft } = await this.stock.forShop(sold.map(({ id }) => id))
+    const rule = await this.rules.ruleOf(country)
 
     const text = new TextsIn(language)
     const name = text.required(product.texts, 'name', '/name')
@@ -216,12 +220,13 @@ export class CatalogueService {
         address,
         name: colourName,
         pictures,
-        ...priceOf(asked, prices),
+        ...priceOf(asked, prices, canBeBought),
         variants: sold.map(({ id, sizeId, code, size }) => ({
           size: sizeNames.get(sizeId) ?? sizeName(size),
           code,
           price: prices.get(id)!,
           soldOut: !canBeBought.has(id),
+          fewLeft: fewLeft.has(id),
         })),
         model: model ? { height: model.height, size: sizeNames.get(model.sizeId) ?? model.size } : null,
       },
@@ -233,6 +238,9 @@ export class CatalogueService {
           name: text.required(colour.texts, 'name', `/otherColours/${at}/name`),
         })),
       sizeGuide: guide && sizeGuideInShop(guide, sizesOf(colours, prices, sizeNames), text),
+      delivery: rule && deliveryToShow(rule),
+      returnRule: rule && { days: rule.returnDays, fee: rule.returnFee },
+      noCheckout: blocksOf(country, rule),
       mainLanguage: MAIN_LANGUAGE,
       inMainLanguage: text.missing,
     }
@@ -889,8 +897,19 @@ const sizesOf = (colours: WholeColour[], prices: Prices, names: Map<string, stri
     ),
   )
 
-function priceOf(colour: WholeColour, prices: Prices): Pick<PricedColour, 'lowestPrice' | 'samePrice'> {
-  const all = soldVariants(colour, prices).map(({ id }) => prices.get(id)!)
-  const lowestPrice = all.reduce((lowest, price) => (price.amount < lowest.amount ? price : lowest))
-  return { lowestPrice, samePrice: all.every(({ amount }) => amount === lowestPrice.amount) }
+/**
+ * The lowest price is one that a buyer can have now: a sold-out size counts only when all are. Whether they differ is asked of all
+ * of them, because a sold-out one stays on the page with its price.
+ */
+function priceOf(
+  colour: WholeColour,
+  prices: Prices,
+  canBeBought: ReadonlySet<string>,
+): Pick<PricedColour, 'lowestPrice' | 'samePrice'> {
+  const all = soldVariants(colour, prices)
+  const free = all.filter(({ id }) => canBeBought.has(id))
+  const lowestPrice = (free.length > 0 ? free : all)
+    .map(({ id }) => prices.get(id)!)
+    .reduce((lowest, price) => (price.amount < lowest.amount ? price : lowest))
+  return { lowestPrice, samePrice: all.every(({ id }) => prices.get(id)!.amount === lowestPrice.amount) }
 }

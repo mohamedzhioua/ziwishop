@@ -1,3 +1,4 @@
+import type { FollowedState } from './followed-order.js'
 import {
   ORDER_ACTS,
   type CancelReason,
@@ -40,6 +41,15 @@ export function tabsOf({ needsCall, paymentState, confirmedAt, cancelledAt }: Or
   if (needsCall && confirmedAt === null) tabs.push('to-confirm')
   if (confirmedAt !== null || paymentState === 'paid') tabs.push('to-send')
   return tabs
+}
+
+/**
+ * How an order stands, for its buyer: one word, the first of its tabs. Every order needs a call today. From plan 04 on one that is paid
+ * online has none, and needs a word of its own while its money is not there.
+ */
+export function stateForBuyer({ needsCall, confirmedAt, cancelledAt }: OrderState): FollowedState {
+  if (cancelledAt !== null) return 'cancelled'
+  return needsCall && confirmedAt === null ? 'to-confirm' : 'to-send'
 }
 
 /** What staff can do with an order now. */

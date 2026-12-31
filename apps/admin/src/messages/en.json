@@ -435,6 +435,7 @@
       "confirm": "Next: call the customer, then confirm the order.",
       "money-received": "Next: mark the order as paid once the money is here."
     },
+    "nextNoPhone": "Next: confirm the order. There is no phone number to call.",
     "name": "Name",
     "phone": "Phone",
     "noPhone": "Not given",

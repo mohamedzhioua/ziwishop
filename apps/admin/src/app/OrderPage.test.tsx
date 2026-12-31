@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act as inReact, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { AdminOrder, OrdersActedOn, WhyNot } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -138,6 +138,23 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
   const press = (name: string) => fireEvent.click(screen.getByRole('button', { name: plain(name) }))
   const says_ = (words: string) => screen.findByText(plain(words))
   const isGone = (words: string) => expect(screen.queryByText(plain(words))).toBeNull()
+
+  /** Presses at once, which does nothing, and again when the button can be pressed. */
+  async function countsNoPressAtOnce(name: AdminOrder['acts'][number]) {
+    act.mockImplementation(() => new Promise(() => {}))
+    const sent = act.mock.calls.length
+    press(actName(name))
+    // What was sent is said one turn later. This waits in the same line behind it, so it is no matter of how fast the computer is.
+    await inReact(() => new Promise((resolve) => setTimeout(resolve)))
+    isGone(t('Orders.working'))
+
+    const button = screen.getByRole('button', { name: actName(name) })
+    await vi.waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 10_000 })
+    press(actName(name))
+    await says_(t('Orders.working'))
+    expect(act).toHaveBeenCalledTimes(sent + 1)
+    expect(act).toHaveBeenLastCalledWith(name, { orders: [fresh.id] })
+  }
 
   test('shows who bought what, where it goes, every cost and what holds for a return', async () => {
     open()
@@ -288,13 +305,42 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     expect(buttons()).toEqual([actName('money-received'), actName('cancel')])
     // The button is gone. Whoever works with the keyboard goes on from what was said.
     expect(plain(document.activeElement!.textContent)).toContain(plain(t('Orders.done.confirm', { count: 1 })))
-
-    // The second click of a slow double click comes when the next button stands there already. It is not meant for it.
-    fireEvent.click(screen.getByRole('button', { name: actName('money-received') }), { detail: 2 })
-    // An act is sent a moment after its press, so the test looks a moment later too.
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(act).toHaveBeenCalledTimes(1)
   })
+
+  test('a slow double tap does not do the next thing, whose button stands in the same place by then', async () => {
+    open()
+    await isThere()
+    act.mockImplementationOnce(() => {
+      become(confirmed)
+      return done()
+    })
+    press(actName('confirm'))
+    await says_(t('Orders.done.confirm', { count: 1 }))
+    expect(buttons()[0]).toBe(actName('money-received'))
+    await countsNoPressAtOnce('money-received')
+  })
+
+  test.each([
+    ['what comes next', confirmed, 'money-received', ['money-received', 'cancel']],
+    // It still waits for its call. The second button is another one all the same.
+    [
+      'what else can be done',
+      { acts: ['confirm', 'money-taken-back'], paymentState: 'paid' },
+      'money-taken-back',
+      ['confirm', 'money-taken-back'],
+    ],
+  ] satisfies [string, Partial<AdminOrder>, AdminOrder['acts'][number], AdminOrder['acts']][])(
+    'a press that was meant for the button before does not count when a reading changes %s',
+    async (_, rest, name, now) => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+      open()
+      await isThere()
+      become(rest)
+      vi.advanceTimersByTime(60_000)
+      await vi.waitFor(() => expect(buttons()).toEqual(now.map(actName)))
+      await countsNoPressAtOnce(name)
+    },
+  )
 
   test('says why nothing was done when somebody else was faster, and shows how the order is now', async () => {
     open()
@@ -462,11 +508,92 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     // What was there before stays on the screen.
     expect(text(t('Order.stand'))).toContain(t('Orders.is.to-confirm'))
 
+    // It is read again by itself. Nobody held the button, so the keyboard stays where it is.
     says.mockReset()
     become({ waits: 240 })
-    press(t('List.tryAgain'))
+    vi.advanceTimersByTime(60_000)
     await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(plain(t('Orders.waits.hours', { count: 4 }))))
     isGone(t('Order.notReadAgain'))
+    expect(document.activeElement).toBe(document.body)
+
+    says.mockImplementation(() => problem(500))
+    vi.advanceTimersByTime(60_000)
+    const again = await screen.findByRole('button', { name: t('List.tryAgain') })
+    says.mockReset()
+    become({ waits: 300 })
+    again.focus()
+    fireEvent.click(again)
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(plain(t('Orders.waits.hours', { count: 5 }))))
+    isGone(t('Order.notReadAgain'))
+    // The button is gone. The keyboard goes on from where it stood.
+    expect(document.activeElement!.matches('[role="status"]')).toBe(true)
+  })
+
+  test('forgets why nothing was done once the order stands differently, and not before', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const paid = {
+      ...confirmed,
+      paymentState: 'paid',
+      acts: ['money-taken-back'],
+      next: null,
+    } satisfies Partial<AdminOrder>
+    become(confirmed)
+    open()
+    await isThere()
+    // Somebody else was faster, and then the page could not be read again.
+    act.mockImplementation(() => {
+      become(paid)
+      return refused('is-paid')
+    })
+    says.mockImplementation(() => problem(500))
+    press(actName('money-received'))
+    await says_(t('Orders.why.is-paid'))
+    await says_(t('Order.notReadAgain'))
+    expect(text(t('Order.stand'))).toContain(t('Orders.payment.waiting'))
+
+    // The first reading after it shows what the reason means.
+    says.mockReset()
+    press(t('List.tryAgain'))
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(t('Orders.payment.paid')))
+    await says_(t('Orders.why.is-paid'))
+    // Nothing of its state is new.
+    become({ history: [{ moment: '2026-12-31T09:00:00.000Z', event: 'mail-sent' }, ...fresh.history] })
+    vi.advanceTimersByTime(60_000)
+    await vi.waitFor(() => expect(within(part(t('Order.history'))).getAllByRole('listitem')).toHaveLength(3))
+    await says_(t('Orders.why.is-paid'))
+
+    become(confirmed)
+    become({ paymentState: 'waiting' })
+    vi.advanceTimersByTime(60_000)
+    await vi.waitFor(() => expect(text(t('Order.stand'))).toContain(t('Orders.payment.waiting')))
+    await vi.waitFor(() => isGone(t('Orders.why.is-paid')))
+    isGone(t('Orders.done.money-received', { count: 0 }))
+  })
+
+  test('a number without its country is called in the country of the order, and in no other', async () => {
+    const phone = '07700 900123'
+    become({ country: 'gb', address: { ...fresh.address!, phone } })
+    open()
+    await isThere()
+    expect(screen.getByRole('link', { name: phone }).getAttribute('href')).toBe('tel:+447700900123')
+
+    cleanup()
+    become({ country: 'tn' })
+    open()
+    await isThere()
+    expect(screen.getByText(phone).closest('a')).toBeNull()
+  })
+
+  test('tells nobody to call where no number is kept', async () => {
+    for (const address of [{ ...fresh.address!, phone: null }, null]) {
+      become({ address })
+      open()
+      await isThere()
+      await says_(t('Order.nextNoPhone'))
+      isGone(t('Order.next.confirm'))
+      expect(buttons()[0]).toBe(actName('confirm'))
+      cleanup()
+    }
   })
 
   test('asks whoever leaves while something is being done, and goes on by itself once it is', async () => {

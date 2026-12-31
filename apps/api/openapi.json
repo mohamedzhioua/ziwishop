@@ -2288,6 +2288,38 @@
         "tags": ["AdminOrders"]
       }
     },
+    "/api/shop/orders/follow": {
+      "post": {
+        "operationId": "ShopFollowedOrder_one",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "number": { "type": "string", "minLength": 1, "maxLength": 100 },
+                  "email": { "type": "string", "minLength": 1, "maxLength": 254 }
+                },
+                "required": ["number", "email"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order with this number and the e-mail address of its purchase, for a buyer without an account. Capitals do not count in either, nor do spaces and the small line in the number. When one of them is wrong it is a 404, the same for both. After five wrong tries for a number within 15 minutes the next one is refused (429) with `/problems/too-many-tries`, also when it is right: `until` says when to try again. The browser that bought the order does not have to wait, for 30 days. Any other one waits for as long as somebody goes on trying. Put neither value into an address.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FollowedOrder" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["ShopFollowedOrder"]
+      }
+    },
     "/api/shop/orders/last": {
       "get": {
         "operationId": "ShopLastOrder_one",
@@ -2515,12 +2547,12 @@
           "address": { "type": "string", "example": "merino-crew-neck-navy" },
           "name": { "type": "string", "example": "Navy" },
           "lowestPrice": {
-            "description": "The lowest price among the variants of this colour.",
+            "description": "The lowest price among the sizes of this colour that can be bought now. When all are sold out, among all of them.",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
           },
           "samePrice": {
             "type": "boolean",
-            "description": "False: the variants differ in price, so a page writes \"from\"."
+            "description": "False: the sizes differ in price, the sold-out ones too, so a page writes \"from\"."
           }
         },
         "required": ["address", "name", "lowestPrice", "samePrice"]
@@ -2603,9 +2635,13 @@
           "soldOut": {
             "type": "boolean",
             "description": "True: nobody can buy it now. How many pieces there are is not said."
+          },
+          "fewLeft": {
+            "type": "boolean",
+            "description": "True: it can be bought, but fewer pieces are free than the low level that staff set. Never together with `soldOut`. Neither number is said."
           }
         },
-        "required": ["size", "code", "price", "soldOut"]
+        "required": ["size", "code", "price", "soldOut", "fewLeft"]
       },
       "ShopModel": {
         "type": "object",
@@ -2621,12 +2657,12 @@
           "address": { "type": "string", "example": "merino-crew-neck-navy" },
           "name": { "type": "string", "example": "Navy" },
           "lowestPrice": {
-            "description": "The lowest price among the variants of this colour.",
+            "description": "The lowest price among the sizes of this colour that can be bought now. When all are sold out, among all of them.",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
           },
           "samePrice": {
             "type": "boolean",
-            "description": "False: the variants differ in price, so a page writes \"from\"."
+            "description": "False: the sizes differ in price, the sold-out ones too, so a page writes \"from\"."
           },
           "pictures": {
             "description": "In the order of staff. There is always one.",
@@ -2714,6 +2750,37 @@
         },
         "required": ["name", "measures", "sizes"]
       },
+      "CountryDelivery": {
+        "type": "object",
+        "properties": {
+          "cost": {
+            "description": "What the delivery of an order costs. 0: every delivery is free.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          },
+          "freeFrom": {
+            "nullable": true,
+            "description": "From this amount on it costs nothing. It counts what the pieces of an order cost together. Null: there is no such amount, because every delivery is free, or none ever is.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["cost", "freeFrom"]
+      },
+      "CountryReturn": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "example": 30,
+            "description": "So many days a buyer has to send something back."
+          },
+          "fee": {
+            "description": "What a return costs the buyer. 0: nothing.",
+            "allOf": [{ "$ref": "#/components/schemas/Money" }]
+          }
+        },
+        "required": ["days", "fee"]
+      },
       "ShopProduct": {
         "type": "object",
         "properties": {
@@ -2736,6 +2803,23 @@
             "type": "object",
             "allOf": [{ "$ref": "#/components/schemas/ShopSizeGuide" }]
           },
+          "delivery": {
+            "nullable": true,
+            "description": "What a delivery costs in this country. Null: nobody has said it yet, so a page says nothing about it.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/CountryDelivery" }]
+          },
+          "returnRule": {
+            "nullable": true,
+            "description": "What holds for a return in this country. Null: as with `delivery`.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/CountryReturn" }]
+          },
+          "noCheckout": {
+            "type": "array",
+            "description": "Why nobody can buy in this country yet, as a bag of it says too. Empty: one can. Only then do the facts for search engines name a price and \"in stock\".",
+            "items": { "$ref": "#/components/schemas/CheckoutBlock" }
+          },
           "mainLanguage": {
             "description": "The language whose text must always be there.",
             "allOf": [{ "$ref": "#/components/schemas/Language" }]
@@ -2755,6 +2839,9 @@
           "facts",
           "otherColours",
           "sizeGuide",
+          "delivery",
+          "returnRule",
+          "noCheckout",
           "mainLanguage",
           "inMainLanguage"
         ]
@@ -4173,6 +4260,65 @@
           "next"
         ]
       },
+      "FollowedState": {
+        "type": "string",
+        "enum": ["to-confirm", "to-send", "cancelled"],
+        "description": "`to-confirm`: we call the buyer before anything is sent. `to-send`: it needs no call, or had it. `cancelled`: nothing is sent. It never says why."
+      },
+      "FollowedOrder": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "example": "K7MP-3XQ9",
+            "description": "The number for people, as it is kept."
+          },
+          "orderedAt": { "type": "string", "format": "date-time" },
+          "country": {
+            "type": "string",
+            "enum": ["tn", "fr", "gb"],
+            "description": "Where it was bought, and where the parcel goes. It need not be the country of the page."
+          },
+          "language": {
+            "description": "The language of the purchase, and so of the names in `lines`. It need not be that of the page.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
+          },
+          "state": {
+            "description": "`to-confirm`: we call the buyer before anything is sent. `to-send`: it needs no call, or had it. `cancelled`: nothing is sent. It never says why.",
+            "allOf": [{ "$ref": "#/components/schemas/FollowedState" }]
+          },
+          "paymentState": { "allOf": [{ "$ref": "#/components/schemas/PaymentState" }] },
+          "lines": {
+            "description": "With the names and prices of that moment, in the order of the bag.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderLine" }
+          },
+          "costs": { "$ref": "#/components/schemas/OrderCosts" },
+          "returnRule": {
+            "nullable": true,
+            "description": "What the buyer was told about a return. Null: nothing.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/OrderReturnRule" }]
+          },
+          "town": {
+            "type": "string",
+            "example": "Exempleville",
+            "description": "Where the parcel goes: the town alone. The whole address stands in the e-mail of the order."
+          }
+        },
+        "required": [
+          "number",
+          "orderedAt",
+          "country",
+          "language",
+          "state",
+          "paymentState",
+          "lines",
+          "costs",
+          "returnRule",
+          "town"
+        ]
+      },
       "LastOrder": {
         "type": "object",
         "properties": {
@@ -4200,7 +4346,7 @@
           "until": {
             "type": "string",
             "format": "date-time",
-            "description": "Only with `/problems/checkout-over`: from this moment on the checkout can be opened again."
+            "description": "With `/problems/checkout-over`: from this moment on the checkout can be opened again. With `/problems/too-many-tries`: from this moment on the same number can be tried again."
           },
           "why": {
             "type": "array",

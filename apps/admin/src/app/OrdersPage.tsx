@@ -23,16 +23,16 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
   const list = useQuery(ordersQuery(asked))
   // What is chosen belongs to one page of one tab: nobody acts on an order that they do not see.
   const here = JSON.stringify(asked)
-  const [choice, setChoice] = useState<{ at: string; ids: string[] }>({ at: here, ids: [] })
+  const [choice, setChoice] = useState<{ at: string; ids: string[]; times: number }>({ at: here, ids: [], times: 0 })
   const { data } = list
   const chosen = data?.orders.filter(({ id }) => choice.at === here && choice.ids.includes(id)) ?? []
   const { act, send, isAllDone, leaving } = useOrdersAct(({ refused }) =>
-    setChoice({ at: here, ids: refused.map(({ id }) => id) }),
+    setChoice(({ times }) => ({ at: here, ids: refused.map(({ id }) => id), times })),
   )
 
   function choose(ids: string[]) {
     if (act.isPending) return
-    setChoice({ at: here, ids })
+    setChoice(({ times }) => ({ at: here, ids, times: times + 1 }))
     // Reasons stay for whoever works through them. That all went well is old news now.
     if (isAllDone) act.reset()
   }
@@ -77,7 +77,7 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
           <OrdersTable orders={orders} chosen={chosen.map(({ id }) => id)} isBusy={act.isPending} onChoose={choose} />
         )}
       </List>
-      <OrdersBar act={act} list={list} place={here} chosen={chosen} onAct={send} />
+      <OrdersBar act={act} list={list} place={here} chosen={chosen} timesChosen={choice.times} onAct={send} />
       {leaving && <LeaveQuestion question={t('leaving')} onStay={leaving.reset} onLeave={leaving.proceed} />}
     </>
   )

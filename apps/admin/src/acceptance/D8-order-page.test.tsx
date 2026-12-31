@@ -4,7 +4,6 @@ import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import {
   adminCountriesSave,
-  adminOrdersList,
   adminOrdersOne,
   adminPaymentsReceived,
   adminProductsList,
@@ -17,6 +16,7 @@ import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
 import { priceText } from '../lib/price'
+import { buy } from './buy'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -45,29 +45,6 @@ afterEach(() => {
   localStorage.clear()
   vi.unstubAllGlobals()
 })
-
-/** Somebody that nobody is called, who buys two pieces of a size in Tunisia and reads the shop in Arabic. */
-async function buy(code: string, name: string) {
-  let cookie = ''
-  const ask = async (method: string, path: string, body?: object) => {
-    const answer = await fetch(`${running!.origin}/api/shop${path}?country=tn&language=ar`, {
-      method,
-      headers: { ...(body && { 'content-type': 'application/json' }), ...(cookie && { cookie }) },
-      body: body && JSON.stringify(body),
-    })
-    if (!answer.ok) throw new Error(`${path}: ${await answer.text()}`)
-    cookie = answer.headers.getSetCookie()[0]?.split(';')[0] ?? cookie
-    return (await answer.json()) as { key: string; seen: string; number: string }
-  }
-  await ask('POST', '/bag/lines', { code, pieces: 2 })
-  const { key, seen } = await ask('PUT', '/bag/checkout')
-  const { number } = await ask('POST', '/orders', {
-    ...{ key, seen, wayToPay: 'cash', name, email: 'amal@example.com', phone: '+216 00 000 000' },
-    ...{ addressLine1: '12 rue Exemple', town: 'Exempleville', addressLine2: null, postcode: null },
-  })
-  const { data } = await adminOrdersList({ client: api, query: { number }, throwOnError: true })
-  return { number, id: data.orders[0]!.id }
-}
 
 const orderNow = async (id: string) => (await adminOrdersOne({ client: api, path: { id }, throwOnError: true })).data
 
@@ -107,7 +84,12 @@ describe(
       stand()
         .queryAllByRole('button')
         .map(({ textContent }) => textContent)
-    const press = (name: string) => fireEvent.click(stand().getByRole('button', { name }))
+    /** For a moment after the buttons have changed, no press counts. */
+    async function press(name: string) {
+      const button = stand().getByRole('button', { name })
+      await vi.waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 20_000 })
+      fireEvent.click(button)
+    }
     const history = () =>
       within(part(t('Order.history')))
         .getAllByRole('listitem')
@@ -124,7 +106,7 @@ describe(
       )
 
     test('leads from the list to an order, confirms it, hears that a colleague was faster, and tells all of it in the history', async () => {
-      const { number, id } = await buy(code, 'أمل مثال')
+      const { number, id } = await buy(running!.origin, code, 'أمل مثال')
       // No mail server stands behind this test, so the e-mail is given up. That is a line of the history too.
       await vi.waitFor(async () => expect((await orderNow(id)).history).toHaveLength(2), {
         timeout: 60_000,
@@ -151,18 +133,18 @@ describe(
       const act = (name: keyof (typeof languages)['en']['texts']['Orders']['act']) =>
         t(`Orders.act.${name}`, { count: 1 })
       expect(buttons()).toEqual([act('confirm'), act('money-received'), act('cancel')])
-      press(act('confirm'))
+      await press(act('confirm'))
       await screen.findByText(t('Orders.done.confirm', { count: 1 }))
       expect(buttons()).toEqual([act('money-received'), act('cancel')])
 
       await adminPaymentsReceived({ client: api, body: { orders: [id] }, throwOnError: true })
-      press(act('money-received'))
+      await press(act('money-received'))
       await screen.findByText(t('Orders.why.is-paid'))
       expect(buttons()).toEqual([act('money-taken-back')])
 
-      press(act('money-taken-back'))
+      await press(act('money-taken-back'))
       await screen.findByText(t('Orders.done.money-taken-back', { count: 1 }))
-      press(act('cancel'))
+      await press(act('cancel'))
       const question = within(await screen.findByRole('alertdialog'))
       fireEvent.click(question.getByRole('radio', { name: t('Orders.reasons.buyer-asked') }))
       fireEvent.click(question.getByRole('button', { name: act('cancel') }))
@@ -177,14 +159,15 @@ describe(
     })
 
     test('an order from before addresses and rules were kept says so, and can be worked on', async () => {
-      const { number, id } = await buy(code, 'Sami Exemple')
+      const { number, id } = await buy(running!.origin, code, 'Sami Exemple')
       await running!.run(`DELETE FROM order_address WHERE order_id = '${id}'`)
       await running!.run(`UPDATE "order" SET return_days = 0 WHERE id = '${id}'`)
       open(`/orders/${id}`)
       await screen.findByRole('heading', { level: 1, name: new RegExp(number) })
       expect(part(t('Orders.customer')).textContent).toContain(t('Order.noAddress'))
       expect(part(t('Order.return')).textContent).toContain(t('Order.noRule'))
-      press(t('Orders.act.confirm'))
+      expect(stand().getByText(t('Order.nextNoPhone'))).toBeDefined()
+      await press(t('Orders.act.confirm'))
       await screen.findByText(t('Orders.done.confirm', { count: 1 }))
     })
 
