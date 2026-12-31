@@ -121,6 +121,7 @@ export class CatalogueService {
       // Somebody may have hidden a product since the page was cut.
       .filter(({ colours }) => colours.length > 0)
     const canBeBought = await this.stock.canBeBought(variantIds(shown))
+    const { [language]: sizeNames } = await this.catalogue.sizeNamesIn([language])
     const text = new TextsIn(language)
     const products = shown.map((product, at) => {
       const path = `/products/${at}`
@@ -132,7 +133,17 @@ export class CatalogueService {
       }))
       const names = { [`${path}/name`]: name, [`${path}/colours/0/name`]: colours[0]!.name }
       const [picture] = text.pictures(product.colours[0]!.pictures.slice(0, 1), names, () => `${path}/picture/text`)
-      return { name, label: labelOf(product, prices, canBeBought, moment), picture: picture!, colours }
+      const { lowestPrice } = colours[0]!
+      const sizes = soldVariants(product.colours[0]!, prices).map(({ id, sizeId, code, size }) => {
+        const price = prices.get(id)!
+        return {
+          size: sizeNames.get(sizeId) ?? sizeName(size),
+          code,
+          price: price.amount === lowestPrice.amount ? null : price,
+          soldOut: !canBeBought.has(id),
+        }
+      })
+      return { name, label: labelOf(product, prices, canBeBought, moment), picture: picture!, colours, sizes }
     })
     return { page, size, total: cut.total, products, mainLanguage: MAIN_LANGUAGE, inMainLanguage: text.missing }
   }

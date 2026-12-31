@@ -13,6 +13,9 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 - With `/problems/no-checkout` they read `why`, a closed list: `no-delivery` (staff have not said yet what this country asks
   for a delivery and a return) and `no-way-to-pay`. The bag says the same in `noCheckout`, before anybody asks for the
   checkout.
+- **What staff do with orders is no error when it is refused for some of them:** the answer is 200, and its `refused` names
+  each with `why`, a closed list in the contract, `WhyNot`. The [module `order`](../../apps/api/src/modules/order/README.md)
+  explains them.
 - `title` and `detail` are English, for a developer. A front never shows them to a buyer.
 - `type` is `about:blank` while the status says everything. An error with a meaning of its own gets its own `type`, such as
   `/problems/out-of-stock`, and a row in the second table, in the same commit.

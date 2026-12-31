@@ -3,7 +3,7 @@
 ## Purpose
 
 Owns the orders: each is a bag that was bought, with its own copy of what was bought, who bought it and where to, and the
-history of what happened to it.
+history of what happened to it. Lists them for staff, who confirm and cancel them.
 
 ## What others may use
 
@@ -12,6 +12,12 @@ history of what happened to it.
   caller. `Purchase` is what it needs for that. `UnknownKey` is the refusal of a key that this browser has not.
 - `GET /api/shop/orders/last`: the number of the last order of this browser in one country, for one day.
 - `./answers.ts`: `Order`, what a buyer reads of an order, as the contract shows it.
+- `GET /api/admin/orders`: a tab of the orders, with the counts of all tabs; also those that hold a variant, or the one with
+  a number. `GET /api/admin/orders/{id}`: one order, with what staff can do with it now.
+- `POST /api/admin/orders/confirm` and `…/cancel`: for 1 to 100 orders. `payment` has the two about money.
+- `./staff-orders.service.ts`: `moneyReceived` and `moneyTakenBack` for `payment`, in its transaction.
+- `./one-by-one.ts`: does one thing to each of several orders, each in a save of its own. `./orders-to-act-on.ts` checks the
+  body of such an act, and `./staff-answers.ts` has its answer and the states of an order.
 
 ## Rules for this part
 
@@ -53,13 +59,26 @@ history of what happened to it.
   here, because only this module writes the table; and nothing else of the order changes. After that neither the key nor the
   cookie finds the order. That is right: the cookie itself lasts 30 days.
 - It knows no way to pay. `payment` says whether the order needs a call.
-- The two states, `confirmedAt`, `cancelledAt`, `cancelReason` and the other events of the history are written by nobody yet.
-  Staff change an order from slice 14 of plan 03 on, and that slice brings no table.
+- **What staff can do with an order is said once:** `whyNot` in `order-state.ts`. An act asks it after it has taken the row
+  of the order (`FOR UPDATE`), so of two who press at once the second one reads what the first one wrote. The page of an
+  order asks it too, so it never offers what would be refused.
+- **The tabs are said twice,** in `tabsOf` for one order and in `TABS` of `staff-orders.repository.ts` for the database,
+  which counts and cuts. A test compares them. From plan 05 on both have to look at the delivery, and so does "holds pieces
+  of this variant".
+- **A cancel takes the order, then its stock lines,** and each order has a transaction of its own (`one-by-one.ts`): with
+  several orders in one, two presses could wait for each other. Of many, each waits one second at most for somebody else,
+  and all of them four: the admin gives up after five. What had no turn by then is refused with `being-saved`.
+- **The list is asked often: three questions,** the counts, the ids of the page, and what belongs to these. With 100,000
+  orders PostgreSQL reads the whole table for the counts and for the order of time: 0.15 seconds in all, on a busy laptop.
+  So there is no index.
+- The list has the name of the buyer and nothing else of the address. Everything for staff is `no-store`.
+- An order without an address is from before there were any, and 0 days for a return mean that nobody had said one: both are
+  `null` for staff.
 - The code gives every moment. None comes from the clock of the database.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run order.test purchase.test R3 R5`
+`pnpm --filter @ziwishop/api exec vitest run order purchase.test R3 R5 D6-R6 B9`
 
 ## What can fail
 
@@ -72,5 +91,8 @@ history of what happened to it.
 - **`/problems/already-ordered` (409)**: this bag was bought before, with another contact or address. `number` is that of the
   order. Whoever needs another address asks staff to cancel it, and orders anew.
 - **`unknown` at `/key`**: this browser has no such bag and no such order.
+- **An act of staff answers 200 and names an order in `refused`.** `why` says what is so now: `is-cancelled`,
+  `is-confirmed`, `is-paid`, `is-not-paid`, `needs-no-call` (the way it is paid asks for none), `unknown` (no order has this
+  id) or `being-saved` (somebody else changes it: send it again). Nothing of that order was changed.
 - **`/problems/being-saved` (503)**: a save or a file holds a variant of the bag, or the purchase waited 4 seconds. Nothing
   was kept. The same key can be sent again.

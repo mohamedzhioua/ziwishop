@@ -107,8 +107,8 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 - **The shop gets the pictures of the colour that is asked for,** in the order of staff, each with the size it was sent in,
   the start of its address (`/api/shop/pictures/<id>`, then `/400.webp` and so on) and a text: `shop-picture.ts`. Where staff
   wrote no text in this language, it says the names of the product and the colour in it: "Merino crew-neck – Navy". A text in
-  another language never stands in for it, because those names are nearly always there. A list brings only the first picture
-  of the first colour that the country sells. It comes with the products, without a question of its own.
+  another language never stands in for it, because those names are nearly always there. A list brings of the first colour
+  that the country sells one picture and the sizes, each with a price if it is not the card's. No card costs a question.
 - **Only `picture-store.ts` touches the folder of the pictures.** Each has a folder in it, named by its id, with its four
   files and the one that was sent, which no address gives away. No file is written twice: a changed picture is a new one.
 - First the files, then the row. Taking away goes the other way round. So no row is ever without its files. When the program

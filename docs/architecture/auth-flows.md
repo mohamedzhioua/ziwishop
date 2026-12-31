@@ -3,7 +3,7 @@
 This page says how the API knows who is asking, and what that person may do. Three kinds of people ask it: a buyer without an
 account, somebody who follows an order, and staff. **Step 3** marks what [plan 03](../../work/plans/active/03-buying.md)
 builds, **step 7** what plan 07 builds. **Today** the API finds a bag, its checkout and its purchase by its cookie. Nobody
-else is asked who they are, and nothing of ZIWI is online.
+else is asked who they are, **also not whoever reads or changes the orders as staff**, and nothing of ZIWI is online.
 
 ## 1. In one table
 
@@ -66,8 +66,11 @@ sequenceDiagram
 
 ## 4. Staff (step 7)
 
-- **In step 3 nothing protects the routes under `/api/admin/`.** They now show names, addresses and phone numbers. So until
-  step 7 the admin and these routes stay on one machine, and only orders that somebody made up go in.
+- **Nobody signs in until plan 07, so nothing protects the routes under `/api/admin/`.** Since plan 03 they show who bought,
+  with address and phone number, and confirm and cancel orders for anybody who asks. So until step 7 the admin and these
+  routes stay on one machine, and only orders that somebody made up go in.
+- **Of a buyer staff see no more than they need:** the list of orders has the name alone, the page of one order all of it.
+  No answer about an order is kept anywhere (`no-store`), and none of it goes into a log. The shop never gets it.
 - Plan 07 closes everything outside `/api/shop/`, except the two health routes, in one place ([decision
   0024](../adr/0024-rules-of-the-contract.md)). A new route of staff therefore begins with `/api/admin/`.
 - Every history keeps an empty place for who did it. Step 7 fills it from then on. The lines from before stay empty.
