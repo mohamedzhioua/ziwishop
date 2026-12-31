@@ -518,6 +518,17 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       expect(URL.canParse(`https://${/win.*?example/.exec(text)![0]}`)).toBe(false)
     })
 
+    it('nor of one with an unseen sign that counts as a space, so that the dot behind it looks like the end of a word', async () => {
+      const { id } = await bought({ name: 'go win\ufeff.example now', town: 'win.\ufeffexample' })
+      await send(id)
+      const { html, text } = arrived()
+      for (const read of [html, text]) {
+        const lines = (read.match(/\u2068[^\u2069]*\u2069/g) ?? []).filter((line) => line.includes('win'))
+        expect(lines).toHaveLength(2)
+        for (const line of lines) expect(line).toContain('win\u200c.\u200cexample')
+      }
+    })
+
     it('an honest name with a dot stays letter for letter as it was typed', async () => {
       const typed = { name: 'St. John A. Exemple', addressLine1: '12, rue du Dr. Exemple', town: 'St. Exemple' }
       const { id } = await bought(typed)
