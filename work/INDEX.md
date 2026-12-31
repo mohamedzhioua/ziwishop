@@ -12,6 +12,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 ## Being built
 
 - Plan [03: Buying](plans/active/03-buying.md)
+- Plan [12: Many shops in one program](plans/active/12-many-shops.md)
 
 ## Not started
 
@@ -41,7 +42,7 @@ Written by `scripts/map.mjs` from the files in this folder. Do not edit it: run 
 ## Needs
 
 - Built, with a test: S1, S3, S7, S8, S11, S12, S13, S14, S15, S21, S22, S23, D1, D2, D3, D4, D5, D16, D22, D23, R1, R2, R4.
-- In a ticket or a plan: S2, S4, S5, S6, S9, S10, S16, S17, S18, S19, S20, B1, B2, B3, B4, B5, B6, B7, B8, B9, A1, A2, A3, A4, A5, A6, A7, A8, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D17, D18, D19, D20, D21, R3, R5, R6, R7, R8.
+- In a ticket or a plan: S2, S4, S5, S6, S9, S10, S16, S17, S18, S19, S20, S24, B1, B2, B3, B4, B5, B6, B7, B8, B9, A1, A2, A3, A4, A5, A6, A7, A8, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D17, D18, D19, D20, D21, D24, D25, R3, R5, R6, R7, R8, R9.
 - On the roadmap: none.
 - Only in a decision, nothing built or planned: none.
 - Named nowhere: none.

@@ -65,6 +65,7 @@ line, which then begins with "Dropped". A new need takes the number after the hi
 | S21 | The whole shop front in Arabic, French and English, each at its own address, in every country; Arabic reads from right to left (owner decisions 0003 and 0008) | the owner | 0       |
 | S22 | Search engines get a list of the pages and the facts of each product; price and "in stock" only once orders are real (owner decision 0007)                     | the owner | 1, 2, 3 |
 | S23 | The buyer chooses the country first. Each country has its own addresses, and its prices in its currency (owner decision 0008)                                  | the owner | 2       |
+| S24 | Each shop stands at its own place under one address, with its own name, icon and list of pages (owner decision 0011)                                           | the owner | 3b      |
 
 S1 comes in two parts: New with step 2, and Sale with the sale prices of step 6.
 
@@ -128,6 +129,8 @@ Menu: Search (Ctrl+K), Home, Orders, Products, Customers, Discounts, Content, Re
 | D21 | Staff sign-in with a second code, and a history of what staff changed. **Idea**, advised for safety                 | not seen                            | 7    |
 | D22 | The admin in the same three languages, changed from its top bar (owner decision 0003)                               | the owner                           | 0    |
 | D23 | Names and texts of products, sizes, categories and pages, written once per language (owner decisions 0003 and 0008) | the owner                           | 2, 6 |
+| D24 | Staff set the name, logo, colours, texts and countries of their shop (owner decision 0011)                          | the owner                           | 3b   |
+| D25 | The owner opens a new shop (owner decision 0011)                                                                    | the owner                           | 3b   |
 
 D5 comes in two parts: stock with its history and the low level with step 2, and the promised pieces with step 3.
 
@@ -145,6 +148,7 @@ From `docs/research/03-architecture-and-build.md` (parts C2 and C4) and the old 
 - R6. Payment state, delivery state and return state are three separate things.
 - R7. An order is paid when the payment company's checked message says so, never because a page was opened.
 - R8. Every action can be done with the keyboard, and text stays readable (EU accessibility duty).
+- R9. Many shops share one program and one database. None of them ever sees what belongs to another (owner decision 0011).
 
 R2 comes in two parts as well: the history with step 2, and the promised pieces with step 3.
 
