@@ -205,19 +205,19 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
   test('says of a return that it is free, and in the right form for how many days', async () => {
     const forms: Record<Language, [number, string][]> = {
       en: [
-        [1, 'The customer has 1 day to return a piece.'],
-        [14, 'The customer has 14 days to return a piece.'],
+        [1, 'The customer has 1 day from the day the parcel arrives to return a piece.'],
+        [14, 'The customer has 14 days from the day the parcel arrives to return a piece.'],
       ],
       fr: [
-        [1, 'Le client a 1 jour pour retourner un article.'],
-        [14, 'Le client a 14 jours pour retourner un article.'],
+        [1, 'Le client a 1 jour après la réception du colis pour retourner un article.'],
+        [14, 'Le client a 14 jours après la réception du colis pour retourner un article.'],
       ],
       ar: [
-        [1, 'يمكن للعميل إرجاع القطع خلال يوم واحد.'],
-        [2, 'يمكن للعميل إرجاع القطع خلال يومين.'],
-        [10, 'يمكن للعميل إرجاع القطع خلال 10 أيام.'],
-        [14, 'يمكن للعميل إرجاع القطع خلال 14 يومًا.'],
-        [100, 'يمكن للعميل إرجاع القطع خلال 100 يوم.'],
+        [1, 'يمكن للعميل إرجاع القطع خلال يوم واحد من يوم استلام الطرد.'],
+        [2, 'يمكن للعميل إرجاع القطع خلال يومين من يوم استلام الطرد.'],
+        [10, 'يمكن للعميل إرجاع القطع خلال 10 أيام من يوم استلام الطرد.'],
+        [14, 'يمكن للعميل إرجاع القطع خلال 14 يومًا من يوم استلام الطرد.'],
+        [100, 'يمكن للعميل إرجاع القطع خلال 100 يوم من يوم استلام الطرد.'],
       ],
     }
     for (const [days, words] of forms[language]) {

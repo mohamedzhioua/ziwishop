@@ -4,13 +4,13 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has part 1, all of part 2, and what part 3 marks with step 3. One can pay in cash, in Tunisia, once staff
-have said what that country asks for a delivery and a return, and whoever knows its number and e-mail address can read an
-order. The shop shows the bag, and the admin [the orders](admin-orders.md): the list, and each one. No page has a checkout
-yet, or follows an order. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
+**Today** the API has part 1, all of part 2, and what part 3 marks with step 3; the shop has part 1. One can pay in cash, in
+Tunisia, once staff have said what that country asks for a delivery and a return, and whoever knows its number and e-mail
+address can read an order. No page of the shop follows an order yet. The admin shows [the orders](admin-orders.md): the
+list, and each one. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
 **step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
-## 1. The way of a purchase (step 3)
+## 1. The way of a purchase (today)
 
 | What the buyer does     | What the API does                                                                                                 |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -19,7 +19,7 @@ yet, or follows an order. **Step 3** is built by [plan 03](../../work/plans/acti
 | Opens the checkout      | Promises all pieces, or names the lines that it cannot. Gives out the key, the mark and the end                   |
 | Presses "Order and pay" | Writes the order, in one transaction (below)                                                                      |
 | Presses it twice        | Finds the order of this key, and gives the same number                                                            |
-| Loses the answer        | Presses again with the same key. After a reload the page asks for the number of the last order, for one day       |
+| Loses the answer        | Finds the order of this key when pressed again. After a reload the bag asks for the last number, for one day      |
 
 **The key** is the id of the bag. A bag is bought once. The key counts only together with the cookie of that bag, and the
 order keeps the fingerprint of that cookie. So a key alone tells nobody a number.
@@ -55,7 +55,7 @@ All of it is asked on one connection, that of the save. A look for the order bef
 **A buyer who comes too late** gets 409, never a 500: the fields say whether a piece is gone, or whether something has
 changed.
 
-## 2. What an order keeps (step 3)
+## 2. What an order keeps (today)
 
 - **The language of the purchase.** The e-mails and the page of the order use it.
 - **Names of product, colour and size in two languages:** that of the purchase, for the buyer, and the main one, for staff.

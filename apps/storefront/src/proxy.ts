@@ -17,8 +17,18 @@ function isCutOff(pathname: string) {
   }
 }
 
-/** Leads every address to its page. It begins with a country and one of its languages; only "/" has neither. */
+/**
+ * No page of another address may show one of ours in a frame: it could lay something over the button that orders. That holds for
+ * every page and not for the checkout alone, because a click inside a frame leads there without a new answer.
+ */
 export default function proxy(request: NextRequest) {
+  const answer = lead(request)
+  answer.headers.set('Content-Security-Policy', "frame-ancestors 'none'")
+  return answer
+}
+
+/** Leads every address to its page. It begins with a country and one of its languages; only "/" has neither. */
+function lead(request: NextRequest) {
   const address = request.nextUrl.clone()
   // What the browser of a buyer asks the API itself, such as a picture. On the server nginx passes it on, here nobody else does.
   if (address.pathname.startsWith('/api/shop/')) {

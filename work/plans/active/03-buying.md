@@ -289,7 +289,7 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 - 2026-12-24 to 30: written, corrected (plan 11, owner decisions 0007 to 0009), then cut into 20 slices.
 - 2026-12-30, slices 1 to 5: a purchase asks 18 times, not 24. PostgreSQL needs `log_error_verbosity=terse`, also in plan 07.
-- 2026-12-31, slices 8, 9 and 13: the bag follows Les Deux, and one tap adds. "Free from": 0 is always, null is never.
+- 2026-12-31, slices 8, 9, 11 and 13: bag and checkout follow Les Deux; one tap adds. "Free from": 0 is always, null is never.
 - 2026-12-31, slices 6 and 7: `database:migrate` runs before the API. An e-mail is tried for a day.
 - 2026-12-31, slices 14 to 16: added: search by number. A pressed number calls by the country of the order.
 - 2026-12-31, API of 10 and 12: a follower reads the town alone. Added to the tests that change: `hidden-products`.

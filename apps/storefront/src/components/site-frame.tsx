@@ -8,6 +8,7 @@ import { readFrame } from '@/lib/api'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import { textsOf } from './texts-of'
+import { TypedEnds } from './typed-ends'
 import { typefaces } from './typefaces'
 
 import '@/app/globals.css'
@@ -46,6 +47,7 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
             {children}
           </main>
           <SiteFooter />
+          <TypedEnds />
         </NextIntlClientProvider>
       </body>
     </html>

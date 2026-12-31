@@ -13,7 +13,8 @@ and the pieces of each size with their history and its low level. It lists what 
 a spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country, holds its pieces while its
 checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. It sends the buyer an
 e-mail about it, once a mail server is set. It lists the orders for staff, who confirm them, cancel them and say that the
-money came. The shop shows the bag. No page has a checkout or an order yet, and there is no sign-in.
+money came. The shop shows the bag and its checkout, the admin the list of orders. No page has one order yet, and there is no
+sign-in.
 
 | Path                                    | Job                                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |

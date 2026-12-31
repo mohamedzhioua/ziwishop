@@ -54,6 +54,7 @@ leaves cancelled orders out.
 Slice 7 is done: an error of the mail server becomes one that holds a code and nothing else, and no request ever meets it.
 
 **With slice 11** (the checkout in the shop): no page of another address shows it in a frame (`frame-ancestors 'none'`).
+Built with it, for every page of the shop: inside a frame a click leads from the bag to the checkout without a new answer.
 
 **With slice 12** (follow an order): wrong tries are counted by the cleaned number, so that `k7mp3xq9` and `K7MP-3XQ9` share one
 count.

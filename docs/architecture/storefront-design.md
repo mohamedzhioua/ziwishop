@@ -36,7 +36,7 @@ and a language.
 | `…/sitemap.xml`             | All pages of one country in one language                                                      | on each visit, never kept                          | today |
 | any other                   | "Not found", in the language of the address, or in all three when it has none                 | on each visit                                      | today |
 | `/api/shop/…`               | No page: the API answers. nginx passes it on, and `src/proxy.ts` where there is no nginx      | on each visit                                      | today |
-| `…/bag`                     | What one buyer has chosen. The checkout comes with step 3                                     | on each visit, its content in the browser          | today |
+| `…/bag`, `…/checkout`       | What one buyer has chosen, and where they order it: the number stands there afterwards        | on each visit, its content in the browser          | today |
 | "Sale"                      | The products with a sale price                                                                | plan 06 says how                                   | 6     |
 
 **A colour has its own address,** the same in every country and language, so a buyer can send exactly what they see. It is
@@ -166,7 +166,7 @@ from there to the routes of staff.
   again comes from the server.
 - **A cache in front of the shop, if there ever is one, must pass "/" on.** Next.js allows it to keep that page, and then
   nobody would read the cookie.
-- **Money that is paid never comes from a kept page:** the browser [asks for the bag](../../apps/storefront/README.md).
+- **Money that is paid never comes from a kept page:** the browser [asks for bag and checkout](../../apps/storefront/README.md).
 
 ## 5. When something is missing
 

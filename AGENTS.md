@@ -116,5 +116,5 @@ owner writes it. It lifts no limit, and where a tool asks, the owner still answe
 
 - Staff can write the bar on top, make categories, collections and size guides, say what a delivery costs in each country, and
   make a product with its texts, facts, colours, pictures, sizes, prices and stock, show or hide it, and act on orders.
-- Nobody can buy yet (plan 03), and there is no sign-in (plan 07).
+- In Tunisia one can buy, on one machine and with made-up people. It is not online: there is no sign-in (plan 07).
 - The accessibility lint rules do not run: ticket 002.

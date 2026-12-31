@@ -135,7 +135,7 @@ describe('the bag', { skip: api === null && 'no database answers' }, () => {
     await page.goto(`${shop.origin}/tn/fr${product}`)
     await addToBag(page, 'M', AddToBag)
     await pieces(1).click()
-    await main.getByText(Bag.notYet).waitFor()
+    await main.getByRole('link', { name: Bag.toCheckout }).waitFor()
     assert.equal(await main.getByText(Bag.otherBags).count(), 0)
 
     await footer.getByRole('link', { name: 'France · Français' }).click()
