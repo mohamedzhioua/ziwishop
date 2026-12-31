@@ -171,8 +171,12 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       const clock = new TestClock()
       await startList(clock)
       const { id } = await bought()
-      await clock.tick(5 * SECOND)
-      await expect.poll(async () => (await jobs())[0]?.state, SOON).toBe('retry')
+      // The clock goes on while it looks: a list that was busy at one second comes again at the next.
+      const state = async () => {
+        await clock.tick(SECOND)
+        return (await jobs())[0]?.state
+      }
+      await expect.poll(state, SOON).toBe('retry')
       expect(await became(id)).toEqual([])
       // Somebody else orders while it is down.
       const next = await bought()

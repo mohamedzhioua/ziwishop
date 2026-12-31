@@ -12,11 +12,11 @@ describe('a migration that fills in values', { tags: ['database'] }, () => {
   const pool = new Pool({ connectionString: addressOf(name) })
   const migrate = (...to: string[]) => prisma('db', 'migrate', '--db', addressOf(name), ...to)
 
-  beforeAll(() => onServer(`CREATE DATABASE ${name}`), 60_000)
+  beforeAll(() => onServer(`CREATE DATABASE ${name}`), 180_000)
   afterAll(async () => {
     await pool.end()
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
-  }, 60_000)
+  }, 180_000)
 
   // Prisma's tool runs twice. That takes some seconds, and on a busy computer a minute.
   it(
@@ -55,11 +55,11 @@ describe('database:migrate', { tags: ['database'] }, () => {
     return [...ofTables!.rows, ...ofIndexes!.rows]
   }
 
-  beforeAll(() => onServer(`CREATE DATABASE ${name}`), 60_000)
+  beforeAll(() => onServer(`CREATE DATABASE ${name}`), 180_000)
   afterAll(async () => {
     await pool.end()
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
-  }, 60_000)
+  }, 180_000)
 
   it(
     'brings our tables and those of the list of work, and neither tool touches those of the other',

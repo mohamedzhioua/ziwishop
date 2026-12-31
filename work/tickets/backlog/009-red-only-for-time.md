@@ -42,6 +42,10 @@ test sends a 503 again, as staff would. It does so now (decision 0010).
 Also seen, by reading: `countsNoPressAtOnce` in `OrderPage.test.tsx` and `OrdersPage.test.tsx` of the admin has to press within
 one second after a change. On a very busy laptop it can be red with nothing broken, never green when it should be red.
 
+Red in the whole check of 2026-12-31, and repaired: to make and to drop a database took more than a minute, one test of the list
+of work took 63 s (35 s the day before), one waited for a job while its own clock stood still, and one counted the question that
+opens a connection. None of these is a test of a need.
+
 ## Proof
 
 _The command that shows it works, and the line it printed._

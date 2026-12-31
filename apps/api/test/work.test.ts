@@ -28,7 +28,7 @@ const DAY = 24 * 60 * MINUTE
 /** A worker asks for jobs every two seconds. On a busy computer all takes longer. */
 const SOON = { timeout: 15_000, interval: 100 }
 /** For a test that waits so for more than one thing: it then says which one did not come. */
-const LONG = { timeout: 60_000 }
+const LONG = { timeout: 120_000 }
 
 /** Every line that the API logs from now on. */
 function logOf(app: NestFastifyApplication) {

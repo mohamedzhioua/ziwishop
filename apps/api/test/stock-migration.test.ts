@@ -22,11 +22,11 @@ describe('the migration that brings the stock', { tags: ['database'] }, () => {
     return rows
   }
 
-  beforeAll(() => onServer(`CREATE DATABASE ${name}`), 60_000)
+  beforeAll(() => onServer(`CREATE DATABASE ${name}`), 180_000)
   afterAll(async () => {
     await pool.end()
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
-  }, 60_000)
+  }, 180_000)
 
   // Prisma's tool runs three times. That takes some seconds, and on a busy computer more than a minute.
   it(

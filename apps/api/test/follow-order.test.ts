@@ -190,6 +190,8 @@ describe('whoever follows an order', { tags: ['database'] }, () => {
     it('asks the database as much, whether an order has the number or not', async () => {
       const { number } = (await newOrder()).order
       const asked = (number: string) => questionsOf(() => ask(number, NOBODY))
+      // The first one may also open a connection.
+      await asked(number)
       expect(await asked(number)).toBe(await asked('DDDD-0004'))
     })
 
