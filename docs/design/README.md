@@ -73,6 +73,14 @@ The page that asks for the country follows the one of **NN07**, seen on 2026-12-
 photograph with the logo on one side, and beside it a title and plain links, one for each country and language. Its flags are
 left out, because of rules 1 and 2. That each link is written in its own language comes from **Nike**, seen on the same day.
 
+The e-mail of an order follows three shops, seen on 2026-12-31 as pictures on reallygoodemails.com. From **River Island**:
+one narrow column with a hairline between its parts, thanks and number first, and the total larger than the other costs.
+From **Everlane**: the rule for returns and who the business is, in the last lines. From **Roark**: colour and size in small
+letters under the name, then how many. Three things are left out. No name of the buyer stands in the
+greeting, because anybody can type one. There is no photograph, so nothing is missing where pictures are switched off. And
+there is no button until the page of an order is there. It has the colours of the shop and the typefaces that stand behind
+ours, because most mail programs load no typeface.
+
 ## The rules
 
 1. The page has almost no colour. The photographs bring the colour.

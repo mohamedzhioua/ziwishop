@@ -87,6 +87,9 @@ When it is stopped (`SIGTERM`), it ends the job that has begun, for at most 30 s
       by themselves.
 - [ ] The cookie of the bag says `Secure` and is named `__Host-bag`. When it does not, `SHOP_URL` was forgotten at the API, and
       nothing else says so.
+- [ ] `MAIL_URL` and `MAIL_FROM` are set, and the start of the API does not say that no e-mail is sent. Our domain proves
+      that it may send (SPF, DKIM, DMARC), and one e-mail reaches a real address in each country ([decision
+      0036](adr/0036-e-mails-over-smtp.md)).
 - [ ] nginx limits how often one visitor may ask ([decision 0027](adr/0027-how-long-a-shop-page-is-kept.md)). The limit also
       covers addresses that no page has: each of those asks the API for the frame.
 - [ ] Cash orders that nobody means have a brake that counts orders, not requests

@@ -4,11 +4,10 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API and the shop have part 1, without the e-mail. The API has all of part 2, and what part 3 marks with step 3.
-One can pay in cash, in Tunisia, once staff have said what that country asks for a delivery and a return. The admin shows the
-list of orders. No page has one order yet. **Step 3** is built by
-[plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
-[Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+**Today** the API has part 1, all of part 2, and what part 3 marks with step 3; the shop has part 1. One can pay in cash, in
+Tunisia, once staff have said what that country asks for a delivery and a return. The admin shows the list of orders. No page
+has one order yet. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
+**step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (today)
 
@@ -86,7 +85,7 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
 | Staff confirm it by phone      | It needs a call, has had none, and is not cancelled | -                  | -              | -          | 3    |
 | The money came, in cash        | Payment is waiting, and it is not cancelled         | paid               | -              | -          | 3    |
 | "The money came" was a mistake | It was paid in cash                                 | waiting            | -              | -          | 3    |
-| Staff cancel it                | Not sent, not paid, not cancelled                   | -                  | -              | free       | 3    |
+| Staff cancel it                | Not sent, paid or cancelled, and the reason is true | -                  | -              | free       | 3    |
 | The company says "paid"        | The message is genuine and new                      | paid               | -              | -          | 4    |
 | Money goes back                | Not more than was paid                              | refunded (in part) | -              | -          | 4    |
 | A parcel leaves                | Confirmed or paid, and not cancelled                | -                  | sent (in part) | gone       | 5    |
@@ -96,7 +95,7 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
 - **Each takes the order first, and then reads what it rests on.** So when two people press at once, the second waits, reads
   what the first one wrote, changes nothing and is told what is so now, such as `is-cancelled`. The change and its line in
   the order's history are one transaction. That the e-mail went out (`mail-sent`), or was given up (`mail-given-up`), is a
-  line there too, and changes no state.
+  line there too, and changes no state: [how it is sent](../../apps/api/src/mail/README.md).
 - **One place has the rules,** `whyNot` in the module `order`. The act asks it, and so do the list and the page of an order.
   They offer exactly what can be done now, and the page also the one that comes next: the call, then the money. In step 5 the
   parcel comes between them.
@@ -110,7 +109,8 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
   of the finger holds no piece for ever: staff take it back, and then they can cancel.
 - **A cancelled order stays,** with its number and its reason: nobody confirmed it (`not-confirmed`), the buyer asked
   (`buyer-asked`), a piece is missing (`no-piece`), or `other`. It is a closed list, because a typed text could say something
-  about a person. One that is really paid can be cancelled from step 4 on, when money can go back.
+  about a person. Once somebody has confirmed it, `not-confirmed` is refused with `is-confirmed`. One that is really paid can
+  be cancelled from step 4 on, when money can go back.
 - **Nobody confirms a cash order?** Staff cancel it (owner decision 0007). No clock does that: the list says how long each
   one waits, the oldest first, and its pieces stay promised until then.
 

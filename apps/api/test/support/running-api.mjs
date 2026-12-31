@@ -40,12 +40,15 @@ export async function startApi(settings = {}) {
 
   const name = `ziwi_test_${randomBytes(6).toString('hex')}`
   const PICTURES_DIR = newPicturesFolder()
-  const env = { ...process.env, ...settings, DATABASE_URL: addressOf(name), HOST: '127.0.0.1', PICTURES_DIR }
+  // Also on a computer whose own environment names a mail server, a test sends nothing there.
+  const own = { DATABASE_URL: addressOf(name), HOST: '127.0.0.1', PICTURES_DIR }
+  const env = { ...process.env, MAIL_URL: '', ...settings, ...own }
   let origin
   let running = null
+  let output = ''
 
   async function start() {
-    let output = ''
+    output = ''
     const server = spawn(process.execPath, ['dist/main.js'], { cwd: app, env, stdio: ['ignore', 'pipe', 'pipe'] })
     server.stdout.on('data', (chunk) => (output += chunk))
     server.stderr.on('data', (chunk) => (output += chunk))
@@ -98,5 +101,5 @@ export async function startApi(settings = {}) {
     if (response.status !== 201) throw new Error(`no picture was added: ${await response.text()}`)
     return (await response.json()).id
   }
-  return { origin, fill, addPicture, run, stop, start, close }
+  return { origin, fill, addPicture, run, said: () => output, stop, start, close }
 }

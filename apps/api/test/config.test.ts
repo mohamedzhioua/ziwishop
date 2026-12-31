@@ -16,6 +16,8 @@ describe('loadConfig', () => {
       DATABASE_URL: 'postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi',
       SHOP_URL: 'http://localhost:3000',
       PICTURES_DIR: path.join(app, 'pictures'),
+      MAIL_URL: '',
+      MAIL_FROM: null,
     })
   })
 
@@ -59,6 +61,47 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ DATABASE_URL })).toThrow(
       /^Bad environment:\n {2}DATABASE_URL: must be a whole address, [^@]*$/,
     )
+  })
+
+  const MAIL_FROM = 'orders@shop.example'
+
+  it.each(['smtps://ziwi:secret@mail.example', 'smtp://mail.example:587', 'smtp://127.0.0.1:2525/'])(
+    'takes MAIL_URL=%j',
+    (MAIL_URL) => {
+      expect(loadConfig({ MAIL_URL, MAIL_FROM }).MAIL_URL).toBe(MAIL_URL)
+    },
+  )
+
+  it.each([
+    'mail.example',
+    'https://ziwi:secret@mail.example',
+    'smtp://',
+    'smtp://mail.example/box',
+    'smtps://ziwi:secret@mail.example?tls.rejectUnauthorized=false',
+    'smtps://ziwi:sec#ret@mail.example',
+  ])('refuses MAIL_URL=%j, and does not repeat it: it can hold a password', (MAIL_URL) => {
+    expect(() => loadConfig({ MAIL_URL, MAIL_FROM })).toThrow(
+      /^Bad environment:\n {2}MAIL_URL: must be empty, or [^\n]*$/,
+    )
+    expect(() => loadConfig({ MAIL_URL, MAIL_FROM })).not.toThrow(/secret|sec#ret/)
+  })
+
+  it.each([
+    ['orders@shop.example', { name: '', address: 'orders@shop.example' }],
+    ['ZIWI, Tunis <orders@shop.example>', { name: 'ZIWI, Tunis', address: 'orders@shop.example' }],
+  ])('reads MAIL_FROM=%j', (from, read) => {
+    expect(loadConfig({ MAIL_FROM: from }).MAIL_FROM).toEqual(read)
+  })
+
+  it.each(['ZIWI', 'orders@shop.example, other@shop.example', 'ZIWI <orders>', 'ZIWI\r\nBcc: x <orders@shop.example>'])(
+    'refuses MAIL_FROM=%j',
+    (from) => {
+      expect(() => loadConfig({ MAIL_FROM: from })).toThrow(/\bMAIL_FROM\b/)
+    },
+  )
+
+  it('wants MAIL_FROM as soon as there is a mail server', () => {
+    expect(() => loadConfig({ MAIL_URL: 'smtp://mail.example' })).toThrow(/MAIL_FROM: must be there when MAIL_URL is/)
   })
 
   it.each([

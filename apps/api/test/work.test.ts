@@ -327,11 +327,11 @@ describe('the list of work', { tags: ['database'] }, () => {
         expect(await stillPromised()).toEqual([])
       })
 
-      it('a line that cannot be freed keeps no other one behind it from being freed, and the job says that it failed', async () => {
+      it('a line that cannot be freed keeps no other one from being freed, and the job says that it failed', async () => {
         await pool.query(`ALTER TABLE stock ADD CONSTRAINT stuck CHECK (variant_id <> '${ids[5]}' OR promised > 0)`)
         try {
           await expect(service.stock().freeWhatRanOut(new Date())).rejects.toThrow('stuck')
-          expect(await stillPromised()).toEqual(ids.slice(0, 50))
+          expect(await stillPromised()).toEqual([ids[5]])
         } finally {
           await pool.query('ALTER TABLE stock DROP CONSTRAINT stuck')
         }

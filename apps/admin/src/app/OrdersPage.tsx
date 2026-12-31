@@ -1,9 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useBlocker, useNavigate } from '@tanstack/react-router'
 import type { AdminOrderList } from '@ziwishop/api-client'
-import { useRef, useState, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
 import { piecesText } from '../lib/pieces'
+import { isAnotherPage } from './isAnotherPage'
+import { LeaveQuestion } from './LeaveQuestion'
 import { List } from './List'
 import { OrdersBar } from './OrdersBar'
 import { ordersAct, ordersQuery, type AskedOrders, type OrdersToAct } from './ordersQuery'
@@ -27,12 +29,20 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
   const [choice, setChoice] = useState<{ at: string; ids: string[] }>({ at: here, ids: [] })
   const { data } = list
   const chosen = data?.orders.filter(({ id }) => choice.at === here && choice.ids.includes(id)) ?? []
+  // Whoever leaves now would not see which ones were refused. When the tab is closed, the browser asks in its own words.
+  const leaving = useBlocker({ shouldBlockFn: isAnotherPage, disabled: !act.isPending, withResolver: true })
+  const isAllDone = act.data?.refused.length === 0
+  useEffect(() => {
+    if (leaving.status !== 'blocked' || act.isPending) return
+    if (isAllDone) leaving.proceed()
+    else leaving.reset()
+  }, [leaving, act.isPending, isAllDone])
 
   function choose(ids: string[]) {
     if (act.isPending) return
     setChoice({ at: here, ids })
     // Reasons stay for whoever works through them. That all went well is old news now.
-    if (act.data?.refused.length === 0) act.reset()
+    if (isAllDone) act.reset()
   }
 
   function send(what: OrdersToAct) {
@@ -55,7 +65,9 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
       // The two signs keep the number apart from the sentence around it.
       if (asked.number !== undefined) return t('noneWithNumber', { number: `\u2066${asked.number}\u2069` })
     }
-    return total === 0 ? t(`none.${asked.tab ?? 'all'}`) : t('empty')
+    // Of one size, or with one number, none stands here. Others may.
+    const isNarrow = (asked.variant ?? asked.number) !== undefined
+    return total === 0 && !isNarrow ? t(`none.${asked.tab ?? 'all'}`) : t('empty')
   }
 
   return (
@@ -63,7 +75,7 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
       <h1 id="orders" className="text-xl font-semibold">
         {menu('orders')}
       </h1>
-      <FindOrder key={asked.number} number={asked.number} />
+      <FindOrder number={asked.number} />
       {asked.variant && data?.variant && (
         <p className="mt-3 max-w-3xl wrap-anywhere">
           {t('holding')}{' '}
@@ -84,7 +96,10 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
           <OrdersTable orders={orders} chosen={chosen.map(({ id }) => id)} isBusy={act.isPending} onChoose={choose} />
         )}
       </List>
-      <OrdersBar act={act} list={list} chosen={chosen} onAct={send} />
+      <OrdersBar act={act} list={list} place={here} chosen={chosen} onAct={send} />
+      {leaving.status === 'blocked' && act.isPending && (
+        <LeaveQuestion question={t('leaving')} onStay={leaving.reset} onLeave={leaving.proceed} />
+      )}
     </>
   )
 }
@@ -94,6 +109,11 @@ function FindOrder({ number }: { number?: string }) {
   const t = useTranslations('Orders')
   const navigate = useNavigate()
   const field = useRef<HTMLInputElement>(null)
+
+  // Not a new field for each number: the keyboard would lose its place.
+  useEffect(() => {
+    field.current!.value = number ?? ''
+  }, [number])
 
   function find(event: SubmitEvent) {
     event.preventDefault()

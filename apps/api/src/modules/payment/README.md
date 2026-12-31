@@ -7,6 +7,7 @@ Owns the ways to pay and what is to be paid for each order, and begins every pur
 ## What others may use
 
 - `./payment.module.ts`: the module, for `imports`.
+- `./payment.service.ts`: `sendEmail` does the job `send-order-email`, for the list of work (`src/jobs.ts`).
 - `POST /api/shop/orders`: buys the bag of this browser in one country. The same key again gives the same order.
 - `POST /api/admin/orders/money-received` and `…/money-taken-back`: for 1 to 100 orders, as the other acts of staff.
 
@@ -25,7 +26,8 @@ Owns the ways to pay and what is to be paid for each order, and begins every pur
   of the e-mail address and the phone before they are checked: a phone copies them along. In a name and an address line they
   stay. An e-mail address has one `@`, and no space, comma or semicolon: so it is never a list. Whether a place or a mailbox
   exists, nobody checks.
-- **An order and its payment are one transaction,** and this module opens it.
+- **An order, its payment and the job of its e-mail are one transaction,** and this module opens it. It also begins the job,
+  because the e-mail says how one pays: `sendEmail`.
 - **A payment waits for its money, and staff say that it came.** `order` takes the order and says whether that can be, then
   this module writes the payment, in one transaction: the two never say different things. A mistake is taken back in the
   same way, and both lines stay in the history. It moves no delivery (need R6).

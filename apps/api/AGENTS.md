@@ -34,6 +34,7 @@ What no skill here answers stands in Nest's own docs: <https://docs.nestjs.com/l
 - Here: the tests start the real app with `createApp()` and ask it with `app.inject()`. `@nestjs/testing` and Supertest are not installed.
 - Here: after a route changes, write the contract, then the client: [how](../../docs/how-to/change-the-contract.md). No Swagger page is served.
 - Here: work that nobody waits for is a job in `src/known-jobs.ts` and `src/jobs.ts`, on the list of `src/work-list.ts`, the only file that knows pg-boss (decisions 0011 and 0035). A job holds ids only, may run twice, and is added with the open `tx`. No Redis, no BullMQ, no event emitter, no timer.
+- Here: only a job sends an e-mail, through `src/mail/`. No test and no agent uses a real mail server or a real address.
 - Here: sign-in is not chosen yet (decision 0010). No `@nestjs/authentication`, no `@nestjs/authorization`, no Passport.
 
 ## Here, for the database

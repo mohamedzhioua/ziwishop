@@ -89,13 +89,14 @@ of it. A page that is reached from another one, such as one product, has no entr
 file is being made, then its name with the day, such as `products-2026-12-28.csv`, or that nothing was downloaded. The
 browser gets a whole file or none ([its columns](../reference/products-file.md)).
 
-**The list of orders** has more. The API holds [what an order may become](bag-and-order.md), and the page asks it.
+**The list of orders** has more, and asks the API again each minute. [What an order may become](bag-and-order.md) is there.
 
 - **Tabs with counts** are links: tab, page, variant and number stand in the address. A field finds one order by its number.
 - **Boxes, and what can be done.** `OrdersBar.tsx` stays in sight. It offers what the API allows for at least one of those
   chosen (`acts`), sends all, and names each that was refused, with its reason. That one stays chosen. What is chosen
   belongs to one page of one tab. A cancel asks first and wants a reason: nobody can take it back.
-- **When no answer comes,** some may be done. The page says that it is not certain, and shows the list of now.
+- **When no answer comes,** some may be done. The page names those it means, and shows the list of now.
+- **Whoever leaves** before the answer is asked first.
 
 ## 5. Every page of one thing has this form
 

@@ -11,6 +11,9 @@ export const JOBS = {
   'free-what-ran-out': { every: '* * * * *' },
   'forget-browsers': { every: '30 3 * * *' },
   'delete-old-bags': { every: '30 3 * * *' },
+  // Every ten minutes for a whole day. A mail server that is down for a night, or a wrong password that somebody corrects in the
+  // morning, loses no e-mail. After a day the buyer has long asked, and staff have to see that it did not go out.
+  'send-order-email': { tries: { times: 145, apart: 600 } },
 } as const satisfies Record<string, Kind>
 
 export type JobName = keyof typeof JOBS

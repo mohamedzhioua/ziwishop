@@ -13,6 +13,17 @@ function isDatabaseAddress(value: string): boolean {
   return hostname !== '' && pathname.length > 1
 }
 
+/** One mail server. What stands behind a `?` would change how it is spoken to, also whether its certificate is looked at. */
+function isMailServer(value: string): boolean {
+  if (value === '') return true
+  if (!/^smtps?:\/\//.test(value) || !URL.canParse(value)) return false
+  const { hostname, pathname, search, hash } = new URL(value)
+  return hostname !== '' && ['', '/'].includes(pathname) && search === '' && hash === ''
+}
+
+/** `ZIWI <orders@shop.example>`, or the address alone. */
+const SENDER = /^(?:([^<>"\p{Cc}]*)<([^\s@,;<>]+@[^\s@,;<>]+)>|([^\s@,;<>]+@[^\s@,;<>]+))$/u
+
 /** The path is the same from `src/` and from `dist/`, wherever the API was started. */
 const seenFromTheApp = (folder: string) => path.resolve(import.meta.dirname, '..', folder)
 
@@ -66,6 +77,28 @@ export const envSchema = z.object({
     .default('pictures')
     .transform(seenFromTheApp)
     .refine(canHoldFiles, noFolder),
+  // The mail server (docs/adr/0036). It can hold a password. Empty: no e-mail is ever sent, and each order says so.
+  MAIL_URL: z.string().default('').refine(isMailServer, {
+    error:
+      'must be empty, or an address such as smtps://name:password@mail.example with nothing behind the host and port',
+  }),
+  // From whom the e-mails come.
+  MAIL_FROM: z
+    .string()
+    .default('')
+    .refine((value) => value === '' || SENDER.test(value), {
+      error: 'must be an address such as orders@shop.example or ZIWI <orders@shop.example>',
+    })
+    .transform((value) => {
+      const [, name = '', named, alone] = SENDER.exec(value) ?? []
+      const address = named ?? alone
+      return address === undefined ? null : { name: name.trim(), address }
+    }),
+})
+
+const wholeSchema = envSchema.refine(({ MAIL_URL, MAIL_FROM }) => MAIL_URL === '' || MAIL_FROM !== null, {
+  path: ['MAIL_FROM'],
+  error: 'must be there when MAIL_URL is: it says from whom the e-mails come',
 })
 
 export type Config = z.infer<typeof envSchema>
@@ -73,7 +106,7 @@ export type Config = z.infer<typeof envSchema>
 export const CONFIG = Symbol('CONFIG')
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
-  const result = envSchema.safeParse(env)
+  const result = wholeSchema.safeParse(env)
   if (result.success) return result.data
 
   const problems = result.error.issues.map((issue) => `  ${String(issue.path[0])}: ${issue.message}`)

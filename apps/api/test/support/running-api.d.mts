@@ -10,6 +10,8 @@ export interface RunningApi {
   addPicture(colourId: string, width?: number, height?: number): Promise<string>
   /** Runs one statement in its database, and gives back its rows: for a state that no command and no page of the admin makes. */
   run(statement: string): Promise<Record<string, unknown>[]>
+  /** All that it has printed since it was started. */
+  said(): string
   stop(): Promise<void>
   start(): Promise<void>
   /** Stops the API, drops its database and removes its pictures. */
