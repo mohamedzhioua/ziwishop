@@ -8,6 +8,7 @@ import { LeaveQuestion } from './LeaveQuestion'
 import { orderQuery } from './orderQuery'
 import { orderActs } from './ordersQuery'
 import { OrderStand } from './OrderStand'
+import { useIsNew } from './useIsNew'
 import { useOrdersAct } from './useOrdersAct'
 
 interface Props {
@@ -17,12 +18,6 @@ interface Props {
 
 /** Those that an order waits for have a sentence. To cancel, or to take money back, is never one of them. */
 const isWaitedFor = (act: OrderAct | null) => act === 'confirm' || act === 'money-received'
-
-/**
- * How long no press counts after the buttons have changed, in milliseconds. The slowest double click that Windows can be set to
- * takes 900, and somebody who was about to press sees within that time that another button stands there.
- */
-const SETTLES = 1000
 
 /** Where an order stands, the one thing that comes next, and beside it what else can be done. The API says all three. */
 export function OrderActs({ order, shown }: Props) {
@@ -94,22 +89,6 @@ export function OrderActs({ order, shown }: Props) {
       {leaving && <LeaveQuestion question={t('Order.leaving')} onStay={leaving.reset} onLeave={leaving.proceed} />}
     </section>
   )
-}
-
-/** True for a moment after `what` has changed, from the first drawing on. */
-function useIsNew(what: string) {
-  const [last, setLast] = useState(what)
-  const [isNew, setIsNew] = useState(false)
-  if (last !== what) {
-    setLast(what)
-    setIsNew(true)
-  }
-  useEffect(() => {
-    if (!isNew) return
-    const timer = setTimeout(() => setIsNew(false), SETTLES)
-    return () => clearTimeout(timer)
-  }, [isNew, what])
-  return isNew
 }
 
 const stateOf = ({ tabs, paymentState, deliveryState, acts }: AdminOrder) =>

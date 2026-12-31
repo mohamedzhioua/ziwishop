@@ -34,8 +34,9 @@ screen the customer stands beside the rest. Which admins it follows stands in [t
   it. When nothing can be done, as with a cancelled order, there is no button.
 - **The phone number can be pressed,** and a phone then calls it. A buyer typed it, so `src/lib/phone.ts` looks at it
   first. What it calls always has the code of its country: the one that was typed, or that of the order when the number
-  has the form of that country. Any other text stays plain, also a number of a country where we do not sell: a phone
-  could call somebody else. Without a number the page does not ask anybody to call.
+  has the form of that country. A number of a country where we do not sell needs its own plus or 00, and is called as it
+  was typed. Any other text stays plain: a phone could call somebody else. Without a number the page does not ask
+  anybody to call.
 - **What a buyer typed** can be written in any direction, so `<bdi>` closes off each piece. No name, phone number or
   address stands in the address of a page or in the browser's storage. The id of the order does.
 - **An order from before** addresses or rules were kept has none. The page says so, and everything else of it works.
@@ -46,9 +47,9 @@ screen the customer stands beside the rest. Which admins it follows stands in [t
 
 `useOrdersAct.ts` sends it, and `ActAnswer.tsx` says what became of it.
 
-- **A press counts once,** also a double one. On the page of one order no press counts for one second after its buttons
-  have changed: a slow double tap on "Confirm" would otherwise mark the order as paid, because that button stands there
-  by then.
+- **A press counts once,** also a double one. No press counts for one second after the buttons have changed by
+  themselves (`useIsNew.ts`): a slow double tap on "Confirm" would otherwise mark the order as paid, because that button
+  stands there by then. Whoever chooses other orders in the list changes the buttons on purpose, and can press at once.
 - **A cancel asks first** and wants a reason: nobody can take it back (`CancelQuestion.tsx`).
 - **When somebody else was faster,** nothing is changed. The page says why, and shows how the order is now. The page of
   one order forgets the reason once a later reading shows the order in another state.

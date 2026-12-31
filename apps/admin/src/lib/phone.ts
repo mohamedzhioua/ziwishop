@@ -13,11 +13,12 @@ const plans: Record<Country, { code: string; nought: string; rest: string }> = {
 
 /**
  * What a phone calls when somebody presses a number. A buyer typed it, and nobody has checked it. It always has its country, or a
- * phone in another one would call a stranger: that of the code in front, and without a code that of the order. A text that has
- * neither form has no address, and stays a text.
+ * phone in another one would call a stranger: that of the code in front, and without a code that of the order. Any other text has
+ * no address, and stays a text.
  */
 export function callAddress(typed: string, country: Country): string | undefined {
-  const digits = withPlainDigits(typed).replaceAll(/[ ().-]/g, '')
+  const plain = withPlainDigits(typed)
+  const digits = plain.replaceAll(/[ ().-]/g, '')
   const own = plans[country]
   const national = new RegExp(`^${own.nought}(${own.rest})$`).exec(digits)
   if (national) return `tel:+${own.code}${national[1]}`
@@ -27,5 +28,10 @@ export function callAddress(typed: string, country: Country): string | undefined
     const whole = new RegExp(String.raw`^(?:\+|00)?${code}(?:${nought})?(${rest})$`).exec(digits)
     if (whole) return `tel:+${code}${whole[1]}`
   }
-  return undefined
+
+  // Another country: its own plus or 00 makes it one number, and it is called as it stands. Not with a nought in brackets behind the
+  // code, because we do not know whether that country wants it. A number of ours that got this far has a wrong length.
+  // No number in the world has more than 15 digits. None with its code that we know of has less than 7.
+  const [, abroad] = /^(?:\+|00)((?!216|33|44)[1-9]\d{6,14})$/.exec(digits) ?? []
+  return abroad && !/\( *0(?!0)/.test(plain) ? `tel:+${abroad}` : undefined
 }

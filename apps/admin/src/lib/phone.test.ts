@@ -39,6 +39,20 @@ describe('what a phone calls when somebody presses a number', () => {
     for (const country of ['tn', 'fr', 'gb'] as const) expect(callAddress(typed, country)).toBe(address)
   })
 
+  // Family abroad who orders for somebody at home. It has its own code, so it is one number, and is called as it was typed.
+  test.each([
+    ['+49 30 23125 012', 'tel:+493023125012'],
+    ['0049 30 23125-012', 'tel:+493023125012'],
+    ['(0049) 30 23125 012', 'tel:+493023125012'],
+    ['+1 (202) 555-0123', 'tel:+12025550123'],
+    // In Italy the nought belongs to the number.
+    ['+39 06 0000 0123', 'tel:+390600000123'],
+    // Fifteen digits, the most that a number can have.
+    ['+49 30 23125 012 345', 'tel:+493023125012345'],
+  ])('a number of a country where we do not sell: "%s" is %s', (typed, address) => {
+    for (const country of ['tn', 'fr', 'gb'] as const) expect(callAddress(typed, country)).toBe(address)
+  })
+
   test.each([
     ['fr', '06 39 98 00 12', paris],
     ['gb', '07700 900123', mobile],
@@ -66,8 +80,20 @@ describe('what a phone calls when somebody presses a number', () => {
     ['tn', '216 00 000 12'],
     ['tn', '+216 00 000 1234'],
     ['tn', '+216 (0) 00 000 123'],
-    // A country in which the shop does not sell: nobody here knows where a nought belongs.
-    ['tn', '+99 000 000 000'],
+    // Of our own countries, so a wrong length is not taken for a number of another one.
+    ['tn', '+44 7700 9001'],
+    ['tn', '0033 6 39 98 00 123'],
+    // Another country, and a nought in brackets: nobody here knows whether it is dialled from abroad.
+    ['tn', '+49 (0)30 23125 012'],
+    ['tn', '0049 (0)30 23125 012'],
+    ['tn', '+49 (030) 23125 012'],
+    ['tn', '+٤٩ (٠)٣٠ ٢٣١٢٥ ٠١٢'],
+    // Another country without a plus or 00, more digits than any number has, and too few for one.
+    ['tn', '49 30 23125 012'],
+    ['tn', '+49 30 23125 012 34567'],
+    ['tn', '+49 30'],
+    ['tn', '+0 30 23125 012'],
+    ['tn', '+49 30 23125 012 / 013'],
     // No number, or two of them.
     ['tn', '00 000 000 / 00 000 001'],
     ['tn', '00000000 00000001'],
