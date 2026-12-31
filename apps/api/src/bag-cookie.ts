@@ -1,6 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto'
 
 const DAYS = 30
+const DAY = 24 * 60 * 60_000
+
+/** Whoever has not come with their cookie since then has it no more: what we keep of it by then is good for nothing. */
+export const forgottenSince = (moment: Date) => new Date(moment.getTime() - DAYS * DAY)
 
 /** 32 random bytes. Nobody can guess them, so whoever sends them has the bag. */
 export const newCookie = () => randomBytes(32).toString('base64url')

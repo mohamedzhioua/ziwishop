@@ -218,6 +218,18 @@ function forTheLog(error: unknown, { method, routeOptions }: Question): [message
   return [`PostgreSQL refused a statement at ${method} ${routeOptions.url}: ${facts}`, placesOf(refused).join('\n')]
 }
 
+/**
+ * What may be kept of an error in the work that nobody waits for: its code, or the name of its class when it has none, and the
+ * places in the code. Its message can repeat what somebody typed, such as an address that a mail server refused.
+ */
+export function withoutWords(error: unknown): { code: string; places: string } {
+  const thrown = refusalOfDatabase(error) ?? error
+  const known = SqlQueryError.is(thrown) ? thrown.sqlState : (thrown as { code?: unknown } | null)?.code
+  const code = typeof known === 'string' && /^[A-Z0-9_.]+$/.test(known) ? known : (error?.constructor.name ?? 'nothing')
+  const cause = error instanceof Error ? error.cause : undefined
+  return { code, places: [error, cause].flatMap(placesOf).join('\n') }
+}
+
 /** The places in the code where it was thrown, without its message. */
 const placesOf = (error: unknown) =>
   error instanceof Error ? (error.stack ?? '').split('\n').filter((line) => /^\s+at /.test(line)) : []

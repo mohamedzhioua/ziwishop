@@ -39,13 +39,26 @@ The database must run: `docker compose up --detach --wait`.
    This step runs once. Until the new version has started, the one before still makes rows without a partner. So from
    the first version that the server runs, the new code bears a missing row, or the rows are filled in again after its start.
 
-7. Apply it to the database of this laptop: `pnpm --filter @ziwishop/api run database:migrate`.
-   Another database is named with `--db <its address>`. The tool does not look at `DATABASE_URL`: without `--db` it writes here.
-   All migrations that wait are one transaction, behind a lock: an error undoes all of them, so repair the cause and run it
-   again. There is no way down. Going back means starting the version before, which still runs because a migration only adds
-   ([decision 0026](../adr/0026-releases-and-tags.md)).
+7. Apply it to the database of this laptop: `pnpm --filter @ziwishop/api run database:migrate`. Another database is named
+   with `--db <its address>`. The tool does not look at `DATABASE_URL`: without `--db` it writes here. It then brings the
+   tables of pg-boss as well, which stand in the schema `pgboss`. All of our migrations that wait are one transaction,
+   behind a lock: an error undoes all of them, so repair the cause and run it again. There is no way down. Going back means
+   starting the version before, which still runs because a migration only adds ([decision
+   0026](../adr/0026-releases-and-tags.md)).
 8. Write the tests, for step 6 one that has rows before the migration comes (`test/stock-migration.test.ts`). Run
    `pnpm verify`, and commit the schema file, its two files and the migration together.
+
+## A new version of pg-boss
+
+The list of work keeps its tables in the schema `pgboss` ([decision 0035](../adr/0035-the-list-of-work.md)). They are not in the
+schema file, Prisma leaves them alone, and nobody writes a migration for them: the package brings its own.
+
+1. Read its notes, from our version to the new one: <https://github.com/timgit/pg-boss/releases>. Look for a change of the
+   tables ("schema version"), and for one that takes a lock for long.
+2. Set the new version in `apps/api/package.json`, and run `database:migrate`. It says from which version to which it went.
+3. Run `test/migrations.test.ts` and `test/work.test.ts` of the API.
+4. On the server, `database:migrate` comes before the start of the new version, as for our own tables. An API whose tables are
+   older than its package does no job, says so once in its log, and tries again until they are there.
 
 ## What the check says
 

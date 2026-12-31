@@ -5,18 +5,24 @@ import { createHash, randomBytes } from 'node:crypto'
 import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { Client } from 'pg'
-import { prisma } from './prisma.ts'
+import { migrate } from './migrate.ts'
 import { addressOf } from './server.ts'
 
 const app = path.resolve(import.meta.dirname, '../..')
 const KEPT = 'ziwi_test_built_'
 
-/** The name of the built database. It changes with all that decides what `db migrate` builds. */
+/** The name of the built database. It changes with all that decides what `database:migrate` builds. */
 function nameToday() {
   const migrations = globSync('migrations/**/*.*', { cwd: app }).sort()
   const hash = createHash('sha256')
-  // The contract says how far the migrations go, and `package.json` names the version of Prisma.
-  for (const file of [...migrations, 'src/database/contract.json', 'prisma.config.ts', 'package.json']) {
+  // The contract says how far the migrations go, and `package.json` names the versions of Prisma and of pg-boss.
+  for (const file of [
+    ...migrations,
+    'src/database/contract.json',
+    'prisma.config.ts',
+    'scripts/migrate.mjs',
+    'package.json',
+  ]) {
     hash.update(file).update(readFileSync(path.join(app, file)))
   }
   return KEPT + hash.digest('hex').slice(0, 12)
@@ -47,7 +53,7 @@ export async function copyBuiltDatabase(name) {
 async function build(server, name) {
   const unfinished = `${KEPT}unfinished_${randomBytes(6).toString('hex')}`
   await server.query(`CREATE DATABASE ${unfinished}`)
-  await prisma('db', 'migrate', '--db', addressOf(unfinished))
+  await migrate(addressOf(unfinished))
   await server.query(`ALTER DATABASE ${unfinished} ALLOW_CONNECTIONS false`)
   await server.query(`ALTER DATABASE ${unfinished} RENAME TO ${name}`)
 }

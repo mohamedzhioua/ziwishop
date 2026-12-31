@@ -24,7 +24,7 @@ of [plan 03](../../plans/active/03-buying.md). Whoever builds that slice reads t
 - [x] The answer to a second press stays: number, lines, total. No name, no address, no e-mail.
 - [x] After a reload the API names the last order of this browser in this country, for one day: the number alone. It needs an
       index on the fingerprint and the time, and the README of `order` gets that exception.
-- [ ] The fingerprint on an order may be empty. The nightly job of slice 6 empties it after 30 days, so that nothing ties the
+- [x] The fingerprint on an order may be empty. The nightly job of slice 6 empties it after 30 days, so that nothing ties the
       orders of one browser together for years.
 
 **With slice 7** (the e-mail): no name that somebody typed stands in the subject or in the greeting. Mail programs make a link
@@ -51,8 +51,8 @@ nobody confirms. The third changes owner decision 0007, so the owner chooses.
 
 ## Where it stands
 
-The part of slice 5 is built with it on 2026-12-30, but for one half: the fingerprint of an order may be empty, and the job
-of slice 6 has yet to empty it. The rest is written down only.
+The part of slice 5 is built with it on 2026-12-30, and slice 6 empties the fingerprint. The rest is written down only. A job
+that fails already logs its code and nothing else (`withoutWords` in `problem-details.ts`): slice 7 gets that by itself.
 
 ## Proof
 

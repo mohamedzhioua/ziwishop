@@ -48,10 +48,9 @@ history of what happened to it.
   to the shop: the answer of a purchase has number, lines and total.
 - What a country needs of an address stands in `src/countries.ts` (`addressNeeds`), and `payment` asks for it. No country is
   typed: it is that of the bag.
-- **The fingerprint of an order can be empty, and nobody empties it yet.** It ties all orders of one browser together, so the
-  nightly job of plan 03, slice 6, sets it to null on every order that was made more than 30 days before. It needs a method
-  here, because only this module writes the table; and nothing else of the order changes. After that neither the key nor the
-  cookie finds the order. That is right: the cookie itself lasts 30 days.
+- **The fingerprint of an order goes after 30 days** (`forgetBrowsers`, each night). It ties all orders of one browser together.
+  Nothing else of the order changes. After that neither the key nor the cookie finds it. That is right: the cookie itself lasts
+  30 days.
 - It knows no way to pay. `payment` says whether the order needs a call.
 - The two states, `confirmedAt`, `cancelledAt`, `cancelReason` and the other events of the history are written by nobody yet.
   Staff change an order from slice 14 of plan 03 on, and that slice brings no table.

@@ -26,7 +26,7 @@ order keeps the fingerprint of that cookie. So a key alone tells nobody a number
 **The same key with another contact or address** makes no second order and changes nothing in the first. The answer is
 `/problems/already-ordered` with its number, so that nobody thinks that the second address counts. After a reload the page has
 no key any more. Then the cookie alone finds one thing: the number of the last order in this country, for one day. 30 days
-after the order its fingerprint is emptied, so that nothing ties the orders of one browser together (step 3, slice 6).
+after the order its fingerprint is emptied, so that nothing ties the orders of one browser together.
 
 **The mark** is a fingerprint of what the buyer saw: each variant with its number and its price, the delivery, the total,
 and the days and the fee of a return. The checkout answers all of these, so a page can show them. The purchase sends the

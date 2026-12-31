@@ -79,8 +79,8 @@ flowchart LR
 **Inside the API** there will be ten modules, one for each subject, such as `pricing` or `stock`.
 [The page on the API](backend-design.md) says what each one owns and may use.
 
-**Work that nobody waits for,** such as sending an e-mail, starts with step 3. It runs inside the program of the API until it
-gets in the way there ([decision 0011](../adr/0011-background-work.md)).
+**Work that nobody waits for,** such as freeing what somebody left in a checkout, runs inside the program of the API until
+it gets in the way there ([decision 0011](../adr/0011-background-work.md)).
 
 **What holds the parts together.** The API writes down what it promises in one file, the contract: `apps/api/openapi.json`.
 The contract client is generated from it, and both fronts use it.
