@@ -6,7 +6,7 @@ import { Mailer, NotSent } from '../../mail/mailer.js'
 import { orderEmail } from '../../mail/order-email.js'
 import { OrderRepository, type OrderForEmail } from './order.repository.js'
 
-/** So long it tries to write down that an e-mail went out, in milliseconds. */
+/** So long it tries to write down what became of an e-mail, in milliseconds. */
 const WRITES = 2 * 60_000
 const WRITES_AGAIN = 1_000
 
@@ -29,27 +29,27 @@ export class OrderEmailService {
       const { address, cancelledAt } = order
       // To an order that staff have cancelled meanwhile, "we will call you" is wrong.
       if (address === null || cancelledAt !== null || !this.mailer.isOn) {
-        return await this.orders.addEmailEvent(orderId, 'mail-given-up', new Date())
+        return await this.write(orderId, 'mail-given-up')
       }
       try {
         const { email: to, ...where } = address
         await this.mailer.send({ id: `order.${orderId}`, to, ...orderEmail(inEmail(order, where, way)) })
       } catch (error) {
         const isForGood = error instanceof NotSent && error.isForGood
-        if (isForGood || isLastTry) await this.orders.addEmailEvent(orderId, 'mail-given-up', new Date())
+        if (isForGood || isLastTry) await this.write(orderId, 'mail-given-up')
         // So the list of work logs it. When it comes again, there is nothing left to do.
         throw error
       }
-      await this.writeSent(orderId, new Date())
+      await this.write(orderId, 'mail-sent')
     })
   }
 
-  /** It is out. Without this line it goes out again, so a database that is away for a moment is asked again. */
-  private async writeSent(orderId: string, moment: Date): Promise<void> {
-    const from = performance.now()
+  /** Without this line an e-mail that is out goes out again, so a database that is away for a moment is asked again. */
+  private async write(orderId: string, event: 'mail-sent' | 'mail-given-up'): Promise<void> {
+    const [moment, from] = [new Date(), performance.now()]
     for (;;) {
       try {
-        return await this.orders.addEmailEvent(orderId, 'mail-sent', moment)
+        return await this.orders.addEmailEvent(orderId, event, moment)
       } catch (error) {
         if (performance.now() - from > WRITES) throw error
         await pause(WRITES_AGAIN)

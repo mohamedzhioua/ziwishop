@@ -1,7 +1,7 @@
 import { BUSINESS, type Business } from '../business.js'
 import type { Country, WayToPay } from '../countries.js'
 import type { Language } from '../languages.js'
-import { closedOff, html, type Html } from './safe-text.js'
+import { closedOff, html, typed, type Html } from './safe-text.js'
 import { WORDS } from './words.js'
 
 /** What the e-mail of an order tells. All of it is the order's own copy. */
@@ -75,7 +75,7 @@ function contentOf(order: OrderInEmail, business: Business) {
     addressTitle: words.address,
     address: [name, addressLine1, addressLine2, together(postcode, town), phone]
       .filter((line) => line !== null)
-      .map(closedOff),
+      .map(typed),
     returns: order.returnDays === 0 ? null : together(words.returnDays(order.returnDays), fee),
     // An empty fact takes the words in front of it along.
     business: facts

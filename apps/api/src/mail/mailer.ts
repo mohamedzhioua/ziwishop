@@ -9,7 +9,7 @@ const PATIENCE = {
   // Longer: a server that has taken an e-mail and is slow to say so would get it a second time.
   socketTimeout: 60_000,
 }
-/** And so long for all of it. A server can send one letter now and then for ever. */
+/** And so long for all of it. A server can send one letter now and then for ever. The list of work waits longer than this. */
 const LONGEST = 90_000
 
 const THIS_MACHINE = ['127.0.0.1', '[::1]', 'localhost']
@@ -46,15 +46,7 @@ export class Mailer {
 
   constructor({ MAIL_URL, MAIL_FROM }: Pick<Config, 'MAIL_URL' | 'MAIL_FROM'>) {
     this.from = MAIL_FROM
-    this.transport =
-      MAIL_URL === ''
-        ? null
-        : createTransport({
-            url: MAIL_URL,
-            // Names, addresses and the password leave this machine only behind TLS.
-            requireTLS: !THIS_MACHINE.includes(new URL(MAIL_URL).hostname),
-            ...PATIENCE,
-          })
+    this.transport = MAIL_URL === '' ? null : transportTo(MAIL_URL)
   }
 
   get isOn(): boolean {
@@ -83,20 +75,34 @@ export class Mailer {
   }
 }
 
+function transportTo(url: string) {
+  const { hostname, username } = new URL(url)
+  return createTransport({
+    url,
+    // Names, addresses and the password leave this machine only behind TLS.
+    requireTLS: !THIS_MACHINE.includes(hostname),
+    // By itself it sends without a sign-in when the server offers none, and says nothing.
+    forceAuth: username !== '',
+    ...PATIENCE,
+  })
+}
+
 /** What we read of an error of Nodemailer. */
 interface Refused {
   code?: string
   command?: string
   response?: string
   responseCode?: number
-  permanent?: boolean
 }
 
+/** There is no such address, no such place, it is written wrongly, means several, has moved, or takes no e-mail at all. */
+const WRONG_ADDRESS = /^5\d\d[ -]5\.1\.([12346]|10)\b/
+
 /**
- * Whether the server refuses this address for good. At the same step it can refuse all that we send, because a setting is wrong:
- * 5.7 is a rule of the server, 5.1.7 and 5.1.8 are about the sender (RFC 3463). That can be repaired, so it is no "for good".
+ * For good only when the server says that the address itself is wrong (RFC 3463, RFC 7505). At the same step it can refuse all that
+ * we send, because of a setting, a limit or a rule of its own, with other codes or with none. Somebody can repair that.
  */
-function notSent({ code = 'UNKNOWN', command, response = '', responseCode, permanent = false }: Refused): NotSent {
-  const isAboutUs = /^\d{3}[ -]5\.(7\.|1\.[78]\b)/.test(response)
-  return new NotSent([code, responseCode].filter(Boolean).join('_'), command === 'RCPT TO' && permanent && !isAboutUs)
+function notSent({ code = 'UNKNOWN', command, response = '', responseCode }: Refused): NotSent {
+  const isForGood = command === 'RCPT TO' && WRONG_ADDRESS.test(response)
+  return new NotSent([code, responseCode].filter(Boolean).join('_'), isForGood)
 }
