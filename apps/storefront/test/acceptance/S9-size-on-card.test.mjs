@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { after, before, describe, test } from 'node:test'
 
 import { startApi } from '../../../api/test/support/running-api.mjs'
-import { asRead, bagLink, cardOf, linesOf, sizesOf } from '../bag.mjs'
+import { asRead, bagLink, cardOf, clicksAgain, linesOf, sizesOf } from '../bag.mjs'
 import { openBrowser } from '../browser.mjs'
 import { addCategory, addCollection, putInto, putIntoCollection } from '../catalogue.mjs'
 import { startShop } from '../shop.mjs'
@@ -105,10 +105,9 @@ describe('the size on a card', { skip: api === null && 'no database answers' }, 
       )
       assert.equal(changes.length, 1)
 
-      // Two taps at one place, as fast as a finger is.
-      const { x, y, width, height } = await size('L').boundingBox()
-      await page.touchscreen.tap(x + width / 2, y + height / 2)
-      await page.touchscreen.tap(x + width / 2, y + height / 2)
+      // A double tap that comes as two single ones, the second after the first is answered. L is the last size.
+      await clicksAgain(page, `main li:has(> div > a[href*="merino-crew-neck-${word}"]) li:last-child button`)
+      await size('L').tap()
       await bagLink(page, Header.bag, 2).waitFor()
 
       // The sold-out one is no button, and a tap on it does nothing.

@@ -337,6 +337,70 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
     expect(screen.queryByRole('list', { name: t('Orders.notDone') })).toBeNull()
   })
 
+  /** Presses at once, which does nothing, and again when the button can be pressed. */
+  async function countsNoPressAtOnce(name: ListedOrder['acts'][number]) {
+    act.mockImplementation(() => new Promise(() => {}))
+    const sent = act.mock.calls.length
+    press(actName(name))
+    // What was sent is said one turn later. This waits in the same line behind it, so it is no matter of how fast the computer is.
+    await inReact(() => new Promise((resolve) => setTimeout(resolve)))
+    expect(screen.queryByText(plain(t('Orders.working')))).toBeNull()
+
+    const button = screen.getByRole('button', { name: actName(name) })
+    await vi.waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 10_000 })
+    press(actName(name))
+    await says_(t('Orders.working'))
+    expect(act).toHaveBeenCalledTimes(sent + 1)
+  }
+  const toSend = { tabs: ['to-send'], waits: null, acts: ['money-received', 'cancel'] } satisfies Partial<ListedOrder>
+  const isConfirmed = () => {
+    become(toSend, first)
+    return actedOn([], [{ id: first.id, why: 'is-confirmed' }])
+  }
+
+  test('a slow double tap does not do the next thing to an order that was refused and stays chosen', async () => {
+    open()
+    await table()
+    fireEvent.click(box(first.number))
+    act.mockImplementationOnce(isConfirmed)
+    press(actName('confirm'))
+    await says_(t('Orders.why.is-confirmed'))
+    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']))
+    await countsNoPressAtOnce('money-received')
+  })
+
+  test('a press that was meant for the button before does not count when a reading changes what can be done', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    open()
+    await table()
+    fireEvent.click(box(first.number))
+    become(toSend, first)
+    vi.advanceTimersByTime(60_000)
+    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']))
+    await countsNoPressAtOnce('money-received')
+  })
+
+  test('whoever chooses other orders changes the buttons on purpose, and can press at once', async () => {
+    become({ acts: ['money-taken-back'] }, second)
+    open()
+    await table()
+    const canPress = (name: ListedOrder['acts'][number], count: number) =>
+      screen.getByRole('button', { name: actName(name, count) }).getAttribute('aria-disabled') === 'false'
+    fireEvent.click(box(first.number))
+    expect(canPress('confirm', 1)).toBe(true)
+    fireEvent.click(box(second.number))
+    expect(canPress('money-taken-back', 2)).toBe(true)
+    fireEvent.click(box(second.number))
+
+    // Also while the buttons rest: whoever has been to a box since then means what stands there now.
+    act.mockImplementationOnce(isConfirmed)
+    press(actName('confirm'))
+    await says_(t('Orders.why.is-confirmed'))
+    await vi.waitFor(() => expect(acts()).toEqual(['money-received', 'cancel']))
+    fireEvent.click(box(third.number))
+    expect(canPress('confirm', 2)).toBe(true)
+  })
+
   test('says of a refused one that is on the page for how it is now, also when nothing can be done with it any more', async () => {
     open()
     await table()
@@ -495,12 +559,15 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
 
     says.mockReturnValue(undefined)
     become({ waits: 240 }, first)
+    screen.getByRole('button', { name: t('List.tryAgain') }).focus()
     press(t('List.tryAgain'))
     await vi.waitFor(() =>
       expect(plain(row(first.number).textContent)).toContain(plain(t('Orders.waits.hours', { count: 4 }))),
     )
     expect(screen.queryByText(plain(t('Orders.notReadAgain')))).toBeNull()
     expect(screen.queryByRole('button', { name: t('List.tryAgain') })).toBeNull()
+    // The button is gone. The keyboard goes on from where it stood.
+    expect(document.activeElement!.matches('[role="status"]')).toBe(true)
   })
 
   test('asks whoever leaves while something is being done, and goes on by itself when nothing was refused', async () => {

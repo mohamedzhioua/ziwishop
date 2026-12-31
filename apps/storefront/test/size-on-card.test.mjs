@@ -58,6 +58,10 @@ describe('the size on a card, when something is in the way', { skip: api === nul
   const setStock = (codes, pieces) =>
     api.run(`UPDATE stock SET pieces = ${pieces} WHERE variant_id IN
       (SELECT id FROM variant WHERE upper(code) LIKE upper('${codes}'))`)
+  /** Another name for the largest size of Merino. */
+  const nameLarge = (name) =>
+    api.run(`UPDATE size SET name = '${name}' WHERE id =
+      (SELECT size_id FROM variant WHERE upper(code) = 'MERINO-NAVY-L-${word.toUpperCase()}')`)
   async function open(language = 'en') {
     const page = await buyer.newPage()
     await page.goto(`${shop.origin}/tn/${language}/categories/women-${word}`)
@@ -151,6 +155,85 @@ describe('the size on a card, when something is in the way', { skip: api === nul
       await card.getByText(texts(language).Refused.tooMany.replace('{most}', '30')).waitFor()
       await fits()
       assert.deepEqual((await places()).slice(0, before.length), before)
+    }
+  })
+
+  test('a second tap before the answer counts for nothing', async () => {
+    const { page, size, bagHas } = await open()
+    let letGo
+    const free = new Promise((resolve) => (letGo = resolve))
+    let changes = 0
+    await page.route(LINES, async (route) => {
+      changes += 1
+      await free
+      await route.continue()
+    })
+    await size('S').tap()
+    // Without the wait of `tap()` for a button that takes presses: this one takes none now.
+    await size('S').tap({ force: true })
+    letGo()
+    await bagHas(1)
+    // Long enough for one more to come, if the second tap had sent it.
+    await sleep(1_000)
+    await bagHas(1)
+    assert.equal(changes, 1)
+  })
+
+  test('a tap on what is said opens the product, and only "See the bag" leads to the bag', async () => {
+    const { page, card, size, saysAdded } = await open()
+    const { AddToBag, Refused } = texts('en')
+    const address = new RegExp(`/products/merino-crew-neck-${word}-navy$`)
+    const tapOn = async (words) => {
+      const { x, y } = await card.getByRole('status').getByText(words).boundingBox()
+      // The first letters of the sentence.
+      await page.touchscreen.tap(x + 14, y + 14)
+      await page.waitForURL(address, { timeout: 15_000 })
+      await page.goBack()
+    }
+    await size('S').tap()
+    await saysAdded()
+    await tapOn(AddToBag.added)
+
+    await setStock(`MERINO-NAVY-M-${word}`, 0)
+    await size('M').tap()
+    await card.getByText(Refused.soldOut).waitFor()
+    await tapOn(Refused.soldOut)
+
+    await size('S').tap()
+    await card.getByRole('link', { name: AddToBag.toBag }).tap()
+    await page.waitForURL(/\/tn\/en\/bag$/)
+  })
+
+  test('a long name of a size stays in its card on a narrow phone, and its price in one piece', async () => {
+    const path = `/tn/ar/categories/women-${word}`
+    const narrow = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true })
+    narrow.setDefaultTimeout(60_000)
+    const page = await narrow.newPage()
+    const card = cardOf(page, NAMES.ar)
+    try {
+      for (const [name, pieces] of [
+        ['W'.repeat(20), 10],
+        ['W'.repeat(20), 0],
+        ['Extra large and tall', 10],
+      ]) {
+        await setStock(`MERINO-NAVY-L-${word}`, pieces)
+        await nameLarge(name)
+        await shop.renew(path)
+        await page.goto(shop.origin + path)
+        const last = card.getByRole('listitem').last()
+        const price = last.getByText('192,000')
+        if (pieces > 0) await last.getByRole('button').waitFor()
+        assert.ok(asRead(await last.innerText()).includes(name), name)
+        const [outer, place, amount] = [await card.boundingBox(), await last.boundingBox(), await price.boundingBox()]
+        const inside = ({ x, width }) => x >= outer.x - 0.5 && x + width <= outer.x + outer.width + 0.5
+        const words = await last.locator('bdi').boundingBox()
+        for (const box of [place, amount, words]) assert.ok(inside(box), `${name}: ${JSON.stringify({ outer, box })}`)
+        assert.ok(amount.height < 30, `${name}: its price is on two lines`)
+        assert.equal(await page.locator('html').evaluate((html) => html.scrollWidth), 360)
+      }
+    } finally {
+      await nameLarge('L')
+      await narrow.close()
     }
   })
 

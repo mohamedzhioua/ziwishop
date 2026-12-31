@@ -1,11 +1,14 @@
+import { useQueryClient } from '@tanstack/react-query'
 import type { AdminOrder, OrderAct } from '@ziwishop/api-client'
-import { useState, type ComponentProps } from 'react'
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { useTranslations } from 'use-intl'
 import { ActAnswer } from './ActAnswer'
 import { CancelQuestion } from './CancelQuestion'
 import { LeaveQuestion } from './LeaveQuestion'
+import { orderQuery } from './orderQuery'
 import { orderActs } from './ordersQuery'
 import { OrderStand } from './OrderStand'
+import { useIsNew } from './useIsNew'
 import { useOrdersAct } from './useOrdersAct'
 
 interface Props {
@@ -22,17 +25,20 @@ export function OrderActs({ order, shown }: Props) {
   const { act, send, leaving } = useOrdersAct()
   const [isAsking, setIsAsking] = useState(false)
   const { tabs, waits, paymentState, deliveryState, next } = order
-  const isWorking = act.status === 'pending'
   const others = orderActs.filter((name) => name !== next && order.acts.includes(name))
+  const isNew = useIsNew([next, ...others].join(' '))
+  // A press now would be meant for the button that stood here before.
+  const isAsleep = act.status === 'pending' || isNew
+  useForgetsRefusal(act, order, shown.isRefetchError)
+  const cannotCall = next === 'confirm' && !order.address?.phone
 
   const button = (name: OrderAct, look: string) => (
     <button
       key={name}
       type="button"
-      aria-disabled={isWorking}
-      // Once it is done, another button stands here. The second click of a double click is not meant for that one.
-      onClick={({ detail }) => {
-        if (isWorking || detail > 1) return
+      aria-disabled={isAsleep}
+      onClick={() => {
+        if (isAsleep) return
         if (name === 'cancel') setIsAsking(true)
         else send({ act: name, orders: [order] })
       }}
@@ -61,7 +67,7 @@ export function OrderActs({ order, shown }: Props) {
         <dt className="text-ink-soft">{t('Order.delivery')}</dt>
         <dd>{t(`Order.deliveryState.${deliveryState}`)}</dd>
       </dl>
-      {isWaitedFor(next) && <p className="mt-4">{t(`Order.next.${next}`)}</p>}
+      {isWaitedFor(next) && <p className="mt-4">{t(cannotCall ? 'Order.nextNoPhone' : `Order.next.${next}`)}</p>}
       {(next !== null || others.length > 0) && (
         <div className="mt-3 flex flex-wrap gap-2">
           {next && button(next, 'w-full border-ink bg-ink text-panel sm:w-auto')}
@@ -83,6 +89,36 @@ export function OrderActs({ order, shown }: Props) {
       {leaving && <LeaveQuestion question={t('Order.leaving')} onStay={leaving.reset} onLeave={leaving.proceed} />}
     </section>
   )
+}
+
+const stateOf = ({ tabs, paymentState, deliveryState, acts }: AdminOrder) =>
+  [...tabs, paymentState, deliveryState, ...acts].join(' ')
+
+/**
+ * Why nothing was done belongs to how the order stood then. The first reading after a refusal shows that, so the reason stays with
+ * it. Once a later one brings another state, the reason would contradict it, and goes.
+ */
+function useForgetsRefusal(
+  { data, reset }: ReturnType<typeof useOrdersAct>['act'],
+  order: AdminOrder,
+  isRefetchError: boolean,
+) {
+  const client = useQueryClient()
+  const isRefused = data !== undefined && data.refused.length > 0
+  const then = useRef<string>(undefined)
+  useEffect(() => {
+    if (!isRefused) {
+      then.current = undefined
+      return
+    }
+    // Not `order`: a refusal is drawn once before the reading that came with it. Here that one is already.
+    const read = client.getQueryState(orderQuery(order.id).queryKey)
+    if (read?.status !== 'success' || !read.data) return
+    const now = stateOf(read.data)
+    then.current ??= now
+    if (then.current !== now) reset()
+    // Each reading changes one of the last two when it brings something new.
+  }, [isRefused, client, reset, order, isRefetchError])
 }
 
 const panel = 'rounded border border-line bg-panel p-4'

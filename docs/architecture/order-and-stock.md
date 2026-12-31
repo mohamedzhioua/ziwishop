@@ -28,8 +28,8 @@ migration that brought these tables made it. A **stock line** is one variant at 
 - **Only the module `stock` reads and writes these tables,** and it knows a variant only by its id ([decision
   0025](../adr/0025-modules-and-their-tables.md)). So a list with names is a route of `catalogue`, which asks `stock` for
   the numbers.
-- **The shop learns only whether a size can be bought,** never how many pieces there are. One without a free piece stays on
-  the page of its product and is struck through.
+- **The shop hears whether a size can be bought, and whether few are left.** How many is not said, but a bag refuses more
+  than are free, so one can find out up to 10. A size without a free piece stays on its page, struck through.
 
 ## 2. The history, and the reasons
 

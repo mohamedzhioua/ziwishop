@@ -67,3 +67,18 @@ export const cardOf = (page, name) =>
 
 /** What a card says of each of its sizes. */
 export const sizesOf = async (card) => (await card.getByRole('listitem').allInnerTexts()).map(asRead)
+
+/** A second single click of a finger, as soon as the first one is answered: when the number in the header changes. */
+export const clicksAgain = (page, selector) =>
+  page.locator('html').evaluate(({ ownerDocument }, selector) => {
+    const view = ownerDocument.defaultView
+    const link = [...ownerDocument.querySelectorAll('header a')].at(-1)
+    const watcher = new view.MutationObserver(() => {
+      watcher.disconnect()
+      view.setTimeout(() => {
+        const click = new view.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })
+        ownerDocument.querySelector(selector).dispatchEvent(click)
+      }, 100)
+    })
+    watcher.observe(link, { subtree: true, childList: true, characterData: true })
+  }, selector)

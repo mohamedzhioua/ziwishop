@@ -28,7 +28,7 @@ export type WhyNot = (typeof WHY_NOT)[number]
 export const CANCEL_REASONS = ['not-confirmed', 'buyer-asked', 'no-piece', 'other'] as const
 export type CancelReason = (typeof CANCEL_REASONS)[number]
 
-const PAYMENT_STATES = ['waiting', 'paid'] as const
+export const PAYMENT_STATES = ['waiting', 'paid'] as const
 export type PaymentState = (typeof PAYMENT_STATES)[number]
 const DELIVERY_STATES = ['not-sent'] as const
 type DeliveryState = (typeof DELIVERY_STATES)[number]

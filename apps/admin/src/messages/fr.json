@@ -435,6 +435,7 @@
       "confirm": "À faire : appelez le client, puis confirmez la commande.",
       "money-received": "À faire : dès que vous avez l’argent, choisissez « Paiement reçu »."
     },
+    "nextNoPhone": "À faire : confirmez la commande. Aucun numéro de téléphone n’est enregistré.",
     "name": "Nom",
     "phone": "Téléphone",
     "noPhone": "Non renseigné",

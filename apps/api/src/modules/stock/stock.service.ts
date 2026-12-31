@@ -32,10 +32,18 @@ export class StockService {
     return variantIds.flatMap((id) => lines.get(id) ?? [])
   }
 
-  /** Those of these variants of which a piece is free: a buyer can have it now. The others are sold out. */
-  async canBeBought(variantIds: string[]): Promise<Set<string>> {
-    const lines = await this.stock.lines(variantIds)
-    return new Set(lines.filter(({ pieces, promised }) => pieces > promised).map(({ variantId }) => variantId))
+  /**
+   * What the shop says of these variants. `canBeBought`: a piece is free, so a buyer can have it now. The others are sold
+   * out. `fewLeft`: some are free, but fewer than the low level. How many is not said, but the bag refuses more than are free: so
+   * whoever tries can find out, up to 10.
+   */
+  async forShop(variantIds: string[]): Promise<{ canBeBought: Set<string>; fewLeft: Set<string> }> {
+    const lines = (await this.stock.lines(variantIds)).map((line) => ({ ...line, free: line.pieces - line.promised }))
+    const idsOf = (some: typeof lines) => new Set(some.map(({ variantId }) => variantId))
+    return {
+      canBeBought: idsOf(lines.filter(({ free }) => free > 0)),
+      fewLeft: idsOf(lines.filter(({ free, lowLevel }) => free > 0 && free < lowLevel)),
+    }
   }
 
   /** So many new pieces of each of these variants came in, inside the transaction of the caller. */

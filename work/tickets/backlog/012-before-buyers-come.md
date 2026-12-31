@@ -57,11 +57,15 @@ Slice 7 is done: an error of the mail server becomes one that holds a code and n
 Built with it, for every page of the shop: inside a frame a click leads from the bag to the checkout without a new answer.
 
 **With slice 12** (follow an order): wrong tries are counted by the cleaned number, so that `k7mp3xq9` and `K7MP-3XQ9` share one
-count. nginx limits this route by itself in plan 07.
+count.
 
-**Before plan 07 opens the shop:** a brake on cash orders that nobody means. 100 of them hold 3,000 pieces, and a limit on
-requests lets them through. Three ways: no cash above so many unconfirmed orders, a switch for staff, or an end for orders that
-nobody confirms. The third changes owner decision 0007, so the owner chooses.
+**Before plan 07 opens the shop:** nginx limits `POST /api/shop/orders/follow` by itself, for each visitor and for all
+together. The count of the API stops nobody who knows an e-mail address and tries one number after the other: part 3 of [who
+may do what](../../../docs/architecture/auth-flows.md) has the numbers. The shop does not open without this limit.
+
+**Also before that:** a brake on cash orders that nobody means. 100 of them hold 3,000 pieces, and a limit on requests lets
+them through. Three ways: no cash above so many unconfirmed orders, a switch for staff, or an end for orders that nobody
+confirms. The third changes owner decision 0007, so the owner chooses.
 
 ## Where it stands
 

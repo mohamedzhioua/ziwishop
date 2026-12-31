@@ -19,24 +19,24 @@ and the one form that every list and every page of a single thing has.
 
 `src/app/menu.ts` lists the eight entries of the menu, and `src/routes/` has one file for each page.
 
-| Page                                       | What it shows                                                                                                                 | Step     |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Home                                       | Whether the API runs. Later the work to do and four numbers                                                                   | today    |
-| Products                                   | Every product with its colours, sizes, codes, prices, and whether it is in the shop. A button downloads all of them as a file | today    |
-| One product, and a new one                 | Reached from Products: [everything about one product](admin-product-page.md)                                                  | today    |
-| Sizes                                      | Reached from Products: the sizes that all products share, in their order, and what each is called in a language               | today    |
-| Low stock                                  | Reached from Products: the sizes with fewer free pieces than their low level, the sold-out ones first                         | today    |
-| Import                                     | Reached from Products: brings the changed file back in. It says first what would change, or which row is wrong                | today    |
-| Categories, one category, and a new one    | Reached from Content: the tree with the order of each level; the names of one, and the one it stands under                    | today    |
-| Collections, one collection, and a new one | Reached from Content: all of them in their order; the names of one, and its address in the shop                               | today    |
-| Size guides, one guide, and a new one      | Reached from Content: every guide; the names, measures and sizes of one, and a number for each                                | today    |
-| The bar on top                             | Reached from Content: a text for each country in each language, in one form with one save                                     | today    |
-| Settings                                   | For each country whether one can buy there, and what a delivery and a return cost                                             | today    |
-| Orders                                     | [Every order](admin-orders.md), in tabs with counts. Several at once can be confirmed, marked as paid or cancelled            | today    |
-| One order                                  | Reached from Orders: [where it stands and what comes next](admin-orders.md), who bought what, and its history                 | today    |
-| Customers                                  | Who bought, with their past orders                                                                                            | 3        |
-| Content                                    | The ways to the bar, categories, collections and size guides. Later the home page, menus and looks                            | today, 6 |
-| Discounts, reports                         | Codes and sale prices; what Reports shows is open                                                                             | 6        |
+| Page                                       | What it shows                                                                                                                        | Step     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Home                                       | Whether the API runs. Later the work to do and four numbers                                                                          | today    |
+| Products                                   | Every product with its colours, sizes, codes, prices, and whether it is in the shop. A button downloads all of them as a file        | today    |
+| One product, and a new one                 | Reached from Products: [everything about one product](admin-product-page.md)                                                         | today    |
+| Sizes                                      | Reached from Products: the sizes that all products share, in their order, and what each is called in a language                      | today    |
+| Low stock                                  | Reached from Products: the sizes with fewer free pieces than their low level, the sold-out ones first                                | today    |
+| Import                                     | Reached from Products: brings the changed file back in. It says first what would change, or which row is wrong                       | today    |
+| Categories, one category, and a new one    | Reached from Content: the tree with the order of each level; the names of one, and the one it stands under                           | today    |
+| Collections, one collection, and a new one | Reached from Content: all of them in their order; the names of one, and its address in the shop                                      | today    |
+| Size guides, one guide, and a new one      | Reached from Content: every guide; the names, measures and sizes of one, and a number for each                                       | today    |
+| The bar on top                             | Reached from Content: a text for each country in each language, in one form with one save                                            | today    |
+| Settings                                   | For each country whether one can buy there and what is missing, its tax rate, its ways to pay, and what a delivery and a return cost | today    |
+| Orders                                     | [Every order](admin-orders.md), in tabs with counts. Several at once can be confirmed, marked as paid or cancelled                   | today    |
+| One order                                  | Reached from Orders: [where it stands and what comes next](admin-orders.md), who bought what, and its history                        | today    |
+| Customers                                  | Who bought, with their past orders                                                                                                   | 3        |
+| Content                                    | The ways to the bar, categories, collections and size guides. Later the home page, menus and looks                                   | today, 6 |
+| Discounts, reports                         | Codes and sale prices; what Reports shows is open                                                                                    | 6        |
 
 A page that is not built yet stands in the menu and says in one sentence which step builds it. Content says that of the rest
 of it. A page that is reached from another one, such as one product, has no entry in the menu.
@@ -85,7 +85,7 @@ of it. A page that is reached from another one, such as one product, has no entr
 | Nothing is low, on that list            | Nothing is low at the moment.                       | Nothing                              |
 | No answer, or a fault of the API        | This list could not be loaded.                      | "Try again"                          |
 | The API refuses a value, such as page 0 | The same, and the name of the value with the reason | Nothing: asking again would not help |
-| A later refresh in the background fails | Nothing new                                         | What was loaded before stays         |
+| A later refresh in the background fails | Nothing new; the orders say it under the list       | What was loaded before stays         |
 
 **The file with all products** has a button above the list, `src/app/ProductsFile.tsx`. The line under it says that the
 file is being made, then its name with the day, such as `products-2026-12-28.csv`, or that nothing was downloaded. The
