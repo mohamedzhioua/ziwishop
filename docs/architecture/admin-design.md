@@ -21,7 +21,7 @@ and the one form that every list and every page of a single thing has.
 
 | Page                                       | What it shows                                                                                                                        | Step     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| Home                                       | Whether the API runs. Later the work to do and four numbers                                                                          | today    |
+| Home                                       | [What there is to do](admin-orders.md), four numbers of a country beside the 30 days before, and whether the API runs                | today    |
 | Products                                   | Every product with its colours, sizes, codes, prices, and whether it is in the shop. A button downloads all of them as a file        | today    |
 | One product, and a new one                 | Reached from Products: [everything about one product](admin-product-page.md)                                                         | today    |
 | Sizes                                      | Reached from Products: the sizes that all products share, in their order, and what each is called in a language                      | today    |
@@ -33,8 +33,8 @@ and the one form that every list and every page of a single thing has.
 | The bar on top                             | Reached from Content: a text for each country in each language, in one form with one save                                            | today    |
 | Settings                                   | For each country whether one can buy there and what is missing, its tax rate, its ways to pay, and what a delivery and a return cost | today    |
 | Orders                                     | [Every order](admin-orders.md), in tabs with counts. Several at once can be confirmed, marked as paid or cancelled                   | today    |
-| One order                                  | Reached from Orders: [where it stands and what comes next](admin-orders.md), who bought what, and its history                        | today    |
-| Customers                                  | Who bought, with their past orders                                                                                                   | 3        |
+| One order                                  | Reached from Orders: [where it stands and what comes next](admin-orders.md), who bought what, the notes of staff, and its history    | today    |
+| Customers, and one customer                | [Who bought](admin-orders.md), found by name or e-mail address; one of them with what they bought in each country, and every order   | today    |
 | Content                                    | The ways to the bar, categories, collections and size guides. Later the home page, menus and looks                                   | today, 6 |
 | Discounts, reports                         | Codes and sale prices; what Reports shows is open                                                                                    | 6        |
 
@@ -44,12 +44,13 @@ of it. A page that is reached from another one, such as one product, has no entr
 ## 3. From the question to the page
 
 1. The address says everything about what is shown, also the number of the page of a list. So it can be sent to a colleague,
-   and "back" works.
+   and "back" works. One thing never stands there: [what was looked for among the customers](admin-orders.md).
 2. The route hands the page number on and judges nothing. **Only the API does.**
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked and what is saved:
    `productsQuery.ts`, `productsFileQuery.ts`, `productsImportQuery.ts`, `productQuery.ts`, `picturesQuery.ts`,
    `categoriesQuery.ts`, `collectionsQuery.ts`, `barQuery.ts`, `sizeGuidesQuery.ts`, `sizesQuery.ts`, `factsQuery.ts`,
-   `stockQuery.ts`, `lowStockQuery.ts`, `settingsQuery.ts`, `ordersQuery.ts`, `orderQuery.ts`.
+   `stockQuery.ts`, `lowStockQuery.ts`, `settingsQuery.ts`, `ordersQuery.ts`, `orderQuery.ts`,
+   `notesQuery.ts`, `customersQuery.ts`, `homeQuery.ts`.
 4. Every question and every save goes through the contract client and `src/lib/api.ts`. After five seconds without an answer
    it ends. A picture or a file with products on its way in gets sixty, the download of all products ten minutes.
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
@@ -157,8 +158,8 @@ What follows comes from the admin systems we studied: [the research, part 13](..
   category, a collection and a size guide stay for good, and their pages say so.
 - **A collection shows its address,** because no page of the shop leads to it before the home page does (step 6).
 - **Plain parts of the browser:** field, choice, tick box, table and `<dialog>`. No ready parts and no package for forms.
-- **An order** has no field and no save. It has one clear next action, and the history of what happened (D8):
-  [orders in the admin](admin-orders.md).
+- **An order** has no save. It has one clear next action, the history of what happened (D8), and one field, for a note. A note
+  is kept, or looked at and sent, so it has buttons of its own and not that bar: [orders in the admin](admin-orders.md).
 
 **What the bar says:**
 

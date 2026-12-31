@@ -70,8 +70,9 @@ flowchart LR
 - **The browser of a buyer asks the API itself** for pictures, for the bag and for its checkout. It asks
   at the address of the shop, and nginx or the shop front passes that on. The bag belongs to one person, so it is never
   kept with a page.
-- **The admin asks the API** from the browser of staff: for the products with their stock, the sizes, the size guides,
-  the categories, the collections and the bar, which it also saves there, and on Home whether it runs.
+- **The admin asks the API** from the browser of staff: for the products with their stock, the sizes, the size guides, the
+  categories, the collections, the bar, the settings of a country, the orders and their notes, all of which it also changes
+  there, for the customers, and on Home for what there is to do, how a country sells, and whether it runs.
   [How the admin is built](admin-design.md).
 - **Only the API talks to PostgreSQL,** to the e-mail service, once `MAIL_URL` names one, and to the payment company (step
   4).

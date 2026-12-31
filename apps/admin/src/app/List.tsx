@@ -13,7 +13,7 @@ interface Page {
 interface Props<Answer> {
   list: UseQueryResult<Answer>
   /** The address of the list, for the links to its other pages. */
-  to: '/products' | '/products/low-stock' | '/orders'
+  to: '/products' | '/products/low-stock' | '/orders' | '/customers' | '/customers/$id'
   /** What to say when the page that came has no rows. */
   empty?: string
   /** The table. */
@@ -65,12 +65,17 @@ export function List<Answer extends Page>({ list, to, empty, children }: Props<A
           {empty === undefined && children(data)}
           <div className="mt-2 flex justify-between">
             {data.page > 1 && (
-              <Link to={to} search={(now) => ({ ...now, page: previous })} className={link}>
+              <Link to={to} params={true} search={(now) => ({ ...now, page: previous })} className={link}>
                 {t('List.previous')}
               </Link>
             )}
             {data.page < pages && (
-              <Link to={to} search={(now) => ({ ...now, page: data.page + 1 })} className={`${link} ms-auto`}>
+              <Link
+                to={to}
+                params={true}
+                search={(now) => ({ ...now, page: data.page + 1 })}
+                className={`${link} ms-auto`}
+              >
                 {t('List.next')}
               </Link>
             )}

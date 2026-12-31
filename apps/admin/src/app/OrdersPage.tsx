@@ -15,7 +15,8 @@ const tabs = ['all', 'to-confirm', 'to-send', 'cancelled'] as const
 
 /**
  * The orders, a tab for each thing that staff do with them, and what can be done to several at once. The API says what that is and
- * which orders stand where. A count that is refused on a product leads here, to the orders that hold this variant.
+ * which orders stand where. A count that is refused on a product leads here, to the orders that hold this variant, and Home to
+ * those whose customer got no e-mail.
  */
 export function OrdersPage({ asked }: { asked: AskedOrders }) {
   const t = useTranslations('Orders')
@@ -25,6 +26,8 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
   const here = JSON.stringify(asked)
   const [choice, setChoice] = useState<{ at: string; ids: string[]; times: number }>({ at: here, ids: [], times: 0 })
   const { data } = list
+  // Only some of all orders: another one, that is not here, can stand on the same tab.
+  const isNarrow = (asked.variant ?? asked.number ?? asked.mail) !== undefined
   const chosen = data?.orders.filter(({ id }) => choice.at === here && choice.ids.includes(id)) ?? []
   const { act, send, isAllDone, leaving } = useOrdersAct(({ refused }) =>
     setChoice(({ times }) => ({ at: here, ids: refused.map(({ id }) => id), times })),
@@ -43,11 +46,10 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
     if (asked.variant && !variant) return t('unknownSize')
     if (counts.all === 0) {
       if (asked.variant) return t('noneHolds')
+      if (asked.mail) return t('noneWithoutEmail')
       // The two signs keep the number apart from the sentence around it.
       if (asked.number !== undefined) return t('noneWithNumber', { number: `\u2066${asked.number}\u2069` })
     }
-    // Of one size, or with one number, none stands here. Others may.
-    const isNarrow = (asked.variant ?? asked.number) !== undefined
     return total === 0 && !isNarrow ? t(`none.${asked.tab ?? 'all'}`) : t('empty')
   }
 
@@ -66,7 +68,8 @@ export function OrdersPage({ asked }: { asked: AskedOrders }) {
           <span dir="ltr">({data.variant.code})</span>
         </p>
       )}
-      {(asked.variant ?? asked.number) !== undefined && (
+      {asked.mail && <p className="mt-3 max-w-2xl">{t('withoutEmail')}</p>}
+      {isNarrow && (
         <Link to="/orders" className="inline-flex min-h-11 items-center underline underline-offset-4">
           {t('showAll')}
         </Link>
@@ -124,7 +127,7 @@ function FindOrder({ number }: { number?: string }) {
 }
 
 /** Links, so that a tab can be sent to a colleague and "back" works. */
-function Tabs({ asked: { variant, number }, counts }: { asked: AskedOrders; counts?: AdminOrderList['counts'] }) {
+function Tabs({ asked: { variant, number, mail }, counts }: { asked: AskedOrders; counts?: AdminOrderList['counts'] }) {
   const t = useTranslations('Orders')
   const format = useFormatter()
 
@@ -135,7 +138,7 @@ function Tabs({ asked: { variant, number }, counts }: { asked: AskedOrders; coun
           <li key={tab}>
             <Link
               to="/orders"
-              search={{ tab: tab === 'all' ? undefined : tab, variant, number }}
+              search={{ tab: tab === 'all' ? undefined : tab, variant, number, mail }}
               // Without this the first tab would count as the open one beside each other tab.
               activeOptions={{ explicitUndefined: true }}
               className="-mb-px flex min-h-11 items-center gap-x-1 border-b-2 border-transparent text-sm hover:border-line aria-[current=page]:border-ink aria-[current=page]:font-semibold"

@@ -13,8 +13,14 @@ import {
 import { answerWithin, api } from '../lib/api'
 import { asking } from './productQuery'
 
-/** What the address of the list says: a tab, a page of it, and only the orders that hold a variant, or the one with a number. */
-export type AskedOrders = Pick<NonNullable<AdminOrdersListData['query']>, 'tab' | 'page' | 'variant' | 'number'>
+/**
+ * What the address of the list says: a tab, a page of it, and only the orders that hold a variant, the one with a number, or those
+ * whose customer got no e-mail.
+ */
+export type AskedOrders = Pick<
+  NonNullable<AdminOrdersListData['query']>,
+  'tab' | 'page' | 'variant' | 'number' | 'mail'
+>
 
 /** One page of a tab, with the counts of all tabs. While another one is on its way, the one before stays on the screen. */
 export const ordersQuery = (asked: AskedOrders) =>

@@ -23,8 +23,15 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const pathOf = (input: Parameters<typeof fetch>[0]) => new URL(new Request(input).url).pathname
+
 function healthAnswers(version: string) {
-  fetchStub.mockImplementation(() => Promise.resolve(Response.json({ status: 'ok', version })))
+  // The other parts of Home get no answer here. `HomePage.test.tsx` has them.
+  fetchStub.mockImplementation((input) =>
+    pathOf(input) === '/api/health/live'
+      ? Promise.resolve(Response.json({ status: 'ok', version }))
+      : new Promise(() => {}),
+  )
 }
 
 describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
@@ -86,10 +93,8 @@ describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
     openAdmin()
 
     expect(await screen.findByText(t('ApiStatus.running', { version: '1.2.3' }))).toBeDefined()
-    const [input, init] = fetchStub.mock.calls[0] ?? []
-    const request = new Request(input ?? '', init)
-    expect(request.method).toBe('GET')
-    expect(new URL(request.url).pathname).toBe('/api/health/live')
+    const asked = fetchStub.mock.calls.filter(([input]) => pathOf(input) === '/api/health/live')
+    expect(asked.map(([input, init]) => new Request(input, init).method)).toEqual(['GET'])
   })
 
   test('Home shows a loading state until the API answers', async () => {
@@ -106,7 +111,8 @@ describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
     expect(await screen.findByText(t('ApiStatus.notReachable'))).toBeDefined()
 
     healthAnswers('1.2.3')
-    fireEvent.click(screen.getByRole('button', { name: t('ApiStatus.tryAgain') }))
+    const status = within(screen.getByRole('region', { name: t('ApiStatus.title') }))
+    fireEvent.click(status.getByRole('button', { name: t('ApiStatus.tryAgain') }))
 
     expect(await screen.findByText(t('ApiStatus.running', { version: '1.2.3' }))).toBeDefined()
     expect(screen.queryByText(t('ApiStatus.notReachable'))).toBeNull()

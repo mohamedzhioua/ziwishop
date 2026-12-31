@@ -11,10 +11,10 @@ pictures of each and who wears it there, its sizes with a code and a price in ea
 tree of the categories, the collections, the size guides and the bar themselves, the list of sizes that all products share,
 and the pieces of each size with their history and its low level. It lists what is low. It gives all products as a file for
 a spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country, holds its pieces while its
-checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. It sends the buyer
-an e-mail about it, once a mail server is set. It lists the orders for staff, who confirm them, cancel them, say that the
-money came and write notes, and it lists the customers. The shop shows the bag and its checkout, the admin the orders. No
-page shows a note, a customer or the numbers of Home yet, and there is no sign-in.
+checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. It sends the buyer an
+e-mail about it, once a mail server is set. It lists the orders for staff, who confirm them, cancel them, say that the money
+came and write notes, and it lists the customers. The shop shows the bag and its checkout, the admin the orders, their
+notes, the customers, and what there is to do. There is no sign-in yet.
 
 | Path                                    | Job                                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |

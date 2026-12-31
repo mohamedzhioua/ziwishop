@@ -5,22 +5,25 @@
 Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
-Today it has twenty-four pages, in Arabic, French and English. Products lists every product with its variants, and downloads
+Today it has twenty-five pages, in Arabic, French and English. Products lists every product with its variants, and downloads
 all of them as a file. From there staff come to five more: a product, where they write its name and its description in the
 three languages, tick its categories and its collections, add, name and sort its colours, give each colour its pictures, its
 model and its sizes with a code and a price in each currency, choose its size guide, write its fit, fabric, care and origin,
 show it in the shop or hide it, say which pieces came in, were damaged or were counted, and set with how many a size is low;
 a new product; the page that brings the changed file back in; Low stock, the list of the sizes that are; and Sizes, where
-they add, rename and sort the sizes that all products share, and give one a name in each language. Content leads to ten more:
-the bar on top, where they write a text for each country in each language; the tree of the categories, where they sort it;
-one category, where they name and move it; the list of the collections, where they sort them; one collection, with its names
-and its address; the list of the size guides; one guide, where they name it and its measures and type the numbers; and a new
-one of each. Settings says for each country whether one can buy there, and takes what a delivery and a return cost. Orders
-lists every order in tabs, says how long each one waits for its call, and confirms, cancels or marks several as paid. From
-there staff come to one order: what comes next, who bought what and where it goes, all costs, and its history. Home shows
-whether the API runs. The other three say which step builds them, and Content which one builds the rest of it.
+they add, rename and sort the sizes that all products share, and give one a name in each language. Content leads to ten
+more: the bar on top, where they write a text for each country in each language; the tree of the categories, where they sort
+it; one category, where they name and move it; the list of the collections, where they sort them; one collection, with its
+names and its address; the list of the size guides; one guide, where they name it and its measures and type the numbers; and
+a new one of each. Settings says for each country whether one can buy there, and takes what a delivery and a return cost.
+Orders lists every order in tabs, says how long each one waits for its call, and confirms, cancels or marks several as paid.
+From there staff come to one order: what comes next, who bought what and where it goes, all costs, the notes that they write
+for themselves or send to the customer, and its history. Customers lists everybody who bought and finds one by name or
+e-mail address; the page of one says how to reach them, what they bought in each country, and shows every order. Home says
+what there is to do, how a country sold in the last 30 days beside the 30 before, and whether the API runs. The other two
+say which step builds them, and Content which one builds the rest of it.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page, and
-[orders in the admin](../../docs/architecture/admin-orders.md) what only orders have.
+[orders in the admin](../../docs/architecture/admin-orders.md) what only orders, customers and Home have.
 
 | Path                                                          | Job                                                                                                              |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +32,10 @@ whether the API runs. The other three say which step builds them, and Content wh
 | `src/app/languages.ts`, `src/app/LanguageProvider.tsx`        | The three languages, which one opens, and the page's direction                                                   |
 | `src/app/router.tsx`                                          | The router, the languages and the cache of the API's answers                                                     |
 | `src/app/Shell.tsx`, `src/app/menu.ts`                        | The top bar, the side menu, and its entries                                                                      |
-| `src/app/ApiStatus.tsx`                                       | The panel on Home                                                                                                |
+| `src/app/HomePage.tsx`, `src/app/homeQuery.ts`                | Home, and what it asks                                                                                           |
+| `src/app/HomeTasks.tsx`, `src/app/HomeNumbers.tsx`            | What there is to do; four numbers of a country                                                                   |
+| `src/app/HomePart.tsx`                                        | What these two have: a title, "could not be loaded", "Try again"                                                 |
+| `src/app/ApiStatus.tsx`                                       | The panel on Home that says whether the API runs                                                                 |
 | `src/app/ProductsPage.tsx`, `src/app/productsQuery.ts`        | The list of products, and what it asks the API                                                                   |
 | `src/app/ProductsFile.tsx`, `src/app/productsFileQuery.ts`    | The button that downloads all products as a file, and what it asks                                               |
 | `src/app/ProductsImportPage.tsx`, `…/productsImportQuery.ts`  | The page that says what a changed file would do, and saves it                                                    |
@@ -58,12 +64,19 @@ whether the API runs. The other three say which step builds them, and Content wh
 | `src/app/StockHistory.tsx`                                    | The window with everything that happened to one size                                                             |
 | `src/app/OrdersPage.tsx`, `src/app/ordersQuery.ts`            | The list of orders with its tabs and its search, and what it asks and sends                                      |
 | `src/app/OrdersTable.tsx`                                     | The orders of one page, each with a box to choose it                                                             |
+| `src/app/OrderCells.tsx`                                      | The number, the states and the total of an order in a row, for this list and the one of a customer               |
 | `src/app/OrdersBar.tsx`                                       | What can be done to those chosen                                                                                 |
 | `src/app/OrderPage.tsx`, `src/app/orderQuery.ts`              | One order, and what this page asks                                                                               |
 | `src/app/OrderActs.tsx`                                       | Where an order stands, what comes next, and what else can be done                                                |
 | `src/app/OrderCustomer.tsx`                                   | Who bought, with a phone number that can be pressed, and where the parcel goes                                   |
 | `src/app/OrderBought.tsx`                                     | What was bought, every cost, and the rule for a return                                                           |
 | `src/app/OrderHistory.tsx`                                    | What happened to an order, the newest first                                                                      |
+| `src/app/OrderNotes.tsx`, `src/app/notesQuery.ts`             | The notes of an order, and what they ask and send                                                                |
+| `src/app/WriteNote.tsx`, `src/app/NoteEmail.tsx`              | Writes a note, for staff or for the customer; the e-mail that it will be                                         |
+| `src/app/CustomersPage.tsx`, `src/app/CustomersTable.tsx`     | The list of customers with its search                                                                            |
+| `src/app/CustomerPage.tsx`, `src/app/PastOrders.tsx`          | One customer, and all their orders                                                                               |
+| `src/app/customersQuery.ts`                                   | What these two pages ask, and what was looked for last                                                           |
+| `src/app/Fact.tsx`, `src/app/Phone.tsx`                       | A name with what it is, and a phone number that can be pressed: on an order and on a customer                    |
 | `src/app/useOrdersAct.ts`, `src/app/ActAnswer.tsx`            | An act on one order or several, for the list and the page; what became of it                                     |
 | `src/app/CancelQuestion.tsx`                                  | The question before orders are cancelled, with its reason                                                        |
 | `src/app/OrderStand.tsx`                                      | What an order waits for and for how long, in the list and on its page                                            |
@@ -95,7 +108,7 @@ whether the API runs. The other three say which step builds them, and Content wh
 | `src/app/SaveBar.tsx`                                         | The end of every form: how the save went, and the buttons                                                        |
 | `src/app/LeaveQuestion.tsx`                                   | The question of every form before typed work is lost                                                             |
 | `src/lib/api.ts`                                              | The one connection to the API                                                                                    |
-| `src/lib/wrongFields.ts`                                      | Which values the API refused, and why; whether it has nothing with the id in the address                         |
+| `src/lib/wrongFields.ts`                                      | Which values the API refused, and why; whether it knows the id, or an e-mail address                             |
 | `src/lib/price.ts`                                            | The one place that turns a price into text, and reads the one that staff type                                    |
 | `src/lib/centimetres.ts`                                      | The same for a measure: whole millimetres, shown and typed as centimetres                                        |
 | `src/lib/pieces.ts`                                           | The same for a number of pieces                                                                                  |
@@ -117,7 +130,7 @@ With 0 in "free from" every delivery is free. When the delivery costs something,
 before comes back with the next click. Before the first save nothing is ticked: whoever chooses neither is told that a value is
 missing. What is no amount goes out as -1, never as 0. Whether one can buy in a country, the API alone says (`noCheckout`).
 
-**How Home asks the API:** when somebody opens Home, comes back to its tab or presses "Try again", `ApiStatus.tsx` calls
+**How Home asks whether the API runs:** when somebody opens Home, comes back to its tab or presses "Try again", `ApiStatus.tsx` calls
 `healthLive()` of the contract client, which sends `GET /api/health/live`. After five seconds without an answer it gives up, and
 it does not try again by itself. The panel then says "Running" with the version, or "Not reachable" with the button.
 
@@ -137,9 +150,10 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
-The seven files `src/app/*.database.test.tsx`, and `D7-order-list` and `D8-order-page` in `src/acceptance/`, start the built
-API, each on a database of its own in the PostgreSQL of `compose.yaml`. Build the API first, and start the database
-(`docker compose up --detach --wait`). Without a database they do not run and say so.
+The seven files `src/app/*.database.test.tsx`, and `D7-order-list`, `D8-order-page`, `D9-notes`, `D14-customer` and
+`D17-home` in `src/acceptance/`, start the built API, each on a database of its own in the PostgreSQL of `compose.yaml`.
+Build the API first, and start the database (`docker compose up --detach --wait`). Without a database they do not run and
+say so.
 
 ## What can fail
 

@@ -6,8 +6,8 @@ buyer.
 
 **Today** the API has part 1, all of part 2, and what part 3 marks with step 3; the shop has part 1. One can pay in cash, in
 Tunisia, once staff have said what that country asks for a delivery and a return, and whoever knows its number and e-mail
-address can read an order, on a page of the shop. The admin shows [the orders](admin-orders.md): the list, and each one. No
-page shows a note, a customer or the numbers of Home yet. **Step 3** is built by
+address can read an order, on a page of the shop. The admin shows [the orders](admin-orders.md): the list, and each one.
+There staff also write notes, see the customers, and find on Home what there is to do. **Step 3** is built by
 [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
 [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
@@ -126,7 +126,7 @@ becomes "came back". Staff look at each piece. One that can be sold again goes i
 For a spoiled one nothing is written: the stock went down when the parcel left. Then staff cancel the order, the one time
 that one can be cancelled after it was sent.
 
-## 5. A customer (step 3)
+## 5. A customer (today)
 
 A customer is read from the orders with the same e-mail address, whatever its capitals. There is no table for them, because
 nobody has an account. Name and phone number are those of the newest order. Their page is found by the id of one of their
@@ -138,7 +138,7 @@ same reason.
 - **A sum belongs to one country and its currency.** Two of them are never added.
 - **An order without an address belongs to nobody.** So whoever is erased is on no list and found by no search.
 
-## 6. A note, and an e-mail to the customer (step 3)
+## 6. A note, and an e-mail to the customer (today)
 
 A note is for staff alone, or for the customer. The two have a route each, and only the second one makes an e-mail, so a note
 for staff has none that could ever go out. The [module `order`](../../apps/api/src/modules/order/README.md) has the rules.
@@ -149,7 +149,7 @@ for staff has none that could ever go out. The [module `order`](../../apps/api/s
   out yet is given up: it may promise a parcel. Without an address there is no such note.
 - The history of the order says nothing about it: each note says itself whether its e-mail waits, was sent or was given up.
 
-## 7. Home (step 3)
+## 7. Home (today)
 
 - **What there is to do:** orders to confirm, sizes that are low, countries without what a delivery and a return cost, and
   orders whose buyer did not get an e-mail. Each number is that of its own page.

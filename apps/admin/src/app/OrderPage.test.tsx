@@ -92,6 +92,8 @@ beforeEach(() => {
     const { pathname } = new URL(request.url)
     if (request.method === 'POST') return act(pathname.split('/').at(-1)!, await request.json())
     if (!pathname.startsWith('/api/admin/orders/')) return answer({ status: 'ok', version: '1.2.3' })
+    // They have their own test, OrderNotes.test.tsx.
+    if (pathname.endsWith('/notes')) return answer({ notes: [] })
     asked(pathname)
     return says() ?? answer(order)
   })
@@ -452,7 +454,9 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     open()
     await isThere()
     expect(text(t('Orders.customer'))).toContain(t('Order.noPhone'))
-    expect(within(part(t('Orders.customer'))).queryByRole('link')).toBeNull()
+    // The other link of this part leads to all orders of the customer.
+    const links = within(part(t('Orders.customer'))).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/customers/id-one'])
 
     // Two numbers in one: a phone would call neither.
     cleanup()

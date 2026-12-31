@@ -52,7 +52,7 @@ Cards for France and the United Kingdom come with plan 04. Staff see the order a
       tries. (owner decision 0007) (A1) Plan 05 adds the parcel to that page.
 - [x] The facts for search engines hold price and "in stock", the same as the page shows. (S22, last part)
 - [x] The "few left" sign shows only when the free pieces are under the low level. (S19)
-- [ ] Admin: the order list with tabs and counts and actions on many orders (D7), the order page with one next action and
+- [x] Admin: the order list with tabs and counts and actions on many orders (D7), the order page with one next action and
       the history (D8), private and customer notes (D9), a customer page with past orders (D14), Home with tasks and four
       numbers (D17).
 - [x] In Tunisia: cash on delivery, with a list of orders to confirm by phone. (B9)
@@ -291,8 +291,8 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 - 2026-12-30, slices 1 to 5: a purchase asks 18 times, not 24. PostgreSQL needs `log_error_verbosity=terse`, also in plan 07.
 - 2026-12-31, slices 8, 9, 11 and 13: bag and checkout follow Les Deux; one tap adds. "Free from": 0 is always, null is never.
 - 2026-12-31, 6 and 7: `database:migrate` before the API; an e-mail is tried for a day. 14 to 16: search by number.
-- 2026-12-31, 10 and the API of 12: `?size=` opens a size, for the facts. A follower reads the town alone. Changed: `hidden-products`.
-- 2026-12-31, slice 12: the page of an order keeps nothing. A tab keeps each key without an answer.
+- 2026-12-31, 10 and 12: `?size=` opens a size, for the facts. The page of an order keeps nothing. Changed: `hidden-products`.
+- 2026-12-31, 17 to 19: notes on an order, customers, and Home with tasks and four numbers, in the admin.
 - 2026-12-31, owner decision 0010: 15 days for a return, from the day the parcel arrives, and three tests may change.
 
 ## Proof

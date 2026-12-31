@@ -10,6 +10,10 @@ export const wrongFields = (error: unknown): WrongField[] => (error as Partial<P
 export const isBeingSaved = (error: unknown) =>
   (error as Partial<ProblemDetails> | null)?.type === '/problems/being-saved'
 
+/** Whether no e-mail can go out for this order: it has no address, or it was erased. */
+export const hasNoAddress = (error: unknown) =>
+  (error as Partial<ProblemDetails> | null)?.type === '/problems/no-address'
+
 /** Whether the API has nothing with the id in the address, or says that it is no id at all. */
 export const isUnknown = (error: unknown) =>
   (error as Partial<ProblemDetails> | null)?.status === 404 || wrongFields(error).length > 0
