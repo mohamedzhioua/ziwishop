@@ -33,6 +33,9 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
   countries that the shop sells in have their names in the admin's file, `Country`.
 - A share is written as Zara writes it in Arabic (Tunisia and the Emirates, seen on 2026-12-28): `80% صوف`, the digits 0 to
   9, the sign `%` behind them, then the fibre.
+- The e-mail of an order is the one text for buyers that the API writes. Its words stand in
+  [`apps/api/src/mail/`](../../apps/api/src/mail/README.md), in one file for each language, and `email-words.test.ts` looks
+  at their signs. A name in it is closed off, so that an Arabic one turns no French line around, and the other way round.
 
 ## The signs of each language
 

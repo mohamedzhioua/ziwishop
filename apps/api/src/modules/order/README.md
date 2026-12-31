@@ -16,6 +16,8 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
   a number. `GET /api/admin/orders/{id}`: one order, with what staff can do with it now.
 - `POST /api/admin/orders/confirm` and `…/cancel`: for 1 to 100 orders. `payment` has the two about money.
 - `./staff-orders.service.ts`: `moneyReceived` and `moneyTakenBack` for `payment`, in its transaction.
+- `./order-email.service.ts`: `send` sends the e-mail of an order, once, and writes into the history what became of it.
+  `payment` calls it for the list of work.
 - `./one-by-one.ts`: does one thing to each of several orders, each in a save of its own. `./orders-to-act-on.ts` checks the
   body of such an act, and `./staff-answers.ts` has its answer and the states of an order.
 
@@ -50,14 +52,17 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
 - `tax.ts` works out the tax that is in the price of a line, and in the delivery, once, when the order is made.
 - `number.ts` makes the number for people. When chance gives one that is taken, `save()` does the purchase again with another.
 - **Who buys and where to stands in `OrderAddress`,** a table of its own, so that it can be erased while the order stays.
-  Orders from before it was there have none, so whoever reads one bears that. Nothing of it goes into a log, a job or an answer
-  to the shop: the answer of a purchase has number, lines and total.
+  Orders from before it was there have none, so whoever reads one bears that. It goes to the mail server, and into no log,
+  no job and no answer to the shop: the answer of a purchase has number, lines and total.
 - What a country needs of an address stands in `src/countries.ts` (`addressNeeds`), and `payment` asks for it. No country is
   typed: it is that of the bag.
 - **The fingerprint of an order goes after 30 days** (`forgetBrowsers`, each night). It ties all orders of one browser together.
   Nothing else of the order changes. After that neither the key nor the cookie finds it. That is right: the cookie itself lasts
   30 days.
-- It knows no way to pay. `payment` says whether the order needs a call.
+- It knows no way to pay. `payment` says whether the order needs a call, and names the way for the e-mail alone.
+- **While its e-mail is sent, the row of its address is held,** and nothing else, so neither staff nor a buyer waits for a
+  mail server. Whoever erases an address one day waits for it. What can still go out twice stands in [the page of the
+  e-mail](../../mail/README.md).
 - **What staff can do with an order is said once:** `whyNot` in `order-state.ts`. An act asks it after it has taken the row
   of the order (`FOR UPDATE`), so of two who press at once the second one reads what the first one wrote. The page of an
   order and each row of the list ask it too, so they never offer what would be refused.
@@ -83,7 +88,7 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run order purchase.test R3 R5 D6-R6 B9`
+`pnpm --filter @ziwishop/api exec vitest run order email purchase.test R3 R5 D6-R6 B9`
 
 ## What can fail
 

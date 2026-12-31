@@ -19,7 +19,7 @@ flowchart LR
   buyer([Buyers])
   staff([Shop staff])
   ziwi["ZIWI<br/>shop front and admin"]
-  mail["E-mail service<br/>step 3"]
+  mail["E-mail service"]
   pay["Payment company<br/>step 4"]
   courier["Courier<br/>step 5"]
   buyer -->|look today, buy from step 3 on| ziwi
@@ -73,7 +73,8 @@ flowchart LR
 - **The admin asks the API** from the browser of staff: for the products with their stock, the sizes, the size guides,
   the categories, the collections and the bar, which it also saves there, and on Home whether it runs.
   [How the admin is built](admin-design.md).
-- **Only the API talks to PostgreSQL,** to the e-mail service (step 3) and to the payment company (step 4).
+- **Only the API talks to PostgreSQL,** to the e-mail service, once `MAIL_URL` names one, and to the payment company (step
+  4).
 - **The two fronts never talk to each other.** A front shows and asks. It decides nothing about prices or stock: that is for
   the API.
 

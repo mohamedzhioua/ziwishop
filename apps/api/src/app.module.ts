@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core'
 import { CONFIG, type Config } from './config.js'
 import { Database } from './database/database.js'
 import { HealthController } from './health/health.controller.js'
+import { Mailer } from './mail/mailer.js'
 import { BagModule } from './modules/bag/bag.module.js'
 import { CatalogueModule } from './modules/catalogue/catalogue.module.js'
 import { ContentModule } from './modules/content/content.module.js'
@@ -11,7 +12,7 @@ import { ProblemDetailsFilter } from './problem-details.js'
 import { JOBS } from './known-jobs.js'
 import { WorkList } from './work-list.js'
 
-/** Every module can ask for the settings, the database and the list of work without importing this one. */
+/** Every module can ask for the settings, the database, the list of work and the sender of e-mails without importing this one. */
 @Global()
 @Module({})
 export class AppModule {
@@ -25,8 +26,9 @@ export class AppModule {
         { provide: CONFIG, useValue: config },
         { provide: Database, useFactory: () => new Database(config.DATABASE_URL) },
         { provide: WorkList, useFactory: () => new WorkList(config.DATABASE_URL, JOBS) },
+        { provide: Mailer, useFactory: () => new Mailer(config) },
       ],
-      exports: [CONFIG, Database, WorkList],
+      exports: [CONFIG, Database, Mailer, WorkList],
     }
   }
 }

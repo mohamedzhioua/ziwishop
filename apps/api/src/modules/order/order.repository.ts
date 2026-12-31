@@ -73,6 +73,26 @@ export class OrderRepository {
     return last?.number ?? null
   }
 
+  /**
+   * Hands over an order for its e-mail, and holds its address until `work` is done: nobody else needs that row, so no staff wait
+   * for a mail server. Whoever comes for the same one waits here, and then reads what `work` has written. Null: there is no such
+   * order.
+   */
+  async holdingAddress(orderId: string, work: (order: OrderForEmail | null) => Promise<void>): Promise<void> {
+    await this.database.holding(async (tx) => {
+      await tx.orm.public.OrderAddress.where({ orderId }).select('id').forUpdate().first()
+      // A statement of its own: it sees what whoever held the address before has written.
+      return await readForEmail(orderId, tx)
+    }, work)
+  }
+
+  /** Writes what became of the e-mail of an order. */
+  async addEmailEvent(orderId: string, event: 'mail-sent' | 'mail-given-up', moment: Date): Promise<void> {
+    await this.database.save('', async (tx) => {
+      await tx.orm.public.OrderHistory.createAll([{ orderId, event, moment }])
+    })
+  }
+
   /** The orders that were made until then lose their fingerprint. */
   async emptyFingerprints(until: Date): Promise<void> {
     await this.database.save(
@@ -105,3 +125,28 @@ export class OrderRepository {
     await tx.orm.public.OrderAddress.createAll([{ orderId, ...address }])
   }
 }
+
+/** What the e-mail of an order needs. */
+const readForEmail = (id: string, tx: Transaction) =>
+  tx.orm.public.Order.where({ id })
+    .select(
+      'number',
+      'country',
+      'language',
+      'currency',
+      'needsCall',
+      'confirmedAt',
+      'cancelledAt',
+      'delivery',
+      'returnDays',
+      'returnFee',
+    )
+    .include('lines', (line) =>
+      line.select('name', 'colour', 'size', 'pieces', 'price', 'discount').orderBy((line) => line.place.asc()),
+    )
+    .include('address', (address) =>
+      address.select('email', 'name', 'phone', 'addressLine1', 'addressLine2', 'postcode', 'town'),
+    )
+    .include('history', (line) => line.select('event'))
+    .first()
+export type OrderForEmail = NonNullable<Awaited<ReturnType<typeof readForEmail>>>

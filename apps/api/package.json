@@ -30,6 +30,7 @@
     "@prisma/orm-postgres": "8.0.1",
     "@prisma/orm-target-postgres": "8.0.1",
     "@prisma/orm-toolchain": "8.0.1",
+    "nodemailer": "11.4.1",
     "pg": "8.23.1",
     "pg-boss": "12.43.0",
     "reflect-metadata": "0.2.2",
