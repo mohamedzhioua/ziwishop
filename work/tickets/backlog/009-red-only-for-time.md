@@ -48,6 +48,10 @@ more than five orders: 0.6 s when the laptop is quiet, about 4 then. Its numbers
 Once the first page of `SettingsPage.test.tsx` took longer than a second. The 22 files of the admin that had that limit wait
 ten seconds now, as the newer ones do.
 
+On 2027-01-01 GitHub's check of `v0.4.0` was red the other way round: its computer was too fast. `size-on-card.test.mjs` tapped
+the same size again within the half second in which the shop takes a tap for the second half of a double tap. Measured with the
+clock of the page slowed down: under 500 ms one tap of 8 counted, above it 8 of 8. The shop is right, so the test waits now.
+
 Red in the whole check of 2026-12-31, and repaired: to make and to drop a database took more than a minute, one test of the list
 of work took 63 s (35 s the day before), one waited for a job while its own clock stood still, and one counted the question that
 opens a connection. None of these is a test of a need.
