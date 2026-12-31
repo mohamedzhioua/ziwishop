@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { JOBS } from '../src/known-jobs.js'
+import { JOBS, type Kind } from '../src/known-jobs.js'
 import { startApi, type RunningApi } from './support/running-api.mjs'
 
 /** On a busy computer. */
@@ -24,9 +24,14 @@ describe('the built program', { tags: ['database'] }, () => {
     await rm(folder, { recursive: true, force: true })
   }, 60_000)
 
+  it('says once that it sends no e-mail, because no mail server is set', () => {
+    expect(api.said().match(/MAIL_URL is empty: no e-mail is sent/g)).toHaveLength(1)
+  })
+
   it('does its jobs, and ends the list of work in order when it is asked to stop', { timeout: 90_000 }, async () => {
+    const timed = (Object.entries(JOBS) as [string, Kind][]).filter(([, { every }]) => every).map(([name]) => name)
     const names = async () => (await api.run('SELECT name FROM pgboss.schedule ORDER BY name')).map(({ name }) => name)
-    await expect.poll(names, SOON).toEqual(Object.keys(JOBS).toSorted())
+    await expect.poll(names, SOON).toEqual(timed.toSorted())
     // Whoever does jobs has a row here. One that is torn away leaves it as it is.
     const lists = 'SELECT stopped_on IS NOT NULL AS "hasEnded" FROM pgboss.instance'
     await expect.poll(() => api.run(lists), SOON).toEqual([{ hasEnded: false }])

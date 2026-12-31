@@ -4,7 +4,7 @@ This page says how somebody buys, and how an order moves on after that. [Orders 
 who holds a piece meanwhile, and in which order things are locked. [Who may do what](auth-flows.md) says how the API knows a
 buyer.
 
-**Today** the API has part 1, without the e-mail, all of part 2, and what part 3 marks with step 3. One can pay in cash, in
+**Today** the API has part 1, all of part 2, and what part 3 marks with step 3. One can pay in cash, in
 Tunisia, once staff have said what that country asks for a delivery and a return. The shop shows the bag. No page has a
 checkout or an order yet. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
 **step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
@@ -95,7 +95,7 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
 - **Each takes the order first, and then reads what it rests on.** So when two people press at once, the second waits, reads
   what the first one wrote, changes nothing and is told what is so now, such as `is-cancelled`. The change and its line in
   the order's history are one transaction. That the e-mail went out (`mail-sent`), or was given up (`mail-given-up`), is a
-  line there too, and changes no state.
+  line there too, and changes no state: [how it is sent](../../apps/api/src/mail/README.md).
 - **One place has the rules,** `whyNot` in the module `order`. The act asks it, and so do the list and the page of an order.
   They offer exactly what can be done now, and the page also the one that comes next: the call, then the money. In step 5 the
   parcel comes between them.

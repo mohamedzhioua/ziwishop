@@ -20,7 +20,7 @@ It does:
 It does not:
 
 - **It makes no pages.** It answers with facts, and the fronts make pages from them.
-- **It writes no sentence for buyers,** but in an e-mail (step 3). An error carries codes, and each front has the words.
+- **It writes no sentence for buyers,** but in an e-mail. An error carries codes, and each front has the words.
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database.
 
@@ -160,7 +160,7 @@ writes it from its own code, and the client of both fronts is generated from it
 A **transaction** is a group of changes that the database makes together or not at all.
 
 - **A purchase is one transaction.** The order with its lines and its payment is written, it takes over the pieces that were
-  promised when its checkout began, and its e-mail goes onto the list of work (step 3). All of it happens, or nothing.
+  promised when its checkout began, and its e-mail goes onto the list of work. All of it happens, or nothing.
 - **It goes across modules.** `payment` begins, `order` writes the order and asks `stock` to hand over the pieces.
   The service that begins the work opens the transaction and hands it on: every service method that writes, or that must read
   inside it, takes the open transaction as its last argument and gives it to its own repository, and so does the small interface
@@ -179,8 +179,8 @@ A **transaction** is a group of changes that the database makes together or not 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss, which
 keeps the list of work in PostgreSQL ([0011](../adr/0011-background-work.md), [0035](../adr/0035-the-list-of-work.md)). It
 runs inside the API, behind one small interface (`work-list.ts`). `known-jobs.ts` names its jobs. Today: free what somebody left in
-a checkout, and forget old bags and browsers by night. Later: send the e-mail of an order (step 3), ask about payments that
-hang, compare our list with that of the payment company once a day (step 4), send the e-mail about a parcel (step 5).
+a checkout, forget old bags and browsers by night, send the e-mail of an order. Later: ask about payments that hang,
+compare our list with that of the payment company once a day (step 4), send the e-mail about a parcel (step 5).
 
 ## 7. Not known yet, and what is built meanwhile
 
