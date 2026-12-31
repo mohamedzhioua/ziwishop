@@ -1,5 +1,7 @@
 /** What turns the direction of all that follows, until somebody closes it. Marks such as U+200E turn nothing, and stay. */
 const TURNS = /[\u202a-\u202e\u2066-\u2069]/gu
+/** It has no width, and still counts as a space in `\s`: a joint beside it would not be found. */
+const NO_SPACE = /\ufeff/gu
 /** A line break, and every other sign that is none. */
 const BREAKS = /[\p{Cc}\p{Zl}\p{Zp}]+/gu
 
@@ -8,7 +10,18 @@ const BREAKS = /[\p{Cc}\p{Zl}\p{Zp}]+/gu
  * words around it. These two signs work in plain text and in HTML. `<bdi>` would do the same, but Gmail and Outlook take it out
  * (caniemail.com, read on 2026-12-31).
  */
-export const closedOff = (text: string) => `\u2068${text.replace(TURNS, '').replace(BREAKS, ' ')}\u2069`
+export const closedOff = (text: string) => `\u2068${onItsLine(text)}\u2069`
+const onItsLine = (text: string) => text.replace(TURNS, '').replace(NO_SPACE, '').replace(BREAKS, ' ')
+
+/** What makes a web address or an e-mail address of a word: a dot (also the wide ones), an @ or a colon inside it, and `//`. */
+const JOINTS = /(?<=\S)[.\u3002\uff0e\uff61@:](?=\S)|\/(?=\/)/gu
+
+/**
+ * What somebody typed who may be anybody, such as the name of a buyer: closed off, and no mail program makes a link of it.
+ * Around each joint stands U+200C, which has no width. A browser refuses a web address with that sign in its name, while it drops
+ * U+200B and U+2060 and would open the page. "St. John" has no joint: a space follows its dot.
+ */
+export const typed = (text: string) => `\u2068${onItsLine(text).replace(JOINTS, '\u200c$&\u200c')}\u2069`
 
 /** HTML that is safe to send. Only `html` makes it. */
 class Html {

@@ -1,5 +1,6 @@
 import { once } from 'node:events'
 import { createServer, type AddressInfo, type Socket } from 'node:net'
+import { createServer as createTlsServer } from 'node:tls'
 
 /** An e-mail as it arrived: to whom the envelope says, and all that was sent. */
 export interface Received {
@@ -12,15 +13,19 @@ export type Answers = (command: string) => string | null | undefined
 
 /**
  * A mail server for a test, on this machine only. It takes every e-mail, keeps it, and hands it on to nobody. No test uses another
- * one: no e-mail of a test leaves the computer.
+ * one: no e-mail of a test leaves the computer. With a certificate it speaks TLS from the start.
  */
-export async function mailReceiver(host = '127.0.0.1', port = 0) {
+export async function mailReceiver(host = '127.0.0.1', port = 0, certificate?: { key: string; cert: string }) {
   const received: Received[] = []
   const commands: string[] = []
   const sockets = new Set<Socket>()
-  const own: { answers: Answers } = { answers: () => undefined }
+  const own: { answers: Answers; thinksFor: number } = {
+    answers: () => undefined,
+    /** So long it takes until it says that it has an e-mail, in milliseconds. */
+    thinksFor: 0,
+  }
 
-  const server = createServer((socket) => {
+  const talk = (socket: Socket) => {
     sockets.add(socket)
     socket.on('error', () => undefined).on('close', () => sockets.delete(socket))
     let to: string[] = []
@@ -41,8 +46,13 @@ export async function mailReceiver(host = '127.0.0.1', port = 0) {
       rest = rest.slice(at + ends.length)
       if (isContent) {
         isContent = false
-        // A line that begins with a dot was sent with two.
-        if (say('CONTENT', '250 taken')) received.push({ to, raw: read.replaceAll('\r\n..', '\r\n.') })
+        const isFor = to
+        const take = () => {
+          // A line that begins with a dot was sent with two.
+          if (say('CONTENT', '250 taken')) received.push({ to: isFor, raw: read.replaceAll('\r\n..', '\r\n.') })
+        }
+        if (own.thinksFor === 0) take()
+        else setTimeout(take, own.thinksFor)
         return true
       }
       commands.push(read)
@@ -61,7 +71,8 @@ export async function mailReceiver(host = '127.0.0.1', port = 0) {
       while (readOne());
     })
     say('GREETING', '220 receiver')
-  })
+  }
+  const server = certificate ? createTlsServer(certificate, talk) : createServer(talk)
 
   const listen = async (at: number) => {
     server.listen(at, host)
@@ -74,7 +85,7 @@ export async function mailReceiver(host = '127.0.0.1', port = 0) {
     if (server.listening) await new Promise((resolve) => server.close(resolve))
   }
   return Object.assign(own, {
-    url: `smtp://${host}:${known}`,
+    url: `${certificate ? 'smtps' : 'smtp'}://${host}:${known}`,
     received,
     /** Every line that is no content, such as `RCPT TO:<amal@example.com>`. */
     commands,
