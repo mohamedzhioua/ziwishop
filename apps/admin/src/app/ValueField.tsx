@@ -18,7 +18,7 @@ export interface ValueFieldProps {
   hint?: string
   /** Whether the hint tells of something that few people mean. */
   isWarning?: boolean
-  reason?: string
+  reason?: ReactNode
   onChange: (value: string) => void
   /** What stands beside it, or below it where there is no room. */
   children?: ReactNode

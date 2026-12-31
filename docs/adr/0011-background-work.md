@@ -25,5 +25,6 @@ until they get in the way there.
 
 ## What follows
 
-pg-boss 12.43.0 wrote a job in one transaction with an order, through Prisma 8. Nothing is installed yet; the first job arrives in step 3. The jobs sit behind one small interface, which plan 03 builds in
-its slice 5. So they can move into a program of their own, or to another tool, when traffic asks for it.
+pg-boss 12.43.0 wrote a job in one transaction with an order, through Prisma 8. It is installed since plan 03, slice 6. The
+jobs sit behind one small interface, `apps/api/src/work-list.ts`. So they can move into a program of their own, or to
+another tool, when traffic asks for it.

@@ -11,17 +11,21 @@ pictures of each and who wears it there, its sizes with a code and a price in ea
 tree of the categories, the collections, the size guides and the bar themselves, the list of sizes that all products share,
 and the pieces of each size with their history and its low level. It lists what is low. It gives all products as a file for
 a spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country, holds its pieces while its
-checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. The shop shows
-the bag and its checkout. There is no sign-in.
+checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. It lists the orders
+for staff, who confirm them, cancel them and say that the money came. The shop shows the bag and its checkout, the admin the
+list of orders. No page has one order yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `src/main.ts`                           | Starts the server                                                                                                   |
+| `src/main.ts`                           | Starts the server and the list of work                                                                              |
 | `src/create-app.ts`                     | Builds the app. `main`, the tests and the contract writer all start here                                            |
 | `src/config.ts`                         | The one place that reads the environment, through one Zod schema                                                    |
 | `src/problem-details.ts`                | Every error as `application/problem+json`                                                                           |
 | `src/health/`                           | `GET /api/health/live` and `GET /api/health/ready`                                                                  |
 | `src/modules/`                          | One folder per subject, each with its README: `bag`, `catalogue`, `content`, `order`, `payment`, `pricing`, `stock` |
+| `src/work-list.ts`                      | The list of work that nobody waits for                                                                              |
+| `src/known-jobs.ts`, `src/jobs.ts`      | Each job on it with its time and its tries, and what it does                                                        |
+| `src/each-in-turn.ts`                   | Does a work for many rows, and goes on behind those that fail                                                       |
 | `src/bag-cookie.ts`                     | The cookie by which the API knows a bag, and what the database keeps of it                                          |
 | `src/check-values.ts`                   | What is checked of each parameter and each body, with zod                                                           |
 | `src/countries.ts`                      | The countries that the shop sells in, each with currency, tax rate, ways to pay, address needs                      |
@@ -31,23 +35,24 @@ the bag and its checkout. There is no sign-in.
 | `src/database/`                         | The schema file, what Prisma writes from it, the one way to it, and how a save waits                                |
 | `migrations/`, `prisma.config.ts`       | Each change of the tables, and the settings of Prisma's tool                                                        |
 | `scripts/prisma.mjs`                    | Starts Prisma's tool without its usage report                                                                       |
+| `scripts/migrate.mjs`                   | Brings a database up to date: our tables, then those of the list of work                                            |
 | `src/openapi.ts`, `scripts/openapi.mjs` | Write or check the contract                                                                                         |
 | `test/`                                 | The app through HTTP, the settings, the tables, and the files of Prisma                                             |
 
 A module such as returns gets a folder of its own when its plan starts: [add a part](../../docs/how-to/add-a-part.md).
 
-`pnpm --filter @ziwishop/api run database:fill` fills in the first product, `database:fill second` another one. Each can be filled
-in once, because its codes are then taken; `database:fill first blue7` makes another one, with that word in its names, codes and
-addresses. Each size comes with ten pieces, and each colour with a plain picture, because the shop shows none without one. When a
-picture fails, the product stays, not shown.
+`pnpm --filter @ziwishop/api run database:fill` fills in the first product, `database:fill second` another one. Each can be
+filled in once, because its codes are then taken; `database:fill first blue7` makes another one, with that word in its
+names, codes and addresses. Each size comes with ten pieces, and each colour with a plain picture, because the shop shows
+none without one. When a picture fails, the product stays, not shown.
 
 ## What others may use
 
 - `./openapi.json`: the contract. The client of both fronts is generated from it. Nobody imports code from here.
 - `./test/support/running-api.mjs`: `startApi()`, for the tests of the two fronts. It starts the built API with a folder for
   pictures and a database of its own, a copy of one that the migrations built. That one, `ziwi_test_built_…`, stays on the
-  server, and nobody can open it. When the migrations, the contract of the tables or the version of Prisma change, the next
-  run builds a new one.
+  server, and nobody can open it. When the migrations, the contract of the tables or the version of Prisma or pg-boss change,
+  the next run builds a new one.
 
 ## Rules for this part
 
@@ -57,6 +62,13 @@ picture fails, the product stays, not shown.
 - A table changes through a migration: [change a table](../../docs/how-to/change-a-table.md).
 - A changed route is written into the contract in the same commit:
   [change the contract](../../docs/how-to/change-the-contract.md).
+- **Work that nobody waits for is a job.** `src/known-jobs.ts` has its name, its time and how often it is tried, `src/jobs.ts`
+  what it does. A job with a time runs at that time of Tunis: one zone for all, and it has no summer time. The night is half
+  past three there. A job without one is put on the list with `add`, in the open transaction. It may run twice, so it looks
+  first what is still to do. It is told when a try is the last one.
+- **Only `main.ts` starts the list.** A test that needs it calls `start` of `WorkList` itself. `add` works without that.
+- A job that gets another name leaves its old time in the database, and nobody does that one: take it out with `unschedule`
+  of pg-boss. A queue keeps the settings that it was made with.
 - [AGENTS.md](AGENTS.md) says what an agent must know before it follows the makers' skills in this folder.
 
 ## Check
@@ -68,7 +80,16 @@ picture fails, the product stays, not shown.
 - **It does not start and prints "Bad environment"**: a setting is wrong. The message names it.
 - **The admin says "Not reachable" while the API runs**: `CORS_ORIGINS` does not name the address of the admin.
 - **`/api/health/ready` answers 503**: no database answers at `DATABASE_URL`. Start it: `docker compose up --detach --wait`.
-- **The log says `CONTRACT.SIGNATURE_MISSING`**: this database has no tables yet. Run `pnpm --filter @ziwishop/api run database:migrate`.
+- **The log says `CONTRACT.SIGNATURE_MISSING`**: this database has no tables yet. Run
+  `pnpm --filter @ziwishop/api run database:migrate`.
+- **The log says "The list of work has trouble"**: no job is done, and the rest of the API works. With an address, or
+  `ECONNREFUSED`: the database is away. With `Error` or `unknown`: it takes the connection and does not answer within five
+  seconds. With "not installed" or "requires migrations": run `database:migrate`. The list tries again by itself, and says
+  "goes on" once it does.
+- **No job with a time is done any more, and the log says nothing**: the clock of the server was ahead and was put back. The
+  list waits until the time comes again that it has written down, also after a new start. Tell it that this is now, in the
+  database: `UPDATE pgboss.version SET cron_on = now(); UPDATE pgboss.schedule SET sent_on = now();`
+- **The log says "The job … failed"** with a code: it is tried twice more, or as `src/known-jobs.ts` says. What is left, the next run does.
 - **The contract check fails**: the route changed and the contract was not written again. The message has the command.
 
 ## Author

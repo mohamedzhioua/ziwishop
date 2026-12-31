@@ -336,6 +336,90 @@
     "regular": "Droite",
     "relaxed": "Ample"
   },
+  "Orders": {
+    "tabs": "Quelles commandes",
+    "tab": {
+      "all": "Toutes",
+      "to-confirm": "À confirmer",
+      "to-send": "À expédier",
+      "cancelled": "Annulées"
+    },
+    "number": "Numéro de commande",
+    "find": "Rechercher",
+    "showAll": "Afficher toutes les commandes",
+    "holding": "Commandes qui réservent des pièces de cette taille :",
+    "unknownSize": "Cette taille n’existe pas.",
+    "noneHolds": "Aucune commande ne réserve de pièce de cette taille. Si des pièces sont réservées, un client est en train de les payer. D’ici une quinzaine de minutes, elles seront achetées ou de nouveau disponibles.",
+    "noneWithNumber": "Aucune commande ne porte le numéro {number}.",
+    "none": {
+      "all": "Il n’y a pas encore de commande.",
+      "to-confirm": "Aucune commande n’attend d’appel.",
+      "to-send": "Aucune commande n’est à expédier.",
+      "cancelled": "Aucune commande n’est annulée."
+    },
+    "empty": "Il n’y a aucune commande sur cette page.",
+    "chooseAll": "Tout sélectionner sur cette page",
+    "order": "Commande",
+    "customer": "Client",
+    "noName": "Sans nom",
+    "state": "État",
+    "total": "Total",
+    "pieces": "{count, plural, one {# pièce} other {# pièces}}",
+    "ofThisSize": "De cette taille : {count}",
+    "is": {
+      "to-confirm": "À confirmer",
+      "to-send": "À expédier",
+      "cancelled": "Annulée"
+    },
+    "waits": {
+      "minutes": "En attente depuis {count, plural, =0 {moins d’une minute} one {# minute} other {# minutes}}",
+      "hours": "En attente depuis {count, plural, one {# heure} other {# heures}}",
+      "days": "En attente depuis {count, plural, one {# jour} other {# jours}}"
+    },
+    "payment": {
+      "waiting": "Non payée",
+      "paid": "Payée"
+    },
+    "chosen": "{count, plural, one {# commande sélectionnée} other {# commandes sélectionnées}}",
+    "act": {
+      "confirm": "Confirmer",
+      "money-received": "Paiement reçu",
+      "money-taken-back": "Paiement non reçu",
+      "cancel": "{count, plural, one {Annuler la commande} other {Annuler les commandes}}"
+    },
+    "working": "Un instant…",
+    "done": {
+      "confirm": "{count, plural, =0 {Aucune commande n’a été confirmée.} one {# commande a été confirmée.} other {# commandes ont été confirmées.}}",
+      "money-received": "{count, plural, =0 {Aucune commande n’a été marquée comme payée.} one {# commande a été marquée comme payée.} other {# commandes ont été marquées comme payées.}}",
+      "money-taken-back": "{count, plural, =0 {Aucune commande n’a été marquée comme non payée.} one {# commande a été marquée comme non payée.} other {# commandes ont été marquées comme non payées.}}",
+      "cancel": "{count, plural, =0 {Aucune commande n’a été annulée.} one {# commande a été annulée.} other {# commandes ont été annulées.}}"
+    },
+    "notDone": "Rien n’a changé ici :",
+    "why": {
+      "unknown": "Cette commande n’existe plus.",
+      "is-cancelled": "Elle est déjà annulée.",
+      "is-confirmed": "Elle est déjà confirmée.",
+      "needs-no-call": "Elle n’a pas besoin d’être confirmée par téléphone.",
+      "is-paid": "Elle est déjà marquée comme payée.",
+      "is-not-paid": "Elle n’est pas marquée comme payée.",
+      "being-saved": "Elle est en cours de modification ailleurs, ou son tour n’est pas venu à temps. Réessayez dans un instant."
+    },
+    "paidFirst": "Elle est marquée comme payée et ne peut donc pas être annulée. Si l’argent n’est pas arrivé, choisissez d’abord « Paiement non reçu ».",
+    "notCertain": "Il n’est pas certain que toutes les commandes sélectionnées aient été modifiées. Vérifiez-les dans la liste avant de réessayer.",
+    "notReadAgain": "La liste n’a pas pu être rechargée. Elle montre la situation d’avant.",
+    "question": "{count, plural, one {Annuler cette commande ?} other {Annuler ces # commandes ?}}",
+    "questionAbout": "Cette action est définitive. Les pièces pourront de nouveau être vendues. Le client ne reçoit aucun message.",
+    "reason": "Motif",
+    "reasons": {
+      "not-confirmed": "Pas de confirmation par téléphone",
+      "buyer-asked": "À la demande du client",
+      "no-piece": "Il manque une pièce",
+      "other": "Autre motif"
+    },
+    "noReason": "Choisissez un motif.",
+    "keep": "{count, plural, one {Garder la commande} other {Garder les commandes}}",
+    "holders": "Voir les commandes avec cette taille"
+  },
   "LowStock": {
     "title": "Stock faible",
     "about": "Les tailles en vente dans la boutique qui ont moins de pièces disponibles que leur seuil d’alerte. Une pièce réservée n’est pas disponible. Les tailles épuisées viennent en premier.",

@@ -31,7 +31,7 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the question before a picture goes, here the last one of its colour    | "×" under a picture of that page                           | 2026-12-28 | [admin-picture-question.jpg](screens/admin-picture-question.jpg)       |
 | Admin: the same page further down, with the size guide of a product           | `/products/<id of a product>`                              | 2026-12-28 | [admin-product-size-guide.jpg](screens/admin-product-size-guide.jpg)   |
 | Admin: further down on a product, its fit, fabric, care and origin            | `/products/<id of a product>`                              | 2026-12-28 | [admin-product-facts.jpg](screens/admin-product-facts.jpg)             |
-| Admin: the stock of a product, here a count below the promised pieces         | `/products/<id of a product>#stock`                        | 2026-12-30 | [admin-stock.jpg](screens/admin-stock.jpg)                             |
+| Admin: the stock of a product, here a count below the promised pieces         | `/products/<id of a product>#stock`                        | 2026-12-31 | [admin-stock.jpg](screens/admin-stock.jpg)                             |
 | Admin: what happened to the pieces of one size                                | "History" beside a size of that page                       | 2026-12-28 | [admin-stock-history.jpg](screens/admin-stock-history.jpg)             |
 | Admin: the low level of each size, further down the same page                 | `/products/<id of a product>#low-levels`                   | 2026-12-30 | [admin-low-levels.jpg](screens/admin-low-levels.jpg)                   |
 | Admin: products from a file, here with four faults, and one that can be saved | `/products/import`                                         | 2026-12-30 | [admin-products-import.jpg](screens/admin-products-import.jpg)         |
@@ -49,13 +49,21 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: a size guide, here with a number that is refused                       | `/content/size-guides/<id of a size guide>`                | 2026-12-28 | [admin-size-guide.jpg](screens/admin-size-guide.jpg)                   |
 | Admin: a new size guide                                                       | `/content/size-guides/new`                                 | 2026-12-28 | [admin-size-guide-new.jpg](screens/admin-size-guide-new.jpg)           |
 | Admin: the settings of each country, here never free in one                   | `/settings`                                                | 2026-12-30 | [admin-settings.jpg](screens/admin-settings.jpg)                       |
+| Admin: the orders, here one that was refused because it was confirmed before  | `/orders`                                                  | 2026-12-31 | [admin-orders.jpg](screens/admin-orders.jpg)                           |
+| Admin: the question before orders are cancelled                               | "Cancel" on that page                                      | 2026-12-31 | [admin-orders-cancel.jpg](screens/admin-orders-cancel.jpg)             |
 | Admin: the question before typed work is lost                                 | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                             |
 
 The button under the sizes and the page of the bag follow **Les Deux**, seen on 2026-12-30, and the checkout the one of the same
 shop, seen on 2026-12-31: [the look](README.md) says what
 is taken from there and what is not.
 
-The other five pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways
+The list of orders follows two admins, seen on 2026-12-31. From **Shopify**, in the example of an order list that its
+design system publishes: the columns, a box in front of each order, acts that come when one is chosen, and on a phone an
+order on three lines, with the number and the day, the name and the total, and where it stands. From **WooCommerce**, in the
+picture of its guide: the tabs as links with their counts in brackets, and one field with a button to search. Ours looks for
+the number alone.
+
+The other four pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways
 to the bar on top, the categories, the collections and the size guides too, and says that of the rest.
 
 ## What to look for

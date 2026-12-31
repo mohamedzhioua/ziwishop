@@ -136,7 +136,7 @@ also need Chrome or Edge. `docker compose stop` stops the database and keeps wha
 
 | Part                                                 | What it is                                        | Built with                             |
 | ---------------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
-| [apps/api](apps/api/README.md)                       | The rules: products, prices, stock; later orders  | NestJS on Fastify, Prisma, PostgreSQL  |
+| [apps/api](apps/api/README.md)                       | The rules: products, prices, stock, orders        | NestJS on Fastify, Prisma, PostgreSQL  |
 | [apps/storefront](apps/storefront/README.md)         | The shop buyers see                               | Next.js, Tailwind CSS                  |
 | [apps/admin](apps/admin/README.md)                   | Where staff run the shop                          | Vite, React, TanStack Router and Query |
 | [packages/api-client](packages/api-client/README.md) | The typed client for the API, used by both fronts | Generated from `apps/api/openapi.json` |

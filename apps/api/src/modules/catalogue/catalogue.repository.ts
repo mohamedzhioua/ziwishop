@@ -245,7 +245,7 @@ export class CatalogueRepository {
   /** These variants with the names of their size, their colour and their product, in no order. */
   async variants(ids: string[]) {
     return await this.database.client.orm.public.Variant.where((variant) => variant.id.in(ids))
-      .select('id', 'code')
+      .select('id', 'code', 'sizeId')
       .include('size', (size) => size.select('name'))
       .include('colour', (colour) =>
         colour

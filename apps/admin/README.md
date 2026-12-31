@@ -15,8 +15,9 @@ they add, rename and sort the sizes that all products share, and give one a name
 the bar on top, where they write a text for each country in each language; the tree of the categories, where they sort it;
 one category, where they name and move it; the list of the collections, where they sort them; one collection, with its names
 and its address; the list of the size guides; one guide, where they name it and its measures and type the numbers; and a new
-one of each. Settings says for each country whether one can buy there, and takes what a delivery and a return cost. Home
-shows whether the API runs. The other four say which step builds them, and Content which one builds the rest of it.
+one of each. Settings says for each country whether one can buy there, and takes what a delivery and a return cost. Orders
+lists every order in tabs, says how long each one waits for its call, and confirms, cancels or marks several as paid. Home
+shows whether the API runs. The other three say which step builds them, and Content which one builds the rest of it.
 [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
 | Path                                                          | Job                                                                                                              |
@@ -53,6 +54,10 @@ shows whether the API runs. The other four say which step builds them, and Conte
 | `src/app/LowLevels.tsx`                                       | The low level of each size, a form of its own under the stock                                                    |
 | `src/app/Pieces.tsx`                                          | The pieces of a size with how many of them are promised, on the page of a product and in the list of low stock   |
 | `src/app/StockHistory.tsx`                                    | The window with everything that happened to one size                                                             |
+| `src/app/OrdersPage.tsx`, `src/app/ordersQuery.ts`            | The list of orders with its tabs and its search, and what it asks and sends                                      |
+| `src/app/OrdersTable.tsx`                                     | The orders of one page, each with a box to choose it                                                             |
+| `src/app/OrdersBar.tsx`                                       | What can be done to those chosen, and what became of it                                                          |
+| `src/app/CancelQuestion.tsx`                                  | The question before orders are cancelled, with its reason                                                        |
 | `src/app/SettingsPage.tsx`, `src/app/settingsQuery.ts`        | What each country asks for a delivery and a return, and what this page asks and saves                            |
 | `src/app/CostField.tsx`                                       | An amount that a country asks, which may be 0                                                                    |
 | `src/app/ValueField.tsx`                                      | A field for a price, a number of pieces or a code, with its hint and its reason                                  |
@@ -121,9 +126,9 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
-The seven files `src/app/*.database.test.tsx` start the built API, each on a database of its own in the PostgreSQL of
-`compose.yaml`. Build the API first, and start the database (`docker compose up --detach --wait`). Without a database they do
-not run and say so.
+The seven files `src/app/*.database.test.tsx` and `src/acceptance/D7-order-list.test.tsx` start the built API, each on a
+database of its own in the PostgreSQL of `compose.yaml`. Build the API first, and start the database
+(`docker compose up --detach --wait`). Without a database they do not run and say so.
 
 ## What can fail
 
@@ -137,6 +142,8 @@ not run and say so.
   still have saved. Saving again is safe: when the first try did arrive, the second one is refused. Only a new product,
   category, collection or size guide would then be there twice, so look in the list first. Pieces that came in or were
   damaged would be written twice as well: look in the history of the size first.
+- **The list of orders says "It is not certain which of the chosen orders were changed"**: the same. The list is
+  read again, so look there. Pressing once more is safe: what was done already is refused, with its reason.
 - **A hidden product still opens in the shop**: a page that was kept shows it until a minute is over and somebody has opened
   that page once more, and a browser that had it for up to five minutes longer
   ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).

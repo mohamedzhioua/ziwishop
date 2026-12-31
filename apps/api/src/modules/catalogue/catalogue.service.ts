@@ -121,6 +121,7 @@ export class CatalogueService {
       // Somebody may have hidden a product since the page was cut.
       .filter(({ colours }) => colours.length > 0)
     const canBeBought = await this.stock.canBeBought(variantIds(shown))
+    const { [language]: sizeNames } = await this.catalogue.sizeNamesIn([language])
     const text = new TextsIn(language)
     const products = shown.map((product, at) => {
       const path = `/products/${at}`
@@ -132,7 +133,17 @@ export class CatalogueService {
       }))
       const names = { [`${path}/name`]: name, [`${path}/colours/0/name`]: colours[0]!.name }
       const [picture] = text.pictures(product.colours[0]!.pictures.slice(0, 1), names, () => `${path}/picture/text`)
-      return { name, label: labelOf(product, prices, canBeBought, moment), picture: picture!, colours }
+      const { lowestPrice } = colours[0]!
+      const sizes = soldVariants(product.colours[0]!, prices).map(({ id, sizeId, code, size }) => {
+        const price = prices.get(id)!
+        return {
+          size: sizeNames.get(sizeId) ?? sizeName(size),
+          code,
+          price: price.amount === lowestPrice.amount ? null : price,
+          soldOut: !canBeBought.has(id),
+        }
+      })
+      return { name, label: labelOf(product, prices, canBeBought, moment), picture: picture!, colours, sizes }
     })
     return { page, size, total: cut.total, products, mainLanguage: MAIN_LANGUAGE, inMainLanguage: text.missing }
   }
@@ -283,6 +294,20 @@ export class CatalogueService {
       }
     })
     return { variants, forStaff, inMainLanguage: text.missing }
+  }
+
+  /** What staff call this variant: with its names in the main language, as `forStaff` above. Null: none has this id. */
+  async variantForStaff(id: string): Promise<(VariantNames & { code: string }) | null> {
+    const [variant] = await this.catalogue.variants([id])
+    if (!variant) return null
+    const { [MAIN_LANGUAGE]: sizeNames } = await this.catalogue.sizeNamesIn([MAIN_LANGUAGE])
+    const main = new TextsIn(MAIN_LANGUAGE)
+    return {
+      name: main.required(variant.colour!.product!.texts, 'name', '/name'),
+      colour: main.required(variant.colour!.texts, 'name', '/colour'),
+      size: sizeNames.get(variant.sizeId) ?? sizeName(variant.size),
+      code: variant.code,
+    }
   }
 
   /**

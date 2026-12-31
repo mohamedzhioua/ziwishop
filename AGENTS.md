@@ -115,6 +115,6 @@ owner writes it. It lifts no limit, and where a tool asks, the owner still answe
 ## Known gaps
 
 - Staff can write the bar on top, make categories, collections and size guides, say what a delivery costs in each country, and
-  make a product with its texts, facts, colours, pictures, sizes, prices and stock, and show or hide it.
+  make a product with its texts, facts, colours, pictures, sizes, prices and stock, show or hide it, and act on orders.
 - In Tunisia one can buy, on one machine and with made-up people. It is not online: there is no sign-in (plan 07).
 - The accessibility lint rules do not run: ticket 002.

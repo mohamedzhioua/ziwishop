@@ -20,7 +20,7 @@ the start, and the message names the variable.
 
 `apps/api/.env.example` lists the same variables. `dev` and `database:fill` of the API also read `apps/api/.env` when that file
 exists. `start` does not: there, the variables come from the machine that runs the API. `database:migrate` reads no variable: it
-takes another address behind `--db`.
+takes another address behind `--db`, for our tables and for those of the list of work.
 
 ## Admin
 

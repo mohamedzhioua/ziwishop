@@ -34,6 +34,25 @@ export class BagRepository {
     return await tx.orm.public.Bag.where(bag).select('id', 'checkoutEnds').forUpdate().first()
   }
 
+  /** The first bag behind this one, by their ids, that nobody has changed since then. */
+  async nextUnchanged(since: Date, behind: string): Promise<string[]> {
+    const old = this.database.client.orm.public.Bag.where((bag) => bag.changedAt.lte(since)).where((bag) =>
+      bag.id.gt(behind),
+    )
+    const next = await old
+      .select('id')
+      .orderBy((bag) => bag.id.asc())
+      .limit(1)
+      .all()
+    return next.map(({ id }) => id)
+  }
+
+  /** Takes this bag when still nobody has changed it since then. False: somebody has, or it is gone. */
+  async takeUnchanged(id: string, since: Date, tx: Transaction): Promise<boolean> {
+    const bag = tx.orm.public.Bag.where({ id }).where((bag) => bag.changedAt.lte(since))
+    return (await bag.select('id').forUpdate().first()) !== null
+  }
+
   /** The bag goes, and its lines with it. */
   async takeAway(id: string, tx: Transaction): Promise<void> {
     await tx.orm.public.Bag.where({ id }).deleteAndCount()

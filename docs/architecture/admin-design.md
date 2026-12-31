@@ -32,7 +32,7 @@ and the one form that every list and every page of a single thing has.
 | Size guides, one guide, and a new one      | Reached from Content: every guide; the names of one in three languages, its measures in their order, its sizes, and a number in centimetres for each                                                                                                                                                                                                                            | today    |
 | The bar on top                             | Reached from Content: a text for each country in each language, in one form with one save                                                                                                                                                                                                                                                                                       | today    |
 | Settings                                   | For each country whether one can buy there and what is missing, its tax rate and its ways to pay, and the four values that staff type: the delivery, the amount from which it is free, the days and the fee of a return                                                                                                                                                         | today    |
-| Orders, one order, customers               | What a purchase needs                                                                                                                                                                                                                                                                                                                                                           | 3        |
+| Orders                                     | Every order, in tabs with counts: all, to confirm (the oldest first, and how long each one waits), to send, cancelled. Several at once can be confirmed, marked as paid or cancelled. In step 3 also one order, and the customers                                                                                                                                               | today    |
 | Content                                    | The ways to the bar on top, the categories, the collections and the size guides. Later the home page, menus, pages and looks                                                                                                                                                                                                                                                    | today, 6 |
 | Discounts, reports                         | Codes and sale prices; what Reports shows is open                                                                                                                                                                                                                                                                                                                               | 6        |
 
@@ -47,7 +47,7 @@ of it. A page that is reached from another one, such as one product, has no entr
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked and what is saved:
    `productsQuery.ts`, `productsFileQuery.ts`, `productsImportQuery.ts`, `productQuery.ts`, `picturesQuery.ts`,
    `categoriesQuery.ts`, `collectionsQuery.ts`, `barQuery.ts`, `sizeGuidesQuery.ts`, `sizesQuery.ts`, `factsQuery.ts`,
-   `stockQuery.ts`, `lowStockQuery.ts`, `settingsQuery.ts`.
+   `stockQuery.ts`, `lowStockQuery.ts`, `settingsQuery.ts`, `ordersQuery.ts`.
 4. Every question and every save goes through the contract client and `src/lib/api.ts`. After five seconds without an answer
    it ends. A picture or a file with products on its way in gets sixty, the download of all products ten minutes.
 5. TanStack Query keeps the answers. It alone decides how fresh one is, and asks again when somebody comes back to the page.
@@ -59,14 +59,14 @@ of it. A page that is reached from another one, such as one product, has no entr
 
 ## 4. Every list has this form
 
-`src/app/List.tsx` is what every list has: the status line, "Try again" and the links to the other pages. `ProductsPage.tsx`
-and `LowStockPage.tsx` put their own title and table around and into it.
+`src/app/List.tsx` is what every list has: the status line, "Try again" and the links to the other pages. `ProductsPage.tsx`,
+`LowStockPage.tsx` and `OrdersPage.tsx` put their own title and table around and into it.
 
 | Part          | How                                                                                                                                                                                     |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Title         | The word of the menu. A list that is reached from another page has a word of its own, and the way back above it                                                                         |
 | Status line   | One line under the title says where the list stands, and a screen reader reads it out                                                                                                   |
-| Table         | A real table with column heads. On a phone it is the same table: nothing is hidden and nothing scrolls sideways                                                                         |
+| Table         | A real table with column heads. On a phone it is the same table: nothing is hidden and nothing scrolls sideways. An order stands on three lines there, as at Shopify                    |
 | Pages         | 24 rows on a page: products, or sizes that are low. "Previous page" and "Next page" are links, and stand only where there is such a page                                                |
 | Missing words | A name that is not there in the reader's language comes in the main language. Under a product stand the languages in which one of its texts is missing, under a colour "Not translated" |
 | In the shop   | Beside the name one word: not shown yet, in the shop, hidden. A product in the shop of which buyers can see nothing says so. Under the code of a size "No longer sold"                  |
@@ -89,7 +89,13 @@ and `LowStockPage.tsx` put their own title and table around and into it.
 file is being made, then its name with the day, such as `products-2026-12-28.csv`, or that nothing was downloaded. The
 browser gets a whole file or none ([its columns](../reference/products-file.md)).
 
-Tabs with counts, filters and actions on many rows come with the list of orders (step 3).
+**The list of orders** has more. The API holds [what an order may become](bag-and-order.md), and the page asks it.
+
+- **Tabs with counts** are links: tab, page, variant and number stand in the address. A field finds one order by its number.
+- **Boxes, and what can be done.** `OrdersBar.tsx` stays in sight. It offers what the API allows for at least one of those
+  chosen (`acts`), sends all, and names each that was refused, with its reason. That one stays chosen. What is chosen
+  belongs to one page of one tab. A cancel asks first and wants a reason: nobody can take it back.
+- **When no answer comes,** some may be done. The page says that it is not certain, and shows the list of now.
 
 ## 5. Every page of one thing has this form
 
