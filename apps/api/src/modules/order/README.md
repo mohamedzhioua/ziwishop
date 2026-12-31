@@ -2,13 +2,15 @@
 
 ## Purpose
 
-Owns the orders: each is a bag that was bought, with its own copy of what was bought, and the history of what happened to it.
+Owns the orders: each is a bag that was bought, with its own copy of what was bought, who bought it and where to, and the
+history of what happened to it.
 
 ## What others may use
 
 - `./order.module.ts`: the module, for `imports`.
 - `./order.service.ts`: `place` makes the order of a bag, or finds the one that was made of it, in the transaction of the
   caller. `Purchase` is what it needs for that. `UnknownKey` is the refusal of a key that this browser has not.
+- `GET /api/shop/orders/last`: the number of the last order of this browser in one country, for one day.
 - `./answers.ts`: `Order`, what a buyer reads of an order, as the contract shows it.
 
 ## Rules for this part
@@ -18,6 +20,12 @@ Owns the orders: each is a bag that was bought, with its own copy of what was bo
 - **A bag is bought once.** The order keeps the key, which is the id of its bag, and the fingerprint of its cookie. Only both
   together find it again. The bag is gone with the same transaction, so whoever finds no bag looks for the order. A key of
   somebody else is told the same as one that nobody has.
+- **One exception: the cookie alone finds the number of the last order in a country, for one day.** A page that was loaded
+  again has lost the key. It gets the number and nothing else: no line, no total, no address. The index on fingerprint and
+  time is for this question.
+- **The same key with another contact or address is refused** (`/problems/already-ordered`), with the number. A plain answer
+  would let the buyer think that the new address counts. The first one holds, and staff change nothing by it. Another mark,
+  language or way to pay is no such thing: what was bought is bought.
 - **All of it is asked with the `tx` of the caller,** on one connection. A look for the order before the save would need a
   second one, and 50 who buy at once have ten.
 - **The mark is worked out again by `bag`,** at the one place that also makes it for the checkout. Another one is refused
@@ -28,25 +36,41 @@ Owns the orders: each is a bag that was bought, with its own copy of what was bo
 - **Names are kept twice:** in the language of the purchase for the buyer, and in the main one for staff (`staffName` and so
   on). They are the same when somebody buys in the main language. `bag` brings both from one reading: every buyer who comes
   too late has done all of it before they hear so.
+- **It copies what the country asks:** the delivery with the tax that is in it, and the days and the fee of a return, as
+  `bag` read them for the mark. So the buyer gets what they saw. The total counts the delivery; the answer does not name it.
 - **A sum of pieces does not fit where a price fits.** Ten pieces at the highest price are 21,474,836,470. So `discount`, `tax`
   and the amount of a payment are `bigint` columns, read as a number. The largest order, 30 such pieces, is far below what a
   number in JSON holds exactly.
-- `tax.ts` works out the tax that is in the price of a line, once, when the order is made.
+- `tax.ts` works out the tax that is in the price of a line, and in the delivery, once, when the order is made.
 - `number.ts` makes the number for people. When chance gives one that is taken, `save()` does the purchase again with another.
+- **Who buys and where to stands in `OrderAddress`,** a table of its own, so that it can be erased while the order stays.
+  Orders from before it was there have none, so whoever reads one bears that. Nothing of it goes into a log, a job or an answer
+  to the shop: the answer of a purchase has number, lines and total.
+- What a country needs of an address stands in `src/countries.ts` (`addressNeeds`), and `payment` asks for it. No country is
+  typed: it is that of the bag.
+- **The fingerprint of an order can be empty, and nobody empties it yet.** It ties all orders of one browser together, so the
+  nightly job of plan 03, slice 6, sets it to null on every order that was made more than 30 days before. It needs a method
+  here, because only this module writes the table; and nothing else of the order changes. After that neither the key nor the
+  cookie finds the order. That is right: the cookie itself lasts 30 days.
 - It knows no way to pay. `payment` says whether the order needs a call.
-- The two states, `confirmedAt`, `cancelledAt` and the other events of the history are written by nobody yet. Staff change an
-  order from slice 14 of plan 03 on, and that slice brings no table.
+- The two states, `confirmedAt`, `cancelledAt`, `cancelReason` and the other events of the history are written by nobody yet.
+  Staff change an order from slice 14 of plan 03 on, and that slice brings no table.
 - The code gives every moment. None comes from the clock of the database.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run order.test R3 R5`
+`pnpm --filter @ziwishop/api exec vitest run order.test purchase.test R3 R5`
 
 ## What can fail
 
-- **`changed` at `/seen`**: the bag or a price is not what the buyer saw. Open the checkout again, and show it.
+- **`changed` at `/seen`**: the bag, a price, the delivery or the rule for a return is not what the buyer saw. Open the
+  checkout again, and show it.
 - **`not-enough` at `/lines/0/pieces`**: somebody else has that piece by now. The line is that of the bag.
 - **`unknown` at `/lines/0/code`**: it is not sold in this country any more.
+- **`/problems/no-checkout` (409)**: staff have not said what this country asks for a delivery and a return. A missing way to
+  pay is told before that, by [payment](../payment/README.md): `unknown` at `/wayToPay`.
+- **`/problems/already-ordered` (409)**: this bag was bought before, with another contact or address. `number` is that of the
+  order. Whoever needs another address asks staff to cancel it, and orders anew.
 - **`unknown` at `/key`**: this browser has no such bag and no such order.
 - **`/problems/being-saved` (503)**: a save or a file holds a variant of the bag, or the purchase waited 4 seconds. Nothing
   was kept. The same key can be sent again.

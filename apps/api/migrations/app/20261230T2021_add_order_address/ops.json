@@ -1,0 +1,247 @@
+[
+  {
+    "id": "table.order_address",
+    "label": "Create table \"order_address\"",
+    "summary": "Creates table \"order_address\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "order_address"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"order_address\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"order_address\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"order_address\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"order_address\"",
+        "sql": "CREATE TABLE \"public\".\"order_address\" (\n  \"address_line1\" text NOT NULL,\n  \"address_line2\" text,\n  \"email\" text NOT NULL,\n  \"id\" uuid DEFAULT (uuidv7()) NOT NULL,\n  \"name\" text NOT NULL,\n  \"order_id\" uuid NOT NULL,\n  \"phone\" text,\n  \"postcode\" text,\n  \"town\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"order_address\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"order_address\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"order_address\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.order.fingerprint",
+    "label": "Drop NOT NULL on \"order\".\"fingerprint\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "fingerprint",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fingerprint\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "fingerprint"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fingerprint\" on \"order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"fingerprint\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ALTER COLUMN \"fingerprint\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fingerprint\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "fingerprint",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.order_address.order_address_order_id_key",
+    "label": "Add unique constraint on \"order_address\" (order_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "order_address_order_id_key",
+        "table": "order_address"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"order_address_order_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "order_address_order_id_key",
+          "public",
+          "\"public\".\"order_address\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"order_address_order_id_key\" on \"order_address\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"order_address_order_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"order_address\" ADD CONSTRAINT \"order_address_order_id_key\" UNIQUE (\"order_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"order_address_order_id_key\" exists on (order_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "order_address_order_id_key",
+          "public",
+          "\"public\".\"order_address\"",
+          "u",
+          "[\"order_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.order.order_fingerprint_ordered_at_idx_d726bf34",
+    "label": "Create index \"order_fingerprint_ordered_at_idx_d726bf34\" on \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "order_fingerprint_ordered_at_idx_d726bf34",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"order_fingerprint_ordered_at_idx_d726bf34\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"order_fingerprint_ordered_at_idx_d726bf34\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"order_fingerprint_ordered_at_idx_d726bf34\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"order_fingerprint_ordered_at_idx_d726bf34\"",
+        "sql": "CREATE INDEX \"order_fingerprint_ordered_at_idx_d726bf34\" ON \"public\".\"order\" (\"fingerprint\", \"ordered_at\" DESC)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"order_fingerprint_ordered_at_idx_d726bf34\" exists on \"order\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"order_fingerprint_ordered_at_idx_d726bf34\"",
+          "i",
+          "I",
+          "\"public\".\"order\"",
+          "btree",
+          "[\"fingerprint\",\"ordered_at\"]",
+          "[0,3]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.order_address.order_address_order_id_fkey",
+    "label": "Add foreign key \"order_address_order_id_fkey\" on \"order_address\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "order_address_order_id_fkey",
+        "table": "order_address"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"order_address_order_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "order_address_order_id_fkey",
+          "public",
+          "\"public\".\"order_address\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"order_address_order_id_fkey\" on \"order_address\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"order_address_order_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"order_address\"\nADD CONSTRAINT \"order_address_order_id_fkey\"\nFOREIGN KEY (\"order_id\")\nREFERENCES \"public\".\"order\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"order_address_order_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "order_address_order_id_fkey",
+          "public",
+          "\"public\".\"order_address\"",
+          "f",
+          "[\"order_id\"]",
+          "\"public\".\"order\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

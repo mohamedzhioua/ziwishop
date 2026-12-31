@@ -6,14 +6,18 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { COUNTRIES } from '../src/countries.js'
 import { Database } from '../src/database/database.js'
 import { fillIn } from '../src/fill-in.js'
+import { markOf, type Seen } from '../src/modules/bag/mark.js'
 import { StockService } from '../src/modules/stock/stock.service.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { browser, inBag, type Opened } from './support/browser.js'
 import { useDatabase } from './support/database.js'
 import { savesDuring, whileItWaits, withoutHurry } from './support/meeting.js'
 import { expectSums, withoutItsCheck } from './support/promises.js'
+import { giveRule, payingIn } from './support/purchase.js'
 
 const MINUTE = 60_000
+/** What each coat costs in Tunisia. */
+const PRICE = inEachCurrency(5900).TND
 const refused = (...fields: [field: string, code: string][]) => ({
   type: '/problems/refused',
   status: 409,
@@ -37,6 +41,8 @@ describe('the checkout', { tags: ['database'] }, () => {
   let medium: string
   let large: string
 
+  /** Everybody here buys in Tunisia, where one can. */
+  const newBuyer = (cookie = '') => browser(app, cookie, 'tn')
   const setPieces = (code: string, pieces: number) =>
     pool.query(`UPDATE stock SET pieces = $2 WHERE variant_id = (SELECT id FROM variant WHERE code = $1)`, [
       code,
@@ -48,7 +54,7 @@ describe('the checkout', { tags: ['database'] }, () => {
     return (await pool.query<{ promised: number }>(line, [code])).rows[0]!.promised
   }
   /** What the bag of this buyer holds promised, by code, and until when. */
-  const held = async ({ cookie } = buyer, country = 'fr') => {
+  const held = async ({ cookie } = buyer, country = 'tn') => {
     const rows = `SELECT code, held.pieces, until FROM promised_pieces AS held
       JOIN bag ON bag.id = holder JOIN variant ON variant.id = variant_id
       WHERE fingerprint = $1 AND country = $2 ORDER BY code`
@@ -88,7 +94,7 @@ describe('the checkout', { tags: ['database'] }, () => {
       prices: inEachCurrency(5900),
     }))
     await fillIn(app, plainProduct(`Coat ${coats}`, { colours: [{ texts: { en: { name: 'Navy' } }, variants }] }), 5)
-    buyer = browser(app)
+    buyer = newBuyer()
   })
   afterEach(() => expectSums(pool))
   afterAll(() => app.close())
@@ -115,17 +121,17 @@ describe('the checkout', { tags: ['database'] }, () => {
       ])
       expect(bag).toMatchObject({
         lines: [
-          { code: small, pieces: 2, problem: null, price: { amount: 5900 } },
+          { code: small, pieces: 2, problem: null, price: { amount: PRICE } },
           { code: medium, pieces: 1, problem: null },
         ],
         pieces: 3,
-        subtotal: { amount: 3 * 5900, currency: 'EUR' },
+        subtotal: { amount: 3 * PRICE, currency: 'TND' },
       })
       expect(bag).toEqual(await buyer.read())
     })
 
     it('for 5 of the 50 who want 5 pieces at once. The 45 others hear `not-enough`, and hold nothing', async () => {
-      const buyers = Array.from({ length: 50 }, () => browser(app))
+      const buyers = Array.from({ length: 50 }, () => newBuyer())
       for (let at = 0; at < 50; at += 10) {
         await Promise.all(buyers.slice(at, at + 10).map((one) => one.add(small)))
       }
@@ -175,7 +181,7 @@ describe('the checkout', { tags: ['database'] }, () => {
     it('for no empty bag, and makes none', async () => {
       const nothing = refused(['/lines', 'missing'])
       expect((await buyer.checkout()).json()).toMatchObject(nothing)
-      const newcomer = browser(app, `bag=${'n'.repeat(43)}`)
+      const newcomer = newBuyer(`bag=${'n'.repeat(43)}`)
       expect((await newcomer.checkout()).json()).toMatchObject(nothing)
       const { rowCount } = await pool.query('SELECT 1 FROM bag WHERE fingerprint = $1', [fingerprint(newcomer.cookie)])
       expect(rowCount).toBe(0)
@@ -192,7 +198,8 @@ describe('the checkout', { tags: ['database'] }, () => {
       await setPieces(small, 1)
       await buyer.add(small, 1, { country: 'tn' })
       await buyer.add(small, 1, { country: 'fr' })
-      const french = await buyer.opened({ country: 'fr' })
+      await giveRule(pool, 'fr')
+      const french = await payingIn('fr', () => buyer.opened({ country: 'fr' }))
 
       expect((await buyer.read({ country: 'fr' })).lines[0]!.problem).toBeNull()
       expect((await buyer.read({ country: 'tn' })).lines[0]!.problem).toBe('sold-out')
@@ -204,7 +211,7 @@ describe('the checkout', { tags: ['database'] }, () => {
 
     it('for no page of another site: a form cannot send `PUT`, and nobody else is told that he may', async () => {
       await buyer.add(small)
-      const address = '/api/shop/bag/checkout?country=fr&language=en'
+      const address = '/api/shop/bag/checkout?country=tn&language=en'
       // The forms themselves are refused for the whole API (`bag.test`). But a page can also send a `POST` of nothing, which has
       // no type, and need not ask first.
       const nothing = await app.inject({ method: 'POST', url: address, headers: { cookie: buyer.cookie } })
@@ -224,11 +231,11 @@ describe('the checkout', { tags: ['database'] }, () => {
     })
 
     it('stays in reach: it is in their bag and can be bought, while everybody else reads "sold out"', async () => {
-      const other = browser(app)
+      const other = newBuyer()
       await other.add(small)
       const first = await buyer.opened()
 
-      const page = await app.inject(`/api/shop/products/coat-${coats}-navy?country=fr&language=en`)
+      const page = await app.inject(`/api/shop/products/coat-${coats}-navy?country=tn&language=en`)
       const { variants } = page.json<{ colour: { variants: { soldOut: boolean }[] } }>().colour
       expect(variants.map(({ soldOut }) => soldOut)).toEqual([true, false, false])
       expect(await other.read()).toMatchObject({ lines: [{ code: small, problem: 'sold-out' }], pieces: 0 })
@@ -308,7 +315,7 @@ describe('the checkout', { tags: ['database'] }, () => {
       expect((await buyer.checkout()).json()).toMatchObject(over)
       expect(await endOf()).toEqual(end)
 
-      const other = browser(app)
+      const other = newBuyer()
       await other.add(small)
       expect((await other.checkout()).statusCode).toBe(200)
       await other.set(small, 0)
@@ -463,7 +470,7 @@ describe('the checkout', { tags: ['database'] }, () => {
       await buyer.set(small, 0)
       await buyer.add(medium)
       const { seen: swapped, bag } = await buyer.opened()
-      expect(bag.subtotal.amount).toBe(2 * 5900)
+      expect(bag.subtotal.amount).toBe(2 * PRICE)
       seen.push(swapped)
 
       await buyer.set(medium, 2)
@@ -472,11 +479,11 @@ describe('the checkout', { tags: ['database'] }, () => {
       // One coin more for the one and one less for the other: the total is the same.
       await pool.query(
         `INSERT INTO price (variant_id, amount, currency, holds_from)
-         SELECT id, CASE code WHEN $1 THEN 5901 ELSE 5899 END, 'EUR', $3 FROM variant WHERE code IN ($1, $2)`,
-        [medium, large, new Date()],
+         SELECT id, CASE code WHEN $1 THEN $4::int + 1 ELSE $4::int - 1 END, 'TND', $3 FROM variant WHERE code IN ($1, $2)`,
+        [medium, large, new Date(), PRICE],
       )
       const other = await buyer.opened()
-      expect(other.bag.subtotal.amount).toBe(2 * 5900)
+      expect(other.bag.subtotal.amount).toBe(2 * PRICE)
       seen.push(other.seen)
       expect(new Set(seen).size).toBe(4)
     })
@@ -493,6 +500,56 @@ describe('the checkout', { tags: ['database'] }, () => {
       ])
       expect(again.seen).toBe(seen)
     })
+  })
+
+  describe('has another mark', () => {
+    const RULE = { delivery: 7000, freeFrom: PRICE + 1, returnDays: 30, returnFee: 5000 }
+    /** Whether the mark is still the same after this change of what the country asks for. */
+    const staysTheSame = async (change: Partial<typeof RULE>) => {
+      await giveRule(pool, 'tn', RULE)
+      await buyer.add(small)
+      const { seen, bag } = await buyer.opened()
+      expect(bag).toMatchObject({ delivery: { amount: 7000, currency: 'TND' }, total: { amount: PRICE + 7000 } })
+      await giveRule(pool, 'tn', { ...RULE, ...change })
+      return (await buyer.opened()).seen === seen
+    }
+    afterEach(() => giveRule(pool))
+
+    it.each([
+      ['the delivery costs another amount', { delivery: 7001 }],
+      ['the delivery of this bag costs nothing any more', { freeFrom: PRICE }],
+      ['a return has other days', { returnDays: 14 }],
+      ['a return costs another amount', { returnFee: 0 }],
+    ])('when %s', async (_, change) => {
+      expect(await staysTheSame(change)).toBe(false)
+    })
+
+    it('and the page can show what a return asks: the checkout answers the days and the fee that its mark stands for', async () => {
+      await giveRule(pool, 'tn', { ...RULE, returnDays: 14 })
+      await buyer.add(small)
+      const asks = { returnDays: 14, returnFee: { amount: 5000, currency: 'TND' } }
+      expect(await buyer.opened()).toMatchObject(asks)
+      await giveRule(pool, 'tn', { ...RULE, returnDays: 60, returnFee: 6000 })
+      expect(await buyer.opened()).toMatchObject({ returnDays: 60, returnFee: { amount: 6000, currency: 'TND' } })
+    })
+
+    it('but not when the delivery is free from another amount on, which this bag does not reach either', async () => {
+      expect(await staysTheSame({ freeFrom: PRICE + 2 })).toBe(true)
+    })
+  })
+
+  it('says what an address must have in this country, beside what every address has', async () => {
+    await giveRule(pool, 'fr')
+    await giveRule(pool, 'gb')
+    for (const [country, addressNeeds] of [
+      ['tn', ['phone']],
+      ['fr', ['postcode']],
+      ['gb', ['postcode']],
+    ] as const) {
+      await buyer.add(small, 1, { country })
+      const opened = await payingIn(country, () => buyer.opened({ country }))
+      expect(opened).toMatchObject({ addressNeeds })
+    }
   })
 
   it('leaves its key in no log, also when the database refuses the promise', async () => {
@@ -531,6 +588,27 @@ describe('without a database', () => {
     } finally {
       await app.close()
     }
+  })
+
+  it('the mark changes with each single fact, also one that only follows from the others today', () => {
+    const coins = (amount: number, currency = 'TND') => ({ amount, currency })
+    const line = { variantId: 'a', pieces: 2, price: coins(100) }
+    const seen: Seen = { lines: [line], delivery: coins(7), total: coins(207), returnDays: 30, returnFee: coins(5) }
+    const others: Partial<Seen>[] = [
+      { lines: [{ ...line, variantId: 'b' }] },
+      { lines: [{ ...line, pieces: 3 }] },
+      { lines: [{ ...line, price: coins(101) }] },
+      { delivery: coins(8) },
+      { total: coins(208) },
+      { total: coins(207, 'EUR') },
+      { returnDays: 31 },
+      { returnFee: coins(6) },
+      // Two facts that change places are two changes.
+      { delivery: coins(5), returnFee: coins(7) },
+    ]
+    const marks = [seen, ...others.map((other) => ({ ...seen, ...other }))].map(markOf)
+    expect(new Set(marks).size).toBe(others.length + 1)
+    expect(markOf({ ...seen })).toBe(marks[0])
   })
 
   it('each country has the one tax rate that its prices include, in whole percent. It may be 0', () => {

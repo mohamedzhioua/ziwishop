@@ -67,8 +67,9 @@ flowchart LR
 
 - **The shop front asks the API** while it makes a page: for what the page shows, and for the menu and the bar. Only the
   pictures and words of its home page are still a sample. [How the shop front is built](storefront-design.md).
-- **The browser of a buyer asks the API itself** for pictures, and from step 3 on for the bag and the checkout. It asks at the
-  address of the shop, and nginx or the shop front passes that on. The bag belongs to one person, so it is never kept with a page.
+- **The browser of a buyer asks the API itself** for pictures and for the bag, and soon for the checkout (step 3). It asks
+  at the address of the shop, and nginx or the shop front passes that on. The bag belongs to one person, so it is never
+  kept with a page.
 - **The admin asks the API** from the browser of staff: for the products with their stock, the sizes, the size guides,
   the categories, the collections and the bar, which it also saves there, and on Home whether it runs.
   [How the admin is built](admin-design.md).

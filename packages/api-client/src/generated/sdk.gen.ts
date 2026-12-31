@@ -33,6 +33,12 @@ import type {
   AdminCollectionsSaveOrderErrors,
   AdminCollectionsSaveOrderResponses,
   AdminCollectionsSaveResponses,
+  AdminCountriesListData,
+  AdminCountriesListErrors,
+  AdminCountriesListResponses,
+  AdminCountriesSaveData,
+  AdminCountriesSaveErrors,
+  AdminCountriesSaveResponses,
   AdminFactsListData,
   AdminFactsListErrors,
   AdminFactsListResponses,
@@ -129,6 +135,9 @@ import type {
   ShopFrameOneData,
   ShopFrameOneErrors,
   ShopFrameOneResponses,
+  ShopLastOrderOneData,
+  ShopLastOrderOneErrors,
+  ShopLastOrderOneResponses,
   ShopNewListData,
   ShopNewListErrors,
   ShopNewListResponses,
@@ -595,6 +604,26 @@ export const shopOrdersBuy = <ThrowOnError extends boolean = false>(
     },
   })
 
+export const adminCountriesList = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminCountriesListData, ThrowOnError>,
+): RequestResult<AdminCountriesListResponses, AdminCountriesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminCountriesListResponses, AdminCountriesListErrors, ThrowOnError>({
+    url: '/api/admin/countries',
+    ...options,
+  })
+
+export const adminCountriesSave = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCountriesSaveData, ThrowOnError>,
+): RequestResult<AdminCountriesSaveResponses, AdminCountriesSaveErrors, ThrowOnError> =>
+  (options.client ?? client).put<AdminCountriesSaveResponses, AdminCountriesSaveErrors, ThrowOnError>({
+    url: '/api/admin/countries/{country}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
 export const adminStockChange = <ThrowOnError extends boolean = false>(
   options: Options<AdminStockChangeData, ThrowOnError>,
 ): RequestResult<AdminStockChangeResponses, AdminStockChangeErrors, ThrowOnError> =>
@@ -624,5 +653,13 @@ export const adminStockHistory = <ThrowOnError extends boolean = false>(
 ): RequestResult<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError> =>
   (options.client ?? client).get<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError>({
     url: '/api/admin/stock/{variantId}/history',
+    ...options,
+  })
+
+export const shopLastOrderOne = <ThrowOnError extends boolean = false>(
+  options: Options<ShopLastOrderOneData, ThrowOnError>,
+): RequestResult<ShopLastOrderOneResponses, ShopLastOrderOneErrors, ThrowOnError> =>
+  (options.client ?? client).get<ShopLastOrderOneResponses, ShopLastOrderOneErrors, ThrowOnError>({
+    url: '/api/shop/orders/last',
     ...options,
   })

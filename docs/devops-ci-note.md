@@ -17,8 +17,8 @@ pnpm run audit:prod
 ```
 
 - Beside the job runs PostgreSQL 18, the same image as in `compose.yaml` and at the same address. Raise both together.
-- One test opens a real browser: the Chrome that GitHub's machine has. It passed there on 2026-12-27, so no step of the
-  workflow fetches one.
+- Three tests open a real browser: the Chrome that GitHub's machine has. The first one passed there on 2026-12-27, so no
+  step of the workflow fetches one.
 - It passes or fails. What did not pass is not deployed.
 - It needs the whole git history: the work check compares with `main`.
 - It holds no secret, and it can only read the repository.
@@ -47,7 +47,8 @@ stops an urgent repair of our own:
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work in
 the background (from plan 03 on) runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom.
-Each copy of the API takes up to 20 connections of PostgreSQL, which allows 100 unless it is told otherwise.
+Each copy of the API takes up to 20 connections of PostgreSQL, which allows 100 unless it is told otherwise. PostgreSQL is
+started with `log_error_verbosity=terse`, as in `compose.yaml`: otherwise its log holds the address of a refused order.
 
 ## Rules
 
@@ -87,6 +88,10 @@ Each copy of the API takes up to 20 connections of PostgreSQL, which allows 100 
       covers addresses that no page has: each of those asks the API for the frame.
 - [ ] Cash orders that nobody means have a brake that counts orders, not requests
       ([ticket 012](../work/tickets/backlog/012-before-buyers-come.md)). 100 of them hold 3,000 pieces.
+- [ ] In PostgreSQL, `SHOW log_error_verbosity` says `terse` and `SHOW log_destination` says `stderr`. A log as `csvlog` or
+      `jsonlog` has a field for the detail of an error, and `terse` does not empty it (tried with 18.7 on 2026-12-30): there the
+      refused address stands again. The fields:
+      [19.8, Error Reporting and Logging](https://www.postgresql.org/docs/18/runtime-config-logging.html).
 - [ ] A new `v` tag reaches the server, and one step starts the tag before when it is bad.
 - [ ] Migrations run as their own step, before the new API starts, and never at its start.
 - [ ] A backup of the database and of the folder with the pictures is made every night, leaves the server, and **was really

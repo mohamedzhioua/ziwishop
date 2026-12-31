@@ -15,8 +15,9 @@ they add, rename and sort the sizes that all products share, and give one a name
 the bar on top, where they write a text for each country in each language; the tree of the categories, where they sort it;
 one category, where they name and move it; the list of the collections, where they sort them; one collection, with its names
 and its address; the list of the size guides; one guide, where they name it and its measures and type the numbers; and a new
-one of each. Home shows whether the API runs. The other five say which step builds them, and Content which one builds the
-rest of it. [How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
+one of each. Settings says for each country whether one can buy there, and takes what a delivery and a return cost. Home
+shows whether the API runs. The other four say which step builds them, and Content which one builds the rest of it.
+[How the admin is built](../../docs/architecture/admin-design.md) has the form of every list and page.
 
 | Path                                                          | Job                                                                                                              |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +53,10 @@ rest of it. [How the admin is built](../../docs/architecture/admin-design.md) ha
 | `src/app/LowLevels.tsx`                                       | The low level of each size, a form of its own under the stock                                                    |
 | `src/app/Pieces.tsx`                                          | The pieces of a size with how many of them are promised, on the page of a product and in the list of low stock   |
 | `src/app/StockHistory.tsx`                                    | The window with everything that happened to one size                                                             |
-| `src/app/VariantField.tsx`                                    | One value of a size in a table: a code, a price or a number of pieces                                            |
+| `src/app/SettingsPage.tsx`, `src/app/settingsQuery.ts`        | What each country asks for a delivery and a return, and what this page asks and saves                            |
+| `src/app/CostField.tsx`                                       | An amount that a country asks, which may be 0                                                                    |
+| `src/app/ValueField.tsx`                                      | A field for a price, a number of pieces or a code, with its hint and its reason                                  |
+| `src/app/VariantField.tsx`                                    | The same in a cell of a table of sizes                                                                           |
 | `src/app/TextField.tsx`                                       | One text in one language, on one line or on several                                                              |
 | `src/app/SelectField.tsx`, `src/app/NumberField.tsx`          | One of a list, and a whole number                                                                                |
 | `src/app/SortedRows.tsx`                                      | Rows that staff add and sort, with their buttons: sizes, colours and pictures, categories, collections, measures |
@@ -88,6 +92,14 @@ rest of it. [How the admin is built](../../docs/architecture/admin-design.md) ha
 in each currency with the price of the nearest one that has it. Of two that are as near, the one of the same colour comes
 first, then the smaller one. So a product that costs the same everywhere needs its prices typed once: for its first size,
 before the others are ticked.
+
+**Settings has a form for each country,** and a save touches that country alone. What is typed for another one stays. The
+sentences of each form name its country. Whoever opens the new version gets it once it is there: what was typed stays until
+then, and also when it does not come. An amount may be 0 there, other than a price: `CostField.tsx` says beside it what 0 does.
+With 0 in "free from" every delivery is free. When the delivery costs something, a line says so at once and refuses nothing.
+"Never free" is a box of its own and no amount: while it is ticked the amount is empty and cannot be typed, and the one from
+before comes back with the next click. Before the first save nothing is ticked: whoever chooses neither is told that a value is
+missing. What is no amount goes out as -1, never as 0. Whether one can buy in a country, the API alone says (`noCheckout`).
 
 **How Home asks the API:** when somebody opens Home, comes back to its tab or presses "Try again", `ApiStatus.tsx` calls
 `healthLive()` of the contract client, which sends `GET /api/health/live`. After five seconds without an answer it gives up, and

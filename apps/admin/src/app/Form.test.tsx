@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import type {
   AdminProduct,
   AdminProductList,
+  AllCountrySettings,
   Bar,
   Category,
   CategoryList,
@@ -21,6 +22,7 @@ import './BarPage'
 import './CategoryPage'
 import './CollectionPage'
 import './ProductPage'
+import './SettingsPage'
 import './SizeGuidePage'
 import './SizesPage'
 import { createAppRouter } from './router'
@@ -99,11 +101,26 @@ const bar = (version: number, text: string): Bar => ({
   mainLanguage: 'en',
 })
 
+const settings: AllCountrySettings = {
+  countries: [
+    {
+      country: 'tn',
+      currency: 'TND',
+      taxRate: 19,
+      waysToPay: ['cash'],
+      version: null,
+      rule: null,
+      noCheckout: ['no-delivery'],
+    },
+  ],
+}
+
 const stored: Record<string, object> = {
   '/api/admin/bar': bar(1, 'Free returns'),
   '/api/admin/sizes': sizes(1, 'S'),
   '/api/admin/categories': tree(category('id-women', 1, 'Women'), category('id-girls', 1, 'Girls')),
   '/api/admin/collections': group(collection('id-summer', 1, 'Summer'), collection('id-gifts', 1, 'Gifts')),
+  '/api/admin/countries': settings,
   '/api/admin/facts': { fibres: [], countries: [] },
   '/api/admin/size-guides': guides,
   '/api/admin/products': list,
@@ -186,6 +203,15 @@ const forms = [
     kept: guide('id-new', 1, 'Typed'),
   },
   {
+    ...typing,
+    address: '/settings',
+    // It stands in the menu itself, so its only way back is there.
+    back: 'Menu.customers',
+    inMenu: true,
+    asks: 'Settings.question',
+    kept: { ...settings.countries[0]!, version: 1 },
+  },
+  {
     ...saying,
     address: '/products/id-kaftan#stock',
     back: 'Menu.products',
@@ -259,20 +285,21 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
   const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
   const title = (name: string) => screen.findByRole('heading', { level: 1, name })
   const question = (asks: (typeof forms)[number]['asks'] = 'Form.question') =>
-    screen.findByRole('alertdialog', { name: t(asks) })
+    screen.findByRole('alertdialog', { name: t(asks, { country: t('Country.tn') }) })
   const chooseOrders = () => fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
   beforeEach(() => rememberLanguage(language))
 
   test.each(forms)(
     '$address asks at a link and at the menu. Who stays has it still, who leaves goes on',
-    async ({ address, back, change, shown, asks }) => {
+    async ({ address, back, change, shown, asks, ...form }) => {
       const router = await openForm(address)
       const before = shown()
       change()
       const changed = shown()
       expect(changed).not.toEqual(before)
-      /** The way back, above the title of each form. */
-      const goBack = () => fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: t(back) }))
+      /** The way back, above the title of each form that is reached from another page. */
+      const around = screen.getByRole('inMenu' in form ? 'navigation' : 'main')
+      const goBack = () => fireEvent.click(within(around).getByRole('link', { name: t(back) }))
       for (const goAway of [goBack, chooseOrders]) {
         goAway()
         const answers = within(await question(asks)).getAllByRole('button')

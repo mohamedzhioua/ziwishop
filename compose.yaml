@@ -6,6 +6,8 @@ services:
   database:
     # The same image stands in .github/workflows/verify.yml.
     image: postgres:18.7-trixie
+    # Its log names the rule that refused a row, and never the row: names and addresses of buyers stand in one.
+    command: ['postgres', '-c', 'log_error_verbosity=terse']
     environment:
       POSTGRES_USER: ziwi
       POSTGRES_PASSWORD: ziwi

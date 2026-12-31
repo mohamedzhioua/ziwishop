@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
-import type { Transaction } from '../../database/database.js'
+import type { Country } from '../../countries.js'
+import { Database, type Transaction } from '../../database/database.js'
 
 export interface NewOrder {
   key: string
@@ -9,6 +10,10 @@ export interface NewOrder {
   language: string
   currency: string
   needsCall: boolean
+  delivery: number
+  deliveryTax: number
+  returnDays: number
+  returnFee: number
   orderedAt: Date
 }
 export interface NewLine {
@@ -26,17 +31,46 @@ export interface NewLine {
   tax: number
 }
 
+/** Who bought, and where the parcel goes. The country is that of the order. */
+export interface OrderAddress {
+  email: string
+  name: string
+  phone: string | null
+  addressLine1: string
+  addressLine2: string | null
+  postcode: string | null
+  town: string
+}
+
 /** The only code that reads or writes the tables of the orders. */
 @Injectable()
 export class OrderRepository {
-  /** The order of this key and this cookie, with its lines as they stood in the bag. Null: there is none for the two together. */
+  constructor(private readonly database: Database) {}
+
+  /**
+   * The order of this key and this cookie, with its lines as they stood in the bag, and with its address: null when it has none.
+   * Null: there is no order for the two together.
+   */
   async boughtWith(key: string, fingerprint: string, tx: Transaction) {
     return await tx.orm.public.Order.where({ key, fingerprint })
-      .select('id', 'number', 'currency')
+      .select('id', 'number', 'currency', 'delivery')
       .include('lines', (line) =>
         line.select('name', 'colour', 'size', 'pieces', 'price', 'discount').orderBy((line) => line.place.asc()),
       )
+      .include('address', (address) =>
+        address.select('email', 'name', 'phone', 'addressLine1', 'addressLine2', 'postcode', 'town'),
+      )
       .first()
+  }
+
+  /** The number of the newest order of this cookie in this country that was made after `since`. */
+  async lastNumber(fingerprint: string, country: Country, since: Date): Promise<string | null> {
+    const last = await this.database.client.orm.public.Order.where({ fingerprint, country })
+      .where((order) => order.orderedAt.gt(since))
+      .select('number')
+      .orderBy((order) => order.orderedAt.desc())
+      .first()
+    return last?.number ?? null
   }
 
   /** Writes the order without its lines, and gives back its id: the pieces are promised to it before the rest is written. */
@@ -45,9 +79,16 @@ export class OrderRepository {
     return id
   }
 
-  /** Writes what belongs to a new order: its lines, and the first line of its history. */
-  async addLines(orderId: string, lines: NewLine[], moment: Date, tx: Transaction): Promise<void> {
+  /** Writes what belongs to a new order: its lines, its address, and the first line of its history. */
+  async addRest(
+    orderId: string,
+    lines: NewLine[],
+    address: OrderAddress,
+    moment: Date,
+    tx: Transaction,
+  ): Promise<void> {
     await tx.orm.public.OrderHistory.createAll([{ orderId, event: 'ordered', moment }])
     await tx.orm.public.OrderLine.createAll(lines.map((line) => ({ orderId, ...line })))
+    await tx.orm.public.OrderAddress.createAll([{ orderId, ...address }])
   }
 }

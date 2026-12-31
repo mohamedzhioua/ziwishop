@@ -32,7 +32,8 @@ There are no accounts for buyers in version 1 ([owner decision 0007](../client-d
 - A code that is not in the shop, or not yet, gets the same answer as one that nobody has.
 - The checkout gives out the key of the purchase: the id of the bag. It stands in that one answer, and in no address and no
   log. It counts only together with this cookie. The order keeps its fingerprint, so a second press gets the number
-  only in the browser of the first one.
+  only in the browser of the first one. For one day after an order, the cookie alone gives the number of the last one in a
+  country, and nothing else of it.
 - A question without this cookie gets an empty bag, and the database is not asked.
 - Every answer about a bag, a checkout or an order says `no-store`: no browser and nothing in between keeps it.
 
@@ -77,5 +78,11 @@ sequenceDiagram
 A name, an address, an e-mail address, a phone number, the cookie of a bag, the key of a purchase, `MAIL_URL`. A log names
 an order by its id. **An error can carry them too:** PostgreSQL may repeat a whole row, and a mail server an address. So of
 such an error only its kind goes into the log or onto the list of work, with the name of the rule and the place in the code.
-The message of PostgreSQL goes with it only for the kinds that repeat no value (`problem-details.ts`). Tests use people who do
-not exist, and addresses that end in `.example`.
+The message of PostgreSQL goes with it only for the kinds that repeat no value, and that of Prisma never
+(`problem-details.ts`).
+
+**PostgreSQL writes a log of its own,** and in it, by itself, the whole row that it refused. `compose.yaml` therefore sets
+`log_error_verbosity=terse`: then the log names the rule and the statement, whose values stand as `$1`. The server of plan 07
+needs the same setting.
+
+Tests use people who do not exist, numbers that nobody has, and addresses at `example.com`.

@@ -12,12 +12,12 @@ export interface Asked {
 
 /**
  * The browser of one buyer: it keeps the cookie of the bag, and sends it with every question. `cookie` is empty until a piece
- * is in a bag.
+ * is in a bag. Where nothing else is said, it asks for the bag of the country `usual`.
  */
-export function browser(app: NestFastifyApplication, cookie = '') {
+export function browser(app: NestFastifyApplication, cookie = '', usual: Country = 'fr') {
   const own = { cookie }
   const ask = async (method: 'GET' | 'POST' | 'PUT', path: string, asked: Asked = {}, payload?: object) => {
-    const { country = 'fr', language = 'en' } = asked
+    const { country = usual, language = 'en' } = asked
     const answer = await app.inject({
       method,
       url: `/api/shop/bag${path}?country=${country}&language=${language}`,

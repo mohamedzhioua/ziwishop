@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger'
+import { ADDRESS_NEEDS, type AddressNeed } from '../../countries.js'
 import { LANGUAGES, type Language } from '../../languages.js'
+import { CHECKOUT_BLOCKS, type CheckoutBlock } from '../../problem-details.js'
 import { ShopPicture } from '../catalogue/shop-picture.js'
 import { Money } from '../pricing/money.js'
 
@@ -64,6 +66,32 @@ export class Bag {
   subtotal!: Money
 
   @ApiProperty({
+    type: Money,
+    nullable: true,
+    description:
+      'What it costs to send those pieces: 0 from the amount on that this country sets. Null: there is nothing to send, or ' +
+      'nobody has set the delivery of this country yet.',
+  })
+  delivery!: Money | null
+
+  @ApiProperty({
+    type: Money,
+    nullable: true,
+    description: 'Those pieces with their delivery. Null when that is null.',
+  })
+  total!: Money | null
+
+  @ApiProperty({
+    enum: CHECKOUT_BLOCKS,
+    enumName: 'CheckoutBlock',
+    isArray: true,
+    description:
+      'Why nobody can buy in this country yet, whatever is in the bag. Empty: one can. It is empty for an empty bag too, ' +
+      'which has no checkout anywhere.',
+  })
+  noCheckout!: CheckoutBlock[]
+
+  @ApiProperty({
     enum: LANGUAGES,
     enumName: 'Language',
     description: 'The language whose text must always be there.',
@@ -90,7 +118,8 @@ export class Checkout {
   @ApiProperty({
     type: String,
     description:
-      'The mark of what the buyer sees: each variant with its number and its price, and the total. The purchase sends it back.',
+      'The mark of what the buyer sees: each variant with its number and its price, the delivery, the total, and ' +
+      'the days and the fee of a return. All of them stand in this answer. The purchase sends it back.',
   })
   seen!: string
 
@@ -102,6 +131,22 @@ export class Checkout {
       'bag gives the pieces up, and the next opening holds them until this same end.',
   })
   ends!: Date
+
+  @ApiProperty({ type: 'integer', example: 30, description: 'So many days the buyer has to send something back.' })
+  returnDays!: number
+
+  @ApiProperty({ type: Money, description: 'What a return costs the buyer. 0: nothing.' })
+  returnFee!: Money
+
+  @ApiProperty({
+    enum: ADDRESS_NEEDS,
+    enumName: 'AddressNeed',
+    isArray: true,
+    description:
+      'What the purchase must bring in this country, beside what it must bring in every one: `email`, `name`, `addressLine1` ' +
+      'and `town`.',
+  })
+  addressNeeds!: readonly AddressNeed[]
 
   @ApiProperty({ type: Bag, description: 'What is held, with the prices that the mark stands for.' })
   bag!: Bag

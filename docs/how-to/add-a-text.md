@@ -2,15 +2,15 @@
 
 The rules behind these steps are in [three languages](../conventions/languages.md).
 
-1. Choose the key: the part of the page, then what the text is, such as `Header.bag`.
+1. Choose the key: the part of the page, then what the text is, such as `List.page`.
 2. Write the text under that key in the three files `ar.json`, `fr.json` and `en.json`, in `apps/storefront/messages/` or
    in `apps/admin/src/messages/`.
 3. Use it in the component:
 
    ```tsx
-   const t = useTranslations('Header')
+   const t = useTranslations('List')
 
-   return <span>{t('bag', { count: 2 })}</span>
+   return <span>{t('page', { page: 2 })}</span>
    ```
 
    In the shop front the import is `next-intl`, in the admin `use-intl`.

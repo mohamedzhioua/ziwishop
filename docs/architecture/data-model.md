@@ -3,8 +3,8 @@
 ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
 one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
-**Today step 1, categories, collections, pictures, stock, promises, fabric, size guides, the bar, bags, orders and payments are
-there.** A command fills in a product. **Step 3 to 7**: [the roadmap](../../work/ROADMAP.md). **(proposed)**: not accepted.
+**Today step 1, categories, collections, pictures, stock, promises, fabric, size guides, the bar, bags, orders, payments and the
+rules of countries are there, and who bought.** A command fills in a product. **Step 3 to 7**: [the roadmap](../../work/ROADMAP.md).
 
 A name in `this form` is a working name for a table. The plan that makes the table may choose another one, and then changes it
 here as well. The columns are not listed: the schema file has them, `apps/api/src/database/contract.prisma`.
@@ -21,8 +21,8 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
   language,** today English, and the admin marks what is missing. So that one must always be there
   ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)). This is about the texts that staff
   write. The words on buttons stand in the code of the fronts, and a missing one fails a test.
-- **What staff edit on a page of its own keeps a version:** products, categories, collections, sizes, size guides, the bar.
-  It goes up with a save and a new place. An older one is refused ([0029](../adr/0029-refusals-and-two-who-save.md)).
+- **What staff edit on a page of its own keeps a version:** products, categories, collections, sizes, size guides, the
+  bar, a country's rule. A save raises it. An older one is refused ([0029](../adr/0029-refusals-and-two-who-save.md)).
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022).
@@ -145,18 +145,18 @@ All four belong to the module `stock`. Part 7 of that page says who holds a prom
 
 ## 4. Bag, order and payment
 
-All but the address, the notes and step 4 are there today. [From the bag to the order](bag-and-order.md) says how they work.
+All but the notes and step 4 are there today. [From the bag to the order](bag-and-order.md) says how they work.
 
-| Table                       | One row is                                                                     | Module    |
-| --------------------------- | ------------------------------------------------------------------------------ | --------- |
-| `Bag`, `BagLine`            | What a buyer chose in one country, and its checkout's end; one variant in it   | `bag`     |
-| `Order`, `OrderAddress`     | A bag that was bought, with its number for people; its own copy of the address | `order`   |
-| `OrderLine`                 | One variant in it, with its own copy of name, price and tax, and its discount  | `order`   |
-| `OrderHistory`, `OrderNote` | One change of the order; one note of staff                                     | `order`   |
-| `Payment`                   | What is to be paid for an order, in which way, and how it stands               | `payment` |
-| `PaymentMessage`, `Refund`  | One message of the payment company; money that goes back (both step 4)         | `payment` |
+| Table                       | One row is                                                                    | Module    |
+| --------------------------- | ----------------------------------------------------------------------------- | --------- |
+| `Bag`, `BagLine`            | What a buyer chose in one country, and its checkout's end; one variant in it  | `bag`     |
+| `Order`, `OrderAddress`     | A bag that was bought, with its number, and why it was cancelled; its address | `order`   |
+| `OrderLine`                 | One variant in it, with its own copy of name, price and tax, and its discount | `order`   |
+| `OrderHistory`, `OrderNote` | One change of the order, or what became of its e-mail; one note of staff      | `order`   |
+| `Payment`                   | What is to be paid for an order, in which way, and how it stands              | `payment` |
+| `PaymentMessage`, `Refund`  | One message of the payment company; money that goes back (both step 4)        | `payment` |
 
-- **An order keeps copies,** also of the days and the fee of a return. What changes later does not change it (need R5).
+- **An order keeps copies,** also of the delivery and of the rule for a return. What changes later does not change it (R5).
 - **The discount of a line** is there, and stays zero until step 6 brings discounts.
 - **Where the money is, where the pieces are, and what comes back** are three separate states (need R6).
 
@@ -173,7 +173,8 @@ All but the address, the notes and step 4 are there today. [From the bag to the 
   Q13), and what they changed. Staff and buyers never share a table ([decision 0010](../adr/0010-sign-in.md), proposed).
 - **A customer** is a buyer with an order, as staff see them (step 3). That is no table: it is read from the orders with
   one e-mail address. Version 1 has **no accounts for buyers**.
-- **Names and addresses are kept** as long as the law on accounts asks ([the years](../open-questions.md), plan 03).
+- **Names and addresses are kept** in `OrderAddress` alone, as long as the law on accounts asks ([the
+  years](../open-questions.md)).
 - **The bar on top** is one row in `Bar`, with its text for each country and language in `BarText` (module `content`). The
   home page, menus and simple pages (step 6) belong to the same module, and plan 06 names their tables.
 
@@ -188,7 +189,7 @@ A rule in the program can be forgotten. These stand in the tables, so nothing ge
 | Two colours, two categories or two collections at the same address                               | 1, 2 |
 | An amount that is not a whole number (see below), or that has no currency                        | 1    |
 | A stock below zero, and more promised pieces than there are                                      | 2, 3 |
-| A reason for a change of stock that is not on the list, and a share of a fabric outside 1 to 100 | 2    |
+| A reason that is not on the list (of the stock, of a cancelled order), and a share outside 1–100 | 2, 3 |
 | Deleting what a history or an order still points to                                              | 2, 3 |
 | The same message of the payment company a second time                                            | 4    |
 

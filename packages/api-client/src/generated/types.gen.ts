@@ -79,6 +79,11 @@ export type BagLine = {
 }
 
 /**
+ * Why nobody can buy in this country yet, whatever is in the bag. Empty: one can. It is empty for an empty bag too, which has no checkout anywhere.
+ */
+export type CheckoutBlock = 'no-delivery' | 'no-way-to-pay'
+
+/**
  * The language whose text must always be there.
  */
 export type Language = 'ar' | 'fr' | 'en'
@@ -97,6 +102,18 @@ export type Bag = {
    */
   subtotal: Money
   /**
+   * What it costs to send those pieces: 0 from the amount on that this country sets. Null: there is nothing to send, or nobody has set the delivery of this country yet.
+   */
+  delivery: Money | null
+  /**
+   * Those pieces with their delivery. Null when that is null.
+   */
+  total: Money | null
+  /**
+   * Why nobody can buy in this country yet, whatever is in the bag. Empty: one can. It is empty for an empty bag too, which has no checkout anywhere.
+   */
+  noCheckout: Array<CheckoutBlock>
+  /**
    * The language whose text must always be there.
    */
   mainLanguage: Language
@@ -106,19 +123,36 @@ export type Bag = {
   inMainLanguage: Array<string>
 }
 
+/**
+ * What the purchase must bring in this country, beside what it must bring in every one: `email`, `name`, `addressLine1` and `town`.
+ */
+export type AddressNeed = 'phone' | 'postcode'
+
 export type Checkout = {
   /**
    * The key of the purchase. It counts only together with the cookie of this bag. Put it into no address.
    */
   key: string
   /**
-   * The mark of what the buyer sees: each variant with its number and its price, and the total. The purchase sends it back.
+   * The mark of what the buyer sees: each variant with its number and its price, the delivery, the total, and the days and the fee of a return. All of them stand in this answer. The purchase sends it back.
    */
   seen: string
   /**
    * Until then every piece is held for this bag. It is the same one however often the checkout is opened. A change of the bag gives the pieces up, and the next opening holds them until this same end.
    */
   ends: string
+  /**
+   * So many days the buyer has to send something back.
+   */
+  returnDays: number
+  /**
+   * What a return costs the buyer. 0: nothing.
+   */
+  returnFee: Money
+  /**
+   * What the purchase must bring in this country, beside what it must bring in every one: `email`, `name`, `addressLine1` and `town`.
+   */
+  addressNeeds: Array<AddressNeed>
   /**
    * What is held, with the prices that the mark stands for.
    */
@@ -1046,9 +1080,68 @@ export type Order = {
    */
   lines: Array<OrderLine>
   /**
-   * What all of it costs. It can be more than any price.
+   * What all of it costs, with its delivery. It can be more than any price.
    */
   total: Money
+}
+
+/**
+ * They are set in the code. `noCheckout` says what follows from none.
+ */
+export type WayToPay = 'cash'
+
+export type CountryRule = {
+  /**
+   * What the delivery of an order costs. 0: always nothing.
+   */
+  delivery: Money
+  /**
+   * From this amount on the delivery costs nothing. It counts what the pieces cost together. 0: every delivery is free, whatever `delivery` says. Null: none ever is.
+   */
+  freeFrom: Money | null
+  /**
+   * So many days a buyer has to send something back.
+   */
+  returnDays: number
+  /**
+   * What a return costs the buyer. 0: nothing.
+   */
+  returnFee: Money
+}
+
+export type CountrySettings = {
+  country: Country
+  /**
+   * Of every amount of this country.
+   */
+  currency: Currency
+  /**
+   * In percent. Its prices include it. It is set in the code.
+   */
+  taxRate: number
+  /**
+   * They are set in the code. `noCheckout` says what follows from none.
+   */
+  waysToPay: Array<WayToPay>
+  /**
+   * The version of `rule`. A save sends it back. Null, like the rule: nobody has saved one yet.
+   */
+  version: number | null
+  /**
+   * Null: nobody has saved one yet.
+   */
+  rule: CountryRule | null
+  /**
+   * Why nobody can buy in this country yet, as a bag of it says too. Empty: one can.
+   */
+  noCheckout: Array<CheckoutBlock>
+}
+
+export type AllCountrySettings = {
+  /**
+   * Every country that the shop sells in.
+   */
+  countries: Array<CountrySettings>
 }
 
 export type StockLines = {
@@ -1086,6 +1179,13 @@ export type StockHistory = {
   lines: Array<StockHistoryLine>
 }
 
+export type LastOrder = {
+  /**
+   * The number for people. Null: this browser has ordered nothing in this country for a day.
+   */
+  number: string | null
+}
+
 export type ProblemDetails = {
   type: string
   title: string
@@ -1099,6 +1199,14 @@ export type ProblemDetails = {
    * Only with `/problems/checkout-over`: from this moment on the checkout can be opened again.
    */
   until?: string
+  /**
+   * Only with `/problems/no-checkout`: why nobody can buy in this country.
+   */
+  why?: Array<CheckoutBlock>
+  /**
+   * Only with `/problems/already-ordered`: the number of the order that was made of this bag before. It is as it was made.
+   */
+  number?: string
 }
 
 export type HealthLiveData = {
@@ -1262,7 +1370,7 @@ export type ShopBagCheckoutError = ShopBagCheckoutErrors[keyof ShopBagCheckoutEr
 
 export type ShopBagCheckoutResponses = {
   /**
-   * All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused (409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` (`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when.
+   * All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused (409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` (`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when. A country that has no delivery or no way to pay yet has no checkout: `/problems/no-checkout` says why.
    */
   200: Checkout
 }
@@ -2425,6 +2533,19 @@ export type ShopOrdersBuyData = {
     key: string
     seen: string
     wayToPay: 'cash'
+    email: string
+    name: string
+    /**
+     * It may be null where `addressNeeds` of the checkout does not name it.
+     */
+    phone: string | null
+    addressLine1: string
+    addressLine2: string | null
+    /**
+     * It may be null where `addressNeeds` of the checkout does not name it.
+     */
+    postcode: string | null
+    town: string
   }
   path?: never
   query: {
@@ -2445,12 +2566,79 @@ export type ShopOrdersBuyError = ShopOrdersBuyErrors[keyof ShopOrdersBuyErrors]
 
 export type ShopOrdersBuyResponses = {
   /**
-   * The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. It is refused (409) at `/seen` (`changed`) when the bag or a price is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order.
+   * The order that was made of the bag. `key` and `seen` come from its checkout, and the key counts only with the cookie of that bag. The same key again gives the same order: after no answer, or a 503, send it again. With another contact or address it is refused with `/problems/already-ordered`, which names the number: the order is there, and the first ones hold. It is refused (409) at `/seen` (`changed`) when the bag, a price, the delivery or the rule for a return is not what the buyer saw: open the checkout again and show it. At `/lines/0/pieces` (`not-enough`) when somebody else has that piece by now, and at `/lines/0/code` (`unknown`) when it is not sold in this country any more: these are the lines of the bag. At `/wayToPay` (`unknown`) when one cannot pay so in this country, and at `/key` (`unknown`) when this browser has no such bag and no such order. Where nobody has said yet what the country asks for a delivery and a return, it is refused with `/problems/no-checkout`.
    */
   200: Order
 }
 
 export type ShopOrdersBuyResponse = ShopOrdersBuyResponses[keyof ShopOrdersBuyResponses]
+
+export type AdminCountriesListData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/countries'
+}
+
+export type AdminCountriesListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCountriesListError = AdminCountriesListErrors[keyof AdminCountriesListErrors]
+
+export type AdminCountriesListResponses = {
+  /**
+   * What each country asks for a delivery and a return, beside its tax rate and its ways to pay.
+   */
+  200: AllCountrySettings
+}
+
+export type AdminCountriesListResponse = AdminCountriesListResponses[keyof AdminCountriesListResponses]
+
+export type AdminCountriesSaveData = {
+  body: {
+    version: number | null
+    delivery: {
+      currency: 'TND' | 'EUR' | 'GBP'
+      amount: number
+    }
+    freeFrom: {
+      currency: 'TND' | 'EUR' | 'GBP'
+      amount: number
+    } | null
+    returnDays: number
+    returnFee: {
+      currency: 'TND' | 'EUR' | 'GBP'
+      amount: number
+    }
+  }
+  path: {
+    country: 'tn' | 'fr' | 'gb'
+  }
+  query?: never
+  url: '/api/admin/countries/{country}'
+}
+
+export type AdminCountriesSaveErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminCountriesSaveError = AdminCountriesSaveErrors[keyof AdminCountriesSaveErrors]
+
+export type AdminCountriesSaveResponses = {
+  /**
+   * This country as it is now, with its new version. `version` is the one that was opened, and null when there was no rule yet. It is refused (409) at `/version` (`changed`) when somebody has saved another one since then, and at `/delivery/currency` (`unknown`) when an amount is not in the currency of this country.
+   */
+  200: CountrySettings
+}
+
+export type AdminCountriesSaveResponse = AdminCountriesSaveResponses[keyof AdminCountriesSaveResponses]
 
 export type AdminStockChangeData = {
   body:
@@ -2552,3 +2740,30 @@ export type AdminStockHistoryResponses = {
 }
 
 export type AdminStockHistoryResponse = AdminStockHistoryResponses[keyof AdminStockHistoryResponses]
+
+export type ShopLastOrderOneData = {
+  body?: never
+  path?: never
+  query: {
+    country: 'tn' | 'fr' | 'gb'
+  }
+  url: '/api/shop/orders/last'
+}
+
+export type ShopLastOrderOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopLastOrderOneError = ShopLastOrderOneErrors[keyof ShopLastOrderOneErrors]
+
+export type ShopLastOrderOneResponses = {
+  /**
+   * The number of the last order of this browser in this country, for one day, and nothing else of it. For a page that was loaded again before it could show the answer of a purchase.
+   */
+  200: LastOrder
+}
+
+export type ShopLastOrderOneResponse = ShopLastOrderOneResponses[keyof ShopLastOrderOneResponses]

@@ -98,7 +98,8 @@ export class ShopBagController {
       'All pieces of the bag, held for 15 minutes. Opened again, it holds what is missing until the same end. It is refused ' +
       '(409) as a whole, and names each line that is in the way: at `/lines/0/code` (`unknown`) when it is not sold in this ' +
       'country any more, at `/lines/0/pieces` (`not-enough`) when fewer are free. An empty bag is refused at `/lines` ' +
-      '(`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when.',
+      '(`missing`). For two minutes after its end it is refused with `/problems/checkout-over`, which says until when. A ' +
+      'country that has no delivery or no way to pay yet has no checkout: `/problems/no-checkout` says why.',
   })
   async checkout(@Query({ schema: bagQuery }) asked: BagQuery, @Req() question: Question): Promise<Checkout> {
     const cookie = this.cookieOf(question)

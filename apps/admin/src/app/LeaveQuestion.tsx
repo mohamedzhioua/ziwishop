@@ -4,12 +4,14 @@ import { useTranslations } from 'use-intl'
 interface Props {
   /** What is lost. Each part of a page asks for itself, in its own words. */
   asks: 'question' | 'questionAction' | 'questionLevels' | 'questionPictures'
+  /** The whole sentence, when none of these says what is lost. */
+  question?: string
   onStay: () => void
   onLeave: () => void
 }
 
 /** Asks before typed work, or a picture on its way, is lost. To stay is the safe answer: it gets the keyboard, and Escape means it too. */
-export function LeaveQuestion({ asks, onStay, onLeave }: Props) {
+export function LeaveQuestion({ asks, question, onStay, onLeave }: Props) {
   const t = useTranslations('Form')
   const sentence = useId()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -31,7 +33,7 @@ export function LeaveQuestion({ asks, onStay, onLeave }: Props) {
       className="m-auto max-w-[min(26rem,100%-2rem)] rounded border border-line bg-panel p-4 text-ink backdrop:bg-ink/40 md:p-6"
     >
       <p id={sentence} className="text-balance">
-        {t(asks)}
+        {question ?? t(asks)}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button

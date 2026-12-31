@@ -39,6 +39,7 @@ export const routing = defineRouting({
   // Every page of a country. A link to an address that is not in this list fails the type check.
   pathnames: {
     '/': '/',
+    '/bag': '/bag',
     '/categories/[address]/[[...page]]': '/categories/[address]/[[...page]]',
     '/collections/[address]/[[...page]]': '/collections/[address]/[[...page]]',
     '/new/[[...page]]': '/new/[[...page]]',

@@ -14,6 +14,9 @@ const EMPTY = {
   lines: [],
   pieces: 0,
   subtotal: { amount: 0, currency: 'EUR' },
+  delivery: null,
+  total: null,
+  noCheckout: [],
   mainLanguage: 'en',
   inMainLanguage: [],
 }
@@ -92,6 +95,10 @@ describe('the bag', { tags: ['database'] }, () => {
         ],
         pieces: 3,
         subtotal: { amount: 2 * 5902 + 5900, currency: 'EUR' },
+        // Nobody has said yet what France asks for a delivery, and it has no way to pay (`country-rules.test`).
+        delivery: null,
+        total: null,
+        noCheckout: ['no-delivery', 'no-way-to-pay'],
         mainLanguage: 'en',
         inMainLanguage: [],
       })

@@ -41,6 +41,13 @@ export const checkWithZod: PipeTransform = {
   },
 }
 
+/**
+ * For a body whose rules hang on a parameter, such as the country: `@Body({ schema })` cannot know that one. It names every wrong
+ * value at once, as for every other body. The route describes the body with `@ApiBody`.
+ */
+export const checkedBody = async <Schema extends z.ZodType>(schema: Schema, body: unknown) =>
+  (await checkWithZod.transform(body, { type: 'body', schema })) as z.infer<Schema>
+
 /** Gives a rule of a schema the code that says why a value is wrong. */
 export const code = (code: FieldCode) => ({ error: code })
 
@@ -62,23 +69,55 @@ const wholeNumber = z.coerce.number(code('not-a-whole-number')).int(code('not-a-
 export const country = z.enum(Object.keys(COUNTRIES) as Country[], missingOr('unknown'))
 export const language = z.enum(LANGUAGES, missingOr('unknown'))
 
-/** The spaces around a text are taken away. */
-const anyText = (longest: number) =>
+/** PostgreSQL keeps no zero byte in a text. */
+const canBeKept = (text: string) => !text.includes('\0')
+
+const asTyped = (text: string) => text
+
+/** The spaces around a text are taken away. `cleaned` takes away what else does not belong to it, before anything is checked. */
+const anyText = (longest: number, isRight = canBeKept, cleaned = asTyped) =>
   z
     .string(missingOr('not-valid'))
+    .overwrite(cleaned)
     .trim()
     .max(longest, code('too-long'))
-    // PostgreSQL keeps no zero byte in a text.
-    .refine((text) => !text.includes('\0'), code('not-valid'))
+    .refine(isRight, code('not-valid'))
 
 /** A text that must be there. */
 export const text = (longest: number) => anyText(longest).min(1, code('missing'))
 
+const orNone = (text: z.ZodString) => text.nullable().transform((text) => text || null)
+
 /** A text that may be missing: `null`, or an empty one, which becomes `null`. To leave it out is a mistake. */
-export const textOrNone = (longest: number) =>
-  anyText(longest)
-    .nullable()
-    .transform((text) => text || null)
+export const textOrNone = (longest: number) => orNone(anyText(longest))
+
+/**
+ * No line break, no other control sign and no half of a letter: such a line goes onto a parcel and into an e-mail. The signs that
+ * turn the direction are none of these: some names need them.
+ */
+const isOneLine = (text: string) => !/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(text)
+
+/** One line that somebody types, and that must be there. */
+export const line = (longest: number) => anyText(longest, isOneLine).min(1, code('missing'))
+
+/** One that may be missing, as `textOrNone`. */
+export const lineOrNone = (longest: number) => orNone(anyText(longest, isOneLine))
+
+/**
+ * Without the signs that nobody sees, such as those that turn the direction. A phone copies them together with a number or an
+ * address, and with one of them inside no e-mail arrives. In a name they can have a meaning, so there they stay.
+ */
+const withoutUnseen = (text: string) => text.replace(/\p{Cf}/gu, '')
+
+/** The number of a phone. It may be missing, as `textOrNone`. */
+export const phoneNumber = orNone(anyText(30, isOneLine, withoutUnseen))
+
+/** One address, and never a list of them. Whether an e-mail arrives there, only an e-mail can tell. */
+export const emailAddress = anyText(
+  254,
+  (text) => isOneLine(text) && /^([^\s@,;<>]+@[^\s@,;<>]+)?$/.test(text),
+  withoutUnseen,
+).min(1, code('missing'))
 
 /** A name has a letter or a digit: the address of a colour is made of them. Whether one is missing is another question. */
 export const hasLetterOrDigit = (name: string | null) => !name || /[\p{L}\p{N}]/u.test(name)

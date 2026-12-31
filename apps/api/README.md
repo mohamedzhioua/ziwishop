@@ -5,13 +5,14 @@
 Holds every rule about prices, stock and orders, and answers the shop front and the admin. Built with NestJS on Fastify.
 
 Today it shows the shop its products, what is new, the categories, the collections, the menu and the bar on top, with the
-prices of the country that is asked for, and the admin every product. It keeps what staff change in the admin: a new product,
-its texts, its categories, its collections, its size guide, its fit, fabric, care and origin, its colours, the pictures of
-each and who wears it there, its sizes with a code and a price in each currency, whether it is in the shop, the tree of the
-categories, the collections, the size guides and the bar themselves, the list of sizes that all products share, and the
-pieces of each size with their history and its low level. It lists what is low. It gives all products as a file for a
-spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country, holds its pieces while its
-checkout is open, and makes an order of it, to be paid in cash in Tunisia. No page shows a bag yet, and there is no sign-in.
+prices of the country that is asked for, and the admin every product. It keeps what staff change in the admin: a new
+product, its texts, its categories, its collections, its size guide, its fit, fabric, care and origin, its colours, the
+pictures of each and who wears it there, its sizes with a code and a price in each currency, whether it is in the shop, the
+tree of the categories, the collections, the size guides and the bar themselves, the list of sizes that all products share,
+and the pieces of each size with their history and its low level. It lists what is low. It gives all products as a file for
+a spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country, holds its pieces while its
+checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. The shop shows the
+bag. No page has a checkout yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -23,7 +24,7 @@ checkout is open, and makes an order of it, to be paid in cash in Tunisia. No pa
 | `src/modules/`                          | One folder per subject, each with its README: `bag`, `catalogue`, `content`, `order`, `payment`, `pricing`, `stock` |
 | `src/bag-cookie.ts`                     | The cookie by which the API knows a bag, and what the database keeps of it                                          |
 | `src/check-values.ts`                   | What is checked of each parameter and each body, with zod                                                           |
-| `src/countries.ts`                      | The countries that the shop sells in, each with its currency, its tax rate and its ways to pay                      |
+| `src/countries.ts`                      | The countries that the shop sells in, each with currency, tax rate, ways to pay, address needs                      |
 | `src/languages.ts`                      | The three languages, and the main one                                                                               |
 | `src/currencies.ts`                     | The currencies of those countries. Every variant has a price in each of them                                        |
 | `src/fill-in.ts`, `src/fill.ts`         | The products to fill in, and the command that does it                                                               |

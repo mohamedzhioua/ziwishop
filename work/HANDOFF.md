@@ -7,15 +7,14 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.3.0` is released: [products and stock](plans/done/02-products-and-stock.md). Next is
 [plan 03](plans/active/03-buying.md), buying, on the branch `03-buying`. Home delivery comes first.
 
-1. Slices 1 to 3b are built, in the API alone: promised pieces, bag, checkout and purchase. The step's test is green.
-2. Then what a country asks for (4), and who buys and where to (5).
+1. Slices 1 to 5, 8 and 13 are built. In the API: promised pieces, bag, checkout, purchase, what a country asks for, name and
+   address. In the shop: the bag. In the admin: the settings of each country, and until they are saved nobody can buy there.
+2. Then side by side: the list of work (6), the size on a card (9), and the orders for staff in the API (14).
 
 ## Done in the last session
 
-- The shop: pages for categories and collections (15, 18), New and the label of a card (16), the menu (17), the bar on top (22).
-- One browser test goes from an empty product in the admin to the shop of each country (25).
-- A save waits for others 4 seconds at most, so the shop keeps answering ([ticket 006](tickets/done/006-long-waits.md)).
-- Fresh readers went through all of it, and repairs followed.
+- `v0.3.0` with the logo and the author's name. The step's test of plan 03 is green: 50 buyers, 5 pieces, 5 orders.
+- Fresh readers went through each slice. What they saw coming stands in [ticket 012](tickets/backlog/012-before-buyers-come.md).
 - One word from the owner, "go", builds the next slice ([ticket 004](tickets/done/004-build-next.md)). What can wait about the
   keyboard and the words stands in [ticket 003](tickets/backlog/003-keyboard-and-words.md).
 

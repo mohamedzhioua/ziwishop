@@ -26,6 +26,15 @@ in its place, and a table without boxes. From **Buck Mason**: a size in each row
 they measure the garment, and on a phone their table moves sideways by itself. At Buck Mason and **Les Deux** the guide has
 just the sizes of that product. None of the three marks a size, so ours does not either.
 
+The button under the sizes, and the page of the bag, follow **Les Deux**, seen on 2026-12-30 with a shirt in its bag. The
+button is green, as wide as the page, and says "Select size" until one is chosen. **ASKET** and **Buck Mason** say the
+same on theirs. In the bag each piece has its picture where the line starts, then name, colour and size, the price where
+the line ends, and below them "− 1 +" and "Remove". Pieces, delivery and total stand under them, on a wide screen beside
+them. An empty bag says so and has one green button. Ours differs in three ways: no panel slides over the page after the
+press, but one sentence under the button leads to the bag. The steps are 44 pixels high, so that a finger finds them. And
+no other products are offered there: nobody asked for them yet. The number in brackets behind the word "Bag" is that of
+ASKET.
+
 The page of a category follows the one of **Les Deux**, seen on 2026-12-28: the way to it in small letters, the title, the
 smaller groups in one row, then the photographs from edge to edge with a hairline between them, two beside each other on a
 phone and four on a wide screen, and under each the name and the price. On a phone the row of groups is swiped. Its filters,
