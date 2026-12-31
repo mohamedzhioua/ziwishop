@@ -5,9 +5,9 @@ who holds a piece meanwhile, and in which order things are locked. [Who may do w
 buyer.
 
 **Today** the API has part 1, without the e-mail, all of part 2, and what part 3 marks with step 3. One can pay in cash, in
-Tunisia, once staff have said what that country asks for a delivery and a return. No page shows it yet. **Step 3** is built
-by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05. [Decision
-0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
+Tunisia, once staff have said what that country asks for a delivery and a return. The shop shows the bag. No page has a
+checkout or an order yet. **Step 3** is built by [plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and
+**step 5** by plan 05. [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (step 3)
 

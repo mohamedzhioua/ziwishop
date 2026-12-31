@@ -10,7 +10,10 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: the menu, opened                                                  | every page of a country, a click on a name such as "Women" | 2026-12-29 | [shop-menu.jpg](screens/shop-menu.jpg)                                 |
 | Shop front: an address without a page, and a product that is gone             | any other in a country, such as `/fr/fr/none`              | 2026-12-30 | [shop-not-found.jpg](screens/shop-not-found.jpg)                       |
 | Shop front: a product, here with a size chosen and one sold out               | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-30 | [shop-product.jpg](screens/shop-product.jpg)                           |
+| Shop front: a product, right after a press on "Add to bag"                    | the same                                                   | 2026-12-30 | [shop-add-to-bag.jpg](screens/shop-add-to-bag.jpg)                     |
 | Shop front: the size guide of a product, opened                               | `/gb/en/products/<address of a colour>`, and eight like it | 2026-12-30 | [shop-size-guide.jpg](screens/shop-size-guide.jpg)                     |
+| Shop front: the bag, here with a piece of each kind that cannot be bought     | `/tn/ar/bag`, and eight like it                            | 2026-12-30 | [shop-bag.jpg](screens/shop-bag.jpg)                                   |
+| Shop front: the bag when it is empty                                          | the same                                                   | 2026-12-30 | [shop-bag-empty.jpg](screens/shop-bag-empty.jpg)                       |
 | Shop front: further down on a product, with every fact filled in              | the same                                                   | 2026-12-30 | [shop-product-facts.jpg](screens/shop-product-facts.jpg)               |
 | Shop front: a category, here with sample photographs                          | `/gb/en/categories/<address>`, `/2` behind it, and more    | 2026-12-29 | [shop-category.jpg](screens/shop-category.jpg)                         |
 | Shop front: a collection, here with sample photographs                        | `/gb/en/collections/<address>`, `/2` behind it, and more   | 2026-12-30 | [shop-collection.jpg](screens/shop-collection.jpg)                     |
@@ -45,6 +48,9 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Admin: the settings of each country, here never free in one                   | `/settings`                                                | 2026-12-30 | [admin-settings.jpg](screens/admin-settings.jpg)                       |
 | Admin: the question before typed work is lost                                 | any form, when something is not saved                      | 2026-12-27 | [admin-leave.jpg](screens/admin-leave.jpg)                             |
 
+The button under the sizes and the page of the bag follow **Les Deux**, seen on 2026-12-30: [the look](README.md) says what
+is taken from there and what is not.
+
 The other five pages of the admin have the same frame and one sentence that says which step builds them. Content has the ways
 to the bar on top, the categories, the collections and the size guides too, and says that of the rest.
 
@@ -62,5 +68,5 @@ to the bar on top, the categories, the collections and the size guides too, and 
 
 One sheet per screen: the three languages side by side, wide on top and phone below. In the shop each stands for a country:
 Arabic for Tunisia, French for France, English for the United Kingdom. JPEG, under 100 KB, in `screens/`. They show the shape
-of a page. They are not compared by a check. Those of the shop were taken before 2026-12-30, with the name in letters of the
-typeface where the drawn logo stands now.
+of a page. They are not compared by a check. Those of the shop show the name in letters of the typeface where the drawn logo
+stands now, except the ones of a product and of the bag.

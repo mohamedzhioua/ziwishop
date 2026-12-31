@@ -7,9 +7,9 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 `v0.3.0` is released: [products and stock](plans/done/02-products-and-stock.md). Next is
 [plan 03](plans/active/03-buying.md), buying, on the branch `03-buying`. Home delivery comes first.
 
-1. Slices 1 to 4 are built, in the API alone: promised pieces, bag, checkout, purchase, and what a country asks for. The step's
-   test is green. Until slice 13 nobody can buy on a new database before one `PUT /api/admin/countries/tn`.
-2. Then side by side: who buys and where to (5), the bag in the shop (8), the values of a country in the admin (13).
+1. Slices 1 to 5, 8 and 13 are built. In the API: promised pieces, bag, checkout, purchase, what a country asks for, name and
+   address. In the shop: the bag. In the admin: the settings of each country, and until they are saved nobody can buy there.
+2. Then side by side: the list of work (6), the size on a card (9), and the orders for staff in the API (14).
 
 ## Done in the last session
 

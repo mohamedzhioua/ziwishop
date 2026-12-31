@@ -81,7 +81,8 @@ sequenceDiagram
 A name, an address, an e-mail address, a phone number, the cookie of a bag, the key of a purchase, `MAIL_URL`. A log names
 an order by its id. **An error can carry them too:** PostgreSQL may repeat a whole row, and a mail server an address. So of
 such an error only its kind goes into the log or onto the list of work, with the name of the rule and the place in the code.
-The message of PostgreSQL goes with it only for the kinds that repeat no value (`problem-details.ts`).
+The message of PostgreSQL goes with it only for the kinds that repeat no value, and that of Prisma never
+(`problem-details.ts`).
 
 **PostgreSQL writes a log of its own,** and in it, by itself, the whole row that it refused. `compose.yaml` therefore sets
 `log_error_verbosity=terse`: then the log names the rule and the statement, whose values stand as `$1`. The server of plan 07

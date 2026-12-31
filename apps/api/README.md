@@ -12,8 +12,8 @@ tree of the categories, the collections, the size guides and the bar themselves,
 and the pieces of each size with their history and its low level. It lists what is low. It gives all products as a file for
 a spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country, holds its pieces while its
 checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. It lists the orders
-for staff, who confirm them, cancel them and say that the money came. No page shows a bag or an order yet, and there is no
-sign-in.
+for staff, who confirm them, cancel them and say that the money came. The shop shows the bag. No page has a checkout or an
+order yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |

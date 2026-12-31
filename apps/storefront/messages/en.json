@@ -10,7 +10,7 @@
     "menu": "Main menu",
     "all": "See all",
     "search": "Search",
-    "bag": "Bag ({count})"
+    "bag": "Bag"
   },
   "Footer": {
     "countries": "Country and language",
@@ -69,6 +69,56 @@
     "title": "New",
     "label": "New",
     "empty": "Nothing is new at the moment."
+  },
+  "AddToBag": {
+    "chooseSize": "Choose a size",
+    "chooseFirst": "Please choose a size first.",
+    "add": "Add to bag",
+    "added": "In your bag:",
+    "ofSize": "Size {size}:",
+    "toBag": "See the bag",
+    "noScript": "Adding to the bag needs JavaScript. Please switch it on in your browser."
+  },
+  "Refused": {
+    "soldOut": "This size has just sold out.",
+    "noMore": "Your bag already has every piece we have left in this size.",
+    "gone": "We no longer sell this size in your country.",
+    "tooManyOfOne": "Your bag can hold at most {most} pieces of one size.",
+    "tooMany": "A bag can hold at most {most} pieces, including those that can no longer be bought. Please remove something first.",
+    "beingSaved": "This size is being updated right now. Please try again in a moment.",
+    "failed": "That did not work. Please try again in a moment.",
+    "unsure": "We got no answer, so we do not know whether it is in your bag. Please try again: it will not be added twice."
+  },
+  "Bag": {
+    "title": "Your bag",
+    "loading": "Opening your bag…",
+    "empty": "Your bag is empty.",
+    "failed": "We cannot show your bag right now. What you chose is not lost.",
+    "old": "We could not refresh your bag. This is what we last knew of it.",
+    "noScript": "The bag needs JavaScript. Please switch it on in your browser.",
+    "size": "Size {size}",
+    "each": "{price} each",
+    "quantity": "Quantity",
+    "fewer": "One fewer",
+    "more": "One more",
+    "takeOut": "Remove",
+    "now": "{name}: {count, plural, one {# piece} other {# pieces}}",
+    "takenOut": "{name} is no longer in your bag.",
+    "not-sold": "We no longer sell this in your country. It is not in the total.",
+    "sold-out": "Sold out for now. It is not in the total.",
+    "not-enough": "We do not have that many left. Choose fewer, or it stays out of the total.",
+    "nothingToBuy": "Nothing in your bag can be bought at the moment.",
+    "costs": "Summary",
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "delivery": "Delivery",
+    "free": "Free",
+    "notKnown": "Not known yet",
+    "total": "Total",
+    "notYet": "You cannot order yet: we are still building the checkout. What you chose stays in your bag.",
+    "noCheckout": "You cannot order in this country yet.",
+    "no-delivery": "The cost of delivery is not set yet.",
+    "no-way-to-pay": "There is no way to pay yet.",
+    "otherBags": "Each country has its own bag. You also have pieces here:"
   },
   "Unavailable": {
     "title": "Page not available",

@@ -13,6 +13,7 @@ import {
 import { HttpAdapterHost } from '@nestjs/core'
 import { ApiProperty } from '@nestjs/swagger'
 import { SqlQueryError } from '@prisma/orm-family-sql/errors'
+import { isStructuredError } from '@prisma/orm-postgres/runtime'
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json'
 
@@ -200,17 +201,26 @@ const NAMES_NO_VALUE = ['23', '28', '3D', '53']
 /**
  * What the log may hold of an error. PostgreSQL can repeat a whole row in one of its own, and in it the id of a bag, which is
  * the key of a purchase. That row is its `detail`, which is never written. So of such an error only its code, the names of the
- * rule, the table and the column, its message when that repeats no value, the route, and the places in the code.
+ * rule, the table and the column, its message when that repeats no value, the route, and the places in the code. An error of
+ * Prisma can repeat the value that it could not read or write, so of that one only its code, the route and the places.
  */
 function forTheLog(error: unknown, { method, routeOptions }: Question): [message: unknown, places?: string] {
   const refused = refusalOfDatabase(error)
-  if (!refused) return [error]
-  const { sqlState = '', constraint, table, column, stack = '' } = refused
-  const places = stack.split('\n').filter((line) => /^\s+at /.test(line))
+  if (!refused) {
+    if (!isStructuredError(error)) return [error]
+    // Its own places can end inside Prisma. Those of its cause then lead to our code.
+    const places = [error, error.cause].flatMap(placesOf).join('\n')
+    return [`Prisma failed at ${method} ${routeOptions.url}: ${error.code}`, places]
+  }
+  const { sqlState = '', constraint, table, column } = refused
   const message = NAMES_NO_VALUE.includes(sqlState.slice(0, 2)) && refused.message
   const facts = [sqlState, constraint, table, column, message].filter(Boolean).join(', ')
-  return [`PostgreSQL refused a statement at ${method} ${routeOptions.url}: ${facts}`, places.join('\n')]
+  return [`PostgreSQL refused a statement at ${method} ${routeOptions.url}: ${facts}`, placesOf(refused).join('\n')]
 }
+
+/** The places in the code where it was thrown, without its message. */
+const placesOf = (error: unknown) =>
+  error instanceof Error ? (error.stack ?? '').split('\n').filter((line) => /^\s+at /.test(line)) : []
 
 /** When it refuses a transaction only at its end, Prisma puts that error inside one of its own. */
 function refusalOfDatabase(error: unknown): SqlQueryError | undefined {

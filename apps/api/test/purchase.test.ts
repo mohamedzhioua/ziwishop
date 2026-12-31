@@ -72,14 +72,25 @@ describe('a purchase', { tags: ['database'] }, () => {
         { name: "Zoé D'Exemple-O’Neil", addressLine1: "3 bis, rue de l'Exemple", town: 'Saint-Étienne' },
       ],
       ['a number with a plus, spaces and brackets', { phone: '+216 (00) 000 000' }],
-      ['a number that a phone copied with its signs of direction', { phone: '\u202a+216 00 000 000\u202c' }],
       ['an address with a plus in it', { email: 'Amal.Exemple+shop@mail.example.com' }],
-    ])('as people really type it: %s', async (_, typed) => {
+      // Nobody sees these signs, and a mail server would refuse the address.
+      [
+        'a number that a phone copied with its signs of direction',
+        { phone: ' \u202a+216 00 000 000 \u202c' },
+        { phone: '+216 00 000 000' },
+      ],
+      [
+        'an address copied with signs that nobody sees',
+        { email: '\u2068 amal\u200b@example\u00ad.com\u2069' },
+        { email: 'amal@example.com' },
+      ],
+      ['a name with a sign that joins two letters', { name: 'Amal\u200dExemple' }],
+    ])('as people really type it: %s', async (_, typed: object, clean: object = typed) => {
       const { buyer, opened } = await atCheckout(app, [['COAT-M', 1]])
       const answer = await press(app, buyer, { ...purchaseOf(opened), ...typed })
       expect(answer.statusCode, answer.body).toBe(200)
       const kept = Object.fromEntries(
-        Object.entries(typed).map(([field, value]) => [field.replace('Line', '_line'), value]),
+        Object.entries(clean).map(([field, value]) => [field.replace('Line', '_line'), value]),
       )
       expect(await addressesOf(answer.json<Order>().number)).toEqual([{ ...KEPT, ...kept }])
     })
@@ -106,6 +117,11 @@ describe('a purchase', { tags: ['database'] }, () => {
         }
       },
     )
+
+    it('a number and an address of signs that nobody sees are missing', async () => {
+      const sent = { ...purchaseOf(INVENTED), email: '\u200b', phone: '\u202a \u202c' }
+      expect((await press(app, { cookie: '' }, sent)).json()).toMatchObject(missing('/email', '/phone'))
+    })
 
     it('what is wrong and what is missing are named together', async () => {
       const sent = { ...purchaseOf(INVENTED), email: 'amal.example.com', name: 'a'.repeat(101), phone: '', town: '' }
@@ -137,10 +153,8 @@ describe('a purchase', { tags: ['database'] }, () => {
     })
   })
 
-  it('leaves nothing that was typed in the log, also when the database refuses the address', async () => {
-    const { buyer, opened, press: again } = await atCheckout(app, [['COAT-M', 1]])
-    // PostgreSQL repeats the whole row in its error.
-    await pool.query(`ALTER TABLE order_address ADD CONSTRAINT never CHECK (town = 'never') NOT VALID`)
+  /** What `work` answers, and what the API writes into its log meanwhile. */
+  async function withItsLog<Result>(work: () => Promise<Result>) {
     const written: string[] = []
     const keep = (chunk: unknown) => written.push(String(chunk)) > 0
     const spies = [
@@ -148,17 +162,24 @@ describe('a purchase', { tags: ['database'] }, () => {
       vi.spyOn(process.stderr, 'write').mockImplementation(keep),
     ]
     app.useLogger(new ConsoleLogger())
-    const before = await orders()
-    let failed: Awaited<ReturnType<typeof press>>
     try {
-      failed = await again()
+      const failed = await work()
+      return { failed, log: written.join('') }
     } finally {
       app.useLogger(false)
       for (const spy of spies) spy.mockRestore()
-      await pool.query('ALTER TABLE order_address DROP CONSTRAINT never')
     }
+  }
+
+  it('leaves nothing that was typed in the log, also when the database refuses the address', async () => {
+    const { buyer, opened, press: again } = await atCheckout(app, [['COAT-M', 1]])
+    // PostgreSQL repeats the whole row in its error.
+    await pool.query(`ALTER TABLE order_address ADD CONSTRAINT never CHECK (town = 'never') NOT VALID`)
+    const before = await orders()
+    const { failed, log } = await withItsLog(again).finally(() =>
+      pool.query('ALTER TABLE order_address DROP CONSTRAINT never'),
+    )
     expect(failed.statusCode).toBe(500)
-    const log = written.join('')
     expect(log).toContain('never')
     for (const typed of [...Object.values(BUYER), opened.key, buyer.cookie.slice('bag='.length)]) {
       expect(log).not.toContain(typed)
@@ -167,6 +188,22 @@ describe('a purchase', { tags: ['database'] }, () => {
     // Nothing of the order stays, and the same press works once that is repaired.
     expect(await orders()).toBe(before)
     expect((await again()).statusCode).toBe(200)
+  })
+
+  it('nor when Prisma cannot read a value, which it repeats in its error', async () => {
+    const { press: again } = await buy(app, [['COAT-M', 1]])
+    // As if a column of numbers held what somebody typed.
+    await pool.query('ALTER TABLE order_line ALTER discount DROP DEFAULT, ALTER discount TYPE text')
+    await pool.query('UPDATE order_line SET discount = $1', [BUYER.email])
+    const { failed, log } = await withItsLog(again).finally(async () => {
+      await pool.query(`UPDATE order_line SET discount = '0'`)
+      await pool.query('ALTER TABLE order_line ALTER discount TYPE bigint USING discount::bigint')
+      await pool.query('ALTER TABLE order_line ALTER discount SET DEFAULT 0')
+    })
+    expect(failed.statusCode).toBe(500)
+    expect(log).toContain('POST /api/shop/orders: RUNTIME.DECODE_FAILED')
+    expect(log).toMatch(/at .*order\.repository/)
+    expect(log).not.toContain(BUYER.email)
   })
 
   describe('sent again', () => {

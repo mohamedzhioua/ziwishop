@@ -23,8 +23,7 @@ made.
 | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Admin in English: the sizes S to XL of a coat, each with its code and a price in dinars, euros and pounds](docs/images/admin-product.webp) | ![Admin in French: a count of 11 pieces is refused because there are 16 by now, and nothing was saved](docs/images/admin-stock-refused.webp) |
 
-The coat is a sample, and its photograph is a stand-in from Unsplash. "Search" and "Bag" are only words so
-far.
+The coat is a sample, and its photograph is a stand-in from Unsplash. "Search" is only a word so far.
 
 ## What works, and what comes
 
@@ -33,7 +32,7 @@ far.
 | 0. Foundation         | Three apps, one contract between them, the checks, three languages | Released, `v0.1.0` |
 | 1. First product      | From the database to the shop and the admin                        | Released, `v0.2.0` |
 | 2. Products and stock | Sizes, colours, pictures, stock, categories, size guides           | Released, `v0.3.0` |
-| 3. Buying             | A bag, and buying without an account                               | Planned            |
+| 3. Buying             | A bag, and buying without an account                               | Being built        |
 | 4. Online payment     | One payment company                                                | Planned            |
 | 5. After the sale     | Sending and returns                                                | Planned            |
 | 6. Find and sell      | Search, filters, offers                                            | Planned            |
@@ -128,8 +127,8 @@ pnpm --filter @ziwishop/admin run dev
 Look at <http://localhost:3000/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin. The page shows a plain
 colour where the pictures above show a photograph: add your own in the admin.
 
-`pnpm verify` is the one check. Without the database it leaves out the database tests and says so; with it, one test also
-needs Chrome or Edge. `docker compose stop` stops the database and keeps what is in it.
+`pnpm verify` is the one check. Without the database it leaves out the database tests and says so; with it, three tests
+also need Chrome or Edge. `docker compose stop` stops the database and keeps what is in it.
 
 ## The parts
 

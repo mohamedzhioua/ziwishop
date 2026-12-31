@@ -20,7 +20,7 @@ Next's own docs are in `node_modules/next/dist/docs/`, in the version that is in
 ## Here
 
 - Here: pnpm only, no `npx`. No SWR, `better-all`, `lru-cache`, `nuqs`, `virtua`, Redis or visitor counting, although a rule names them.
-- Here: data comes from the API through `@ziwishop/api-client`. No Server Action, no route handler and no database in this app. The one exception is the lists of pages: `src/app/[locale]/sitemap.ts`, Next's own file for them, and `src/app/sitemap.xml/route.ts`, which only names them.
+- Here: data comes from the API through `@ziwishop/api-client`: on the server through `src/lib/api.ts`, and the bag in the browser through `src/lib/bag.ts`. No Server Action, no route handler and no database in this app. The one exception is the lists of pages: `src/app/[locale]/sitemap.ts`, Next's own file for them, and `src/app/sitemap.xml/route.ts`, which only names them.
 - Here: only `src/proxy.ts` reads and writes the cookie with the chosen country. A page that read one could not be kept for everybody.
 - Here: a page that asks the API is kept 60 seconds: `export const revalidate = 60` with an empty `generateStaticParams`. No `loading.tsx` and no `<Suspense>` above it, and no error is caught inside it: it could not answer 404 or 500 any more ([decision 0027](../../docs/adr/0027-how-long-a-shop-page-is-kept.md)).
 - Here: only the frame, `src/components/site-frame.tsx`, may catch an error of the API. It then leaves out the menu and the bar ([decision 0030](../../docs/adr/0030-lists-menu-and-bar.md)).

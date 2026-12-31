@@ -28,7 +28,17 @@ of [plan 03](../../plans/active/03-buying.md). Whoever builds that slice reads t
       orders of one browser together for years.
 
 **With slice 7** (the e-mail): no name that somebody typed stands in the subject or in the greeting. Mail programs make a link
-of plain text, and anybody can type the address of a stranger.
+of plain text, and anybody can type the address of a stranger. And:
+
+- A name or a town can hold a sign of direction that nobody closed, and it turns what follows on the line. So whoever shows one
+  closes it off: `<bdi>` in HTML, U+2068 before it and U+2069 after it in plain text.
+- An e-mail address may have letters outside ASCII, such as `mélanie@example.com`. When the mail server refuses it, the history
+  says "given up". It is not tried without end.
+
+**With slices 15 and 16** (the orders in the admin): a name or a town is closed off there in the same way.
+
+**With slices 7, 14 and 18:** an error that comes neither from PostgreSQL nor from Prisma goes into the log whole
+(`forTheLog` in `problem-details.ts`). When one can repeat what somebody typed, only its kind may go there.
 
 **With slice 11** (the checkout in the shop): no page of another address shows it in a frame (`frame-ancestors 'none'`).
 
