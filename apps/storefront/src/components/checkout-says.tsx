@@ -8,7 +8,7 @@ import type { Shut } from '@/lib/checkout'
 /** What is another one than the buyer has seen. */
 export type Changed = 'changedPieces' | 'changedDelivery' | 'changedReturns'
 
-export type Says = Shut | { is: 'changed'; what: Changed[] } | { is: 'lost' } | { is: 'unsure' }
+export type Says = Shut | { is: 'changed'; what: Changed[] } | { is: 'lost' | 'lostInDoubt' | 'unsure' }
 
 /** The clock of the buyer, without its seconds. All three languages show the digits 0 to 9. */
 export function useClock() {
@@ -28,13 +28,10 @@ export function useClock() {
       .replace(/\s/g, '\u00a0')
 }
 
-const MINUTE = 60_000
-
 /** Why nothing was ordered, or why there is no checkout, and what a buyer can do. */
 export function CheckoutSays({ says }: { says: Says }) {
   const t = useTranslations('Checkout')
   const inBag = useTranslations('Bag')
-  const clock = useClock()
   const toBag = (
     <Link href="/bag" className="inline-block py-2.5 underline underline-offset-4 hover:text-accent">
       {t('toBag')}
@@ -80,10 +77,10 @@ export function CheckoutSays({ says }: { says: Says }) {
         </>
       )
     case 'over':
-      // The next whole minute: the clock shows no seconds, and a press before the moment would be refused again.
-      return <p>{t('over', { time: clock(Math.ceil(Date.parse(says.until) / MINUTE) * MINUTE) })}</p>
+      return <p>{t('over', { minutes: says.minutes })}</p>
     case 'empty':
     case 'lost':
+    case 'lostInDoubt':
       return (
         <>
           <p>{t(says.is)}</p>

@@ -7,7 +7,7 @@ import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { priceText } from '@/lib/price'
 
-import { CostList } from './bag-costs'
+import { Cost, CostList } from './bag-costs'
 import { textsOf } from './texts-of'
 
 /** What is ordered, what all of it costs, and the rule for a return: everything that the buyer agrees to. */
@@ -65,6 +65,15 @@ export function CheckoutOrder({ bag, returnDays, returnFee }: Checkout) {
   )
 }
 
+/**
+ * What is in the total beside the pieces. The answer does not name it. It is not the delivery that this page showed before: when
+ * another tab has bought the bag, the order is that one's.
+ */
+const deliveryOf = ({ lines, total }: Order) => ({
+  ...total,
+  amount: lines.reduce((left, { pieces, price }) => left - pieces * price.amount, total.amount),
+})
+
 /** The keyboard and the screen reader go on here: the button that was pressed is gone. */
 const takeFocus = (title: HTMLElement | null) => title?.focus()
 
@@ -76,6 +85,7 @@ export function Ordered({ number, order }: { number: string; order?: Order }) {
   const t = useTranslations('Ordered')
   const inBag = useTranslations('Bag')
   const format = useFormatter()
+  const delivery = order && deliveryOf(order)
 
   return (
     <div className="grid gap-5">
@@ -94,7 +104,7 @@ export function Ordered({ number, order }: { number: string; order?: Order }) {
         <h2 className="text-h3">{t('next')}</h2>
         <p className="mt-1">{t('nextAbout')}</p>
       </div>
-      {order && (
+      {order && delivery && (
         <div>
           <ul className="border-t border-line">
             {order.lines.map(({ name, colour, size, pieces, price }, at) => (
@@ -109,10 +119,10 @@ export function Ordered({ number, order }: { number: string; order?: Order }) {
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex justify-between gap-4 text-lead font-semibold">
-            <span>{t('total')}</span>
-            <span className="whitespace-nowrap">{priceText(format, order.total)}</span>
-          </p>
+          <dl className="mt-3">
+            <Cost name={inBag('delivery')} cost={delivery.amount === 0 ? inBag('free') : priceText(format, delivery)} />
+            <Cost name={inBag('total')} cost={priceText(format, order.total)} isTotal />
+          </dl>
         </div>
       )}
       <p>

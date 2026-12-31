@@ -94,6 +94,8 @@
     "loading": "Ouverture de votre panier…",
     "empty": "Votre panier est vide.",
     "lastOrder": "Votre dernière commande porte le numéro {number}. Nous confirmons chaque commande par téléphone avant de l’envoyer.",
+    "lastOrderInDoubt": "Nous n’avons pas reçu de réponse lors de votre commande. Votre dernière commande porte le numéro {number}. Si ce numéro est nouveau pour vous, c’est bien cette commande : inutile de commander à nouveau.",
+    "lastOrderUnknown": "Nous n’avons pas pu vérifier si vous avez déjà passé une commande. Réessayez avant de commander à nouveau.",
     "failed": "Nous ne pouvons pas afficher votre panier pour le moment. Vos articles ne sont pas perdus.",
     "old": "Nous n’avons pas pu actualiser votre panier. Voici son dernier contenu connu.",
     "noScript": "Le panier a besoin de JavaScript. Activez-le dans votre navigateur.",
@@ -125,7 +127,7 @@
   "Checkout": {
     "title": "Commande",
     "loading": "Ouverture de la commande…",
-    "noScript": "La commande a besoin de JavaScript. Activez-le dans votre navigateur.",
+    "noScript": "Pour passer commande, activez JavaScript dans votre navigateur.",
     "notOpen": "Nous ne pouvons pas ouvrir la commande pour le moment. Vos articles ne sont pas perdus.",
     "held": "Vos articles vous sont réservés jusqu’à {time}. Ensuite, vous pourrez encore commander tant qu’ils sont disponibles.",
     "contact": "Coordonnées",
@@ -168,9 +170,10 @@
     "sold-out": "Cet article est épuisé.",
     "not-enough": "Il n’en reste pas autant.",
     "toBag": "Aller au panier",
-    "over": "Vos articles ne vous sont plus réservés, et c’est maintenant le tour d’autres clients. Vous pourrez continuer à {time}. Ce que vous avez saisi n’est pas perdu.",
+    "over": "Vos articles ne vous sont plus réservés, et c’est maintenant le tour d’autres clients. Vous pourrez continuer dans environ {minutes, plural, one {une minute} many {# de minutes} other {# minutes}}. Ce que vous avez saisi n’est pas perdu.",
     "empty": "Votre panier est vide maintenant : rien n’a été commandé.",
     "lost": "Nous ne trouvons plus ce panier dans votre navigateur : rien n’a été commandé.",
+    "lostInDoubt": "Nous ne trouvons plus ce panier dans votre navigateur, et un envoi précédent est resté sans réponse. Nous ne savons donc pas si votre commande est passée. Si c’est le cas, nous vous appelons pour la confirmer. Sans nouvelles de notre part, vous pourrez commander à nouveau.",
     "beingSaved": "Un article de votre panier est en cours de mise à jour. Réessayez dans un instant : vous ne commanderez pas deux fois.",
     "failed": "Cela n’a pas fonctionné. Réessayez dans un instant : vous ne commanderez pas deux fois.",
     "unsure": "Nous n’avons pas reçu de réponse et ne savons pas si votre commande est passée. Appuyez à nouveau sur le bouton : vous ne commanderez pas deux fois."
@@ -181,7 +184,6 @@
     "keep": "Notez-le ou prenez-le en photo.",
     "next": "Et maintenant",
     "nextAbout": "Nous vous appelons pour confirmer votre commande. Ensuite, nous l’envoyons et vous payez en espèces à la réception.",
-    "total": "Total",
     "already": "Ce panier avait déjà été commandé.",
     "alreadyAbout": "La commande part avec les coordonnées et l’adresse indiquées la première fois. Ce que vous venez de saisir n’y a rien changé. En cas d’erreur, dites-le-nous lors de notre appel.",
     "goOn": "Aller à la page d’accueil"

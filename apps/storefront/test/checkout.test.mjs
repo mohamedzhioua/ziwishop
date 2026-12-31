@@ -18,6 +18,7 @@ const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${langu
 const { Bag, Checkout, Header, Ordered, Unavailable } = texts('en')
 const ORDERS = '**/api/shop/orders?*'
 const OPENINGS = '**/api/shop/bag/checkout?*'
+const LAST = '**/api/shop/orders/last?*'
 /** After an answer a click still counts as the second one of a double tap for half a second. */
 const afterThat = () => sleep(700)
 
@@ -83,6 +84,23 @@ describe('the checkout, when something is in the way', { skip: api === null && '
   }
   const says = (page, sentence) => page.getByRole('main').getByText(sentence, { exact: true }).waitFor()
   const orders = (count) => isTrue(api, `SELECT count(*) = ${count} FROM "order"`)
+  /** The order is made, and its answer never comes. */
+  const loseTheAnswer = async (page) => {
+    await page.route(
+      ORDERS,
+      async (route) => {
+        await route.fetch()
+        await route.abort()
+      },
+      { times: 1 },
+    )
+    await order(page).click()
+    await says(page, Checkout.unsure)
+    await orders(1)
+  }
+  /** What the tab keeps of the checkout. */
+  const keptIn = (page) =>
+    page.locator('html').evaluate(({ ownerDocument }) => ({ ...ownerDocument.defaultView.sessionStorage }))
 
   test('a double tap makes one order, and Enter in a field makes none', async () => {
     await fill({ M: 1 })
@@ -151,6 +169,97 @@ describe('the checkout, when something is in the way', { skip: api === null && '
       .evaluate(({ ownerDocument }) => ownerDocument.defaultView.sessionStorage.length)
     assert.equal(kept, 0)
     await isTrue(api, `SELECT count(*) = 1 AND min(number) = '${number}' FROM "order"`)
+  })
+
+  test('without an answer about the last order the empty bag says so, and not that there is none', async () => {
+    await fill({ M: 1 })
+    const page = await ready()
+    await loseTheAnswer(page)
+    await page.route(LAST, (route) => route.abort())
+    await page.goto(`${shop.origin}/tn/en/bag`)
+    await says(page, Bag.lastOrderUnknown)
+    await page.unroute(LAST)
+    await page.getByRole('main').getByRole('button', { name: Unavailable.tryAgain }).press('Enter')
+    await page.getByRole('main').getByText(Bag.lastOrder.split(' {number}')[0]).waitFor()
+    assert.equal(await page.getByText(Bag.lastOrderUnknown).count(), 0)
+    assert.equal(await page.locator('h1:focus').innerText(), Bag.title)
+    // Nothing is in doubt any more, and what was typed has served.
+    assert.deepEqual(await keptIn(page), {})
+  })
+
+  test('after a press without an answer a bag that is full again names the order too', async () => {
+    await fill({ M: 1 })
+    const page = await ready()
+    await loseTheAnswer(page)
+    await fill({ L: 1 })
+    await page.goto(`${shop.origin}/tn/en/bag`)
+    const inDoubt = page.getByRole('main').getByText(Bag.lastOrderInDoubt.split(' {number}')[0])
+    await inDoubt.waitFor()
+    const [number] = (await inDoubt.innerText()).match(/[0-9A-Z]{4}-[0-9A-Z]{4}/)
+    await isTrue(api, `SELECT number = '${number}' FROM "order"`)
+
+    // The next order has its answer, so nothing is in doubt any more.
+    await page.getByRole('main').getByRole('link', { name: Bag.toCheckout }).click()
+    await order(page).waitFor()
+    await typeIn(page, Checkout)
+    await order(page).click()
+    await numberOn(page, Ordered)
+    await fill({ L: 1 })
+    const asked = []
+    page.on('request', (request) => request.url().includes('/orders/last') && asked.push(request.url()))
+    await page.goto(`${shop.origin}/tn/en/bag`)
+    await page.getByRole('main').getByRole('link', { name: Bag.toCheckout }).waitFor()
+    await sleep(500)
+    assert.deepEqual(asked, [])
+    assert.equal(await inDoubt.count(), 0)
+  })
+
+  test('while an order is on its way nothing can be put right that would not count', async () => {
+    await fill({ M: 1 })
+    const page = await ready()
+    let answer
+    const isHeld = new Promise((held) => {
+      void page.route(ORDERS, async (route) => {
+        held()
+        await new Promise((go) => (answer = go))
+        await route.fulfill({ status: 503, json: { type: '/problems/being-saved', status: 503 } })
+      })
+    })
+    await order(page).click()
+    await isHeld
+    await fieldOf(page, Checkout, 'town').press('End')
+    await page.keyboard.type(' Nord')
+    assert.deepEqual(await typedIn(page, Checkout), BUYER)
+    answer()
+    await says(page, Checkout.beingSaved)
+    await fieldOf(page, Checkout, 'town').press('End')
+    await page.keyboard.type(' Nord')
+    assert.equal(await fieldOf(page, Checkout, 'town').inputValue(), `${BUYER.town} Nord`)
+  })
+
+  test('after the purchase the delivery of that order stands beside its total', async () => {
+    await fill({ M: 1 })
+    const [first, second] = [await ready(), await ready()]
+    await api.run('UPDATE country_rule SET delivery = 9000')
+    await order(second).click()
+    await says(second, Checkout.changed)
+    await afterThat()
+    await order(second).click()
+    await numberOn(second, Ordered)
+    // The checkout of this one still shows the delivery of before.
+    await order(first).click()
+    await numberOn(first, Ordered)
+    for (const page of [first, second]) {
+      const costs = page.getByRole('main').locator('dl > div')
+      assert.deepEqual(
+        (await costs.allInnerTexts()).map((text) =>
+          asRead(text)
+            .split(/\s*\n\s*/)
+            .join(' '),
+        ),
+        ['Delivery TND 9.000', 'Total TND 186.000'],
+      )
+    }
   })
 
   test('a purchase waits longer than the other questions', async () => {
@@ -280,18 +389,22 @@ describe('the checkout, when something is in the way', { skip: api === null && '
 
   test('while others have their turn the page says until when, and then it goes on with what was typed', async () => {
     await fill({ M: 1 })
-    const page = await ready()
+    const page = await buyer.newPage()
+    // A phone whose clock is an hour late.
+    await page.clock.install({ time: Date.now() - 60 * 60_000 })
+    await page.goto(`${shop.origin}/tn/en/checkout`)
+    await typeIn(page, Checkout)
     await minutesGoBy(15.5)
-    const refused = page.waitForResponse((response) => response.url().includes('/bag/checkout'))
     await page.reload()
-    const over = page.getByRole('main').getByText(Checkout.over.split(' {time}')[0])
+    const over = page.getByRole('main').getByText(Checkout.over.split(' {minutes')[0])
     await over.waitFor()
-    // The next whole minute: at the one that has begun already, a press would be refused again.
-    const next = new Date(Date.parse((await (await refused).json()).until) + 59_999).getMinutes()
-    assert.equal(Number((await over.innerText()).match(/\d:(\d\d)/)[1]), next)
+    assert.match(await over.innerText(), / in about 2 minutes\. /)
     // The same when a price changed in this time.
     const again = page.getByRole('button', { name: Unavailable.tryAgain })
-    await minutesGoBy(2)
+    await minutesGoBy(1)
+    await again.click()
+    await page.getByRole('main').getByText(' in about a minute. ').waitFor()
+    await minutesGoBy(1)
     await again.click()
     await order(page).waitFor()
     assert.deepEqual(await typedIn(page, Checkout), BUYER)
@@ -362,10 +475,12 @@ describe('the checkout, when something is in the way', { skip: api === null && '
       await fill({ M: 1 })
       const page = await ready('/checkout', language)
       for (const [problem, ...sentences] of [
+        [refused({ field: '/key', code: 'unknown' }), Checkout.lost],
         [{ type: type('being-saved'), status: 503 }, Checkout.beingSaved],
         [{ type: 'about:blank', status: 500 }, Checkout.unsure],
         ['<html>Bad gateway</html>', Checkout.unsure],
-        [refused({ field: '/key', code: 'unknown' }), Checkout.lost],
+        // One of the two before may have made an order.
+        [refused({ field: '/key', code: 'unknown' }), Checkout.lostInDoubt],
         [refused({ field: '/wayToPay', code: 'unknown' }), Bag.noCheckout, Bag['no-way-to-pay']],
         [{ type: type('no-checkout'), status: 409, why: ['no-delivery'] }, Bag.noCheckout, Bag['no-delivery']],
         [wrong({ field: '/town', code: 'not-valid' }), Checkout.notValid],
@@ -413,6 +528,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await page.reload()
     await order(page, inFrench).waitFor()
     assert.deepEqual(await typedIn(page, inFrench), empty)
+    assert.deepEqual(await keptIn(page), {})
 
     // Another tab of the same browser.
     async function anotherTab() {
@@ -420,6 +536,42 @@ describe('the checkout, when something is in the way', { skip: api === null && '
       await order(tab).waitFor()
       return tab
     }
+  })
+
+  test('half an hour after the last key nothing of it is left, whether the page stands open, sleeps or is another one', async () => {
+    await fill({ M: 1 })
+    const empty = Object.fromEntries(Object.keys(BUYER).map((name) => [name, '']))
+    const page = await buyer.newPage()
+    await page.clock.install()
+    await page.goto(`${shop.origin}/tn/en/checkout`)
+    await typeIn(page, Checkout)
+    await page.clock.runFor('20:00')
+    await fieldOf(page, Checkout, 'town').press('End')
+    await page.keyboard.type('s')
+    await page.clock.runFor('20:00')
+    assert.deepEqual(await typedIn(page, Checkout), { ...BUYER, town: `${BUYER.town}s` })
+    await page.clock.runFor('11:00')
+    assert.deepEqual(await typedIn(page, Checkout), empty)
+    assert.deepEqual(await keptIn(page), {})
+
+    // Asleep no timer runs. The clock is right when the page is seen again.
+    await typeIn(page, Checkout)
+    assert.notDeepEqual(await keptIn(page), {})
+    const later = await page.locator('html').evaluate(({ ownerDocument }) => ownerDocument.defaultView.Date.now())
+    await page.clock.setSystemTime(later + 31 * 60_000)
+    assert.deepEqual(await typedIn(page, Checkout), BUYER)
+    await page.locator('html').evaluate(({ ownerDocument }) => {
+      ownerDocument.dispatchEvent(new ownerDocument.defaultView.Event('visibilitychange'))
+    })
+    assert.deepEqual(await typedIn(page, Checkout), empty)
+    assert.deepEqual(await keptIn(page), {})
+
+    await typeIn(page, Checkout)
+    await page.getByRole('banner').getByRole('link', { name: 'ZIWI' }).click()
+    await page.waitForURL(/\/tn\/en$/)
+    assert.notDeepEqual(await keptIn(page), {})
+    await page.clock.runFor('31:00')
+    assert.deepEqual(await keptIn(page), {})
   })
 
   test('a phone fills in every field by itself, and only what the country needs is asked for', async () => {
@@ -482,7 +634,14 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await page.goto(`${shop.origin}/tn/en/checkout`)
     await says(page, Checkout.notOpen)
     await page.unroute(OPENINGS)
+    let answer
+    await page.route(OPENINGS, async (route) => {
+      await new Promise((go) => (answer = go))
+      await route.continue()
+    })
     await page.getByRole('button', { name: Unavailable.tryAgain }).press('Enter')
+    await says(page, Unavailable.trying)
+    answer()
     await order(page).waitFor()
     assert.equal(await page.locator('h1:focus').innerText(), Checkout.title)
   })

@@ -22,10 +22,12 @@ interface Props {
   wrong?: Wrong
   /** Why it is asked for. */
   hint?: string
+  /** The order is on its way: what is typed now would not go with it. */
+  isSent: boolean
 }
 
 /** One field of the checkout. Its label stays above it, and what is wrong with it stands below it. */
-export function CheckoutField({ name, typed, wrong, hint }: Props) {
+export function CheckoutField({ name, typed, wrong, hint, isSent }: Props) {
   const t = useTranslations('Checkout')
   const sentence = {
     // The second line is never missing.
@@ -48,6 +50,7 @@ export function CheckoutField({ name, typed, wrong, hint }: Props) {
         spellCheck={false}
         {...HOW[name]}
         defaultValue={typed}
+        readOnly={isSent}
         aria-required={name !== 'addressLine2'}
         aria-invalid={wrong !== undefined}
         aria-describedby={about || undefined}

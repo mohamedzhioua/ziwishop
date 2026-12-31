@@ -6,7 +6,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 import type { Locale } from '@/i18n/routing'
 import { lookAtBag, useBag } from '@/lib/bag'
-import { lastNumber } from '@/lib/checkout'
+import { endDoubt, isInDoubt, lastNumber } from '@/lib/checkout'
+import { forgetTyped } from '@/lib/typed'
 
 import { BagCosts } from './bag-costs'
 import { BagLine, idOfLine } from './bag-line'
@@ -59,11 +60,10 @@ export function BagView({ empty, names }: Props) {
       <p role="status" className="px-gutter text-muted">
         {failed && t('old')}
       </p>
+      {/* A bag that is full again can hold what was ordered already, by a press that got no answer. */}
+      {(bag.lines.length === 0 || isInDoubt(locale)) && <LastOrder bag={bag} />}
       {bag.lines.length === 0 ? (
-        <>
-          <LastOrder bag={bag} />
-          {empty}
-        </>
+        empty
       ) : (
         <div className="grid gap-x-16 gap-y-8 px-gutter pt-4 lg:grid-cols-[3fr_2fr]">
           <ul className="border-t border-line">
@@ -81,22 +81,60 @@ export function BagView({ empty, names }: Props) {
 
 /**
  * The number of the last order, for one day. Whoever loaded the checkout again after a purchase, or never got its answer, finds it
- * here. It is asked for again with each look at the bag.
+ * here. It is asked for again with each look at the bag. Without an answer it says so: silence would mean that there is none.
  */
 function LastOrder({ bag }: { bag: Bag }) {
-  const t = useTranslations('Bag')
+  const t = useTranslations()
   const locale = useLocale()
-  const [number, setNumber] = useState<string | null>(null)
+  /** Null: there is none, or nobody has asked yet. Undefined: no answer. */
+  const [number, setNumber] = useState<string | null | undefined>(null)
+  const [trying, setTrying] = useState(false)
+  const button = useLeaveFocusTo('bag')
+  const isEmpty = bag.lines.length === 0
 
   useEffect(() => {
-    void lastNumber(locale).then((last) => last && setNumber(last))
+    let isOld = false
+    void lastNumber(locale).then((last) => isOld || setNumber(last))
+    return () => {
+      isOld = true
+    }
   }, [bag, locale])
 
+  // The buyer reads the number of what they had no answer to, and what they typed for it has served.
+  useEffect(() => {
+    if (!number || !isEmpty || !isInDoubt(locale)) return
+    endDoubt(locale)
+    forgetTyped(locale)
+  }, [number, isEmpty, locale])
+
+  async function tryAgain() {
+    setTrying(true)
+    setNumber(await lastNumber(locale))
+    setTrying(false)
+  }
+
   return (
-    <p role="status" className={`max-w-[60ch] px-gutter text-lead text-pretty ${number ? 'pt-4' : ''}`}>
-      {/* The two signs keep the number in its own direction. */}
-      {number && t('lastOrder', { number: `\u2068${number}\u2069` })}
-    </p>
+    <div className={`px-gutter ${number === null ? '' : 'pt-4'}`}>
+      <p role="status" className="max-w-[60ch] text-lead text-pretty">
+        {/* The two signs keep the number in its own direction. */}
+        {number && t(isEmpty ? 'Bag.lastOrder' : 'Bag.lastOrderInDoubt', { number: `\u2068${number}\u2069` })}
+        {number === undefined && t('Bag.lastOrderUnknown')}
+      </p>
+      {number === undefined && (
+        <button
+          ref={button}
+          type="button"
+          aria-disabled={trying || undefined}
+          onClick={() => trying || tryAgain()}
+          className="cursor-pointer py-2.5 underline underline-offset-4 hover:text-accent"
+        >
+          {t('Unavailable.tryAgain')}
+        </button>
+      )}
+      <p role="status" className="text-muted">
+        {trying && t('Unavailable.trying')}
+      </p>
+    </div>
   )
 }
 

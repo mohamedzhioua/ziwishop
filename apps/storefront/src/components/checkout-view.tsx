@@ -2,13 +2,13 @@
 
 import type { Checkout, Order } from '@ziwishop/api-client'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useRouter } from '@/i18n/navigation'
 import { buy, openCheckout, type Bought, type Opened, type Wrong } from '@/lib/checkout'
 import { priceText } from '@/lib/price'
 import { answered, isSecondPress } from '@/lib/second-press'
-import { FIELDS, forgetTyped, keepTyped, readTyped, type Field, type Typed } from '@/lib/typed'
+import { FIELDS, forgetTyped, keepTyped, readTyped, useTypedEnds, type Field, type Typed } from '@/lib/typed'
 
 import { CheckoutField } from './checkout-field'
 import { CheckoutOrder, Ordered } from './checkout-order'
@@ -80,15 +80,20 @@ function NotOpen({ says, onAgain }: { says: Says; onAgain: () => Promise<void> }
     <div className="grid justify-items-start gap-5 pt-6">
       <div role="status">{says.is === 'failed' ? <p>{t('Checkout.notOpen')}</p> : <CheckoutSays says={says} />}</div>
       {canHelp && (
-        <button
-          ref={button}
-          type="button"
-          aria-disabled={trying || undefined}
-          onClick={() => trying || tryAgain()}
-          className="slow-to-fade cursor-pointer bg-accent px-6 py-3 text-on-accent hover:underline"
-        >
-          {t('Unavailable.tryAgain')}
-        </button>
+        <>
+          <button
+            ref={button}
+            type="button"
+            aria-disabled={trying || undefined}
+            onClick={() => trying || tryAgain()}
+            className="slow-to-fade cursor-pointer bg-accent px-6 py-3 text-on-accent hover:underline"
+          >
+            {t('Unavailable.tryAgain')}
+          </button>
+          <p role="status" className="text-muted">
+            {trying && t('Unavailable.trying')}
+          </p>
+        </>
       )}
     </div>
   )
@@ -123,6 +128,12 @@ function CheckoutForm({ checkout, onChanged, onDone }: FormProps) {
     // The keyboard leaves the button, so that a key which is still pressed does not buy what nobody has looked at yet.
     if (bought?.is === 'changed') message.current?.focus()
   }, [bought])
+
+  useTypedEnds(
+    useCallback(() => {
+      for (const field of form.current!.querySelectorAll('input')) field.value = ''
+    }, []),
+  )
 
   const typed = () => Object.fromEntries(new FormData(form.current!)) as Typed
 
@@ -181,9 +192,9 @@ function CheckoutForm({ checkout, onChanged, onDone }: FormProps) {
         <h2 id="contact" className="text-h3">
           {t('contact')}
         </h2>
-        <CheckoutField name="email" typed={before.email} wrong={wrong.email} />
+        <CheckoutField name="email" typed={before.email} wrong={wrong.email} isSent={waiting} />
         {addressNeeds.includes('phone') && (
-          <CheckoutField name="phone" typed={before.phone} wrong={wrong.phone} hint={t('phoneWhy')} />
+          <CheckoutField name="phone" typed={before.phone} wrong={wrong.phone} hint={t('phoneWhy')} isSent={waiting} />
         )}
       </section>
       <section aria-labelledby="address" className="grid gap-4">
@@ -193,7 +204,7 @@ function CheckoutForm({ checkout, onChanged, onDone }: FormProps) {
         {(['name', 'addressLine1', 'addressLine2', 'postcode', 'town'] as const).map(
           (name) =>
             (name !== 'postcode' || addressNeeds.includes(name)) && (
-              <CheckoutField key={name} name={name} typed={before[name]} wrong={wrong[name]} />
+              <CheckoutField key={name} name={name} typed={before[name]} wrong={wrong[name]} isSent={waiting} />
             ),
         )}
       </section>

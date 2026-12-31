@@ -58,7 +58,7 @@ export function CostList({ bag: { pieces, subtotal, delivery, total } }: { bag: 
   )
 }
 
-function Cost({ name, cost, isTotal = false }: { name: string; cost: string; isTotal?: boolean }) {
+export function Cost({ name, cost, isTotal = false }: { name: string; cost: string; isTotal?: boolean }) {
   return (
     <div
       className={`flex justify-between gap-4 py-1 ${isTotal ? 'mt-2 border-t border-line pt-3 text-lead font-semibold' : ''}`}

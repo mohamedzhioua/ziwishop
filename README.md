@@ -50,7 +50,8 @@ What already works:
 - **A menu that staff make.** It comes from the categories, and an entry stands there only when it leads to something that is
   sold in that country.
 - **Buying without an account,** in Tunisia, with cash on delivery. The checkout holds the pieces for 15 minutes, and a button
-  that is pressed twice makes one order. No page of the admin shows the orders yet.
+  that is pressed twice makes one order. Staff see the orders as a list; the page of one order is not
+  built yet.
 - **All products as a file.** Staff change it in a spreadsheet and bring it back. First they see what it would change, then
   all of it is saved or nothing.
 

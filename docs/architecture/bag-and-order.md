@@ -19,7 +19,7 @@ list of orders. No page has one order yet. **Step 3** is built by
 | Opens the checkout      | Promises all pieces, or names the lines that it cannot. Gives out the key, the mark and the end                   |
 | Presses "Order and pay" | Writes the order, in one transaction (below)                                                                      |
 | Presses it twice        | Finds the order of this key, and gives the same number                                                            |
-| Loses the answer        | Presses again with the same key. After a reload the page asks for the number of the last order, for one day       |
+| Loses the answer        | Finds the order of this key when pressed again. After a reload the bag asks for the last number, for one day      |
 
 **The key** is the id of the bag. A bag is bought once. The key counts only together with the cookie of that bag, and the
 order keeps the fingerprint of that cookie. So a key alone tells nobody a number.

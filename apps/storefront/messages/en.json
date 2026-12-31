@@ -94,6 +94,8 @@
     "loading": "Opening your bag…",
     "empty": "Your bag is empty.",
     "lastOrder": "Your last order has the number {number}. We call to confirm every order before we send it.",
+    "lastOrderInDoubt": "We got no answer when you ordered. Your last order has the number {number}. If this number is new to you, it is that order, and you need not order again.",
+    "lastOrderUnknown": "We could not check whether there is an order from you already. Please try again before you order once more.",
     "failed": "We cannot show your bag right now. What you chose is not lost.",
     "old": "We could not refresh your bag. This is what we last knew of it.",
     "noScript": "The bag needs JavaScript. Please switch it on in your browser.",
@@ -168,9 +170,10 @@
     "sold-out": "This has sold out.",
     "not-enough": "We do not have that many left.",
     "toBag": "Go to your bag",
-    "over": "The time for which we held your pieces is over, and now it is the turn of others. You can go on at {time}. What you typed is not lost.",
+    "over": "The time for which we held your pieces is over, and now it is the turn of others. You can go on in about {minutes, plural, one {a minute} other {# minutes}}. What you typed is not lost.",
     "empty": "Your bag is empty by now, so nothing has been ordered.",
     "lost": "We can no longer find this bag in your browser, so nothing has been ordered.",
+    "lostInDoubt": "We can no longer find this bag in your browser, and an earlier press got no answer. So we do not know whether your order has gone through. If it has, we call you to confirm it. If you hear nothing from us, you can order again.",
     "beingSaved": "Something in your bag is being updated right now. Please try again in a moment: you will not order twice.",
     "failed": "That did not work. Please try again in a moment: you will not order twice.",
     "unsure": "We got no answer, so we do not know whether your order has gone through. Please press the button again: you will not order twice."
@@ -181,7 +184,6 @@
     "keep": "Please write it down or take a picture of it.",
     "next": "What comes next",
     "nextAbout": "We call you to confirm your order. Then we send it, and you pay in cash when it arrives.",
-    "total": "Total",
     "already": "This bag had already been ordered.",
     "alreadyAbout": "The order goes to the contact and the address that you gave the first time. What you entered now has changed nothing. If something is wrong, tell us when we call.",
     "goOn": "Go to the home page"
