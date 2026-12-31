@@ -26,10 +26,15 @@ const withoutLink = (text: string) => text.replace(JOINTS, '\u200c$&\u200c')
 
 /**
  * What staff mean as a link: a web address with `https://` in front, or an e-mail address. It begins a word, and the sign
- * that ends the sentence behind it is no part of it.
+ * that ends the sentence behind it is no part of it. An apostrophe may stand before the first kind only: behind that of
+ * "o'brien@example.com" would begin the address of somebody else.
  */
 const MEANT =
-  /(?<![^\s(["'«“‘])(?:https:\/\/[^\s<>"«»“”\p{Cf}]*[^\s<>"«»“”\p{Cf}.,;:!?)\]'’…،؛؟]|[\p{L}\p{N}][\p{L}\p{N}._+-]*@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+)/gu
+  /(?<![^\s(["'’«“‘])https:\/\/[^\s<>"«»“”]*[^\s<>"«»“”.,;:!?)\]'’…،؛؟]|(?<![^\s(["«“])[\p{L}\p{N}][\p{L}\p{N}._+-]*@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu
+
+/** An address may bring signs that nobody sees, from where it was copied. Then it leads elsewhere than it says. */
+const withoutUnseen = (line: string) =>
+  line.replace(/https:\/\/\S+|\S+@\S+/gu, (address) => address.replace(/\p{Default_Ignorable_Code_Point}/gu, ''))
 
 /** A piece of a line. With `href` it is a link that somebody means. */
 export interface Piece {
@@ -38,11 +43,11 @@ export interface Piece {
 }
 
 /**
- * One line that staff typed, in its pieces. A link that they mean is one, letter for letter as they typed it. Everything
+ * One line that staff typed, in its pieces. A link that they mean is one, with each letter that they see. Everything
  * else becomes none, as with `typed`: "merci.Nous" would lead to somebody's shop.
  */
 export function piecesOf(line: string): Piece[] {
-  const text = onItsLine(line)
+  const text = withoutUnseen(onItsLine(line))
   const pieces: Piece[] = []
   let at = 0
   for (const { 0: meant, index } of text.matchAll(MEANT)) {

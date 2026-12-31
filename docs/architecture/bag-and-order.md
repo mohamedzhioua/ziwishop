@@ -142,7 +142,8 @@ for staff has none that could ever go out. The [module `order`](../../apps/api/s
 
 - **Staff look at the e-mail before it goes.** What is sent is what was looked at: it is kept as it was. When the order was
   cancelled since, or got another note for its customer, the answer is `changed` at `/seen`, and they look again.
-- **It goes to a cancelled order too,** because staff may write why. Without an address there is no such note.
+- **It goes to a cancelled order too,** because staff may write why. One from before the cancelling that is not
+  out yet is given up: it may promise a parcel. Without an address there is no such note.
 - The history of the order says nothing about it: each note says itself whether its e-mail waits, was sent or was given up.
 
 ## 7. Home (step 3)

@@ -42,15 +42,17 @@ export class OrderEmailService {
   }
 
   /**
-   * The same for the e-mail of a note, exactly as staff looked at it. It also goes out for a cancelled order: it may say
-   * why. The history says nothing of it, because that one speaks of the e-mail of the purchase.
+   * The same for the e-mail of a note, exactly as staff looked at it. One that was written to a cancelled order goes out: it
+   * may say why. One from before the cancelling does not: it may promise a parcel. The history says nothing of it, because
+   * that one speaks of the e-mail of the purchase.
    */
   async sendNote(noteId: string, isLastTry: boolean): Promise<void> {
     await this.notes.holdingAddress(noteId, async (email) => {
       if (email === null || email.sentAt !== null || email.givenUpAt !== null) return
       const became = (what: Became, moment: Date) => this.notes.became(noteId, what, moment)
-      const { to, subject, html, text } = email
-      if (to === null) return await this.write('given-up', became)
+      const { to, subject, html, text, writtenAt, cancelledAt } = email
+      const isOutdated = cancelledAt !== null && cancelledAt > writtenAt
+      if (to === null || isOutdated) return await this.write('given-up', became)
       await this.deliver({ id: `note.${noteId}`, to, subject, html, text }, isLastTry, became)
     })
   }

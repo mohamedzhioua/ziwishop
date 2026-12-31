@@ -102,7 +102,8 @@ own one. Reads the customers and the sales from them.
   wrong word in a body can send what was meant for staff.
 - **What is sent is what was looked at.** `look` works out the e-mail and a mark of it, of the address and of what may make
   the words wrong: whether the order is cancelled, and its last note for the customer. `send` takes the order, works both out
-  again, and refuses another mark. Then the e-mail is kept as it is, so a new release changes nothing of it.
+  again, and refuses another mark. Then the e-mail is kept as it is, so a new release changes nothing of it. When the order
+  is cancelled between the press and the sending, the e-mail is given up: `cancelledAt` is later than `writtenAt`.
 - **`key` comes from the page,** one for each note that somebody begins. Two presses stand in line at the order, and the
   second gets the note of the first. The same key with other words, for another order or for the other kind is `taken`.
 - **The e-mail of a note writes nothing into the history:** `mail-sent` there would keep that of the purchase from going out.

@@ -44,9 +44,9 @@ function askedFor(sql: Sql, { variantId, number, customer, mail }: Asked) {
 }
 
 /**
- * The e-mail of the purchase was given up, and nobody has called or written a note since. In a cancelled order nobody
- * waits for that one. Or the last note was for the customer and was given up, and nobody has called since: that one may be
- * about the cancelling.
+ * The e-mail of the purchase or of a note was given up, and nobody has called or written a note since that moment. A note
+ * from before it is no sign that somebody knew. In a cancelled order nobody waits for the e-mail of the purchase, but that
+ * of a note may be about the cancelling.
  */
 const mailGivenUp = (sql: Sql) => sql`id IN (
     SELECT bought.id FROM order_history AS line JOIN "order" AS bought ON bought.id = line.order_id
@@ -56,7 +56,7 @@ const mailGivenUp = (sql: Sql) => sql`id IN (
     SELECT bought.id FROM order_note_email JOIN order_note AS note ON note.id = note_id
       JOIN "order" AS bought ON bought.id = note.order_id
     WHERE given_up_at > coalesce(confirmed_at, '-infinity')
-      AND NOT EXISTS (SELECT FROM order_note AS later WHERE later.order_id = bought.id AND later.id > note.id))`
+      AND NOT EXISTS (SELECT FROM order_note AS later WHERE later.order_id = bought.id AND later.written_at > given_up_at))`
 
 const STATE = ['id', 'needsCall', 'paymentState', 'deliveryState', 'confirmedAt', 'cancelledAt'] as const
 

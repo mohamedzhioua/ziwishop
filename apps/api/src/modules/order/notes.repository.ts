@@ -69,15 +69,16 @@ export class NotesRepository {
    */
   async holdingAddress(noteId: string, work: (email: EmailToSend | null) => Promise<void>): Promise<void> {
     await this.database.holding(async (tx) => {
-      const note = await tx.orm.public.OrderNote.where({ id: noteId }).select('orderId').first()
+      const note = await tx.orm.public.OrderNote.where({ id: noteId }).select('orderId', 'writtenAt').first()
       if (note === null) return null
-      const { orderId } = note
+      const { orderId, writtenAt } = note
       const address = await tx.orm.public.OrderAddress.where({ orderId }).select('email').forUpdate().first()
+      const order = await tx.orm.public.Order.where({ id: orderId }).select('cancelledAt').first()
       // A statement of its own: it sees what whoever held the address before has written.
       const email = await tx.orm.public.OrderNoteEmail.where({ noteId })
         .select('subject', 'html', 'text', 'sentAt', 'givenUpAt')
         .first()
-      return email && { ...email, to: address?.email ?? null }
+      return email && { ...email, to: address?.email ?? null, writtenAt, cancelledAt: order?.cancelledAt ?? null }
     }, work)
   }
 
@@ -93,6 +94,8 @@ export class NotesRepository {
 
 export interface EmailToSend extends WrittenEmail {
   to: string | null
+  writtenAt: Date
+  cancelledAt: Date | null
   sentAt: Date | null
   givenUpAt: Date | null
 }

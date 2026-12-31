@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { LoggerService } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import { TestClock } from 'pg-boss'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { jobsOf } from '../src/jobs.js'
@@ -20,6 +21,8 @@ import { idOfOrder, kept, staff } from './support/staff.js'
 const MAIL_FROM = 'ZIWI <orders@shop.example>'
 /** A worker asks for jobs every two seconds. On a busy computer all takes longer. */
 const SOON = { timeout: 15_000, interval: 100 }
+/** For a test that waits so for more than one thing. */
+const LONG = { timeout: 60_000 }
 /** Nobody listens there. */
 const NOBODY = 'smtp://127.0.0.1:1'
 /** A sentence that stands nowhere else, so that it is found wherever it gets to. */
@@ -76,14 +79,14 @@ describe('the notes of an order', { tags: ['database'] }, () => {
     return (await pool.query<{ state: string; data: object; output: object | null }>(all)).rows
   }
   /** The list of work begins, and only with what is about notes: the e-mail of each purchase would go out beside them. */
-  async function workBegins() {
+  async function workBegins(api = app, clock?: TestClock) {
     await pool.query(`DELETE FROM pgboss.job WHERE name = 'send-order-email'`)
-    const list = new WorkList(url, JOBS)
+    const list = new WorkList(url, JOBS, clock)
     ends.push(async () => {
       await list.beforeApplicationShutdown()
       await list.onApplicationShutdown()
     })
-    await list.start(jobsOf(app))
+    await list.start(jobsOf(api))
   }
   /** Does the job of this note, as the list of work does. */
   const deliver = (noteId: string, isLastTry = false, api = app) =>
@@ -230,6 +233,15 @@ describe('the notes of an order', { tags: ['database'] }, () => {
       expect(receiver.received).toHaveLength(1)
     })
 
+    it('do not go out when the order was cancelled after the press: they may be wrong, and Home says so', async () => {
+      const { id } = await bought()
+      const note = await notesOf(id).sent(WORDS)
+      await staff(app).does('cancel', id)
+      await deliver(note.id)
+      expect([await became(id), receiver.commands]).toEqual(['given-up', []])
+      expect((await staff(app).list('?mail=given-up')).orders.map((order) => order.id)).toContain(id)
+    })
+
     it('cannot be looked at or sent without an address, and nothing is written', async () => {
       const { id } = await bought()
       const { seen } = await notesOf(id).look(WORDS)
@@ -357,6 +369,29 @@ describe('the notes of an order', { tags: ['database'] }, () => {
       await deliver(note.id)
       expect([await became(id), receiver.received]).toEqual(['given-up', []])
     })
+
+    it(
+      'waits for no program that was torn away in the last try: the list tries once more, and says how it ended',
+      LONG,
+      async () => {
+        const { id } = await bought()
+        await notesOf(id).sent(WORDS)
+        // What such a program leaves: a try that began a day after the press, and that nobody ended.
+        await pool.query(
+          `UPDATE pgboss.job SET state = 'active', retry_count = 144, created_on = now() - interval '25 hours',
+           started_on = now() - interval '1 hour' WHERE name = 'send-note-email'`,
+        )
+        const clock = new TestClock()
+        await workBegins(await another(NOBODY), clock)
+        await clock.tick(65_000)
+        await expect.poll(async () => (await jobs())[0]?.state, SOON).toBe('retry')
+        expect(await became(id)).toBe('waiting')
+        // Ten minutes later. The clock would ask the database at each of its looks until then.
+        await pool.query(`UPDATE pgboss.job SET start_after = now() WHERE name = 'send-note-email'`)
+        await clock.tick(5_000)
+        await expect.poll(() => became(id), SOON).toBe('given-up')
+      },
+    )
 
     it('is given up at once when the address is wrong, and neither log, job nor error holds a word or an address', async () => {
       const { id } = await bought()

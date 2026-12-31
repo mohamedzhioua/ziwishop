@@ -89,6 +89,9 @@ E-mail : questions@example.com`)
       // It would show the name of one place and lead to another.
       'https://ziwi.example@win.example/a',
       'xhttps://example.com',
+      // A link to the second half would write to somebody else.
+      "o'brien@example.com",
+      'o\u2019brien@example.com',
     ])('nor what only looks like a whole address: %s', (words) => {
       expect(linksOf(withWords(words).html)).toEqual([])
     })
@@ -109,6 +112,31 @@ E-mail : questions@example.com`)
       expect(text).toContain(address)
       expect(text.slice(text.indexOf(address) + address.length)).toMatch(/^([.)،\n]|$)/u)
     })
+
+    it.each(["'", '\u2018', '\u2019'])('a whole address behind an apostrophe: %s', (sign) => {
+      const address = 'https://track.example.com/a'
+      expect(linksOf(withWords(`Suivi : ${sign}${address}`).html)).toEqual([[address, address]])
+    })
+
+    it.each(['\u200b', '\u00ad', '\u200d', '\u2060', '\u034f', '\u3164', '\ufe0f'])(
+      'a whole address without the signs in it that nobody sees: %j',
+      (sign) => {
+        const { html, text } = withWords(`Suivi : https://track.${sign}example.com/a${sign}/b${sign} demain`)
+        const address = 'https://track.example.com/a/b'
+        expect(linksOf(html)).toEqual([[address, address]])
+        expect(text).toContain(`${address} demain`)
+      },
+    )
+
+    it.each(['\u200b', '\u00ad', '\u2060'])(
+      'an e-mail address without them, and not only its first half: %j',
+      (sign) => {
+        const address = 'aide@example.com'
+        expect(linksOf(withWords(`Écrivez à ai${sign}de@example.co${sign}m.`).html)).toEqual([
+          [`mailto:${address}`, address],
+        ])
+      },
+    )
 
     it('an e-mail address, letter for letter, so that it can be copied', () => {
       const { html, text } = withWords('Écrivez à aide@example.com.')

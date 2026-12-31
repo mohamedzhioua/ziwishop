@@ -69,7 +69,8 @@ none without one. When a picture fails, the product stays, not shown.
 - **Work that nobody waits for is a job.** `src/known-jobs.ts` has its name, its time and how often it is tried, `src/jobs.ts`
   what it does. A job with a time runs at that time of Tunis: one zone for all, and it has no summer time. The night is half
   past three there. A job without one is put on the list with `add`, in the open transaction. It may run twice, so it looks
-  first what is still to do. It is told when a try is the last one.
+  first what is still to do. It is told when a try is the last one. When the program is torn
+  away in that one, another comes, and it is told the same.
 - **Only `main.ts` starts the list.** A test that needs it calls `start` of `WorkList` itself. `add` works without that.
 - A job that gets another name leaves its old time in the database, and nobody does that one: take it out with `unschedule`
   of pg-boss. A queue keeps the settings that it was made with.

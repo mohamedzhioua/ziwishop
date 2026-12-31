@@ -19,15 +19,15 @@ keeps what became of it.
 - **Nothing goes out by itself.** Without `MAIL_URL` nothing is sent. The log says so once, at the start, and the history of
   each order says `mail-given-up`. A mail server that is set later sends nothing to these.
 - **A purchase leaves a job behind, in its own transaction,** and never speaks to a mail server. The job holds the id of the
-  order. An order that staff cancelled before its e-mail went out gets none.
+  order. An order that staff cancelled before its e-mail went out gets none, and neither does a note from before that.
 - **It is tried every ten minutes for a whole day.** A server that is down for a night, or a wrong password that somebody
   corrects in the morning, loses no e-mail. The first try that fails a day after the purchase, or the 145th, is the last
   one: then the history says `mail-given-up`. An API that was off for longer than a day still sends it, when the server
   takes it at once.
-- **One e-mail at a time, the oldest first.** A server that never answers costs ten seconds for each, and one that greets and
-  then hangs up to ninety. So when more than about sixty wait, or seven of the second kind, each is tried less often than
-  every ten minutes, and newer ones wait for the older ones. The day of each does not get longer by much: it ends with the
-  first try after it.
+- **Two lines, one e-mail at a time in each, the oldest first:** those of purchases and those of notes. A server that never
+  answers costs ten seconds for each, and one that greets and then hangs up to ninety. So when more than about sixty wait in
+  a line, or seven of the second kind, each is tried less often than every ten minutes, and newer ones wait for the older
+  ones. The day of each does not get longer by much: it ends with the first try after it.
 - **Only an address that is wrong itself is given up at once:** a 5xx at `RCPT TO` whose second code says so, which is
   5.1.1, 5.1.2, 5.1.3, 5.1.4, 5.1.6 or 5.1.10 (RFC 3463, RFC 7505). Everything else can be a setting of ours, a limit of the
   day or a rule of the server, and somebody can repair that. Otherwise one wrong setting would give up every e-mail in a
@@ -71,7 +71,8 @@ Between "the server has it" and "the history says so" lies one short save. It go
 
 That is accepted: none at all would be worse. Each time it carries the same `Message-ID`, so many mail programs show it once.
 
-A program that is torn away in its last try leaves a history that says nothing about the e-mail.
+A program that is torn away in its last try has not said how it ended. The list of work tries once more, a quarter of an hour
+after that try began or somewhat later, and then says so.
 
 ## For who builds on this
 

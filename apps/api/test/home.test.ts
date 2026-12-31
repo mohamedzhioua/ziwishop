@@ -145,6 +145,14 @@ describe('Home of the admin', { tags: ['database'] }, () => {
             await note(id, 3, { given_up_at: 2 })
           },
         ],
+        [
+          'and a note was written while it was still tried: nobody knew yet',
+          true,
+          async (id) => {
+            await note(id, 5, { given_up_at: 2 })
+            await note(id, 4)
+          },
+        ],
         ['a note went out', false, (id) => note(id, 5, { sent_at: 4 })],
       ])('%s: %s', async (_, isOnIt, happens) => {
         const id = await madeOrder(pool, { at: ago(9) })
@@ -194,6 +202,18 @@ describe('Home of the admin', { tags: ['database'] }, () => {
         timeZone: 'Europe/Paris',
         now: { from: '2026-03-02', to: '2026-03-31', orders: 1 },
         before: { from: '2026-01-31', to: '2026-03-01', orders: 1 },
+      })
+    })
+
+    it('in London by the midnight of London: in summer half past eleven in UTC is the next day there', async () => {
+      const at = (moment: string) => madeOrder(pool, { country: 'gb', at: new Date(moment) })
+      // 00:30 on 2 July, the first of the 30 days. In UTC it is still the day before.
+      await at('2026-07-01T23:30:00Z')
+      // 23:30 on 1 July. In Paris it is the first of the 30 days already.
+      await at('2026-07-01T22:30:00Z')
+      expect(await numbersAt('2026-07-31T10:00:00Z', 'gb')).toMatchObject({
+        now: { from: '2026-07-02', to: '2026-07-31', orders: 1 },
+        before: { orders: 0 },
       })
     })
 
