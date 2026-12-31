@@ -194,7 +194,7 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
   /** What the last save says of the pictures of each colour. */
   const sent = () =>
     saveProduct.mock.calls.at(-1)![0].colours.map((colour) => (colour as { pictures: unknown }).pictures)
-  const chooseOrders = () => fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
+  const chooseReports = () => fireEvent.click(screen.getByRole('link', { name: t('Menu.reports') }))
 
   test('stand at their colour as small files, in their order. A colour that is not saved says that it has to be', async () => {
     await openKaftan()
@@ -582,7 +582,7 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
   })
 
   describe('and whoever leaves while they are on their way', () => {
-    const ordersOpen = () => screen.findByRole('heading', { level: 1, name: t('Menu.orders') })
+    const reportsOpen = () => screen.findByRole('heading', { level: 1, name: t('Menu.reports') })
     const question = () => screen.findByRole('alertdialog', { name: t('Form.questionPictures') })
 
     test('is asked. Who stays sees them arrive, and who leaves sends no more of them', async () => {
@@ -590,7 +590,7 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
       await openKaftan()
       choose(['a.jpg', 'b.jpg', 'c.jpg'])
       const first = await arrived(1)
-      chooseOrders()
+      chooseReports()
       await question()
       fireEvent.click(screen.getByRole('button', { name: t('Form.stay') }))
       await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
@@ -598,10 +598,10 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
       const second = await arrived(2)
       await vi.waitFor(() => expect(shown()).toEqual(['one', 'two', 'a']))
 
-      chooseOrders()
+      chooseReports()
       await question()
       fireEvent.click(screen.getByRole('button', { name: t('Form.leaveNow') }))
-      await ordersOpen()
+      await reportsOpen()
       second.answer(keep('b'))
       await expect(arrived(3)).rejects.toThrow()
     })
@@ -611,7 +611,7 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
       const router = await openKaftan()
       choose(['small.jpg'])
       const first = await arrived(1)
-      chooseOrders()
+      chooseReports()
       await question()
       first.answer(problem(400, { field: '', code: 'too-small' }))
       await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
@@ -620,10 +620,10 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
 
       choose(['good.jpg'])
       const second = await arrived(2)
-      chooseOrders()
+      chooseReports()
       await question()
       second.answer(keep('good'))
-      await ordersOpen()
+      await reportsOpen()
     })
   })
 })

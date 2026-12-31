@@ -49,14 +49,14 @@ describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
     expect(labels).toEqual([home, orders, products, customers, discounts, content, reports, settings])
   })
 
-  test('choosing Orders shows the Orders page and its step', async () => {
+  test('choosing Discounts shows the Discounts page and its step', async () => {
     healthAnswers('1.2.3')
     openAdmin()
 
-    fireEvent.click(await screen.findByRole('link', { name: t('Menu.orders') }))
+    fireEvent.click(await screen.findByRole('link', { name: t('Menu.discounts') }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.orders') })).toBeDefined()
-    expect(screen.getByText(t('Page.planned', { step: 3 }))).toBeDefined()
+    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.discounts') })).toBeDefined()
+    expect(screen.getByText(t('Page.planned', { step: 6 }))).toBeDefined()
   })
 
   test('on a phone one button opens the menu; Escape or a choice closes it', async () => {
@@ -72,10 +72,10 @@ describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
     expect(expanded()).toBe('false')
 
     fireEvent.click(button)
-    const orders = screen.getByRole('link', { name: t('Menu.orders') })
-    orders.focus()
-    fireEvent.click(orders)
-    await screen.findByRole('heading', { level: 1, name: t('Menu.orders') })
+    const reports = screen.getByRole('link', { name: t('Menu.reports') })
+    reports.focus()
+    fireEvent.click(reports)
+    await screen.findByRole('heading', { level: 1, name: t('Menu.reports') })
     expect(expanded()).toBe('false')
     // The link is hidden now. Whoever stays after the question of a form needs the keyboard somewhere.
     expect(document.activeElement).toBe(button)

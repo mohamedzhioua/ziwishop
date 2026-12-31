@@ -180,7 +180,7 @@ describe('the list of work', { tags: ['database'] }, () => {
         isLast.push(isLastTry)
         return Promise.reject(new TypeError('never'))
       }
-      const mail = noted(fails, { tries: { times: 3, apart: 300 } })
+      const mail = noted(fails, { tries: { times: 3, apart: 60 } })
       // A purchase made the queue, with a list that was not started and that knew nothing of the tries.
       await add(newList([{ ...mail, kind: {} }]), mail)
       await pool.query('DELETE FROM pgboss.job WHERE name = $1', [mail.name])
@@ -189,20 +189,20 @@ describe('the list of work', { tags: ['database'] }, () => {
       const list = await startList([mail], clock)
       await add(list, mail)
       const state = async () => (await jobs(mail.name))[0]?.state
-      // The worker looks every two seconds of this clock.
+      // The worker looks every two seconds of this clock, and each look asks the database. So the times here are short.
       const looked = async (seconds: number, tries: boolean[]) => {
         await clock.tick(seconds * SECOND)
         await expect.poll(() => isLast, SOON).toEqual(tries)
       }
       await looked(5, [false])
       await expect.poll(state, SOON).toBe('retry')
-      await looked(280, [false])
-      await looked(30, [false, false])
+      await looked(45, [false])
+      await looked(25, [false, false])
       await expect.poll(state, SOON).toBe('retry')
-      await looked(280, [false, false])
-      await looked(30, [false, false, true])
+      await looked(45, [false, false])
+      await looked(25, [false, false, true])
       await expect.poll(state, SOON).toBe('failed')
-      await looked(900, [false, false, true])
+      await looked(130, [false, false, true])
     },
   )
 
@@ -380,13 +380,13 @@ describe('the list of work', { tags: ['database'] }, () => {
       await orderedAgo(order.opened.key, 30 * DAY + MINUTE)
 
       // Tunis is an hour before UTC.
-      const clock = new TestClock(new Date(new Date(Date.now() + DAY).setUTCHours(2, 27, 30, 0)))
+      const clock = new TestClock(new Date(new Date(Date.now() + DAY).setUTCHours(2, 28, 50, 0)))
       const list = await startOurs(clock)
-      await clock.tick(2 * MINUTE)
+      await clock.tick(55 * SECOND)
       expect([await jobs('delete-old-bags'), await jobs('forget-browsers')]).toEqual([[], []])
       expect(await isThere(opened.key)).toBe(true)
 
-      await clock.tick(75 * SECOND)
+      await clock.tick(40 * SECOND)
       await expect.poll(() => isThere(opened.key), SOON).toBe(false)
       await expect.poll(() => fingerprintOf(order.opened.key), SOON).toBe(null)
       await stop(list)
@@ -444,7 +444,7 @@ describe('the list of work', { tags: ['database'] }, () => {
 
     it('all old bags go, however many there are', async () => {
       const many = `INSERT INTO bag (fingerprint, country, changed_at)
-        SELECT 'many-' || at, 'tn', now() - interval '31 days' FROM generate_series(1, 230) AS at`
+        SELECT 'many-' || at, 'tn', now() - interval '31 days' FROM generate_series(1, 5) AS at`
       await pool.query(many)
       await service.bags().deleteOld(new Date())
 

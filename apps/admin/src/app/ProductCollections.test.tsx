@@ -113,8 +113,8 @@ describe.each(Object.keys(languages) as Language[])('the collections of a produc
     // The one that is saved goes away and comes back, and with it comes another one that goes away again.
     for (const name of ['Gifts', 'Party', 'Gifts', 'Party']) fireEvent.click(box(name))
     // Nobody is asked before this page goes.
-    fireEvent.click(screen.getByRole('link', { name: t('Menu.orders') }))
-    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.orders') })).toBeDefined()
+    fireEvent.click(screen.getByRole('link', { name: t('Menu.reports') }))
+    expect(await screen.findByRole('heading', { level: 1, name: t('Menu.reports') })).toBeDefined()
   })
 
   test('say when the shop has none, and lead to the list beside this page', async () => {

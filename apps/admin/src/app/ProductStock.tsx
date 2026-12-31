@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocation } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import type { AdminProduct, Size, WrongField } from '@ziwishop/api-client'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
@@ -196,11 +196,15 @@ function StockFields({
                       isPieces
                       value={typed}
                       reason={
-                        hasNoNumber && variantId === firstId
-                          ? t(lines.length > 0 ? 'Stock.onlyZero' : 'Stock.noNumber')
-                          : code === 'changed'
-                            ? t('Stock.changed', { pieces: piecesText(format, line.pieces) })
-                            : code && t(`FieldCode.${code}`)
+                        hasNoNumber && variantId === firstId ? (
+                          t(lines.length > 0 ? 'Stock.onlyZero' : 'Stock.noNumber')
+                        ) : code === 'changed' ? (
+                          t('Stock.changed', { pieces: piecesText(format, line.pieces) })
+                        ) : code === 'promised' ? (
+                          <Promised variantId={variantId} />
+                        ) : (
+                          code && t(`FieldCode.${code}`)
+                        )
                       }
                       onChange={(typed) => {
                         const typedLine = { variantId, typed, seen: line.pieces }
@@ -221,6 +225,26 @@ function StockFields({
           </tbody>
         ))}
       </table>
+    </>
+  )
+}
+
+/** Why a count is refused that leaves too few for the buyers, and the way to their orders: one of them has to be called. */
+function Promised({ variantId }: { variantId: string }) {
+  const t = useTranslations()
+
+  return (
+    <>
+      {t('FieldCode.promised')}{' '}
+      {/* A new tab: what was typed here stays. Whoever comes back sees how many are promised now. */}
+      <Link
+        to="/orders"
+        search={{ variant: variantId }}
+        target="_blank"
+        className="flex min-h-11 items-center text-ink underline underline-offset-4"
+      >
+        {t('Orders.holders')}
+      </Link>
     </>
   )
 }
