@@ -35,6 +35,9 @@ export const ordersQuery = (asked: AskedOrders) =>
     ...asking,
   })
 
+/** What staff can do, in the order of an order's life. What nobody can take back comes last. */
+export const orderActs = ['confirm', 'money-received', 'money-taken-back', 'cancel'] as const satisfies OrderAct[]
+
 /** One act for each of these orders. A cancel says why. */
 export type OrdersToAct = { orders: Pick<ListedOrder, 'id' | 'number'>[] } & (
   { act: 'cancel'; reason: CancelReason } | { act: Exclude<OrderAct, 'cancel'> }
@@ -58,7 +61,7 @@ export const ordersAct = mutationOptions({
   },
   // Also when no answer came: the page then says that nobody knows what was changed, with the list of now under it.
   onSettled: async (_answer, _error, { act }, _result, { client }) => {
-    // The other tabs forget what they showed, so that nobody sees an order there that has left it.
+    // The other tabs, and the pages of orders, forget what they showed: nobody sees an order there as it was before.
     client.removeQueries({ queryKey: ['orders'], type: 'inactive' })
     if (act === 'cancel') {
       // Its pieces are free again. These say how many are promised.

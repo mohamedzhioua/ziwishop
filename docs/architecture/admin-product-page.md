@@ -3,6 +3,11 @@
 Staff do most of their work on this page of the admin, the pages where they run the shop ZIWI. It has the form of every page
 of one thing: [how the admin is built](admin-design.md), part 5, says it. This page adds what only a product has.
 
+A new product has its name and its description in three languages. Once it is saved, the page also has its categories, its
+collections, and its colours in their order, each with its pictures, its model, and its sizes with a code and a price in each
+currency. Then its size guide, fit, fabric, care and origin, whether it is in the shop, and for each size how many pieces
+there are and its low level.
+
 ## 1. More than one form
 
 - **An action where something is typed is a form of its own** under the first one, with its own bar and its own answer:

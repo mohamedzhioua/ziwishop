@@ -20,6 +20,7 @@ One table, from a question to the one page that answers it. What is asked, plann
 | How is the shop front built: its addresses, how long it keeps a page, its errors?   | [storefront-design.md](architecture/storefront-design.md)                                  |
 | How is the admin built: its lists, its pages, its states?                           | [admin-design.md](architecture/admin-design.md)                                            |
 | How does the page of a product work there: stock, prices, pictures?                 | [admin-product-page.md](architecture/admin-product-page.md)                                |
+| How do staff work on orders there: the list, one order, two people at once?         | [admin-orders.md](architecture/admin-orders.md)                                            |
 | Where is the code for this, and who uses it?                                        | [CODEBASE_MAP.md](CODEBASE_MAP.md)                                                         |
 | Why was it built this way, and what was not taken?                                  | [adr/](adr/README.md)                                                                      |
 | How should it look?                                                                 | [design/README.md](design/README.md)                                                       |

@@ -421,6 +421,52 @@
     "keep": "{count, plural, one {Garder la commande} other {Garder les commandes}}",
     "holders": "Voir les commandes avec cette taille"
   },
+  "Order": {
+    "title": "Commande",
+    "numbered": "Commande {number}",
+    "stand": "Où en est la commande",
+    "order": "Commande",
+    "payment": "Paiement",
+    "delivery": "Livraison",
+    "deliveryState": {
+      "not-sent": "Non expédiée"
+    },
+    "next": {
+      "confirm": "À faire : appelez le client, puis confirmez la commande.",
+      "money-received": "À faire : dès que vous avez l’argent, choisissez « Paiement reçu »."
+    },
+    "name": "Nom",
+    "phone": "Téléphone",
+    "noPhone": "Non renseigné",
+    "email": "E-mail",
+    "address": "Adresse de livraison",
+    "country": "Pays",
+    "language": "Langue dans la boutique",
+    "noAddress": "Cette commande n’a ni nom, ni téléphone, ni e-mail, ni adresse. Elle date d’avant leur enregistrement, ou ces données ont été effacées.",
+    "bought": "Articles commandés",
+    "product": "Produit",
+    "quantity": "Quantité",
+    "price": "Prix unitaire",
+    "pieces": "Articles",
+    "return": "Retour",
+    "returnDays": "Le client a {days, plural, one {# jour} other {# jours}} pour retourner un article.",
+    "returnFee": "Les frais de retour s’élèvent à {fee}.",
+    "returnFree": "Le retour est gratuit.",
+    "noRule": "Aucune règle de retour n’était fixée au moment de l’achat. Le client n’en a donc pas été informé.",
+    "history": "Historique",
+    "event": {
+      "ordered": "Commande passée",
+      "confirmed": "Confirmée par téléphone",
+      "paid": "Marquée comme payée",
+      "not-paid": "Marquée comme non payée",
+      "cancelled": "Annulée",
+      "mail-sent": "E-mail de commande envoyé",
+      "mail-given-up": "E-mail de commande non envoyé"
+    },
+    "notCertain": "On ne sait pas si l’opération a abouti. Regardez l’historique avant de réessayer.",
+    "notReadAgain": "La page n’a pas pu être rechargée. Elle montre la situation d’avant.",
+    "leaving": "L’opération est encore en cours. Si vous quittez cette page maintenant, vous ne saurez pas si elle a abouti."
+  },
   "LowStock": {
     "title": "Stock faible",
     "about": "Les tailles en vente dans la boutique qui ont moins de pièces disponibles que leur seuil d’alerte. Une pièce réservée n’est pas disponible. Les tailles épuisées viennent en premier.",

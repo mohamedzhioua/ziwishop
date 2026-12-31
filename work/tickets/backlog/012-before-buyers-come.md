@@ -36,8 +36,18 @@ of [plan 03](../../plans/active/03-buying.md). Whoever builds that slice reads t
       signs stand in the HTML too, because Gmail and Outlook take `<bdi>` out.
 - [x] An e-mail address may have letters outside ASCII, such as `mélanie@example.com`. When the mail server refuses it, the
       history says "given up". It is not tried without end.
+- [x] A name or a street can be a web address, for a stranger to press. The e-mail breaks it, so that no program makes a
+      link of it (`typed` in `apps/api/src/mail/safe-text.ts`).
 
 **With slices 15 and 16** (the orders in the admin): a name or a town is closed off there in the same way.
+
+**With slice 17** (notes): the e-mail of a note writes neither `mail-sent` nor `mail-given-up`. These two say what became of
+the e-mail of the purchase, and each of them ends its job: a note that was sent first would keep that one from going out.
+
+**With slice 19** (Home): an order that staff cancelled says `mail-given-up` too. So a list of buyers without an e-mail
+leaves cancelled orders out.
+
+**With plan 06** (discounts): a line with a discount says in the e-mail why it costs less. Today it only costs less.
 
 **With slices 7, 14 and 18:** an error that comes neither from PostgreSQL nor from Prisma goes into the log whole
 (`forTheLog` in `problem-details.ts`). When one can repeat what somebody typed, only its kind may go there.

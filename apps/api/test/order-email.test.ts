@@ -1,3 +1,5 @@
+import { once } from 'node:events'
+import { connect } from 'node:tls'
 import type { LoggerService } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { TestClock } from 'pg-boss'
@@ -12,6 +14,7 @@ import { PaymentService } from '../src/modules/payment/payment.service.js'
 import { WorkList } from '../src/work-list.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
+import { selfSigned } from './support/certificate.js'
 import { mailReceiver, opened, type MailReceiver } from './support/mail-receiver.js'
 import { atCheckout, BUYER, giveRule, press, purchaseOf } from './support/purchase.js'
 
@@ -21,6 +24,9 @@ const SECOND = 1_000
 const SOON = { timeout: 15_000, interval: 100 }
 /** Nobody listens there. */
 const NOBODY = 'smtp://127.0.0.1:1'
+
+/** What a reader sees: without the sign that has no width. */
+const asSeen = (text: string) => text.replaceAll('\u200c', '')
 
 /** Who waits for a row that somebody else holds. */
 const WAITING = `SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`
@@ -96,6 +102,7 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
     receiver.received.length = 0
     receiver.commands.length = 0
     receiver.answers = () => undefined
+    receiver.thinksFor = 0
     // What a test before this one bought is no business of this one.
     await pool.query(`DELETE FROM pgboss.job WHERE name = 'send-order-email'`)
   })
@@ -248,6 +255,39 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
     expect([receiver.received.length, await became(id)]).toEqual([1, ['mail-sent']])
   })
 
+  it('says that it was given up, also when the database cannot write that at first', async () => {
+    const [last, off] = [await another(NOBODY), await another('')]
+    const [failed, unsent] = [await bought(), await bought()]
+    const write = vi.spyOn(OrderRepository.prototype, 'addEmailEvent')
+    write.mockRejectedValueOnce(new Error('the database is away'))
+    await expect(send(failed.id, true, last)).rejects.toThrow('ESOCKET')
+    write.mockRejectedValueOnce(new Error('the database is away'))
+    await send(unsent.id, false, off)
+    expect([await became(failed.id), await became(unsent.id)]).toEqual([['mail-given-up'], ['mail-given-up']])
+  })
+
+  it('goes out once when the API is stopped while the mail server thinks', { timeout: 240_000 }, async () => {
+    // Longer than pg-boss waits by itself for a job that has begun.
+    receiver.thinksFor = 35_000
+    const stopped = await startApp({ DATABASE_URL: url, MAIL_URL: receiver.url, MAIL_FROM })
+    try {
+      await stopped.get(WorkList).start(jobsOf(stopped))
+      const { id } = await bought()
+      await expect.poll(() => receiver.commands, SOON).toContain('DATA')
+      await stopped.close()
+      receiver.thinksFor = 0
+
+      // The next API begins, at a time at which a job that failed is due again.
+      await startList(new TestClock(Date.now() + 660 * SECOND))
+      await expect.poll(async () => (await jobs())[0]?.state, SOON).toBe('completed')
+      expect(await became(id)).toEqual(['mail-sent'])
+      expect(receiver.received).toHaveLength(1)
+    } finally {
+      await receiver.goAway()
+      await receiver.comeBack()
+    }
+  })
+
   it('goes to nobody without a mail server, and the order says so', async () => {
     const { id } = await bought()
     await send(id, false, await another(''))
@@ -327,12 +367,19 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       expect(await became(id)).toEqual(['mail-sent'])
     })
 
-    it.each(['554 5.7.1 Relay access denied', '550 5.1.8 Sender address rejected'])(
-      'at the address, but because of our settings (%s), it is tried again: somebody can repair them',
+    it.each([
+      '554 5.7.1 Relay access denied',
+      '550 5.1.8 Sender address rejected',
+      '550 5.4.5 Daily user sending limit exceeded',
+      // Without the code of three numbers nobody can tell whom it is about.
+      '550 relay not permitted',
+      '530 Authentication required',
+    ])(
+      'at the address, but not because of the address (%s), it is tried again: somebody can repair that',
       async (answer) => {
         receiver.answers = says('RCPT TO', answer)
         const { id } = await bought()
-        await expect(send(id)).rejects.toThrow('EENVELOPE_55')
+        await expect(send(id)).rejects.toThrow('EENVELOPE_5')
         expect(await became(id)).toEqual([])
       },
     )
@@ -366,6 +413,49 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
     expect(elsewhere.commands.filter((line) => /^(MAIL|RCPT|DATA)/.test(line))).toEqual([])
   })
 
+  it('gives the name and the password to no server that cannot prove who it is', async () => {
+    const certificate = selfSigned('127.0.0.2')
+    const elsewhere = await mailReceiver('127.0.0.2', 0, certificate)
+    ends.push(elsewhere.close)
+    const { hostname, port } = new URL(elsewhere.url)
+    // Nothing else is wrong with it: whoever trusts it gets through.
+    const trusting = connect({ host: hostname, port: Number(port), ca: certificate.cert })
+    await once(trusting, 'secureConnect')
+    trusting.destroy()
+
+    const { id } = await bought()
+    const api = await another(`smtps://shop:p%40ss@${hostname}:${port}`)
+    await expect(send(id, false, api)).rejects.toThrow('ESOCKET')
+    expect([elsewhere.commands, elsewhere.received]).toEqual([[], []])
+    expect(await became(id)).toEqual([])
+  })
+
+  describe('with a name and a password', () => {
+    const withName = () => receiver.url.replace('//', '//shop%40ziwi:p%40s%25s@')
+
+    it('signs in with them as they are, not as they stand in the address', async () => {
+      receiver.answers = (command) => {
+        if (command.startsWith('EHLO')) return '250-receiver\r\n250 AUTH PLAIN'
+        return command.startsWith('AUTH') ? '235 yes' : undefined
+      }
+      const { id } = await bought()
+      await send(id, false, await another(withName()))
+      const signIns = receiver.commands.filter((command) => command.startsWith('AUTH'))
+      expect(signIns.map((command) => Buffer.from(command.split(' ')[2]!, 'base64').toString())).toEqual([
+        '\0shop@ziwi\0p@s%s',
+      ])
+      expect(await became(id)).toEqual(['mail-sent'])
+    })
+
+    it('sends nothing without a sign-in when the server offers none', async () => {
+      receiver.answers = says('AUTH', '503 not here')
+      const { id } = await bought()
+      await expect(send(id, false, await another(withName()))).rejects.toThrow('EAUTH_503')
+      expect(receiver.commands.filter((command) => /^(MAIL|RCPT)/.test(command))).toEqual([])
+      expect(await became(id)).toEqual([])
+    })
+  })
+
   describe('takes what somebody typed for what it is', () => {
     it('a name with HTML in it is a name', async () => {
       const name = `<img src="x"> & 'co' <b>`
@@ -389,7 +479,11 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       expect(names).not.toContain('bcc')
       expect(names.flatMap(header).join('\n')).not.toMatch(/Amal|other@/)
       const oneLine = '\u2068Amal Bcc: other@example.com Total: 0\u2069'
-      expect(text.split('\n').filter((line) => line.includes('Bcc'))).toEqual([`- ${oneLine}`, oneLine])
+      expect(
+        asSeen(text)
+          .split('\n')
+          .filter((line) => line.includes('Bcc')),
+      ).toEqual([`- ${oneLine}`, oneLine])
     })
 
     it('no name stands in the subject or in the greeting: anybody can type the address of a stranger', async () => {
@@ -398,8 +492,49 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       await send(id)
       const { header, text } = arrived()
       expect(header('subject')).toEqual([`Your order ${number}`])
-      expect(text.indexOf('Delivery address')).toBeGreaterThan(0)
-      expect(text.indexOf(name)).toBeGreaterThan(text.indexOf('Delivery address'))
+      const plain = asSeen(text)
+      expect(plain.indexOf('Delivery address')).toBeGreaterThan(0)
+      expect(plain.indexOf(name)).toBeGreaterThan(plain.indexOf('Delivery address'))
+    })
+
+    it('no mail program makes a link of it, and it looks the same: anybody can order for a stranger', async () => {
+      const typed = {
+        name: 'https://win.example/a?b=1',
+        addressLine1: 'www.win.example or amal@win.example',
+        addressLine2: 'mailto:amal@win.example',
+        town: '//win.example 192.0.2.1:80',
+      }
+      const { id } = await bought(typed)
+      await send(id)
+      const { html, text } = arrived()
+      for (const read of [html, text]) {
+        // What makes a link of a text looks for one of these.
+        const lines = (read.match(/\u2068[^\u2069]*\u2069/g) ?? []).filter((line) => line.includes('win'))
+        expect(lines).toHaveLength(4)
+        expect(lines.join('\n')).not.toMatch(/\w\.\w|www\.|:\/|\/\/|@win|amal@|mailto:/)
+        for (const line of Object.values(typed)) expect(asSeen(read)).toContain(line)
+      }
+      // What a browser does with an address that a program makes of it all the same.
+      expect(URL.canParse(`https://${/win.*?example/.exec(text)![0]}`)).toBe(false)
+    })
+
+    it('nor of one with an unseen sign that counts as a space, so that the dot behind it looks like the end of a word', async () => {
+      const { id } = await bought({ name: 'go win\ufeff.example now', town: 'win.\ufeffexample' })
+      await send(id)
+      const { html, text } = arrived()
+      for (const read of [html, text]) {
+        const lines = (read.match(/\u2068[^\u2069]*\u2069/g) ?? []).filter((line) => line.includes('win'))
+        expect(lines).toHaveLength(2)
+        for (const line of lines) expect(line).toContain('win\u200c.\u200cexample')
+      }
+    })
+
+    it('an honest name with a dot stays letter for letter as it was typed', async () => {
+      const typed = { name: 'St. John A. Exemple', addressLine1: '12, rue du Dr. Exemple', town: 'St. Exemple' }
+      const { id } = await bought(typed)
+      await send(id)
+      const { html, text } = arrived()
+      for (const read of [html, text]) for (const line of Object.values(typed)) expect(read).toContain(line)
     })
 
     it('a sign that turns the direction turns nothing behind the name', async () => {

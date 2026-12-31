@@ -33,6 +33,12 @@ const TRIES_AGAIN = 5_000
 /** So long PostgreSQL may take for an answer, in milliseconds. One that hangs never says no, and the end would wait for it. */
 const PATIENCE = 5_000
 
+/**
+ * So long the end waits for a job that has begun, in milliseconds. Longer than an e-mail takes (`LONGEST` in `mail/mailer.ts`) with
+ * the save after it: torn away in between, it would go out twice. pg-boss by itself waits for 30 seconds.
+ */
+const ENDS = 2 * 60_000
+
 /** The work that nobody waits for. pg-boss keeps it in PostgreSQL, and no other file here knows that (docs/adr/0011). */
 export class WorkList<Name extends string = JobName> implements BeforeApplicationShutdown, OnApplicationShutdown {
   private readonly logger = new Logger(WorkList.name)
@@ -87,7 +93,7 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
   async beforeApplicationShutdown(): Promise<void> {
     this.end.abort()
     await this.beginning
-    await this.worker?.stop()
+    await this.worker?.stop({ timeout: ENDS })
   }
 
   /** The last requests are answered by now, and nobody writes a job any more. */
@@ -130,10 +136,13 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
 
   /** What pg-boss keeps of a job that failed is the code, and the log gets no more than that and the places. */
   private async carryOut(name: Name, work: Work, job: JobWithMetadata<Ids | null>): Promise<JobResult> {
-    const { id, data, retryCount, retryLimit } = job
+    const { id, data, retryCount, retryLimit, createdOn } = job
+    const { tries } = this.kinds[name]
+    // A list that is busy or off tries less often, and what is tried for a day is still given up after a day.
+    const isLate = tries && this.clock.now() - createdOn.getTime() >= (tries.times - 1) * tries.apart * 1_000
     this.sayGoesOn()
     try {
-      await work(data ?? {}, retryCount >= retryLimit)
+      await work(data ?? {}, isLate || retryCount >= retryLimit)
       return { id, status: 'completed' }
     } catch (error) {
       const { code, places } = withoutWords(error)

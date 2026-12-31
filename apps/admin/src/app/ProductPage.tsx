@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import type { AdminProduct, ProblemDetails } from '@ziwishop/api-client'
+import type { AdminProduct } from '@ziwishop/api-client'
 import { useState } from 'react'
 import { useTranslations } from 'use-intl'
-import { wrongFields } from '../lib/wrongFields'
+import { isUnknown } from '../lib/wrongFields'
 import { categoriesQuery } from './categoriesQuery'
 import { collectionsQuery } from './collectionsQuery'
 import { factsQuery } from './factsQuery'
@@ -163,7 +163,3 @@ export function NewProductPage() {
     </FormPage>
   )
 }
-
-/** The API has no product with the id in the address, or says that it is no id at all. */
-const isUnknown = (error: unknown) =>
-  (error as Partial<ProblemDetails> | null)?.status === 404 || wrongFields(error).length > 0
