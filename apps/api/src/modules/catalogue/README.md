@@ -9,8 +9,8 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 
 - `./catalogue.module.ts`: the module, for `imports`.
 - `./catalogue.service.ts`: `addProduct`, `show`, `addSizes` and `holdVariants` need the caller's transaction, `newProduct`,
-  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` make one. `shopList`, `newList`, `shopProduct`,
-  `shopAddresses`, `newTotal`, `newPages`, `variantWith`, `variantsFor`, `adminList`, `adminProduct` and `sizeList` read.
+  `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` make one. `newTotal`, `newPages`, `variantWith`, `variantsFor`,
+  `variantForStaff`, `adminList`, `adminProduct`, `sizeList`, `shopList`, `newList`, `shopProduct` and `shopAddresses` read.
 - `GET /api/admin/facts`: the fibres and the countries that staff choose from. They stand in the code, not in the database.
 - `./shop-categories.service.ts`: `menu`, the first two levels of the tree. `./shop-category.ts` has the form of an entry.
 - `./low-stock.service.ts`: `list` gives one page of what is low. `./shop-picture.ts` has the form of a picture in the shop.
@@ -107,8 +107,8 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 - **The shop gets the pictures of the colour that is asked for,** in the order of staff, each with the size it was sent in,
   the start of its address (`/api/shop/pictures/<id>`, then `/400.webp` and so on) and a text: `shop-picture.ts`. Where staff
   wrote no text in this language, it says the names of the product and the colour in it: "Merino crew-neck – Navy". A text in
-  another language never stands in for it, because those names are nearly always there. A list brings only the first picture
-  of the first colour that the country sells. It comes with the products, without a question of its own.
+  another language never stands in for it, because those names are nearly always there. A list brings of the first colour
+  that the country sells one picture and the sizes, each with a price if it is not the card's. No card costs a question.
 - **Only `picture-store.ts` touches the folder of the pictures.** Each has a folder in it, named by its id, with its four
   files and the one that was sent, which no address gives away. No file is written twice: a changed picture is a new one.
 - First the files, then the row. Taking away goes the other way round. So no row is ever without its files. When the program

@@ -6,8 +6,8 @@ somebody buys, [what the database keeps](data-model.md) names the tables, and [h
 what a transaction is.
 
 **Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. The checkout of a bag
-promises pieces, its order takes them over, and a job frees those that somebody left, as part 7 says. Nobody cancels an order
-yet: that is **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** follow.
+promises pieces, its order takes them over, a cancelled one gives them back, and a job frees those that somebody left, as part
+7 says. All of it is **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** follow.
 
 ## 1. The stock of a variant at a place
 
@@ -196,5 +196,5 @@ Each night another job deletes the bags that nobody changed for 30 days. It take
 
 It is refused with the code `promised`, also in a file. When the number is not the one that was seen, the code is `changed`,
 as before. Five lie there, four are promised, and somebody finds three: one buyer will get nothing, and a person has to
-choose who. With step 3 the admin leads to the orders that hold this variant: staff call a buyer, cancel that order, and
+choose who. The API lists the orders that hold this variant (`?variant=`): staff call a buyer, cancel that order, and
 count again. When a checkout holds the piece, a quarter of an hour settles it.

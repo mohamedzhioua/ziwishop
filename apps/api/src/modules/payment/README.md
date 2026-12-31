@@ -8,6 +8,7 @@ Owns the ways to pay and what is to be paid for each order, and begins every pur
 
 - `./payment.module.ts`: the module, for `imports`.
 - `POST /api/shop/orders`: buys the bag of this browser in one country. The same key again gives the same order.
+- `POST /api/admin/orders/money-received` and `…/money-taken-back`: for 1 to 100 orders, as the other acts of staff.
 
 ## Rules for this part
 
@@ -25,17 +26,21 @@ Owns the ways to pay and what is to be paid for each order, and begins every pur
   stay. An e-mail address has one `@`, and no space, comma or semicolon: so it is never a list. Whether a place or a mailbox
   exists, nobody checks.
 - **An order and its payment are one transaction,** and this module opens it.
-- A payment waits for its money. Nobody says yet that it came: that is slice 14 of plan 03.
+- **A payment waits for its money, and staff say that it came.** `order` takes the order and says whether that can be, then
+  this module writes the payment, in one transaction: the two never say different things. A mistake is taken back in the
+  same way, and both lines stay in the history. It moves no delivery (need R6).
+- Every way to pay is cash today, so staff can always take money back. With the second way (plan 04) `order-state.ts` has to
+  hear which orders are paid otherwise.
 - The answer says `no-store`, a refusal too. The key, the cookie and all that was typed stand in no log.
 - A purchase needs no check against a form of another page: the whole API refuses what a form can send.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run order.test purchase.test R3 R5`
+`pnpm --filter @ziwishop/api exec vitest run order purchase.test R3 R5 D6-R6 B9`
 
 ## What can fail
 
 - **`unknown` at `/wayToPay`**: one cannot pay so in this country.
 - **`/problems/wrong-value` (400)**: a value is missing, too long or not well formed. Each is named at its field, such as
   `/phone`.
-- Everything else that a purchase is refused with comes from [order](../order/README.md).
+- Everything else that a purchase or an act of staff is refused with comes from [order](../order/README.md).

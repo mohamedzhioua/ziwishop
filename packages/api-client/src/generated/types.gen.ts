@@ -177,6 +177,25 @@ export type PricedColour = {
   samePrice: boolean
 }
 
+export type CardSize = {
+  /**
+   * The name of the size in the language asked for.
+   */
+  size: string
+  /**
+   * The code that goes into a bag.
+   */
+  code: string
+  /**
+   * Null: it costs the lowest price of its colour, which the card shows.
+   */
+  price: Money | null
+  /**
+   * True: no piece is free, so nobody can buy it now.
+   */
+  soldOut: boolean
+}
+
 export type ShopListedProduct = {
   name: string
   /**
@@ -188,6 +207,10 @@ export type ShopListedProduct = {
    */
   picture: ShopPicture
   colours: Array<PricedColour>
+  /**
+   * Those of the first colour above, the one in the picture, from the smallest to the largest.
+   */
+  sizes: Array<CardSize>
 }
 
 export type ShopProductList = {
@@ -1059,6 +1082,31 @@ export type ShopFrame = {
   inMainLanguage: Array<string>
 }
 
+/**
+ * What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again.
+ */
+export type WhyNot =
+  'unknown' | 'is-cancelled' | 'is-confirmed' | 'needs-no-call' | 'is-paid' | 'is-not-paid' | 'being-saved'
+
+export type OrderRefused = {
+  id: string
+  /**
+   * What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again.
+   */
+  why: WhyNot
+}
+
+export type OrdersActedOn = {
+  /**
+   * The orders to which it was done.
+   */
+  done: Array<string>
+  /**
+   * The others. Nothing of them was changed.
+   */
+  refused: Array<OrderRefused>
+}
+
 export type OrderLine = {
   name: string
   colour: string
@@ -1177,6 +1225,210 @@ export type StockHistory = {
    * The newest first.
    */
   lines: Array<StockHistoryLine>
+}
+
+export type OrderCounts = {
+  all: number
+  'to-confirm': number
+  'to-send': number
+  cancelled: number
+}
+
+export type AskedVariant = {
+  name: string
+  colour: string
+  size: string
+  code: string
+}
+
+/**
+ * The tabs on which it stands, beside `all`. `to-confirm`: it needs a call and had none. `to-send`: it is confirmed or paid, and not sent. One that is paid and had no call yet stands on both. One that is cancelled on neither.
+ */
+export type OrderTab = 'all' | 'to-confirm' | 'to-send' | 'cancelled'
+
+export type PaymentState = 'waiting' | 'paid'
+
+/**
+ * It never moves with the payment.
+ */
+export type DeliveryState = 'not-sent'
+
+/**
+ * What staff can do with it now. Every other act would be refused.
+ */
+export type OrderAct = 'confirm' | 'cancel' | 'money-received' | 'money-taken-back'
+
+export type ListedOrder = {
+  id: string
+  /**
+   * The number for people.
+   */
+  number: string
+  orderedAt: string
+  /**
+   * Where it was bought, and where the parcel goes.
+   */
+  country: 'tn' | 'fr' | 'gb'
+  /**
+   * The tabs on which it stands, beside `all`. `to-confirm`: it needs a call and had none. `to-send`: it is confirmed or paid, and not sent. One that is paid and had no call yet stands on both. One that is cancelled on neither.
+   */
+  tabs: Array<OrderTab>
+  /**
+   * For how many whole minutes it has waited for its call. Null: it is not to be confirmed.
+   */
+  waits: number | null
+  paymentState: PaymentState
+  /**
+   * It never moves with the payment.
+   */
+  deliveryState: DeliveryState
+  /**
+   * What staff can do with it now. Every other act would be refused.
+   */
+  acts: Array<OrderAct>
+  /**
+   * Who bought. Null: an order without an address. Everything else of it is on the page of the order.
+   */
+  name: string | null
+  /**
+   * All pieces of all its lines.
+   */
+  pieces: number
+  /**
+   * How many of these are of the variant that was asked for. Null: none was.
+   */
+  piecesOfVariant: number | null
+  /**
+   * What all of it costs, with its delivery.
+   */
+  total: Money
+}
+
+export type AdminOrderList = {
+  page: number
+  /**
+   * The most orders on a page.
+   */
+  size: number
+  /**
+   * The orders on all pages of this tab together.
+   */
+  total: number
+  /**
+   * How many orders each tab has, of those that were asked for.
+   */
+  counts: OrderCounts
+  /**
+   * The variant that was asked for with `variant`, also when no order holds a piece of it. With the names of today, in the main language. Null: none was asked for, or none has this id.
+   */
+  variant: AskedVariant | null
+  /**
+   * On `to-confirm` the one that waits longest comes first, on every other tab the newest.
+   */
+  orders: Array<ListedOrder>
+}
+
+export type CancelReason = 'not-confirmed' | 'buyer-asked' | 'no-piece' | 'other'
+
+export type OrderCosts = {
+  /**
+   * What the pieces cost together.
+   */
+  pieces: Money
+  delivery: Money
+  /**
+   * Both together. That is what the buyer pays.
+   */
+  total: Money
+}
+
+export type OrderReturnRule = {
+  /**
+   * So many days the buyer has to send something back.
+   */
+  days: number
+  fee: Money
+}
+
+export type OrderContact = {
+  email: string
+  name: string
+  phone: string | null
+  addressLine1: string
+  addressLine2: string | null
+  postcode: string | null
+  town: string
+}
+
+export type OrderEvent = 'ordered' | 'confirmed' | 'paid' | 'not-paid' | 'cancelled' | 'mail-sent' | 'mail-given-up'
+
+export type OrderHistoryLine = {
+  moment: string
+  event: OrderEvent
+}
+
+export type AdminOrder = {
+  id: string
+  /**
+   * The number for people.
+   */
+  number: string
+  orderedAt: string
+  /**
+   * Where it was bought, and where the parcel goes.
+   */
+  country: 'tn' | 'fr' | 'gb'
+  /**
+   * The tabs on which it stands, beside `all`. `to-confirm`: it needs a call and had none. `to-send`: it is confirmed or paid, and not sent. One that is paid and had no call yet stands on both. One that is cancelled on neither.
+   */
+  tabs: Array<OrderTab>
+  /**
+   * For how many whole minutes it has waited for its call. Null: it is not to be confirmed.
+   */
+  waits: number | null
+  paymentState: PaymentState
+  /**
+   * It never moves with the payment.
+   */
+  deliveryState: DeliveryState
+  /**
+   * What staff can do with it now. Every other act would be refused.
+   */
+  acts: Array<OrderAct>
+  /**
+   * The language in which the buyer read the shop.
+   */
+  language: Language
+  /**
+   * Null: nobody has confirmed it by phone.
+   */
+  confirmedAt: string | null
+  /**
+   * Null: it is not cancelled.
+   */
+  cancelledAt: string | null
+  cancelReason: CancelReason | null
+  /**
+   * With the names of that moment, in the main language.
+   */
+  lines: Array<OrderLine>
+  costs: OrderCosts
+  /**
+   * What the buyer was told about a return. Null: nothing, because nobody had said yet what holds there.
+   */
+  returnRule: OrderReturnRule | null
+  /**
+   * Who bought, and where the parcel goes. Null: it was bought before addresses were kept, or it was erased.
+   */
+  address: OrderContact | null
+  /**
+   * The newest first.
+   */
+  history: Array<OrderHistoryLine>
+  /**
+   * The one of these that comes next. Null: nothing is waited for.
+   */
+  next: OrderAct | null
 }
 
 export type LastOrder = {
@@ -2528,6 +2780,60 @@ export type ShopFrameOneResponses = {
 
 export type ShopFrameOneResponse = ShopFrameOneResponses[keyof ShopFrameOneResponses]
 
+export type AdminPaymentsReceivedData = {
+  body: {
+    orders: Array<string>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/orders/money-received'
+}
+
+export type AdminPaymentsReceivedErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminPaymentsReceivedError = AdminPaymentsReceivedErrors[keyof AdminPaymentsReceivedErrors]
+
+export type AdminPaymentsReceivedResponses = {
+  /**
+   * The money came, in cash. It moves no delivery. Each order for itself: `refused` names those it was not done to.
+   */
+  200: OrdersActedOn
+}
+
+export type AdminPaymentsReceivedResponse = AdminPaymentsReceivedResponses[keyof AdminPaymentsReceivedResponses]
+
+export type AdminPaymentsTakenBackData = {
+  body: {
+    orders: Array<string>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/orders/money-taken-back'
+}
+
+export type AdminPaymentsTakenBackErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminPaymentsTakenBackError = AdminPaymentsTakenBackErrors[keyof AdminPaymentsTakenBackErrors]
+
+export type AdminPaymentsTakenBackResponses = {
+  /**
+   * That the money came was a mistake. Both lines stay in the history. Each order for itself: `refused` names those it was not done to.
+   */
+  200: OrdersActedOn
+}
+
+export type AdminPaymentsTakenBackResponse = AdminPaymentsTakenBackResponses[keyof AdminPaymentsTakenBackResponses]
+
 export type ShopOrdersBuyData = {
   body: {
     key: string
@@ -2740,6 +3046,119 @@ export type AdminStockHistoryResponses = {
 }
 
 export type AdminStockHistoryResponse = AdminStockHistoryResponses[keyof AdminStockHistoryResponses]
+
+export type AdminOrdersListData = {
+  body?: never
+  path?: never
+  query?: {
+    tab?: 'all' | 'to-confirm' | 'to-send' | 'cancelled'
+    page?: number
+    size?: number
+    variant?: string
+    number?: string
+  }
+  url: '/api/admin/orders'
+}
+
+export type AdminOrdersListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminOrdersListError = AdminOrdersListErrors[keyof AdminOrdersListErrors]
+
+export type AdminOrdersListResponses = {
+  /**
+   * One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. The counts are those of what is left.
+   */
+  200: AdminOrderList
+}
+
+export type AdminOrdersListResponse = AdminOrdersListResponses[keyof AdminOrdersListResponses]
+
+export type AdminOrdersOneData = {
+  body?: never
+  path: {
+    id: string
+  }
+  query?: never
+  url: '/api/admin/orders/{id}'
+}
+
+export type AdminOrdersOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminOrdersOneError = AdminOrdersOneErrors[keyof AdminOrdersOneErrors]
+
+export type AdminOrdersOneResponses = {
+  /**
+   * One order, from its own copy alone, and what staff can do with it now.
+   */
+  200: AdminOrder
+}
+
+export type AdminOrdersOneResponse = AdminOrdersOneResponses[keyof AdminOrdersOneResponses]
+
+export type AdminOrdersConfirmData = {
+  body: {
+    orders: Array<string>
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/orders/confirm'
+}
+
+export type AdminOrdersConfirmErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminOrdersConfirmError = AdminOrdersConfirmErrors[keyof AdminOrdersConfirmErrors]
+
+export type AdminOrdersConfirmResponses = {
+  /**
+   * Somebody called, and the buyer wants the order. Each order for itself: `refused` names those it was not done to.
+   */
+  200: OrdersActedOn
+}
+
+export type AdminOrdersConfirmResponse = AdminOrdersConfirmResponses[keyof AdminOrdersConfirmResponses]
+
+export type AdminOrdersCancelData = {
+  body: {
+    orders: Array<string>
+    reason: 'not-confirmed' | 'buyer-asked' | 'no-piece' | 'other'
+  }
+  path?: never
+  query?: never
+  url: '/api/admin/orders/cancel'
+}
+
+export type AdminOrdersCancelErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminOrdersCancelError = AdminOrdersCancelErrors[keyof AdminOrdersCancelErrors]
+
+export type AdminOrdersCancelResponses = {
+  /**
+   * The order is not sent any more, and its pieces are free again. It keeps its number, its states and this reason. Each order for itself: `refused` names those it was not done to.
+   */
+  200: OrdersActedOn
+}
+
+export type AdminOrdersCancelResponse = AdminOrdersCancelResponses[keyof AdminOrdersCancelResponses]
 
 export type ShopLastOrderOneData = {
   body?: never

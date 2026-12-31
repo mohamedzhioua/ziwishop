@@ -3,7 +3,10 @@ import { COUNTRIES, type WayToPay } from '../../countries.js'
 import { Database } from '../../database/database.js'
 import { Refusal } from '../../problem-details.js'
 import type { Order } from '../order/answers.js'
+import { oneByOne } from '../order/one-by-one.js'
 import { OrderService, type Purchase } from '../order/order.service.js'
+import type { OrdersActedOn } from '../order/staff-answers.js'
+import { StaffOrdersService } from '../order/staff-orders.service.js'
 import { PaymentRepository } from './payment.repository.js'
 
 /** Whether somebody has to confirm an order by phone, by the way it is paid. All that the module `order` hears of that way. */
@@ -15,6 +18,7 @@ export class PaymentService {
     private readonly database: Database,
     private readonly payments: PaymentRepository,
     private readonly orders: OrderService,
+    private readonly staffOrders: StaffOrdersService,
   ) {}
 
   /** Buys a bag: its order and its payment, or neither. The same key a second time gets the order of the first. */
@@ -26,6 +30,24 @@ export class PaymentService {
       const { id, isNew, order } = await this.orders.place(purchase, NEEDS_CALL[wayToPay], moment, tx)
       if (isNew) await this.payments.add({ orderId: id, way: wayToPay, ...order.total }, tx)
       return order
+    })
+  }
+
+  /** The money of each of these orders came. The order and its payment say so together, or neither does. */
+  async received(ids: string[], moment: Date): Promise<OrdersActedOn> {
+    return await oneByOne(this.database, ids, async (id, tx) => {
+      const why = await this.staffOrders.moneyReceived(id, moment, tx)
+      if (why === null) await this.payments.setState(id, 'paid', tx)
+      return why
+    })
+  }
+
+  /** That it came was a mistake: each of these waits for its money again. */
+  async takenBack(ids: string[], moment: Date): Promise<OrdersActedOn> {
+    return await oneByOne(this.database, ids, async (id, tx) => {
+      const why = await this.staffOrders.moneyTakenBack(id, moment, tx)
+      if (why === null) await this.payments.setState(id, 'waiting', tx)
+      return why
     })
   }
 }

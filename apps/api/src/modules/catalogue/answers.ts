@@ -149,6 +149,25 @@ export class ShopProduct {
   inMainLanguage!: string[]
 }
 
+/** A size as a card offers it: what a bag needs, and no more. */
+export class CardSize {
+  @ApiProperty({ type: String, example: 'M', description: 'The name of the size in the language asked for.' })
+  size!: string
+
+  @ApiProperty({ type: String, example: 'CREW-NAVY-M', description: 'The code that goes into a bag.' })
+  code!: string
+
+  @ApiProperty({
+    type: Money,
+    nullable: true,
+    description: 'Null: it costs the lowest price of its colour, which the card shows.',
+  })
+  price!: Money | null
+
+  @ApiProperty({ type: Boolean, description: 'True: no piece is free, so nobody can buy it now.' })
+  soldOut!: boolean
+}
+
 export class ShopListedProduct {
   @ApiProperty({ type: String, example: 'Merino crew-neck' })
   name!: string
@@ -167,6 +186,12 @@ export class ShopListedProduct {
 
   @ApiProperty({ type: [PricedColour] })
   colours!: PricedColour[]
+
+  @ApiProperty({
+    type: [CardSize],
+    description: 'Those of the first colour above, the one in the picture, from the smallest to the largest.',
+  })
+  sizes!: CardSize[]
 }
 
 export class ShopProductList extends List {

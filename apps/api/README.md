@@ -11,8 +11,9 @@ pictures of each and who wears it there, its sizes with a code and a price in ea
 tree of the categories, the collections, the size guides and the bar themselves, the list of sizes that all products share,
 and the pieces of each size with their history and its low level. It lists what is low. It gives all products as a file for
 a spreadsheet, and takes the changed file back. It keeps the bag of each buyer in each country, holds its pieces while its
-checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. The shop shows the
-bag. No page has a checkout yet, and there is no sign-in.
+checkout is open, and makes an order of it, with who buys and where to, to be paid in cash in Tunisia. It lists the orders
+for staff, who confirm them, cancel them and say that the money came. The shop shows the bag. No page has a checkout or an
+order yet, and there is no sign-in.
 
 | Path                                    | Job                                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |

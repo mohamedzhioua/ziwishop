@@ -70,6 +70,7 @@ describe('a category in the shop', { tags: ['database'] }, () => {
       height: 1000,
       text,
     })
+    const size = (code: string) => ({ size: 'M', code, price: null, soldOut: true })
     const card = (address: string) => ({
       address,
       name: 'Navy',
@@ -93,8 +94,15 @@ describe('a category in the shop', { tags: ['database'] }, () => {
           label: 'sold-out',
           picture: picture('Wool dress – Navy'),
           colours: [card('wool-dress-navy')],
+          sizes: [size('WOOLDRESS-NAVY-M')],
         },
-        { name: 'Tunic', label: 'sold-out', picture: picture('Tunic – Navy'), colours: [card('tunic-navy')] },
+        {
+          name: 'Tunic',
+          label: 'sold-out',
+          picture: picture('Tunic – Navy'),
+          colours: [card('tunic-navy')],
+          sizes: [size('TUNIC-NAVY-M')],
+        },
       ],
       mainLanguage: 'en',
       inMainLanguage: [
