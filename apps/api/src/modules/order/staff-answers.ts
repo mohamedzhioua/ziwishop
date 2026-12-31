@@ -1,5 +1,6 @@
 import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger'
 import { COUNTRIES, type Country } from '../../countries.js'
+import { LANGUAGES, type Language } from '../../languages.js'
 import { Money } from '../pricing/money.js'
 import { OrderLine } from './answers.js'
 
@@ -76,6 +77,14 @@ class OrderInAdmin {
 
   @ApiProperty({ enum: DELIVERY_STATES, enumName: 'DeliveryState', description: 'It never moves with the payment.' })
   deliveryState!: DeliveryState
+
+  @ApiProperty({
+    enum: ORDER_ACTS,
+    enumName: 'OrderAct',
+    isArray: true,
+    description: 'What staff can do with it now. Every other act would be refused.',
+  })
+  acts!: OrderAct[]
 }
 
 export class ListedOrder extends OrderInAdmin {
@@ -89,8 +98,31 @@ export class ListedOrder extends OrderInAdmin {
   @ApiProperty({ type: 'integer', example: 3, description: 'All pieces of all its lines.' })
   pieces!: number
 
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 2,
+    description: 'How many of these are of the variant that was asked for. Null: none was.',
+  })
+  piecesOfVariant!: number | null
+
   @ApiProperty({ type: Money, description: 'What all of it costs, with its delivery.' })
   total!: Money
+}
+
+/** The variant whose orders are listed, called as in the lines of an order. */
+export class AskedVariant {
+  @ApiProperty({ type: String, example: 'Merino crew-neck' })
+  name!: string
+
+  @ApiProperty({ type: String, example: 'Navy' })
+  colour!: string
+
+  @ApiProperty({ type: String, example: 'M' })
+  size!: string
+
+  @ApiProperty({ type: String, example: 'CREW-NAVY-M' })
+  code!: string
 }
 
 export class OrderCounts implements Record<OrderTab, number> {
@@ -119,6 +151,15 @@ export class AdminOrderList {
 
   @ApiProperty({ type: OrderCounts, description: 'How many orders each tab has, of those that were asked for.' })
   counts!: OrderCounts
+
+  @ApiProperty({
+    type: AskedVariant,
+    nullable: true,
+    description:
+      'The variant that was asked for with `variant`, also when no order holds a piece of it. With the names of today, in the ' +
+      'main language. Null: none was asked for, or none has this id.',
+  })
+  variant!: AskedVariant | null
 
   @ApiProperty({
     type: [ListedOrder],
@@ -178,6 +219,9 @@ export class OrderHistoryLine {
 }
 
 export class AdminOrder extends OrderInAdmin {
+  @ApiProperty({ enum: LANGUAGES, enumName: 'Language', description: 'The language in which the buyer read the shop.' })
+  language!: Language
+
   @ApiProperty({ ...moment, nullable: true, description: 'Null: nobody has confirmed it by phone.' })
   confirmedAt!: Date | null
 
@@ -214,14 +258,6 @@ export class AdminOrder extends OrderInAdmin {
   @ApiProperty({
     enum: ORDER_ACTS,
     enumName: 'OrderAct',
-    isArray: true,
-    description: 'What staff can do with it now. Every other act would be refused.',
-  })
-  acts!: OrderAct[]
-
-  @ApiProperty({
-    enum: ORDER_ACTS,
-    enumName: 'OrderAct',
     nullable: true,
     description: 'The one of these that comes next. Null: nothing is waited for.',
   })
@@ -237,7 +273,8 @@ export class OrderRefused {
     enumName: 'WhyNot',
     description:
       'What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being ' +
-      'changed elsewhere, for longer than this waits. That one can be sent again.',
+      'changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be ' +
+      'sent again.',
   })
   why!: WhyNot
 }

@@ -1083,7 +1083,7 @@ export type ShopFrame = {
 }
 
 /**
- * What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits. That one can be sent again.
+ * What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again.
  */
 export type WhyNot =
   'unknown' | 'is-cancelled' | 'is-confirmed' | 'needs-no-call' | 'is-paid' | 'is-not-paid' | 'being-saved'
@@ -1091,7 +1091,7 @@ export type WhyNot =
 export type OrderRefused = {
   id: string
   /**
-   * What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits. That one can be sent again.
+   * What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again.
    */
   why: WhyNot
 }
@@ -1234,6 +1234,13 @@ export type OrderCounts = {
   cancelled: number
 }
 
+export type AskedVariant = {
+  name: string
+  colour: string
+  size: string
+  code: string
+}
+
 /**
  * The tabs on which it stands, beside `all`. `to-confirm`: it needs a call and had none. `to-send`: it is confirmed or paid, and not sent. One that is paid and had no call yet stands on both. One that is cancelled on neither.
  */
@@ -1245,6 +1252,11 @@ export type PaymentState = 'waiting' | 'paid'
  * It never moves with the payment.
  */
 export type DeliveryState = 'not-sent'
+
+/**
+ * What staff can do with it now. Every other act would be refused.
+ */
+export type OrderAct = 'confirm' | 'cancel' | 'money-received' | 'money-taken-back'
 
 export type ListedOrder = {
   id: string
@@ -1271,6 +1283,10 @@ export type ListedOrder = {
    */
   deliveryState: DeliveryState
   /**
+   * What staff can do with it now. Every other act would be refused.
+   */
+  acts: Array<OrderAct>
+  /**
    * Who bought. Null: an order without an address. Everything else of it is on the page of the order.
    */
   name: string | null
@@ -1278,6 +1294,10 @@ export type ListedOrder = {
    * All pieces of all its lines.
    */
   pieces: number
+  /**
+   * How many of these are of the variant that was asked for. Null: none was.
+   */
+  piecesOfVariant: number | null
   /**
    * What all of it costs, with its delivery.
    */
@@ -1298,6 +1318,10 @@ export type AdminOrderList = {
    * How many orders each tab has, of those that were asked for.
    */
   counts: OrderCounts
+  /**
+   * The variant that was asked for with `variant`, also when no order holds a piece of it. With the names of today, in the main language. Null: none was asked for, or none has this id.
+   */
+  variant: AskedVariant | null
   /**
    * On `to-confirm` the one that waits longest comes first, on every other tab the newest.
    */
@@ -1343,11 +1367,6 @@ export type OrderHistoryLine = {
   event: OrderEvent
 }
 
-/**
- * What staff can do with it now. Every other act would be refused.
- */
-export type OrderAct = 'confirm' | 'cancel' | 'money-received' | 'money-taken-back'
-
 export type AdminOrder = {
   id: string
   /**
@@ -1372,6 +1391,14 @@ export type AdminOrder = {
    * It never moves with the payment.
    */
   deliveryState: DeliveryState
+  /**
+   * What staff can do with it now. Every other act would be refused.
+   */
+  acts: Array<OrderAct>
+  /**
+   * The language in which the buyer read the shop.
+   */
+  language: Language
   /**
    * Null: nobody has confirmed it by phone.
    */
@@ -1398,10 +1425,6 @@ export type AdminOrder = {
    * The newest first.
    */
   history: Array<OrderHistoryLine>
-  /**
-   * What staff can do with it now. Every other act would be refused.
-   */
-  acts: Array<OrderAct>
   /**
    * The one of these that comes next. Null: nothing is waited for.
    */
@@ -3048,7 +3071,7 @@ export type AdminOrdersListError = AdminOrdersListErrors[keyof AdminOrdersListEr
 
 export type AdminOrdersListResponses = {
   /**
-   * One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. The counts are those of what is left.
+   * One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. The counts are those of what is left.
    */
   200: AdminOrderList
 }

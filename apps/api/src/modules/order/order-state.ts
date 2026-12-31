@@ -33,13 +33,12 @@ export function tabsOf({ needsCall, paymentState, confirmedAt, cancelledAt }: Or
   return tabs
 }
 
-/** What staff can do with an order now, and which of it comes next. */
-export function actsOf(order: OrderState): { acts: OrderAct[]; next: OrderAct | null } {
-  const acts = ORDER_ACTS.filter((act) => whyNot(act, order) === null)
-  // To cancel, or to take money back, is never what an order waits for.
-  const next = (['confirm', 'money-received'] as const).find((act) => acts.includes(act))
-  return { acts, next: next ?? null }
-}
+/** What staff can do with an order now. */
+export const actsOf = (order: OrderState): OrderAct[] => ORDER_ACTS.filter((act) => whyNot(act, order) === null)
+
+/** Which of these acts comes next. To cancel, or to take money back, is never what an order waits for. */
+export const nextOf = (acts: OrderAct[]): OrderAct | null =>
+  (['confirm', 'money-received'] as const).find((act) => acts.includes(act)) ?? null
 
 /** For how many whole minutes an order has waited for its call at `moment`. Null: it is not to be confirmed. */
 export const waitsOf = (order: OrderState & { orderedAt: Date }, moment: Date): number | null =>

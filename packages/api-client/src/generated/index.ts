@@ -271,6 +271,7 @@ export type {
   AdminStockSetLowLevelsResponses,
   AdminVariant,
   AllCountrySettings,
+  AskedVariant,
   Bag,
   BagLine,
   BagProblem,

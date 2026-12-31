@@ -3,7 +3,7 @@ import { ConsoleLogger } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
-import { ORDER_ACTS, type OrderAct } from '../src/modules/order/staff-answers.js'
+import { ORDER_ACTS, ORDER_TABS, type OrderAct } from '../src/modules/order/staff-answers.js'
 import { StockService } from '../src/modules/stock/stock.service.js'
 import { plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
@@ -99,12 +99,20 @@ describe('what staff do with an order', { tags: ['database'] }, () => {
   ]
 
   it.each(STATES)(
-    '%s: its page offers exactly what can be done, and what is refused changes nothing',
+    '%s: it stands on its tabs, its page offers exactly what can be done, and what is refused changes nothing',
     async (_, change, tabs, next, whyNot) => {
       const possible = ORDER_ACTS.filter((act) => whyNot[act] === null)
       const id = await newOrder()
       await make(id, change)
-      expect(await staff(app).one(id)).toMatchObject({ tabs, next, acts: possible })
+      const { number, ...order } = await staff(app).one(id)
+      expect(order).toMatchObject({ tabs, next, acts: possible })
+      // The database, which cuts the list, puts it on the same tabs.
+      for (const tab of ORDER_TABS) {
+        const { counts, orders } = await staff(app).list(`?tab=${tab}&number=${number}`)
+        const isOnIt = tab === 'all' || tabs.includes(tab)
+        expect(counts[tab], tab).toBe(isOnIt ? 1 : 0)
+        expect(orders, tab).toMatchObject(isOnIt ? [{ id, tabs, acts: possible }] : [])
+      }
       const before = await kept(pool, id)
       for (const act of ORDER_ACTS.filter((act) => whyNot[act] !== null)) {
         expect(await staff(app).does(act, id), act).toEqual(refused(id, whyNot[act]!))
@@ -273,6 +281,30 @@ describe('what staff do with an order', { tags: ['database'] }, () => {
       }
       expect(await staff(app).does('confirm', held)).toEqual(done(held))
     })
+
+    it('all of them wait four seconds at most. One whose turn did not come by then is named too, and can be sent again', async () => {
+      const held: string[] = []
+      for (let at = 0; at < 5; at += 1) held.push(await newOrder())
+      coat = `COAT${coats}LAST-NAVY-M`
+      await fillIn(app, plainProduct(`Coat ${coats} last`), 5)
+      const last = await newOrder()
+      const other = await pool.connect()
+      try {
+        await other.query('BEGIN')
+        await other.query(`SELECT 1 FROM "order" WHERE id IN (${held.map((id) => `'${id}'`).join()}) FOR UPDATE`)
+        const from = performance.now()
+        expect(await staff(app).does('confirm', ...held, last)).toEqual({
+          done: [],
+          refused: [...held, last].map((id) => ({ id, why: 'being-saved' })),
+        })
+        expect(performance.now() - from).toBeLessThan(5000)
+        expect((await kept(pool, last)).history).toEqual(['ordered'])
+        // The others are still held.
+        expect(await staff(app).does('confirm', last)).toEqual(done(last))
+      } finally {
+        other.release(true)
+      }
+    }, 20_000)
 
     it('they are 1 to 100 real ids', async () => {
       const ids = (number: number) => Array.from({ length: number }, () => randomUUID())

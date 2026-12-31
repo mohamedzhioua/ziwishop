@@ -10,5 +10,8 @@ export function newNumber(): string {
   return inTwoHalves(Array.from({ length: 8 }, () => SIGNS[randomInt(SIGNS.length)]!).join(''))
 }
 
-/** A number as somebody types it, such as `k7mp 3xq9`, in the form in which it is kept. What is no number becomes one that no order has. */
-export const cleanNumber = (typed: string) => inTwoHalves(typed.toUpperCase().replaceAll(/[\s\p{Pd}]/gu, ''))
+/**
+ * A number as somebody types it, such as `k7mp 3xq9`, in the form in which it is kept. One that is copied from an Arabic text
+ * brings signs that nobody sees (`\p{Cf}`). What is no number becomes one that no order has.
+ */
+export const cleanNumber = (typed: string) => inTwoHalves(typed.toUpperCase().replaceAll(/[\s\p{Pd}\p{Cf}]/gu, ''))

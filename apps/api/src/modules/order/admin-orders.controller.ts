@@ -9,7 +9,8 @@ import { StaffOrdersService } from './staff-orders.service.js'
 const list = z.object({
   tab: z.enum(ORDER_TABS, missingOr('unknown')).default('all'),
   ...page,
-  variant: z.uuid(missingOr('not-valid')).optional(),
+  // The rows compare it with what PostgreSQL answers, and that has small letters.
+  variant: z.uuid(missingOr('not-valid')).toLowerCase().optional(),
   number: text(100).optional(),
 })
 const oneOrder = z.object({ id: z.uuid() })
@@ -26,7 +27,7 @@ export class AdminOrdersController {
     type: AdminOrderList,
     description:
       'One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with ' +
-      '`promised` leads to them. `number` leaves the one with this number, however it is typed: capitals, spaces and the ' +
+      '`promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the ' +
       'small line do not count. The counts are those of what is left.',
   })
   list(@Query({ schema: list }) asked: z.infer<typeof list>): Promise<AdminOrderList> {

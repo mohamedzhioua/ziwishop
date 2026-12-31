@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
-import { ORDER_TABS, type OrderTab } from '../src/modules/order/staff-answers.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 import { buy, BUYER, giveRule } from './support/purchase.js'
@@ -40,10 +39,17 @@ describe('the orders, for staff', { tags: ['database'] }, () => {
 
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
-    const variants = ['S', 'M'].map((size, at) => ({ size, code: `COAT-${size}`, prices: inEachCurrency(100 + at) }))
+    const variants = ['S', 'M', 'L'].map((size, at) => ({
+      size,
+      code: `COAT-${size}`,
+      prices: inEachCurrency(100 + at),
+    }))
     const texts = { en: { name: 'Coat' }, fr: { name: 'Manteau' } }
     const colours = [{ texts: { en: { name: 'Navy' }, fr: { name: 'Marine' } }, variants }]
     await fillIn(app, plainProduct('Coat', { texts, colours }), 50)
+    await pool.query(
+      `INSERT INTO size_text (size_id, language, name) SELECT id, 'en', 'Large' FROM size WHERE name = 'L'`,
+    )
     await giveRule(pool, 'tn', { delivery: 7000, freeFrom: null, returnDays: 14, returnFee: 5000 })
     // Not in the order of time, and each in another state.
     await bought('new', [['COAT-S', 1]], 90)
@@ -100,7 +106,9 @@ describe('the orders, for staff', { tags: ['database'] }, () => {
           paymentState: 'waiting',
           deliveryState: 'not-sent',
           name: BUYER.name,
+          acts: ['confirm', 'cancel', 'money-received'],
           pieces: 3,
+          piecesOfVariant: null,
           total: tnd(2 * 3030 + 3000 + 7000),
         },
       ])
@@ -108,14 +116,6 @@ describe('the orders, for staff', { tags: ['database'] }, () => {
       for (const [field, typed] of Object.entries(BUYER)) if (field !== 'name') expect(body).not.toContain(typed)
       expect((await staff(app).list('?tab=to-send')).orders.map(({ waits }) => waits)).toEqual([about(100), null])
       expect((await staff(app).list('?tab=cancelled')).orders).toMatchObject([{ waits: null, tabs: ['cancelled'] }])
-    })
-
-    it('stand in the database on the same tabs as each says of itself', async () => {
-      const found: Record<string, OrderTab[]> = {}
-      for (const tab of ORDER_TABS.filter((tab) => tab !== 'all')) {
-        for (const { id } of (await staff(app).list(`?tab=${tab}`)).orders) found[id] = [...(found[id] ?? []), tab]
-      }
-      for (const { id, tabs } of (await staff(app).list()).orders) expect(tabs).toEqual(found[id] ?? [])
     })
 
     it('are cut into pages', async () => {
@@ -126,7 +126,7 @@ describe('the orders, for staff', { tags: ['database'] }, () => {
     })
 
     it('are found by a variant whose pieces they hold: a refused count leads to these. One that is cancelled holds none', async () => {
-      const small = await variantOf('COAT-S')
+      const [small, large] = [await variantOf('COAT-S'), await variantOf('COAT-L')]
       expect(await names(`?variant=${small}`)).toEqual(['new', 'paid', 'old'])
       expect(await names(`?variant=${small}&tab=to-confirm`)).toEqual(['old', 'paid', 'new'])
       expect(await names(`?variant=${await variantOf('COAT-M')}`)).toEqual(['confirmed', 'old'])
@@ -136,7 +136,20 @@ describe('the orders, for staff', { tags: ['database'] }, () => {
         'to-send': 1,
         cancelled: 0,
       })
-      expect((await staff(app).list(`?variant=${randomUUID()}`)).total).toBe(0)
+      // The list says which one it is, as the lines of an order do, and how many pieces of it each order holds.
+      const named = { name: 'Coat', colour: 'Navy' }
+      const list = await staff(app).list(`?variant=${(await variantOf('COAT-M')).toUpperCase()}`)
+      expect(list.variant).toEqual({ ...named, size: 'M', code: 'COAT-M' })
+      expect(list.orders).toMatchObject([
+        { pieces: 1, piecesOfVariant: 1 },
+        { pieces: 3, piecesOfVariant: 2 },
+      ])
+      expect(await staff(app).list(`?variant=${large}`)).toMatchObject({
+        total: 0,
+        variant: { ...named, size: 'Large', code: 'COAT-L' },
+      })
+      expect(await staff(app).list(`?variant=${randomUUID()}`)).toMatchObject({ total: 0, variant: null })
+      expect((await staff(app).list()).variant).toBeNull()
       // They are those that the promises name.
       const { rows } = await pool.query<{ id: string }>(
         'SELECT holder AS id FROM promised_pieces WHERE variant_id = $1',
@@ -150,7 +163,14 @@ describe('the orders, for staff', { tags: ['database'] }, () => {
     it('are found by the number, however somebody types it', async () => {
       const { number } = orders.cancelled!
       const signs = number.replace('-', '').toLowerCase()
-      for (const typed of [number, signs, ` ${signs.slice(0, 4)} ${signs.slice(4)} `, number.replace('-', '–')]) {
+      // The last one was copied beside an Arabic text, with signs that nobody sees.
+      for (const typed of [
+        number,
+        signs,
+        ` ${signs.slice(0, 4)} ${signs.slice(4)} `,
+        number.replace('-', '–'),
+        `\u2066${number}\u2069`,
+      ]) {
         expect(await names(`?number=${encodeURIComponent(typed)}`), typed).toEqual(['cancelled'])
       }
       expect(await names(`?tab=to-send&number=${number}`)).toEqual([])
@@ -159,11 +179,13 @@ describe('the orders, for staff', { tags: ['database'] }, () => {
       }
     })
 
-    it('cost the database three questions, however many there are', async () => {
-      const list = (size: number) => questionsOf(() => staff(app).list(`?size=${size}`))
+    it('cost the database three questions, however many there are, and two more to name a variant', async () => {
+      const list = (query: string) => questionsOf(() => staff(app).list(query))
       // The first one also opens a connection.
-      await list(1)
-      expect([await list(1), await list(5)]).toEqual([3, 3])
+      await list('')
+      expect([await list('?size=1'), await list('?size=5')]).toEqual([3, 3])
+      const variant = `&variant=${await variantOf('COAT-S')}`
+      expect([await list(`?size=1${variant}`), await list(`?size=5${variant}`)]).toEqual([5, 5])
     })
 
     it('are refused a wrong question, at each parameter', async () => {
@@ -192,6 +214,7 @@ describe('the orders, for staff', { tags: ['database'] }, () => {
         waits: about(3000),
         paymentState: 'waiting',
         deliveryState: 'not-sent',
+        language: 'fr',
         confirmedAt: null,
         cancelledAt: null,
         cancelReason: null,

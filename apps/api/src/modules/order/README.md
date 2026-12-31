@@ -61,14 +61,19 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
 - It knows no way to pay. `payment` says whether the order needs a call.
 - **What staff can do with an order is said once:** `whyNot` in `order-state.ts`. An act asks it after it has taken the row
   of the order (`FOR UPDATE`), so of two who press at once the second one reads what the first one wrote. The page of an
-  order asks it too, so it never offers what would be refused.
+  order and each row of the list ask it too, so they never offer what would be refused.
 - **The tabs are said twice,** in `tabsOf` for one order and in `TABS` of `staff-orders.repository.ts` for the database,
-  which counts and cuts. A test compares them. From plan 05 on both have to look at the delivery, and so does "holds pieces
-  of this variant".
+  which counts and cuts. `order-acts.test` compares them for each state of `STATES`: a new state goes there too. From plan 05
+  on both have to look at the delivery, and so does "holds pieces of this variant".
 - **A cancel takes the order, then its stock lines,** and each order has a transaction of its own (`one-by-one.ts`): with
   several orders in one, two presses could wait for each other. Of many, each waits one second at most for somebody else,
-  and all of them four: the admin gives up after five. What had no turn by then is refused with `being-saved`.
-- **The list is asked often: three questions,** the counts, the ids of the page, and what belongs to these. With 100,000
+  and all of them four: the admin gives up after five. What had no turn by then is refused with `being-saved`. The wait for a
+  connection is not in these four seconds. There are ten for saves, and when all are taken it can be four seconds more.
+- **When something fails that nobody expected, in the middle of many, the answer is a 500** and names no order. Those before
+  it are done and stay done. So the page says that it is not certain which were changed, and reads the list again. The same
+  holds when no answer came in time.
+- **The list is asked often: three questions,** the counts, the ids of the page, and what belongs to these. With `variant`
+  two more ask `catalogue` what it is called, so that the page can say it also when no order holds a piece. With 100,000
   orders PostgreSQL reads the whole table for the counts and for the order of time: 0.15 seconds in all, on a busy laptop.
   So there is no index.
 - The list has the name of the buyer and nothing else of the address. Everything for staff is `no-store`.
@@ -91,8 +96,9 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
 - **`/problems/already-ordered` (409)**: this bag was bought before, with another contact or address. `number` is that of the
   order. Whoever needs another address asks staff to cancel it, and orders anew.
 - **`unknown` at `/key`**: this browser has no such bag and no such order.
-- **An act of staff answers 200 and names an order in `refused`.** `why` says what is so now: `is-cancelled`,
-  `is-confirmed`, `is-paid`, `is-not-paid`, `needs-no-call` (the way it is paid asks for none), `unknown` (no order has this
-  id) or `being-saved` (somebody else changes it: send it again). Nothing of that order was changed.
+- **An act of staff answers 200 and names an order in `refused`.** `why` says what is so now: `is-cancelled`, `is-confirmed`,
+  `is-paid`, `is-not-paid`, `needs-no-call` (the way it is paid asks for none), `unknown` (no order has this id) or
+  `being-saved` (somebody else changes it, or the others took so long that its turn did not come: send it again). Nothing of
+  that order was changed.
 - **`/problems/being-saved` (503)**: a save or a file holds a variant of the bag, or the purchase waited 4 seconds. Nothing
   was kept. The same key can be sent again.

@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common'
 import type { Country } from '../../countries.js'
 import { Database, type Transaction } from '../../database/database.js'
+import type { Language } from '../../languages.js'
+import { CatalogueService } from '../catalogue/catalogue.service.js'
 import { StockService } from '../stock/stock.service.js'
 import { cleanNumber } from './number.js'
 import { oneByOne } from './one-by-one.js'
-import { actsOf, tabsOf, waitsOf, whyNot } from './order-state.js'
+import { actsOf, nextOf, tabsOf, waitsOf, whyNot } from './order-state.js'
 import type {
   AdminOrder,
   AdminOrderList,
@@ -31,6 +33,7 @@ export class StaffOrdersService {
   constructor(
     private readonly database: Database,
     private readonly orders: StaffOrdersRepository,
+    private readonly catalogue: CatalogueService,
     private readonly stock: StockService,
   ) {}
 
@@ -45,10 +48,18 @@ export class StaffOrdersService {
     const orders = rows.map(({ lines, address, currency, delivery, ...order }) => ({
       ...inAdmin(order, moment),
       name: address?.name ?? null,
-      pieces: lines.reduce((sum, { pieces }) => sum + pieces, 0),
+      pieces: piecesOf(lines),
+      piecesOfVariant: variant === undefined ? null : piecesOf(lines.filter(({ variantId }) => variantId === variant)),
       total: { amount: costOf(lines) + delivery, currency },
     }))
-    return { page, size, total, counts, orders }
+    return {
+      page,
+      size,
+      total,
+      counts,
+      variant: variant === undefined ? null : await this.catalogue.variantForStaff(variant),
+      orders,
+    }
   }
 
   /** One order at `moment`, with what can be done to it. Null: none has this id. */
@@ -57,8 +68,11 @@ export class StaffOrdersService {
     if (order === null) return null
     const { lines, address, history, currency, delivery, returnDays, returnFee } = order
     const money = (amount: number) => ({ amount, currency })
+    const both = inAdmin(order, moment)
     return {
-      ...inAdmin(order, moment),
+      ...both,
+      // As the country: only a purchase writes it.
+      language: order.language as Language,
       confirmedAt: order.confirmedAt,
       cancelledAt: order.cancelledAt,
       cancelReason: order.cancelReason,
@@ -78,7 +92,7 @@ export class StaffOrdersService {
       returnRule: returnDays === 0 ? null : { days: returnDays, fee: money(returnFee) },
       address,
       history,
-      ...actsOf(order),
+      next: nextOf(both.acts),
     }
   }
 
@@ -130,13 +144,14 @@ export class StaffOrdersService {
 type Row = NonNullable<Awaited<ReturnType<StaffOrdersRepository['one']>>>
 type Lines = Pick<Row['lines'][number], 'pieces' | 'price' | 'discount'>[]
 
+const piecesOf = (lines: { pieces: number }[]) => lines.reduce((sum, { pieces }) => sum + pieces, 0)
 const costOf = (lines: Lines) => lines.reduce((sum, { pieces, price, discount }) => sum + pieces * price - discount, 0)
 
 /** What the list and the page of one order both say. */
 function inAdmin(
   order: Omit<
     Row,
-    'lines' | 'address' | 'history' | 'currency' | 'delivery' | 'cancelReason' | 'returnDays' | 'returnFee'
+    'lines' | 'address' | 'history' | 'language' | 'currency' | 'delivery' | 'cancelReason' | 'returnDays' | 'returnFee'
   >,
   moment: Date,
 ) {
@@ -151,5 +166,6 @@ function inAdmin(
     waits: waitsOf(order, moment),
     paymentState,
     deliveryState,
+    acts: actsOf(order),
   }
 }

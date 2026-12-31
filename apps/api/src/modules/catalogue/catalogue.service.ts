@@ -296,6 +296,20 @@ export class CatalogueService {
     return { variants, forStaff, inMainLanguage: text.missing }
   }
 
+  /** What staff call this variant: with its names in the main language, as `forStaff` above. Null: none has this id. */
+  async variantForStaff(id: string): Promise<(VariantNames & { code: string }) | null> {
+    const [variant] = await this.catalogue.variants([id])
+    if (!variant) return null
+    const { [MAIN_LANGUAGE]: sizeNames } = await this.catalogue.sizeNamesIn([MAIN_LANGUAGE])
+    const main = new TextsIn(MAIN_LANGUAGE)
+    return {
+      name: main.required(variant.colour!.product!.texts, 'name', '/name'),
+      colour: main.required(variant.colour!.texts, 'name', '/colour'),
+      size: sizeNames.get(variant.sizeId) ?? sizeName(variant.size),
+      code: variant.code,
+    }
+  }
+
   /**
    * For new rows of another module that will point to these variants, in its transaction: until that is over nobody changes
    * their codes. It never waits. While a save or a file holds one of them, the caller's save ends at once with `BeingSaved`.

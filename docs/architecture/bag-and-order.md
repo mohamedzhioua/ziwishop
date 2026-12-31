@@ -96,11 +96,12 @@ confirmed by phone, and when it was cancelled. "-" means: stays as it is.
   what the first one wrote, changes nothing and is told what is so now, such as `is-cancelled`. The change and its line in
   the order's history are one transaction. That the e-mail went out (`mail-sent`), or was given up (`mail-given-up`), is a
   line there too, and changes no state.
-- **One place has the rules,** `whyNot` in the module `order`. The act asks it, and so does the page of an order, which
-  offers exactly what can be done now, and of it the one that comes next: the call, then the money. In step 5 the parcel
-  comes between them.
+- **One place has the rules,** `whyNot` in the module `order`. The act asks it, and so do the list and the page of an order.
+  They offer exactly what can be done now, and the page also the one that comes next: the call, then the money. In step 5 the
+  parcel comes between them.
 - **Many at once:** each order has a transaction of its own, and 100 is the most. The answer names those that were refused,
-  each with its reason. The others are done.
+  each with its reason. The others are done. When something fails that nobody expected, the answer names none, and those
+  before it stay done: the page then says that it is not certain which were changed, and reads the list again.
 - **What staff read is worked out,** and not kept. "To confirm": it needs a call and had none. "To send": it is confirmed or
   paid, and not sent. Neither holds a cancelled one. The tabs of the list come from this. An order that is paid before
   anybody has called stands on both.

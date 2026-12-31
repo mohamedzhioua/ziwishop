@@ -74,7 +74,7 @@ export class StaffOrdersRepository {
     // Only now what belongs to them, and of the address no more than a name.
     const orders = await client.orm.public.Order.where((order) => order.id.in(sorted))
       .select(...STATE, 'number', 'country', 'currency', 'orderedAt', 'delivery')
-      .include('lines', (line) => line.select('pieces', 'price', 'discount'))
+      .include('lines', (line) => line.select('variantId', 'pieces', 'price', 'discount'))
       .include('address', (address) => address.select('name'))
       .all()
     return orders.toSorted((a, b) => sorted.indexOf(a.id) - sorted.indexOf(b.id))
@@ -87,6 +87,7 @@ export class StaffOrdersRepository {
         ...STATE,
         'number',
         'country',
+        'language',
         'currency',
         'orderedAt',
         'delivery',

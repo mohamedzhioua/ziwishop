@@ -2168,7 +2168,7 @@
         ],
         "responses": {
           "200": {
-            "description": "One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. The counts are those of what is left.",
+            "description": "One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with `promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the small line do not count. The counts are those of what is left.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminOrderList" } } }
           },
           "default": {
@@ -3729,14 +3729,14 @@
       "WhyNot": {
         "type": "string",
         "enum": ["unknown", "is-cancelled", "is-confirmed", "needs-no-call", "is-paid", "is-not-paid", "being-saved"],
-        "description": "What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits. That one can be sent again."
+        "description": "What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again."
       },
       "OrderRefused": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "why": {
-            "description": "What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits. That one can be sent again.",
+            "description": "What is so now, perhaps because somebody else was faster. `unknown`: no order has this id. `being-saved`: it is being changed elsewhere, for longer than this waits, or the others took so long that its turn did not come. That one can be sent again.",
             "allOf": [{ "$ref": "#/components/schemas/WhyNot" }]
           }
         },
@@ -3908,6 +3908,16 @@
         },
         "required": ["all", "to-confirm", "to-send", "cancelled"]
       },
+      "AskedVariant": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Merino crew-neck" },
+          "colour": { "type": "string", "example": "Navy" },
+          "size": { "type": "string", "example": "M" },
+          "code": { "type": "string", "example": "CREW-NAVY-M" }
+        },
+        "required": ["name", "colour", "size", "code"]
+      },
       "OrderTab": {
         "type": "string",
         "enum": ["all", "to-confirm", "to-send", "cancelled"],
@@ -3915,6 +3925,11 @@
       },
       "PaymentState": { "type": "string", "enum": ["waiting", "paid"] },
       "DeliveryState": { "type": "string", "enum": ["not-sent"], "description": "It never moves with the payment." },
+      "OrderAct": {
+        "type": "string",
+        "enum": ["confirm", "cancel", "money-received", "money-taken-back"],
+        "description": "What staff can do with it now. Every other act would be refused."
+      },
       "ListedOrder": {
         "type": "object",
         "properties": {
@@ -3942,6 +3957,11 @@
             "description": "It never moves with the payment.",
             "allOf": [{ "$ref": "#/components/schemas/DeliveryState" }]
           },
+          "acts": {
+            "type": "array",
+            "description": "What staff can do with it now. Every other act would be refused.",
+            "items": { "$ref": "#/components/schemas/OrderAct" }
+          },
           "name": {
             "type": "string",
             "nullable": true,
@@ -3949,6 +3969,12 @@
             "description": "Who bought. Null: an order without an address. Everything else of it is on the page of the order."
           },
           "pieces": { "type": "integer", "example": 3, "description": "All pieces of all its lines." },
+          "piecesOfVariant": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2,
+            "description": "How many of these are of the variant that was asked for. Null: none was."
+          },
           "total": {
             "description": "What all of it costs, with its delivery.",
             "allOf": [{ "$ref": "#/components/schemas/Money" }]
@@ -3963,8 +3989,10 @@
           "waits",
           "paymentState",
           "deliveryState",
+          "acts",
           "name",
           "pieces",
+          "piecesOfVariant",
           "total"
         ]
       },
@@ -3978,13 +4006,19 @@
             "description": "How many orders each tab has, of those that were asked for.",
             "allOf": [{ "$ref": "#/components/schemas/OrderCounts" }]
           },
+          "variant": {
+            "nullable": true,
+            "description": "The variant that was asked for with `variant`, also when no order holds a piece of it. With the names of today, in the main language. Null: none was asked for, or none has this id.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/AskedVariant" }]
+          },
           "orders": {
             "description": "On `to-confirm` the one that waits longest comes first, on every other tab the newest.",
             "type": "array",
             "items": { "$ref": "#/components/schemas/ListedOrder" }
           }
         },
-        "required": ["page", "size", "total", "counts", "orders"]
+        "required": ["page", "size", "total", "counts", "variant", "orders"]
       },
       "CancelReason": { "type": "string", "enum": ["not-confirmed", "buyer-asked", "no-piece", "other"] },
       "OrderCosts": {
@@ -4039,11 +4073,6 @@
         },
         "required": ["moment", "event"]
       },
-      "OrderAct": {
-        "type": "string",
-        "enum": ["confirm", "cancel", "money-received", "money-taken-back"],
-        "description": "What staff can do with it now. Every other act would be refused."
-      },
       "AdminOrder": {
         "type": "object",
         "properties": {
@@ -4070,6 +4099,15 @@
           "deliveryState": {
             "description": "It never moves with the payment.",
             "allOf": [{ "$ref": "#/components/schemas/DeliveryState" }]
+          },
+          "acts": {
+            "type": "array",
+            "description": "What staff can do with it now. Every other act would be refused.",
+            "items": { "$ref": "#/components/schemas/OrderAct" }
+          },
+          "language": {
+            "description": "The language in which the buyer read the shop.",
+            "allOf": [{ "$ref": "#/components/schemas/Language" }]
           },
           "confirmedAt": {
             "type": "string",
@@ -4107,11 +4145,6 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/OrderHistoryLine" }
           },
-          "acts": {
-            "type": "array",
-            "description": "What staff can do with it now. Every other act would be refused.",
-            "items": { "$ref": "#/components/schemas/OrderAct" }
-          },
           "next": {
             "nullable": true,
             "description": "The one of these that comes next. Null: nothing is waited for.",
@@ -4127,6 +4160,8 @@
           "waits",
           "paymentState",
           "deliveryState",
+          "acts",
+          "language",
           "confirmedAt",
           "cancelledAt",
           "cancelReason",
@@ -4135,7 +4170,6 @@
           "returnRule",
           "address",
           "history",
-          "acts",
           "next"
         ]
       },
