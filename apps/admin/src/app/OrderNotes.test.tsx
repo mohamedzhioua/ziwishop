@@ -267,6 +267,14 @@ describe.each(Object.keys(languages) as Language[])('the notes of an order in %s
     await press(t('Notes.send'))
     await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(3), SOON)
     expect(post.mock.calls[2]).toEqual(post.mock.calls[1])
+
+    // Whoever goes back to the words still reads that the e-mail perhaps goes out.
+    await says(t('Notes.said.notCertainEmail'))
+    await press(t('Notes.back'))
+    expect(field().value).toBe('We called you.')
+    await says(t('Notes.said.notCertainEmail'))
+    type('We called you twice.')
+    isGone(t('Notes.said.notCertainEmail'))
   })
 
   test('says that the note of before is there when its words were changed, and makes the next one another note', async () => {

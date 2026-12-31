@@ -107,8 +107,9 @@ counts as bought, is a matter of the API: [from the bag to the order](bag-and-or
 of the API: [from the bag to the order](bag-and-order.md), part 7.
 
 - **What there is to do** stands first: orders to confirm, orders whose customer got no e-mail, sizes that are low, and
-  countries where nobody can buy yet. Only what waits is there. Each line is a link to the page where it is done, and its
-  number is the one of that page. When nothing waits, one calm sentence says so.
+  countries without values for delivery and returns. Only what waits is there. Each line is a link to the page where it is
+  done, and its number is the one of that page. When nothing waits, one calm sentence says so. A country without a way to
+  pay is not named: staff cannot change that.
 - **The list of orders** has an address of its own for those without an e-mail, `?mail=given-up`. It says how one leaves
   that list, and its tabs keep to it.
 - **Four numbers of one country:** orders, sales, the average order and pieces sold, each with the number of the 30 days

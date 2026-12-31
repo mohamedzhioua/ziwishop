@@ -90,6 +90,8 @@ describe(
       await press(t('Notes.look'))
       const frame = await notes().findByTitle<HTMLIFrameElement>(t('Notes.frame'))
       expect(frame.getAttribute('sandbox')).toBe('')
+      // No link of the e-mail opens in its place.
+      expect(frame.srcdoc).toContain('<head><base target="_blank" />')
       expect(notes().getByText('amal@example.com')).toBeDefined()
       expect(emails()).toHaveLength(1)
       expect(await kept(id)).toHaveLength(1)

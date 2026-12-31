@@ -186,7 +186,12 @@ export function WriteNote({ order: { id, address } }: { order: AdminOrder }) {
         {shown ? (
           <>
             {button(t('Notes.send'), () => void press(() => keepIt(shown.seen)), 'border-ink bg-ink text-panel')}
-            {button(t('Notes.back'), () => !isAsleep && backToWords(), quiet)}
+            {/* An e-mail that perhaps goes out stays said, until the words are other ones. */}
+            {button(
+              t('Notes.back'),
+              () => !isAsleep && backToWords(said === 'notCertainEmail' ? said : undefined),
+              quiet,
+            )}
           </>
         ) : isForCustomer ? (
           button(t('Notes.look'), () => void press(lookAtIt), quiet)
