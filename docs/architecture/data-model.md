@@ -145,16 +145,16 @@ All four belong to the module `stock`. Part 7 of that page says who holds a prom
 
 ## 4. Bag, order and payment
 
-All but the notes and step 4 are there today. [From the bag to the order](bag-and-order.md) says how they work.
+All but step 4 are there today. [From the bag to the order](bag-and-order.md) says how they work.
 
-| Table                       | One row is                                                                    | Module    |
-| --------------------------- | ----------------------------------------------------------------------------- | --------- |
-| `Bag`, `BagLine`            | What a buyer chose in one country, and its checkout's end; one variant in it  | `bag`     |
-| `Order`, `OrderAddress`     | A bag that was bought, with its number, and why it was cancelled; its address | `order`   |
-| `OrderLine`                 | One variant in it, with its own copy of name, price and tax, and its discount | `order`   |
-| `OrderHistory`, `OrderNote` | One change of the order, or what became of its e-mail; one note of staff      | `order`   |
-| `Payment`                   | What is to be paid for an order, in which way, and how it stands              | `payment` |
-| `PaymentMessage`, `Refund`  | One message of the payment company; money that goes back (both step 4)        | `payment` |
+| Table                       | One row is                                                                            | Module    |
+| --------------------------- | ------------------------------------------------------------------------------------- | --------- |
+| `Bag`, `BagLine`            | What a buyer chose in one country, and its checkout's end; one variant in it          | `bag`     |
+| `Order`, `OrderAddress`     | A bag that was bought, with its number, and why it was cancelled; its address         | `order`   |
+| `OrderLine`                 | One variant in it, with its own copy of name, price and tax, and its discount         | `order`   |
+| `OrderHistory`, `OrderNote` | One change of the order, or of its e-mail; a note, and in `OrderNoteEmail` its e-mail | `order`   |
+| `Payment`                   | What is to be paid for an order, in which way, and how it stands                      | `payment` |
+| `PaymentMessage`, `Refund`  | One message of the payment company; money that goes back (both step 4)                | `payment` |
 
 - **An order keeps copies,** also of the delivery and of the rule for a return. What changes later does not change it (R5).
 - **The discount of a line** is there, and stays zero until step 6 brings discounts.

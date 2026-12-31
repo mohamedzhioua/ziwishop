@@ -39,12 +39,36 @@ import type {
   AdminCountriesSaveData,
   AdminCountriesSaveErrors,
   AdminCountriesSaveResponses,
+  AdminCustomersOneData,
+  AdminCustomersOneErrors,
+  AdminCustomersOneResponses,
+  AdminCustomersSearchData,
+  AdminCustomersSearchErrors,
+  AdminCustomersSearchResponses,
   AdminFactsListData,
   AdminFactsListErrors,
   AdminFactsListResponses,
+  AdminHomeNumbersData,
+  AdminHomeNumbersErrors,
+  AdminHomeNumbersResponses,
+  AdminHomeTasksData,
+  AdminHomeTasksErrors,
+  AdminHomeTasksResponses,
   AdminLowStockListData,
   AdminLowStockListErrors,
   AdminLowStockListResponses,
+  AdminNotesAllData,
+  AdminNotesAllErrors,
+  AdminNotesAllResponses,
+  AdminNotesLookData,
+  AdminNotesLookErrors,
+  AdminNotesLookResponses,
+  AdminNotesSendData,
+  AdminNotesSendErrors,
+  AdminNotesSendResponses,
+  AdminNotesWriteData,
+  AdminNotesWriteErrors,
+  AdminNotesWriteResponses,
   AdminOrdersCancelData,
   AdminOrdersCancelErrors,
   AdminOrdersCancelResponses,
@@ -613,6 +637,22 @@ export const shopFrameOne = <ThrowOnError extends boolean = false>(
     ...options,
   })
 
+export const adminHomeTasks = <ThrowOnError extends boolean = false>(
+  options?: Options<AdminHomeTasksData, ThrowOnError>,
+): RequestResult<AdminHomeTasksResponses, AdminHomeTasksErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AdminHomeTasksResponses, AdminHomeTasksErrors, ThrowOnError>({
+    url: '/api/admin/home/tasks',
+    ...options,
+  })
+
+export const adminHomeNumbers = <ThrowOnError extends boolean = false>(
+  options: Options<AdminHomeNumbersData, ThrowOnError>,
+): RequestResult<AdminHomeNumbersResponses, AdminHomeNumbersErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminHomeNumbersResponses, AdminHomeNumbersErrors, ThrowOnError>({
+    url: '/api/admin/home/numbers',
+    ...options,
+  })
+
 export const adminPaymentsReceived = <ThrowOnError extends boolean = false>(
   options: Options<AdminPaymentsReceivedData, ThrowOnError>,
 ): RequestResult<AdminPaymentsReceivedResponses, AdminPaymentsReceivedErrors, ThrowOnError> =>
@@ -699,6 +739,70 @@ export const adminStockHistory = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<AdminStockHistoryResponses, AdminStockHistoryErrors, ThrowOnError>({
     url: '/api/admin/stock/{variantId}/history',
     ...options,
+  })
+
+export const adminCustomersSearch = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCustomersSearchData, ThrowOnError>,
+): RequestResult<AdminCustomersSearchResponses, AdminCustomersSearchErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminCustomersSearchResponses, AdminCustomersSearchErrors, ThrowOnError>({
+    url: '/api/admin/customers/search',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminCustomersOne = <ThrowOnError extends boolean = false>(
+  options: Options<AdminCustomersOneData, ThrowOnError>,
+): RequestResult<AdminCustomersOneResponses, AdminCustomersOneErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminCustomersOneResponses, AdminCustomersOneErrors, ThrowOnError>({
+    url: '/api/admin/customers/{id}',
+    ...options,
+  })
+
+export const adminNotesAll = <ThrowOnError extends boolean = false>(
+  options: Options<AdminNotesAllData, ThrowOnError>,
+): RequestResult<AdminNotesAllResponses, AdminNotesAllErrors, ThrowOnError> =>
+  (options.client ?? client).get<AdminNotesAllResponses, AdminNotesAllErrors, ThrowOnError>({
+    url: '/api/admin/orders/{id}/notes',
+    ...options,
+  })
+
+export const adminNotesWrite = <ThrowOnError extends boolean = false>(
+  options: Options<AdminNotesWriteData, ThrowOnError>,
+): RequestResult<AdminNotesWriteResponses, AdminNotesWriteErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminNotesWriteResponses, AdminNotesWriteErrors, ThrowOnError>({
+    url: '/api/admin/orders/{id}/notes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminNotesLook = <ThrowOnError extends boolean = false>(
+  options: Options<AdminNotesLookData, ThrowOnError>,
+): RequestResult<AdminNotesLookResponses, AdminNotesLookErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminNotesLookResponses, AdminNotesLookErrors, ThrowOnError>({
+    url: '/api/admin/orders/{id}/notes/look',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const adminNotesSend = <ThrowOnError extends boolean = false>(
+  options: Options<AdminNotesSendData, ThrowOnError>,
+): RequestResult<AdminNotesSendResponses, AdminNotesSendErrors, ThrowOnError> =>
+  (options.client ?? client).post<AdminNotesSendResponses, AdminNotesSendErrors, ThrowOnError>({
+    url: '/api/admin/orders/{id}/notes/send',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   })
 
 export const adminOrdersList = <ThrowOnError extends boolean = false>(

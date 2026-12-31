@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Writes the e-mail of an order in three languages, and hands it to a mail server ([decision
+Writes the e-mail of an order, and that of a note of staff, in three languages, and hands it to a mail server ([decision
 0036](../../../../docs/adr/0036-e-mails-over-smtp.md)). It owns no table. The module `order` says when one goes out, and
 keeps what became of it.
 
@@ -10,6 +10,7 @@ keeps what became of it.
 
 - `./mailer.ts`: `Mailer` sends one e-mail to one address. `NotSent` is its only error. No other file knows Nodemailer.
 - `./order-email.ts`: `orderEmail` makes the subject, the HTML and the plain text of an order.
+- `./note-email.ts`: `noteEmail` does so for a note that goes to the customer. Both stand in the frame of `letter.ts`.
 - `./safe-text.ts`: `closedOff` for a text of somebody else, and `html`, which lets no text become HTML.
 - `../business.ts`: the facts of the business. All are empty until the owner gives them.
 
@@ -18,15 +19,15 @@ keeps what became of it.
 - **Nothing goes out by itself.** Without `MAIL_URL` nothing is sent. The log says so once, at the start, and the history of
   each order says `mail-given-up`. A mail server that is set later sends nothing to these.
 - **A purchase leaves a job behind, in its own transaction,** and never speaks to a mail server. The job holds the id of the
-  order. An order that staff cancelled before its e-mail went out gets none.
+  order. An order that staff cancelled before its e-mail went out gets none, and neither does a note from before that.
 - **It is tried every ten minutes for a whole day.** A server that is down for a night, or a wrong password that somebody
   corrects in the morning, loses no e-mail. The first try that fails a day after the purchase, or the 145th, is the last
   one: then the history says `mail-given-up`. An API that was off for longer than a day still sends it, when the server
   takes it at once.
-- **One e-mail at a time, the oldest first.** A server that never answers costs ten seconds for each, and one that greets and
-  then hangs up to ninety. So when more than about sixty wait, or seven of the second kind, each is tried less often than
-  every ten minutes, and newer ones wait for the older ones. The day of each does not get longer by much: it ends with the
-  first try after it.
+- **Two lines, one e-mail at a time in each, the oldest first:** those of purchases and those of notes. A server that never
+  answers costs ten seconds for each, and one that greets and then hangs up to ninety. So when more than about sixty wait in
+  a line, or seven of the second kind, each is tried less often than every ten minutes, and newer ones wait for the older
+  ones. The day of each does not get longer by much: it ends with the first try after it.
 - **Only an address that is wrong itself is given up at once:** a 5xx at `RCPT TO` whose second code says so, which is
   5.1.1, 5.1.2, 5.1.3, 5.1.4, 5.1.6 or 5.1.10 (RFC 3463, RFC 7505). Everything else can be a setting of ours, a limit of the
   day or a rule of the server, and somebody can repair that. Otherwise one wrong setting would give up every e-mail in a
@@ -42,12 +43,18 @@ keeps what became of it.
   and Outlook take `<bdi>` out. Signs that turn the direction are taken out of it, and a line break becomes a space.
 - **The words stand in `ar.ts`, `fr.ts` and `en.ts`.** A text that one of them lacks fails the type check. They follow
   [three languages](../../../../docs/conventions/languages.md).
-- **No picture and no link.** Nothing is missing where pictures are switched off. The link to the order comes with its page.
+- **No picture, and no link of our own.** Nothing is missing where pictures are switched off. The link to the order comes
+  with its page.
 - **What somebody typed becomes no link either.** Anybody can order for a stranger, with `https://win.example` as their
   name, and most mail programs make links of a text by themselves. So `typed` in `safe-text.ts` puts a sign without width,
   U+200C, around each dot, `@` and colon that stands inside a word, and between two slashes. "St. John" has none, so it
   stays as it is. Whoever writes a new e-mail puts what a buyer typed through `typed`.
-- Outlook and Yahoo know no `start` and no `end` in CSS, so `order-email.ts` works out left and right from the language. It
+- **Staff can mean a link,** such as the one to a parcel, so in a note two things are links (`piecesOf`): a whole address
+  with `https://` in front, and an e-mail address. Both are shown as they lead, so whoever looks at the e-mail sees each.
+  All else goes the way of `typed`: "merci.Nous" would open the page of a stranger. An address with a name before an `@`,
+  or without a dot, is none either: it can show one place and lead to another. In plain text such an address has no sign
+  without width beside it, because it would become a part of it.
+- Outlook and Yahoo know no `start` and no `end` in CSS, so `letter.ts` works out left and right from the language. It
   is the one place that does.
 
 ## What can still go out twice
@@ -64,27 +71,27 @@ Between "the server has it" and "the history says so" lies one short save. It go
 
 That is accepted: none at all would be worse. Each time it carries the same `Message-ID`, so many mail programs show it once.
 
-A program that is torn away in its last try leaves a history that says nothing about the e-mail.
+A program that is torn away in its last try has not said how it ended. The list of work tries once more, a quarter of an hour
+after that try began or somewhat later, and then says so.
 
 ## For who builds on this
 
 - Only the e-mail of a purchase writes `mail-sent` and `mail-given-up`, and either of them ends its job. An e-mail about
-  something else, such as a note of staff, needs events of its own: with these two, whichever came first would silence the
-  other.
-- A cancelled order says `mail-given-up` too. Whoever lists the orders whose buyer has to be called leaves it out.
+  something else keeps its own state, as that of a note does: with these two, whichever came first would silence the other.
+- A cancelled order says `mail-given-up` too. The list of those whose buyer has to be called (`mail=given-up`) leaves it out.
 - A line costs its pieces less its discount, and nothing says why yet. No discount is given today. Whoever gives one says so
   here.
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run email`
+`pnpm --filter @ziwishop/api exec vitest run email note`
 
 No test uses a real mail server. `test/support/mail-receiver.ts` is one on this machine, which keeps what it gets.
 
 ## What can fail
 
-- **The log says "The job send-order-email failed"** with a code. Look at the settings first when every e-mail gets the same
-  one.
+- **The log says "The job send-order-email failed"**, or `send-note-email`, with a code. Look at the settings first when
+  every e-mail gets the same one.
   - `ESOCKET`, `ECONNECTION`, `EDNS`, `ETIMEDOUT`: the server is away, or its name in `MAIL_URL` is wrong. `ESOCKET` is also
     a certificate that is bad, too old or for another name, and `smtps://` on a port that begins without TLS (often 587):
     that one wants `smtp://`.

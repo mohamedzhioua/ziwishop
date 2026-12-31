@@ -20,7 +20,7 @@ const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
 /**
  * Does one job. It may run twice, also at the same moment in two APIs, so it looks first what is still to do. `isLastTry`: when
- * it fails now, it is not tried again. A program that is torn away in its last try has nobody who says so.
+ * it fails now, it is not tried again. When the program is torn away in the last try, one more comes, which is the last too.
  */
 export type Work = (ids: Ids, isLastTry: boolean) => Promise<void>
 
@@ -38,6 +38,12 @@ const PATIENCE = 5_000
  * the save after it: torn away in between, it would go out twice. pg-boss by itself waits for 30 seconds.
  */
 const ENDS = 2 * 60_000
+
+/**
+ * So many tries more than ours are known to pg-boss. It gives a job out again when its program was torn away, a quarter of
+ * an hour after the try began. In the last try nobody would say otherwise how the job ended.
+ */
+const SPARE = 10
 
 /** The work that nobody waits for. pg-boss keeps it in PostgreSQL, and no other file here knows that (docs/adr/0011). */
 export class WorkList<Name extends string = JobName> implements BeforeApplicationShutdown, OnApplicationShutdown {
@@ -140,14 +146,16 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
     const { tries } = this.kinds[name]
     // A list that is busy or off tries less often, and what is tried for a day is still given up after a day.
     const isLate = tries && this.clock.now() - createdOn.getTime() >= (tries.times - 1) * tries.apart * 1_000
+    const isLast = isLate || retryCount >= (tries ? tries.times - 1 : retryLimit)
     this.sayGoesOn()
     try {
-      await work(data ?? {}, isLate || retryCount >= retryLimit)
+      await work(data ?? {}, isLast)
       return { id, status: 'completed' }
     } catch (error) {
       const { code, places } = withoutWords(error)
       this.logger.error(`The job ${name} failed: ${code}`, places)
-      return { id, status: 'failed', output: { code } }
+      // `deadletter` ends it for good, whatever tries are left.
+      return { id, status: isLast ? 'deadletter' : 'failed', output: { code } }
     }
   }
 
@@ -188,7 +196,7 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
 }
 
 /** With each job, not with its queue: a purchase can make the queue first, and one that is there keeps its settings. */
-const triesOf = ({ tries }: Kind) => (tries ? { retryLimit: tries.times - 1, retryDelay: tries.apart } : {})
+const triesOf = ({ tries }: Kind) => (tries ? { retryLimit: tries.times - 1 + SPARE, retryDelay: tries.apart } : {})
 
 /** Our open transaction, as pg-boss asks for one: SQL with `$1` and the values beside it. All that comes back is an id. */
 const within = (tx: Transaction): Db => ({

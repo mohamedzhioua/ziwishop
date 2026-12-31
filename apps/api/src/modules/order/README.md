@@ -3,7 +3,8 @@
 ## Purpose
 
 Owns the orders: each is a bag that was bought, with its own copy of what was bought, who bought it and where to, and the
-history of what happened to it. Lists them for staff, who confirm and cancel them, and shows a buyer their own one.
+history of what happened to it. Lists them for staff, who confirm and cancel them and write notes, and shows a buyer their
+own one. Reads the customers and the sales from them.
 
 ## What others may use
 
@@ -19,7 +20,12 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
 - `POST /api/admin/orders/confirm` and `…/cancel`: for 1 to 100 orders. `payment` has the two about money.
 - `./staff-orders.service.ts`: `moneyReceived` and `moneyTakenBack` for `payment`, in its transaction.
 - `./order-email.service.ts`: `send` sends the e-mail of an order, once, and writes into the history what became of it.
-  `payment` calls it for the list of work.
+  `payment` calls it for the list of work. `sendNote` does the same for the e-mail of a note.
+- `GET /api/admin/orders/{id}/notes`: its notes. `POST` there keeps one for staff alone. `…/notes/look` shows the e-mail of
+  one for the customer, and `…/notes/send` sends it.
+- `POST /api/admin/customers/search`: a page of the customers. `GET /api/admin/customers/{id}`: the one whose order this is,
+  with all their orders.
+- `./staff-orders.service.ts` also has `toDo`, and `./sales.service.ts` has `of`: the two that Home of the admin asks.
 - `./one-by-one.ts`: does one thing to each of several orders, each in a save of its own. `./orders-to-act-on.ts` checks the
   body of such an act, and `./staff-answers.ts` has its answer and the states of an order.
 
@@ -90,6 +96,33 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
   `null` for staff.
 - The code gives every moment. None comes from the clock of the database.
 
+### Notes
+
+- **A note for staff alone has no `OrderNoteEmail`,** and nothing makes one later. The two kinds have a route each, so no
+  wrong word in a body can send what was meant for staff.
+- **What is sent is what was looked at.** `look` works out the e-mail and a mark of it, of the address and of what may make
+  the words wrong: whether the order is cancelled, and its last note for the customer. `send` takes the order, works both out
+  again, and refuses another mark. Then the e-mail is kept as it is, so a new release changes nothing of it. When the order
+  is cancelled between the press and the sending, the e-mail is given up: `cancelledAt` is later than `writtenAt`.
+- **`key` comes from the page,** one for each note that somebody begins. Two presses stand in line at the order, and the
+  second gets the note of the first. The same key with other words, for another order or for the other kind is `taken`.
+- **The e-mail of a note writes nothing into the history:** `mail-sent` there would keep that of the purchase from going out.
+  `sentAt` and `givenUpAt` stand at the e-mail of the note. While it is sent, the row of the address is held, as above.
+- **Whoever erases a customer erases their notes too,** with their e-mails: staff type what they like.
+- `who` is empty until staff can sign in.
+
+### Customers, sales, and what Home asks
+
+- **A customer is `lower(email)`,** and only the database makes the letters small: JavaScript does it otherwise for a few. An
+  index on it finds the orders of one customer: with 50,000 orders their page takes 15 milliseconds in place of 210. The
+  list, its search, and the numbers on Home read all orders. Each takes 0.04 to 0.4 seconds, as busy as the laptop is, so
+  nothing else has an index.
+- **No name and no e-mail address stands in an address of a request.** So the search is a `POST`, though it changes nothing,
+  and a customer is found by the id of one of their orders.
+- **`BOUGHT` in `bought.ts` says what counts and what it costs,** for the customers and for Home. `costOf` says the same
+  for one order: `home.test` compares the two.
+- **`mail=given-up` of the list is also the number on Home.** `mailGivenUp` in `staff-orders.repository.ts` has the rule.
+
 ### Who follows an order
 
 [Who may do what](../../../../../docs/architecture/auth-flows.md), part 3, says how the API knows them.
@@ -123,7 +156,7 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
 
 ## Check
 
-`pnpm --filter @ziwishop/api exec vitest run order email purchase.test R3 R5 D6-R6 B9`
+`pnpm --filter @ziwishop/api exec vitest run order email purchase.test note customers home.test R3 R5 D6-R6 B9`
 
 ## What can fail
 
@@ -137,6 +170,8 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
   order. Whoever needs another address asks staff to cancel it, and orders anew.
 - **`/problems/too-many-tries` (429)**: five wrong pairs for this number within 15 minutes. `until` is when the next try
   counts. It is told for a number that nobody has, too.
+- **`changed` at `/seen` of a note**: since somebody looked at it the order was cancelled, or its customer got another
+  note. Look again. **`/problems/no-address` (409)**: the order has none, so a note can only be for staff.
 - **404 for an order that staff see**: its e-mail address was typed in another way at the purchase, or it has none.
 - **`unknown` at `/key`**: this browser has no such bag and no such order.
 - **An act of staff answers 200 and names an order in `refused`.** `why` says what is so now: `is-cancelled`, `is-confirmed`,

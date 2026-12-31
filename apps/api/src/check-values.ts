@@ -100,6 +100,14 @@ const isOneLine = (text: string) => !/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(text)
 /** One line that somebody types, and that must be there. */
 export const line = (longest: number) => anyText(longest, isOneLine).min(1, code('missing'))
 
+/** Several lines that somebody types, and that must be there. No other control sign and no half of a letter. */
+export const lines = (longest: number) =>
+  anyText(
+    longest,
+    (text) => isOneLine(text.replace(/[\n\t]/g, ' ')),
+    (text) => text.replace(/\r\n?/g, '\n'),
+  ).min(1, code('missing'))
+
 /** One that may be missing, as `textOrNone`. */
 export const lineOrNone = (longest: number) => orNone(anyText(longest, isOneLine))
 
@@ -108,6 +116,9 @@ export const lineOrNone = (longest: number) => orNone(anyText(longest, isOneLine
  * address, and with one of them inside no e-mail arrives. In a name they can have a meaning, so there they stay.
  */
 const withoutUnseen = (text: string) => text.replace(/\p{Cf}/gu, '')
+
+/** What somebody looks for. It may be missing, as `textOrNone`. */
+export const searchText = orNone(anyText(100, canBeKept, withoutUnseen))
 
 /** The number of a phone. It may be missing, as `textOrNone`. */
 export const phoneNumber = orNone(anyText(30, isOneLine, withoutUnseen))

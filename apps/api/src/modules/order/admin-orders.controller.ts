@@ -12,6 +12,7 @@ const list = z.object({
   // The rows compare it with what PostgreSQL answers, and that has small letters.
   variant: z.uuid(missingOr('not-valid')).toLowerCase().optional(),
   number: text(100).optional(),
+  mail: z.enum(['given-up'], missingOr('unknown')).optional(),
 })
 const oneOrder = z.object({ id: z.uuid() })
 const cancelled = ordersToActOn.extend({ reason: z.enum(CANCEL_REASONS, missingOr('unknown')) })
@@ -28,7 +29,8 @@ export class AdminOrdersController {
     description:
       'One tab of the orders. `variant` leaves those that still hold pieces of this variant: a count that is refused with ' +
       '`promised` leads to them, and the answer says which variant it is. `number` leaves the one with this number, however it is typed: capitals, spaces and the ' +
-      'small line do not count. The counts are those of what is left.',
+      'small line do not count. `mail=given-up` leaves those whose buyer did not get an e-mail, while nobody has called or ' +
+      'written a note since. The counts are those of what is left.',
   })
   list(@Query({ schema: list }) asked: z.infer<typeof list>): Promise<AdminOrderList> {
     return this.orders.list(asked, new Date())

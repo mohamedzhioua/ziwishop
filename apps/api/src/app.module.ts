@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core'
 import { CONFIG, type Config } from './config.js'
 import { Database } from './database/database.js'
 import { HealthController } from './health/health.controller.js'
+import { HomeModule } from './home/home.module.js'
 import { Mailer } from './mail/mailer.js'
 import { BagModule } from './modules/bag/bag.module.js'
 import { CatalogueModule } from './modules/catalogue/catalogue.module.js'
@@ -19,7 +20,7 @@ export class AppModule {
   static with(config: Config): DynamicModule {
     return {
       module: AppModule,
-      imports: [BagModule, CatalogueModule, ContentModule, PaymentModule],
+      imports: [BagModule, CatalogueModule, ContentModule, HomeModule, PaymentModule],
       controllers: [HealthController],
       providers: [
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
