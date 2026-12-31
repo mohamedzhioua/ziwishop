@@ -148,7 +148,7 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 - **"From" is the lowest price among the sizes that can be bought:** `priceOf` alone says so, for a page and for a card.
 - A variant gets its stock line, with 0 pieces, in the save that adds it: `writeVariants` in the service, for the form and for
   the command. No other save touches the stock. `adminProduct` shows the pieces beside the colours, the shop never does.
-- **The shop learns only whether a size is sold out, and whether few are left** (`forShop` of `stock`). A sold-out size, and
+- **The shop hears only whether a size is sold out, and whether few are left** (`forShop` of `stock`). A sold-out size, and
   a colour in which all of them are, stay in the shop with their prices: `isInShop` does not look at the pieces.
 - For the cut of a list `pricing` gives a part of the question, `variantsWithPrice`: the variants that have a price in this
   currency today. So each page of a country is full, although other products have no price there.

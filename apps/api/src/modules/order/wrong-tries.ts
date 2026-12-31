@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common'
+import { fingerprintOf } from '../../bag-cookie.js'
 
 /** So many wrong tries each number has, */
 const MOST = 5
@@ -13,7 +14,10 @@ const NUMBERS = 10_000
  */
 @Injectable()
 export class WrongTries {
-  /** The moments of the tries that still count, the oldest first. The number that was tried last stands at the end. */
+  /**
+   * The moments of the tries that still count, the oldest first, under the fingerprint of each number. The one that was tried last
+   * stands at the end. Never under the number: Node can keep a piece of a long text as a window onto all of it.
+   */
   private readonly tries = new Map<string, number[]>()
 
   /** Of how many numbers something is kept. */
@@ -27,11 +31,12 @@ export class WrongTries {
    * goes on trying makes the wait no longer. Null: it does not have to.
    */
   count(number: string, moment: Date): Date | null {
+    const key = fingerprintOf(number)
     const now = moment.getTime()
-    const counted = (this.tries.get(number) ?? []).filter((time) => time > now - WHILE)
+    const counted = (this.tries.get(key) ?? []).filter((time) => time > now - WHILE)
     if (counted.length >= MOST) return new Date(counted[0]! + WHILE)
-    this.tries.delete(number)
-    this.tries.set(number, [...counted, now])
+    this.tries.delete(key)
+    this.tries.set(key, [...counted, now])
     // A map keeps the order in which its keys came.
     if (this.tries.size > NUMBERS) this.tries.delete(this.tries.keys().next().value!)
     return null
@@ -39,10 +44,11 @@ export class WrongTries {
 
   /** The try of this moment was not a wrong one. */
   takeBack(number: string, moment: Date): void {
-    const counted = this.tries.get(number) ?? []
+    const key = fingerprintOf(number)
+    const counted = this.tries.get(key) ?? []
     const at = counted.indexOf(moment.getTime())
     const left = counted.filter((_, place) => place !== at)
-    if (left.length > 0) this.tries.set(number, left)
-    else this.tries.delete(number)
+    if (left.length > 0) this.tries.set(key, left)
+    else this.tries.delete(key)
   }
 }

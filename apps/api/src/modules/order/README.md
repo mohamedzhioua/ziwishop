@@ -95,21 +95,24 @@ history of what happened to it. Lists them for staff, who confirm and cancel the
 [Who may do what](../../../../../docs/architecture/auth-flows.md), part 3, says how the API knows them.
 
 - **A wrong number and a wrong address get one answer,** byte for byte. Each comes 300 milliseconds after the question
-  (`WRONG_TAKES`), because an order that is there takes a little longer to read. An order whose address was erased is told the
-  same: nobody can prove any more that it is theirs.
+  (`WRONG_TAKES`), because an order that is there takes a little longer to read. When the read takes longer than that, it
+  comes after 600, and so on. An order whose address was erased is told the same: nobody can prove any more that it is
+  theirs.
 - **Of the address the answer has the town alone.** Whoever knows both need not be the buyer: people know each other's e-mail
   address, and a number is soon read out or photographed. With the street, such a person would know where the buyer lives.
   The town is enough to see where the parcel goes. The postcode is left out too: in the United Kingdom it is a few houses.
   The name, the phone number and the e-mail address say nothing that the buyer has to look up. All of it stands in the e-mail
   of the order.
 - It has no reason of a cancel, no id, no history, no fingerprint, and nothing about an e-mail or a parcel.
-- **`WrongTries` counts by the cleaned number,** at most five in 15 minutes. A try counts before the database is asked, and is
-  taken back when it was right or when the fault was ours: so many at the same moment get no more than five. It keeps the
-  newest 10,000 numbers.
-- **Nobody can keep the buyer out for good.** A try that is refused counts nothing, so it makes the wait no longer. But
-  somebody who knows the number could try again each quarter of an hour. So the browser that bought the order never waits: its
-  cookie fits the fingerprint of the order, for 30 days, and nobody can guess it. It still needs both values. On another
-  device the buyer has the e-mail meanwhile.
+- **`WrongTries` counts by the cleaned number,** at most five in 15 minutes. A try counts before the database is asked, and
+  is taken back when it was right or when the fault was ours: so many at the same moment get no more than five. It keeps the
+  newest 10,000 numbers, about 4 MB. It keeps their fingerprints: a piece of a long text can hold the whole text in memory.
+  What it does not stop stands in part 3 of that page.
+- **Somebody who knows the number can keep the buyer out, but not in the browser that bought the order.** A try that is
+  refused counts nothing, so it makes the wait no longer. But one can begin again each quarter of an hour. So that browser
+  never waits: its cookie fits the fingerprint of the order, and nobody can guess it. It still needs both values. This ends
+  after 30 days, and it does not help on another device. There the buyer stays out for as long as somebody goes on trying,
+  and has the e-mail: it says what was bought, not how it stands.
 - **A link to the page of the order holds the address of that page and nothing else,** in the e-mail and beside the number
   after a purchase. Neither the number nor the e-mail address nor a mark made from them stands in it, also not behind a `?` or
   a `#`: a link stays in the history of a browser, is forwarded, and is opened by programs that check e-mails. The e-mail

@@ -1,3 +1,6 @@
+import { setTimeout as sleep } from 'node:timers/promises'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { ConsoleLogger } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -146,29 +149,48 @@ describe('whoever follows an order', { tags: ['database'] }, () => {
       expect(answers[0]!.body).not.toMatch(new RegExp(`${number}|${NO_NUMBER}|example`, 'i'))
     })
 
-    it('waits the same time for it, although an order that is there takes longer to read, and asks as much', async () => {
-      const { number } = (await newOrder()).order
-      const orders = app.get(OrderRepository, { strict: false })
-      const read = orders.followed.bind(orders)
-      const slow = vi.spyOn(orders, 'followed').mockImplementation(async (number) => {
-        const found = await read(number)
-        if (found !== null) await new Promise((done) => setTimeout(done, 150))
-        return found
+    describe('takes the same time, whether an order has the number or not', () => {
+      /** The shortest of three: a busy computer makes some of them longer, and none shorter. */
+      const shortest = async (status: number, number: string) => {
+        const took: number[] = []
+        for (let time = 0; time < 3; time += 1) {
+          const from = performance.now()
+          expect(await statusOf(number, NOBODY)).toBe(status)
+          took.push(performance.now() - from)
+        }
+        return Math.min(...took)
+      }
+
+      it.each([
+        { what: 'a wrong pair', none: 'DDDD-0001', status: 404, reads: { there: 150, none: 0 }, least: 300 },
+        { what: 'the sixth try', none: 'DDDD-0002', status: 429, reads: { there: 150, none: 0 }, least: 300 },
+        // Then it is the next full 300 milliseconds.
+        { what: 'a slow database', none: 'DDDD-0003', status: 404, reads: { there: 480, none: 320 }, least: 600 },
+      ])('$what', async ({ none, status, reads, least }) => {
+        const { number } = (await newOrder()).order
+        if (status === 429) for (const one of [number, none]) await useUp(one)
+        const orders = app.get(OrderRepository, { strict: false })
+        const read = orders.followed.bind(orders)
+        const slow = vi.spyOn(orders, 'followed').mockImplementation(async (number) => {
+          const found = await read(number)
+          await sleep(found === null ? reads.none : reads.there)
+          return found
+        })
+        try {
+          const took = [await shortest(status, number), await shortest(status, none)]
+          // A timer may ring a little early.
+          expect(Math.min(...took)).toBeGreaterThan(least - 10)
+          expect(Math.abs(took[0]! - took[1]!)).toBeLessThan(100)
+        } finally {
+          slow.mockRestore()
+        }
       })
-      const took = async (number: string) => {
-        const from = performance.now()
-        expect(await statusOf(number, NOBODY)).toBe(404)
-        return performance.now() - from
-      }
-      try {
-        const [there, none] = [await took(number), await took(NO_NUMBER)]
-        expect(Math.min(there, none)).toBeGreaterThan(290)
-        expect(Math.abs(there - none)).toBeLessThan(100)
-      } finally {
-        slow.mockRestore()
-      }
+    })
+
+    it('asks the database as much, whether an order has the number or not', async () => {
+      const { number } = (await newOrder()).order
       const asked = (number: string) => questionsOf(() => ask(number, NOBODY))
-      expect(await asked(number)).toBe(await asked(NO_NUMBER))
+      expect(await asked(number)).toBe(await asked('DDDD-0004'))
     })
 
     it.each([
@@ -285,6 +307,35 @@ describe('whoever follows an order', { tags: ['database'] }, () => {
       for (let time = 0; time < 4; time += 1) await follow(invented.at(-1)!)
       await expect(follow(invented.at(-1)!)).rejects.toMatchObject({ status: 429 })
       expect(tries.size).toBe(10_000)
+    } finally {
+      none.mockRestore()
+    }
+  })
+
+  it('keeps nothing of what somebody typed around a number, however long it is', async () => {
+    setFlagsFromString('--expose-gc')
+    const collect = runInNewContext('gc') as () => void
+    /** In millions of bytes. What the last requests leave goes only after a few turns. */
+    const held = async () => {
+      for (let turn = 0; turn < 5; turn += 1) {
+        await sleep(20)
+        collect()
+      }
+      return process.memoryUsage().heapUsed / 1_000_000
+    }
+    const around = ' '.repeat(500_000)
+    const send = (from: number) =>
+      Promise.all(
+        Array.from({ length: 20 }, (_, at) => statusOf(`${around}${'X'.repeat(26)}${from + at}`, `${around}${NOBODY}`)),
+      )
+    // Its driver reads a number in a way that lets go of the rest. The count must not live by that.
+    const none = vi.spyOn(app.get(OrderRepository, { strict: false }), 'followed').mockResolvedValue(null)
+    try {
+      await send(1000)
+      const before = await held()
+      // 80 million letters come in.
+      for (const from of [2000, 3000, 4000, 5000]) expect(new Set(await send(from))).toEqual(new Set([404]))
+      expect((await held()) - before).toBeLessThan(15)
     } finally {
       none.mockRestore()
     }

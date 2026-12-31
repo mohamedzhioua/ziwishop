@@ -3258,7 +3258,7 @@ export type ShopFollowedOrderOneError = ShopFollowedOrderOneErrors[keyof ShopFol
 
 export type ShopFollowedOrderOneResponses = {
   /**
-   * The order with this number and the e-mail address of its purchase, for a buyer without an account. Capitals do not count in either, nor do spaces and the small line in the number. When one of them is wrong it is a 404, the same for both. After five wrong tries for a number within 15 minutes the next one is refused (429) with `/problems/too-many-tries`, also when it is right: `until` says when to try again. The browser that bought the order does not have to wait. Put neither value into an address.
+   * The order with this number and the e-mail address of its purchase, for a buyer without an account. Capitals do not count in either, nor do spaces and the small line in the number. When one of them is wrong it is a 404, the same for both. After five wrong tries for a number within 15 minutes the next one is refused (429) with `/problems/too-many-tries`, also when it is right: `until` says when to try again. The browser that bought the order does not have to wait, for 30 days. Any other one waits for as long as somebody goes on trying. Put neither value into an address.
    */
   200: FollowedOrder
 }

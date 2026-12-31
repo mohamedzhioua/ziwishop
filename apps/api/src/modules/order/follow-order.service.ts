@@ -12,8 +12,9 @@ import { OrderRepository, type OrderToFollow } from './order.repository.js'
 import { WrongTries } from './wrong-tries.js'
 
 /**
- * A wrong try gets its answer so long after it came, in milliseconds. An order that is there takes a little longer to read than none,
- * and nobody may measure that. It is far longer than either, and too short to annoy whoever mistyped.
+ * A wrong try gets its answer so long after it came, in milliseconds, or twice so long when the database is slow, and so on. An order
+ * that is there takes a little longer to read than none, and nobody may measure that. It is far longer than either, and too short to
+ * annoy whoever mistyped.
  */
 const WRONG_TAKES = 300
 
@@ -28,7 +29,7 @@ export class FollowOrderService {
   /**
    * The order with this number and this e-mail address. Null: there is none with both, and nothing says which one is wrong. After
    * too many wrong tries for a number it throws `TooManyTries`, but not for the browser that bought it: that one proves itself with
-   * its cookie, so nobody who only knows the number can keep it out.
+   * its cookie for 30 days, so nobody who only knows the number can keep it out. Any other browser they can.
    */
   async follow(
     typed: { number: string; email: string },
@@ -49,7 +50,7 @@ export class FollowOrderService {
       // Neither a right one nor a fault of ours is a wrong try.
       if (!isWrong && waitsUntil === null) this.tries.takeBack(number, moment)
     }
-    await sleep(Math.max(0, from + WRONG_TAKES - performance.now()))
+    await sleep(WRONG_TAKES - ((performance.now() - from) % WRONG_TAKES))
     if (waitsUntil !== null) throw new TooManyTries(waitsUntil)
     return null
   }

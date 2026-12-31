@@ -39,8 +39,9 @@ to whom, and the low level of each.
 - **The low level is a setting.** No piece moves, so it writes no history. A save brings the level that the person saw, and
   is refused with `changed` when another one is stored. The same save sent twice is fine. 0 means: never on the list.
 - **"Few left" is said while some are free, but fewer than the low level** (need S19). So the number that warns staff also
-  decides what buyers read, and with 0 it is never said. The shop hears yes or no, and neither number: how many pieces lie
-  here says how well we sell, and is the business of nobody outside.
+  decides what buyers read, and with 0 it is never said. The shop hears yes or no, and neither number is said: how many
+  pieces lie here says how well we sell. It is no secret either: a bag refuses more pieces than are free, so whoever tries
+  learns the number up to 10.
 - `low` is told which variants to leave out, because only the catalogue knows what is for sale. It counts, sorts and cuts in
   the database.
 - **Free is pieces minus promised.** Sold out, `damaged`, the low level, a count and a file go by it. Part 7 of

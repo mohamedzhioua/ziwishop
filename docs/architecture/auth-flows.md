@@ -62,12 +62,17 @@ sequenceDiagram
   [module `order`](../../apps/api/src/modules/order/README.md) has the reasons, and says what a link to the page may hold.
 - **Both travel in the body,** so neither stands in a link, in the history of a browser or in the log of a server. The
   e-mail links to the page and names the number in its text.
-- **The count is kept in the memory of the API,** for the newest 10,000 numbers. It is one program, so that is enough, and a
-  new start forgets it. How often one visitor may ask at all is limited by nginx in step 7, because only nginx knows who asks.
-- **Who only knows a number cannot keep its buyer out for good.** A number waits until 15 minutes after the oldest of its five
-  wrong tries. What is tried meanwhile, also the right pair, is refused and makes it no longer. Who begins again each time can
-  keep others out, but not the browser that bought it: with its cookie, and both values, it never waits. The e-mail has the
-  order as well.
+- **The count is kept in the memory of the API,** for the newest 10,000 numbers, each as its fingerprint. It is one program,
+  so that is enough, and a new start forgets it.
+- **What the count does not stop.** Whoever knows a number has 14,400 tries in 30 days to find its address. Whoever knows an
+  address can try one number after the other without any limit: there are 23^8 of them, 78 billion. In 30 days that finds one
+  certain order with a chance of 0.33% at 100 questions a second, and of 3.3% at 1,000. And 10,000 other numbers make the API
+  forget the one that waits. So nginx has to limit this route by itself before the shop opens (step 7, [ticket
+  012](../../work/tickets/backlog/012-before-buyers-come.md)): only nginx knows who asks.
+- **Who knows a number can keep others out.** It waits until 15 minutes after the oldest of its five wrong tries. What is
+  tried meanwhile, also the right pair, is refused and makes it no longer. But somebody can begin again each time, for as
+  long as they like. Only the browser that bought it never waits: with its cookie, and both values, for 30 days. On another
+  device, and after these days, a buyer is kept out as well. The e-mail then has what was bought, but not how it stands.
 - Right after a purchase the page shows the number and what was bought, from the answer. Loaded again, it asks for the
   address.
 
