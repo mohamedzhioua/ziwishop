@@ -7,7 +7,7 @@ what a transaction is.
 
 **Today** staff change the pieces and the low levels on the page of a product, and parts 1 to 6 hold. The checkout of a bag
 promises pieces, its order takes them over, a cancelled one gives them back, and a job frees those that somebody left, as part
-7 says. All of it is **step 3**, [plan 03](../../work/plans/active/03-buying.md). **Step 4** and **step 5** follow.
+7 says. All of it is **step 3**, [plan 03](../../work/plans/done/03-buying.md). **Step 4** and **step 5** follow.
 
 ## 1. The stock of a variant at a place
 

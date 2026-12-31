@@ -4,14 +4,14 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 ## Start here
 
-`v0.3.0` is released: [products and stock](plans/done/02-products-and-stock.md). Next is
-[plan 03](plans/active/03-buying.md), buying, on the branch `03-buying`. Home delivery comes first.
+[Plan 03](plans/done/03-buying.md), buying, is done, and its release is `v0.4.0`. Next is
+[plan 12](plans/active/12-many-shops.md), many shops. Home delivery comes first.
 
-1. All twenty slices are built: a buyer in Tunisia orders, pays in cash, gets an e-mail and follows the order. Staff see it,
+1. What there is now: a buyer in Tunisia orders, pays in cash, gets an e-mail and follows the order. Staff see it,
    act on it, write notes, look at customers, and find on Home what there is to do.
-2. Next: `v0.4.0` is released, and plan 03 moves to `plans/done`.
-3. Then, before plan 04: [plan 12](plans/active/12-many-shops.md), many shops in one program, all under one address at first.
-   The owner approved it on 2026-12-31. It gets a branch of its own, `12-many-shops`.
+2. Plan 12 comes before plan 04: many shops in one program, all under one address at first. The owner approved it on
+   2026-12-31. It gets a branch of its own, `12-many-shops`, and begins with two trials.
+3. Before the API of `v0.4.0` starts on an older database: `pnpm --filter @ziwishop/api database:migrate`.
 
 ## Done in the last session
 

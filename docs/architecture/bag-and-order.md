@@ -7,8 +7,8 @@ buyer.
 **Today** the API has part 1, all of part 2, and what part 3 marks with step 3; the shop has part 1. One can pay in cash, in
 Tunisia, once staff have said what that country asks for a delivery and a return, and whoever knows its number and e-mail
 address can read an order, on a page of the shop. The admin shows [the orders](admin-orders.md): the list, and each one.
-There staff also write notes, see the customers, and find on Home what there is to do. **Step 3** is built by
-[plan 03](../../work/plans/active/03-buying.md), **step 4** by plan 04 and **step 5** by plan 05.
+There staff also write notes, see the customers, and find on Home what there is to do. **Step 3** was built by
+[plan 03](../../work/plans/done/03-buying.md), **step 4** comes with plan 04 and **step 5** by plan 05.
 [Decision 0034](../adr/0034-from-the-bag-to-the-order.md) has the reasons.
 
 ## 1. The way of a purchase (today)

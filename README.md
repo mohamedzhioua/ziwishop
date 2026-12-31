@@ -32,7 +32,8 @@ The coat is a sample, and its photograph is a stand-in from Unsplash. "Search" i
 | 0. Foundation         | Three apps, one contract between them, the checks, three languages | Released, `v0.1.0` |
 | 1. First product      | From the database to the shop and the admin                        | Released, `v0.2.0` |
 | 2. Products and stock | Sizes, colours, pictures, stock, categories, size guides           | Released, `v0.3.0` |
-| 3. Buying             | A bag, and buying without an account                               | Being built        |
+| 3. Buying             | A bag, and buying without an account                               | Released, `v0.4.0` |
+| 3b. Many shops        | One program for several shops, each with its own look              | Planned            |
 | 4. Online payment     | One payment company                                                | Planned            |
 | 5. After the sale     | Sending and returns                                                | Planned            |
 | 6. Find and sell      | Search, filters, offers                                            | Planned            |
@@ -50,8 +51,8 @@ What already works:
 - **A menu that staff make.** It comes from the categories, and an entry stands there only when it leads to something that is
   sold in that country.
 - **Buying without an account,** in Tunisia, with cash on delivery. The checkout holds the pieces for 15 minutes, and a button
-  that is pressed twice makes one order. Staff see the orders as a list; the page of one order is not
-  built yet.
+  that is pressed twice makes one order. The buyer gets an e-mail and follows the order with its number.
+- **Orders for staff.** They confirm by phone, write notes, see each customer, and find on Home what there is to do.
 - **All products as a file.** Staff change it in a spreadsheet and bring it back. First they see what it would change, then
   all of it is saved or nothing.
 
@@ -75,7 +76,7 @@ flowchart LR
 
 1. **A plan before code.** Big work is [a plan](work/README.md) that says when it is done. Nothing of it is built before the
    owner's yes stands in it. One yes may cover several plans: that of 26 December 2026 was given for steps 1 to 7, each to
-   be built only after another agent has reviewed its plan. So far it stands in plans 1 and 2.
+   be built only after another agent has reviewed its plan. So far it stands in plans 1 to 3.
 2. **Small slices, side by side.** [Several agents build at once](.agents/skills/build-next/SKILL.md), each in its own
    working copy. The rule is: the test comes first, and is seen failing.
 3. **Fresh readers.** An agent that built none of it reads the change and looks for what is wrong. What is true gets
@@ -93,8 +94,8 @@ pull request](https://github.com/mohamedzhioua/ziwishop/pull/1); and
 [the release](https://github.com/mohamedzhioua/ziwishop/releases/tag/v0.2.0).
 
 **What this does not claim.** The readers are agents too: no second person has reviewed the code. Agents merge their own pull
-requests once the check is green, because the owner allowed it. On 30 December 2026 that check ran 1,737 tests of the
-product, 598 of them in the API on a real PostgreSQL. No person has used the admin yet: an agent that had not read its code
+requests once the check is green, because the owner allowed it. On 31 December 2026 that check ran 2,736 tests of the
+product, 982 of them in the API on a real PostgreSQL. No person has used the admin yet: an agent that had not read its code
 put one garment into the shop through its pages. Nobody has tried the shop on Safari, Firefox, a real phone or with a screen
 reader yet, and nobody who reads Arabic or French every day has checked the texts.
 

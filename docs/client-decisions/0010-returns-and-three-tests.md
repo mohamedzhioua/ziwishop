@@ -17,7 +17,7 @@ words say:
 ## Changes
 
 - S16: staff type the number for each country in the settings of the admin, so no code holds it. The suggestion in
-  [plan 03](../../work/plans/active/03-buying.md) is 15 now.
+  [plan 03](../../work/plans/done/03-buying.md) is 15 now.
 - The page of a product, the checkout, the page that follows an order, the e-mail and the order in the admin say from which
   day the days count.
 - The test of the bag waits for the link to the checkout, no longer for the sentence that there is none. The one of the

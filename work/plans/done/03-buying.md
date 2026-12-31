@@ -287,7 +287,6 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 ## Log
 
-- 2026-12-24 to 30: written, corrected (plan 11, owner decisions 0007 to 0009), then cut into 20 slices.
 - 2026-12-30, slices 1 to 5: a purchase asks 18 times, not 24. PostgreSQL needs `log_error_verbosity=terse`, also in plan 07.
 - 2026-12-31, slices 8, 9, 11 and 13: bag and checkout follow Les Deux; one tap adds. "Free from": 0 is always, null is never.
 - 2026-12-31, 6 and 7: `database:migrate` before the API; an e-mail is tried for a day. 14 to 16: search by number.
@@ -297,4 +296,5 @@ Settled: Q2 is built as a real shop (0007), so no test way to pay is built. Staf
 
 ## Proof
 
-The step's test: `pnpm --filter @ziwishop/api test R3-fifty-buyers-five-pieces` on 2026-12-30, three times in a row: green.
+On 2026-12-31, every check of `pnpm verify` on `edf3bdb`: API 1196 passed, admin 1320, shop front 220, scripts 2138, 0 failed.
+The step's test is `R3-fifty-buyers-five-pieces`, the whole way `apps/storefront/test/step-3.test.mjs`.
