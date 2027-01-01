@@ -44,9 +44,9 @@ prices, countries, name, logo, colours and texts, and no shop ever sees anything
       countries and languages, each page, list, bag, order and e-mail names only its own. (R9)
 - [ ] One test goes through every route of the contract: without a shop it is refused, and with the shop A no answer has a row
       of shop B, also when somebody writes an id of B into it. A route that is added later is in that test by itself. (R9)
-- [ ] One test goes through every table: it carries a shop, the rule of the database is on, also for the owner of the table, and
+- [x] One test goes through every table: it carries a shop, the rule of the database is on, also for the owner of the table, and
       each link between two tables stays inside one shop. A new table without them turns it red. (R9)
-- [ ] The API does not start with a user of the database that may pass over the rule, and says so in one sentence. (R9)
+- [x] The API does not start with a user of the database that may pass over the rule, and says so in one sentence. (R9)
 - [ ] The bag of one shop is not seen in another, in the same browser. Nor are the chosen country, a purchase in doubt and
       what somebody typed at the checkout. (S24, R9)
 - [ ] An address without a shop, or with one that is not there, shows "not found" with no shop's name on it, in three languages.
@@ -58,8 +58,8 @@ prices, countries, name, logo, colours and texts, and no shop ever sees anything
 - [ ] The owner opens a shop with one command: its address and its name. It is closed for buyers until the owner opens it, and
       the admin says what is still missing. A word that the program needs itself, such as `api`, is refused. (D25)
 - [ ] The admin says on every page which shop it shows. Two tabs with two shops never save into each other. (R9)
-- [ ] All that is in the database today belongs to ZIWI after the migration, with nothing lost and nothing changed. (R9)
-- [ ] The middle of the answers for a page, a list and a purchase is at most 10 ms slower than before, with 20 shops and
+- [x] All that is in the database today belongs to ZIWI after the migration, with nothing lost and nothing changed. (R9)
+- [x] The middle of the answers for a page, a list and a purchase is at most 10 ms slower than before, with 20 shops and
       50,000 orders. The numbers stand in the log. (R9)
 
 ## Slices
@@ -142,6 +142,16 @@ None is open any more: on 2026-12-31 the owner took what is suggested in all fou
 
 ## Log
 
+- 2027-01-01, slice 2: every row has its shop, PostgreSQL keeps them apart, and the API is the user `ziwi_app`. Two fresh readers,
+  one for the walls and one for the data, said yes. With 20 shops and 50,000 orders of ZIWI the middle grew by 2 ms (product), 1
+  (one order), 5 (into the bag), 5 (checkout), 6 (order and pay) and 3 (Home's tasks), and the list of orders got 10 faster. At
+  98 % load bag, checkout and pay once took 8, 20 and 33 more. The migration took 14 to 52 s, and for most of it nobody can read.
+  There is no way back to v0.4.0 afterwards. Prisma sends one more message in each save, which counts once the database stands on
+  another machine.
+- 2027-01-01, slice 1: both trials said yes. The pool sets the shop for each question, sent ahead. With 20 shops and 50,000 orders
+  the middle grew by 1 ms (product, one order), 6 (into the bag) and 5 (order); the list got 9 faster with an index that
+  begins with the shop. The laptop was busy. 400 visits of one address in two shops: 0 wrong. The shop stands in the name of
+  the bag's cookie, because `__Host-` demands `Path=/`. `database:migrate` makes the second user where it is missing.
 - 2026-12-31: approved by the owner, with the four suggested choices.
 - 2026-12-31: written, after two advisors had looked at the addresses and the installed version of Prisma was found to
   write the rules of the database itself.

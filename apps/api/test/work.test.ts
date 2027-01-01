@@ -20,7 +20,7 @@ import { useDatabase } from './support/database.js'
 import { savesDuring, whileItWaits } from './support/meeting.js'
 import { expectSums, inMinutes, letItRunOut, promisesIn } from './support/promises.js'
 import { atCheckout, buy, HERE } from './support/purchase.js'
-import { addressOf, onServer } from './support/server.js'
+import { appAddressOf, onServer } from './support/server.js'
 
 const SECOND = 1_000
 const MINUTE = 60 * SECOND
@@ -62,7 +62,7 @@ const stop = async (list: Ends) => {
 }
 
 describe('the list of work', { tags: ['database'] }, () => {
-  const { url, pool } = useDatabase()
+  const { url, ownUrl, pool } = useDatabase()
   let app: NestFastifyApplication
   let started: Ends[]
   let coats = 0
@@ -70,7 +70,7 @@ describe('the list of work', { tags: ['database'] }, () => {
 
   /** A list with these jobs of a test. It ends with its test. */
   function newList(known: Noted[], clock?: TestClock) {
-    const list = listFor(url, known, clock)
+    const list = listFor(clock ? ownUrl : url, known, clock)
     started.push(list)
     return list
   }
@@ -81,7 +81,7 @@ describe('the list of work', { tags: ['database'] }, () => {
   }
   /** The list of the API that was started, with its own jobs. */
   async function startOurs(clock: TestClock) {
-    const list = new WorkList(url, JOBS, clock)
+    const list = new WorkList(ownUrl, JOBS, clock)
     started.push(list)
     await list.start(jobsOf(app))
     return list
@@ -601,10 +601,10 @@ describe('the list of work, when the database is not there', { tags: ['database'
   }
 
   beforeAll(async () => {
-    app = await startApp({ DATABASE_URL: addressOf(name) })
+    app = await startApp({ DATABASE_URL: appAddressOf(name) })
     log = logOf(app)
     // Without our own jobs: a run of one that meets the end of the database would write a line too.
-    list = listFor(addressOf(name), [probe])
+    list = listFor(appAddressOf(name), [probe])
   }, 60_000)
   afterAll(async () => {
     await stop(list)

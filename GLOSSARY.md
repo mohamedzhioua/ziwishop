@@ -6,6 +6,8 @@ One word for one thing, in the code, the admin and the docs.
 
 | Word             | Meaning                                                                                                              |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Shop             | One business on this program, with its own products, orders and staff. ZIWI is the first.                            |
+| The shop         | The pages that a buyer sees: the shop front. "In the shop" below means there.                                        |
 | Product          | A garment as the buyer thinks of it: "Merino crew-neck". It is not sold directly.                                    |
 | Variant          | One product in one colour and one size. The thing that is sold, stocked and priced.                                  |
 | SKU              | The code of a variant.                                                                                               |

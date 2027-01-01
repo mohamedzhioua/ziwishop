@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type { ProblemDetails, SizeList, WrongField } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -7,6 +7,10 @@ import { languages, rememberLanguage, type Language } from './languages'
 // The router loads this page when it opens. Loaded here, that costs the first test no time on a busy computer.
 import './SizesPage'
 import { createAppRouter } from './router'
+
+// Seen on a busy computer: the first page of a file took longer than the second that is usual here.
+configure({ asyncUtilTimeout: 10_000 })
+vi.setConfig({ testTimeout: 30_000 })
 
 const save = vi.fn<(sent: unknown) => Promise<Response>>()
 

@@ -124,6 +124,10 @@
       "model": "PromisedPieces",
       "namespace": "public"
     },
+    "shop": {
+      "model": "Shop",
+      "namespace": "public"
+    },
     "size": {
       "model": "Size",
       "namespace": "public"
@@ -311,6 +315,13 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -318,14 +329,32 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "bagId"
                   ]
                 },
                 "to": {
                   "model": "BagLine",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -346,6 +375,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -378,6 +410,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "variantId": {
                 "nullable": false,
                 "type": {
@@ -392,9 +431,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "bagId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -403,14 +444,32 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "variant": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "variantId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -431,6 +490,9 @@
                 "pieces": {
                   "column": "pieces"
                 },
+                "shopId": {
+                  "column": "shop_id"
+                },
                 "variantId": {
                   "column": "variant_id"
                 }
@@ -448,6 +510,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "version": {
                 "nullable": false,
                 "type": {
@@ -457,13 +526,31 @@
               }
             },
             "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "texts": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "barId"
                   ]
                 },
@@ -477,6 +564,9 @@
               "fields": {
                 "id": {
                   "column": "id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "version": {
                   "column": "version"
@@ -509,6 +599,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "text": {
                 "nullable": true,
                 "type": {
@@ -523,14 +620,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "barId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Bar",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Bar",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -545,6 +660,9 @@
                 },
                 "language": {
                   "column": "language"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "text": {
                   "column": "text"
@@ -584,6 +702,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "version": {
                 "nullable": false,
                 "type": {
@@ -598,9 +723,11 @@
                 "nullable": true,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "parentId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -609,13 +736,31 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "texts": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "categoryId"
                   ]
                 },
@@ -638,6 +783,9 @@
                 },
                 "place": {
                   "column": "place"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "version": {
                   "column": "version"
@@ -669,6 +817,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -677,14 +832,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "categoryId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Category",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Category",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -699,6 +872,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -728,6 +904,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "version": {
                 "nullable": false,
                 "type": {
@@ -737,13 +920,31 @@
               }
             },
             "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "texts": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "collectionId"
                   ]
                 },
@@ -763,6 +964,9 @@
                 },
                 "place": {
                   "column": "place"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "version": {
                   "column": "version"
@@ -794,6 +998,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -802,14 +1013,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "collectionId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Collection",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Collection",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -824,6 +1053,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -873,6 +1105,13 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -881,9 +1120,11 @@
                 "nullable": true,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "modelSizeId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -896,9 +1137,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "colourId"
                   ]
                 },
@@ -912,9 +1155,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "productId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -923,13 +1168,31 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "texts": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "colourId"
                   ]
                 },
@@ -942,9 +1205,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "colourId"
                   ]
                 },
@@ -973,6 +1238,9 @@
                 },
                 "productId": {
                   "column": "product_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -1001,6 +1269,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1009,14 +1284,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "colourId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colour",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Colour",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -1031,6 +1324,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -1088,6 +1384,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "version": {
                 "nullable": false,
                 "type": {
@@ -1096,7 +1399,24 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "country": {
@@ -1119,6 +1439,9 @@
                 },
                 "returnFee": {
                   "column": "return_fee"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "version": {
                   "column": "version"
@@ -1157,6 +1480,13 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1165,14 +1495,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "productId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Product",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -1190,6 +1538,9 @@
                 },
                 "productId": {
                   "column": "product_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -1212,6 +1563,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "sizeGuideId": {
                 "nullable": false,
                 "type": {
@@ -1225,9 +1583,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "measureId"
                   ]
                 },
@@ -1236,14 +1596,32 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "sizeGuide": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "sizeGuideId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -1256,9 +1634,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "measureId"
                   ]
                 },
@@ -1275,6 +1655,9 @@
                 },
                 "place": {
                   "column": "place"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "sizeGuideId": {
                   "column": "size_guide_id"
@@ -1306,6 +1689,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1314,14 +1704,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "measureId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Measure",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Measure",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -1336,6 +1744,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -1358,6 +1769,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "sizeId": {
                 "nullable": false,
                 "type": {
@@ -1372,9 +1790,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "measureId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -1383,14 +1803,32 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "size": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "sizeId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -1407,6 +1845,9 @@
                 },
                 "millimetres": {
                   "column": "millimetres"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "sizeId": {
                   "column": "size_id"
@@ -1570,6 +2011,13 @@
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1578,9 +2026,11 @@
                 "nullable": true,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "orderId"
                   ]
                 },
@@ -1593,9 +2043,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "orderId"
                   ]
                 },
@@ -1608,9 +2060,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "orderId"
                   ]
                 },
@@ -1623,9 +2077,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "orderId"
                   ]
                 },
@@ -1638,14 +2094,32 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "orderId"
                   ]
                 },
                 "to": {
                   "model": "Payment",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -1705,6 +2179,9 @@
                 },
                 "returnFee": {
                   "column": "return_fee"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -1721,6 +2198,13 @@
                 }
               },
               "addressLine2": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "customer": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1769,6 +2253,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "town": {
                 "nullable": false,
                 "type": {
@@ -1783,14 +2274,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "orderId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Order",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Order",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -1802,6 +2311,9 @@
                 },
                 "addressLine2": {
                   "column": "address_line2"
+                },
+                "customer": {
+                  "column": "customer"
                 },
                 "email": {
                   "column": "email"
@@ -1820,6 +2332,9 @@
                 },
                 "postcode": {
                   "column": "postcode"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "town": {
                   "column": "town"
@@ -1868,6 +2383,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "who": {
                 "nullable": true,
                 "type": {
@@ -1882,14 +2404,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "orderId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Order",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Order",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -1907,6 +2447,9 @@
                 },
                 "orderId": {
                   "column": "order_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "who": {
                   "column": "who"
@@ -1967,6 +2510,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "size": {
                 "nullable": false,
                 "type": {
@@ -2023,9 +2573,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "orderId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -2034,14 +2586,32 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "variant": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "variantId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -2073,6 +2643,9 @@
                 },
                 "price": {
                   "column": "price"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "size": {
                   "column": "size"
@@ -2123,6 +2696,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "text": {
                 "nullable": false,
                 "type": {
@@ -2154,9 +2734,11 @@
                 "nullable": true,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "noteId"
                   ]
                 },
@@ -2170,14 +2752,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "orderId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Order",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Order",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -2192,6 +2792,9 @@
                 },
                 "orderId": {
                   "column": "order_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "text": {
                   "column": "text"
@@ -2250,6 +2853,13 @@
                   }
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "subject": {
                 "nullable": false,
                 "type": {
@@ -2271,14 +2881,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "noteId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "OrderNote",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "OrderNote",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -2299,6 +2927,9 @@
                 },
                 "sentAt": {
                   "column": "sent_at"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "subject": {
                   "column": "subject"
@@ -2341,6 +2972,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "state": {
                 "nullable": false,
                 "type": {
@@ -2374,14 +3012,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "orderId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Order",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Order",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -2399,6 +3055,9 @@
                 },
                 "orderId": {
                   "column": "order_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "state": {
                   "column": "state"
@@ -2441,6 +3100,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "width": {
                 "nullable": false,
                 "type": {
@@ -2455,9 +3121,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "colourId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -2466,13 +3134,31 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "texts": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "pictureId"
                   ]
                 },
@@ -2495,6 +3181,9 @@
                 },
                 "place": {
                   "column": "place"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "width": {
                   "column": "width"
@@ -2520,6 +3209,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "text": {
                 "nullable": true,
                 "type": {
@@ -2534,14 +3230,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "pictureId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Picture",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Picture",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -2553,6 +3267,9 @@
                 },
                 "pictureId": {
                   "column": "picture_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "text": {
                   "column": "text"
@@ -2595,6 +3312,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "variantId": {
                 "nullable": false,
                 "type": {
@@ -2604,14 +3328,32 @@
               }
             },
             "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "variant": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "variantId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -2634,6 +3376,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "variantId": {
                   "column": "variant_id"
@@ -2683,6 +3428,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "sizeGuideId": {
                 "nullable": true,
                 "type": {
@@ -2703,9 +3455,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "productId"
                   ]
                 },
@@ -2718,9 +3472,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "productId"
                   ]
                 },
@@ -2733,9 +3489,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "productId"
                   ]
                 },
@@ -2748,9 +3506,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "productId"
                   ]
                 },
@@ -2759,14 +3519,32 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "sizeGuide": {
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "sizeGuideId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -2779,9 +3557,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "productId"
                   ]
                 },
@@ -2807,6 +3587,9 @@
                 },
                 "origin": {
                   "column": "origin"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "sizeGuideId": {
                   "column": "size_guide_id"
@@ -2834,6 +3617,13 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -2842,9 +3632,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "categoryId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -2858,14 +3650,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "productId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Product",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -2877,6 +3687,9 @@
                 },
                 "productId": {
                   "column": "product_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -2898,6 +3711,13 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -2906,9 +3726,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "collectionId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -2922,14 +3744,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "productId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Product",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -2941,6 +3781,9 @@
                 },
                 "productId": {
                   "column": "product_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -2983,6 +3826,13 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -2991,14 +3841,32 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "productId"
+                  ],
+                  "targetFields": [
+                    "shopId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Product",
+                  "model": "Shop",
                   "namespace": "public"
                 }
               }
@@ -3019,6 +3887,9 @@
                 },
                 "productId": {
                   "column": "product_id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -3048,6 +3919,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "until": {
                 "nullable": true,
                 "type": {
@@ -3067,15 +3945,33 @@
               }
             },
             "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "stock": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "variantId",
                     "placeId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "variantId",
                     "placeId"
                   ]
@@ -3097,6 +3993,9 @@
                 "placeId": {
                   "column": "place_id"
                 },
+                "shopId": {
+                  "column": "shop_id"
+                },
                 "until": {
                   "column": "until"
                 },
@@ -3106,6 +4005,50 @@
               },
               "namespaceId": "public",
               "table": "promised_pieces"
+            }
+          },
+          "Shop": {
+            "fields": {
+              "address": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "madeAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "address": {
+                  "column": "address"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "madeAt": {
+                  "column": "made_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "shop"
             }
           },
           "Size": {
@@ -3131,6 +4074,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "version": {
                 "nullable": false,
                 "type": {
@@ -3144,9 +4094,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "sizeId"
                   ]
                 },
@@ -3159,9 +4111,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "modelSizeId"
                   ]
                 },
@@ -3170,13 +4124,31 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "texts": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "sizeId"
                   ]
                 },
@@ -3189,9 +4161,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "sizeId"
                   ]
                 },
@@ -3212,6 +4186,9 @@
                 "place": {
                   "column": "place"
                 },
+                "shopId": {
+                  "column": "shop_id"
+                },
                 "version": {
                   "column": "version"
                 }
@@ -3223,6 +4200,13 @@
           "SizeGuide": {
             "fields": {
               "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "shopId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
@@ -3242,9 +4226,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "sizeGuideId"
                   ]
                 },
@@ -3253,13 +4239,31 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "texts": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "shopId",
                     "id"
                   ],
                   "targetFields": [
+                    "shopId",
                     "sizeGuideId"
                   ]
                 },
@@ -3273,6 +4277,9 @@
               "fields": {
                 "id": {
                   "column": "id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "version": {
                   "column": "version"
@@ -3298,6 +4305,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "sizeGuideId": {
                 "nullable": false,
                 "type": {
@@ -3307,14 +4321,32 @@
               }
             },
             "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "sizeGuide": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "sizeGuideId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -3331,6 +4363,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "sizeGuideId": {
                   "column": "size_guide_id"
@@ -3356,6 +4391,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "sizeId": {
                 "nullable": false,
                 "type": {
@@ -3365,14 +4407,32 @@
               }
             },
             "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "size": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "sizeId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -3389,6 +4449,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "sizeId": {
                   "column": "size_id"
@@ -3435,6 +4498,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "variantId": {
                 "nullable": false,
                 "type": {
@@ -3449,9 +4519,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "placeId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -3460,14 +4532,32 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "variant": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "variantId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -3493,6 +4583,9 @@
                 },
                 "promised": {
                   "column": "promised"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 },
                 "variantId": {
                   "column": "variant_id"
@@ -3555,6 +4648,13 @@
                   "plane": "domain"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "variantId": {
                 "nullable": false,
                 "type": {
@@ -3571,15 +4671,33 @@
               }
             },
             "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "stock": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "variantId",
                     "placeId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "variantId",
                     "placeId"
                   ]
@@ -3610,6 +4728,9 @@
                 "reason": {
                   "column": "reason"
                 },
+                "shopId": {
+                  "column": "shop_id"
+                },
                 "variantId": {
                   "column": "variant_id"
                 },
@@ -3629,13 +4750,40 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
-            "relations": {},
+            "relations": {
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "id": {
                   "column": "id"
+                },
+                "shopId": {
+                  "column": "shop_id"
                 }
               },
               "namespaceId": "public",
@@ -3672,6 +4820,13 @@
                   "kind": "scalar"
                 }
               },
+              "shopId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "sizeId": {
                 "nullable": false,
                 "type": {
@@ -3686,9 +4841,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "colourId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -3697,14 +4854,32 @@
                   "namespace": "public"
                 }
               },
+              "shop": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "shopId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shop",
+                  "namespace": "public"
+                }
+              },
               "size": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "shopId",
                     "sizeId"
                   ],
                   "targetFields": [
+                    "shopId",
                     "id"
                   ]
                 },
@@ -3728,6 +4903,9 @@
                 "id": {
                   "column": "id"
                 },
+                "shopId": {
+                  "column": "shop_id"
+                },
                 "sizeId": {
                   "column": "size_id"
                 }
@@ -3744,6 +4922,656 @@
     "namespaces": {
       "public": {
         "entries": {
+          "policy": {
+            "bag_line_of_its_shop": {
+              "kind": "policy",
+              "name": "bag_line_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "bag_line_of_its_shop",
+              "roles": [],
+              "tableName": "bag_line",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "bag_of_its_shop": {
+              "kind": "policy",
+              "name": "bag_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "bag_of_its_shop",
+              "roles": [],
+              "tableName": "bag",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "bar_of_its_shop": {
+              "kind": "policy",
+              "name": "bar_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "bar_of_its_shop",
+              "roles": [],
+              "tableName": "bar",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "bar_text_of_its_shop": {
+              "kind": "policy",
+              "name": "bar_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "bar_text_of_its_shop",
+              "roles": [],
+              "tableName": "bar_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "category_of_its_shop": {
+              "kind": "policy",
+              "name": "category_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "category_of_its_shop",
+              "roles": [],
+              "tableName": "category",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "category_text_of_its_shop": {
+              "kind": "policy",
+              "name": "category_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "category_text_of_its_shop",
+              "roles": [],
+              "tableName": "category_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "collection_of_its_shop": {
+              "kind": "policy",
+              "name": "collection_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "collection_of_its_shop",
+              "roles": [],
+              "tableName": "collection",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "collection_text_of_its_shop": {
+              "kind": "policy",
+              "name": "collection_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "collection_text_of_its_shop",
+              "roles": [],
+              "tableName": "collection_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "colour_of_its_shop": {
+              "kind": "policy",
+              "name": "colour_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "colour_of_its_shop",
+              "roles": [],
+              "tableName": "colour",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "colour_text_of_its_shop": {
+              "kind": "policy",
+              "name": "colour_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "colour_text_of_its_shop",
+              "roles": [],
+              "tableName": "colour_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "country_rule_of_its_shop": {
+              "kind": "policy",
+              "name": "country_rule_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "country_rule_of_its_shop",
+              "roles": [],
+              "tableName": "country_rule",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "fabric_of_its_shop": {
+              "kind": "policy",
+              "name": "fabric_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "fabric_of_its_shop",
+              "roles": [],
+              "tableName": "fabric",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "measure_of_its_shop": {
+              "kind": "policy",
+              "name": "measure_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "measure_of_its_shop",
+              "roles": [],
+              "tableName": "measure",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "measure_text_of_its_shop": {
+              "kind": "policy",
+              "name": "measure_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "measure_text_of_its_shop",
+              "roles": [],
+              "tableName": "measure_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "measurement_of_its_shop": {
+              "kind": "policy",
+              "name": "measurement_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "measurement_of_its_shop",
+              "roles": [],
+              "tableName": "measurement",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "order_address_of_its_shop": {
+              "kind": "policy",
+              "name": "order_address_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "order_address_of_its_shop",
+              "roles": [],
+              "tableName": "order_address",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "order_history_of_its_shop": {
+              "kind": "policy",
+              "name": "order_history_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "order_history_of_its_shop",
+              "roles": [],
+              "tableName": "order_history",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "order_line_of_its_shop": {
+              "kind": "policy",
+              "name": "order_line_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "order_line_of_its_shop",
+              "roles": [],
+              "tableName": "order_line",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "order_note_email_of_its_shop": {
+              "kind": "policy",
+              "name": "order_note_email_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "order_note_email_of_its_shop",
+              "roles": [],
+              "tableName": "order_note_email",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "order_note_of_its_shop": {
+              "kind": "policy",
+              "name": "order_note_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "order_note_of_its_shop",
+              "roles": [],
+              "tableName": "order_note",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "order_of_its_shop": {
+              "kind": "policy",
+              "name": "order_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "order_of_its_shop",
+              "roles": [],
+              "tableName": "order",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "payment_of_its_shop": {
+              "kind": "policy",
+              "name": "payment_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "payment_of_its_shop",
+              "roles": [],
+              "tableName": "payment",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "picture_of_its_shop": {
+              "kind": "policy",
+              "name": "picture_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "picture_of_its_shop",
+              "roles": [],
+              "tableName": "picture",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "picture_text_of_its_shop": {
+              "kind": "policy",
+              "name": "picture_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "picture_text_of_its_shop",
+              "roles": [],
+              "tableName": "picture_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "price_of_its_shop": {
+              "kind": "policy",
+              "name": "price_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "price_of_its_shop",
+              "roles": [],
+              "tableName": "price",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "product_in_category_of_its_shop": {
+              "kind": "policy",
+              "name": "product_in_category_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "product_in_category_of_its_shop",
+              "roles": [],
+              "tableName": "product_in_category",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "product_in_collection_of_its_shop": {
+              "kind": "policy",
+              "name": "product_in_collection_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "product_in_collection_of_its_shop",
+              "roles": [],
+              "tableName": "product_in_collection",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "product_of_its_shop": {
+              "kind": "policy",
+              "name": "product_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "product_of_its_shop",
+              "roles": [],
+              "tableName": "product",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "product_text_of_its_shop": {
+              "kind": "policy",
+              "name": "product_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "product_text_of_its_shop",
+              "roles": [],
+              "tableName": "product_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "promised_pieces_of_its_shop": {
+              "kind": "policy",
+              "name": "promised_pieces_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "promised_pieces_of_its_shop",
+              "roles": [],
+              "tableName": "promised_pieces",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "size_guide_of_its_shop": {
+              "kind": "policy",
+              "name": "size_guide_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "size_guide_of_its_shop",
+              "roles": [],
+              "tableName": "size_guide",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "size_guide_text_of_its_shop": {
+              "kind": "policy",
+              "name": "size_guide_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "size_guide_text_of_its_shop",
+              "roles": [],
+              "tableName": "size_guide_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "size_of_its_shop": {
+              "kind": "policy",
+              "name": "size_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "size_of_its_shop",
+              "roles": [],
+              "tableName": "size",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "size_text_of_its_shop": {
+              "kind": "policy",
+              "name": "size_text_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "size_text_of_its_shop",
+              "roles": [],
+              "tableName": "size_text",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "stock_history_of_its_shop": {
+              "kind": "policy",
+              "name": "stock_history_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "stock_history_of_its_shop",
+              "roles": [],
+              "tableName": "stock_history",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "stock_of_its_shop": {
+              "kind": "policy",
+              "name": "stock_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "stock_of_its_shop",
+              "roles": [],
+              "tableName": "stock",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "stock_place_of_its_shop": {
+              "kind": "policy",
+              "name": "stock_place_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "stock_place_of_its_shop",
+              "roles": [],
+              "tableName": "stock_place",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            },
+            "variant_of_its_shop": {
+              "kind": "policy",
+              "name": "variant_of_its_shop_eaed0818",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "variant_of_its_shop",
+              "roles": [],
+              "tableName": "variant",
+              "using": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)",
+              "withCheck": "shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)"
+            }
+          },
+          "rls": {
+            "bag": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "bag"
+            },
+            "bag_line": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "bag_line"
+            },
+            "bar": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "bar"
+            },
+            "bar_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "bar_text"
+            },
+            "category": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "category"
+            },
+            "category_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "category_text"
+            },
+            "collection": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "collection"
+            },
+            "collection_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "collection_text"
+            },
+            "colour": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "colour"
+            },
+            "colour_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "colour_text"
+            },
+            "country_rule": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "country_rule"
+            },
+            "fabric": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "fabric"
+            },
+            "measure": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "measure"
+            },
+            "measure_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "measure_text"
+            },
+            "measurement": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "measurement"
+            },
+            "order": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "order"
+            },
+            "order_address": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "order_address"
+            },
+            "order_history": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "order_history"
+            },
+            "order_line": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "order_line"
+            },
+            "order_note": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "order_note"
+            },
+            "order_note_email": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "order_note_email"
+            },
+            "payment": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "payment"
+            },
+            "picture": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "picture"
+            },
+            "picture_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "picture_text"
+            },
+            "price": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "price"
+            },
+            "product": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "product"
+            },
+            "product_in_category": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "product_in_category"
+            },
+            "product_in_collection": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "product_in_collection"
+            },
+            "product_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "product_text"
+            },
+            "promised_pieces": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "promised_pieces"
+            },
+            "size": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "size"
+            },
+            "size_guide": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "size_guide"
+            },
+            "size_guide_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "size_guide_text"
+            },
+            "size_text": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "size_text"
+            },
+            "stock": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "stock"
+            },
+            "stock_history": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "stock_history"
+            },
+            "stock_place": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "stock_place"
+            },
+            "variant": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "variant"
+            }
+          },
           "table": {
             "bag": {
               "columns": {
@@ -3785,9 +5613,35 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bag"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
@@ -3797,8 +5651,15 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "fingerprint",
                     "country"
+                  ]
+                },
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
                   ]
                 }
               ]
@@ -3834,6 +5695,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "variant_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -3843,10 +5713,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "bag_line_variant_id_idx_4a7fac73"
+                    "name": "bag_line_shop_id_variant_id_idx_dbea5956"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "variant_id"
                     ],
                     "namespaceId": "public",
@@ -3854,6 +5725,7 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -3864,7 +5736,25 @@
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
+                      "shop_id",
                       "bag_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bag_line"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bag"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "bag_line"
@@ -3874,22 +5764,24 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "bag"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "variant_id"
                   ],
-                  "name": "bag_line_variant_id_idx_4a7fac73",
-                  "prefix": "bag_line_variant_id_idx",
+                  "name": "bag_line_shop_id_variant_id_idx_dbea5956",
+                  "prefix": "bag_line_shop_id_variant_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "bag_id",
                   "variant_id"
                 ]
@@ -3907,6 +5799,15 @@
                   },
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "version": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -3917,14 +5818,38 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bar"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                }
+              ]
             },
             "bar_text": {
               "columns": {
@@ -3943,6 +5868,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "text": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3953,7 +5887,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "bar_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bar_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bar"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "bar_text"
@@ -3963,13 +5915,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "bar"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "bar_id",
                   "country",
                   "language"
@@ -4003,6 +5956,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "version": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -4016,11 +5978,29 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "category_parent_id_idx_ab33b399"
+                    "name": "category_shop_id_parent_id_idx_d8675b97"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "parent_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "category"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "category"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "category"
@@ -4030,17 +6010,18 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "category"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "parent_id"
                   ],
-                  "name": "category_parent_id_idx_ab33b399",
-                  "prefix": "category_parent_id_idx",
+                  "name": "category_shop_id_parent_id_idx_d8675b97",
+                  "prefix": "category_shop_id_parent_id_idx",
                   "unique": false
                 }
               ],
@@ -4052,7 +6033,14 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "address"
+                  ]
+                },
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
                   ]
                 }
               ]
@@ -4073,13 +6061,40 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "category_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "category_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "category"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "category_text"
@@ -4089,13 +6104,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "category"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "category_id",
                   "language"
                 ]
@@ -4123,6 +6139,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "version": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -4133,7 +6158,24 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "collection"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
@@ -4143,7 +6185,14 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "address"
+                  ]
+                },
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
                   ]
                 }
               ]
@@ -4164,13 +6213,40 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "collection_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "collection_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "collection"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "collection_text"
@@ -4180,13 +6256,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "collection"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "collection_id",
                   "language"
                 ]
@@ -4232,15 +6309,25 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "colour_model_size_id_idx_0d1ed8ae"
+                    "name": "colour_shop_id_model_size_id_idx_09f776c2"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "model_size_id"
                     ],
                     "namespaceId": "public",
@@ -4248,6 +6335,7 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -4256,11 +6344,29 @@
                 },
                 {
                   "index": {
-                    "name": "colour_product_id_idx_22a2b7d2"
+                    "name": "colour_shop_id_product_id_idx_a4f53534"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "product_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "colour"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "colour"
@@ -4270,25 +6376,27 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "product"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "model_size_id"
                   ],
-                  "name": "colour_model_size_id_idx_0d1ed8ae",
-                  "prefix": "colour_model_size_id_idx",
+                  "name": "colour_shop_id_model_size_id_idx_09f776c2",
+                  "prefix": "colour_shop_id_model_size_id_idx",
                   "unique": false
                 },
                 {
                   "columns": [
+                    "shop_id",
                     "product_id"
                   ],
-                  "name": "colour_product_id_idx_22a2b7d2",
-                  "prefix": "colour_product_id_idx",
+                  "name": "colour_shop_id_product_id_idx_a4f53534",
+                  "prefix": "colour_shop_id_product_id_idx",
                   "unique": false
                 }
               ],
@@ -4300,7 +6408,14 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "address"
+                  ]
+                },
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
                   ]
                 }
               ]
@@ -4321,13 +6436,40 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "colour_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "colour_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "colour"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "colour_text"
@@ -4337,13 +6479,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "colour"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "colour_id",
                   "language"
                 ]
@@ -4403,6 +6546,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "version": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -4413,7 +6565,24 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "country_rule"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
@@ -4423,6 +6592,7 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "country"
                   ]
                 }
@@ -4456,13 +6626,40 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "product_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "fabric"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "fabric"
@@ -4472,13 +6669,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "product"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "product_id",
                   "part",
                   "fibre"
@@ -4502,6 +6700,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "size_guide_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -4511,11 +6718,29 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "measure_size_guide_id_idx_b4a88de8"
+                    "name": "measure_shop_id_size_guide_id_idx_08159e5d"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "size_guide_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measure"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "measure"
@@ -4525,17 +6750,18 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "size_guide"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "size_guide_id"
                   ],
-                  "name": "measure_size_guide_id_idx_b4a88de8",
-                  "prefix": "measure_size_guide_id_idx",
+                  "name": "measure_shop_id_size_guide_id_idx_08159e5d",
+                  "prefix": "measure_shop_id_size_guide_id_idx",
                   "unique": false
                 }
               ],
@@ -4544,7 +6770,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                }
+              ]
             },
             "measure_text": {
               "columns": {
@@ -4562,13 +6795,40 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "measure_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measure_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measure"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "measure_text"
@@ -4578,13 +6838,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "measure"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "measure_id",
                   "language"
                 ]
@@ -4603,6 +6864,15 @@
                   "dataType": "pg/int4",
                   "nullable": true
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "size_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -4612,10 +6882,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "measurement_size_id_idx_6a72a89a"
+                    "name": "measurement_shop_id_size_id_idx_a0603a95"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "size_id"
                     ],
                     "namespaceId": "public",
@@ -4623,6 +6894,7 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -4632,7 +6904,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "measure_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measurement"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measure"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "measurement"
@@ -4642,22 +6932,24 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "measure"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "size_id"
                   ],
-                  "name": "measurement_size_id_idx_6a72a89a",
-                  "prefix": "measurement_size_id_idx",
+                  "name": "measurement_shop_id_size_id_idx_a0603a95",
+                  "prefix": "measurement_shop_id_size_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "measure_id",
                   "size_id"
                 ]
@@ -4832,20 +7124,63 @@
                     "value": 0
                   },
                   "nullable": false
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "fingerprint",
                     {
                       "direction": "desc",
                       "name": "ordered_at"
                     }
                   ],
-                  "name": "order_fingerprint_ordered_at_idx_d726bf34",
-                  "prefix": "order_fingerprint_ordered_at_idx",
+                  "name": "order_shop_id_fingerprint_ordered_at_idx_c1c79ef5",
+                  "prefix": "order_shop_id_fingerprint_ordered_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "shop_id",
+                    {
+                      "direction": "desc",
+                      "name": "ordered_at"
+                    },
+                    {
+                      "direction": "desc",
+                      "name": "id"
+                    }
+                  ],
+                  "name": "order_shop_id_ordered_at_id_idx_ca5a06f4",
+                  "prefix": "order_shop_id_ordered_at_id_idx",
                   "unique": false
                 }
               ],
@@ -4857,11 +7192,19 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "shop_id",
                     "key"
                   ]
                 },
                 {
                   "columns": [
+                    "shop_id",
                     "number"
                   ]
                 }
@@ -4875,6 +7218,11 @@
                   "nullable": false
                 },
                 "address_line2": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "customer": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -4913,6 +7261,15 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "town": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -4923,7 +7280,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "order_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order_address"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "order_address"
@@ -4933,15 +7308,18 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "order"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
-                  "expression": "lower(email)",
-                  "name": "order_address_customer_17273133",
-                  "prefix": "order_address_customer",
+                  "columns": [
+                    "shop_id",
+                    "customer"
+                  ],
+                  "name": "order_address_shop_id_customer_idx_f7a5962b",
+                  "prefix": "order_address_shop_id_customer_idx",
                   "unique": false
                 }
               ],
@@ -4953,6 +7331,7 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "order_id"
                   ]
                 }
@@ -5000,6 +7379,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "who": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -5010,7 +7398,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "order_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "order_history"
@@ -5020,21 +7426,32 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "order"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
+                    "order_id"
+                  ],
+                  "name": "order_history_given_up_00b9bbe7",
+                  "prefix": "order_history_given_up",
+                  "unique": false,
+                  "where": "event = 'mail-given-up'"
+                },
+                {
+                  "columns": [
+                    "shop_id",
                     "order_id",
                     {
                       "direction": "desc",
                       "name": "id"
                     }
                   ],
-                  "name": "order_history_order_id_id_idx_d7a86180",
-                  "prefix": "order_history_order_id_id_idx",
+                  "name": "order_history_shop_id_order_id_id_idx_23e9b73b",
+                  "prefix": "order_history_shop_id_order_id_id_idx",
                   "unique": false
                 }
               ],
@@ -5093,6 +7510,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "size": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5132,10 +7558,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "order_line_variant_id_idx_4a7fac73"
+                    "name": "order_line_shop_id_variant_id_idx_dbea5956"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "variant_id"
                     ],
                     "namespaceId": "public",
@@ -5143,6 +7570,7 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -5152,7 +7580,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "order_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order_line"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "order_line"
@@ -5162,22 +7608,24 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "order"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "variant_id"
                   ],
-                  "name": "order_line_variant_id_idx_4a7fac73",
-                  "prefix": "order_line_variant_id_idx",
+                  "name": "order_line_shop_id_variant_id_idx_dbea5956",
+                  "prefix": "order_line_shop_id_variant_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "order_id",
                   "variant_id"
                 ]
@@ -5205,6 +7653,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "text": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5228,7 +7685,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "order_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order_note"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "order_note"
@@ -5238,21 +7713,22 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "order"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "order_id",
                     {
                       "direction": "desc",
                       "name": "id"
                     }
                   ],
-                  "name": "order_note_order_id_id_idx_d7a86180",
-                  "prefix": "order_note_order_id_id_idx",
+                  "name": "order_note_shop_id_order_id_id_idx_23e9b73b",
+                  "prefix": "order_note_shop_id_order_id_id_idx",
                   "unique": false
                 }
               ],
@@ -5264,6 +7740,13 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "shop_id",
                     "key"
                   ]
                 }
@@ -5313,6 +7796,15 @@
                     "precision": 3
                   }
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "subject": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5328,7 +7820,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "note_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order_note_email"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order_note"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "order_note_email"
@@ -5338,11 +7848,22 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "order_note"
+                    "tableName": "shop"
                   }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "shop_id",
+                    "note_id"
+                  ],
+                  "name": "order_note_email_given_up_4305833b",
+                  "prefix": "order_note_email_given_up",
+                  "unique": false,
+                  "where": "given_up_at IS NOT NULL"
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -5351,6 +7872,7 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "note_id"
                   ]
                 }
@@ -5399,6 +7921,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "state": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5429,11 +7960,29 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "payment_order_id_idx_39ad19ad"
+                    "name": "payment_shop_id_order_id_idx_d5fa8a27"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "order_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "payment"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "order"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "payment"
@@ -5443,17 +7992,18 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "order"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "order_id"
                   ],
-                  "name": "payment_order_id_idx_39ad19ad",
-                  "prefix": "payment_order_id_idx",
+                  "name": "payment_shop_id_order_id_idx_d5fa8a27",
+                  "prefix": "payment_shop_id_order_id_idx",
                   "unique": false
                 }
               ],
@@ -5490,6 +8040,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "width": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -5499,11 +8058,29 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "picture_colour_id_idx_8d76166f"
+                    "name": "picture_shop_id_colour_id_idx_26445832"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "colour_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "picture"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "colour"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "picture"
@@ -5513,17 +8090,18 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "colour"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "colour_id"
                   ],
-                  "name": "picture_colour_id_idx_8d76166f",
-                  "prefix": "picture_colour_id_idx",
+                  "name": "picture_shop_id_colour_id_idx_26445832",
+                  "prefix": "picture_shop_id_colour_id_idx",
                   "unique": false
                 }
               ],
@@ -5532,7 +8110,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                }
+              ]
             },
             "picture_text": {
               "columns": {
@@ -5546,6 +8131,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "text": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5557,7 +8151,25 @@
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
+                      "shop_id",
                       "picture_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "picture_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "picture"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "picture_text"
@@ -5567,13 +8179,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "picture"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "picture_id",
                   "language"
                 ]
@@ -5616,6 +8229,15 @@
                   },
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "variant_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -5626,7 +8248,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "variant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "price"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "variant"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "price"
@@ -5636,13 +8276,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "variant"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "variant_id",
                     "currency",
                     {
@@ -5654,8 +8295,8 @@
                       "name": "id"
                     }
                   ],
-                  "name": "price_variant_id_currency_holds_from_id_idx_d51f4862",
-                  "prefix": "price_variant_id_currency_holds_from_id_idx",
+                  "name": "price_shop_id_variant_id_currency_holds_from_id_idx_2f806f09",
+                  "prefix": "price_shop_id_variant_id_currency_holds_from_id_idx",
                   "unique": false
                 }
               ],
@@ -5704,6 +8345,15 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "size_guide_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -5722,11 +8372,29 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "product_size_guide_id_idx_b4a88de8"
+                    "name": "product_shop_id_size_guide_id_idx_08159e5d"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "size_guide_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "product"
@@ -5736,13 +8404,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "size_guide"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     {
                       "direction": "desc",
                       "name": "first_shown_at"
@@ -5752,17 +8421,18 @@
                       "name": "id"
                     }
                   ],
-                  "name": "product_first_shown_at_id_idx_6b8b292d",
-                  "prefix": "product_first_shown_at_id_idx",
+                  "name": "product_shop_id_first_shown_at_id_idx_872c0bd1",
+                  "prefix": "product_shop_id_first_shown_at_id_idx",
                   "unique": false,
                   "where": "is_shown"
                 },
                 {
                   "columns": [
+                    "shop_id",
                     "size_guide_id"
                   ],
-                  "name": "product_size_guide_id_idx_b4a88de8",
-                  "prefix": "product_size_guide_id_idx",
+                  "name": "product_shop_id_size_guide_id_idx_08159e5d",
+                  "prefix": "product_shop_id_size_guide_id_idx",
                   "unique": false
                 }
               ],
@@ -5771,7 +8441,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                }
+              ]
             },
             "product_in_category": {
               "columns": {
@@ -5784,15 +8461,25 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "product_in_category_category_id_idx_da7213d4"
+                    "name": "product_in_category_shop_id_category_id_idx_02c62e0d"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "category_id"
                     ],
                     "namespaceId": "public",
@@ -5800,6 +8487,7 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -5809,7 +8497,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "product_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product_in_category"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "product_in_category"
@@ -5819,22 +8525,24 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "product"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "category_id"
                   ],
-                  "name": "product_in_category_category_id_idx_da7213d4",
-                  "prefix": "product_in_category_category_id_idx",
+                  "name": "product_in_category_shop_id_category_id_idx_02c62e0d",
+                  "prefix": "product_in_category_shop_id_category_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "product_id",
                   "category_id"
                 ]
@@ -5852,15 +8560,25 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "product_in_collection_collection_id_idx_2151ded8"
+                    "name": "product_in_collection_shop_id_collection_id_idx_a21787e9"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "collection_id"
                     ],
                     "namespaceId": "public",
@@ -5868,6 +8586,7 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -5877,7 +8596,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "product_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product_in_collection"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "product_in_collection"
@@ -5887,22 +8624,24 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "product"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "collection_id"
                   ],
-                  "name": "product_in_collection_collection_id_idx_2151ded8",
-                  "prefix": "product_in_collection_collection_id_idx",
+                  "name": "product_in_collection_shop_id_collection_id_idx_a21787e9",
+                  "prefix": "product_in_collection_shop_id_collection_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "product_id",
                   "collection_id"
                 ]
@@ -5935,13 +8674,40 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "product_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "product"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "product_text"
@@ -5951,13 +8717,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "product"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "product_id",
                   "language"
                 ]
@@ -5988,6 +8755,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "until": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -6005,10 +8781,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "promised_pieces_variant_id_place_id_idx_695e90b5"
+                    "name": "promised_pieces_shop_id_variant_id_place_id_idx_5f5e3364"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "variant_id",
                       "place_id"
                     ],
@@ -6017,33 +8794,103 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "variant_id",
                       "place_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "stock"
                   }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "promised_pieces"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "variant_id",
                     "place_id"
                   ],
-                  "name": "promised_pieces_variant_id_place_id_idx_695e90b5",
-                  "prefix": "promised_pieces_variant_id_place_id_idx",
+                  "name": "promised_pieces_shop_id_variant_id_place_id_idx_5f5e3364",
+                  "prefix": "promised_pieces_shop_id_variant_id_place_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "holder",
                   "variant_id",
                   "place_id"
                 ]
               },
               "uniques": []
+            },
+            "shop": {
+              "checks": [
+                {
+                  "expression": "address ~ '^[a-z0-9-]{1,30}$'",
+                  "name": "shop_address_adfb1d4a",
+                  "prefix": "shop_address"
+                }
+              ],
+              "columns": {
+                "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "uuidv7()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "made_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "address"
+                  ]
+                }
+              ]
             },
             "size": {
               "columns": {
@@ -6066,6 +8913,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "version": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -6076,7 +8932,24 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
@@ -6086,6 +8959,13 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "shop_id",
                     "name"
                   ]
                 }
@@ -6102,6 +8982,15 @@
                   },
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "version": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -6112,14 +9001,38 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                }
+              ]
             },
             "size_guide_text": {
               "columns": {
@@ -6133,6 +9046,15 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "size_guide_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -6143,7 +9065,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "size_guide_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_guide"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "size_guide_text"
@@ -6153,13 +9093,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "size_guide"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "size_guide_id",
                   "language"
                 ]
@@ -6178,6 +9119,15 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "size_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -6188,7 +9138,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "size_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size_text"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "size"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "size_text"
@@ -6198,13 +9166,14 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "size"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "shop_id",
                   "size_id",
                   "language"
                 ]
@@ -6271,6 +9240,15 @@
                   },
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "variant_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -6280,10 +9258,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "stock_place_id_idx_54455a3e"
+                    "name": "stock_shop_id_place_id_idx_47378397"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "place_id"
                     ],
                     "namespaceId": "public",
@@ -6291,6 +9270,7 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -6300,7 +9280,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "variant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "variant"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "stock"
@@ -6310,17 +9308,18 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "variant"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "place_id"
                   ],
-                  "name": "stock_place_id_idx_54455a3e",
-                  "prefix": "stock_place_id_idx",
+                  "name": "stock_shop_id_place_id_idx_47378397",
+                  "prefix": "stock_shop_id_place_id_idx",
                   "unique": false
                 }
               ],
@@ -6332,6 +9331,7 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "variant_id",
                     "place_id"
                   ]
@@ -6399,6 +9399,15 @@
                     "plane": "storage"
                   }
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "variant_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -6414,6 +9423,7 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "variant_id",
                       "place_id"
                     ],
@@ -6422,25 +9432,43 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "variant_id",
                       "place_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "stock"
                   }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "variant_id",
                     {
                       "direction": "desc",
                       "name": "id"
                     }
                   ],
-                  "name": "stock_history_variant_id_id_idx_e3ba093a",
-                  "prefix": "stock_history_variant_id_id_idx",
+                  "name": "stock_history_shop_id_variant_id_id_idx_48c368a8",
+                  "prefix": "stock_history_shop_id_variant_id_id_idx",
                   "unique": false
                 }
               ],
@@ -6461,16 +9489,49 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "stock_place"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shop"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
+                  ]
+                }
+              ]
             },
             "variant": {
               "columns": {
@@ -6502,6 +9563,15 @@
                   },
                   "nullable": false
                 },
+                "shop_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "size_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -6511,10 +9581,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "variant_size_id_idx_6a72a89a"
+                    "name": "variant_shop_id_size_id_idx_a0603a95"
                   },
                   "source": {
                     "columns": [
+                      "shop_id",
                       "size_id"
                     ],
                     "namespaceId": "public",
@@ -6522,6 +9593,7 @@
                   },
                   "target": {
                     "columns": [
+                      "shop_id",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -6531,7 +9603,25 @@
                 {
                   "source": {
                     "columns": [
+                      "shop_id",
                       "colour_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "variant"
+                  },
+                  "target": {
+                    "columns": [
+                      "shop_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "colour"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "shop_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "variant"
@@ -6541,17 +9631,18 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "colour"
+                    "tableName": "shop"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
+                    "shop_id",
                     "size_id"
                   ],
-                  "name": "variant_size_id_idx_6a72a89a",
-                  "prefix": "variant_size_id_idx",
+                  "name": "variant_shop_id_size_id_idx_a0603a95",
+                  "prefix": "variant_shop_id_size_id_idx",
                   "unique": false
                 }
               ],
@@ -6563,13 +9654,21 @@
               "uniques": [
                 {
                   "columns": [
+                    "shop_id",
                     "code"
                   ]
                 },
                 {
                   "columns": [
+                    "shop_id",
                     "colour_id",
                     "size_id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "shop_id",
+                    "id"
                   ]
                 }
               ]
@@ -6631,7 +9730,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "33b0646cb2fcf52562eb843a66f225b846eb193fb6610204c78f49667c451f5d"
+    "storageHash": "fdf0d1f2eacddf6eb1fbe5d31e4b0dd3906cacf03933cf0ccd985e91aa511fa5"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

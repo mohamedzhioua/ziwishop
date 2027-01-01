@@ -199,6 +199,8 @@ describe('the size on a card, when something is in the way', { skip: api === nul
     await card.getByText(Refused.soldOut).waitFor()
     await tapOn(Refused.soldOut)
 
+    // On a fast computer all of this takes less than the half second in which one more tap on S is a double tap.
+    await sleep(700)
     await size('S').tap()
     await card.getByRole('link', { name: AddToBag.toBag }).tap()
     await page.waitForURL(/\/tn\/en\/bag$/)

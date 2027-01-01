@@ -62,8 +62,9 @@ export const envSchema = z.object({
         }),
       ),
     ),
-  // The database of `compose.yaml`, which only this machine reaches.
-  DATABASE_URL: z.string().default('postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi').refine(isDatabaseAddress, {
+  // The database of `compose.yaml`, which only this machine reaches, and the user that `database:migrate` makes for the API there.
+  // It never names the owner of the tables: the API would not start (docs/adr/0037).
+  DATABASE_URL: z.string().default('postgresql://ziwi_app:ziwi_app@127.0.0.1:5435/ziwi').refine(isDatabaseAddress, {
     error: 'must be a whole address, with the host and the name of the database, that begins with postgresql://',
   }),
   // The address of the shop as a buyer types it. The cookie of a bag goes by it: Secure for https alone.

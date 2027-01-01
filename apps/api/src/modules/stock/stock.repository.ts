@@ -188,7 +188,7 @@ export class StockRepository {
       )
       INSERT INTO promised_pieces (holder, variant_id, place_id, pieces, until)
       SELECT ${who}, variant_id, place_id, ${many}, ${time(until)} FROM promise
-      ON CONFLICT (holder, variant_id, place_id) DO UPDATE SET pieces = excluded.pieces, until = excluded.until
+      ON CONFLICT (shop_id, holder, variant_id, place_id) DO UPDATE SET pieces = excluded.pieces, until = excluded.until
       RETURNING variant_id AS id`.returnsRow({ id: 'pg/uuid@1' })
     return (await tx.query(statement.build())).length === 1
   }

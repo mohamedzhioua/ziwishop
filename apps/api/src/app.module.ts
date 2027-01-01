@@ -1,7 +1,8 @@
 import { Global, Module, type DynamicModule } from '@nestjs/common'
-import { APP_FILTER } from '@nestjs/core'
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core'
 import { CONFIG, type Config } from './config.js'
 import { Database } from './database/database.js'
+import { ShopOfRequest } from './first-shop.js'
 import { HealthController } from './health/health.controller.js'
 import { HomeModule } from './home/home.module.js'
 import { Mailer } from './mail/mailer.js'
@@ -24,6 +25,7 @@ export class AppModule {
       controllers: [HealthController],
       providers: [
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
+        { provide: APP_INTERCEPTOR, useClass: ShopOfRequest },
         { provide: CONFIG, useValue: config },
         { provide: Database, useFactory: () => new Database(config.DATABASE_URL) },
         { provide: WorkList, useFactory: () => new WorkList(config.DATABASE_URL, JOBS) },

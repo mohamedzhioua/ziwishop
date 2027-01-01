@@ -71,7 +71,7 @@ export class BagRepository {
     const { id } = await tx.orm.public.Bag.select('id').upsert({
       create: { fingerprint, country },
       update: { changedAt: new Date() },
-      conflictOn: ['fingerprint', 'country'],
+      conflictOn: ['shopId', 'fingerprint', 'country'],
     })
     return id
   }

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'33b0646cb2fcf52562eb843a66f225b846eb193fb6610204c78f49667c451f5d'>;
+  StorageHashBase<'fdf0d1f2eacddf6eb1fbe5d31e4b0dd3906cacf03933cf0ccd985e91aa511fa5'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -419,63 +419,79 @@ export namespace Models {
     country: FieldOutputTypes['public']['Bag']['country'];
     fingerprint: FieldOutputTypes['public']['Bag']['fingerprint'];
     id: FieldOutputTypes['public']['Bag']['id'];
+    shopId: FieldOutputTypes['public']['Bag']['shopId'];
     lines: public_BagLine[];
-    readonly [RelationKeys]?: 'lines';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'lines' | 'shop';
   };
   export type public_BagLine = {
     addedAt: FieldOutputTypes['public']['BagLine']['addedAt'];
     bagId: FieldOutputTypes['public']['BagLine']['bagId'];
     pieces: FieldOutputTypes['public']['BagLine']['pieces'];
+    shopId: FieldOutputTypes['public']['BagLine']['shopId'];
     variantId: FieldOutputTypes['public']['BagLine']['variantId'];
     bag: public_Bag;
+    shop: public_Shop;
     variant: public_Variant;
-    readonly [RelationKeys]?: 'bag' | 'variant';
+    readonly [RelationKeys]?: 'bag' | 'shop' | 'variant';
   };
   export type public_Bar = {
     id: FieldOutputTypes['public']['Bar']['id'];
+    shopId: FieldOutputTypes['public']['Bar']['shopId'];
     version: FieldOutputTypes['public']['Bar']['version'];
+    shop: public_Shop;
     texts: public_BarText[];
-    readonly [RelationKeys]?: 'texts';
+    readonly [RelationKeys]?: 'shop' | 'texts';
   };
   export type public_BarText = {
     barId: FieldOutputTypes['public']['BarText']['barId'];
     country: FieldOutputTypes['public']['BarText']['country'];
     language: FieldOutputTypes['public']['BarText']['language'];
+    shopId: FieldOutputTypes['public']['BarText']['shopId'];
     text: FieldOutputTypes['public']['BarText']['text'];
     bar: public_Bar;
-    readonly [RelationKeys]?: 'bar';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'bar' | 'shop';
   };
   export type public_Category = {
     address: FieldOutputTypes['public']['Category']['address'];
     id: FieldOutputTypes['public']['Category']['id'];
     parentId: FieldOutputTypes['public']['Category']['parentId'];
     place: FieldOutputTypes['public']['Category']['place'];
+    shopId: FieldOutputTypes['public']['Category']['shopId'];
     version: FieldOutputTypes['public']['Category']['version'];
     parent: public_Category | null;
+    shop: public_Shop;
     texts: public_CategoryText[];
-    readonly [RelationKeys]?: 'parent' | 'texts';
+    readonly [RelationKeys]?: 'parent' | 'shop' | 'texts';
   };
   export type public_CategoryText = {
     categoryId: FieldOutputTypes['public']['CategoryText']['categoryId'];
     language: FieldOutputTypes['public']['CategoryText']['language'];
     name: FieldOutputTypes['public']['CategoryText']['name'];
+    shopId: FieldOutputTypes['public']['CategoryText']['shopId'];
     category: public_Category;
-    readonly [RelationKeys]?: 'category';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'category' | 'shop';
   };
   export type public_Collection = {
     address: FieldOutputTypes['public']['Collection']['address'];
     id: FieldOutputTypes['public']['Collection']['id'];
     place: FieldOutputTypes['public']['Collection']['place'];
+    shopId: FieldOutputTypes['public']['Collection']['shopId'];
     version: FieldOutputTypes['public']['Collection']['version'];
+    shop: public_Shop;
     texts: public_CollectionText[];
-    readonly [RelationKeys]?: 'texts';
+    readonly [RelationKeys]?: 'shop' | 'texts';
   };
   export type public_CollectionText = {
     collectionId: FieldOutputTypes['public']['CollectionText']['collectionId'];
     language: FieldOutputTypes['public']['CollectionText']['language'];
     name: FieldOutputTypes['public']['CollectionText']['name'];
+    shopId: FieldOutputTypes['public']['CollectionText']['shopId'];
     collection: public_Collection;
-    readonly [RelationKeys]?: 'collection';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'collection' | 'shop';
   };
   export type public_Colour = {
     address: FieldOutputTypes['public']['Colour']['address'];
@@ -484,19 +500,23 @@ export namespace Models {
     modelSizeId: FieldOutputTypes['public']['Colour']['modelSizeId'];
     place: FieldOutputTypes['public']['Colour']['place'];
     productId: FieldOutputTypes['public']['Colour']['productId'];
+    shopId: FieldOutputTypes['public']['Colour']['shopId'];
     modelSize: public_Size | null;
     pictures: public_Picture[];
     product: public_Product;
+    shop: public_Shop;
     texts: public_ColourText[];
     variants: public_Variant[];
-    readonly [RelationKeys]?: 'modelSize' | 'pictures' | 'product' | 'texts' | 'variants';
+    readonly [RelationKeys]?: 'modelSize' | 'pictures' | 'product' | 'shop' | 'texts' | 'variants';
   };
   export type public_ColourText = {
     colourId: FieldOutputTypes['public']['ColourText']['colourId'];
     language: FieldOutputTypes['public']['ColourText']['language'];
     name: FieldOutputTypes['public']['ColourText']['name'];
+    shopId: FieldOutputTypes['public']['ColourText']['shopId'];
     colour: public_Colour;
-    readonly [RelationKeys]?: 'colour';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'colour' | 'shop';
   };
   export type public_CountryRule = {
     country: FieldOutputTypes['public']['CountryRule']['country'];
@@ -506,40 +526,50 @@ export namespace Models {
     id: FieldOutputTypes['public']['CountryRule']['id'];
     returnDays: FieldOutputTypes['public']['CountryRule']['returnDays'];
     returnFee: FieldOutputTypes['public']['CountryRule']['returnFee'];
+    shopId: FieldOutputTypes['public']['CountryRule']['shopId'];
     version: FieldOutputTypes['public']['CountryRule']['version'];
-    readonly [RelationKeys]?: never;
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'shop';
   };
   export type public_Fabric = {
     fibre: FieldOutputTypes['public']['Fabric']['fibre'];
     part: FieldOutputTypes['public']['Fabric']['part'];
     percent: FieldOutputTypes['public']['Fabric']['percent'];
     productId: FieldOutputTypes['public']['Fabric']['productId'];
+    shopId: FieldOutputTypes['public']['Fabric']['shopId'];
     product: public_Product;
-    readonly [RelationKeys]?: 'product';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'product' | 'shop';
   };
   export type public_Measure = {
     id: FieldOutputTypes['public']['Measure']['id'];
     place: FieldOutputTypes['public']['Measure']['place'];
+    shopId: FieldOutputTypes['public']['Measure']['shopId'];
     sizeGuideId: FieldOutputTypes['public']['Measure']['sizeGuideId'];
     measurements: public_Measurement[];
+    shop: public_Shop;
     sizeGuide: public_SizeGuide;
     texts: public_MeasureText[];
-    readonly [RelationKeys]?: 'measurements' | 'sizeGuide' | 'texts';
+    readonly [RelationKeys]?: 'measurements' | 'shop' | 'sizeGuide' | 'texts';
   };
   export type public_MeasureText = {
     language: FieldOutputTypes['public']['MeasureText']['language'];
     measureId: FieldOutputTypes['public']['MeasureText']['measureId'];
     name: FieldOutputTypes['public']['MeasureText']['name'];
+    shopId: FieldOutputTypes['public']['MeasureText']['shopId'];
     measure: public_Measure;
-    readonly [RelationKeys]?: 'measure';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'measure' | 'shop';
   };
   export type public_Measurement = {
     measureId: FieldOutputTypes['public']['Measurement']['measureId'];
     millimetres: FieldOutputTypes['public']['Measurement']['millimetres'];
+    shopId: FieldOutputTypes['public']['Measurement']['shopId'];
     sizeId: FieldOutputTypes['public']['Measurement']['sizeId'];
     measure: public_Measure;
+    shop: public_Shop;
     size: public_Size;
-    readonly [RelationKeys]?: 'measure' | 'size';
+    readonly [RelationKeys]?: 'measure' | 'shop' | 'size';
   };
   export type public_Order = {
     cancelReason: FieldOutputTypes['public']['Order']['cancelReason'];
@@ -560,34 +590,41 @@ export namespace Models {
     paymentState: FieldOutputTypes['public']['Order']['paymentState'];
     returnDays: FieldOutputTypes['public']['Order']['returnDays'];
     returnFee: FieldOutputTypes['public']['Order']['returnFee'];
+    shopId: FieldOutputTypes['public']['Order']['shopId'];
     address: public_OrderAddress | null;
     history: public_OrderHistory[];
     lines: public_OrderLine[];
     notes: public_OrderNote[];
     payments: public_Payment[];
-    readonly [RelationKeys]?: 'address' | 'history' | 'lines' | 'notes' | 'payments';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'address' | 'history' | 'lines' | 'notes' | 'payments' | 'shop';
   };
   export type public_OrderAddress = {
     addressLine1: FieldOutputTypes['public']['OrderAddress']['addressLine1'];
     addressLine2: FieldOutputTypes['public']['OrderAddress']['addressLine2'];
+    customer: FieldOutputTypes['public']['OrderAddress']['customer'];
     email: FieldOutputTypes['public']['OrderAddress']['email'];
     id: FieldOutputTypes['public']['OrderAddress']['id'];
     name: FieldOutputTypes['public']['OrderAddress']['name'];
     orderId: FieldOutputTypes['public']['OrderAddress']['orderId'];
     phone: FieldOutputTypes['public']['OrderAddress']['phone'];
     postcode: FieldOutputTypes['public']['OrderAddress']['postcode'];
+    shopId: FieldOutputTypes['public']['OrderAddress']['shopId'];
     town: FieldOutputTypes['public']['OrderAddress']['town'];
     order: public_Order;
-    readonly [RelationKeys]?: 'order';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'order' | 'shop';
   };
   export type public_OrderHistory = {
     event: FieldOutputTypes['public']['OrderHistory']['event'];
     id: FieldOutputTypes['public']['OrderHistory']['id'];
     moment: FieldOutputTypes['public']['OrderHistory']['moment'];
     orderId: FieldOutputTypes['public']['OrderHistory']['orderId'];
+    shopId: FieldOutputTypes['public']['OrderHistory']['shopId'];
     who: FieldOutputTypes['public']['OrderHistory']['who'];
     order: public_Order;
-    readonly [RelationKeys]?: 'order';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'order' | 'shop';
   };
   export type public_OrderLine = {
     colour: FieldOutputTypes['public']['OrderLine']['colour'];
@@ -597,6 +634,7 @@ export namespace Models {
     pieces: FieldOutputTypes['public']['OrderLine']['pieces'];
     place: FieldOutputTypes['public']['OrderLine']['place'];
     price: FieldOutputTypes['public']['OrderLine']['price'];
+    shopId: FieldOutputTypes['public']['OrderLine']['shopId'];
     size: FieldOutputTypes['public']['OrderLine']['size'];
     staffColour: FieldOutputTypes['public']['OrderLine']['staffColour'];
     staffName: FieldOutputTypes['public']['OrderLine']['staffName'];
@@ -605,19 +643,22 @@ export namespace Models {
     taxRate: FieldOutputTypes['public']['OrderLine']['taxRate'];
     variantId: FieldOutputTypes['public']['OrderLine']['variantId'];
     order: public_Order;
+    shop: public_Shop;
     variant: public_Variant;
-    readonly [RelationKeys]?: 'order' | 'variant';
+    readonly [RelationKeys]?: 'order' | 'shop' | 'variant';
   };
   export type public_OrderNote = {
     id: FieldOutputTypes['public']['OrderNote']['id'];
     key: FieldOutputTypes['public']['OrderNote']['key'];
     orderId: FieldOutputTypes['public']['OrderNote']['orderId'];
+    shopId: FieldOutputTypes['public']['OrderNote']['shopId'];
     text: FieldOutputTypes['public']['OrderNote']['text'];
     who: FieldOutputTypes['public']['OrderNote']['who'];
     writtenAt: FieldOutputTypes['public']['OrderNote']['writtenAt'];
     email: public_OrderNoteEmail | null;
     order: public_Order;
-    readonly [RelationKeys]?: 'email' | 'order';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'email' | 'order' | 'shop';
   };
   export type public_OrderNoteEmail = {
     givenUpAt: FieldOutputTypes['public']['OrderNoteEmail']['givenUpAt'];
@@ -625,46 +666,56 @@ export namespace Models {
     id: FieldOutputTypes['public']['OrderNoteEmail']['id'];
     noteId: FieldOutputTypes['public']['OrderNoteEmail']['noteId'];
     sentAt: FieldOutputTypes['public']['OrderNoteEmail']['sentAt'];
+    shopId: FieldOutputTypes['public']['OrderNoteEmail']['shopId'];
     subject: FieldOutputTypes['public']['OrderNoteEmail']['subject'];
     text: FieldOutputTypes['public']['OrderNoteEmail']['text'];
     note: public_OrderNote;
-    readonly [RelationKeys]?: 'note';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'note' | 'shop';
   };
   export type public_Payment = {
     amount: FieldOutputTypes['public']['Payment']['amount'];
     currency: FieldOutputTypes['public']['Payment']['currency'];
     id: FieldOutputTypes['public']['Payment']['id'];
     orderId: FieldOutputTypes['public']['Payment']['orderId'];
+    shopId: FieldOutputTypes['public']['Payment']['shopId'];
     state: FieldOutputTypes['public']['Payment']['state'];
     way: FieldOutputTypes['public']['Payment']['way'];
     order: public_Order;
-    readonly [RelationKeys]?: 'order';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'order' | 'shop';
   };
   export type public_Picture = {
     colourId: FieldOutputTypes['public']['Picture']['colourId'];
     height: FieldOutputTypes['public']['Picture']['height'];
     id: FieldOutputTypes['public']['Picture']['id'];
     place: FieldOutputTypes['public']['Picture']['place'];
+    shopId: FieldOutputTypes['public']['Picture']['shopId'];
     width: FieldOutputTypes['public']['Picture']['width'];
     colour: public_Colour;
+    shop: public_Shop;
     texts: public_PictureText[];
-    readonly [RelationKeys]?: 'colour' | 'texts';
+    readonly [RelationKeys]?: 'colour' | 'shop' | 'texts';
   };
   export type public_PictureText = {
     language: FieldOutputTypes['public']['PictureText']['language'];
     pictureId: FieldOutputTypes['public']['PictureText']['pictureId'];
+    shopId: FieldOutputTypes['public']['PictureText']['shopId'];
     text: FieldOutputTypes['public']['PictureText']['text'];
     picture: public_Picture;
-    readonly [RelationKeys]?: 'picture';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'picture' | 'shop';
   };
   export type public_Price = {
     amount: FieldOutputTypes['public']['Price']['amount'];
     currency: FieldOutputTypes['public']['Price']['currency'];
     holdsFrom: FieldOutputTypes['public']['Price']['holdsFrom'];
     id: FieldOutputTypes['public']['Price']['id'];
+    shopId: FieldOutputTypes['public']['Price']['shopId'];
     variantId: FieldOutputTypes['public']['Price']['variantId'];
+    shop: public_Shop;
     variant: public_Variant;
-    readonly [RelationKeys]?: 'variant';
+    readonly [RelationKeys]?: 'shop' | 'variant';
   };
   export type public_Product = {
     firstShownAt: FieldOutputTypes['public']['Product']['firstShownAt'];
@@ -672,30 +723,36 @@ export namespace Models {
     id: FieldOutputTypes['public']['Product']['id'];
     isShown: FieldOutputTypes['public']['Product']['isShown'];
     origin: FieldOutputTypes['public']['Product']['origin'];
+    shopId: FieldOutputTypes['public']['Product']['shopId'];
     sizeGuideId: FieldOutputTypes['public']['Product']['sizeGuideId'];
     version: FieldOutputTypes['public']['Product']['version'];
     categories: public_ProductInCategory[];
     collections: public_ProductInCollection[];
     colours: public_Colour[];
     fabric: public_Fabric[];
+    shop: public_Shop;
     sizeGuide: public_SizeGuide | null;
     texts: public_ProductText[];
     readonly [RelationKeys]?:
-      'categories' | 'collections' | 'colours' | 'fabric' | 'sizeGuide' | 'texts';
+      'categories' | 'collections' | 'colours' | 'fabric' | 'shop' | 'sizeGuide' | 'texts';
   };
   export type public_ProductInCategory = {
     categoryId: FieldOutputTypes['public']['ProductInCategory']['categoryId'];
     productId: FieldOutputTypes['public']['ProductInCategory']['productId'];
+    shopId: FieldOutputTypes['public']['ProductInCategory']['shopId'];
     category: public_Category;
     product: public_Product;
-    readonly [RelationKeys]?: 'category' | 'product';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'category' | 'product' | 'shop';
   };
   export type public_ProductInCollection = {
     collectionId: FieldOutputTypes['public']['ProductInCollection']['collectionId'];
     productId: FieldOutputTypes['public']['ProductInCollection']['productId'];
+    shopId: FieldOutputTypes['public']['ProductInCollection']['shopId'];
     collection: public_Collection;
     product: public_Product;
-    readonly [RelationKeys]?: 'collection' | 'product';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'collection' | 'product' | 'shop';
   };
   export type public_ProductText = {
     care: FieldOutputTypes['public']['ProductText']['care'];
@@ -703,49 +760,67 @@ export namespace Models {
     language: FieldOutputTypes['public']['ProductText']['language'];
     name: FieldOutputTypes['public']['ProductText']['name'];
     productId: FieldOutputTypes['public']['ProductText']['productId'];
+    shopId: FieldOutputTypes['public']['ProductText']['shopId'];
     product: public_Product;
-    readonly [RelationKeys]?: 'product';
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'product' | 'shop';
   };
   export type public_PromisedPieces = {
     holder: FieldOutputTypes['public']['PromisedPieces']['holder'];
     pieces: FieldOutputTypes['public']['PromisedPieces']['pieces'];
     placeId: FieldOutputTypes['public']['PromisedPieces']['placeId'];
+    shopId: FieldOutputTypes['public']['PromisedPieces']['shopId'];
     until: FieldOutputTypes['public']['PromisedPieces']['until'];
     variantId: FieldOutputTypes['public']['PromisedPieces']['variantId'];
+    shop: public_Shop;
     stock: public_Stock;
-    readonly [RelationKeys]?: 'stock';
+    readonly [RelationKeys]?: 'shop' | 'stock';
+  };
+  export type public_Shop = {
+    address: FieldOutputTypes['public']['Shop']['address'];
+    id: FieldOutputTypes['public']['Shop']['id'];
+    madeAt: FieldOutputTypes['public']['Shop']['madeAt'];
+    readonly [RelationKeys]?: never;
   };
   export type public_Size = {
     id: FieldOutputTypes['public']['Size']['id'];
     name: FieldOutputTypes['public']['Size']['name'];
     place: FieldOutputTypes['public']['Size']['place'];
+    shopId: FieldOutputTypes['public']['Size']['shopId'];
     version: FieldOutputTypes['public']['Size']['version'];
     measurements: public_Measurement[];
     models: public_Colour[];
+    shop: public_Shop;
     texts: public_SizeText[];
     variants: public_Variant[];
-    readonly [RelationKeys]?: 'measurements' | 'models' | 'texts' | 'variants';
+    readonly [RelationKeys]?: 'measurements' | 'models' | 'shop' | 'texts' | 'variants';
   };
   export type public_SizeGuide = {
     id: FieldOutputTypes['public']['SizeGuide']['id'];
+    shopId: FieldOutputTypes['public']['SizeGuide']['shopId'];
     version: FieldOutputTypes['public']['SizeGuide']['version'];
     measures: public_Measure[];
+    shop: public_Shop;
     texts: public_SizeGuideText[];
-    readonly [RelationKeys]?: 'measures' | 'texts';
+    readonly [RelationKeys]?: 'measures' | 'shop' | 'texts';
   };
   export type public_SizeGuideText = {
     language: FieldOutputTypes['public']['SizeGuideText']['language'];
     name: FieldOutputTypes['public']['SizeGuideText']['name'];
+    shopId: FieldOutputTypes['public']['SizeGuideText']['shopId'];
     sizeGuideId: FieldOutputTypes['public']['SizeGuideText']['sizeGuideId'];
+    shop: public_Shop;
     sizeGuide: public_SizeGuide;
-    readonly [RelationKeys]?: 'sizeGuide';
+    readonly [RelationKeys]?: 'shop' | 'sizeGuide';
   };
   export type public_SizeText = {
     language: FieldOutputTypes['public']['SizeText']['language'];
     name: FieldOutputTypes['public']['SizeText']['name'];
+    shopId: FieldOutputTypes['public']['SizeText']['shopId'];
     sizeId: FieldOutputTypes['public']['SizeText']['sizeId'];
+    shop: public_Shop;
     size: public_Size;
-    readonly [RelationKeys]?: 'size';
+    readonly [RelationKeys]?: 'shop' | 'size';
   };
   export type public_Stock = {
     id: FieldOutputTypes['public']['Stock']['id'];
@@ -753,10 +828,12 @@ export namespace Models {
     pieces: FieldOutputTypes['public']['Stock']['pieces'];
     placeId: FieldOutputTypes['public']['Stock']['placeId'];
     promised: FieldOutputTypes['public']['Stock']['promised'];
+    shopId: FieldOutputTypes['public']['Stock']['shopId'];
     variantId: FieldOutputTypes['public']['Stock']['variantId'];
     place: public_StockPlace;
+    shop: public_Shop;
     variant: public_Variant;
-    readonly [RelationKeys]?: 'place' | 'variant';
+    readonly [RelationKeys]?: 'place' | 'shop' | 'variant';
   };
   export type public_StockHistory = {
     change: FieldOutputTypes['public']['StockHistory']['change'];
@@ -765,24 +842,30 @@ export namespace Models {
     piecesAfter: FieldOutputTypes['public']['StockHistory']['piecesAfter'];
     placeId: FieldOutputTypes['public']['StockHistory']['placeId'];
     reason: FieldOutputTypes['public']['StockHistory']['reason'];
+    shopId: FieldOutputTypes['public']['StockHistory']['shopId'];
     variantId: FieldOutputTypes['public']['StockHistory']['variantId'];
     who: FieldOutputTypes['public']['StockHistory']['who'];
+    shop: public_Shop;
     stock: public_Stock;
-    readonly [RelationKeys]?: 'stock';
+    readonly [RelationKeys]?: 'shop' | 'stock';
   };
   export type public_StockPlace = {
     id: FieldOutputTypes['public']['StockPlace']['id'];
-    readonly [RelationKeys]?: never;
+    shopId: FieldOutputTypes['public']['StockPlace']['shopId'];
+    shop: public_Shop;
+    readonly [RelationKeys]?: 'shop';
   };
   export type public_Variant = {
     code: FieldOutputTypes['public']['Variant']['code'];
     colourId: FieldOutputTypes['public']['Variant']['colourId'];
     forSale: FieldOutputTypes['public']['Variant']['forSale'];
     id: FieldOutputTypes['public']['Variant']['id'];
+    shopId: FieldOutputTypes['public']['Variant']['shopId'];
     sizeId: FieldOutputTypes['public']['Variant']['sizeId'];
     colour: public_Colour;
+    shop: public_Shop;
     size: public_Size;
-    readonly [RelationKeys]?: 'colour' | 'size';
+    readonly [RelationKeys]?: 'colour' | 'shop' | 'size';
   };
 }
 
@@ -818,6 +901,7 @@ export declare const models: {
     ProductInCollection: Models.public_ProductInCollection;
     ProductText: Models.public_ProductText;
     PromisedPieces: Models.public_PromisedPieces;
+    Shop: Models.public_Shop;
     Size: Models.public_Size;
     SizeGuide: Models.public_SizeGuide;
     SizeGuideText: Models.public_SizeGuideText;
@@ -883,11 +967,37 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['fingerprint', 'country'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['shop_id', 'fingerprint', 'country'] },
+                { readonly columns: readonly ['shop_id', 'id'] },
+              ];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bag';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly bag_line: {
               columns: {
@@ -911,6 +1021,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly variant_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -918,13 +1038,13 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['bag_id', 'variant_id'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'bag_id', 'variant_id'] };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'bag_line_variant_id_idx_4a7fac73';
-                  readonly prefix: 'bag_line_variant_id_idx';
-                  readonly columns: readonly ['variant_id'];
+                  readonly name: 'bag_line_shop_id_variant_id_idx_dbea5956';
+                  readonly prefix: 'bag_line_shop_id_variant_id_idx';
+                  readonly columns: readonly ['shop_id', 'variant_id'];
                   readonly unique: false;
                 },
               ];
@@ -933,23 +1053,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'bag_line';
-                    readonly columns: readonly ['variant_id'];
+                    readonly columns: readonly ['shop_id', 'variant_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'variant';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['shop_id', 'id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'bag_line';
-                    readonly columns: readonly ['bag_id'];
+                    readonly columns: readonly ['shop_id', 'bag_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'bag';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bag_line';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -964,6 +1096,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly version: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -976,9 +1118,22 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'id'] }];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bar';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly bar_text: {
               columns: {
@@ -1000,6 +1155,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly text: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1007,7 +1172,9 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['bar_id', 'country', 'language'] };
+              primaryKey: {
+                readonly columns: readonly ['shop_id', 'bar_id', 'country', 'language'];
+              };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -1015,11 +1182,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'bar_text';
-                    readonly columns: readonly ['bar_id'];
+                    readonly columns: readonly ['shop_id', 'bar_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'bar';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bar_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1052,6 +1231,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly version: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1064,12 +1253,15 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['address'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['shop_id', 'address'] },
+                { readonly columns: readonly ['shop_id', 'id'] },
+              ];
               indexes: readonly [
                 {
-                  readonly name: 'category_parent_id_idx_ab33b399';
-                  readonly prefix: 'category_parent_id_idx';
-                  readonly columns: readonly ['parent_id'];
+                  readonly name: 'category_shop_id_parent_id_idx_d8675b97';
+                  readonly prefix: 'category_shop_id_parent_id_idx';
+                  readonly columns: readonly ['shop_id', 'parent_id'];
                   readonly unique: false;
                 },
               ];
@@ -1078,11 +1270,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'category';
-                    readonly columns: readonly ['parent_id'];
+                    readonly columns: readonly ['shop_id', 'parent_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'category';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'category';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1108,8 +1312,18 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['category_id', 'language'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'category_id', 'language'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -1117,11 +1331,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'category_text';
-                    readonly columns: readonly ['category_id'];
+                    readonly columns: readonly ['shop_id', 'category_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'category';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'category_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1148,6 +1374,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly version: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1160,9 +1396,25 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['address'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['shop_id', 'address'] },
+                { readonly columns: readonly ['shop_id', 'id'] },
+              ];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'collection';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly collection_text: {
               columns: {
@@ -1184,8 +1436,18 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['collection_id', 'language'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'collection_id', 'language'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -1193,11 +1455,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'collection_text';
-                    readonly columns: readonly ['collection_id'];
+                    readonly columns: readonly ['shop_id', 'collection_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'collection';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'collection_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1246,20 +1520,33 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['address'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['shop_id', 'address'] },
+                { readonly columns: readonly ['shop_id', 'id'] },
+              ];
               indexes: readonly [
                 {
-                  readonly name: 'colour_model_size_id_idx_0d1ed8ae';
-                  readonly prefix: 'colour_model_size_id_idx';
-                  readonly columns: readonly ['model_size_id'];
+                  readonly name: 'colour_shop_id_model_size_id_idx_09f776c2';
+                  readonly prefix: 'colour_shop_id_model_size_id_idx';
+                  readonly columns: readonly ['shop_id', 'model_size_id'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'colour_product_id_idx_22a2b7d2';
-                  readonly prefix: 'colour_product_id_idx';
-                  readonly columns: readonly ['product_id'];
+                  readonly name: 'colour_shop_id_product_id_idx_a4f53534';
+                  readonly prefix: 'colour_shop_id_product_id_idx';
+                  readonly columns: readonly ['shop_id', 'product_id'];
                   readonly unique: false;
                 },
               ];
@@ -1268,23 +1555,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'colour';
-                    readonly columns: readonly ['model_size_id'];
+                    readonly columns: readonly ['shop_id', 'model_size_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['shop_id', 'id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'colour';
-                    readonly columns: readonly ['product_id'];
+                    readonly columns: readonly ['shop_id', 'product_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'colour';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1310,8 +1609,18 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['colour_id', 'language'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'colour_id', 'language'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -1319,11 +1628,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'colour_text';
-                    readonly columns: readonly ['colour_id'];
+                    readonly columns: readonly ['shop_id', 'colour_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'colour';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'colour_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1374,6 +1695,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly version: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1386,9 +1717,22 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['country'] }];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'country'] }];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'country_rule';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly fabric: {
               columns: {
@@ -1416,8 +1760,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['product_id', 'part', 'fibre'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'product_id', 'part', 'fibre'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -1425,11 +1779,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'fabric';
-                    readonly columns: readonly ['product_id'];
+                    readonly columns: readonly ['shop_id', 'product_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'fabric';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1450,6 +1816,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly size_guide_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -1458,12 +1834,12 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'id'] }];
               indexes: readonly [
                 {
-                  readonly name: 'measure_size_guide_id_idx_b4a88de8';
-                  readonly prefix: 'measure_size_guide_id_idx';
-                  readonly columns: readonly ['size_guide_id'];
+                  readonly name: 'measure_shop_id_size_guide_id_idx_08159e5d';
+                  readonly prefix: 'measure_shop_id_size_guide_id_idx';
+                  readonly columns: readonly ['shop_id', 'size_guide_id'];
                   readonly unique: false;
                 },
               ];
@@ -1472,11 +1848,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'measure';
-                    readonly columns: readonly ['size_guide_id'];
+                    readonly columns: readonly ['shop_id', 'size_guide_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size_guide';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measure';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1502,8 +1890,18 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['measure_id', 'language'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'measure_id', 'language'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -1511,11 +1909,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'measure_text';
-                    readonly columns: readonly ['measure_id'];
+                    readonly columns: readonly ['shop_id', 'measure_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'measure';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measure_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1535,6 +1945,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly size_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -1542,13 +1962,13 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['measure_id', 'size_id'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'measure_id', 'size_id'] };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'measurement_size_id_idx_6a72a89a';
-                  readonly prefix: 'measurement_size_id_idx';
-                  readonly columns: readonly ['size_id'];
+                  readonly name: 'measurement_shop_id_size_id_idx_a0603a95';
+                  readonly prefix: 'measurement_shop_id_size_id_idx';
+                  readonly columns: readonly ['shop_id', 'size_id'];
                   readonly unique: false;
                 },
               ];
@@ -1557,23 +1977,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'measurement';
-                    readonly columns: readonly ['size_id'];
+                    readonly columns: readonly ['shop_id', 'size_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['shop_id', 'id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'measurement';
-                    readonly columns: readonly ['measure_id'];
+                    readonly columns: readonly ['shop_id', 'measure_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'measure';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measurement';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1717,24 +2149,59 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                { readonly columns: readonly ['key'] },
-                { readonly columns: readonly ['number'] },
+                { readonly columns: readonly ['shop_id', 'id'] },
+                { readonly columns: readonly ['shop_id', 'key'] },
+                { readonly columns: readonly ['shop_id', 'number'] },
               ];
               indexes: readonly [
                 {
-                  readonly name: 'order_fingerprint_ordered_at_idx_d726bf34';
-                  readonly prefix: 'order_fingerprint_ordered_at_idx';
+                  readonly name: 'order_shop_id_fingerprint_ordered_at_idx_c1c79ef5';
+                  readonly prefix: 'order_shop_id_fingerprint_ordered_at_idx';
                   readonly columns: readonly [
+                    'shop_id',
                     'fingerprint',
                     { readonly name: 'ordered_at'; readonly direction: 'desc' },
                   ];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'order_shop_id_ordered_at_id_idx_ca5a06f4';
+                  readonly prefix: 'order_shop_id_ordered_at_id_idx';
+                  readonly columns: readonly [
+                    'shop_id',
+                    { readonly name: 'ordered_at'; readonly direction: 'desc' },
+                    { readonly name: 'id'; readonly direction: 'desc' },
+                  ];
+                  readonly unique: false;
+                },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly order_address: {
               columns: {
@@ -1745,6 +2212,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly address_line2: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly customer: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1787,6 +2260,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly town: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1795,12 +2278,12 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['order_id'] }];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'order_id'] }];
               indexes: readonly [
                 {
-                  readonly name: 'order_address_customer_17273133';
-                  readonly prefix: 'order_address_customer';
-                  readonly expression: 'lower(email)';
+                  readonly name: 'order_address_shop_id_customer_idx_f7a5962b';
+                  readonly prefix: 'order_address_shop_id_customer_idx';
+                  readonly columns: readonly ['shop_id', 'customer'];
                   readonly unique: false;
                 },
               ];
@@ -1809,11 +2292,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order_address';
-                    readonly columns: readonly ['order_id'];
+                    readonly columns: readonly ['shop_id', 'order_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order_address';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1847,6 +2342,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly who: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -1858,9 +2363,17 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'order_history_order_id_id_idx_d7a86180';
-                  readonly prefix: 'order_history_order_id_id_idx';
+                  readonly name: 'order_history_given_up_00b9bbe7';
+                  readonly prefix: 'order_history_given_up';
+                  readonly columns: readonly ['shop_id', 'order_id'];
+                  readonly where: "event = 'mail-given-up'";
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'order_history_shop_id_order_id_id_idx_23e9b73b';
+                  readonly prefix: 'order_history_shop_id_order_id_id_idx';
                   readonly columns: readonly [
+                    'shop_id',
                     'order_id',
                     { readonly name: 'id'; readonly direction: 'desc' },
                   ];
@@ -1872,11 +2385,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order_history';
-                    readonly columns: readonly ['order_id'];
+                    readonly columns: readonly ['shop_id', 'order_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order_history';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1930,6 +2455,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly size: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1973,13 +2508,13 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['order_id', 'variant_id'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'order_id', 'variant_id'] };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'order_line_variant_id_idx_4a7fac73';
-                  readonly prefix: 'order_line_variant_id_idx';
-                  readonly columns: readonly ['variant_id'];
+                  readonly name: 'order_line_shop_id_variant_id_idx_dbea5956';
+                  readonly prefix: 'order_line_shop_id_variant_id_idx';
+                  readonly columns: readonly ['shop_id', 'variant_id'];
                   readonly unique: false;
                 },
               ];
@@ -1988,23 +2523,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order_line';
-                    readonly columns: readonly ['variant_id'];
+                    readonly columns: readonly ['shop_id', 'variant_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'variant';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['shop_id', 'id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order_line';
-                    readonly columns: readonly ['order_id'];
+                    readonly columns: readonly ['shop_id', 'order_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order_line';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2031,6 +2578,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly text: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2052,12 +2609,16 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['key'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['shop_id', 'id'] },
+                { readonly columns: readonly ['shop_id', 'key'] },
+              ];
               indexes: readonly [
                 {
-                  readonly name: 'order_note_order_id_id_idx_d7a86180';
-                  readonly prefix: 'order_note_order_id_id_idx';
+                  readonly name: 'order_note_shop_id_order_id_id_idx_23e9b73b';
+                  readonly prefix: 'order_note_shop_id_order_id_id_idx';
                   readonly columns: readonly [
+                    'shop_id',
                     'order_id',
                     { readonly name: 'id'; readonly direction: 'desc' },
                   ];
@@ -2069,11 +2630,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order_note';
-                    readonly columns: readonly ['order_id'];
+                    readonly columns: readonly ['shop_id', 'order_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order_note';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2114,6 +2687,16 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly subject: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2128,18 +2711,38 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['note_id'] }];
-              indexes: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'note_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'order_note_email_given_up_4305833b';
+                  readonly prefix: 'order_note_email_given_up';
+                  readonly columns: readonly ['shop_id', 'note_id'];
+                  readonly where: 'given_up_at IS NOT NULL';
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order_note_email';
-                    readonly columns: readonly ['note_id'];
+                    readonly columns: readonly ['shop_id', 'note_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order_note';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'order_note_email';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2172,6 +2775,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly state: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2193,9 +2806,9 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'payment_order_id_idx_39ad19ad';
-                  readonly prefix: 'payment_order_id_idx';
-                  readonly columns: readonly ['order_id'];
+                  readonly name: 'payment_shop_id_order_id_idx_d5fa8a27';
+                  readonly prefix: 'payment_shop_id_order_id_idx';
+                  readonly columns: readonly ['shop_id', 'order_id'];
                   readonly unique: false;
                 },
               ];
@@ -2204,11 +2817,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'payment';
-                    readonly columns: readonly ['order_id'];
+                    readonly columns: readonly ['shop_id', 'order_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'order';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'payment';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2241,6 +2866,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly width: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2249,12 +2884,12 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'id'] }];
               indexes: readonly [
                 {
-                  readonly name: 'picture_colour_id_idx_8d76166f';
-                  readonly prefix: 'picture_colour_id_idx';
-                  readonly columns: readonly ['colour_id'];
+                  readonly name: 'picture_shop_id_colour_id_idx_26445832';
+                  readonly prefix: 'picture_shop_id_colour_id_idx';
+                  readonly columns: readonly ['shop_id', 'colour_id'];
                   readonly unique: false;
                 },
               ];
@@ -2263,11 +2898,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'picture';
-                    readonly columns: readonly ['colour_id'];
+                    readonly columns: readonly ['shop_id', 'colour_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'colour';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'picture';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2287,6 +2934,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly text: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2294,7 +2951,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['picture_id', 'language'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'picture_id', 'language'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -2302,11 +2959,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'picture_text';
-                    readonly columns: readonly ['picture_id'];
+                    readonly columns: readonly ['shop_id', 'picture_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'picture';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'picture_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2340,6 +3009,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly variant_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -2351,9 +3030,10 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'price_variant_id_currency_holds_from_id_idx_d51f4862';
-                  readonly prefix: 'price_variant_id_currency_holds_from_id_idx';
+                  readonly name: 'price_shop_id_variant_id_currency_holds_from_id_idx_2f806f09';
+                  readonly prefix: 'price_shop_id_variant_id_currency_holds_from_id_idx';
                   readonly columns: readonly [
+                    'shop_id',
                     'variant_id',
                     'currency',
                     { readonly name: 'holds_from'; readonly direction: 'desc' },
@@ -2367,11 +3047,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'price';
-                    readonly columns: readonly ['variant_id'];
+                    readonly columns: readonly ['shop_id', 'variant_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'variant';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'price';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2415,6 +3107,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly size_guide_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -2433,12 +3135,13 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'id'] }];
               indexes: readonly [
                 {
-                  readonly name: 'product_first_shown_at_id_idx_6b8b292d';
-                  readonly prefix: 'product_first_shown_at_id_idx';
+                  readonly name: 'product_shop_id_first_shown_at_id_idx_872c0bd1';
+                  readonly prefix: 'product_shop_id_first_shown_at_id_idx';
                   readonly columns: readonly [
+                    'shop_id',
                     { readonly name: 'first_shown_at'; readonly direction: 'desc' },
                     { readonly name: 'id'; readonly direction: 'desc' },
                   ];
@@ -2446,9 +3149,9 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'product_size_guide_id_idx_b4a88de8';
-                  readonly prefix: 'product_size_guide_id_idx';
-                  readonly columns: readonly ['size_guide_id'];
+                  readonly name: 'product_shop_id_size_guide_id_idx_08159e5d';
+                  readonly prefix: 'product_shop_id_size_guide_id_idx';
+                  readonly columns: readonly ['shop_id', 'size_guide_id'];
                   readonly unique: false;
                 },
               ];
@@ -2457,11 +3160,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product';
-                    readonly columns: readonly ['size_guide_id'];
+                    readonly columns: readonly ['shop_id', 'size_guide_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size_guide';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2481,14 +3196,24 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['product_id', 'category_id'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'product_id', 'category_id'] };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'product_in_category_category_id_idx_da7213d4';
-                  readonly prefix: 'product_in_category_category_id_idx';
-                  readonly columns: readonly ['category_id'];
+                  readonly name: 'product_in_category_shop_id_category_id_idx_02c62e0d';
+                  readonly prefix: 'product_in_category_shop_id_category_id_idx';
+                  readonly columns: readonly ['shop_id', 'category_id'];
                   readonly unique: false;
                 },
               ];
@@ -2497,23 +3222,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product_in_category';
-                    readonly columns: readonly ['category_id'];
+                    readonly columns: readonly ['shop_id', 'category_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'category';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['shop_id', 'id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product_in_category';
-                    readonly columns: readonly ['product_id'];
+                    readonly columns: readonly ['shop_id', 'product_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product_in_category';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2533,14 +3270,24 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['product_id', 'collection_id'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'product_id', 'collection_id'] };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'product_in_collection_collection_id_idx_2151ded8';
-                  readonly prefix: 'product_in_collection_collection_id_idx';
-                  readonly columns: readonly ['collection_id'];
+                  readonly name: 'product_in_collection_shop_id_collection_id_idx_a21787e9';
+                  readonly prefix: 'product_in_collection_shop_id_collection_id_idx';
+                  readonly columns: readonly ['shop_id', 'collection_id'];
                   readonly unique: false;
                 },
               ];
@@ -2549,23 +3296,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product_in_collection';
-                    readonly columns: readonly ['collection_id'];
+                    readonly columns: readonly ['shop_id', 'collection_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'collection';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['shop_id', 'id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product_in_collection';
-                    readonly columns: readonly ['product_id'];
+                    readonly columns: readonly ['shop_id', 'product_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product_in_collection';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2603,8 +3362,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['product_id', 'language'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'product_id', 'language'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -2612,11 +3381,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product_text';
-                    readonly columns: readonly ['product_id'];
+                    readonly columns: readonly ['shop_id', 'product_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'product';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'product_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2642,6 +3423,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly until: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -2656,13 +3447,15 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['holder', 'variant_id', 'place_id'] };
+              primaryKey: {
+                readonly columns: readonly ['shop_id', 'holder', 'variant_id', 'place_id'];
+              };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'promised_pieces_variant_id_place_id_idx_695e90b5';
-                  readonly prefix: 'promised_pieces_variant_id_place_id_idx';
-                  readonly columns: readonly ['variant_id', 'place_id'];
+                  readonly name: 'promised_pieces_shop_id_variant_id_place_id_idx_5f5e3364';
+                  readonly prefix: 'promised_pieces_shop_id_variant_id_place_id_idx';
+                  readonly columns: readonly ['shop_id', 'variant_id', 'place_id'];
                   readonly unique: false;
                 },
               ];
@@ -2671,15 +3464,56 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'promised_pieces';
-                    readonly columns: readonly ['variant_id', 'place_id'];
+                    readonly columns: readonly ['shop_id', 'variant_id', 'place_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'stock';
-                    readonly columns: readonly ['variant_id', 'place_id'];
+                    readonly columns: readonly ['shop_id', 'variant_id', 'place_id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'promised_pieces';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
                   };
                 },
               ];
+            };
+            readonly shop: {
+              columns: {
+                readonly address: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
+                  readonly many: false;
+                };
+                readonly made_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['address'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly size: {
               columns: {
@@ -2702,6 +3536,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly version: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2714,9 +3558,25 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['name'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['shop_id', 'id'] },
+                { readonly columns: readonly ['shop_id', 'name'] },
+              ];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly size_guide: {
               columns: {
@@ -2727,6 +3587,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly version: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2739,9 +3609,22 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'id'] }];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size_guide';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly size_guide_text: {
               columns: {
@@ -2757,6 +3640,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly size_guide_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -2764,7 +3657,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['size_guide_id', 'language'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'size_guide_id', 'language'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -2772,11 +3665,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size_guide_text';
-                    readonly columns: readonly ['size_guide_id'];
+                    readonly columns: readonly ['shop_id', 'size_guide_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size_guide';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size_guide_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2796,6 +3701,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly size_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -2803,7 +3718,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['size_id', 'language'] };
+              primaryKey: { readonly columns: readonly ['shop_id', 'size_id', 'language'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
@@ -2811,11 +3726,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size_text';
-                    readonly columns: readonly ['size_id'];
+                    readonly columns: readonly ['shop_id', 'size_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'size_text';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2866,6 +3793,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly variant_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -2874,12 +3811,14 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['variant_id', 'place_id'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['shop_id', 'variant_id', 'place_id'] },
+              ];
               indexes: readonly [
                 {
-                  readonly name: 'stock_place_id_idx_54455a3e';
-                  readonly prefix: 'stock_place_id_idx';
-                  readonly columns: readonly ['place_id'];
+                  readonly name: 'stock_shop_id_place_id_idx_47378397';
+                  readonly prefix: 'stock_shop_id_place_id_idx';
+                  readonly columns: readonly ['shop_id', 'place_id'];
                   readonly unique: false;
                 },
               ];
@@ -2888,23 +3827,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'stock';
-                    readonly columns: readonly ['place_id'];
+                    readonly columns: readonly ['shop_id', 'place_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'stock_place';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['shop_id', 'id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'stock';
-                    readonly columns: readonly ['variant_id'];
+                    readonly columns: readonly ['shop_id', 'variant_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'variant';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2951,6 +3902,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly variant_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -2968,9 +3929,10 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'stock_history_variant_id_id_idx_e3ba093a';
-                  readonly prefix: 'stock_history_variant_id_id_idx';
+                  readonly name: 'stock_history_shop_id_variant_id_id_idx_48c368a8';
+                  readonly prefix: 'stock_history_shop_id_variant_id_id_idx';
                   readonly columns: readonly [
+                    'shop_id',
                     'variant_id',
                     { readonly name: 'id'; readonly direction: 'desc' },
                   ];
@@ -2982,12 +3944,24 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'stock_history';
-                    readonly columns: readonly ['variant_id', 'place_id'];
+                    readonly columns: readonly ['shop_id', 'variant_id', 'place_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'stock';
-                    readonly columns: readonly ['variant_id', 'place_id'];
+                    readonly columns: readonly ['shop_id', 'variant_id', 'place_id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock_history';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
                   };
                 },
               ];
@@ -3001,11 +3975,34 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['shop_id', 'id'] }];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'stock_place';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly variant: {
               columns: {
@@ -3038,6 +4035,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'uuidv7()' };
                   readonly many: false;
                 };
+                readonly shop_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid";
+                  };
+                  readonly many: false;
+                };
                 readonly size_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -3047,14 +4054,15 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                { readonly columns: readonly ['code'] },
-                { readonly columns: readonly ['colour_id', 'size_id'] },
+                { readonly columns: readonly ['shop_id', 'code'] },
+                { readonly columns: readonly ['shop_id', 'colour_id', 'size_id'] },
+                { readonly columns: readonly ['shop_id', 'id'] },
               ];
               indexes: readonly [
                 {
-                  readonly name: 'variant_size_id_idx_6a72a89a';
-                  readonly prefix: 'variant_size_id_idx';
-                  readonly columns: readonly ['size_id'];
+                  readonly name: 'variant_shop_id_size_id_idx_a0603a95';
+                  readonly prefix: 'variant_shop_id_size_id_idx';
+                  readonly columns: readonly ['shop_id', 'size_id'];
                   readonly unique: false;
                 },
               ];
@@ -3063,23 +4071,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'variant';
-                    readonly columns: readonly ['size_id'];
+                    readonly columns: readonly ['shop_id', 'size_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'size';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['shop_id', 'id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'variant';
-                    readonly columns: readonly ['colour_id'];
+                    readonly columns: readonly ['shop_id', 'colour_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'colour';
+                    readonly columns: readonly ['shop_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'variant';
+                    readonly columns: readonly ['shop_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'shop';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3208,6 +4228,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PromisedPieces';
     };
+    readonly shop: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
     readonly size: { readonly namespace: 'public' & NamespaceId; readonly model: 'Size' };
     readonly size_guide: {
       readonly namespace: 'public' & NamespaceId;
@@ -3263,6 +4284,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly lines: {
@@ -3272,8 +4297,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['bagId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'bagId'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
             };
@@ -3286,6 +4320,7 @@ type ContractBase = Omit<
                 readonly country: { readonly column: 'country' };
                 readonly fingerprint: { readonly column: 'fingerprint' };
                 readonly id: { readonly column: 'id' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -3307,6 +4342,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly variantId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -3318,7 +4357,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['bagId'];
+                  readonly localFields: readonly ['shopId', 'bagId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3330,8 +4378,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['variantId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'variantId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
             };
@@ -3342,6 +4390,7 @@ type ContractBase = Omit<
                 readonly addedAt: { readonly column: 'added_at' };
                 readonly bagId: { readonly column: 'bag_id' };
                 readonly pieces: { readonly column: 'pieces' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly variantId: { readonly column: 'variant_id' };
               };
             };
@@ -3352,12 +4401,25 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly version: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly texts: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3365,8 +4427,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['barId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'barId'];
                 };
               };
             };
@@ -3375,6 +4437,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -3393,6 +4456,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly text: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3404,7 +4471,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['barId'];
+                  readonly localFields: readonly ['shopId', 'barId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3416,6 +4492,7 @@ type ContractBase = Omit<
                 readonly barId: { readonly column: 'bar_id' };
                 readonly country: { readonly column: 'country' };
                 readonly language: { readonly column: 'language' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly text: { readonly column: 'text' };
               };
             };
@@ -3438,6 +4515,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly version: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3452,7 +4533,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['parentId'];
+                  readonly localFields: readonly ['shopId', 'parentId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3463,8 +4553,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['categoryId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'categoryId'];
                 };
               };
             };
@@ -3476,6 +4566,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly parentId: { readonly column: 'parent_id' };
                 readonly place: { readonly column: 'place' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -3494,6 +4585,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly category: {
@@ -3504,7 +4599,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['categoryId'];
+                  readonly localFields: readonly ['shopId', 'categoryId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3516,6 +4620,7 @@ type ContractBase = Omit<
                 readonly categoryId: { readonly column: 'category_id' };
                 readonly language: { readonly column: 'language' };
                 readonly name: { readonly column: 'name' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -3533,12 +4638,25 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly version: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly texts: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3546,8 +4664,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['collectionId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'collectionId'];
                 };
               };
             };
@@ -3558,6 +4676,7 @@ type ContractBase = Omit<
                 readonly address: { readonly column: 'address' };
                 readonly id: { readonly column: 'id' };
                 readonly place: { readonly column: 'place' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -3576,6 +4695,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly collection: {
@@ -3586,7 +4709,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['collectionId'];
+                  readonly localFields: readonly ['shopId', 'collectionId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3598,6 +4730,7 @@ type ContractBase = Omit<
                 readonly collectionId: { readonly column: 'collection_id' };
                 readonly language: { readonly column: 'language' };
                 readonly name: { readonly column: 'name' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -3627,6 +4760,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly modelSize: {
@@ -3634,8 +4771,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['modelSizeId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'modelSizeId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
               readonly pictures: {
@@ -3645,8 +4782,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['colourId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'colourId'];
                 };
               };
               readonly product: {
@@ -3657,7 +4794,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'productId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3668,8 +4814,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['colourId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'colourId'];
                 };
               };
               readonly variants: {
@@ -3679,8 +4825,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['colourId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'colourId'];
                 };
               };
             };
@@ -3694,6 +4840,7 @@ type ContractBase = Omit<
                 readonly modelSizeId: { readonly column: 'model_size_id' };
                 readonly place: { readonly column: 'place' };
                 readonly productId: { readonly column: 'product_id' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -3711,6 +4858,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly colour: {
@@ -3721,7 +4872,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['colourId'];
+                  readonly localFields: readonly ['shopId', 'colourId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3733,6 +4893,7 @@ type ContractBase = Omit<
                 readonly colourId: { readonly column: 'colour_id' };
                 readonly language: { readonly column: 'language' };
                 readonly name: { readonly column: 'name' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -3766,12 +4927,26 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly version: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'country_rule';
               readonly namespaceId: 'public';
@@ -3783,6 +4958,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly returnDays: { readonly column: 'return_days' };
                 readonly returnFee: { readonly column: 'return_fee' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -3805,6 +4981,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly product: {
@@ -3815,7 +4995,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'productId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3828,6 +5017,7 @@ type ContractBase = Omit<
                 readonly part: { readonly column: 'part' };
                 readonly percent: { readonly column: 'percent' };
                 readonly productId: { readonly column: 'product_id' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -3840,6 +5030,10 @@ type ContractBase = Omit<
               readonly place: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly sizeGuideId: {
                 readonly nullable: false;
@@ -3854,8 +5048,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['measureId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'measureId'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly sizeGuide: {
@@ -3866,8 +5069,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['sizeGuideId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'sizeGuideId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
               readonly texts: {
@@ -3877,8 +5080,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['measureId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'measureId'];
                 };
               };
             };
@@ -3888,6 +5091,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly place: { readonly column: 'place' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly sizeGuideId: { readonly column: 'size_guide_id' };
               };
             };
@@ -3906,6 +5110,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly measure: {
@@ -3916,7 +5124,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['measureId'];
+                  readonly localFields: readonly ['shopId', 'measureId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3928,6 +5145,7 @@ type ContractBase = Omit<
                 readonly language: { readonly column: 'language' };
                 readonly measureId: { readonly column: 'measure_id' };
                 readonly name: { readonly column: 'name' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -3940,6 +5158,10 @@ type ContractBase = Omit<
               readonly millimetres: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly sizeId: {
                 readonly nullable: false;
@@ -3955,7 +5177,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['measureId'];
+                  readonly localFields: readonly ['shopId', 'measureId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -3964,8 +5195,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['sizeId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'sizeId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
             };
@@ -3975,6 +5206,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly measureId: { readonly column: 'measure_id' };
                 readonly millimetres: { readonly column: 'millimetres' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly sizeId: { readonly column: 'size_id' };
               };
             };
@@ -4065,6 +5297,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly address: {
@@ -4075,8 +5311,8 @@ type ContractBase = Omit<
                 readonly cardinality: '1:1';
                 readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'orderId'];
                 };
               };
               readonly history: {
@@ -4086,8 +5322,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'orderId'];
                 };
               };
               readonly lines: {
@@ -4097,8 +5333,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'orderId'];
                 };
               };
               readonly notes: {
@@ -4108,8 +5344,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'orderId'];
                 };
               };
               readonly payments: {
@@ -4119,8 +5355,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'orderId'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
             };
@@ -4146,6 +5391,7 @@ type ContractBase = Omit<
                 readonly paymentState: { readonly column: 'payment_state' };
                 readonly returnDays: { readonly column: 'return_days' };
                 readonly returnFee: { readonly column: 'return_fee' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -4156,6 +5402,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly addressLine2: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly customer: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -4183,6 +5433,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly town: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4197,7 +5451,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'orderId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4208,12 +5471,14 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly addressLine1: { readonly column: 'address_line1' };
                 readonly addressLine2: { readonly column: 'address_line2' };
+                readonly customer: { readonly column: 'customer' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly orderId: { readonly column: 'order_id' };
                 readonly phone: { readonly column: 'phone' };
                 readonly postcode: { readonly column: 'postcode' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly town: { readonly column: 'town' };
               };
             };
@@ -4240,6 +5505,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly who: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -4254,7 +5523,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'orderId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4267,6 +5545,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly moment: { readonly column: 'moment' };
                 readonly orderId: { readonly column: 'order_id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly who: { readonly column: 'who' };
               };
             };
@@ -4300,6 +5579,10 @@ type ContractBase = Omit<
               readonly price: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly size: {
                 readonly nullable: false;
@@ -4339,7 +5622,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'orderId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4351,8 +5643,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['variantId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'variantId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
             };
@@ -4367,6 +5659,7 @@ type ContractBase = Omit<
                 readonly pieces: { readonly column: 'pieces' };
                 readonly place: { readonly column: 'place' };
                 readonly price: { readonly column: 'price' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly size: { readonly column: 'size' };
                 readonly staffColour: { readonly column: 'staff_colour' };
                 readonly staffName: { readonly column: 'staff_name' };
@@ -4388,6 +5681,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly orderId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly shopId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
@@ -4417,8 +5714,8 @@ type ContractBase = Omit<
                 readonly cardinality: '1:1';
                 readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['noteId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'noteId'];
                 };
               };
               readonly order: {
@@ -4429,7 +5726,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'orderId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4441,6 +5747,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly key: { readonly column: 'key' };
                 readonly orderId: { readonly column: 'order_id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly text: { readonly column: 'text' };
                 readonly who: { readonly column: 'who' };
                 readonly writtenAt: { readonly column: 'written_at' };
@@ -4477,6 +5784,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly subject: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4495,7 +5806,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['noteId'];
+                  readonly localFields: readonly ['shopId', 'noteId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4509,6 +5829,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly noteId: { readonly column: 'note_id' };
                 readonly sentAt: { readonly column: 'sent_at' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly subject: { readonly column: 'subject' };
                 readonly text: { readonly column: 'text' };
               };
@@ -4532,6 +5853,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly state: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4550,7 +5875,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['orderId'];
+                  readonly localFields: readonly ['shopId', 'orderId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4563,6 +5897,7 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly id: { readonly column: 'id' };
                 readonly orderId: { readonly column: 'order_id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly state: { readonly column: 'state' };
                 readonly way: { readonly column: 'way' };
               };
@@ -4586,6 +5921,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly width: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -4600,7 +5939,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['colourId'];
+                  readonly localFields: readonly ['shopId', 'colourId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4611,8 +5959,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['pictureId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'pictureId'];
                 };
               };
             };
@@ -4624,6 +5972,7 @@ type ContractBase = Omit<
                 readonly height: { readonly column: 'height' };
                 readonly id: { readonly column: 'id' };
                 readonly place: { readonly column: 'place' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly width: { readonly column: 'width' };
               };
             };
@@ -4635,6 +5984,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly pictureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly shopId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
@@ -4652,7 +6005,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['pictureId'];
+                  readonly localFields: readonly ['shopId', 'pictureId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4663,6 +6025,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly language: { readonly column: 'language' };
                 readonly pictureId: { readonly column: 'picture_id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly text: { readonly column: 'text' };
               };
             };
@@ -4689,12 +6052,25 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly variantId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
             readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly variant: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4703,8 +6079,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['variantId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'variantId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
             };
@@ -4716,6 +6092,7 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly holdsFrom: { readonly column: 'holds_from' };
                 readonly id: { readonly column: 'id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly variantId: { readonly column: 'variant_id' };
               };
             };
@@ -4746,6 +6123,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly sizeGuideId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -4763,8 +6144,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'productId'];
                 };
               };
               readonly collections: {
@@ -4774,8 +6155,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'productId'];
                 };
               };
               readonly colours: {
@@ -4785,8 +6166,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'productId'];
                 };
               };
               readonly fabric: {
@@ -4796,8 +6177,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'productId'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly sizeGuide: {
@@ -4808,8 +6198,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['sizeGuideId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'sizeGuideId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
               readonly texts: {
@@ -4819,8 +6209,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'productId'];
                 };
               };
             };
@@ -4833,6 +6223,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly isShown: { readonly column: 'is_shown' };
                 readonly origin: { readonly column: 'origin' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly sizeGuideId: { readonly column: 'size_guide_id' };
                 readonly version: { readonly column: 'version' };
               };
@@ -4848,6 +6239,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly category: {
@@ -4858,8 +6253,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['categoryId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'categoryId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
               readonly product: {
@@ -4870,7 +6265,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'productId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4881,6 +6285,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly categoryId: { readonly column: 'category_id' };
                 readonly productId: { readonly column: 'product_id' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -4894,6 +6299,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly collection: {
@@ -4904,8 +6313,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['collectionId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'collectionId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
               readonly product: {
@@ -4916,7 +6325,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'productId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4927,6 +6345,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly collectionId: { readonly column: 'collection_id' };
                 readonly productId: { readonly column: 'product_id' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -4952,6 +6371,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly product: {
@@ -4962,7 +6385,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['productId'];
+                  readonly localFields: readonly ['shopId', 'productId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -4976,6 +6408,7 @@ type ContractBase = Omit<
                 readonly language: { readonly column: 'language' };
                 readonly name: { readonly column: 'name' };
                 readonly productId: { readonly column: 'product_id' };
+                readonly shopId: { readonly column: 'shop_id' };
               };
             };
           };
@@ -4993,6 +6426,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly until: {
                 readonly nullable: true;
                 readonly type: {
@@ -5007,6 +6444,15 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly stock: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5015,8 +6461,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['variantId', 'placeId'];
-                  readonly targetFields: readonly ['variantId', 'placeId'];
+                  readonly localFields: readonly ['shopId', 'variantId', 'placeId'];
+                  readonly targetFields: readonly ['shopId', 'variantId', 'placeId'];
                 };
               };
             };
@@ -5027,8 +6473,39 @@ type ContractBase = Omit<
                 readonly holder: { readonly column: 'holder' };
                 readonly pieces: { readonly column: 'pieces' };
                 readonly placeId: { readonly column: 'place_id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly until: { readonly column: 'until' };
                 readonly variantId: { readonly column: 'variant_id' };
+              };
+            };
+          };
+          readonly Shop: {
+            readonly fields: {
+              readonly address: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly madeAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'shop';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly address: { readonly column: 'address' };
+                readonly id: { readonly column: 'id' };
+                readonly madeAt: { readonly column: 'made_at' };
               };
             };
           };
@@ -5046,6 +6523,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly version: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -5059,8 +6540,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['sizeId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'sizeId'];
                 };
               };
               readonly models: {
@@ -5070,8 +6551,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['modelSizeId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'modelSizeId'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly texts: {
@@ -5081,8 +6571,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['sizeId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'sizeId'];
                 };
               };
               readonly variants: {
@@ -5092,8 +6582,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['sizeId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'sizeId'];
                 };
               };
             };
@@ -5104,6 +6594,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly place: { readonly column: 'place' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -5111,6 +6602,10 @@ type ContractBase = Omit<
           readonly SizeGuide: {
             readonly fields: {
               readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly shopId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
@@ -5127,8 +6622,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['sizeGuideId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'sizeGuideId'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly texts: {
@@ -5138,8 +6642,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['sizeGuideId'];
+                  readonly localFields: readonly ['shopId', 'id'];
+                  readonly targetFields: readonly ['shopId', 'sizeGuideId'];
                 };
               };
             };
@@ -5148,6 +6652,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -5162,12 +6667,25 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly sizeGuideId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
             readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly sizeGuide: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5176,8 +6694,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['sizeGuideId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'sizeGuideId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
             };
@@ -5187,6 +6705,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly language: { readonly column: 'language' };
                 readonly name: { readonly column: 'name' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly sizeGuideId: { readonly column: 'size_guide_id' };
               };
             };
@@ -5201,19 +6720,32 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly sizeId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
             readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly size: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Size' };
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['sizeId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'sizeId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
             };
@@ -5223,6 +6755,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly language: { readonly column: 'language' };
                 readonly name: { readonly column: 'name' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly sizeId: { readonly column: 'size_id' };
               };
             };
@@ -5249,6 +6782,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly variantId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -5263,7 +6800,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['placeId'];
+                  readonly localFields: readonly ['shopId', 'placeId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -5275,8 +6821,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['variantId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'variantId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
             };
@@ -5289,6 +6835,7 @@ type ContractBase = Omit<
                 readonly pieces: { readonly column: 'pieces' };
                 readonly placeId: { readonly column: 'place_id' };
                 readonly promised: { readonly column: 'promised' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly variantId: { readonly column: 'variant_id' };
               };
             };
@@ -5323,6 +6870,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly variantId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -5333,6 +6884,15 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly stock: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5341,8 +6901,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['variantId', 'placeId'];
-                  readonly targetFields: readonly ['variantId', 'placeId'];
+                  readonly localFields: readonly ['shopId', 'variantId', 'placeId'];
+                  readonly targetFields: readonly ['shopId', 'variantId', 'placeId'];
                 };
               };
             };
@@ -5356,6 +6916,7 @@ type ContractBase = Omit<
                 readonly piecesAfter: { readonly column: 'pieces_after' };
                 readonly placeId: { readonly column: 'place_id' };
                 readonly reason: { readonly column: 'reason' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly variantId: { readonly column: 'variant_id' };
                 readonly who: { readonly column: 'who' };
               };
@@ -5367,12 +6928,29 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'stock_place';
               readonly namespaceId: 'public';
-              readonly fields: { readonly id: { readonly column: 'id' } };
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly shopId: { readonly column: 'shop_id' };
+              };
             };
           };
           readonly Variant: {
@@ -5393,6 +6971,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly shopId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly sizeId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -5407,7 +6989,16 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['colourId'];
+                  readonly localFields: readonly ['shopId', 'colourId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
+                };
+              };
+              readonly shop: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shop' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['shopId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -5416,8 +7007,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['sizeId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['shopId', 'sizeId'];
+                  readonly targetFields: readonly ['shopId', 'id'];
                 };
               };
             };
@@ -5429,6 +7020,7 @@ type ContractBase = Omit<
                 readonly colourId: { readonly column: 'colour_id' };
                 readonly forSale: { readonly column: 'for_sale' };
                 readonly id: { readonly column: 'id' };
+                readonly shopId: { readonly column: 'shop_id' };
                 readonly sizeId: { readonly column: 'size_id' };
               };
             };

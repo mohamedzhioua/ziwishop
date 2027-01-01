@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type {
   AdminProduct,
   AdminProductList,
@@ -17,6 +17,10 @@ import { languages, rememberLanguage, type Language } from './languages'
 import './ProductPage'
 import './ProductsPage'
 import { createAppRouter } from './router'
+
+// Seen on a busy computer: the first page of a file took longer than the second that is usual here.
+configure({ asyncUtilTimeout: 10_000 })
+vi.setConfig({ testTimeout: 30_000 })
 
 type Text = AdminProduct['texts'][number]
 type Kind = 'name' | 'description'

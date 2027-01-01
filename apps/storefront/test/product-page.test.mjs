@@ -155,7 +155,9 @@ describe('the page of a product', { skip: api === null && 'no database answers' 
     assert.ok(html.includes(texts('fr').Unavailable.heading))
 
     await api.start()
-    assert.equal((await open(`/fr/fr${sand}`)).response.status, 200)
+    // Asked once more when the API has just started and is slow: why stands in `list-pages.test.mjs`.
+    const { response: back } = await open(`/fr/fr${sand}`)
+    assert.equal(back.ok ? back.status : (await open(`/fr/fr${sand}`)).response.status, 200)
   })
 })
 

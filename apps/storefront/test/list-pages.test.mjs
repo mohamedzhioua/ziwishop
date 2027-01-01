@@ -259,7 +259,10 @@ describe('the page of a category', { skip: api === null && 'no database answers'
     assert.equal((await open(`/fr/fr${women}/2`)).response.status, 200)
     assert.equal((await open(`/fr/fr${women}/3`)).response.status, 500)
     await api.start()
-    assert.equal((await open(`/fr/fr${women}/3`)).response.status, 200)
+    // The first answer of an API that has just started can take longer than the 3 seconds that the shop waits, on a busy computer.
+    // So it is asked once more, as a buyer would. A failure that was kept would answer again.
+    const { response: back } = await open(`/fr/fr${women}/3`)
+    assert.equal(back.ok ? back.status : (await open(`/fr/fr${women}/3`)).response.status, 200)
   })
 
   // Stands last: from here on nothing is new any more.

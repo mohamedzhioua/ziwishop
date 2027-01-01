@@ -32,13 +32,13 @@ describe('the tables', { tags: ['database'] }, () => {
     const medium = await add('size (name, place) VALUES ($1, $2)', ['M', 2])
     const second = add('variant (colour_id, size_id, code) VALUES ($1, $2, $3)', [navy, medium, 'CREW-NAVY-S'])
 
-    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'variant_code_key' })
+    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'variant_shop_id_code_key' })
   })
 
   it('refuse one colour of a product twice in one size', async () => {
     const second = add('variant (colour_id, size_id, code) VALUES ($1, $2, $3)', [navy, small, 'CREW-NAVY-S-2'])
 
-    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'variant_colour_id_size_id_key' })
+    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'variant_shop_id_colour_id_size_id_key' })
   })
 
   it('refuse two texts of one product in one language', async () => {
@@ -56,14 +56,14 @@ describe('the tables', { tags: ['database'] }, () => {
   it('refuse two colours at one address', async () => {
     const second = add('colour (product_id, address) VALUES ($1, $2)', [product, 'crew-neck-navy'])
 
-    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'colour_address_key' })
+    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'colour_shop_id_address_key' })
   })
 
   it('refuse two categories at one address', async () => {
     await add('category (address, place) VALUES ($1, $2)', ['women', 1])
     const second = add('category (address, place) VALUES ($1, $2)', ['women', 2])
 
-    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'category_address_key' })
+    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'category_shop_id_address_key' })
   })
 
   it('refuse two collections at one address, but not a collection at the address of a category', async () => {
@@ -71,13 +71,13 @@ describe('the tables', { tags: ['database'] }, () => {
     await add('collection (address, place) VALUES ($1, $2)', ['gifts', 1])
     const second = add('collection (address, place) VALUES ($1, $2)', ['gifts', 2])
 
-    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'collection_address_key' })
+    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'collection_shop_id_address_key' })
   })
 
   it('refuse a category under one that is not there', async () => {
     const lost = add('category (address, place, parent_id) VALUES ($1, $2, $3)', ['women-dresses', 1, product])
 
-    await expect(lost).rejects.toMatchObject({ code: '23503', constraint: 'category_parent_id_fkey' })
+    await expect(lost).rejects.toMatchObject({ code: '23503', constraint: 'category_shop_id_parent_id_fkey' })
   })
 
   it.each([0, 101])('refuse a share of %i percent', async (percent) => {
@@ -169,7 +169,7 @@ describe('the tables', { tags: ['database'] }, () => {
     it('refuse a second rule for a country, one without a real currency, and a number below what it can be', async () => {
       await rule('fr')
 
-      await expect(rule('fr')).rejects.toMatchObject({ code: '23505', constraint: 'country_rule_country_key' })
+      await expect(rule('fr')).rejects.toMatchObject({ code: '23505', constraint: 'country_rule_shop_id_country_key' })
       for (const wrong of [{ currency: '' }, { delivery: -1 }, { days: 0 }, { fee: -1 }]) {
         await expect(rule('gb', wrong)).rejects.toMatchObject({ code: '23514' })
       }
@@ -184,8 +184,14 @@ describe('the tables', { tags: ['database'] }, () => {
     it('refuse a second order for one bag, two with one number, and one without a real currency', async () => {
       await order(product, 'K7MP-3XQ9')
 
-      await expect(order(product, 'K7MP-3XQ8')).rejects.toMatchObject({ code: '23505', constraint: 'order_key_key' })
-      await expect(order(navy, 'K7MP-3XQ9')).rejects.toMatchObject({ code: '23505', constraint: 'order_number_key' })
+      await expect(order(product, 'K7MP-3XQ8')).rejects.toMatchObject({
+        code: '23505',
+        constraint: 'order_shop_id_key_key',
+      })
+      await expect(order(navy, 'K7MP-3XQ9')).rejects.toMatchObject({
+        code: '23505',
+        constraint: 'order_shop_id_number_key',
+      })
       await expect(order(navy, 'K7MP-3XQ8', '')).rejects.toMatchObject({ code: '23514' })
     })
 
@@ -229,7 +235,7 @@ describe('the tables', { tags: ['database'] }, () => {
       )
 
       const gone = pool.query('DELETE FROM variant WHERE id = $1', [sold])
-      await expect(gone).rejects.toMatchObject({ constraint: 'order_line_variant_id_fkey' })
+      await expect(gone).rejects.toMatchObject({ constraint: 'order_line_shop_id_variant_id_fkey' })
     })
   })
 })

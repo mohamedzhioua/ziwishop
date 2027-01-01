@@ -25,8 +25,14 @@ to whom, and the low level of each.
   its history.
 - A line of the history is never changed and never deleted. A wrong number is put right by a count.
 - Every variant has a stock line, with 0 pieces at first. The migration gave one to those from before. No line would mean
-  a fault, never "sold out". It happens where an older version ran on a newer database, and this fills them in:
-  `INSERT INTO stock (variant_id, place_id) SELECT v.id, p.id FROM variant v, stock_place p ON CONFLICT DO NOTHING`.
+  a fault, never "sold out". It happens where an older version ran on a newer database, and this fills them in, as the
+  owner of the tables:
+
+  ```sql
+  INSERT INTO stock (shop_id, variant_id, place_id)
+  SELECT shop_id, v.id, p.id FROM variant v JOIN stock_place p USING (shop_id) ON CONFLICT DO NOTHING;
+  ```
+
 - `received` and `damaged` say how many pieces came or went: at least one. `counted` says how many there are, and brings
   the number that the person saw. A count that finds that number writes no line and is not refused.
 - **The lines are taken (`hold`) before `setEach`, by a statement of their own.** In one statement a count that waits would

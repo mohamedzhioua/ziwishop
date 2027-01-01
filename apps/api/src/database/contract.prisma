@@ -1,6 +1,6 @@
 // use prisma-8
 //
-// The tables of the shop. After a change here: write the two files beside this one again, plan the migration, apply it,
+// The tables of all shops. After a change here: write the two files beside this one again, plan the migration, apply it,
 // and commit all of it (docs/how-to/change-a-table.md has the steps). What each table is for: docs/architecture/data-model.md.
 
 // `index: false` stands where a key or an index below already begins with the same column.
@@ -10,6 +10,21 @@ capabilities {
   +postgresDriver
 }
 
+// ---- The shops ----
+
+// Every row of every other table belongs to one of them (docs/adr/0037): `shopId` stands in each, a new row takes it from the
+// connection, and so do the rules at the end of this file. The shop is part of each link and of each unique rule, because
+// PostgreSQL looks past a rule there. `address` is the first part of each address of the shop. This table alone has no rule:
+// whoever asks for an address has to find its shop. The API may only read it.
+model Shop {
+  id      Uuid     @id @default(sql`uuidv7()`)
+  address String   @unique
+  madeAt  DateTime @default(now()) @map("made_at")
+
+  @@check(expression: sql`address ~ '^[a-z0-9-]{1,30}$'`, name: "shop_address")
+  @@map("shop")
+}
+
 // ---- Module catalogue ----
 
 // `version` goes up with each save (docs/adr/0029). `firstShownAt` is written once, when staff show the product for the
@@ -17,47 +32,57 @@ capabilities {
 // `origin` is the two letters of a country. This one, `fit` and the fibres of the fabric are checked in the code.
 model Product {
   id           Uuid                @id @default(sql`uuidv7()`)
+  shopId       Uuid                @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   version      Int                 @default(1)
   isShown      Boolean             @default(false) @map("is_shown")
   firstShownAt DateTime?           @map("first_shown_at")
   fit          String?
   origin       String?
   sizeGuideId  Uuid?               @map("size_guide_id")
-  sizeGuide    SizeGuide?          @relation(fields: [sizeGuideId], references: [id])
+  sizeGuide    SizeGuide?          @relation(fields: [shopId, sizeGuideId], references: [shopId, id])
   texts        ProductText[]
   fabric       Fabric[]
   colours      Colour[]
   categories   ProductInCategory[]
   collections  ProductInCollection[]
+  shop         Shop                @relation(fields: [shopId], references: [id], index: false)
 
-  @@index([sort(firstShownAt, Desc), sort(id, Desc)], where: sql`is_shown`)
+  @@unique([shopId, id])
+  @@index([shopId, sort(firstShownAt, Desc), sort(id, Desc)], where: sql`is_shown`)
+  @@rls
   @@map("product")
 }
 
 // A text that is empty here is missing in this language. The API then takes the one in the main language.
 model ProductText {
+  shopId      Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   productId   Uuid    @map("product_id")
   language    String
   name        String?
   description String?
   care        String?
-  product     Product @relation(fields: [productId], references: [id], index: false)
+  product     Product @relation(fields: [shopId, productId], references: [shopId, id], index: false)
+  shop        Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([productId, language])
+  @@id([shopId, productId, language])
+  @@rls
   @@map("product_text")
 }
 
 // The share of one fibre in a `part` of the product: `main`, or `lining` for its main lining. The shares of each part make
 // 100: the API checks that sum.
 model Fabric {
+  shopId    Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   productId Uuid    @map("product_id")
   part      String
   fibre     String
   percent   Int
-  product   Product @relation(fields: [productId], references: [id], index: false)
+  product   Product @relation(fields: [shopId, productId], references: [shopId, id], index: false)
+  shop      Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([productId, part, fibre])
+  @@id([shopId, productId, part, fibre])
   @@check(expression: sql`percent BETWEEN 1 AND 100`, name: "fabric_percent")
+  @@rls
   @@map("fabric")
 }
 
@@ -66,27 +91,35 @@ model Fabric {
 // The model of its pictures is so many centimetres tall and wears this size. Both are there, or none.
 model Colour {
   id          Uuid         @id @default(sql`uuidv7()`)
+  shopId      Uuid         @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   productId   Uuid         @map("product_id")
-  address     String?      @unique
+  address     String?
   place       Int          @default(0)
   modelHeight Int?         @map("model_height")
   modelSizeId Uuid?        @map("model_size_id")
-  product     Product      @relation(fields: [productId], references: [id])
-  modelSize   Size?        @relation(fields: [modelSizeId], references: [id])
+  product     Product      @relation(fields: [shopId, productId], references: [shopId, id])
+  modelSize   Size?        @relation(fields: [shopId, modelSizeId], references: [shopId, id])
   texts       ColourText[]
   pictures    Picture[]
   variants    Variant[]
+  shop        Shop         @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@unique([shopId, address])
+  @@rls
   @@map("colour")
 }
 
 model ColourText {
+  shopId   Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   colourId Uuid    @map("colour_id")
   language String
   name     String?
-  colour   Colour  @relation(fields: [colourId], references: [id], index: false)
+  colour   Colour  @relation(fields: [shopId, colourId], references: [shopId, id], index: false)
+  shop     Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([colourId, language])
+  @@id([shopId, colourId, language])
+  @@rls
   @@map("colour_text")
 }
 
@@ -94,39 +127,52 @@ model ColourText {
 // its texts. `name` is the shared one, such as M or 42: it holds in each language that has no text.
 model Size {
   id           Uuid          @id @default(sql`uuidv7()`)
+  shopId       Uuid          @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   version      Int           @default(1)
-  name         String        @unique
+  name         String
   place        Int
   texts        SizeText[]
   variants     Variant[]
   models       Colour[]
   measurements Measurement[]
+  shop         Shop          @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@unique([shopId, name])
+  @@rls
   @@map("size")
 }
 
 // "One size" and its like. That no two sizes look the same in one language is a rule of the save: the shared names count too.
 model SizeText {
+  shopId   Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   sizeId   Uuid    @map("size_id")
   language String
   name     String?
-  size     Size    @relation(fields: [sizeId], references: [id], index: false)
+  size     Size    @relation(fields: [shopId, sizeId], references: [shopId, id], index: false)
+  shop     Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([sizeId, language])
+  @@id([shopId, sizeId, language])
+  @@rls
   @@map("size_text")
 }
 
 // `forSale` is false for one that is no longer sold. Nothing deletes it, and nobody else gets its code.
 model Variant {
   id       Uuid    @id @default(sql`uuidv7()`)
+  shopId   Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   colourId Uuid    @map("colour_id")
   sizeId   Uuid    @map("size_id")
-  code     String  @unique
+  code     String
   forSale  Boolean @default(true) @map("for_sale")
-  colour   Colour  @relation(fields: [colourId], references: [id], index: false)
-  size     Size    @relation(fields: [sizeId], references: [id])
+  colour   Colour  @relation(fields: [shopId, colourId], references: [shopId, id], index: false)
+  size     Size    @relation(fields: [shopId, sizeId], references: [shopId, id])
+  shop     Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@unique([colourId, sizeId])
+  @@unique([shopId, id])
+  @@unique([shopId, code])
+  @@unique([shopId, colourId, sizeId])
+  @@rls
   @@map("variant")
 }
 
@@ -134,24 +180,31 @@ model Variant {
 // `width` and `height` are those of the file that was sent, the right way up.
 model Picture {
   id       Uuid          @id @default(sql`uuidv7()`)
+  shopId   Uuid          @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   colourId Uuid          @map("colour_id")
   place    Int
   width    Int
   height   Int
-  colour   Colour        @relation(fields: [colourId], references: [id])
+  colour   Colour        @relation(fields: [shopId, colourId], references: [shopId, id])
   texts    PictureText[]
+  shop     Shop          @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@rls
   @@map("picture")
 }
 
 // What the picture shows, in words. They go together with their picture.
 model PictureText {
+  shopId    Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   pictureId Uuid    @map("picture_id")
   language  String
   text      String?
-  picture   Picture @relation(fields: [pictureId], references: [id], onDelete: Cascade, index: false)
+  picture   Picture @relation(fields: [shopId, pictureId], references: [shopId, id], onDelete: Cascade, index: false)
+  shop      Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([pictureId, language])
+  @@id([shopId, pictureId, language])
+  @@rls
   @@map("picture_text")
 }
 
@@ -159,34 +212,45 @@ model PictureText {
 // stand under the same one. Nothing here keeps it a tree: every save of a category locks this table first, then looks.
 model Category {
   id       Uuid           @id @default(sql`uuidv7()`)
+  shopId   Uuid           @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   version  Int            @default(1)
   parentId Uuid?          @map("parent_id")
-  address  String         @unique
+  address  String
   place    Int
-  parent   Category?      @relation(fields: [parentId], references: [id])
+  parent   Category?      @relation(fields: [shopId, parentId], references: [shopId, id])
   texts    CategoryText[]
+  shop     Shop           @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@unique([shopId, address])
+  @@rls
   @@map("category")
 }
 
 model CategoryText {
+  shopId     Uuid     @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   categoryId Uuid     @map("category_id")
   language   String
   name       String?
-  category   Category @relation(fields: [categoryId], references: [id], index: false)
+  category   Category @relation(fields: [shopId, categoryId], references: [shopId, id], index: false)
+  shop       Shop     @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([categoryId, language])
+  @@id([shopId, categoryId, language])
+  @@rls
   @@map("category_text")
 }
 
 // Only where staff put a product. It is under the categories above these too, and no row says so.
 model ProductInCategory {
+  shopId     Uuid     @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   productId  Uuid     @map("product_id")
   categoryId Uuid     @map("category_id")
-  product    Product  @relation(fields: [productId], references: [id], index: false)
-  category   Category @relation(fields: [categoryId], references: [id])
+  product    Product  @relation(fields: [shopId, productId], references: [shopId, id], index: false)
+  category   Category @relation(fields: [shopId, categoryId], references: [shopId, id])
+  shop       Shop     @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([productId, categoryId])
+  @@id([shopId, productId, categoryId])
+  @@rls
   @@map("product_in_category")
 }
 
@@ -194,31 +258,42 @@ model ProductInCategory {
 // table first, then looks.
 model Collection {
   id      Uuid             @id @default(sql`uuidv7()`)
+  shopId  Uuid             @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   version Int              @default(1)
-  address String           @unique
+  address String
   place   Int
   texts   CollectionText[]
+  shop    Shop             @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@unique([shopId, address])
+  @@rls
   @@map("collection")
 }
 
 model CollectionText {
+  shopId       Uuid       @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   collectionId Uuid       @map("collection_id")
   language     String
   name         String?
-  collection   Collection @relation(fields: [collectionId], references: [id], index: false)
+  collection   Collection @relation(fields: [shopId, collectionId], references: [shopId, id], index: false)
+  shop         Shop       @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([collectionId, language])
+  @@id([shopId, collectionId, language])
+  @@rls
   @@map("collection_text")
 }
 
 model ProductInCollection {
+  shopId       Uuid       @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   productId    Uuid       @map("product_id")
   collectionId Uuid       @map("collection_id")
-  product      Product    @relation(fields: [productId], references: [id], index: false)
-  collection   Collection @relation(fields: [collectionId], references: [id])
+  product      Product    @relation(fields: [shopId, productId], references: [shopId, id], index: false)
+  collection   Collection @relation(fields: [shopId, collectionId], references: [shopId, id])
+  shop         Shop       @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([productId, collectionId])
+  @@id([shopId, productId, collectionId])
+  @@rls
   @@map("product_in_collection")
 }
 
@@ -226,78 +301,102 @@ model ProductInCollection {
 // with each save, for all of it.
 model SizeGuide {
   id       Uuid            @id @default(sql`uuidv7()`)
+  shopId   Uuid            @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   version  Int             @default(1)
   texts    SizeGuideText[]
   measures Measure[]
+  shop     Shop            @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@rls
   @@map("size_guide")
 }
 
 model SizeGuideText {
+  shopId      Uuid      @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   sizeGuideId Uuid      @map("size_guide_id")
   language    String
   name        String?
-  sizeGuide   SizeGuide @relation(fields: [sizeGuideId], references: [id], index: false)
+  sizeGuide   SizeGuide @relation(fields: [shopId, sizeGuideId], references: [shopId, id], index: false)
+  shop        Shop      @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([sizeGuideId, language])
+  @@id([shopId, sizeGuideId, language])
+  @@rls
   @@map("size_guide_text")
 }
 
 // One column, such as the width of the chest. `place` sorts those of a guide.
 model Measure {
   id           Uuid          @id @default(sql`uuidv7()`)
+  shopId       Uuid          @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   sizeGuideId  Uuid          @map("size_guide_id")
   place        Int
-  sizeGuide    SizeGuide     @relation(fields: [sizeGuideId], references: [id])
+  sizeGuide    SizeGuide     @relation(fields: [shopId, sizeGuideId], references: [shopId, id])
   texts        MeasureText[]
   measurements Measurement[]
+  shop         Shop          @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@rls
   @@map("measure")
 }
 
 model MeasureText {
+  shopId    Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   measureId Uuid    @map("measure_id")
   language  String
   name      String?
-  measure   Measure @relation(fields: [measureId], references: [id], index: false)
+  measure   Measure @relation(fields: [shopId, measureId], references: [shopId, id], index: false)
+  shop      Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([measureId, language])
+  @@id([shopId, measureId, language])
+  @@rls
   @@map("measure_text")
 }
 
 // One cell. A guide has the size as soon as this row is there: `millimetres` is empty until somebody has measured it.
 model Measurement {
+  shopId      Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   measureId   Uuid    @map("measure_id")
   sizeId      Uuid    @map("size_id")
   millimetres Int?
-  measure     Measure @relation(fields: [measureId], references: [id], index: false)
-  size        Size    @relation(fields: [sizeId], references: [id])
+  measure     Measure @relation(fields: [shopId, measureId], references: [shopId, id], index: false)
+  size        Size    @relation(fields: [shopId, sizeId], references: [shopId, id])
+  shop        Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([measureId, sizeId])
+  @@id([shopId, measureId, sizeId])
+  @@rls
   @@map("measurement")
 }
 
 // ---- Module content ----
 
-// The bar on top of the shop. There is one row: the migration of these tables wrote it. `version` goes up with each save,
-// for the texts of all countries.
+// The bar on top of the shop. Each shop has one row, that of ZIWI from the migration of these tables. `version` goes up with
+// each save, for the texts of all countries.
 model Bar {
   id      Uuid      @id @default(sql`uuidv7()`)
+  shopId  Uuid      @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   version Int       @default(1)
   texts   BarText[]
+  shop    Shop      @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@rls
   @@map("bar")
 }
 
 // What the bar says in one country, in one language. An empty text falls back to the one in the main language.
 model BarText {
+  shopId   Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   barId    Uuid    @map("bar_id")
   country  String
   language String
   text     String?
-  bar      Bar     @relation(fields: [barId], references: [id], index: false)
+  bar      Bar     @relation(fields: [shopId, barId], references: [shopId, id], index: false)
+  shop     Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([barId, country, language])
+  @@id([shopId, barId, country, language])
+  @@rls
   @@map("bar_text")
 }
 
@@ -308,14 +407,17 @@ model BarText {
 // its table.
 model Price {
   id        Uuid     @id @default(sql`uuidv7()`)
+  shopId    Uuid     @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   variantId Uuid     @map("variant_id")
   amount    Int
   currency  String
   holdsFrom DateTime @map("holds_from")
-  variant   Variant  @relation(fields: [variantId], references: [id], index: false)
+  variant   Variant  @relation(fields: [shopId, variantId], references: [shopId, id], index: false)
+  shop      Shop     @relation(fields: [shopId], references: [id], index: false)
 
-  @@index([variantId, currency, sort(holdsFrom, Desc), sort(id, Desc)])
+  @@index([shopId, variantId, currency, sort(holdsFrom, Desc), sort(id, Desc)])
   @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "price_currency")
+  @@rls
   @@map("price")
 }
 
@@ -324,25 +426,33 @@ model Price {
 // is free. Empty: none ever is.
 model CountryRule {
   id         Uuid   @id @default(sql`uuidv7()`)
+  shopId     Uuid   @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   version    Int    @default(1)
-  country    String @unique
+  country    String
   currency   String
   delivery   Int
   freeFrom   Int?   @map("free_from")
   returnDays Int    @map("return_days")
   returnFee  Int    @map("return_fee")
+  shop       Shop   @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, country])
   @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "country_rule_currency")
   @@check(expression: sql`delivery >= 0 AND free_from >= 0 AND return_days > 0 AND return_fee >= 0`, name: "country_rule_numbers")
+  @@rls
   @@map("country_rule")
 }
 
 // ---- Module stock ----
 
-// Every row here belongs to one place, and there is one: the migration that brought these tables wrote it.
+// Every row here belongs to one place, and each shop has one, that of ZIWI from the migration that brought these tables.
 model StockPlace {
   id Uuid @id @default(sql`uuidv7()`)
+  shopId Uuid @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
+  shop Shop @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, id])
+  @@rls
   @@map("stock_place")
 }
 
@@ -351,18 +461,21 @@ model StockPlace {
 // reads its table.
 model Stock {
   id        Uuid       @id @default(sql`uuidv7()`)
+  shopId    Uuid       @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   variantId Uuid       @map("variant_id")
   placeId   Uuid       @map("place_id")
   pieces    Int        @default(0)
   promised  Int        @default(0)
   lowLevel  Int        @default(2) @map("low_level")
-  variant   Variant    @relation(fields: [variantId], references: [id], index: false)
-  place     StockPlace @relation(fields: [placeId], references: [id])
+  variant   Variant    @relation(fields: [shopId, variantId], references: [shopId, id], index: false)
+  place     StockPlace @relation(fields: [shopId, placeId], references: [shopId, id])
+  shop      Shop       @relation(fields: [shopId], references: [id], index: false)
 
-  @@unique([variantId, placeId])
+  @@unique([shopId, variantId, placeId])
   @@check(expression: sql`pieces >= 0`, name: "stock_pieces")
   @@check(expression: sql`promised BETWEEN 0 AND pieces`, name: "stock_promised")
   @@check(expression: sql`low_level >= 0`, name: "stock_low_level")
+  @@rls
   @@map("stock")
 }
 
@@ -378,6 +491,7 @@ enum StockReason {
 // A line is never changed or taken away. The larger id is the later one. `who` is empty until staff can sign in.
 model StockHistory {
   id          Uuid        @id @default(sql`uuidv7()`)
+  shopId      Uuid        @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   variantId   Uuid        @map("variant_id")
   placeId     Uuid        @map("place_id")
   change      Int
@@ -385,25 +499,30 @@ model StockHistory {
   reason      StockReason
   moment      DateTime    @default(now())
   who         Uuid?
-  stock       Stock       @relation(fields: [variantId, placeId], references: [variantId, placeId], index: false)
+  stock       Stock       @relation(fields: [shopId, variantId, placeId], references: [shopId, variantId, placeId], index: false)
+  shop        Shop        @relation(fields: [shopId], references: [id], index: false)
 
-  @@index([variantId, sort(id, Desc)])
+  @@index([shopId, variantId, sort(id, Desc)])
   @@check(expression: sql`change <> 0`, name: "stock_history_change")
+  @@rls
   @@map("stock_history")
 }
 
 // Pieces that are held for somebody: `holder` is the id of a bag or of an order, and stock never reads their tables. After
 // `until` the job takes the row away. An order's row has none, so it stays until somebody gives it up.
 model PromisedPieces {
+  shopId    Uuid      @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   holder    Uuid
   variantId Uuid      @map("variant_id")
   placeId   Uuid      @map("place_id")
   pieces    Int
   until     DateTime?
-  stock     Stock     @relation(fields: [variantId, placeId], references: [variantId, placeId])
+  stock     Stock     @relation(fields: [shopId, variantId, placeId], references: [shopId, variantId, placeId])
+  shop      Shop      @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([holder, variantId, placeId])
+  @@id([shopId, holder, variantId, placeId])
   @@check(expression: sql`pieces > 0`, name: "promised_pieces_pieces")
+  @@rls
   @@map("promised_pieces")
 }
 
@@ -414,28 +533,35 @@ model PromisedPieces {
 // promises of its checkout. It stays when they are given up, so that nobody gets new minutes. Empty: it was never opened.
 model Bag {
   id           Uuid      @id @default(sql`uuidv7()`)
+  shopId       Uuid      @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   fingerprint  String
   country      String
   changedAt    DateTime  @default(now()) @map("changed_at")
   checkoutEnds DateTime? @map("checkout_ends")
   lines        BagLine[]
+  shop         Shop      @relation(fields: [shopId], references: [id], index: false)
 
-  @@unique([fingerprint, country])
+  @@unique([shopId, id])
+  @@unique([shopId, fingerprint, country])
+  @@rls
   @@map("bag")
 }
 
 // `addedAt` sorts the lines: a changed number moves none. The variant belongs to catalogue: bag knows its id and never reads
 // its table. The lines go together with their bag.
 model BagLine {
+  shopId    Uuid     @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   bagId     Uuid     @map("bag_id")
   variantId Uuid     @map("variant_id")
   pieces    Int
   addedAt   DateTime @default(now()) @map("added_at")
-  bag       Bag      @relation(fields: [bagId], references: [id], onDelete: Cascade, index: false)
-  variant   Variant  @relation(fields: [variantId], references: [id])
+  bag       Bag      @relation(fields: [shopId, bagId], references: [shopId, id], onDelete: Cascade, index: false)
+  variant   Variant  @relation(fields: [shopId, variantId], references: [shopId, id])
+  shop      Shop     @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([bagId, variantId])
+  @@id([shopId, bagId, variantId])
   @@check(expression: sql`pieces > 0`, name: "bag_line_pieces")
+  @@rls
   @@map("bag_line")
 }
 
@@ -473,9 +599,10 @@ enum CancelReason {
 // means that nobody told the buyer anything about one. A rule of today has at least 1 day.
 model Order {
   id            Uuid           @id @default(sql`uuidv7()`)
-  key           Uuid           @unique
+  shopId        Uuid           @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
+  key           Uuid
   fingerprint   String?
-  number        String         @unique
+  number        String
   country       String
   language      String
   currency      String
@@ -495,29 +622,43 @@ model Order {
   history       OrderHistory[]
   notes         OrderNote[]
   payments      Payment[]
+  shop          Shop           @relation(fields: [shopId], references: [id], index: false)
 
-  @@index([fingerprint, sort(orderedAt, Desc)])
+  @@unique([shopId, id])
+  @@unique([shopId, key])
+  @@unique([shopId, number])
+  @@index([shopId, fingerprint, sort(orderedAt, Desc)])
+  @@index([shopId, sort(orderedAt, Desc), sort(id, Desc)])
   @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "order_currency")
+  @@rls
   @@map("order")
 }
 
 // Who bought, and where the parcel goes, in the country of the order. Alone in a table, so that it can go while the order
 // stays. Orders from before it was there have none. No log and no job may hold anything of it, and an answer to the shop
 // its town alone. What a country needs is asked for in the code (`src/countries.ts`). A customer is all orders with one
-// e-mail address, whatever its capitals: the index finds them.
+// e-mail address, whatever its capitals. `customer` is that address in small letters. PostgreSQL writes it itself, and refuses
+// whoever else does (`GENERATED`). Prisma has no word for that, so here it looks as if it could be empty, which it never is. An
+// index over `lower(email)` would not do: beside a rule PostgreSQL uses one only for functions that it knows to tell nothing.
+// Its order is that of its bytes, not of a language: the migration says why.
 model OrderAddress {
   id           Uuid    @id @default(sql`uuidv7()`)
-  orderId      Uuid    @unique @map("order_id")
+  shopId       Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
+  orderId      Uuid    @map("order_id")
   email        String
+  customer     String?
   name         String
   phone        String?
   addressLine1 String  @map("address_line1")
   addressLine2 String? @map("address_line2")
   postcode     String?
   town         String
-  order        Order   @relation(fields: [orderId], references: [id], index: false)
+  order        Order   @relation(fields: [shopId, orderId], references: [shopId, id], index: false)
+  shop         Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@index(expression: sql`lower(email)`, name: "order_address_customer")
+  @@unique([shopId, orderId])
+  @@index([shopId, customer])
+  @@rls
   @@map("order_address")
 }
 
@@ -526,6 +667,7 @@ model OrderAddress {
 // tax. `discount` and `tax` are those of all pieces of the line, so they can be larger than any price. The variant belongs to
 // catalogue: order knows its id and never reads its table.
 model OrderLine {
+  shopId      Uuid    @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   orderId     Uuid    @map("order_id")
   variantId   Uuid    @map("variant_id")
   place       Int
@@ -540,11 +682,13 @@ model OrderLine {
   discount    BigInt(as: number) @default(0)
   taxRate     Int     @map("tax_rate")
   tax         BigInt(as: number)
-  order       Order   @relation(fields: [orderId], references: [id], index: false)
-  variant     Variant @relation(fields: [variantId], references: [id])
+  order       Order   @relation(fields: [shopId, orderId], references: [shopId, id], index: false)
+  variant     Variant @relation(fields: [shopId, variantId], references: [shopId, id])
+  shop        Shop    @relation(fields: [shopId], references: [id], index: false)
 
-  @@id([orderId, variantId])
+  @@id([shopId, orderId, variantId])
   @@check(expression: sql`pieces > 0`, name: "order_line_pieces")
+  @@rls
   @@map("order_line")
 }
 
@@ -566,13 +710,18 @@ enum OrderEvent {
 // can sign in, and stays empty where a buyer did it.
 model OrderHistory {
   id      Uuid       @id @default(sql`uuidv7()`)
+  shopId  Uuid       @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   orderId Uuid       @map("order_id")
   event   OrderEvent
   moment  DateTime
   who     Uuid?
-  order   Order      @relation(fields: [orderId], references: [id], index: false)
+  order   Order      @relation(fields: [shopId, orderId], references: [shopId, id], index: false)
+  shop    Shop       @relation(fields: [shopId], references: [id], index: false)
 
-  @@index([orderId, sort(id, Desc)])
+  @@index([shopId, orderId, sort(id, Desc)])
+  // For Home and the list of orders, which ask for the few e-mails that were given up, among all lines.
+  @@index([shopId, orderId], where: sql`event = 'mail-given-up'`, name: "order_history_given_up")
+  @@rls
   @@map("order_history")
 }
 
@@ -581,15 +730,20 @@ model OrderHistory {
 // something about a person, so it goes with the address when somebody is erased.
 model OrderNote {
   id        Uuid            @id @default(sql`uuidv7()`)
+  shopId    Uuid            @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   orderId   Uuid            @map("order_id")
-  key       Uuid            @unique
+  key       Uuid
   text      String
   writtenAt DateTime        @map("written_at")
   who       Uuid?
-  order     Order           @relation(fields: [orderId], references: [id], index: false)
+  order     Order           @relation(fields: [shopId, orderId], references: [shopId, id], index: false)
   email     OrderNoteEmail?
+  shop      Shop            @relation(fields: [shopId], references: [id], index: false)
 
-  @@index([orderId, sort(id, Desc)])
+  @@unique([shopId, id])
+  @@unique([shopId, key])
+  @@index([shopId, orderId, sort(id, Desc)])
+  @@rls
   @@map("order_note")
 }
 
@@ -597,15 +751,21 @@ model OrderNote {
 // note for staff alone can never go out. Both moments are empty while it is still tried.
 model OrderNoteEmail {
   id        Uuid      @id @default(sql`uuidv7()`)
-  noteId    Uuid      @unique @map("note_id")
+  shopId    Uuid      @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
+  noteId    Uuid      @map("note_id")
   subject   String
   html      String
   text      String
   sentAt    DateTime? @map("sent_at")
   givenUpAt DateTime? @map("given_up_at")
-  note      OrderNote @relation(fields: [noteId], references: [id], index: false)
+  note      OrderNote @relation(fields: [shopId, noteId], references: [shopId, id], index: false)
+  shop      Shop      @relation(fields: [shopId], references: [id], index: false)
 
+  @@unique([shopId, noteId])
+  // For the same question as the one of `OrderHistory`.
+  @@index([shopId, noteId], where: sql`given_up_at IS NOT NULL`, name: "order_note_email_given_up")
   @@check(expression: sql`sent_at IS NULL OR given_up_at IS NULL`, name: "order_note_email_became")
+  @@rls
   @@map("order_note_email")
 }
 
@@ -621,13 +781,250 @@ enum WayToPay {
 // id and never reads its table.
 model Payment {
   id       Uuid         @id @default(sql`uuidv7()`)
+  shopId   Uuid         @default(sql`(NULLIF(current_setting('app.shop'::text, true), ''::text))::uuid`) @map("shop_id")
   orderId  Uuid         @map("order_id")
   way      WayToPay
   amount   BigInt(as: number)
   currency String
   state    PaymentState @default(waiting)
-  order    Order        @relation(fields: [orderId], references: [id])
+  order    Order        @relation(fields: [shopId, orderId], references: [shopId, id])
+  shop     Shop         @relation(fields: [shopId], references: [id], index: false)
 
   @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "payment_currency")
+  @@rls
   @@map("payment")
+}
+
+// ---- The rule of each table ----
+
+// PostgreSQL gives out and takes in only the rows of the shop that the connection works for, and none when it works for no shop.
+// The `SELECT` makes it ask once for each question, not once for each row. A test reads these words (test/acceptance/R9-every-table).
+// Prisma cannot say that they hold for the owner of a table as well: the migration does, with `FORCE`.
+
+policy_all product_of_its_shop {
+  target    = Product
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all product_text_of_its_shop {
+  target    = ProductText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all fabric_of_its_shop {
+  target    = Fabric
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all colour_of_its_shop {
+  target    = Colour
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all colour_text_of_its_shop {
+  target    = ColourText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all size_of_its_shop {
+  target    = Size
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all size_text_of_its_shop {
+  target    = SizeText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all variant_of_its_shop {
+  target    = Variant
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all picture_of_its_shop {
+  target    = Picture
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all picture_text_of_its_shop {
+  target    = PictureText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all category_of_its_shop {
+  target    = Category
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all category_text_of_its_shop {
+  target    = CategoryText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all product_in_category_of_its_shop {
+  target    = ProductInCategory
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all collection_of_its_shop {
+  target    = Collection
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all collection_text_of_its_shop {
+  target    = CollectionText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all product_in_collection_of_its_shop {
+  target    = ProductInCollection
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all size_guide_of_its_shop {
+  target    = SizeGuide
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all size_guide_text_of_its_shop {
+  target    = SizeGuideText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all measure_of_its_shop {
+  target    = Measure
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all measure_text_of_its_shop {
+  target    = MeasureText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all measurement_of_its_shop {
+  target    = Measurement
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all bar_of_its_shop {
+  target    = Bar
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all bar_text_of_its_shop {
+  target    = BarText
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all price_of_its_shop {
+  target    = Price
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all country_rule_of_its_shop {
+  target    = CountryRule
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all stock_place_of_its_shop {
+  target    = StockPlace
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all stock_of_its_shop {
+  target    = Stock
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all stock_history_of_its_shop {
+  target    = StockHistory
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all promised_pieces_of_its_shop {
+  target    = PromisedPieces
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all bag_of_its_shop {
+  target    = Bag
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all bag_line_of_its_shop {
+  target    = BagLine
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all order_of_its_shop {
+  target    = Order
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all order_address_of_its_shop {
+  target    = OrderAddress
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all order_line_of_its_shop {
+  target    = OrderLine
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all order_history_of_its_shop {
+  target    = OrderHistory
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all order_note_of_its_shop {
+  target    = OrderNote
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all order_note_email_of_its_shop {
+  target    = OrderNoteEmail
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+}
+
+policy_all payment_of_its_shop {
+  target    = Payment
+  using     = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
+  withCheck = sql`shop_id = (SELECT nullif(current_setting('app.shop', true), '')::uuid)`
 }

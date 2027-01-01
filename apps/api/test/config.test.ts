@@ -13,7 +13,7 @@ describe('loadConfig', () => {
       HOST: '127.0.0.1',
       PORT: 3001,
       CORS_ORIGINS: [],
-      DATABASE_URL: 'postgresql://ziwi:ziwi@127.0.0.1:5435/ziwi',
+      DATABASE_URL: 'postgresql://ziwi_app:ziwi_app@127.0.0.1:5435/ziwi',
       SHOP_URL: 'http://localhost:3000',
       PICTURES_DIR: path.join(app, 'pictures'),
       MAIL_URL: '',

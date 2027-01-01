@@ -1,7 +1,7 @@
 # What the database keeps
 
-ZIWI is an online shop for clothes. What it knows lies in one PostgreSQL database, in **tables**. A table holds things of
-one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
+ZIWI is one program for many clothes shops. What they know lies in one PostgreSQL database, in **tables**. A table holds
+things of one kind, one **row** for each. Only the API opens the database ([how the API is built](backend-design.md)).
 
 **Today step 1, categories, collections, pictures, stock, promises, fabric, size guides, the bar, bags, orders, payments and the
 rules of countries are there, and who bought.** A command fills in a product. **Step 3 to 7**: [the roadmap](../../work/ROADMAP.md).
@@ -26,10 +26,10 @@ here as well. The columns are not listed: the schema file has them, `apps/api/sr
 - **What was sold or has a stock history is never deleted.** It is taken off sale (0022).
 - **A history has a line for each change,** with its reason and with who did it. The "who" stays empty until staff can sign in
   (step 7). A number and its line change together or not at all (0022).
-- **Each table belongs to one module.** Only that module reads and writes it
-  ([decision 0025](../adr/0025-modules-and-their-tables.md)).
-- **Once the server runs, a change of the tables takes nothing away that the version before still uses.** That goes one release
-  later, so that the version before still runs (0022).
+- **Each row belongs to one shop** (`shop_id`), and PostgreSQL gives the API only the rows of the shop that it works for at that
+  moment ([0037](../adr/0037-many-shops-in-one-database.md)). The list of the shops is `Shop`. Today it has one, ZIWI.
+- **Each table belongs to one module,** which alone reads and writes it ([0025](../adr/0025-modules-and-their-tables.md)).
+- **Once the server runs, a change takes nothing away that the version before still uses.** That goes one release later (0022).
 
 ## 2. Catalogue and prices
 
@@ -184,9 +184,9 @@ A rule in the program can be forgotten. These stand in the tables, so nothing ge
 
 | It refuses                                                                                       | Step |
 | ------------------------------------------------------------------------------------------------ | ---- |
-| Two variants with the same code, or the same colour of a product twice in one size               | 1    |
-| Two texts of one thing in the same language                                                      | 1    |
-| Two colours, two categories or two collections at the same address                               | 1, 2 |
+| A row of another shop: to read it, to write it, or to point to it from one's own                 | 1    |
+| In one shop, two variants with one code, or a colour of a product twice in one size              | 1    |
+| Two texts of a thing in one language; in one shop, two colours or two categories at one address  | 1, 2 |
 | An amount that is not a whole number (see below), or that has no currency                        | 1    |
 | A stock below zero, and more promised pieces than there are                                      | 2, 3 |
 | A reason that is not on the list (of the stock, of a cancelled order), and a share outside 1–100 | 2, 3 |

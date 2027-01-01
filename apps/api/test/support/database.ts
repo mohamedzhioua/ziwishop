@@ -1,22 +1,34 @@
 import { randomBytes } from 'node:crypto'
 import { Pool } from 'pg'
-import { afterAll, beforeAll, inject } from 'vitest'
+import { afterAll, aroundAll, beforeAll, inject } from 'vitest'
+import { inShop } from '../../src/database/shop-pool.js'
 import { giveRule } from './purchase.js'
-import { addressOf, onServer } from './server.js'
+import { addressOf, appAddressOf, onServer, ownerWorksForZiwi } from './server.js'
 
 /**
  * A database for one test file: a copy of the one that the migrations built (`built-database.ts`), gone after the file.
  * Tunisia has its rule for a delivery and a return, so that one can buy there. Call it inside a `describe` with the tag
  * `database`.
+ *
+ * `url` is for the API, whose user sees one shop. `pool` is that of the owner, who sees all, and writes for ZIWI where a
+ * statement names no shop. The tests themselves run in ZIWI: many call a service by hand, and not through a request. With
+ * `isInShop: false` they run in none. `ownUrl` is for a list of work with a clock of the test: pg-boss then changes a function of
+ * its own, which only its owner may do.
  */
-export function useDatabase() {
+export function useDatabase({ isInShop = true } = {}) {
   const name = `ziwi_test_${randomBytes(6).toString('hex')}`
-  const url = addressOf(name)
-  const pool = new Pool({ connectionString: url })
+  const url = appAddressOf(name)
+  const ownUrl = addressOf(name)
+  const pool = new Pool({ connectionString: ownUrl })
+
+  if (isInShop) aroundAll((run) => inShop(inject('ziwi'), run))
 
   beforeAll(async () => {
     await onServer(`CREATE DATABASE ${name} TEMPLATE ${inject('builtDatabase')}`)
+    await ownerWorksForZiwi(name)
     await giveRule(pool)
+    // pg-boss keeps the time of a clock of the test in a table that it makes then. The API reads it when it adds a job.
+    await pool.query('ALTER DEFAULT PRIVILEGES IN SCHEMA pgboss GRANT SELECT ON TABLES TO ziwi_app')
   }, 60_000)
 
   // PostgreSQL writes everything to the disk before it drops a database. On a busy machine that takes its time.
@@ -27,5 +39,5 @@ export function useDatabase() {
     await onServer(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`)
   }, 60_000)
 
-  return { url, pool }
+  return { url, ownUrl, pool }
 }
