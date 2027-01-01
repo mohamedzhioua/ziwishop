@@ -7,6 +7,9 @@
 - Every route and every screen says who may use it. The right is checked in the API, where the data is read or changed.
 - Ask the database with parameters, and let the page's own tools write text into the page. Do not build either from
   pieces of text.
+- **PostgreSQL keeps the shops apart,** not a condition in our code ([0037](../adr/0037-many-shops-in-one-database.md)). The API
+  connects as `ziwi_app`, which owns no table, and ends at its start with any user that may pass over the rule. The owner of
+  the tables, `ziwi`, is for `database:migrate` and for a backup. Its password never stands in the settings of the API.
 - Log what happened and to which record, not passwords, tokens or personal details. That goes for PostgreSQL too: wherever
   it can hold a real person, `log_error_verbosity=terse` ([why](../architecture/auth-flows.md), part 5). The database of the
   check on GitHub runs without it: it holds only made-up people.

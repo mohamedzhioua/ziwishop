@@ -66,15 +66,16 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
 
   /**
    * From now on these jobs are done. It never throws: without a database it tries again until there is one, and it comes back
-   * after the first try. `main.ts` calls it. `createApp` does not, so no test has it that does not ask for it.
+   * after the first try. `main.ts` calls it. `createApp` does not, so no test has it that does not ask for it. `mayBegin` comes
+   * before the first question of each try, which waits while it rejects.
    */
-  async start(works: Partial<Record<Name, Work>>): Promise<void> {
+  async start(works: Partial<Record<Name, Work>>, mayBegin = () => Promise.resolve()): Promise<void> {
     const jobs = Object.entries(works) as [Name, Work][]
-    const first = this.begin(jobs)
+    const first = this.begin(jobs, mayBegin)
     this.beginning = first.then(async (isBegun) => {
       while (!isBegun && !this.end.signal.aborted) {
         await pause(TRIES_AGAIN, null, { signal: this.end.signal }).catch(() => undefined)
-        isBegun = this.end.signal.aborted || (await this.begin(jobs))
+        isBegun = this.end.signal.aborted || (await this.begin(jobs, mayBegin))
       }
     })
     await first
@@ -108,9 +109,10 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
     await writer?.stop()
   }
 
-  private async begin(jobs: [Name, Work][]): Promise<boolean> {
+  private async begin(jobs: [Name, Work][], mayBegin: () => Promise<void>): Promise<boolean> {
     const worker = this.connect({ max: 2, cronMonitorIntervalSeconds: LOOKS_EVERY })
     try {
+      await mayBegin()
       await worker.start()
       // A queue is a row and no table, so it is made here. One that is there stays as it is.
       for (const [name] of jobs) {

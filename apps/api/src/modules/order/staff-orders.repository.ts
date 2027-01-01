@@ -32,7 +32,7 @@ function askedFor(sql: Sql, { variantId, number, customer, mail }: Asked) {
     SELECT order_id FROM order_line WHERE variant_id = ${param(variantId ?? null, { codecId: 'pg/uuid@1' })})`
   const isIt = sql`number = ${param(number ?? null, { codecId: 'pg/text@1' })}`
   const isTheirs = sql`id IN (
-    SELECT order_id FROM order_address WHERE lower(email) = ${param(customer ?? null, { codecId: 'pg/text@1' })})`
+    SELECT order_id FROM order_address WHERE customer = ${param(customer ?? null, { codecId: 'pg/text@1' })})`
   const all = sql`true`
   const [variant, own, theirs, unread] = [
     variantId === undefined ? all : holds,

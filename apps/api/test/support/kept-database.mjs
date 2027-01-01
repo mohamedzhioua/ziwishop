@@ -6,7 +6,7 @@ import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { Client } from 'pg'
 import { migrate } from './migrate.ts'
-import { addressOf } from './server.ts'
+import { addressOf, ownerWorksForZiwi } from './server.ts'
 
 const app = path.resolve(import.meta.dirname, '../..')
 const KEPT = 'ziwi_test_built_'
@@ -44,6 +44,7 @@ export async function copyBuiltDatabase(name) {
       await build(server, built)
     }
     await server.query(`CREATE DATABASE ${name} TEMPLATE ${built}`)
+    await ownerWorksForZiwi(name)
   } finally {
     await server.end()
   }

@@ -116,6 +116,8 @@ pnpm --filter @ziwishop/api run database:migrate
 pnpm --filter @ziwishop/api run database:fill
 ```
 
+`database:migrate` also makes the user `ziwi_app`. The API works as this one: it owns no table, and sees one shop at a time.
+
 Then start each part in its own terminal:
 
 ```sh

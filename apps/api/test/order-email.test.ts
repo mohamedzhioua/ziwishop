@@ -10,7 +10,6 @@ import { JOBS } from '../src/known-jobs.js'
 import type { Language } from '../src/languages.js'
 import { OrderRepository } from '../src/modules/order/order.repository.js'
 import { StaffOrdersService } from '../src/modules/order/staff-orders.service.js'
-import { PaymentService } from '../src/modules/payment/payment.service.js'
 import { WorkList } from '../src/work-list.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
@@ -36,7 +35,7 @@ const says = (start: string, answer: string | null) => (command: string) =>
   command.startsWith(start) ? answer : undefined
 
 describe('the e-mail of an order', { tags: ['database'] }, () => {
-  const { url, pool } = useDatabase()
+  const { url, ownUrl, pool } = useDatabase()
   let receiver: MailReceiver
   let app: NestFastifyApplication
   let ends: (() => Promise<unknown>)[]
@@ -55,7 +54,7 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
     return () => lines.join('\n')
   }
   async function startList(clock?: TestClock) {
-    const list = new WorkList(url, JOBS, clock)
+    const list = new WorkList(clock ? ownUrl : url, JOBS, clock)
     ends.push(async () => {
       await list.beforeApplicationShutdown()
       await list.onApplicationShutdown()
@@ -64,7 +63,7 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
   }
   /** Does the job of this order, as the list of work does. */
   const send = (orderId: string, isLastTry = false, api = app) =>
-    api.get(PaymentService, { strict: false }).sendEmail(orderId, isLastTry)
+    jobsOf(api)['send-order-email']({ orderId }, isLastTry)
 
   /** Somebody buys two coats, and types this. */
   async function bought(typed: Partial<typeof BUYER> = {}, language: Language = 'en') {

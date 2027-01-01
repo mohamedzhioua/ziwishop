@@ -24,3 +24,6 @@ export interface RunningApi {
  * one line on the screen, when no database answers. On GitHub that is an error.
  */
 export function startApi(settings?: Record<string, string>): Promise<RunningApi | null>
+
+/** A port of this machine that no program has at the moment. */
+export function freePort(): Promise<number>

@@ -5,8 +5,8 @@ import { BOUGHT } from './bought.js'
 
 /**
  * Reads the customers from the orders: all orders with one e-mail address are of one customer, whatever its capitals.
- * Below, `who` is that address in small letters. Only the database makes them small, so both sides of a comparison are
- * made in the same way. An order without an address belongs to nobody.
+ * Below, `who` is that address in small letters, the column `customer`. Only the database makes them small, so both sides of a
+ * comparison are made in the same way. An order without an address belongs to nobody.
  */
 @Injectable()
 export class CustomersRepository {
@@ -17,7 +17,7 @@ export class CustomersRepository {
     const { client } = this.database
     const { sql } = client.raw
     const count = sql`SELECT count(*)::int AS customers FROM (
-      SELECT FROM order_address GROUP BY lower(email) HAVING ${this.isFound(search)}) AS customer`
+      SELECT FROM order_address GROUP BY customer HAVING ${this.isFound(search)}) AS customer`
     const [row] = await client.query(count.returnsRow({ customers: 'pg/int4@1' }).build())
     return row!.customers
   }
@@ -28,7 +28,7 @@ export class CustomersRepository {
     const { sql } = client.raw
     const [limit, offset] = [size, before].map((number) => param(number, { codecId: 'pg/int4@1' }))
     const page = sql`
-      SELECT lower(email) AS who FROM order_address JOIN "order" ON "order".id = order_id
+      SELECT customer AS who FROM order_address JOIN "order" ON "order".id = order_id
       GROUP BY who HAVING ${this.isFound(search)}
       ORDER BY max(ordered_at) DESC, who LIMIT ${limit!} OFFSET ${offset!}`
     return (await client.query(page.returnsRow({ who: 'pg/text@1' }).build())).map(({ who }) => who)
@@ -38,7 +38,7 @@ export class CustomersRepository {
   async whoseIs(orderId: string): Promise<string | null> {
     const { client } = this.database
     const id = param(orderId, { codecId: 'pg/uuid@1' })
-    const whose = client.raw.sql`SELECT lower(email) AS who FROM order_address WHERE order_id = ${id}`
+    const whose = client.raw.sql`SELECT customer AS who FROM order_address WHERE order_id = ${id}`
     const [row] = await client.query(whose.returnsRow({ who: 'pg/text@1' }).build())
     return row?.who ?? null
   }
@@ -47,9 +47,9 @@ export class CustomersRepository {
   async newest(customers: string[]) {
     const { client } = this.database
     const newest = client.raw.sql`
-      SELECT DISTINCT ON (lower(email)) lower(email) AS who, "order".id, name, email, phone, ordered_at AS "lastOrderedAt"
+      SELECT DISTINCT ON (customer) customer AS who, "order".id, name, email, phone, ordered_at AS "lastOrderedAt"
       FROM order_address JOIN "order" ON "order".id = order_id
-      WHERE ${this.isOneOf(customers)} ORDER BY lower(email), ordered_at DESC, "order".id DESC`
+      WHERE ${this.isOneOf(customers)} ORDER BY customer, ordered_at DESC, "order".id DESC`
     const row = {
       who: 'pg/text@1',
       id: 'pg/uuid@1',
@@ -67,7 +67,7 @@ export class CustomersRepository {
     const { sql } = client.raw
     const { isBought, total } = BOUGHT(sql)
     const sums = sql`
-      SELECT lower(email) AS who, country, currency, count(*)::int AS orders,
+      SELECT customer AS who, country, currency, count(*)::int AS orders,
         count(*) FILTER (WHERE ${isBought})::int AS bought,
         coalesce(sum(${total}) FILTER (WHERE ${isBought}), 0)::bigint AS total
       FROM order_address JOIN "order" ON "order".id = order_id
@@ -88,14 +88,13 @@ export class CustomersRepository {
     const { sql } = this.database.client.raw
     if (search === null) return sql`true`.returns('pg/bool@1')
     const part = sql`lower(${param(search, { codecId: 'pg/text@1' })})`.returns('pg/text@1')
-    return sql`bool_or(position(${part} IN lower(name)) > 0 OR position(${part} IN lower(email)) > 0)`.returns(
-      'pg/bool@1',
-    )
+    return sql`bool_or(position(${part} IN lower(name)) > 0 OR position(${part} IN customer) > 0)`.returns('pg/bool@1')
   }
 
   private isOneOf(customers: string[]) {
     const all = param(JSON.stringify(customers), { codecId: 'pg/text@1' })
-    return this.database.client.raw
-      .sql`lower(email) IN (SELECT json_array_elements_text(CAST(${all} AS json)))`.returns('pg/bool@1')
+    return this.database.client.raw.sql`customer IN (SELECT json_array_elements_text(CAST(${all} AS json)))`.returns(
+      'pg/bool@1',
+    )
   }
 }

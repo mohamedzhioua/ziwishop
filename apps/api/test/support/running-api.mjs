@@ -10,11 +10,11 @@ import { promisify } from 'node:util'
 import { copyBuiltDatabase } from './kept-database.mjs'
 import { newPicturesFolder } from './pictures-folder.ts'
 import { plainPicture } from './plain-picture.ts'
-import { addressOf, onServer, SERVER } from './server.ts'
+import { appAddressOf, onServer, SERVER } from './server.ts'
 
 const app = path.resolve(import.meta.dirname, '../..')
 
-function freePort() {
+export function freePort() {
   return new Promise((resolve, reject) => {
     const probe = createServer()
     probe.once('error', reject)
@@ -41,7 +41,7 @@ export async function startApi(settings = {}) {
   const name = `ziwi_test_${randomBytes(6).toString('hex')}`
   const PICTURES_DIR = newPicturesFolder()
   // Also on a computer whose own environment names a mail server, a test sends nothing there.
-  const own = { DATABASE_URL: addressOf(name), HOST: '127.0.0.1', PICTURES_DIR }
+  const own = { DATABASE_URL: appAddressOf(name), HOST: '127.0.0.1', PICTURES_DIR }
   const env = { ...process.env, MAIL_URL: '', ...settings, ...own }
   let origin
   let running = null

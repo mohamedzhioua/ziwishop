@@ -6,6 +6,7 @@ import { contractFromJson } from '@prisma/orm-postgres/static'
 import { BeingSaved, Refusal } from '../problem-details.js'
 import type { Contract } from './contract.js'
 import contractJson from './contract.json' with { type: 'json' }
+import { onceSafe, ShopPool } from './shop-pool.js'
 
 const PATIENCE = 5_000
 
@@ -29,14 +30,7 @@ export const IN_THE_BACKGROUND: Limits = { waits: 1_000, takes: 4_500 }
 /** So long somebody may hold a row while they do something outside the database. */
 const HOLDS = 5 * 60_000
 
-/** Ten connections. Whoever finds all of them taken waits so long for one. */
-const connectTo = (url: string, connectionTimeoutMillis: number) =>
-  postgres({
-    contract: contractFromJson<Contract>(contractJson),
-    url,
-    // Without a limit, an address that swallows every packet keeps a request waiting for minutes.
-    poolOptions: { connectionTimeoutMillis },
-  })
+const connectTo = (pool: ShopPool) => postgres({ contract: contractFromJson<Contract>(contractJson), pg: pool })
 
 type Client = ReturnType<typeof connectTo>
 /** What `client.transaction()` hands out. Who gets one sends every query through it. */
@@ -77,20 +71,50 @@ export class Database implements OnApplicationShutdown {
   /** For every question. A save never takes one of its connections, so the shop gets its answer, however many saves wait. */
   readonly client: Client
   private readonly saves: Client
+  /** Ten connections each. Whoever finds all of them taken waits so long for one, and an address that swallows all gets no longer. */
+  private readonly pools: { questions: ShopPool; saves: ShopPool }
+  private readonly shops = new Map<string, string>()
 
   constructor(url: string) {
-    this.client = connectTo(url, PATIENCE)
-    this.saves = connectTo(url, A_FORM.waits)
+    const isSafe = onceSafe()
+    this.pools = { questions: new ShopPool(url, PATIENCE, isSafe), saves: new ShopPool(url, A_FORM.waits, isSafe) }
+    this.client = connectTo(this.pools.questions)
+    this.saves = connectTo(this.pools.saves)
   }
 
-  /** Asks the database for nothing but an answer. Rejects when none comes within five seconds. */
+  /**
+   * Asks the database for nothing but an answer. Rejects when none comes within five seconds, and with `UnsafeDatabase` when it
+   * is one that the API must not work with.
+   */
   async ping(): Promise<void> {
-    const answer = this.client.query(this.client.raw.sql`SELECT 1 AS one`.returnsRow({ one: 'pg/int4@1' }).build())
     // A database that took the connection and then hangs never says no. Prisma's own `signal` does not end that wait.
     const tooLate = wait(PATIENCE, null, { ref: false }).then(() => {
       throw new Error('no answer in time')
     })
-    await Promise.race([answer, tooLate])
+    await Promise.race([this.pastPrisma('SELECT 1'), tooLate])
+  }
+
+  /** The id of the shop at this address. It never changes, so each is asked for once. */
+  async shopAt(address: string): Promise<string> {
+    const known = this.shops.get(address)
+    if (known !== undefined) return known
+    const [shop] = await this.pastPrisma<{ id: string }>('SELECT id FROM shop WHERE address = $1', [address])
+    if (!shop) throw new Error(`There is no shop at the address ${address}.`)
+    this.shops.set(address, shop.id)
+    return shop.id
+  }
+
+  /**
+   * For what comes before every other question. Before its first one Prisma asks one of its own, and waits for that: the shop of
+   * that one would wait for Prisma. And it puts the error of a connection inside one of its own.
+   */
+  private async pastPrisma<Row extends object>(question: string, values: string[] = []): Promise<Row[]> {
+    const connection = await this.pools.questions.connect()
+    try {
+      return (await connection.query<Row>(question, values)).rows
+    } finally {
+      connection.release()
+    }
   }
 
   /**
@@ -158,5 +182,7 @@ export class Database implements OnApplicationShutdown {
   // Not `onModuleDestroy`: that one runs while the last requests are still being answered.
   async onApplicationShutdown(): Promise<void> {
     await Promise.all([this.client.close(), this.saves.close()])
+    // Prisma leaves a pool alone that it did not make.
+    await Promise.all([this.pools.questions.end(), this.pools.saves.end()])
   }
 }

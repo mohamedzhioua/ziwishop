@@ -13,7 +13,7 @@ It does:
 
 - **It holds every rule** about prices, stock and orders
   ([decision 0001](../adr/0001-own-code-one-core.md)). The fronts show and ask.
-- **It alone opens the database.** No front ever does.
+- **It alone opens the database,** as a user that sees one shop at a time (0037). No front ever does.
 - **It believes no browser.** It works out each price, each stock number and each right itself.
 - **It does the work that nobody waits for,** such as freeing what somebody left in a checkout.
 
@@ -22,7 +22,7 @@ It does not:
 - **It makes no pages.** It answers with facts, and the fronts make pages from them.
 - **It writes no sentence for buyers,** but in an e-mail. An error carries codes, and each front has the words.
 - **It never sees a card number** (step 4). The payment company takes it.
-- **It is not split up.** It is one program with one database.
+- **It is not split up.** It is one program with one database, for every shop.
 
 **Today** it has sixty-five **routes**, each one thing to ask for. Two are about the API: `/api/health/live` (it runs, its
 version) and `/api/health/ready` (the database answers). Seven are for the shop: the products, the new ones, one, one

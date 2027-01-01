@@ -6,6 +6,8 @@ import { addressOf, onServer } from './server.js'
 declare module 'vitest' {
   interface ProvidedContext {
     builtDatabase: string
+    /** The id of the shop ZIWI, which is the same in every copy. */
+    ziwi: string
   }
 }
 
@@ -25,5 +27,7 @@ export default async function build(project: TestProject) {
     throw error
   }
   project.provide('builtDatabase', name)
+  const [ziwi] = await onServer(`SELECT id FROM shop WHERE address = 'ziwi'`, name)
+  project.provide('ziwi', ziwi!.id as string)
   return drop
 }

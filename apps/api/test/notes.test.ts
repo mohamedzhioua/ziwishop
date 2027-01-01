@@ -30,7 +30,7 @@ const SECRET = 'Rang twice, sounded unsure about the coat'
 const WORDS = 'Bonjour Amal,\n\nVotre colis part demain.'
 
 describe('the notes of an order', { tags: ['database'] }, () => {
-  const { url, pool } = useDatabase()
+  const { url, ownUrl, pool } = useDatabase()
   let receiver: MailReceiver
   let app: NestFastifyApplication
   let ends: (() => Promise<unknown>)[]
@@ -81,7 +81,7 @@ describe('the notes of an order', { tags: ['database'] }, () => {
   /** The list of work begins, and only with what is about notes: the e-mail of each purchase would go out beside them. */
   async function workBegins(api = app, clock?: TestClock) {
     await pool.query(`DELETE FROM pgboss.job WHERE name = 'send-order-email'`)
-    const list = new WorkList(url, JOBS, clock)
+    const list = new WorkList(clock ? ownUrl : url, JOBS, clock)
     ends.push(async () => {
       await list.beforeApplicationShutdown()
       await list.onApplicationShutdown()

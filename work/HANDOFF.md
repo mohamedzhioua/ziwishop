@@ -10,8 +10,9 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 1. What there is now: a buyer in Tunisia orders, pays in cash, gets an e-mail and follows the order. Staff see it,
    act on it, write notes, look at customers, and find on Home what there is to do.
 2. Plan 12 comes before plan 04: many shops in one program, all under one address at first. The owner approved it on
-   2026-12-31. It gets a branch of its own, `12-many-shops`, and begins with two trials.
-3. Before the API of `v0.4.0` starts on an older database: `pnpm --filter @ziwishop/api database:migrate`.
+   2026-12-31. Slices 1 and 2 are done: each row has its shop. Slice 3 puts the shop into the addresses of the API.
+3. Before the API starts on an older database: `pnpm --filter @ziwishop/api database:migrate`, and `DATABASE_URL` names
+   `ziwi_app`. Afterwards `v0.4.0` cannot work with that database.
 
 ## Done in the last session
 
@@ -33,11 +34,9 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 
 ## Careful
 
-- `pnpm --filter @ziwishop/api database:migrate` runs before the API starts: it also makes the tables of the list of work.
 - Every size that was there before the stock came has 0 pieces: all is sold out until somebody types numbers in the admin.
 - The database tests need PostgreSQL: `docker compose up --detach --wait`. Without it they do not run, and one line says so.
 - A product is in the shop only when somebody has shown it. In a test `fillIn()` does that, `addProduct` does not.
-- Going back to `v0.2.0` is not safe: on the new tables it shows what is hidden or no longer sold. Plan 07 needs to know it.
 - A page of the shop is kept for a minute and outlives a restart. A test asks for addresses that nobody has asked for before.
 - The tests of the two fronts start the built API, and some open the built pages in Chrome or Edge. Build first;
   `pnpm verify` does.

@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream'
 import { Injectable } from '@nestjs/common'
+import { keepShop } from '../../database/shop-pool.js'
 import type { Language } from '../../languages.js'
 import { PricingService } from '../pricing/pricing.service.js'
 import { StockService } from '../stock/stock.service.js'
@@ -23,7 +24,7 @@ export class ProductsFileService {
    */
   file(language: Language, moment: Date): Readable {
     // Not in object mode: then it would read many parts ahead of whoever takes them.
-    return Readable.from(this.parts(language, moment), { objectMode: false })
+    return Readable.from(keepShop(this.parts(language, moment)), { objectMode: false })
   }
 
   private async *parts(language: Language, moment: Date): AsyncGenerator<string> {

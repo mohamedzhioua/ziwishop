@@ -548,7 +548,7 @@ describe('the bag', { tags: ['database'] }, () => {
       `INSERT INTO bag (fingerprint, country) VALUES ('one', 'fr'), ('one', 'tn') RETURNING id`,
     )
     const second = pool.query(`INSERT INTO bag (fingerprint, country) VALUES ('one', 'fr')`)
-    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'bag_fingerprint_country_key' })
+    await expect(second).rejects.toMatchObject({ code: '23505', constraint: 'bag_shop_id_fingerprint_country_key' })
 
     const none = pool.query(`INSERT INTO bag_line (bag_id, variant_id, pieces) SELECT $1, id, 0 FROM variant`, [
       rows[0]!.id,

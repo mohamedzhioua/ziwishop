@@ -46,7 +46,7 @@ export const giveRule = (pool: Pool, country: Country = HERE.country, rule: Part
   const { delivery, freeFrom, returnDays, returnFee } = { ...PLAIN, ...rule }
   return pool.query(
     `INSERT INTO country_rule (country, currency, delivery, free_from, return_days, return_fee)
-     VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (country) DO UPDATE SET version = country_rule.version + 1,
+     VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (shop_id, country) DO UPDATE SET version = country_rule.version + 1,
        delivery = excluded.delivery, free_from = excluded.free_from,
        return_days = excluded.return_days, return_fee = excluded.return_fee`,
     [country, COUNTRIES[country].currency, delivery, freeFrom, returnDays, returnFee],

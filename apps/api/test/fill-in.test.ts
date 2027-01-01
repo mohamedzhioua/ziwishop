@@ -127,7 +127,7 @@ describe('filling in a product', { tags: ['database'] }, () => {
     const { products } = answer.json<{ products: { colours: { address: string; samePrice: boolean }[] }[] }>()
 
     // The same two again: only with a word of their own, because each code exists once.
-    await expect(fillIn(app, secondProduct)).rejects.toThrow(/variant_code_key/)
+    await expect(fillIn(app, secondProduct)).rejects.toThrow(/variant_shop_id_code_key/)
     await fillIn(app, withWord(secondProduct, 'k3x'))
     const again = await app.inject(
       `/api/shop/products/${encodeURIComponent('kaftan-قفطان-k3x-white')}?country=fr&language=ar`,

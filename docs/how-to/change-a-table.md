@@ -8,6 +8,13 @@ The database must run: `docker compose up --detach --wait`.
 
 1. Read what [the data page](../architecture/data-model.md) says about the table, and which module owns it.
 2. Change the schema file. Names in the database are lower case with `_`: `@map("product_id")`, `@@map("product_text")`.
+   **A new table belongs to a shop,** or `test/acceptance/R9-every-table.test.ts` turns red and names it. Copy the lines from a
+   table beside it: `shopId` with its default and its link `shop`, `@@rls`, and its `policy_all` at the end of the file. The shop
+   stands first in each `@@unique`, in each `@@index`, in an `@@id` of several columns, and in each link, with its partner:
+   `fields: [shopId, productId], references: [shopId, id]`. A table that others point to has `@@unique([shopId, id])`.
+   No index over a function such as `lower(email)`: beside the rule PostgreSQL does not use it. Keep the value in a column, as
+   `customer` of `OrderAddress`.
+
 3. Write the two files again:
 
    ```sh
@@ -20,6 +27,9 @@ The database must run: `docker compose up --detach --wait`.
    ```sh
    node scripts/prisma.mjs migration plan --name add_low_level --from 20261228T1752_add_size_names
    ```
+
+   **Prisma cannot say `FORCE`.** For a new table, add it to the end of the new `migration.ts`, as `20270101T1223_many_shops` does:
+   `ALTER TABLE ... FORCE ROW LEVEL SECURITY`. Then write the other files of the folder again, as in step 6.
 
 5. **Read the SQL it prints.** From the first version that the server runs, it may only add
    ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)). A new column may be empty or has a default: into a required one
@@ -36,15 +46,23 @@ The database must run: `docker compose up --detach --wait`.
    node scripts/prisma.mjs migration check
    ```
 
+   A step that writes rows says their shop: the `shop_id` of the row that they belong to. It does so for every shop, and sees
+   them all only when the owner of the tables is a superuser, as `ziwi` is here. Any other owner sets `app.shop` for one shop
+   after the other.
+
    This step runs once. Until the new version has started, the one before still makes rows without a partner. So from
    the first version that the server runs, the new code bears a missing row, or the rows are filled in again after its start.
 
 7. Apply it to the database of this laptop: `pnpm --filter @ziwishop/api run database:migrate`. Another database is named
-   with `--db <its address>`. The tool does not look at `DATABASE_URL`: without `--db` it writes here. It then brings the
-   tables of pg-boss as well, which stand in the schema `pgboss`. All of our migrations that wait are one transaction,
-   behind a lock: an error undoes all of them, so repair the cause and run it again. There is no way down. Going back means
-   starting the version before, which still runs because a migration only adds ([decision
-   0026](../adr/0026-releases-and-tags.md)).
+   with `--db <its address>`, or with `MIGRATE_DATABASE_URL`: the address of the owner of the tables. It then brings the tables
+   of pg-boss as well, which stand in the schema `pgboss`, and gives the user of the API its rights anew, so a new table needs
+   no step for that. That user is the one of `--app`, else of `DATABASE_URL`, and is made when it is missing.
+
+   All of our migrations that wait are one transaction, behind a lock: an error undoes all of them, so repair the cause and run
+   it again. There is no way down. Going back means starting the version before, which still runs because a migration only adds
+   ([decision 0026](../adr/0026-releases-and-tags.md)). Behind `20270101T1223_many_shops` there is no way back: version 0.4.0
+   knows no shop, and writes nothing into these tables.
+
 8. Write the tests, for step 6 one that has rows before the migration comes (`test/stock-migration.test.ts`). Run
    `pnpm verify`, and commit the schema file, its two files and the migration together.
 
@@ -57,7 +75,10 @@ schema file, Prisma leaves them alone, and nobody writes a migration for them: t
    tables ("schema version"), and for one that takes a lock for long.
 2. Set the new version in `apps/api/package.json`, and run `database:migrate`. It says from which version to which it went.
 3. Run `test/migrations.test.ts` and `test/work.test.ts` of the API.
-4. On the server, `database:migrate` comes before the start of the new version, as for our own tables. An API whose tables are
+4. The API may not change these tables, as their owner may. pg-boss can build an index later, while it works (`bam`): look in
+   the notes whether the new version does, for the API cannot do it. It also rebuilds a swollen index only when its user owns
+   that, and only warns otherwise. So on a server the owner does it (plan 07).
+5. On the server, `database:migrate` comes before the start of the new version, as for our own tables. An API whose tables are
    older than its package does no job, says so once in its log, and tries again until they are there.
 
 ## What the check says

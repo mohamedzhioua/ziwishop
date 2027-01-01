@@ -113,15 +113,17 @@ own one. Reads the customers and the sales from them.
 
 ### Customers, sales, and what Home asks
 
-- **A customer is `lower(email)`,** and only the database makes the letters small: JavaScript does it otherwise for a few. An
-  index on it finds the orders of one customer: with 50,000 orders their page takes 15 milliseconds in place of 210. The
-  list, its search, and the numbers on Home read all orders. Each takes 0.04 to 0.4 seconds, as busy as the laptop is, so
-  nothing else has an index.
+- **A customer is `customer` of `OrderAddress`,** the e-mail address in small letters. PostgreSQL writes that column itself:
+  JavaScript makes a few letters small in another way. An index on it, behind the shop, finds the orders of one customer: with
+  50,000 orders their page takes 15 milliseconds in place of 210. The list, its search, and the numbers on Home read all
+  orders. Each takes 0.04 to 0.4 seconds, as busy as the laptop is, so none of them has an index.
 - **No name and no e-mail address stands in an address of a request.** So the search is a `POST`, though it changes nothing,
   and a customer is found by the id of one of their orders.
 - **`BOUGHT` in `bought.ts` says what counts and what it costs,** for the customers and for Home. `costOf` says the same
   for one order: `home.test` compares the two.
-- **`mail=given-up` of the list is also the number on Home.** `mailGivenUp` in `staff-orders.repository.ts` has the rule.
+- **`mail=given-up` of the list is also the number on Home.** `mailGivenUp` in `staff-orders.repository.ts` has the rule. It
+  has two small indexes, `order_history_given_up` and `order_note_email_given_up`, with nothing in them but the e-mails that
+  were given up. Without them Home reads all lines of the history, 180,000 for 50,000 orders.
 
 ### Who follows an order
 
