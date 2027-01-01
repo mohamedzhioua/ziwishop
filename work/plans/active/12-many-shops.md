@@ -142,6 +142,10 @@ None is open any more: on 2026-12-31 the owner took what is suggested in all fou
 
 ## Log
 
+- 2027-01-01, slice 1: both trials said yes. The pool sets the shop for each question, sent ahead. With 20 shops and 50,000 orders
+  the middle grew by 1 ms (product, one order), 6 (into the bag) and 5 (order); the list got 9 faster with an index that
+  begins with the shop. The laptop was busy. 400 visits of one address in two shops: 0 wrong. The shop stands in the name of
+  the bag's cookie, because `__Host-` demands `Path=/`. `database:migrate` makes the second user where it is missing.
 - 2026-12-31: approved by the owner, with the four suggested choices.
 - 2026-12-31: written, after two advisors had looked at the addresses and the installed version of Prisma was found to
   write the rules of the database itself.
