@@ -1,5 +1,59 @@
 # Changelog
 
+## [0.4.0](https://github.com/mohamedzhioua/ziwishop/compare/v0.3.0...v0.4.0) (2026-12-31)
+
+### Features
+
+* a file says how many prices it changes, and the whole way is tested ([edf3bdb](https://github.com/mohamedzhioua/ziwishop/commit/edf3bdbe0d616fdd1b4f535fe31815eab27cbfb0))
+* **admin:** "never free" is a box to tick ([1bf0bbb](https://github.com/mohamedzhioua/ziwishop/commit/1bf0bbbf363b0b90352b8c1fc7b8651ffdde7043))
+* **admin:** notes on an order, customers, and Home with tasks and numbers ([09a6ec0](https://github.com/mohamedzhioua/ziwishop/commit/09a6ec0f772acb290733dc698f0f80fff9ff1b46))
+* **admin:** settings, what a delivery and a return cost in each country ([a0e3341](https://github.com/mohamedzhioua/ziwishop/commit/a0e334143b76223e842ad6bce17a2c0afeb939ff))
+* **admin:** the order list ([05982da](https://github.com/mohamedzhioua/ziwishop/commit/05982dac6b3355dd0e158d67ab8edf4f2f8f801f))
+* **admin:** the page of one order ([855af42](https://github.com/mohamedzhioua/ziwishop/commit/855af4292052a71cc4b416f65510642645128ee2))
+* **api:** notes on an order, the customers, and the numbers of Home ([9f51d30](https://github.com/mohamedzhioua/ziwishop/commit/9f51d30f0d60af4ab267248eafef5a5e16e30a6d))
+* **api:** the e-mail of an order ([2d0f8ed](https://github.com/mohamedzhioua/ziwishop/commit/2d0f8ed35d67fb24b136cada4edc401a358fd86c))
+* **api:** the list of work, with two jobs ([84dd9e3](https://github.com/mohamedzhioua/ziwishop/commit/84dd9e3bb8e8c075de99cf9438da4f42dbea79b5))
+* **api:** the orders for staff, and the sizes on a card ([ec732c8](https://github.com/mohamedzhioua/ziwishop/commit/ec732c810c53f74347691a9ad595cbbb6f43331a))
+* **api:** what a buyer wants to know first, and following an order ([f756311](https://github.com/mohamedzhioua/ziwishop/commit/f756311b06ccb3c26e04c8d09a906bb80ad39029))
+* **api:** who buys, and where to ([6e3339e](https://github.com/mohamedzhioua/ziwishop/commit/6e3339eff2738d25243cfcb7aab312ae8c350c49))
+* buy a bag, and never sell a piece twice ([0110380](https://github.com/mohamedzhioua/ziwishop/commit/01103806ea953f3d20efe39da27151091dee2102))
+* each country says what a delivery and a return cost ([9390576](https://github.com/mohamedzhioua/ziwishop/commit/93905765089d71ccb9b7c42c5106426b211798f6))
+* keep the bag of a buyer, without an account ([93f3528](https://github.com/mohamedzhioua/ziwishop/commit/93f35285ca2c0dba249326b7a98bfff76b4892cf))
+* open the checkout of a bag, which holds its pieces for 15 minutes ([4155271](https://github.com/mohamedzhioua/ziwishop/commit/415527160f668db3e59f4665fd98cd0fc862fb85))
+* promise pieces to a buyer, so that none is sold twice ([0aedb29](https://github.com/mohamedzhioua/ziwishop/commit/0aedb2923bfe778fda6ec3ca5565b9ab3e3b3fa8))
+* **storefront:** a buyer follows an order without an account ([ad3dcde](https://github.com/mohamedzhioua/ziwishop/commit/ad3dcded95fe13c9ba22d349e7b430191f76e3aa))
+* **storefront:** a size goes into the bag from the card ([1926a8e](https://github.com/mohamedzhioua/ziwishop/commit/1926a8ebf29835ec2b36b277148101ff1dc12d61))
+* **storefront:** delivery, returns and "few left" before buying ([884a1a4](https://github.com/mohamedzhioua/ziwishop/commit/884a1a43edfcc38a4b5fca8dd77aefae62d49664))
+* **storefront:** the bag ([ab89a5b](https://github.com/mohamedzhioua/ziwishop/commit/ab89a5bb20b9fc0b5e211d2697ae523b82d9f5d6))
+* **storefront:** the checkout ([c560559](https://github.com/mohamedzhioua/ziwishop/commit/c560559d22b8cce459b0b5c3741dae275b49c404))
+
+### Bug Fixes
+
+* 15 days for a return from the parcel's arrival, and tests that waited too short ([129f6dc](https://github.com/mohamedzhioua/ziwishop/commit/129f6dc9e87f06fcd996dc79cbf8c8b369fb0de7))
+* **admin:** a pressed number calls the buyer, and a double tap does one thing ([4650bfb](https://github.com/mohamedzhioua/ziwishop/commit/4650bfbf600a4513e96f1e73d03286f547661c6a))
+* **admin:** say only what is true on Home, in the empty list and at a note ([328114e](https://github.com/mohamedzhioua/ziwishop/commit/328114e0fcee7e322c875977a8451fd3f70c32f3))
+* **admin:** settings never lose or mislead what staff typed ([d4e8917](https://github.com/mohamedzhioua/ziwishop/commit/d4e8917b2e838c14a88bada2b3001adc013de451))
+* **admin:** the buttons of the order list rest after a change too ([7f27a75](https://github.com/mohamedzhioua/ziwishop/commit/7f27a750ec07ca9a2598701c27c5d3bf65bf4c4c))
+* **api:** an unseen sign no longer lets a link through ([5b1dc70](https://github.com/mohamedzhioua/ziwishop/commit/5b1dc705980ddf46565dde069cae17d49adf58ab))
+* **api:** no invisible sign in an e-mail address, no typed value in the log ([67aadd8](https://github.com/mohamedzhioua/ziwishop/commit/67aadd849cc35d16dc7962f6ebef6b9c6a7a3024))
+* **api:** repair what two fresh readers found in the bag ([eb3b0f6](https://github.com/mohamedzhioua/ziwishop/commit/eb3b0f6158c54b1cfeca51b9e4f431572d1f1d7c))
+* **api:** six points of a reader in notes, customers and Home ([e836f3c](https://github.com/mohamedzhioua/ziwishop/commit/e836f3ce7d73f7500de1a456e3b9d73f90376001))
+* **api:** the checkout answers the days and the fee of a return ([e268174](https://github.com/mohamedzhioua/ziwishop/commit/e268174df7cb9ea6f70ccab575f5b6281d02c4bc))
+* **api:** the count of wrong tries keeps no text of a visitor ([c3070b4](https://github.com/mohamedzhioua/ziwishop/commit/c3070b49c624cd3236d534b33516d76b61922a48))
+* **api:** what a reader found in the e-mail of an order ([40ee908](https://github.com/mohamedzhioua/ziwishop/commit/40ee908267c8fb108e79b8682a45bfb7dea97d35))
+* **api:** what a reader found in the list of work ([0936c6c](https://github.com/mohamedzhioua/ziwishop/commit/0936c6ce2a548df4c165b2cc386841c2315fa475))
+* **api:** what a reader found in the orders for staff ([348744c](https://github.com/mohamedzhioua/ziwishop/commit/348744ce9e8b213ba603d5ee31b7e7ea5d0b0e55))
+* **storefront:** a long size stays on its card, and the picture stays a link ([f92a521](https://github.com/mohamedzhioua/ziwishop/commit/f92a521685e2c4b079deb080c982431f4f4a4385))
+* **storefront:** a refusal that shows the bag is still there ends the doubt ([a36d9f3](https://github.com/mohamedzhioua/ziwishop/commit/a36d9f3f2f65ebf63e18c00836424b05ffeea0b5))
+* **storefront:** one fewer takes out one, also after a lost answer ([8583753](https://github.com/mohamedzhioua/ziwishop/commit/85837531e308c9e43c31113392ca2d670b7a5c0c))
+* **storefront:** the bag keeps its word when the connection fails ([2f81645](https://github.com/mohamedzhioua/ziwishop/commit/2f816459d503c8ce7d972bc8d88035d6d8d8e10d))
+* **storefront:** what a reader found in the checkout ([4574fc4](https://github.com/mohamedzhioua/ziwishop/commit/4574fc48f4405ce1fa4bc8028b79387d9a8a4c49))
+* what a reader found in the order list ([5e08485](https://github.com/mohamedzhioua/ziwishop/commit/5e084850f306c4e88adffca9ca4fb1f2cfbb475f))
+
+### Performance Improvements
+
+* **api:** a purchase asks 18 times, not 24, and a late buyer 13 times ([7c503d7](https://github.com/mohamedzhioua/ziwishop/commit/7c503d75065da1883b9488694b34bcb0e946edee))
+
 ## [0.3.0](https://github.com/mohamedzhioua/ziwishop/compare/v0.2.0...v0.3.0) (2026-12-30)
 
 ### Features
