@@ -586,12 +586,18 @@ describe('the list of work, when the database is not there', { tags: ['database'
     await onServer(`ALTER DATABASE ${name} ALLOW_CONNECTIONS false`)
     await onServer(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${name}'`)
   }
+  /**
+   * Adds jobs until one is done, and waits for all of them. Two lines take them: one that still had a job when the database goes
+   * away would say "goes on" after the other has said that there is trouble.
+   */
   const isDone = async () => {
     const before = probe.seen.length
+    let added = 0
     await expect
       .poll(
         async () => {
-          await inShop(ziwi(), () => app.get(Database).save('', (tx) => list.add(probe.name, {}, tx))).catch(
+          await inShop(ziwi(), () => app.get(Database).save('', (tx) => list.add(probe.name, {}, tx))).then(
+            () => (added += 1),
             () => undefined,
           )
           return probe.seen.length
@@ -599,6 +605,7 @@ describe('the list of work, when the database is not there', { tags: ['database'
         { timeout: 30_000, interval: 500 },
       )
       .toBeGreaterThan(before)
+    await expect.poll(() => probe.seen.length - before, SOON).toBeGreaterThanOrEqual(added)
   }
 
   beforeAll(async () => {
