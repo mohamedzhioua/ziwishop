@@ -89,7 +89,10 @@ export class ProductsImportService {
     })
   }
 
-  /** One file after the other: each may take the memory of a big one, and holds the products that it changes. */
+  /**
+   * One file after the other, for all shops together: each may take the memory of a big one, and holds the products that it
+   * changes. All shops share one thread here: two of the biggest at once took 58 seconds each, and the admin waits for 60.
+   */
   private async alone<Result>(work: () => Promise<Result>): Promise<Result> {
     if (this.isBusy) throw new ServiceUnavailableException('Another file with products is being read.')
     this.isBusy = true

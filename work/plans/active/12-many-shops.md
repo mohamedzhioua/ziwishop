@@ -42,14 +42,14 @@ prices, countries, name, logo, colours and texts, and no shop ever sees anything
 
 - [ ] **The step's test:** two shops sell a product at the same address with other names and prices. Asked in turn, in all
       countries and languages, each page, list, bag, order and e-mail names only its own. (R9)
-- [ ] One test goes through every route of the contract: without a shop it is refused, and with the shop A no answer has a row
+- [x] One test goes through every route of the contract: without a shop it is refused, and with the shop A no answer has a row
       of shop B, also when somebody writes an id of B into it. A route that is added later is in that test by itself. (R9)
 - [x] One test goes through every table: it carries a shop, the rule of the database is on, also for the owner of the table, and
       each link between two tables stays inside one shop. A new table without them turns it red. (R9)
 - [x] The API does not start with a user of the database that may pass over the rule, and says so in one sentence. (R9)
-- [ ] The bag of one shop is not seen in another, in the same browser. Nor are the chosen country, a purchase in doubt and
+- [x] The bag of one shop is not seen in another, in the same browser. Nor are the chosen country, a purchase in doubt and
       what somebody typed at the checkout. (S24, R9)
-- [ ] An address without a shop, or with one that is not there, shows "not found" with no shop's name on it, in three languages.
+- [x] An address without a shop, or with one that is not there, shows "not found" with no shop's name on it, in three languages.
       It never shows the first shop instead. "/" leads as point 1 under "Open points" says. (S24)
 - [ ] Staff set name, logo, icon, colours and the short text about the shop, in each language, and which countries it sells in.
       They see it before they save. Colours that cannot be read on each other are refused, with the reason. (D24, R8)
@@ -57,7 +57,7 @@ prices, countries, name, logo, colours and texts, and no shop ever sees anything
       and its facts for search engines. (S24, D24)
 - [ ] The owner opens a shop with one command: its address and its name. It is closed for buyers until the owner opens it, and
       the admin says what is still missing. A word that the program needs itself, such as `api`, is refused. (D25)
-- [ ] The admin says on every page which shop it shows. Two tabs with two shops never save into each other. (R9)
+- [x] The admin says on every page which shop it shows. Two tabs with two shops never save into each other. (R9)
 - [x] All that is in the database today belongs to ZIWI after the migration, with nothing lost and nothing changed. (R9)
 - [x] The middle of the answers for a page, a list and a purchase is at most 10 ms slower than before, with 20 shops and
       50,000 orders. The numbers stand in the log. (R9)
@@ -135,13 +135,67 @@ None is open any more: on 2026-12-31 the owner took what is suggested in all fou
   `R9-two-tabs`.
 - Changed: every test in a folder `acceptance/` that writes an address: the shop stands in front, and nothing else changes.
   What each of them proves stays.
-- Changed: `D22-three-languages`: the title of the admin names the shop that is open.
+- These are they in slice 3, by name, because `work:check` asks for each. In the admin the call hands the shop over.
+- Changed: `apps/admin/src/acceptance/D14-customer.test.tsx`
+- Changed: `apps/admin/src/acceptance/D17-home.test.tsx`
+- Changed: `apps/admin/src/acceptance/D7-order-list.test.tsx`
+- Changed: `apps/admin/src/acceptance/D8-order-page.test.tsx`
+- Changed: `apps/admin/src/acceptance/D9-notes.test.tsx`
+- Changed: `apps/api/test/acceptance/B5-free-delivery.test.ts`
+- Changed: `apps/api/test/acceptance/B9-cash-on-delivery.test.ts`
+- Changed: `apps/api/test/acceptance/D1-variant-table.test.ts`
+- Changed: `apps/api/test/acceptance/D23-texts-per-language.test.ts`
+- Changed: `apps/api/test/acceptance/D3-import-export.test.ts`
+- Changed: `apps/api/test/acceptance/D4-categories.test.ts`
+- Changed: `apps/api/test/acceptance/D5-R2-promised-pieces.test.ts`
+- Changed: `apps/api/test/acceptance/D5-R2-stock-history.test.ts`
+- Changed: `apps/api/test/acceptance/R1-variant-is-sold.test.ts`
+- Changed: `apps/api/test/acceptance/R4-whole-coins.test.ts`
+- Changed: `apps/storefront/test/acceptance/A1-follow-order.test.mjs`
+- Changed: `apps/storefront/test/acceptance/B1-B8-bag.test.mjs`
+- Changed: `apps/storefront/test/acceptance/D2-pictures-per-colour.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S1-S7-menu-from-categories.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S11-sizes.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S12-D16-size-guide.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S13-S14-S15-product-facts.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S19-few-left.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S22-product-facts.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S3-bar-on-top.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S9-size-on-card.test.mjs`
+- And these in slice 4. In `S23` the path of the cookie is the shop's too.
+- Changed: `apps/storefront/test/acceptance/B2-B4-buy-without-account.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S16-delivery-and-return-rule.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S21-three-languages.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S22-list-of-pages.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S22-price-and-stock.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S23-country-first.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S8-product-card.test.mjs`
+- And this one in slice 5: the title of the admin names the shop that is open.
+- Changed: `apps/admin/src/acceptance/D22-three-languages.test.tsx`
 - Settings of the API: `DATABASE_URL` names the user without rights over the tables, and `MIGRATE_DATABASE_URL` the owner of
   them. `compose.yaml` stays as it is. `apps/api/package.json`: the scripts `shop:open` and `database:migrate`.
 - Packages: none.
 
 ## Log
 
+- 2027-01-02, slice 5: every address of the admin begins with the shop, `/` is the list of all shops, and every page and the title
+  of its tab say which one is open. The shop comes from the address alone, and a question to the API without it fails the type
+  check. Two tabs with two shops, in a real browser too, never save into each other, also when they save at once and when the
+  browser brings a page back whole. The browser asks before the way to another shop cuts off a download or an import, and the
+  file with products has the shop in its name. A fresh reader said yes, and the five small things that they found are done.
+- 2027-01-02, slice 4: every page, link, cookie and memory of the shop front belongs to the shop in its address, and `/` leads to
+  the one that `FIRST_SHOP` names. No shop: a bare 404 in three languages. In a real browser two shops sell at the same product
+  address, in all countries and languages, in turn and at once, and no page, bag, order or typed word of one shows in the other. The
+  only new question to the API is "is this shop there", at most once a minute for each shop. The build knows no shop, so a
+  home page opens without the API only after its first visit: whoever releases opens the nine of each shop once, as before. A fresh
+  reader said yes. Four small things that they found go into slices 6 and 7.
+- 2027-01-01, slice 3: each address, job, picture and cookie of the API names its shop, and a shop that is not there is 404. One test
+  goes through all 64 routes with two full shops: no answer, row or wait of one in the other. With the rule of PostgreSQL switched
+  off, 25 of the 30 that only read tell of the other shop, so the test does look. A product, the list of orders and "order and pay"
+  take as long as before (0.1 to 0.5 ms more, as much as two runs of one version differ). The strictest level of PostgreSQL
+  compares the saves of all shops, so the sizes have a lock of their shop now. Saves have 20 connections, at most ten for one shop,
+  and e-mails go shop by shop, so a busy one holds back no other. Two fresh readers said yes; what they found is repaired. The shop front and the admin hand over `ziwi` from
+  one file each until slices 4 and 5.
 - 2027-01-01, slice 2: every row has its shop, PostgreSQL keeps them apart, and the API is the user `ziwi_app`. Two fresh readers,
   one for the walls and one for the data, said yes. With 20 shops and 50,000 orders of ZIWI the middle grew by 2 ms (product), 1
   (one order), 5 (into the bag), 5 (checkout), 6 (order and pay) and 3 (Home's tasks), and the list of orders got 10 faster. At

@@ -46,7 +46,7 @@ describe('a purchase', { tags: ['database'] }, () => {
     ).rows
   const orders = async () => (await pool.query('SELECT 1 FROM "order"')).rowCount
   const lastOf = ({ cookie }: { cookie: string }, { country }: Asked = HERE) =>
-    app.inject({ url: `/api/shop/orders/last?country=${country}`, headers: cookie ? { cookie } : {} })
+    app.inject({ url: `/api/shop/ziwi/orders/last?country=${country}`, headers: cookie ? { cookie } : {} })
   /** As if this order had been made so many hours ago. */
   const madeAgo = (number: string, hours: number) =>
     pool.query('UPDATE "order" SET ordered_at = $2 WHERE number = $1', [number, new Date(Date.now() - hours * HOUR)])
@@ -181,7 +181,7 @@ describe('a purchase', { tags: ['database'] }, () => {
     )
     expect(failed.statusCode).toBe(500)
     expect(log).toContain('never')
-    for (const typed of [...Object.values(BUYER), opened.key, buyer.cookie.slice('bag='.length)]) {
+    for (const typed of [...Object.values(BUYER), opened.key, buyer.cookie.slice('bag-ziwi='.length)]) {
       expect(log).not.toContain(typed)
       expect(failed.body).not.toContain(typed)
     }
@@ -201,7 +201,7 @@ describe('a purchase', { tags: ['database'] }, () => {
       await pool.query('ALTER TABLE order_line ALTER discount SET DEFAULT 0')
     })
     expect(failed.statusCode).toBe(500)
-    expect(log).toContain('POST /api/shop/orders: RUNTIME.DECODE_FAILED')
+    expect(log).toContain('POST /api/shop/ziwi/orders: RUNTIME.DECODE_FAILED')
     expect(log).toMatch(/at .*order\.repository/)
     expect(log).not.toContain(BUYER.email)
   })
@@ -299,7 +299,7 @@ describe('a purchase', { tags: ['database'] }, () => {
       const { buyer, order, press: again } = await buy(app, [['COAT-M', 1]])
       const none = { number: null }
       expect((await lastOf(browser(app))).json()).toEqual(none)
-      expect((await lastOf({ cookie: `bag=${'n'.repeat(43)}` })).json()).toEqual(none)
+      expect((await lastOf({ cookie: `bag-ziwi=${'n'.repeat(43)}` })).json()).toEqual(none)
 
       await pool.query('UPDATE "order" SET fingerprint = NULL WHERE number = $1', [order.number])
       expect((await lastOf(buyer)).json()).toEqual(none)
@@ -313,9 +313,9 @@ describe('without a database', () => {
   it('nobody asks it for the last order of a browser without a cookie', async () => {
     const app = await startApp({ DATABASE_URL: 'postgresql://ziwi:ziwi@127.0.0.1:1/ziwi' })
     try {
-      const answer = await app.inject('/api/shop/orders/last?country=tn')
+      const answer = await app.inject('/api/shop/ziwi/orders/last?country=tn')
       expect(answer.json()).toEqual({ number: null })
-      expect((await app.inject('/api/shop/orders/last')).json()).toMatchObject({
+      expect((await app.inject('/api/shop/ziwi/orders/last')).json()).toMatchObject({
         fields: [{ field: 'country', code: 'missing' }],
       })
     } finally {

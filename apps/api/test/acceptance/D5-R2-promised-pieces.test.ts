@@ -28,12 +28,12 @@ describe('a piece in a checkout is not free, and is free again after the set tim
 
   /** What staff see of each size: how many pieces lie there, and how many of them are promised. */
   const numbers = async () => {
-    const { stock } = (await app.inject(`/api/admin/products/${productId}`)).json<Product>()
+    const { stock } = (await app.inject(`/api/admin/ziwi/products/${productId}`)).json<Product>()
     return stock.map(({ pieces, promised }) => [pieces, promised])
   }
   /** What the page of the product says to every buyer. */
   const soldOut = async () => {
-    const page = await app.inject(`/api/shop/products/coat-${coats}-navy?country=fr&language=en`)
+    const page = await app.inject(`/api/shop/ziwi/products/coat-${coats}-navy?country=fr&language=en`)
     return page.json<Page>().colour.variants.map(({ soldOut }) => soldOut)
   }
 
@@ -48,8 +48,8 @@ describe('a piece in a checkout is not free, and is free again after the set tim
     const variants = ['S', 'M'].map((size) => ({ size, code: `COAT-${coats}-${size}`, prices }))
     const colours = [{ texts: { en: { name: 'Navy' } }, variants }]
     await fillIn(app, plainProduct(`Coat ${coats}`, { colours }), 5)
-    productId = (await app.inject('/api/admin/products')).json<{ products: Product[] }>().products[0]!.id
-    const { stock } = (await app.inject(`/api/admin/products/${productId}`)).json<Product>()
+    productId = (await app.inject('/api/admin/ziwi/products')).json<{ products: Product[] }>().products[0]!.id
+    const { stock } = (await app.inject(`/api/admin/ziwi/products/${productId}`)).json<Product>()
     ;[small, medium] = stock.map(({ variantId }) => variantId) as [string, string]
   })
   afterEach(() => expectSums(pool))

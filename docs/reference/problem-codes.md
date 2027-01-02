@@ -21,10 +21,10 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 - `type` is `about:blank` while the status says everything. An error with a meaning of its own gets its own `type`, such as
   `/problems/out-of-stock`, and a row in the second table, in the same commit.
 - The message of an error of the server (500 and above) stays inside: `detail` is then always the same sentence, and the
-  log has the rest. Of an error of PostgreSQL it has the code, the names of the rule, the table and the column, the
-  route and the places in the code. Its message is there only when it repeats no value that somebody typed. Of an error of
-  Prisma it has the code, the route and the places, and never the message ([who may do what](../architecture/auth-flows.md),
-  part 5).
+  log has the rest, with the shop in the route. Of an error of PostgreSQL it has the code, the names of the rule, the table
+  and the column, the route and the places in the code. Its message is there only when it repeats no value that somebody
+  typed. Of an error of Prisma it has the code, the route and the places, and never the message ([who may do
+  what](../architecture/auth-flows.md), part 5).
 
 ## By status, today
 
@@ -39,12 +39,13 @@ An error has one shape (RFC 9457, `application/problem+json`), made in one place
 | 415    | This route does not take such a body: a text or a form in place of JSON, an SVG as a picture | yes    |
 | 431    | The head of the request is too large                                                         | no     |
 | 500    | Something failed inside                                                                      | yes    |
-| 503    | No database (`/api/health/ready`). Five pictures wait. A file: another is read, or 65 s over | yes    |
+| 503    | No database. Five pictures wait, or two of this shop. A file: another is read, or 65 s over  | yes    |
 
 ## With a type of their own
 
 | `type`                      | Status | When the API sends it                                                                                                        | Tested |
 | --------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `/problems/no-shop`         | 404    | The address of the request names no shop that is there. It comes before every other check, and names none that is            | yes    |
 | `/problems/checkout-over`   | 409    | The 15 minutes of a checkout are over. For two minutes others have their turn: `until` says how long. Nothing was promised   | yes    |
 | `/problems/already-ordered` | 409    | This bag was bought before, and now its key came with another contact or address. The first ones hold, nothing was written   | yes    |
 | `/problems/no-address`      | 409    | No e-mail can go to the buyer of this order: it is from before addresses were kept, or its address was erased                | yes    |

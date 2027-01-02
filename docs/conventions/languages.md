@@ -5,12 +5,12 @@ their texts are written. The steps for one text are in [add a text](../how-to/ad
 
 ## Where things are
 
-|                                  | Shop front                                                    | Admin                                                         |
-| -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
-| The texts, one file per language | `apps/storefront/messages/`                                   | `apps/admin/src/messages/`                                    |
-| The languages and their reading  | `apps/storefront/src/i18n/routing.ts`                         | `apps/admin/src/app/languages.ts`                             |
-| Which language a person gets     | The one in the address, behind the country. "/" asks for both | The one chosen in this browser before, else the browser's own |
-| When a browser asks for no known | No browser is asked                                           | English                                                       |
+|                                  | Shop front                                                        | Admin                                                         |
+| -------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
+| The texts, one file per language | `apps/storefront/messages/`                                       | `apps/admin/src/messages/`                                    |
+| The languages and their reading  | `apps/storefront/src/i18n/routing.ts`                             | `apps/admin/src/app/languages.ts`                             |
+| Which language a person gets     | The one in the address, behind the country. `/ziwi` asks for both | The one chosen in this browser before, else the browser's own |
+| When a browser asks for no known | No browser is asked                                               | English                                                       |
 
 ## Rules
 

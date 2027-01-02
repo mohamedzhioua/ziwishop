@@ -30,13 +30,13 @@ describe(
     })
 
     const ask = async (path, options) => {
-      const answer = await fetch(`${api.origin}/api/admin/${path}`, options)
+      const answer = await fetch(`${api.origin}/api/admin/ziwi/${path}`, options)
       assert.equal(answer.status, 200, await answer.clone().text())
       return await answer.json()
     }
     /** The lines of facts on a page, each with its title: what a reader sees, with one kind of space. */
     async function factsOn(address) {
-      const response = await fetch(`${shop.origin}/${address}`)
+      const response = await fetch(`${shop.origin}/ziwi/${address}`)
       assert.equal(response.status, 200)
       const html = (await response.text()).replaceAll(/<script[\s\S]*?<\/script>/g, '')
       const plain = (part) =>

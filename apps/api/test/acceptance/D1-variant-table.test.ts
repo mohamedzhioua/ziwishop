@@ -37,11 +37,11 @@ describe(
 
     const add = async (name: string) => {
       const payload = { texts: described(name) }
-      return (await app.inject({ method: 'POST', url: '/api/admin/products', payload })).json<Product>()
+      return (await app.inject({ method: 'POST', url: '/api/admin/ziwi/products', payload })).json<Product>()
     }
-    const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+    const read = async (id: string) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
     const send = (id: string, payload: object) =>
-      app.inject({ method: 'PUT', url: `/api/admin/products/${id}`, payload })
+      app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${id}`, payload })
     /** Gives a product these colours, each in the first sizes of the list, which get these codes. */
     const save = ({ id, version }: Product, colours: Record<string, string[]>) =>
       send(id, {
@@ -56,8 +56,9 @@ describe(
     beforeAll(async () => {
       app = await startApp({ DATABASE_URL: database.url })
       const payload = { sizes: ['S', 'M', 'L', 'XL', 'XXL'].map((name) => ({ name })) }
-      sizes = (await app.inject({ method: 'PUT', url: '/api/admin/sizes', payload })).json<{ sizes: typeof sizes }>()
-        .sizes
+      sizes = (await app.inject({ method: 'PUT', url: '/api/admin/ziwi/sizes', payload })).json<{
+        sizes: typeof sizes
+      }>().sizes
     })
     afterAll(() => app.close())
 
@@ -97,7 +98,7 @@ describe(
     it('the list shows the three prices of each variant, here of two colours in five sizes', async () => {
       const codes = (colour: string) => sizes.map((_, at) => `${colour}-${at + 1}`)
       await save(await add('Parka'), { Navy: codes('PARKA-NAVY'), Sand: codes('PARKA-SAND') })
-      const { products } = (await app.inject('/api/admin/products')).json<{ products: Product[] }>()
+      const { products } = (await app.inject('/api/admin/ziwi/products')).json<{ products: Product[] }>()
       const variants = products[0]!.colours.flatMap(({ variants }) => variants)
 
       expect(variants.map(({ code, prices }) => ({ code, prices }))).toEqual(

@@ -52,11 +52,11 @@ describe('the checkout', { skip: api === null && 'no database answers' }, () => 
       const buyer = await newBuyer()
       const page = await buyer.newPage()
       const main = page.getByRole('main')
-      await page.goto(`${shop.origin}/tn/${language}${product}`)
+      await page.goto(`${shop.origin}/ziwi/tn/${language}${product}`)
       await addToBag(page, 'M', AddToBag)
       await bagLink(page, Header.bag, 1).click()
       await main.getByRole('link', { name: Bag.toCheckout }).click()
-      await page.waitForURL(new RegExp(`/tn/${language}/checkout$`))
+      await page.waitForURL(new RegExp(`/ziwi/tn/${language}/checkout$`))
       const button = main.getByRole('button', { name: Checkout.order })
       await button.waitFor()
 
@@ -116,7 +116,7 @@ describe('the checkout', { skip: api === null && 'no database answers' }, () => 
       await page.goBack()
       await last.waitFor()
       assert.ok((await last.innerText()).includes(number))
-      await page.goto(`${shop.origin}/tn/${language}/checkout`)
+      await page.goto(`${shop.origin}/ziwi/tn/${language}/checkout`)
       await page.waitForURL(/\/bag$/)
       await last.waitFor()
       assert.ok((await last.innerText()).includes(number))
@@ -130,31 +130,31 @@ describe('the checkout', { skip: api === null && 'no database answers' }, () => 
     const buyer = await newBuyer()
     const page = await buyer.newPage()
     const main = page.getByRole('main')
-    await page.goto(`${shop.origin}/fr/fr${product}`)
+    await page.goto(`${shop.origin}/ziwi/fr/fr${product}`)
     await addToBag(page, 'M', AddToBag)
     await bagLink(page, Header.bag, 1).click()
     await main.getByText(Bag.noCheckout).waitFor()
     assert.equal(await main.getByRole('link', { name: Bag.toCheckout }).count(), 0)
-    await page.goto(`${shop.origin}/fr/fr/checkout`)
+    await page.goto(`${shop.origin}/ziwi/fr/fr/checkout`)
     for (const reason of [Bag.noCheckout, Bag['no-delivery'], Bag['no-way-to-pay']])
       await main.getByText(reason).waitFor()
     assert.equal(await main.getByRole('textbox').count(), 0)
     await main.getByRole('link', { name: Checkout.toBag }).click()
-    await page.waitForURL(/\/fr\/fr\/bag$/)
+    await page.waitForURL(/\/ziwi\/fr\/fr\/bag$/)
     await buyer.close()
   })
 
   test('nobody keeps the page, no search engine lists it, and no page of another address shows it in a frame', async () => {
-    const address = `${shop.origin}/tn/en/checkout`
+    const address = `${shop.origin}/ziwi/tn/en/checkout`
     const response = await fetch(address)
     assert.match(response.headers.get('cache-control'), /\bno-store\b/)
     assert.match(await response.text(), /<meta name="robots" content="noindex"\/>/)
-    assert.ok(!(await (await fetch(`${shop.origin}/tn/en/sitemap.xml`)).text()).includes('/checkout'))
+    assert.ok(!(await (await fetch(`${shop.origin}/ziwi/tn/en/sitemap.xml`)).text()).includes('/checkout'))
 
     // The bag too: from there a click leads to the checkout inside the same frame.
     const other = createServer((_, answer) => {
       answer.setHeader('content-type', 'text/html')
-      answer.end(`<iframe src="${address}"></iframe><iframe src="${shop.origin}/tn/en/bag"></iframe>`)
+      answer.end(`<iframe src="${address}"></iframe><iframe src="${shop.origin}/ziwi/tn/en/bag"></iframe>`)
     })
     await new Promise((resolve) => other.listen(0, '127.0.0.1', resolve))
     try {

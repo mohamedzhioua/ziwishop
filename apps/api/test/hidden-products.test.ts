@@ -45,13 +45,13 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   let medium: string
 
   const press = (action: string, id: string, payload?: object) =>
-    app.inject({ method: 'PUT', url: `/api/admin/products/${id}/${action}`, payload })
+    app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${id}/${action}`, payload })
   /** As somebody presses it who has the product open in this version. */
   const show = ({ id, version }: Pick<Product, 'id' | 'version'>) => press('show', id, { version })
   const hide = (id: string) => press('hide', id)
-  const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+  const read = async (id: string) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
   const save = (product: Pick<Product, 'id' | 'version' | 'texts'> & { colours: object[] }) =>
-    app.inject({ method: 'PUT', url: `/api/admin/products/${product.id}`, payload: product })
+    app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${product.id}`, payload: product })
   /** A save that must be kept. Each colour that has no picture yet gets one, as staff would do before they show it. */
   const saved = async (product: Parameters<typeof save>[0]) => {
     const answer = await save(product)
@@ -74,7 +74,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   /** A product that staff save. Nobody has shown it yet. */
   const add = async (name: string, ...colours: object[]) => {
     const payload = { texts: described(name) }
-    const answer = await app.inject({ method: 'POST', url: '/api/admin/products', payload })
+    const answer = await app.inject({ method: 'POST', url: '/api/admin/ziwi/products', payload })
     const { id, version, texts } = answer.json<Product>()
     return await saved({ id, version, texts, colours })
   }
@@ -94,8 +94,9 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   }
 
   /** What a buyer can come to. */
-  const list = async () => (await app.inject('/api/shop/products?country=fr&language=en&size=100')).json<ShopList>()
-  const page = (address: string) => app.inject(`/api/shop/products/${address}?country=fr&language=en`)
+  const list = async () =>
+    (await app.inject('/api/shop/ziwi/products?country=fr&language=en&size=100')).json<ShopList>()
+  const page = (address: string) => app.inject(`/api/shop/ziwi/products/${address}?country=fr&language=en`)
   const inTheList = async (name: string) =>
     (await list()).products.filter((product) => product.name === name).map(({ colours }) => colours)
   /** What only the tables say. */
@@ -114,7 +115,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
     const payload = { sizes: [{ name: 'S' }, { name: 'M' }] }
-    const answer = await app.inject({ method: 'PUT', url: '/api/admin/sizes', payload })
+    const answer = await app.inject({ method: 'PUT', url: '/api/admin/ziwi/sizes', payload })
     const { sizes } = answer.json<{ sizes: { id: string }[] }>()
     small = sizes[0]!.id
     medium = sizes[1]!.id
@@ -343,7 +344,7 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
     const ids = navy.pictures.map(({ path }) => path.split('/').at(-1)!)
     expect(ids).toEqual([expect.any(String), pictureId])
 
-    const takeAway = (id: string) => app.inject({ method: 'DELETE', url: `/api/admin/pictures/${id}` })
+    const takeAway = (id: string) => app.inject({ method: 'DELETE', url: `/api/admin/ziwi/pictures/${id}` })
     await takeAway(ids[0]!)
     expect(await inTheList('Gloves')).toMatchObject([[{ address: 'gloves-navy' }]])
     await takeAway(pictureId)
@@ -500,13 +501,13 @@ describe('a product in the shop, or hidden', { tags: ['database'] }, () => {
 
   it('is in the shop at once when the command fills it in, and is not kept when the shop could not show it', async () => {
     await fillIn(app, plainProduct('Filled'))
-    const { products } = (await app.inject('/api/admin/products')).json<{ products: { id: string }[] }>()
+    const { products } = (await app.inject('/api/admin/ziwi/products')).json<{ products: { id: string }[] }>()
     expect(products[0]).toMatchObject({ state: 'in-shop', colours: [{ address: 'filled-navy', missing: [] }] })
     expect((await kept(products[0]!.id)).first).toBeInstanceOf(Date)
 
     const noSize = plainProduct('Sizeless', { colours: [{ texts: { en: { name: 'Navy' } }, variants: [] }] })
     await expect(fillIn(app, noSize)).rejects.toThrow('/colours: missing')
-    const all = (await app.inject('/api/admin/products')).json<{ products: { id: string }[] }>()
+    const all = (await app.inject('/api/admin/ziwi/products')).json<{ products: { id: string }[] }>()
     expect(all.products[0]!.id).toBe(products[0]!.id)
   })
 })

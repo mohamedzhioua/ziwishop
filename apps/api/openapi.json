@@ -35,7 +35,49 @@
         "tags": ["Health"]
       }
     },
-    "/api/shop/bag": {
+    "/api/shop/{shop}": {
+      "get": {
+        "operationId": "Shop_one",
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "This shop is there. When it is not: 404 with `/problems/no-shop`.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Shop" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["Shop"]
+      }
+    },
+    "/api/admin/shops": {
+      "get": {
+        "operationId": "AdminShops_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All shops, the oldest first.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShopList" } } }
+          },
+          "default": {
+            "description": "Any error.",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        },
+        "tags": ["AdminShops"]
+      }
+    },
+    "/api/shop/{shop}/bag": {
       "get": {
         "operationId": "ShopBag_one",
         "parameters": [
@@ -50,6 +92,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -65,7 +114,7 @@
         "tags": ["ShopBag"]
       }
     },
-    "/api/shop/bag/lines": {
+    "/api/shop/{shop}/bag/lines": {
       "post": {
         "operationId": "ShopBag_add",
         "parameters": [
@@ -80,6 +129,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -123,6 +179,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -153,7 +216,7 @@
         "tags": ["ShopBag"]
       }
     },
-    "/api/shop/bag/checkout": {
+    "/api/shop/{shop}/bag/checkout": {
       "put": {
         "operationId": "ShopBag_checkout",
         "parameters": [
@@ -168,6 +231,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -183,7 +253,7 @@
         "tags": ["ShopBag"]
       }
     },
-    "/api/shop/products": {
+    "/api/shop/{shop}/products": {
       "get": {
         "operationId": "ShopProducts_list",
         "parameters": [
@@ -210,6 +280,13 @@
             "required": false,
             "in": "query",
             "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -225,7 +302,7 @@
         "tags": ["ShopProducts"]
       }
     },
-    "/api/shop/products/{address}": {
+    "/api/shop/{shop}/products/{address}": {
       "get": {
         "operationId": "ShopProducts_one",
         "parameters": [
@@ -241,6 +318,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -256,7 +340,7 @@
         "tags": ["ShopProducts"]
       }
     },
-    "/api/shop/new": {
+    "/api/shop/{shop}/new": {
       "get": {
         "operationId": "ShopNew_list",
         "parameters": [
@@ -283,6 +367,13 @@
             "required": false,
             "in": "query",
             "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -298,7 +389,7 @@
         "tags": ["ShopNew"]
       }
     },
-    "/api/shop/pictures/{id}/{width}.webp": {
+    "/api/shop/{shop}/pictures/{id}/{width}.webp": {
       "get": {
         "operationId": "ShopPictures_file",
         "parameters": [
@@ -316,6 +407,13 @@
             "required": true,
             "in": "path",
             "schema": { "type": "string", "enum": ["400", "800", "1200", "1600"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -331,10 +429,18 @@
         "tags": ["ShopPictures"]
       }
     },
-    "/api/shop/addresses": {
+    "/api/shop/{shop}/addresses": {
       "get": {
         "operationId": "ShopAddresses_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Every address that search engines may read, in one answer.",
@@ -348,7 +454,7 @@
         "tags": ["ShopAddresses"]
       }
     },
-    "/api/shop/categories/{address}": {
+    "/api/shop/{shop}/categories/{address}": {
       "get": {
         "operationId": "ShopCategories_one",
         "parameters": [
@@ -376,6 +482,13 @@
             "required": false,
             "in": "query",
             "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -391,7 +504,7 @@
         "tags": ["ShopCategories"]
       }
     },
-    "/api/shop/collections/{address}": {
+    "/api/shop/{shop}/collections/{address}": {
       "get": {
         "operationId": "ShopCollections_one",
         "parameters": [
@@ -419,6 +532,13 @@
             "required": false,
             "in": "query",
             "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -434,7 +554,7 @@
         "tags": ["ShopCollections"]
       }
     },
-    "/api/admin/products": {
+    "/api/admin/{shop}/products": {
       "get": {
         "operationId": "AdminProducts_list",
         "parameters": [
@@ -449,6 +569,13 @@
             "required": false,
             "in": "query",
             "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -465,7 +592,15 @@
       },
       "post": {
         "operationId": "AdminProducts_add",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -504,7 +639,7 @@
         "tags": ["AdminProducts"]
       }
     },
-    "/api/admin/products/{id}": {
+    "/api/admin/{shop}/products/{id}": {
       "get": {
         "operationId": "AdminProducts_one",
         "parameters": [
@@ -517,6 +652,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -543,6 +685,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -752,7 +901,7 @@
         "tags": ["AdminProducts"]
       }
     },
-    "/api/admin/products/{id}/show": {
+    "/api/admin/{shop}/products/{id}/show": {
       "put": {
         "operationId": "AdminProducts_show",
         "parameters": [
@@ -765,6 +914,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -792,7 +948,7 @@
         "tags": ["AdminProducts"]
       }
     },
-    "/api/admin/products/{id}/hide": {
+    "/api/admin/{shop}/products/{id}/hide": {
       "put": {
         "operationId": "AdminProducts_hide",
         "parameters": [
@@ -805,6 +961,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -820,7 +983,7 @@
         "tags": ["AdminProducts"]
       }
     },
-    "/api/admin/products/file": {
+    "/api/admin/{shop}/products/file": {
       "get": {
         "operationId": "AdminProductsFile_download",
         "parameters": [
@@ -829,6 +992,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -851,6 +1021,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -871,10 +1048,18 @@
         "tags": ["AdminProductsFile"]
       }
     },
-    "/api/admin/products/file/look": {
+    "/api/admin/{shop}/products/file/look": {
       "post": {
         "operationId": "AdminProductsFile_look",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "description": "The file itself, in UTF-8: at most 20 MB.",
@@ -893,10 +1078,18 @@
         "tags": ["AdminProductsFile"]
       }
     },
-    "/api/admin/sizes": {
+    "/api/admin/{shop}/sizes": {
       "get": {
         "operationId": "AdminSizes_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "The sizes that all products share.",
@@ -911,7 +1104,15 @@
       },
       "put": {
         "operationId": "AdminSizes_save",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -966,10 +1167,18 @@
         "tags": ["AdminSizes"]
       }
     },
-    "/api/admin/categories": {
+    "/api/admin/{shop}/categories": {
       "get": {
         "operationId": "AdminCategories_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "All categories of the shop. None is left out, also no empty one.",
@@ -984,7 +1193,15 @@
       },
       "post": {
         "operationId": "AdminCategories_add",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1029,7 +1246,15 @@
       },
       "put": {
         "operationId": "AdminCategories_saveOrder",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1071,7 +1296,7 @@
         "tags": ["AdminCategories"]
       }
     },
-    "/api/admin/categories/{id}": {
+    "/api/admin/{shop}/categories/{id}": {
       "put": {
         "operationId": "AdminCategories_save",
         "parameters": [
@@ -1084,6 +1309,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -1130,10 +1362,18 @@
         "tags": ["AdminCategories"]
       }
     },
-    "/api/admin/collections": {
+    "/api/admin/{shop}/collections": {
       "get": {
         "operationId": "AdminCollections_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "All collections of the shop. None is left out, also no empty one.",
@@ -1148,7 +1388,15 @@
       },
       "post": {
         "operationId": "AdminCollections_add",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1187,7 +1435,15 @@
       },
       "put": {
         "operationId": "AdminCollections_saveOrder",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1229,7 +1485,7 @@
         "tags": ["AdminCollections"]
       }
     },
-    "/api/admin/collections/{id}": {
+    "/api/admin/{shop}/collections/{id}": {
       "put": {
         "operationId": "AdminCollections_save",
         "parameters": [
@@ -1242,6 +1498,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -1282,10 +1545,18 @@
         "tags": ["AdminCollections"]
       }
     },
-    "/api/admin/size-guides": {
+    "/api/admin/{shop}/size-guides": {
       "get": {
         "operationId": "AdminSizeGuides_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "All size guides, each with its whole table.",
@@ -1300,7 +1571,15 @@
       },
       "post": {
         "operationId": "AdminSizeGuides_add",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1385,7 +1664,7 @@
         "tags": ["AdminSizeGuides"]
       }
     },
-    "/api/admin/size-guides/{id}": {
+    "/api/admin/{shop}/size-guides/{id}": {
       "put": {
         "operationId": "AdminSizeGuides_save",
         "parameters": [
@@ -1398,6 +1677,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -1485,7 +1771,7 @@
         "tags": ["AdminSizeGuides"]
       }
     },
-    "/api/admin/colours/{id}/pictures": {
+    "/api/admin/{shop}/colours/{id}/pictures": {
       "post": {
         "operationId": "AdminPictures_add",
         "parameters": [
@@ -1498,6 +1784,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -1522,7 +1815,7 @@
         "tags": ["AdminPictures"]
       }
     },
-    "/api/admin/pictures/{id}": {
+    "/api/admin/{shop}/pictures/{id}": {
       "delete": {
         "operationId": "AdminPictures_takeAway",
         "parameters": [
@@ -1534,6 +1827,13 @@
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -1546,7 +1846,7 @@
         "tags": ["AdminPictures"]
       }
     },
-    "/api/admin/pictures/{id}/{width}.webp": {
+    "/api/admin/{shop}/pictures/{id}/{width}.webp": {
       "get": {
         "operationId": "AdminPictures_file",
         "parameters": [
@@ -1564,6 +1864,13 @@
             "required": true,
             "in": "path",
             "schema": { "type": "string", "enum": ["400", "800", "1200", "1600"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -1579,10 +1886,18 @@
         "tags": ["AdminPictures"]
       }
     },
-    "/api/admin/facts": {
+    "/api/admin/{shop}/facts": {
       "get": {
         "operationId": "AdminFacts_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "What staff choose from for the facts of a product: the fibres and the countries, in every language.",
@@ -1596,7 +1911,7 @@
         "tags": ["AdminFacts"]
       }
     },
-    "/api/admin/low-stock": {
+    "/api/admin/{shop}/low-stock": {
       "get": {
         "operationId": "AdminLowStock_list",
         "parameters": [
@@ -1611,6 +1926,13 @@
             "required": false,
             "in": "query",
             "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -1626,10 +1948,18 @@
         "tags": ["AdminLowStock"]
       }
     },
-    "/api/admin/bar": {
+    "/api/admin/{shop}/bar": {
       "get": {
         "operationId": "AdminBar_one",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "The bar on top of the shop, for each country in each language.",
@@ -1644,7 +1974,15 @@
       },
       "put": {
         "operationId": "AdminBar_save",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1693,7 +2031,7 @@
         "tags": ["AdminBar"]
       }
     },
-    "/api/shop/frame": {
+    "/api/shop/{shop}/frame": {
       "get": {
         "operationId": "ShopFrame_one",
         "parameters": [
@@ -1708,6 +2046,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -1723,10 +2068,18 @@
         "tags": ["ShopFrame"]
       }
     },
-    "/api/admin/home/tasks": {
+    "/api/admin/{shop}/home/tasks": {
       "get": {
         "operationId": "AdminHome_tasks",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "What waits for staff.",
@@ -1740,7 +2093,7 @@
         "tags": ["AdminHome"]
       }
     },
-    "/api/admin/home/numbers": {
+    "/api/admin/{shop}/home/numbers": {
       "get": {
         "operationId": "AdminHome_numbers",
         "parameters": [
@@ -1749,6 +2102,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -1764,10 +2124,18 @@
         "tags": ["AdminHome"]
       }
     },
-    "/api/admin/orders/money-received": {
+    "/api/admin/{shop}/orders/money-received": {
       "post": {
         "operationId": "AdminPayments_received",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1804,10 +2172,18 @@
         "tags": ["AdminPayments"]
       }
     },
-    "/api/admin/orders/money-taken-back": {
+    "/api/admin/{shop}/orders/money-taken-back": {
       "post": {
         "operationId": "AdminPayments_takenBack",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1844,7 +2220,7 @@
         "tags": ["AdminPayments"]
       }
     },
-    "/api/shop/orders": {
+    "/api/shop/{shop}/orders": {
       "post": {
         "operationId": "ShopOrders_buy",
         "parameters": [
@@ -1859,6 +2235,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -1922,10 +2305,18 @@
         "tags": ["ShopOrders"]
       }
     },
-    "/api/admin/countries": {
+    "/api/admin/{shop}/countries": {
       "get": {
         "operationId": "AdminCountries_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "What each country asks for a delivery and a return, beside its tax rate and its ways to pay.",
@@ -1939,7 +2330,7 @@
         "tags": ["AdminCountries"]
       }
     },
-    "/api/admin/countries/{country}": {
+    "/api/admin/{shop}/countries/{country}": {
       "put": {
         "operationId": "AdminCountries_save",
         "parameters": [
@@ -1948,6 +2339,13 @@
             "required": true,
             "in": "path",
             "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -2003,10 +2401,18 @@
         "tags": ["AdminCountries"]
       }
     },
-    "/api/admin/stock/changes": {
+    "/api/admin/{shop}/stock/changes": {
       "post": {
         "operationId": "AdminStock_change",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2080,10 +2486,18 @@
         "tags": ["AdminStock"]
       }
     },
-    "/api/admin/stock/low-levels": {
+    "/api/admin/{shop}/stock/low-levels": {
       "put": {
         "operationId": "AdminStock_setLowLevels",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2128,7 +2542,7 @@
         "tags": ["AdminStock"]
       }
     },
-    "/api/admin/stock/{variantId}/history": {
+    "/api/admin/{shop}/stock/{variantId}/history": {
       "get": {
         "operationId": "AdminStock_history",
         "parameters": [
@@ -2153,6 +2567,13 @@
             "required": false,
             "in": "query",
             "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -2168,10 +2589,18 @@
         "tags": ["AdminStock"]
       }
     },
-    "/api/admin/customers/search": {
+    "/api/admin/{shop}/customers/search": {
       "post": {
         "operationId": "AdminCustomers_search",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2201,7 +2630,7 @@
         "tags": ["AdminCustomers"]
       }
     },
-    "/api/admin/customers/{id}": {
+    "/api/admin/{shop}/customers/{id}": {
       "get": {
         "operationId": "AdminCustomers_one",
         "parameters": [
@@ -2226,6 +2655,13 @@
             "required": false,
             "in": "query",
             "schema": { "default": 24, "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -2241,7 +2677,7 @@
         "tags": ["AdminCustomers"]
       }
     },
-    "/api/admin/orders/{id}/notes": {
+    "/api/admin/{shop}/orders/{id}/notes": {
       "get": {
         "operationId": "AdminNotes_all",
         "parameters": [
@@ -2254,6 +2690,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -2280,6 +2723,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -2314,7 +2764,7 @@
         "tags": ["AdminNotes"]
       }
     },
-    "/api/admin/orders/{id}/notes/look": {
+    "/api/admin/{shop}/orders/{id}/notes/look": {
       "post": {
         "operationId": "AdminNotes_look",
         "parameters": [
@@ -2327,6 +2777,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -2354,7 +2811,7 @@
         "tags": ["AdminNotes"]
       }
     },
-    "/api/admin/orders/{id}/notes/send": {
+    "/api/admin/{shop}/orders/{id}/notes/send": {
       "post": {
         "operationId": "AdminNotes_send",
         "parameters": [
@@ -2367,6 +2824,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "requestBody": {
@@ -2402,7 +2866,7 @@
         "tags": ["AdminNotes"]
       }
     },
-    "/api/admin/orders": {
+    "/api/admin/{shop}/orders": {
       "get": {
         "operationId": "AdminOrders_list",
         "parameters": [
@@ -2440,7 +2904,14 @@
             "in": "query",
             "schema": { "type": "string", "minLength": 1, "maxLength": 100 }
           },
-          { "name": "mail", "required": false, "in": "query", "schema": { "type": "string", "enum": ["given-up"] } }
+          { "name": "mail", "required": false, "in": "query", "schema": { "type": "string", "enum": ["given-up"] } },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
         ],
         "responses": {
           "200": {
@@ -2455,7 +2926,7 @@
         "tags": ["AdminOrders"]
       }
     },
-    "/api/admin/orders/{id}": {
+    "/api/admin/{shop}/orders/{id}": {
       "get": {
         "operationId": "AdminOrders_one",
         "parameters": [
@@ -2468,6 +2939,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -2483,10 +2961,18 @@
         "tags": ["AdminOrders"]
       }
     },
-    "/api/admin/orders/confirm": {
+    "/api/admin/{shop}/orders/confirm": {
       "post": {
         "operationId": "AdminOrders_confirm",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2523,10 +3009,18 @@
         "tags": ["AdminOrders"]
       }
     },
-    "/api/admin/orders/cancel": {
+    "/api/admin/{shop}/orders/cancel": {
       "post": {
         "operationId": "AdminOrders_cancel",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2564,10 +3058,18 @@
         "tags": ["AdminOrders"]
       }
     },
-    "/api/shop/orders/follow": {
+    "/api/shop/{shop}/orders/follow": {
       "post": {
         "operationId": "ShopFollowedOrder_one",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2596,7 +3098,7 @@
         "tags": ["ShopFollowedOrder"]
       }
     },
-    "/api/shop/orders/last": {
+    "/api/shop/{shop}/orders/last": {
       "get": {
         "operationId": "ShopLastOrder_one",
         "parameters": [
@@ -2605,6 +3107,13 @@
             "required": true,
             "in": "query",
             "schema": { "type": "string", "enum": ["tn", "fr", "gb"] }
+          },
+          {
+            "name": "shop",
+            "required": true,
+            "in": "path",
+            "description": "The address of the shop. Without such a shop: 404 with `/problems/no-shop`.",
+            "schema": { "example": "my-shop", "type": "string" }
           }
         ],
         "responses": {
@@ -2639,12 +3148,28 @@
         "properties": { "status": { "type": "string", "enum": ["ok"] } },
         "required": ["status"]
       },
+      "Shop": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "my-shop",
+            "description": "Its address: the first part of each address of its pages, and the word behind `/api/shop/`."
+          }
+        },
+        "required": ["address"]
+      },
+      "ShopList": {
+        "type": "object",
+        "properties": { "shops": { "type": "array", "items": { "$ref": "#/components/schemas/Shop" } } },
+        "required": ["shops"]
+      },
       "ShopPicture": {
         "type": "object",
         "properties": {
           "path": {
             "type": "string",
-            "example": "/api/shop/pictures/019b5f0c-7d3e-7c11-9a55-2f6d1b0c8e42",
+            "example": "/api/shop/my-shop/pictures/019b5f0c-7d3e-7c11-9a55-2f6d1b0c8e42",
             "description": "Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`."
           },
           "width": {
@@ -3490,7 +4015,7 @@
       "Share": {
         "type": "object",
         "properties": {
-          "fibre": { "type": "string", "example": "wool", "description": "A code from `GET /api/admin/facts`." },
+          "fibre": { "type": "string", "example": "wool", "description": "A code from `GET /api/admin/<shop>/facts`." },
           "percent": { "type": "integer", "example": 80, "description": "All shares of one list together make 100." }
         },
         "required": ["fibre", "percent"]
@@ -3526,7 +4051,7 @@
             "type": "string",
             "nullable": true,
             "example": "PT",
-            "description": "The country where it was made: a code from `GET /api/admin/facts`."
+            "description": "The country where it was made: a code from `GET /api/admin/<shop>/facts`."
           }
         },
         "required": ["fit", "fabric", "lining", "care", "origin"]

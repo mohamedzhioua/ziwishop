@@ -22,9 +22,10 @@ There are no accounts for buyers in version 1 ([owner decision 0007](../client-d
 - The first piece that goes into a bag brings a cookie: 32 random bytes. The database keeps only the SHA-256 of it,
   so whoever reads a copy of the database cannot open a bag ([decision 0034](../adr/0034-from-the-bag-to-the-order.md)).
 - It is `HttpOnly`, so no script reads it, and `SameSite=Lax`, so the page of another site cannot send it with a change.
-- **When `SHOP_URL`, the address of the shop, begins with `https`,** it is `Secure` and its name is `__Host-bag`, with the path
-  `/`. A browser takes that name from the shop's own address only. So a sister address, such as `news.shop.example`, cannot
-  put a bag of its own under a buyer, and a cookie `bag` is not read. With `http` it is `bag`, with the path `/api/shop`.
+- **When `SHOP_URL`, the address of the shop, begins with `https`,** it is `Secure` and its name is `__Host-bag-ziwi`, with
+  the path `/`. A browser takes that name from the shop's own address only. So a sister address, such as `news.shop.example`,
+  cannot put a bag of its own under a buyer, and a cookie `bag-ziwi` is not read. With `http` it is that one, with the path
+  `/api/shop`. Each shop has a cookie with its own name, because all shops stand under one address, and reads no other.
 - It lasts 30 days from the last change. It says nothing about a person, and it is not used for anything else.
 - Routes that change something take JSON only, but for pictures and a file. The checkout has no body and is a `PUT`: no form
   can send one, and a script of another site has to ask first. What a form on another page can send is refused
@@ -66,8 +67,8 @@ sequenceDiagram
   computer. The buyer has the number in the e-mail. What a browser itself keeps of the field for the e-mail address, to fill it
   in the next time, is the choice of its owner. **What that does not stop:** for one day the empty bag names the number, so
   whoever is offered the address there too sees the order: its pieces, costs and town, but no name, street or phone number.
-- **The count is kept in the memory of the API,** for the newest 10,000 numbers, each as its fingerprint. It is one program,
-  so that is enough, and a new start forgets it.
+- **The count is kept in the memory of the API,** for the newest 10,000 numbers of each shop, each as its fingerprint. Tries
+  in one shop stop nobody in another. It is one program, so that is enough, and a new start forgets it.
 - **What the count does not stop.** Whoever knows a number has 14,400 tries in 30 days to find its address. Whoever knows an
   address can try one number after the other without any limit: there are 23^8 of them, 78 billion. In 30 days that finds one
   certain order with a chance of 0.33% at 100 questions a second, and of 3.3% at 1,000. And 10,000 other numbers make the API

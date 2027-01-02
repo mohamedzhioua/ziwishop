@@ -109,7 +109,7 @@ ours, because most mail programs load no typeface.
 3. Small text, large pictures from edge to edge, hairline gaps. No cards, no shadows, no rounded boxes.
 4. Under each photo: the name where the line starts, the price where it ends (left and right in French and English, turned around in Arabic).
 5. Nothing covers the page when someone arrives: no country question, no newsletter window. The country is asked on a page of
-   its own at `/`, never over another page.
+   its own, at the address of the shop alone, never over another page.
 6. Quiet motion. Every action works with the keyboard. Motion stops for people who ask for less motion.
 7. Design for the phone first.
 
@@ -135,7 +135,7 @@ ours, because most mail programs load no typeface.
 The values live in one place in the code: `apps/storefront/src/app/globals.css`. The logo is a drawing, the same in every
 language: [its page](logo/README.md).
 
-Libre Caslon and Instrument Sans have no Arabic letters, so Arabic pages and the Arabic words of `/` carry two more
+Libre Caslon and Instrument Sans have no Arabic letters, so Arabic pages and the Arabic words of `/ziwi` carry two more
 typefaces, and no other page loads them. The two stand in front: behind each typeface Next.js puts a stand-in from the
 reader's device that has Arabic letters too, and would win (seen on 2026-12-25).
 

@@ -16,7 +16,7 @@ import { startShop } from './shop.mjs'
 const word = randomBytes(4).toString('hex')
 const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
 const { Checkout, FollowOrder, Ordered } = texts('en')
-const FOLLOW = '**/api/shop/orders/follow'
+const FOLLOW = '**/api/shop/ziwi/orders/follow'
 /** Well formed, and no order has it: a number has no 0. */
 const NO_NUMBER = '0000-0000'
 /** After an answer a click still counts as the second one of a double tap for half a second. */
@@ -49,7 +49,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
   const buy = (more) => buyWithoutPage(browser, shop, { word, pieces: { M: 1 }, ...more })
   const open = async (place = 'tn/en', context = somebody) => {
     const page = await context.newPage()
-    await page.goto(`${shop.origin}/${place}/order`)
+    await page.goto(`${shop.origin}/ziwi/${place}/order`)
     return page
   }
   const button = (page, words = FollowOrder) => page.getByRole('main').getByRole('button', { name: words.show })
@@ -71,8 +71,8 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
 
   /** Staff do this to the order with this number. */
   async function staff(act, number, more = {}) {
-    const found = await (await fetch(`${api.origin}/api/admin/orders?number=${number}`)).json()
-    const answer = await fetch(`${api.origin}/api/admin/orders/${act}`, {
+    const found = await (await fetch(`${api.origin}/api/admin/ziwi/orders?number=${number}`)).json()
+    const answer = await fetch(`${api.origin}/api/admin/ziwi/orders/${act}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ orders: [found.orders[0].id], ...more }),
@@ -289,7 +289,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
     const page = await somebody.newPage()
     const order = []
     let answerBag
-    await page.route('**/api/shop/bag?*', async (route) => {
+    await page.route('**/api/shop/ziwi/bag?*', async (route) => {
       await new Promise((go) => (answerBag = go))
       order.push('bag')
       await route.continue()
@@ -298,7 +298,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
       order.push('follow')
       await route.continue()
     })
-    await page.goto(`${shop.origin}/tn/en/order`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/order`)
     await type(page, number)
     await button(page).evaluate((button) => [1, 2].forEach(() => button.click()))
     await says(page, FollowOrder.asking)
@@ -372,7 +372,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
     const { number } = await buy()
     const page = await somebody.newPage()
     await page.clock.install()
-    await page.goto(`${shop.origin}/tn/en/order`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/order`)
     await type(page, number, 'nobody')
     await page.clock.runFor('20:00')
     await fieldOf(page, Checkout, 'email').fill(BUYER.email)
@@ -399,22 +399,24 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
 
   test('from the page after a purchase a link leads there, and it holds nothing but the address of the page', async () => {
     const { variants } = (
-      await (await fetch(`${api.origin}/api/shop/products/merino-crew-neck-${word}-navy?country=tn&language=en`)).json()
+      await (
+        await fetch(`${api.origin}/api/shop/ziwi/products/merino-crew-neck-${word}-navy?country=tn&language=en`)
+      ).json()
     ).colour
-    await somebody.request.post(`${shop.origin}/api/shop/bag/lines?country=tn&language=en`, {
+    await somebody.request.post(`${shop.origin}/api/shop/ziwi/bag/lines?country=tn&language=en`, {
       data: { code: variants.find(({ size }) => size === 'M').code, pieces: 1 },
     })
     const page = await somebody.newPage()
-    await page.goto(`${shop.origin}/tn/en/checkout`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/checkout`)
     await typeIn(page, Checkout)
     await page.getByRole('main').getByRole('button', { name: Checkout.order }).click()
     const number = await numberOn(page, Ordered)
     const [name] = /(?<=<link>).*(?=<\/link>)/.exec(Ordered.follow)
     const link = page.getByRole('main').getByRole('link', { name, exact: true })
-    assert.equal(await link.getAttribute('href'), '/tn/en/order')
+    assert.equal(await link.getAttribute('href'), '/ziwi/tn/en/order')
     await link.click()
     await button(page).waitFor()
-    assert.equal(page.url(), `${shop.origin}/tn/en/order`)
+    assert.equal(page.url(), `${shop.origin}/ziwi/tn/en/order`)
     await type(page, number)
     await button(page).click()
     await isShown(page, number)
@@ -438,16 +440,16 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
   })
 
   test('nobody keeps the page, no search engine lists it, and without a script it says what does not work', async () => {
-    const response = await fetch(`${shop.origin}/tn/en/order`)
+    const response = await fetch(`${shop.origin}/ziwi/tn/en/order`)
     assert.match(response.headers.get('cache-control'), /\bno-store\b/)
     assert.match(await response.text(), /<meta name="robots" content="noindex"\/>/)
-    assert.ok(!(await (await fetch(`${shop.origin}/tn/en/sitemap.xml`)).text()).includes('/order'))
+    assert.ok(!(await (await fetch(`${shop.origin}/ziwi/tn/en/sitemap.xml`)).text()).includes('/order'))
 
     const plain = await browser.newContext({ javaScriptEnabled: false })
     const page = await plain.newPage()
     for (const language of ['ar', 'fr', 'en']) {
       const { FollowOrder } = texts(language)
-      await page.goto(`${shop.origin}/tn/${language}/order`)
+      await page.goto(`${shop.origin}/ziwi/tn/${language}/order`)
       assert.equal(await page.locator('main noscript p').innerText(), FollowOrder.noScript)
       assert.equal(await page.getByText(FollowOrder.loading).isVisible(), false)
       assert.equal(await page.getByRole('main').locator('input, button').count(), 0)

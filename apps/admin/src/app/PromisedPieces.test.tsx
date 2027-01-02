@@ -59,13 +59,13 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
     const answers: Record<string, object> = {
-      '/api/admin/sizes': { sizes },
-      '/api/admin/facts': { fibres: [], countries: [] },
-      '/api/admin/size-guides': { sizeGuides: [], mainLanguage: 'en' },
-      '/api/admin/categories': { categories: [], mainLanguage: 'en' },
-      '/api/admin/collections': { collections: [], mainLanguage: 'en' },
-      '/api/admin/products/id-kaftan': { ...kaftan, stock },
-      '/api/admin/low-stock': {
+      '/api/admin/ziwi/sizes': { sizes },
+      '/api/admin/ziwi/facts': { fibres: [], countries: [] },
+      '/api/admin/ziwi/size-guides': { sizeGuides: [], mainLanguage: 'en' },
+      '/api/admin/ziwi/categories': { categories: [], mainLanguage: 'en' },
+      '/api/admin/ziwi/collections': { collections: [], mainLanguage: 'en' },
+      '/api/admin/ziwi/products/id-kaftan': { ...kaftan, stock },
+      '/api/admin/ziwi/low-stock': {
         page: 1,
         size: 24,
         total: 2,
@@ -80,7 +80,9 @@ beforeEach(() => {
         mainLanguage: 'en',
       } satisfies LowStockList,
     }
-    return pathname === '/api/admin/stock/changes' ? sendChange(await request.json()) : Response.json(answers[pathname])
+    return pathname === '/api/admin/ziwi/stock/changes'
+      ? sendChange(await request.json())
+      : Response.json(answers[pathname])
   })
 })
 afterEach(() => {
@@ -97,7 +99,7 @@ describe.each(Object.keys(languages) as Language[])('promised pieces in %s', (la
 
   function open(address: string) {
     rememberLanguage(language)
-    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))} />)
   }
   const openStock = async () => {
     open('/products/id-kaftan')

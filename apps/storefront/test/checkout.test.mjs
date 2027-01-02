@@ -16,9 +16,9 @@ import { startShop } from './shop.mjs'
 const word = randomBytes(4).toString('hex')
 const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
 const { Bag, Checkout, Header, Ordered, Unavailable } = texts('en')
-const ORDERS = '**/api/shop/orders?*'
-const OPENINGS = '**/api/shop/bag/checkout?*'
-const LAST = '**/api/shop/orders/last?*'
+const ORDERS = '**/api/shop/ziwi/orders?*'
+const OPENINGS = '**/api/shop/ziwi/bag/checkout?*'
+const LAST = '**/api/shop/ziwi/orders/last?*'
 /** After an answer a click still counts as the second one of a double tap for half a second. */
 const afterThat = () => sleep(700)
 
@@ -55,26 +55,28 @@ describe('the checkout, when something is in the way', { skip: api === null && '
 
   const open = async (address = '/checkout', language = 'en') => {
     const page = await buyer.newPage()
-    await page.goto(`${shop.origin}/tn/${language}${address}`)
+    await page.goto(`${shop.origin}/ziwi/tn/${language}${address}`)
     return page
   }
   const idOf = (size) => `(SELECT id FROM variant WHERE upper(code) = '${`MERINO-NAVY-${size}-${word}`.toUpperCase()}')`
   const setStock = (size, pieces) => api.run(`UPDATE stock SET pieces = ${pieces} WHERE variant_id = ${idOf(size)}`)
   const codeOf = async (size) => {
-    const response = await fetch(`${api.origin}/api/shop/products/merino-crew-neck-${word}-navy?country=tn&language=en`)
+    const response = await fetch(
+      `${api.origin}/api/shop/ziwi/products/merino-crew-neck-${word}-navy?country=tn&language=en`,
+    )
     return (await response.json()).colour.variants.find((one) => one.size === size).code
   }
   /** So many pieces go into the bag of this buyer, without a page. */
   const fill = async (pieces) => {
     for (const [size, count] of Object.entries(pieces)) {
-      const answer = await buyer.request.post(`${shop.origin}/api/shop/bag/lines?country=tn&language=en`, {
+      const answer = await buyer.request.post(`${shop.origin}/api/shop/ziwi/bag/lines?country=tn&language=en`, {
         data: { code: await codeOf(size), pieces: count },
       })
       assert.equal(answer.status(), 200, await answer.text())
     }
   }
   const takeOut = async (size) =>
-    buyer.request.put(`${shop.origin}/api/shop/bag/lines?country=tn&language=en`, {
+    buyer.request.put(`${shop.origin}/api/shop/ziwi/bag/lines?country=tn&language=en`, {
       data: { code: await codeOf(size), pieces: 0 },
     })
   /** As if so many minutes had gone by since the checkout was opened, and the job had freed what ran out. */
@@ -182,7 +184,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const page = await ready()
     await loseTheAnswer(page)
     await page.route(LAST, (route) => route.abort())
-    await page.goto(`${shop.origin}/tn/en/bag`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/bag`)
     await says(page, Bag.lastOrderUnknown)
     await page.unroute(LAST)
     await page.getByRole('main').getByRole('button', { name: Unavailable.tryAgain }).press('Enter')
@@ -198,7 +200,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const page = await ready()
     await loseTheAnswer(page)
     await fill({ L: 1 })
-    await page.goto(`${shop.origin}/tn/en/bag`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/bag`)
     const inDoubt = page.getByRole('main').getByText(Bag.lastOrderInDoubt.split(' {number}')[0])
     await inDoubt.waitFor()
     const [number] = (await inDoubt.innerText()).match(/[0-9A-Z]{4}-[0-9A-Z]{4}/)
@@ -215,7 +217,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await afterThat()
     await order(page).click()
     await says(page, Checkout.changed)
-    await page.goto(`${shop.origin}/tn/en/bag`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/bag`)
     await inDoubt.waitFor()
 
     // The next order has its answer, so nothing is in doubt any more.
@@ -225,7 +227,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await fill({ L: 1 })
     const asked = []
     page.on('request', (request) => request.url().includes('/orders/last') && asked.push(request.url()))
-    await page.goto(`${shop.origin}/tn/en/bag`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/bag`)
     await page.getByRole('main').getByRole('link', { name: Bag.toCheckout }).waitFor()
     await sleep(500)
     assert.deepEqual(asked, [])
@@ -247,7 +249,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
       [() => page.route(ORDERS, (route) => route.fulfill(noDelivery), { times: 1 }), Bag['no-delivery']],
       [() => minutesGoBy(20).then(() => setStock('M', 0)), Checkout['sold-out']],
     ]) {
-      await page.goto(`${shop.origin}/tn/en/checkout`)
+      await page.goto(`${shop.origin}/ziwi/tn/en/checkout`)
       await order(page).waitFor()
       await typeIn(page, Checkout)
       await page.route(ORDERS, (route) => route.abort(), { times: 1 })
@@ -257,7 +259,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
       await afterThat()
       await order(page).click()
       await says(page, sentence)
-      await page.goto(`${shop.origin}/tn/en/bag`)
+      await page.goto(`${shop.origin}/ziwi/tn/en/bag`)
       await page.getByRole('main').getByText(Bag.costs, { exact: true }).waitFor()
       await sleep(500)
       assert.deepEqual(asked, [], sentence)
@@ -445,7 +447,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const page = await buyer.newPage()
     // A phone whose clock is an hour late.
     await page.clock.install({ time: Date.now() - 60 * 60_000 })
-    await page.goto(`${shop.origin}/tn/en/checkout`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/checkout`)
     await typeIn(page, Checkout)
     // Of the two minutes for the others 54 seconds are over a whole one: time enough for a slow computer.
     await minutesGoBy(15.1)
@@ -571,8 +573,8 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const clock = (minutes) =>
       page.locator('html').evaluate(({ ownerDocument }, minutes) => {
         const { sessionStorage } = ownerDocument.defaultView
-        const { typed, at } = JSON.parse(sessionStorage.getItem('checkout-tn'))
-        sessionStorage.setItem('checkout-tn', JSON.stringify({ typed, at: at - minutes * 60_000 }))
+        const { typed, at } = JSON.parse(sessionStorage.getItem('checkout-ziwi-tn'))
+        sessionStorage.setItem('checkout-ziwi-tn', JSON.stringify({ typed, at: at - minutes * 60_000 }))
       }, minutes)
     await clock(29)
     await page.reload()
@@ -597,7 +599,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const empty = Object.fromEntries(Object.keys(BUYER).map((name) => [name, '']))
     const page = await buyer.newPage()
     await page.clock.install()
-    await page.goto(`${shop.origin}/tn/en/checkout`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/checkout`)
     await typeIn(page, Checkout)
     await page.clock.runFor('20:00')
     await fieldOf(page, Checkout, 'town').press('End')
@@ -622,7 +624,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
 
     await typeIn(page, Checkout)
     await page.getByRole('banner').getByRole('link', { name: 'ZIWI' }).click()
-    await page.waitForURL(/\/tn\/en$/)
+    await page.waitForURL(/\/ziwi\/tn\/en$/)
     assert.notDeepEqual(await keptIn(page), {})
     await page.clock.runFor('31:00')
     assert.deepEqual(await keptIn(page), {})
@@ -668,7 +670,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await fill({ M: 1 })
     const stuck = await open('/bag')
     await stuck.locator('html').evaluate(({ ownerDocument }) => {
-      void ownerDocument.defaultView.navigator.locks.request('bag', () => new Promise(() => {}))
+      void ownerDocument.defaultView.navigator.locks.request('bag-ziwi', () => new Promise(() => {}))
     })
     const page = await ready()
     await order(page).click()
@@ -685,7 +687,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     await fill({ M: 1 })
     const page = await buyer.newPage()
     await page.route(OPENINGS, (route) => route.abort())
-    await page.goto(`${shop.origin}/tn/en/checkout`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/checkout`)
     await says(page, Checkout.notOpen)
     await page.unroute(OPENINGS)
     let answer
@@ -705,7 +707,7 @@ describe('the checkout, when something is in the way', { skip: api === null && '
     const page = await plain.newPage()
     for (const language of ['ar', 'fr', 'en']) {
       const { Checkout } = texts(language)
-      await page.goto(`${shop.origin}/tn/${language}/checkout`)
+      await page.goto(`${shop.origin}/ziwi/tn/${language}/checkout`)
       assert.equal(await page.locator('main noscript p').innerText(), Checkout.noScript)
       assert.equal(await page.getByText(Checkout.loading).isVisible(), false)
       assert.equal(await page.getByRole('main').getByRole('button').count(), 0)

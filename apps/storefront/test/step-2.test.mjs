@@ -88,7 +88,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
 
   /** The page of the product that the first test made, as staff open it from the list. */
   const openKaftan = async (page) => {
-    await page.goto(`${admin.origin}/products`)
+    await page.goto(`${admin.origin}/ziwi/products`)
     await page.getByRole('table', { name: 'Products' }).getByRole('link', { name: words.en.name, exact: true }).click()
   }
 
@@ -103,7 +103,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const ofProduct = () =>
       page.getByRole('table', { name: 'Products' }).getByRole('row').filter({ hasText: words.en.name })
 
-    await page.goto(admin.origin)
+    await page.goto(`${admin.origin}/ziwi`)
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Products' }).click()
     await main.getByRole('link', { name: 'Add a product' }).click()
     await write(page.getByRole('group', { name: 'Name' }), ({ name }) => name)
@@ -233,7 +233,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await ofProduct().getByText('In the shop').waitFor()
 
     // The home pages can be those of another test. For a buyer their minute would be over.
-    for (const home of ['/tn/ar', '/fr/fr', '/gb/en']) await shop.renew(home)
+    for (const home of ['/ziwi/tn/ar', '/ziwi/fr/fr', '/ziwi/gb/en']) await shop.renew(home)
     const person = await browser.newContext()
     person.setDefaultTimeout(60_000)
     const visitor = await person.newPage()
@@ -405,18 +405,18 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
   test('a product that staff hide is "not found": at once where nobody has opened it, else once the minute is over', async () => {
     const name = `Kaftan قفطان ${word}`
     await api.fill('second', word)
-    const opened = `/gb/en/products/kaftan-قفطان-${word}-white`
+    const opened = `/ziwi/gb/en/products/kaftan-قفطان-${word}-white`
     const statusOfOpened = async () => (await fetch(shop.origin + opened)).status
     assert.equal(await statusOfOpened(), 200)
     const page = await staff.newPage()
-    await page.goto(`${admin.origin}/products`)
+    await page.goto(`${admin.origin}/ziwi/products`)
     await page.getByRole('table', { name: 'Products' }).getByRole('link', { name, exact: true }).click()
     await page.getByRole('button', { name: 'Hide' }).click()
     await page.getByText('Hidden. It can take a few minutes until it is gone from the shop.').waitFor()
 
     const visitor = await buyer.newPage()
     const { NotFound } = texts('ar')
-    const gone = await visitor.goto(`${shop.origin}/fr/ar/products/kaftan-قفطان-${word}-white`)
+    const gone = await visitor.goto(`${shop.origin}/ziwi/fr/ar/products/kaftan-قفطان-${word}-white`)
     assert.equal(gone.status(), 404)
     assert.deepEqual(await read(visitor, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
 
@@ -430,7 +430,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false })
     phone.setDefaultTimeout(60_000)
     const visitor = await phone.newPage()
-    await visitor.goto(`${shop.origin}/fr/en/products/kaftan-${word}-navy`)
+    await visitor.goto(`${shop.origin}/ziwi/fr/en/products/kaftan-${word}-navy`)
     const table = visitor.getByRole('table', { name: words.en.guide })
     assert.equal(await table.isVisible(), false)
     await visitor.locator('summary').filter({ hasText: 'Size guide' }).click()
@@ -455,7 +455,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     }
     // Each size begins with the level 2. The product that is hidden has no pieces at all, and is not there.
     const soldOut = ['S', `KFT-NAVY-S-${word.toUpperCase()}`, '0', '2']
-    await page.goto(`${admin.origin}/products`)
+    await page.goto(`${admin.origin}/ziwi/products`)
     await main.getByRole('link', { name: 'Low stock' }).click()
     assert.deepEqual(await listed(1), [soldOut])
 
@@ -472,7 +472,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
 
   test('a sold-out size cannot be chosen, and any other one shows its price', async () => {
     const visitor = await buyer.newPage()
-    const navy = `${shop.origin}/gb/en/products/kaftan-${word}-navy`
+    const navy = `${shop.origin}/ziwi/gb/en/products/kaftan-${word}-navy`
     await visitor.goto(navy)
     // A finger meets the letter, which stands over the radio button.
     const letter = (page, name) => page.getByRole('radiogroup').getByText(name, { exact: true })
@@ -516,8 +516,8 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
 
   test('staff who press "back" are asked before typed work is lost, and Escape keeps it as if nothing had happened', async () => {
     const page = await staff.newPage()
-    const address = `${admin.origin}/products/new`
-    await page.goto(`${admin.origin}/products`)
+    const address = `${admin.origin}/ziwi/products/new`
+    await page.goto(`${admin.origin}/ziwi/products`)
     await page.getByRole('link', { name: 'Add a product' }).click()
     const name = page.getByRole('textbox', { name: 'English' }).first()
     await name.fill('Half')
@@ -541,13 +541,13 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await page.goBack()
     await question.getByRole('button', { name: 'Leave without saving' }).click()
     await page.getByRole('heading', { level: 1, name: 'Products' }).waitFor()
-    assert.equal(page.url(), `${admin.origin}/products`)
+    assert.equal(page.url(), `${admin.origin}/ziwi/products`)
   })
 
   test('the menu closes when a buyer is done with it, and leads on with the keyboard and without a script', async () => {
-    await shop.renew('/gb/en')
+    await shop.renew('/ziwi/gb/en')
     const page = await buyer.newPage()
-    await page.goto(`${shop.origin}/gb/en`)
+    await page.goto(`${shop.origin}/ziwi/gb/en`)
     const menu = page.getByRole('navigation', { name: 'Main menu' })
     const women = menu.locator('summary', { hasText: `Women ${word}` })
     const dresses = menu.getByRole('link', { name: 'Dresses' })
@@ -576,7 +576,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const plain = await browser.newContext({ javaScriptEnabled: false })
     plain.setDefaultTimeout(60_000)
     const without = await plain.newPage()
-    await without.goto(`${shop.origin}/gb/en`)
+    await without.goto(`${shop.origin}/ziwi/gb/en`)
     const plainMenu = without.getByRole('navigation', { name: 'Main menu' })
     await plainMenu.locator('summary', { hasText: `Women ${word}` }).click()
     await plainMenu.getByRole('link', { name: 'Dresses' }).click()
@@ -588,7 +588,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const menu = page.getByRole('navigation', { name: 'Main' })
     const main = page.getByRole('main')
     const addresses = []
-    await page.goto(admin.origin)
+    await page.goto(`${admin.origin}/ziwi`)
     await menu.getByRole('link', { name: 'Content' }).click()
     await main.getByRole('link', { name: 'Collections' }).click()
     for (const name of [`Summer ${word}`, `Gifts ${word}`]) {
@@ -613,16 +613,16 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
 
     const visitor = await buyer.newPage()
     for (const address of addresses) {
-      await visitor.goto(`${shop.origin}/tn/ar${address}`)
+      await visitor.goto(`${shop.origin}/ziwi/tn/ar${address}`)
       await visitor.getByRole('main').getByRole('link', { name: words.ar.name }).click()
-      await visitor.waitForURL(`${shop.origin}/tn/ar/products/kaftan-${word}-navy`)
+      await visitor.waitForURL(`${shop.origin}/ziwi/tn/ar/products/kaftan-${word}-navy`)
     }
   })
 
   test('staff write the bar on top for one country, and its longest text stands on two lines of a phone', async () => {
     const text = 'Promotions jusqu’au 31 janvier à minuit. Échanges toujours gratuits en France métropolitaine. Merci.'
     const page = await staff.newPage()
-    await page.goto(`${admin.origin}/content`)
+    await page.goto(`${admin.origin}/ziwi/content`)
     await page.getByRole('link', { name: 'Announcement bar' }).click()
     const field = page.getByRole('group', { name: 'France' }).getByRole('textbox', { name: 'Français' })
     await field.fill(text)
@@ -632,10 +632,10 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await page.reload()
     assert.equal(await field.inputValue(), text)
 
-    for (const home of ['/fr/fr', '/tn/fr']) await shop.renew(home)
+    for (const home of ['/ziwi/fr/fr', '/ziwi/tn/fr']) await shop.renew(home)
     const visitor = await buyer.newPage()
     await visitor.setViewportSize({ width: 390, height: 844 })
-    await visitor.goto(`${shop.origin}/fr/fr`)
+    await visitor.goto(`${shop.origin}/ziwi/fr/fr`)
     const lines = await visitor.getByText(text).evaluate(async (bar) => {
       await bar.ownerDocument.fonts.ready
       const words = bar.ownerDocument.createRange()
@@ -643,7 +643,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
       return new Set([...words.getClientRects()].map(({ top }) => top)).size
     })
     assert.equal(lines, 2)
-    await visitor.goto(`${shop.origin}/tn/fr`)
+    await visitor.goto(`${shop.origin}/ziwi/tn/fr`)
     await visitor.getByRole('banner').waitFor()
     assert.equal(await visitor.getByText(text).count(), 0)
   })
@@ -652,7 +652,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     const page = await buyer.newPage()
     for (const language of ['ar', 'fr', 'en']) {
       const { NotFound } = texts(language)
-      await page.goto(`${shop.origin}/fr/${language}/products/none-${word}`)
+      await page.goto(`${shop.origin}/ziwi/fr/${language}/products/none-${word}`)
 
       assert.deepEqual(await read(page, NotFound.heading), [NotFound.heading, NotFound.text, NotFound.home])
       assert.equal(await page.title(), `${NotFound.title} | ZIWI`)
@@ -670,7 +670,7 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     ]) {
       const { Unavailable } = texts(language)
       const page = await buyer.newPage()
-      await page.goto(`${shop.origin}/fr/${language}/products/merino-crew-neck-${word}-navy`)
+      await page.goto(`${shop.origin}/ziwi/fr/${language}/products/merino-crew-neck-${word}-navy`)
 
       const words = [Unavailable.heading, Unavailable.text, Unavailable.tryAgain]
       assert.deepEqual(await read(page, Unavailable.heading), words)
@@ -704,26 +704,26 @@ describe('step 2 in a real browser', { skip: api === null && 'no database answer
     await page.goto(shop.origin)
     assert.deepEqual(await person.cookies(), [])
     await page.getByRole('link', { name: 'Tunisie · Français' }).click()
-    await page.waitForURL(`${shop.origin}/tn/fr`)
+    await page.waitForURL(`${shop.origin}/ziwi/tn/fr`)
     const { name, domain, path, sameSite, httpOnly, expires } = await keeps('fr-TN')
-    assert.deepEqual([name, domain, path, sameSite, httpOnly], ['country', 'localhost', '/', 'Lax', true])
+    assert.deepEqual([name, domain, path, sameSite, httpOnly], ['country', 'localhost', '/ziwi', 'Lax', true])
     const days = (expires - Date.now() / 1000) / 86_400
     assert.ok(days > 364 && days <= 365, `it is kept for ${days} days`)
 
     // Somebody sends them a link into another country. Then they type the bare address.
-    await page.goto(`${shop.origin}/gb/en/${product}`)
+    await page.goto(`${shop.origin}/ziwi/gb/en/${product}`)
     await page.getByRole('heading', { level: 1, name: `Merino crew-neck ${word}` }).waitFor()
     await page.goto(shop.origin)
-    assert.equal(page.url(), `${shop.origin}/tn/fr`)
+    assert.equal(page.url(), `${shop.origin}/ziwi/tn/fr`)
 
     // The footer leads from a product to the same one in another country.
-    await page.goto(`${shop.origin}/gb/en/${product}`)
+    await page.goto(`${shop.origin}/ziwi/gb/en/${product}`)
     await page.getByRole('contentinfo').getByRole('link', { name: 'France · Français' }).click()
-    await page.waitForURL(`${shop.origin}/fr/fr/${product}`)
+    await page.waitForURL(`${shop.origin}/ziwi/fr/fr/${product}`)
     await page.getByRole('heading', { level: 1, name: `Pull col rond en mérinos ${word}` }).waitFor()
     await keeps('fr-FR')
     await page.goto(shop.origin)
-    assert.equal(page.url(), `${shop.origin}/fr/fr`)
+    assert.equal(page.url(), `${shop.origin}/ziwi/fr/fr`)
   })
 })
 

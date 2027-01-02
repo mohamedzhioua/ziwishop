@@ -1,7 +1,8 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, Put } from '@nestjs/common'
+import { Body, Get, NotFoundException, Param, Post, Put } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { code, version } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { Collection, CollectionList } from './answers.js'
 import { CollectionsService } from './collections.service.js'
 import { areInEachLanguage, nameText } from './names.js'
@@ -11,7 +12,7 @@ const newCollection = z.object({ texts: z.array(nameText).refine(areInEachLangua
 const savedCollection = newCollection.extend({ version })
 const order = z.object({ collections: z.array(oneCollection.extend({ version })) })
 
-@Controller('admin/collections')
+@AdminRoutes('collections')
 export class AdminCollectionsController {
   constructor(private readonly collections: CollectionsService) {}
 

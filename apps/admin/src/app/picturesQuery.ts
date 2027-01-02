@@ -1,13 +1,14 @@
 import { mutationOptions, type QueryClient } from '@tanstack/react-query'
 import { adminPicturesAdd, adminPicturesTakeAway, type ColourPicture, type ProblemDetails } from '@ziwishop/api-client'
 import { answerWithin, api, FILE_WITHIN_MS, MOST_FILE_BYTES } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { isBeingSaved, wrongFields } from '../lib/wrongFields'
 import { languages, type Language } from './languages'
 import { oneByOne, productQuery } from './productQuery'
 
 /** The address of the smallest file of a picture. */
 export const smallPicture = (id: string) =>
-  api.buildUrl({ url: '/api/admin/pictures/{id}/{width}.webp', path: { id, width: 400 } })
+  api.buildUrl({ url: '/api/admin/{shop}/pictures/{id}/{width}.webp', path: { shop: shopHere(), id, width: 400 } })
 
 /** Why a file did not become a picture. `lost`: no answer came, so nobody knows whether it did. */
 export type NotAddedReason = 'not-a-picture' | 'too-small' | 'too-large' | 'too-big' | 'busy' | 'beingSaved' | 'lost'
@@ -68,7 +69,7 @@ export const pictureSend = (productId: string, colourId: string) =>
       if (file.size > MOST_FILE_BYTES) throw new NotAdded('too-big')
       const { data, error, response } = await adminPicturesAdd({
         client: api,
-        path: { id: colourId },
+        path: { shop: shopHere(), id: colourId },
         body: file,
         // The API reads the bytes. A file of a kind that it does not take has to say so all the same.
         headers: { 'Content-Type': file.type || 'application/octet-stream' },
@@ -108,7 +109,11 @@ export function sendNoMore(client: QueryClient, productId: string) {
 export const pictureTakeAway = (productId: string) =>
   mutationOptions({
     mutationFn: async (id: string) => {
-      const { error, response } = await adminPicturesTakeAway({ client: api, path: { id }, signal: answerWithin() })
+      const { error, response } = await adminPicturesTakeAway({
+        client: api,
+        path: { shop: shopHere(), id },
+        signal: answerWithin(),
+      })
       if (error && response?.status !== 404) throw new Error('This picture may still be there.', { cause: error })
     },
     onSuccess: (_answer, id, _result, { client }) =>

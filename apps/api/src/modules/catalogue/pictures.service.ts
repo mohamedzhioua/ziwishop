@@ -1,5 +1,6 @@
 import { Injectable, RequestTimeoutException, ServiceUnavailableException } from '@nestjs/common'
 import { Database, type Transaction } from '../../database/database.js'
+import { shopHere } from '../../database/shop-pool.js'
 import { BeingSaved } from '../../problem-details.js'
 import { CatalogueRepository } from './catalogue.repository.js'
 import type { AdminPicture } from './picture-answers.js'
@@ -7,16 +8,18 @@ import { makeSizes, type Width } from './picture-sizes.js'
 import { PictureStore, type PictureFile } from './picture-store.js'
 import { PicturesRepository } from './pictures.repository.js'
 
-/** Behind the one that is being made. Each of them holds a whole file in the memory. */
-const MOST_WAITING = 5
+/** In the line, with the one that is being made. Each of them holds a whole file in the memory. */
+const PLACES = 6
+/** So many of them one shop may have at most, so that the others find a place too. */
+const PLACES_OF_ONE_SHOP = PLACES / 2
 
 /** The pictures of the colours: a row in the database, and files in the store. No row is ever there without its files. */
 @Injectable()
 export class PicturesService {
   /** The end of the line in which the pictures wait. */
   private last: Promise<unknown> = Promise.resolve()
-  /** How many are in the line, with the one that is being made. */
-  private inLineNow = 0
+  /** The shop of each that is in the line, with the one that is being made. */
+  private readonly inLineNow: string[] = []
 
   constructor(
     private readonly database: Database,
@@ -84,12 +87,17 @@ export class PicturesService {
 
   /**
    * One picture is made after the other. Each needs the memory of a whole photograph, and a thread of the few that also
-   * read the files for everybody else. When the line is full, the next one is refused (503).
+   * read the files for everybody else. So all shops stand in one line. When it is full, or has enough of this shop, the next
+   * one is refused (503).
    */
   private async inLine<Result>(work: () => Promise<Result>): Promise<Result> {
-    if (this.inLineNow > MOST_WAITING) throw new ServiceUnavailableException('Too many pictures wait.')
-    this.inLineNow += 1
-    const turn = this.last.then(work).finally(() => (this.inLineNow -= 1))
+    const { address } = shopHere()
+    const own = this.inLineNow.filter((shop) => shop === address).length
+    if (this.inLineNow.length >= PLACES || own >= PLACES_OF_ONE_SHOP) {
+      throw new ServiceUnavailableException('Too many pictures wait.')
+    }
+    this.inLineNow.push(address)
+    const turn = this.last.then(work).finally(() => this.inLineNow.splice(this.inLineNow.indexOf(address), 1))
     this.last = turn.catch(() => undefined)
     return await turn
   }

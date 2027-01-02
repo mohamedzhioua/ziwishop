@@ -1,6 +1,6 @@
-import { useLocale } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { useHere } from '@/i18n/here'
 import { addPiece, type Reason } from '@/lib/bag'
 import { answered, isSecondPress } from '@/lib/second-press'
 
@@ -24,7 +24,7 @@ export interface Said {
  * `chosen` is the code of the size that is chosen there now.
  */
 export function useAdding(chosen?: string) {
-  const locale = useLocale()
+  const here = useHere()
   const now = useRef(chosen)
   useEffect(() => {
     now.current = chosen
@@ -39,7 +39,7 @@ export function useAdding(chosen?: string) {
     // What is said a second time is only heard when it was gone meanwhile.
     if (sending.length === 0) setSaid([])
     setSending((all) => [...all, code])
-    const reason = await addPiece(locale, code)
+    const reason = await addPiece(here, code)
     answered(code)
     setSending((all) => all.filter((one) => one !== code))
     setSaid((all) => [

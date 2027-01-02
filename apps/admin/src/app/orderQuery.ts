@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { adminOrdersOne } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { asking } from './productQuery'
 
 /** One order. Its key begins as those of the list, so an act on one of the two pages reaches the other as well. */
@@ -10,7 +11,7 @@ export const orderQuery = (id: string) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminOrdersOne({
         client: api,
-        path: { id },
+        path: { shop: shopHere(), id },
         signal: answerWithin(signal),
         throwOnError: true,
       })

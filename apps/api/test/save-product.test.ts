@@ -65,11 +65,11 @@ describe('the save of a product', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
 
-  const add = (texts: unknown) => app.inject({ method: 'POST', url: '/api/admin/products', payload: { texts } })
-  const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+  const add = (texts: unknown) => app.inject({ method: 'POST', url: '/api/admin/ziwi/products', payload: { texts } })
+  const read = async (id: string) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
   /** Without colours, because most of these products have none. */
   const save = (id: string, sent: object) =>
-    app.inject({ method: 'PUT', url: `/api/admin/products/${id}`, payload: { colours: [], ...sent } })
+    app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${id}`, payload: { colours: [], ...sent } })
   const coat = async () => (await add(texts({ en: { name: 'Coat', description: 'Warm.' } }))).json<Product>()
 
   beforeAll(async () => {
@@ -98,8 +98,8 @@ describe('the save of a product', { tags: ['database'] }, () => {
     })
     expect(await read(kept.id)).toEqual(kept)
     const listed = { id: kept.id, state: 'not-shown', texts: kept.texts, colours: [] }
-    expect((await app.inject('/api/admin/products')).json()).toMatchObject({ total: 1, products: [listed] })
-    expect((await app.inject('/api/shop/products?country=fr&language=en')).json()).toMatchObject({
+    expect((await app.inject('/api/admin/ziwi/products')).json()).toMatchObject({ total: 1, products: [listed] })
+    expect((await app.inject('/api/shop/ziwi/products?country=fr&language=en')).json()).toMatchObject({
       total: 0,
       products: [],
     })
@@ -219,7 +219,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
     const renamed = [{ ...colours[0], texts: colour({ en: 'Dark blue' }).texts }]
     await save(id, { version, texts: texts({ en: { name: 'Shawl' } }), colours: renamed })
 
-    const shop = await app.inject('/api/shop/products/scarf-navy?country=fr&language=en')
+    const shop = await app.inject('/api/shop/ziwi/products/scarf-navy?country=fr&language=en')
     expect(shop.json()).toMatchObject({ name: 'Shawl', colour: { address: 'scarf-navy', name: 'Dark blue' } })
   })
 
@@ -296,8 +296,8 @@ describe('the save of a product', { tags: ['database'] }, () => {
 
   it('says that no product has this id, and names an id that is none', async () => {
     const payload = { version: 1, texts: texts({ en: { name: 'Coat' } }), colours: [] }
-    const unknown = `/api/admin/products/${randomUUID()}`
-    const none = '/api/admin/products/coat'
+    const unknown = `/api/admin/ziwi/products/${randomUUID()}`
+    const none = '/api/admin/ziwi/products/coat'
 
     for (const answer of [await app.inject(unknown), await app.inject({ method: 'PUT', url: unknown, payload })]) {
       expect(answer.statusCode).toBe(404)
@@ -363,8 +363,10 @@ describe('the save of a product', { tags: ['database'] }, () => {
     it('lists a new one in the admin, without an address and without a size, and not in the shop', async () => {
       const { id, colours } = await inThreeColours()
       const listed = colours.map(({ texts }) => ({ address: null, missing, texts, variants: [] }))
-      const admin = (await app.inject('/api/admin/products')).json<{ products: { id: string; colours: unknown }[] }>()
-      const shop = (await app.inject('/api/shop/products?country=fr&language=en')).json<{
+      const admin = (await app.inject('/api/admin/ziwi/products')).json<{
+        products: { id: string; colours: unknown }[]
+      }>()
+      const shop = (await app.inject('/api/shop/ziwi/products?country=fr&language=en')).json<{
         products: { name: string }[]
       }>()
 
@@ -497,7 +499,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
     beforeAll(async () => {
       // The sizes come with the first product that is filled in.
       await fillIn(app, plainProduct('Cap'))
-      const { sizes } = (await app.inject('/api/admin/sizes')).json<{ sizes: { id: string; name: string }[] }>()
+      const { sizes } = (await app.inject('/api/admin/ziwi/sizes')).json<{ sizes: { id: string; name: string }[] }>()
       size = Object.fromEntries(sizes.map(({ id, name }) => [name, id])) as typeof size
     })
 
@@ -771,7 +773,7 @@ describe('the save of a product', { tags: ['database'] }, () => {
       expect(answer.statusCode).toBe(200)
 
       const shop = async () =>
-        (await app.inject('/api/shop/products/cap-navy?country=fr&language=en')).json<{ otherColours: object[] }>()
+        (await app.inject('/api/shop/ziwi/products/cap-navy?country=fr&language=en')).json<{ otherColours: object[] }>()
       expect((await shop()).otherColours).toEqual([])
       await addPicture(app, answer.json<Product>().colours[1]!.id)
       expect(await shop()).toMatchObject({

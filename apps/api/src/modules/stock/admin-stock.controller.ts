@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
+import { Body, Get, HttpCode, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { code, MOST_COLOURS, MOST_VARIANTS, page } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { StockHistory, StockLines } from './answers.js'
 import { pieces } from './pieces.js'
 import { StockService } from './stock.service.js'
@@ -28,7 +29,7 @@ const change = z.discriminatedUnion(
 )
 const levels = z.object({ lines: lines(oneVariant.extend({ lowLevel: pieces(0), seen: pieces(0) })) })
 
-@Controller('admin/stock')
+@AdminRoutes('stock')
 export class AdminStockController {
   constructor(private readonly stock: StockService) {}
 

@@ -36,7 +36,7 @@ const answers = vi.fn<(page: string | null) => Partial<LowStockList> | ProblemDe
 beforeEach(() => {
   vi.stubGlobal('fetch', ({ url }: Request) => {
     const { pathname, searchParams } = new URL(url)
-    if (pathname !== '/api/admin/low-stock') return Promise.resolve(Response.json({ products: [], total: 0 }))
+    if (pathname !== '/api/admin/ziwi/low-stock') return Promise.resolve(Response.json({ products: [], total: 0 }))
     const answer = answers(searchParams.get('page'))
     const list = { page: 1, size: 24, total: 0, variants: [], mainLanguage: 'en' } satisfies LowStockList
     return Promise.resolve(
@@ -58,7 +58,7 @@ describe.each(Object.keys(languages) as Language[])('the list of low stock in %s
 
   function open(address = '/products/low-stock') {
     rememberLanguage(language)
-    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))} />)
   }
 
   test('opens from the products, says which sizes are low, and leads from each to where its pieces are typed', async () => {
@@ -82,8 +82,8 @@ describe.each(Object.keys(languages) as Language[])('the list of low stock in %s
       [`${name}Navy`, 'M', 'KFT-M', written(1200), written(1500)],
     ])
     expect(table.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      [name, '/products/id-kaftan#stock'],
-      [name, '/products/id-kaftan#stock'],
+      [name, '/ziwi/products/id-kaftan#stock'],
+      [name, '/ziwi/products/id-kaftan#stock'],
     ])
     expect(status()).toBe(t('List.page', { page: 1, pages: 1 }))
 
@@ -114,7 +114,7 @@ describe.each(Object.keys(languages) as Language[])('the list of low stock in %s
     await screen.findByText('KFT-P2')
     expect(status()).toBe(t('List.page', { page: 2, pages: 3 }))
     expect(screen.getByRole('link', { name: t('List.previous') }).getAttribute('href')).toBe(
-      '/products/low-stock?page=1',
+      '/ziwi/products/low-stock?page=1',
     )
 
     cleanup()

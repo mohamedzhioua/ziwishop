@@ -2,7 +2,6 @@ import type { INestApplicationContext } from '@nestjs/common'
 import sharp from 'sharp'
 import type { Currency } from './currencies.js'
 import { Database } from './database/database.js'
-import { inFirstShop } from './first-shop.js'
 import { CatalogueService, type ColourTexts, type ProductTexts } from './modules/catalogue/catalogue.service.js'
 import { PicturesService } from './modules/catalogue/pictures.service.js'
 import { PricingService } from './modules/pricing/pricing.service.js'
@@ -29,15 +28,11 @@ const plainPicture = (shade = '#8d8578') =>
     .toBuffer()
 
 /**
- * Writes a product through the modules that own its rows, with so many pieces of each variant and a plain picture of each
- * colour, and shows it. The product is kept whole or not at all. A picture has files beside its row, so it comes after that:
+ * Writes a product into the shop of the moment, through the modules that own its rows, with so many pieces of each variant and a
+ * plain picture of each colour, and shows it. The product is kept whole or not at all. A picture has files beside its row, so it comes after that:
  * when one fails, the product stays in the admin, not shown yet. A test that counts pieces begins with none.
  */
 export async function fillIn(app: INestApplicationContext, product: NewProduct, pieces = 0): Promise<void> {
-  await inFirstShop(app.get(Database, { strict: false }), () => fillInHere(app, product, pieces))
-}
-
-async function fillInHere(app: INestApplicationContext, product: NewProduct, pieces: number): Promise<void> {
   const catalogue = app.get(CatalogueService, { strict: false })
   const pictures = app.get(PicturesService, { strict: false })
   const pricing = app.get(PricingService, { strict: false })

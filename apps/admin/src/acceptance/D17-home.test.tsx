@@ -12,6 +12,8 @@ import { api } from '../lib/api'
 import { priceText } from '../lib/price'
 import { buy } from './buy'
 
+const shop = 'ziwi'
+
 // No mail server is set, so the e-mail of each purchase is given up.
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -40,7 +42,7 @@ describe(
     beforeAll(async () => {
       api.setConfig({ baseUrl: running!.origin })
       await running!.fill('first', 'abc')
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       const [variant] = data.products[0]!.colours[0]!.variants
       code = variant!.code
       price = variant!.prices.find(({ currency }) => currency === 'TND')!.amount!
@@ -52,7 +54,7 @@ describe(
     async function open() {
       cleanup()
       rememberLanguage('en')
-      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/'] }))} />)
+      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi'] }))} />)
       await screen.findByRole('region', { name: t('Home.numbers') })
       await numbers().findByText(t('Home.orders'))
     }
@@ -63,7 +65,7 @@ describe(
     const saveRule = async (country: Country, currency: 'TND' | 'EUR' | 'GBP') =>
       adminCountriesSave({
         client: api,
-        path: { country },
+        path: { shop, country },
         body: {
           ...{ version: null, delivery: { amount: 7000, currency }, freeFrom: null, returnDays: 15 },
           returnFee: { amount: 0, currency },
@@ -93,7 +95,7 @@ describe(
       const first = await buy(running!.origin, code, 'Amal Exemple')
       await buy(running!.origin, code, 'Sami Exemple')
       await buy(running!.origin, code, 'Lina Exemple')
-      await adminOrdersConfirm({ client: api, body: { orders: [first.id] }, throwOnError: true })
+      await adminOrdersConfirm({ client: api, path: { shop }, body: { orders: [first.id] }, throwOnError: true })
       await running!.run(
         `UPDATE stock SET low_level = 1000000 WHERE variant_id IN (SELECT id FROM variant ORDER BY id LIMIT 4)`,
       )

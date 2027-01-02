@@ -42,11 +42,11 @@ describe('the pictures in the save of a product', { tags: ['database'] }, () => 
   })
   afterAll(() => app.close())
 
-  const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+  const read = async (id: string) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
   const save = ({ id, version, texts, colours }: Product) =>
     app.inject({
       method: 'PUT',
-      url: `/api/admin/products/${id}`,
+      url: `/api/admin/ziwi/products/${id}`,
       payload: {
         version,
         texts,
@@ -59,21 +59,21 @@ describe('the pictures in the save of a product', { tags: ['database'] }, () => 
       },
     })
   const addPicture = async (colourId: string) => {
-    const url = `/api/admin/colours/${colourId}/pictures`
+    const url = `/api/admin/ziwi/colours/${colourId}/pictures`
     const answer = await app.inject({ method: 'POST', url, headers: { 'content-type': 'image/jpeg' }, payload: jpeg })
     expect(answer.statusCode).toBe(201)
     return answer.json<Picture>().id
   }
-  const takeAway = (id: string) => app.inject({ method: 'DELETE', url: `/api/admin/pictures/${id}` })
+  const takeAway = (id: string) => app.inject({ method: 'DELETE', url: `/api/admin/ziwi/pictures/${id}` })
 
   /** A product with one colour for each of these numbers, and that many pictures in it. */
   async function kaftan(...pictures: number[]) {
     const texts = LANGUAGES.map((language) => ({ language, name: 'Kaftan', description: null }))
-    const added = await app.inject({ method: 'POST', url: '/api/admin/products', payload: { texts } })
+    const added = await app.inject({ method: 'POST', url: '/api/admin/ziwi/products', payload: { texts } })
     const colours = pictures.map((_, at) => ({ texts: names(`Colour ${at}`), variants: [] }))
     const payload = { version: 1, texts, colours }
     const { id } = added.json<Product>()
-    const saved = await app.inject({ method: 'PUT', url: `/api/admin/products/${id}`, payload })
+    const saved = await app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${id}`, payload })
     for (const [at, colour] of saved.json<Product>().colours.entries()) {
       for (let count = 0; count < pictures[at]!; count += 1) await addPicture(colour.id)
     }

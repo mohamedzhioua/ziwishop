@@ -7,6 +7,7 @@ import {
   HttpException,
   HttpStatus,
   Logger,
+  NotFoundException,
   ServiceUnavailableException,
   type ArgumentsHost,
   type ExceptionFilter,
@@ -134,6 +135,13 @@ export class BeingSaved extends ServiceUnavailableException {
   }
 }
 
+/** The address of a request names no shop that is there. It says nothing of those that are. */
+export class NoShop extends NotFoundException {
+  constructor() {
+    super('There is no shop at this address.')
+  }
+}
+
 /** The time of this checkout is over, and until then others have their turn. Nothing was promised. */
 export class CheckoutOver extends ConflictException {
   constructor(readonly until: Date) {
@@ -190,6 +198,7 @@ function problemOf(error: unknown): ProblemDetails {
   if (error instanceof WrongValueException) {
     return { ...toProblem(400, error.message), type: '/problems/wrong-value', fields: error.fields }
   }
+  if (error instanceof NoShop) return { ...toProblem(404, error.message), type: '/problems/no-shop' }
   if (error instanceof BeingSaved) return { ...toProblem(503, ''), type: '/problems/being-saved' }
   if (error instanceof CheckoutOver) {
     return { ...toProblem(409, error.message), type: '/problems/checkout-over', until: error.until.toISOString() }
@@ -211,7 +220,12 @@ function problemOf(error: unknown): ProblemDetails {
 interface Question {
   method: string
   routeOptions: { url?: string }
+  params: { shop?: string }
 }
+
+/** The route, with the shop in its place: a question to none that is there never comes as far as an error of ours. */
+const routeOf = ({ method, routeOptions: { url = '' }, params: { shop } }: Question) =>
+  `${method} ${shop === undefined ? url : url.replace(':shop', shop)}`
 
 /**
  * The classes of errors whose message names a rule, a table or a database, and never a value (tried on 2026-12-30). The
@@ -225,18 +239,19 @@ const NAMES_NO_VALUE = ['23', '28', '3D', '53']
  * rule, the table and the column, its message when that repeats no value, the route, and the places in the code. An error of
  * Prisma can repeat the value that it could not read or write, so of that one only its code, the route and the places.
  */
-function forTheLog(error: unknown, { method, routeOptions }: Question): [message: unknown, places?: string] {
+function forTheLog(error: unknown, question: Question): [message: unknown, places?: string] {
+  const route = routeOf(question)
   const refused = refusalOfDatabase(error)
   if (!refused) {
-    if (!isStructuredError(error)) return [error]
+    if (!isStructuredError(error)) return [error, `at ${route}`]
     // Its own places can end inside Prisma. Those of its cause then lead to our code.
     const places = [error, error.cause].flatMap(placesOf).join('\n')
-    return [`Prisma failed at ${method} ${routeOptions.url}: ${error.code}`, places]
+    return [`Prisma failed at ${route}: ${error.code}`, places]
   }
   const { sqlState = '', constraint, table, column } = refused
   const message = NAMES_NO_VALUE.includes(sqlState.slice(0, 2)) && refused.message
   const facts = [sqlState, constraint, table, column, message].filter(Boolean).join(', ')
-  return [`PostgreSQL refused a statement at ${method} ${routeOptions.url}: ${facts}`, placesOf(refused).join('\n')]
+  return [`PostgreSQL refused a statement at ${route}: ${facts}`, placesOf(refused).join('\n')]
 }
 
 /**

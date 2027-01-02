@@ -8,6 +8,7 @@ import {
   type Collection,
 } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 
 /** A collection as its form holds it, with the version that was opened. One without an id is new. */
 export type SentCollection = AdminCollectionsAddData['body'] & ({ id: string; version: number } | { id?: undefined })
@@ -16,7 +17,12 @@ export type SentCollection = AdminCollectionsAddData['body'] & ({ id: string; ve
 export const collectionsQuery = queryOptions({
   queryKey: ['collections'],
   queryFn: async ({ signal }) => {
-    const { data } = await adminCollectionsList({ client: api, signal: answerWithin(signal), throwOnError: true })
+    const { data } = await adminCollectionsList({
+      client: api,
+      path: { shop: shopHere() },
+      signal: answerWithin(signal),
+      throwOnError: true,
+    })
     return data
   },
   // Say at once what is true now; the person can try again.
@@ -30,9 +36,13 @@ const { queryKey } = collectionsQuery
 export const collectionSave = mutationOptions({
   mutationFn: async (collection: SentCollection) => {
     const { id, texts } = collection
-    const options = { client: api, signal: answerWithin(), throwOnError: true } as const
+    const options = { client: api, path: { shop: shopHere() }, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
-      ? await adminCollectionsSave({ ...options, path: { id }, body: { version: collection.version, texts } })
+      ? await adminCollectionsSave({
+          ...options,
+          path: { shop: shopHere(), id },
+          body: { version: collection.version, texts },
+        })
       : await adminCollectionsAdd({ ...options, body: { texts } })
     return data
   },
@@ -53,6 +63,7 @@ export const collectionOrderSave = mutationOptions({
   mutationFn: async (sorted: Collection[]) => {
     const { data } = await adminCollectionsSaveOrder({
       client: api,
+      path: { shop: shopHere() },
       body: { collections: sorted.map(({ id, version }) => ({ id, version })) },
       signal: answerWithin(),
       throwOnError: true,

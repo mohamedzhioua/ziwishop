@@ -10,19 +10,19 @@ while its checkout is open.
 - `./bag.module.ts`: the module, for `imports`.
 - `./bag.service.ts`: for the order, in its transaction. `takeToBuy` takes a bag by its key and its cookie and says what is
   bought with it, `takeAway` removes it, and `inTheWay` names the lines that keep it from being bought.
-- `GET /api/shop/bag`: the bag of this browser in one country, with the prices, the delivery and the total of now, and why
-  nobody can buy there yet.
-- `POST /api/shop/bag/lines`: so many more pieces of a variant. A second time adds them once more.
-- `PUT /api/shop/bag/lines`: exactly so many. 0 takes the variant out. A second time changes nothing.
-- `PUT /api/shop/bag/checkout`: holds every piece for 15 minutes, and gives out the key, the mark (`seen`), the end, and what
-  the mark stands for: the bag, and the days and the fee of a return. A second time gives the same. `addressNeeds` says what
-  the purchase must bring in this country, so that a page can mark those fields.
+- `GET /api/shop/{shop}/bag`: the bag of this browser in one country, with the prices, the delivery and the total of now, and
+  why nobody can buy there yet.
+- `POST /api/shop/{shop}/bag/lines`: so many more pieces of a variant. A second time adds them once more.
+- `PUT /api/shop/{shop}/bag/lines`: exactly so many. 0 takes the variant out. A second time changes nothing.
+- `PUT /api/shop/{shop}/bag/checkout`: holds every piece for 15 minutes, and gives out the key, the mark (`seen`), the end,
+  and what the mark stands for: the bag, and the days and the fee of a return. A second time gives the same. `addressNeeds`
+  says what the purchase must bring in this country, so that a page can mark those fields.
 
 ## Rules for this part
 
-- **Whoever has the cookie has the bag, and nobody else.** `src/bag-cookie.ts` makes it and reads it: `__Host-bag` where
-  `SHOP_URL` begins with `https`, otherwise `bag`, and never the other one. The database keeps its SHA-256 only
-  ([who may do what](../../../../../docs/architecture/auth-flows.md), part 2).
+- **Whoever has the cookie has the bag, and nobody else.** `src/bag-cookie.ts` makes it and reads it. Each
+  shop has its own: `__Host-bag-ziwi` where `SHOP_URL` begins with `https`, otherwise `bag-ziwi`, and never another one. The
+  database keeps its SHA-256 only ([who may do what](../../../../../docs/architecture/auth-flows.md), part 2).
 - The cookie comes with the first piece. It begins its 30 days again with each change, and a look brings none. A refused
   change leaves neither a cookie nor a bag.
 - One cookie serves all countries. Each has a bag of its own, and nothing moves between them.

@@ -58,7 +58,7 @@ describe.each(Object.keys(languages) as Language[])('the names of a size in each
 
   beforeEach(async () => {
     rememberLanguage(language)
-    const history = createMemoryHistory({ initialEntries: ['/products/sizes'] })
+    const history = createMemoryHistory({ initialEntries: ['/ziwi/products/sizes'] })
     render(<RouterProvider router={createAppRouter(history)} />)
     await screen.findByDisplayValue('M')
   })

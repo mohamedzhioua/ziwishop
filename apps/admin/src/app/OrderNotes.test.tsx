@@ -1,4 +1,4 @@
-import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import { createBrowserHistory, createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act as inReact, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type { AdminOrder, NoteLook, OrderNote } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
@@ -53,7 +53,7 @@ beforeEach(() => {
     const { pathname } = new URL(request.url)
     if (request.method === 'POST') return post(pathname.split('/').at(-1)!, (await request.json()) as never)
     if (pathname.endsWith('/notes')) return list() ?? answer({ notes: now.notes })
-    return answer(pathname.startsWith('/api/admin/orders/') ? now.order : { status: 'ok', version: '1.2.3' })
+    return answer(pathname.startsWith('/api/admin/ziwi/orders/') ? now.order : { status: 'ok', version: '1.2.3' })
   })
   vi.stubGlobal('scrollTo', vi.fn())
   // jsdom knows the element and neither of its functions.
@@ -75,6 +75,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** A new load begins with this event, and so does a tab that is closed. When a page objects to it, the browser asks. */
+const browserAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+
 describe.each(Object.keys(languages) as Language[])('the notes of an order in %s', (language) => {
   const t = createTranslator({ locale: language, messages: languages[language].texts })
   const format = createFormatter({ locale: language })
@@ -83,9 +86,9 @@ describe.each(Object.keys(languages) as Language[])('the notes of an order in %s
   const moment = (at: string) =>
     plain(format.dateTime(new Date(at), { dateStyle: 'medium', timeStyle: 'short', numberingSystem: 'latn' }))
 
-  async function open() {
+  async function open(history = createMemoryHistory({ initialEntries: ['/ziwi/orders/id-one'] })) {
     rememberLanguage(language)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/orders/id-one'] }))
+    const router = createAppRouter(history)
     render(<RouterProvider router={router} />)
     await screen.findByRole('region', { name: t('Notes.title') })
     return router
@@ -342,6 +345,20 @@ describe.each(Object.keys(languages) as Language[])('the notes of an order in %s
     // The words are still there, and can only be kept for staff.
     expect(field().value).toBe('We called you.')
     expect(button(t('Notes.keep'))).toBeDefined()
+  })
+
+  test('lets the browser ask at a new load as long as there are typed words', async () => {
+    window.history.replaceState(null, '', '/ziwi/orders/id-one')
+    const router = await open(createBrowserHistory())
+    try {
+      expect(browserAsks()).toBe(false)
+      type('Rang twice')
+      expect(browserAsks()).toBe(true)
+      type('')
+      expect(browserAsks()).toBe(false)
+    } finally {
+      router.history.destroy()
+    }
   })
 
   test('asks before typed words are lost, also while the e-mail is looked at, and not once they are kept', async () => {

@@ -69,7 +69,9 @@ describe(
 
       function openList(address: string) {
         rememberLanguage(language)
-        render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+        render(
+          <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))} />,
+        )
       }
       /** What stands in the rows of one product, cell by cell, without the marks that turn a price around. */
       async function rowsOf(name: string) {

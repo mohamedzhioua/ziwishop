@@ -16,6 +16,17 @@ export type HealthReady = {
   status: 'ok'
 }
 
+export type Shop = {
+  /**
+   * Its address: the first part of each address of its pages, and the word behind `/api/shop/`.
+   */
+  address: string
+}
+
+export type ShopList = {
+  shops: Array<Shop>
+}
+
 export type ShopPicture = {
   /**
    * Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`.
@@ -682,7 +693,7 @@ export type Colour = {
 
 export type Share = {
   /**
-   * A code from `GET /api/admin/facts`.
+   * A code from `GET /api/admin/<shop>/facts`.
    */
   fibre: string
   /**
@@ -711,7 +722,7 @@ export type AdminFacts = {
    */
   care: Array<CareText>
   /**
-   * The country where it was made: a code from `GET /api/admin/facts`.
+   * The country where it was made: a code from `GET /api/admin/<shop>/facts`.
    */
   origin: string | null
 }
@@ -1804,14 +1815,74 @@ export type HealthReadyResponses = {
 
 export type HealthReadyResponse = HealthReadyResponses[keyof HealthReadyResponses]
 
-export type ShopBagOneData = {
+export type ShopOneData = {
+  body?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
+  query?: never
+  url: '/api/shop/{shop}'
+}
+
+export type ShopOneErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type ShopOneError = ShopOneErrors[keyof ShopOneErrors]
+
+export type ShopOneResponses = {
+  /**
+   * This shop is there. When it is not: 404 with `/problems/no-shop`.
+   */
+  200: Shop
+}
+
+export type ShopOneResponse = ShopOneResponses[keyof ShopOneResponses]
+
+export type AdminShopsListData = {
   body?: never
   path?: never
+  query?: never
+  url: '/api/admin/shops'
+}
+
+export type AdminShopsListErrors = {
+  /**
+   * Any error.
+   */
+  default: ProblemDetails
+}
+
+export type AdminShopsListError = AdminShopsListErrors[keyof AdminShopsListErrors]
+
+export type AdminShopsListResponses = {
+  /**
+   * All shops, the oldest first.
+   */
+  200: ShopList
+}
+
+export type AdminShopsListResponse = AdminShopsListResponses[keyof AdminShopsListResponses]
+
+export type ShopBagOneData = {
+  body?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
-  url: '/api/shop/bag'
+  url: '/api/shop/{shop}/bag'
 }
 
 export type ShopBagOneErrors = {
@@ -1837,12 +1908,17 @@ export type ShopBagAddData = {
     code: string
     pieces: number
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
-  url: '/api/shop/bag/lines'
+  url: '/api/shop/{shop}/bag/lines'
 }
 
 export type ShopBagAddErrors = {
@@ -1868,12 +1944,17 @@ export type ShopBagSetData = {
     code: string
     pieces: number
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
-  url: '/api/shop/bag/lines'
+  url: '/api/shop/{shop}/bag/lines'
 }
 
 export type ShopBagSetErrors = {
@@ -1896,12 +1977,17 @@ export type ShopBagSetResponse = ShopBagSetResponses[keyof ShopBagSetResponses]
 
 export type ShopBagCheckoutData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
-  url: '/api/shop/bag/checkout'
+  url: '/api/shop/{shop}/bag/checkout'
 }
 
 export type ShopBagCheckoutErrors = {
@@ -1924,14 +2010,19 @@ export type ShopBagCheckoutResponse = ShopBagCheckoutResponses[keyof ShopBagChec
 
 export type ShopProductsListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
     page?: number
     size?: number
   }
-  url: '/api/shop/products'
+  url: '/api/shop/{shop}/products'
 }
 
 export type ShopProductsListErrors = {
@@ -1956,12 +2047,16 @@ export type ShopProductsOneData = {
   body?: never
   path: {
     address: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
-  url: '/api/shop/products/{address}'
+  url: '/api/shop/{shop}/products/{address}'
 }
 
 export type ShopProductsOneErrors = {
@@ -1984,14 +2079,19 @@ export type ShopProductsOneResponse = ShopProductsOneResponses[keyof ShopProduct
 
 export type ShopNewListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
     page?: number
     size?: number
   }
-  url: '/api/shop/new'
+  url: '/api/shop/{shop}/new'
 }
 
 export type ShopNewListErrors = {
@@ -2017,9 +2117,13 @@ export type ShopPicturesFileData = {
   path: {
     id: string
     width: '400' | '800' | '1200' | '1600'
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/shop/pictures/{id}/{width}.webp'
+  url: '/api/shop/{shop}/pictures/{id}/{width}.webp'
 }
 
 export type ShopPicturesFileErrors = {
@@ -2042,9 +2146,14 @@ export type ShopPicturesFileResponse = ShopPicturesFileResponses[keyof ShopPictu
 
 export type ShopAddressesListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/shop/addresses'
+  url: '/api/shop/{shop}/addresses'
 }
 
 export type ShopAddressesListErrors = {
@@ -2069,6 +2178,10 @@ export type ShopCategoriesOneData = {
   body?: never
   path: {
     address: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query: {
     country: 'tn' | 'fr' | 'gb'
@@ -2076,7 +2189,7 @@ export type ShopCategoriesOneData = {
     page?: number
     size?: number
   }
-  url: '/api/shop/categories/{address}'
+  url: '/api/shop/{shop}/categories/{address}'
 }
 
 export type ShopCategoriesOneErrors = {
@@ -2101,6 +2214,10 @@ export type ShopCollectionsOneData = {
   body?: never
   path: {
     address: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query: {
     country: 'tn' | 'fr' | 'gb'
@@ -2108,7 +2225,7 @@ export type ShopCollectionsOneData = {
     page?: number
     size?: number
   }
-  url: '/api/shop/collections/{address}'
+  url: '/api/shop/{shop}/collections/{address}'
 }
 
 export type ShopCollectionsOneErrors = {
@@ -2131,12 +2248,17 @@ export type ShopCollectionsOneResponse = ShopCollectionsOneResponses[keyof ShopC
 
 export type AdminProductsListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: {
     page?: number
     size?: number
   }
-  url: '/api/admin/products'
+  url: '/api/admin/{shop}/products'
 }
 
 export type AdminProductsListErrors = {
@@ -2165,9 +2287,14 @@ export type AdminProductsAddData = {
       description: string | null
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/products'
+  url: '/api/admin/{shop}/products'
 }
 
 export type AdminProductsAddErrors = {
@@ -2192,9 +2319,13 @@ export type AdminProductsOneData = {
   body?: never
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/products/{id}'
+  url: '/api/admin/{shop}/products/{id}'
 }
 
 export type AdminProductsOneErrors = {
@@ -2273,9 +2404,13 @@ export type AdminProductsSaveData = {
   }
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/products/{id}'
+  url: '/api/admin/{shop}/products/{id}'
 }
 
 export type AdminProductsSaveErrors = {
@@ -2302,9 +2437,13 @@ export type AdminProductsShowData = {
   }
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/products/{id}/show'
+  url: '/api/admin/{shop}/products/{id}/show'
 }
 
 export type AdminProductsShowErrors = {
@@ -2329,9 +2468,13 @@ export type AdminProductsHideData = {
   body?: never
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/products/{id}/hide'
+  url: '/api/admin/{shop}/products/{id}/hide'
 }
 
 export type AdminProductsHideErrors = {
@@ -2354,11 +2497,16 @@ export type AdminProductsHideResponse = AdminProductsHideResponses[keyof AdminPr
 
 export type AdminProductsFileDownloadData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     language: 'ar' | 'fr' | 'en'
   }
-  url: '/api/admin/products/file'
+  url: '/api/admin/{shop}/products/file'
 }
 
 export type AdminProductsFileDownloadErrors = {
@@ -2385,11 +2533,16 @@ export type AdminProductsFileSaveData = {
    * The file itself, in UTF-8: at most 20 MB.
    */
   body: Blob | File
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     seen: string
   }
-  url: '/api/admin/products/file'
+  url: '/api/admin/{shop}/products/file'
 }
 
 export type AdminProductsFileSaveErrors = {
@@ -2415,9 +2568,14 @@ export type AdminProductsFileLookData = {
    * The file itself, in UTF-8: at most 20 MB.
    */
   body: Blob | File
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/products/file/look'
+  url: '/api/admin/{shop}/products/file/look'
 }
 
 export type AdminProductsFileLookErrors = {
@@ -2440,9 +2598,14 @@ export type AdminProductsFileLookResponse = AdminProductsFileLookResponses[keyof
 
 export type AdminSizesListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/sizes'
+  url: '/api/admin/{shop}/sizes'
 }
 
 export type AdminSizesListErrors = {
@@ -2475,9 +2638,14 @@ export type AdminSizesSaveData = {
       }>
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/sizes'
+  url: '/api/admin/{shop}/sizes'
 }
 
 export type AdminSizesSaveErrors = {
@@ -2500,9 +2668,14 @@ export type AdminSizesSaveResponse = AdminSizesSaveResponses[keyof AdminSizesSav
 
 export type AdminCategoriesListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/categories'
+  url: '/api/admin/{shop}/categories'
 }
 
 export type AdminCategoriesListErrors = {
@@ -2531,9 +2704,14 @@ export type AdminCategoriesAddData = {
       name: string | null
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/categories'
+  url: '/api/admin/{shop}/categories'
 }
 
 export type AdminCategoriesAddErrors = {
@@ -2561,9 +2739,14 @@ export type AdminCategoriesSaveOrderData = {
       version: number
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/categories'
+  url: '/api/admin/{shop}/categories'
 }
 
 export type AdminCategoriesSaveOrderErrors = {
@@ -2596,9 +2779,13 @@ export type AdminCategoriesSaveData = {
   }
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/categories/{id}'
+  url: '/api/admin/{shop}/categories/{id}'
 }
 
 export type AdminCategoriesSaveErrors = {
@@ -2621,9 +2808,14 @@ export type AdminCategoriesSaveResponse = AdminCategoriesSaveResponses[keyof Adm
 
 export type AdminCollectionsListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/collections'
+  url: '/api/admin/{shop}/collections'
 }
 
 export type AdminCollectionsListErrors = {
@@ -2651,9 +2843,14 @@ export type AdminCollectionsAddData = {
       name: string | null
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/collections'
+  url: '/api/admin/{shop}/collections'
 }
 
 export type AdminCollectionsAddErrors = {
@@ -2681,9 +2878,14 @@ export type AdminCollectionsSaveOrderData = {
       version: number
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/collections'
+  url: '/api/admin/{shop}/collections'
 }
 
 export type AdminCollectionsSaveOrderErrors = {
@@ -2715,9 +2917,13 @@ export type AdminCollectionsSaveData = {
   }
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/collections/{id}'
+  url: '/api/admin/{shop}/collections/{id}'
 }
 
 export type AdminCollectionsSaveErrors = {
@@ -2740,9 +2946,14 @@ export type AdminCollectionsSaveResponse = AdminCollectionsSaveResponses[keyof A
 
 export type AdminSizeGuidesListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/size-guides'
+  url: '/api/admin/{shop}/size-guides'
 }
 
 export type AdminSizeGuidesListErrors = {
@@ -2781,9 +2992,14 @@ export type AdminSizeGuidesAddData = {
       }>
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/size-guides'
+  url: '/api/admin/{shop}/size-guides'
 }
 
 export type AdminSizeGuidesAddErrors = {
@@ -2825,9 +3041,13 @@ export type AdminSizeGuidesSaveData = {
   }
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/size-guides/{id}'
+  url: '/api/admin/{shop}/size-guides/{id}'
 }
 
 export type AdminSizeGuidesSaveErrors = {
@@ -2855,9 +3075,13 @@ export type AdminPicturesAddData = {
   body: Blob | File
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/colours/{id}/pictures'
+  url: '/api/admin/{shop}/colours/{id}/pictures'
 }
 
 export type AdminPicturesAddErrors = {
@@ -2882,9 +3106,13 @@ export type AdminPicturesTakeAwayData = {
   body?: never
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/pictures/{id}'
+  url: '/api/admin/{shop}/pictures/{id}'
 }
 
 export type AdminPicturesTakeAwayErrors = {
@@ -2910,9 +3138,13 @@ export type AdminPicturesFileData = {
   path: {
     id: string
     width: '400' | '800' | '1200' | '1600'
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/pictures/{id}/{width}.webp'
+  url: '/api/admin/{shop}/pictures/{id}/{width}.webp'
 }
 
 export type AdminPicturesFileErrors = {
@@ -2935,9 +3167,14 @@ export type AdminPicturesFileResponse = AdminPicturesFileResponses[keyof AdminPi
 
 export type AdminFactsListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/facts'
+  url: '/api/admin/{shop}/facts'
 }
 
 export type AdminFactsListErrors = {
@@ -2960,12 +3197,17 @@ export type AdminFactsListResponse = AdminFactsListResponses[keyof AdminFactsLis
 
 export type AdminLowStockListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: {
     page?: number
     size?: number
   }
-  url: '/api/admin/low-stock'
+  url: '/api/admin/{shop}/low-stock'
 }
 
 export type AdminLowStockListErrors = {
@@ -2988,9 +3230,14 @@ export type AdminLowStockListResponse = AdminLowStockListResponses[keyof AdminLo
 
 export type AdminBarOneData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/bar'
+  url: '/api/admin/{shop}/bar'
 }
 
 export type AdminBarOneErrors = {
@@ -3022,9 +3269,14 @@ export type AdminBarSaveData = {
       }>
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/bar'
+  url: '/api/admin/{shop}/bar'
 }
 
 export type AdminBarSaveErrors = {
@@ -3047,12 +3299,17 @@ export type AdminBarSaveResponse = AdminBarSaveResponses[keyof AdminBarSaveRespo
 
 export type ShopFrameOneData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
-  url: '/api/shop/frame'
+  url: '/api/shop/{shop}/frame'
 }
 
 export type ShopFrameOneErrors = {
@@ -3075,9 +3332,14 @@ export type ShopFrameOneResponse = ShopFrameOneResponses[keyof ShopFrameOneRespo
 
 export type AdminHomeTasksData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/home/tasks'
+  url: '/api/admin/{shop}/home/tasks'
 }
 
 export type AdminHomeTasksErrors = {
@@ -3100,11 +3362,16 @@ export type AdminHomeTasksResponse = AdminHomeTasksResponses[keyof AdminHomeTask
 
 export type AdminHomeNumbersData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
   }
-  url: '/api/admin/home/numbers'
+  url: '/api/admin/{shop}/home/numbers'
 }
 
 export type AdminHomeNumbersErrors = {
@@ -3129,9 +3396,14 @@ export type AdminPaymentsReceivedData = {
   body: {
     orders: Array<string>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/orders/money-received'
+  url: '/api/admin/{shop}/orders/money-received'
 }
 
 export type AdminPaymentsReceivedErrors = {
@@ -3156,9 +3428,14 @@ export type AdminPaymentsTakenBackData = {
   body: {
     orders: Array<string>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/orders/money-taken-back'
+  url: '/api/admin/{shop}/orders/money-taken-back'
 }
 
 export type AdminPaymentsTakenBackErrors = {
@@ -3198,12 +3475,17 @@ export type ShopOrdersBuyData = {
     postcode: string | null
     town: string
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
     language: 'ar' | 'fr' | 'en'
   }
-  url: '/api/shop/orders'
+  url: '/api/shop/{shop}/orders'
 }
 
 export type ShopOrdersBuyErrors = {
@@ -3226,9 +3508,14 @@ export type ShopOrdersBuyResponse = ShopOrdersBuyResponses[keyof ShopOrdersBuyRe
 
 export type AdminCountriesListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/countries'
+  url: '/api/admin/{shop}/countries'
 }
 
 export type AdminCountriesListErrors = {
@@ -3268,9 +3555,13 @@ export type AdminCountriesSaveData = {
   }
   path: {
     country: 'tn' | 'fr' | 'gb'
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/countries/{country}'
+  url: '/api/admin/{shop}/countries/{country}'
 }
 
 export type AdminCountriesSaveErrors = {
@@ -3308,9 +3599,14 @@ export type AdminStockChangeData = {
           seen: number
         }>
       }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/stock/changes'
+  url: '/api/admin/{shop}/stock/changes'
 }
 
 export type AdminStockChangeErrors = {
@@ -3339,9 +3635,14 @@ export type AdminStockSetLowLevelsData = {
       seen: number
     }>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/stock/low-levels'
+  url: '/api/admin/{shop}/stock/low-levels'
 }
 
 export type AdminStockSetLowLevelsErrors = {
@@ -3366,12 +3667,16 @@ export type AdminStockHistoryData = {
   body?: never
   path: {
     variantId: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: {
     page?: number
     size?: number
   }
-  url: '/api/admin/stock/{variantId}/history'
+  url: '/api/admin/{shop}/stock/{variantId}/history'
 }
 
 export type AdminStockHistoryErrors = {
@@ -3398,9 +3703,14 @@ export type AdminCustomersSearchData = {
     size?: number
     search: string | null
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/customers/search'
+  url: '/api/admin/{shop}/customers/search'
 }
 
 export type AdminCustomersSearchErrors = {
@@ -3425,12 +3735,16 @@ export type AdminCustomersOneData = {
   body?: never
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: {
     page?: number
     size?: number
   }
-  url: '/api/admin/customers/{id}'
+  url: '/api/admin/{shop}/customers/{id}'
 }
 
 export type AdminCustomersOneErrors = {
@@ -3455,9 +3769,13 @@ export type AdminNotesAllData = {
   body?: never
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/orders/{id}/notes'
+  url: '/api/admin/{shop}/orders/{id}/notes'
 }
 
 export type AdminNotesAllErrors = {
@@ -3485,9 +3803,13 @@ export type AdminNotesWriteData = {
   }
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/orders/{id}/notes'
+  url: '/api/admin/{shop}/orders/{id}/notes'
 }
 
 export type AdminNotesWriteErrors = {
@@ -3514,9 +3836,13 @@ export type AdminNotesLookData = {
   }
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/orders/{id}/notes/look'
+  url: '/api/admin/{shop}/orders/{id}/notes/look'
 }
 
 export type AdminNotesLookErrors = {
@@ -3545,9 +3871,13 @@ export type AdminNotesSendData = {
   }
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/orders/{id}/notes/send'
+  url: '/api/admin/{shop}/orders/{id}/notes/send'
 }
 
 export type AdminNotesSendErrors = {
@@ -3570,7 +3900,12 @@ export type AdminNotesSendResponse = AdminNotesSendResponses[keyof AdminNotesSen
 
 export type AdminOrdersListData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: {
     tab?: 'all' | 'to-confirm' | 'to-send' | 'cancelled'
     page?: number
@@ -3579,7 +3914,7 @@ export type AdminOrdersListData = {
     number?: string
     mail?: 'given-up'
   }
-  url: '/api/admin/orders'
+  url: '/api/admin/{shop}/orders'
 }
 
 export type AdminOrdersListErrors = {
@@ -3604,9 +3939,13 @@ export type AdminOrdersOneData = {
   body?: never
   path: {
     id: string
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
   }
   query?: never
-  url: '/api/admin/orders/{id}'
+  url: '/api/admin/{shop}/orders/{id}'
 }
 
 export type AdminOrdersOneErrors = {
@@ -3631,9 +3970,14 @@ export type AdminOrdersConfirmData = {
   body: {
     orders: Array<string>
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/orders/confirm'
+  url: '/api/admin/{shop}/orders/confirm'
 }
 
 export type AdminOrdersConfirmErrors = {
@@ -3659,9 +4003,14 @@ export type AdminOrdersCancelData = {
     orders: Array<string>
     reason: 'not-confirmed' | 'buyer-asked' | 'no-piece' | 'other'
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/admin/orders/cancel'
+  url: '/api/admin/{shop}/orders/cancel'
 }
 
 export type AdminOrdersCancelErrors = {
@@ -3687,9 +4036,14 @@ export type ShopFollowedOrderOneData = {
     number: string
     email: string
   }
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query?: never
-  url: '/api/shop/orders/follow'
+  url: '/api/shop/{shop}/orders/follow'
 }
 
 export type ShopFollowedOrderOneErrors = {
@@ -3712,11 +4066,16 @@ export type ShopFollowedOrderOneResponse = ShopFollowedOrderOneResponses[keyof S
 
 export type ShopLastOrderOneData = {
   body?: never
-  path?: never
+  path: {
+    /**
+     * The address of the shop. Without such a shop: 404 with `/problems/no-shop`.
+     */
+    shop: string
+  }
   query: {
     country: 'tn' | 'fr' | 'gb'
   }
-  url: '/api/shop/orders/last'
+  url: '/api/shop/{shop}/orders/last'
 }
 
 export type ShopLastOrderOneErrors = {

@@ -1,14 +1,15 @@
-import { Controller, Get, Header, Query } from '@nestjs/common'
+import { Get, Header, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { country } from '../check-values.js'
+import { AdminRoutes } from '../shops/routes.js'
 import { HomeNumbers, HomeTasks } from './answers.js'
 import { HomeService } from './home.service.js'
 
 const oneCountry = z.object({ country })
 
 /** For staff, as the orders. */
-@Controller('admin/home')
+@AdminRoutes('home')
 export class AdminHomeController {
   constructor(private readonly home: HomeService) {}
 

@@ -17,6 +17,8 @@ import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
 import { buy } from './buy'
 
+const shop = 'ziwi'
+
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
 
@@ -58,11 +60,11 @@ describe(
       const nothing = { amount: 0, currency: 'TND' } as const
       await adminCountriesSave({
         client: api,
-        path: { country: 'tn' },
+        path: { shop, country: 'tn' },
         body: { version: null, delivery: nothing, freeFrom: nothing, returnDays: 30, returnFee: nothing },
         throwOnError: true,
       })
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       const [variant] = data.products[0]!.colours[0]!.variants
       product = { id: data.products[0]!.id, variantId: variant!.id, code: variant!.code }
       for (const name of ['Amal Exemple', 'أمل مثال', 'Sami Exemple', 'Lina Exemple']) {
@@ -91,7 +93,7 @@ describe(
 
     test('has tabs with counts, confirms and cancels many at once, and names the one that somebody else was faster with', async () => {
       const [first, second, third, last] = numbers as [string, string, string, string]
-      open('/orders?tab=to-confirm')
+      open('/ziwi/orders?tab=to-confirm')
       await screen.findByRole('rowheader', { name: new RegExp(first) })
       // The one that waits longest comes first.
       expect(listed()).toEqual(numbers)
@@ -99,8 +101,18 @@ describe(
       expect(screen.getByText('أمل مثال')).toBeDefined()
 
       // Somebody else calls the second buyer meanwhile.
-      const { data } = await adminOrdersList({ client: api, query: { number: second }, throwOnError: true })
-      await adminOrdersConfirm({ client: api, body: { orders: [data.orders[0]!.id] }, throwOnError: true })
+      const { data } = await adminOrdersList({
+        client: api,
+        path: { shop },
+        query: { number: second },
+        throwOnError: true,
+      })
+      await adminOrdersConfirm({
+        client: api,
+        path: { shop },
+        body: { orders: [data.orders[0]!.id] },
+        throwOnError: true,
+      })
       for (const number of [first, second]) await choose(number)
       await press(t('Orders.act.confirm'))
       await screen.findByText(t('Orders.done.confirm', { count: 1 }))
@@ -122,7 +134,7 @@ describe(
 
     test('a count that is refused because pieces are promised leads to the orders that hold this size', async () => {
       const [first, second] = numbers as [string, string]
-      open(`/products/${product.id}`)
+      open(`/ziwi/products/${product.id}`)
       const stock = within(await screen.findByRole('region', { name: t('Stock.title') }))
       fireEvent.click(stock.getByRole('radio', { name: t('Stock.counted') }))
       const field = stock.getAllByRole('textbox').find((one) => one.id === `stock-typed-${product.variantId}`)!
@@ -134,7 +146,7 @@ describe(
       // What was typed stays: the list opens beside it.
       expect(link.target).toBe('_blank')
       const address = link.getAttribute('href')!
-      expect(address).toBe(`/orders?variant=${product.variantId}`)
+      expect(address).toBe(`/ziwi/orders?variant=${product.variantId}`)
 
       cleanup()
       open(address)
@@ -147,11 +159,12 @@ describe(
       // Nobody holds it any more.
       const { data } = await adminOrdersList({
         client: api,
+        path: { shop },
         query: { variant: product.variantId },
         throwOnError: true,
       })
       const orders = data.orders.map(({ id }) => id)
-      await adminOrdersCancel({ client: api, body: { orders, reason: 'no-piece' }, throwOnError: true })
+      await adminOrdersCancel({ client: api, path: { shop }, body: { orders, reason: 'no-piece' }, throwOnError: true })
       cleanup()
       open(address)
       await screen.findByText(t('Orders.noneHolds'))

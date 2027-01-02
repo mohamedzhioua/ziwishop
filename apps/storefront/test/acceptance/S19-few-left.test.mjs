@@ -65,10 +65,12 @@ describe('few left', { skip: api === null && 'no database answers' }, () => {
       const buyer = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true })
       buyer.setDefaultTimeout(60_000) // the whole check may keep the computer busy
       const page = await buyer.newPage()
-      const home = `/${country}/${language}`
+      const home = `/ziwi/${country}/${language}`
       for (const colour of ['navy', 'sand']) {
         const address = `merino-crew-neck-${word}-${colour}`
-        const asked = await fetch(`${api.origin}/api/shop/products/${address}?country=${country}&language=${language}`)
+        const asked = await fetch(
+          `${api.origin}/api/shop/ziwi/products/${address}?country=${country}&language=${language}`,
+        )
         const { variants } = (await asked.json()).colour
         assert.deepEqual(
           variants.map((variant) => variant.fewLeft),
@@ -99,7 +101,7 @@ describe('few left', { skip: api === null && 'no database answers' }, () => {
       const buyer = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true })
       buyer.setDefaultTimeout(60_000)
       const page = await buyer.newPage()
-      await page.goto(`${shop.origin}/${country}/${language}/products/merino-crew-neck-${word}-navy`)
+      await page.goto(`${shop.origin}/ziwi/${country}/${language}/products/merino-crew-neck-${word}-navy`)
       const sign = page.getByText(fewLeft, { exact: true })
       const places = () =>
         page
@@ -134,8 +136,8 @@ describe('few left', { skip: api === null && 'no database answers' }, () => {
 
   test('a card in a list does not say it', async () => {
     for (const { country, language, fewLeft } of PLACES) {
-      await shop.renew(`/${country}/${language}/new`)
-      const html = await (await fetch(`${shop.origin}/${country}/${language}/new`)).text()
+      await shop.renew(`/ziwi/${country}/${language}/new`)
+      const html = await (await fetch(`${shop.origin}/ziwi/${country}/${language}/new`)).text()
       assert.ok(html.includes(`merino-crew-neck-${word}-navy`), language)
       assert.ok(!html.includes(fewLeft), language)
     }

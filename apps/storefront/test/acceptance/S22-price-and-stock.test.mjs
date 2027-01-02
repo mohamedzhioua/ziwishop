@@ -61,9 +61,9 @@ describe('price and "in stock" for search engines', { skip: api === null && 'no 
 
   test('the facts hold the same price and "in stock" as the page, for a free size and a sold-out one', async () => {
     for (const { home, usual, large, same } of [
-      { home: '/tn/ar', usual: '177,000 د.ت.', large: '192,000 د.ت.', same: '267,000 د.ت.' },
-      { home: '/tn/fr', usual: '177,000 DT', large: '192,000 DT', same: '267,000 DT' },
-      { home: '/tn/en', usual: 'TND 177.000', large: 'TND 192.000', same: 'TND 267.000' },
+      { home: '/ziwi/tn/ar', usual: '177,000 د.ت.', large: '192,000 د.ت.', same: '267,000 د.ت.' },
+      { home: '/ziwi/tn/fr', usual: '177,000 DT', large: '192,000 DT', same: '267,000 DT' },
+      { home: '/ziwi/tn/en', usual: 'TND 177.000', large: 'TND 192.000', same: 'TND 267.000' },
     ]) {
       const { sizes, buttons } = await read(home + navy)
       assert.deepEqual(
@@ -97,10 +97,11 @@ describe('price and "in stock" for search engines', { skip: api === null && 'no 
       { language: 'en', usual: 'TND 177.000', large: 'TND 192.000' },
     ]) {
       const { AddToBag, Header } = texts(language)
-      const { sizes } = await read(`/tn/${language}${navy}`)
+      const { sizes } = await read(`/ziwi/tn/${language}${navy}`)
       const addresses = sizes.map(({ offers }) => offers.url)
       assert.equal(new Set(addresses).size, 3)
-      for (const address of addresses) assert.ok(address.startsWith(`${shop.origin}/tn/${language}${navy}?`), address)
+      for (const address of addresses)
+        assert.ok(address.startsWith(`${shop.origin}/ziwi/tn/${language}${navy}?`), address)
 
       const buyer = await browser.newContext()
       buyer.setDefaultTimeout(60_000) // the whole check may keep the computer busy
@@ -128,7 +129,7 @@ describe('price and "in stock" for search engines', { skip: api === null && 'no 
   })
 
   test('where nobody can buy yet they hold neither, and no address for a size', async () => {
-    for (const home of ['/gb/ar', '/gb/fr', '/gb/en', '/fr/ar', '/fr/fr', '/fr/en']) {
+    for (const home of ['/ziwi/gb/ar', '/ziwi/gb/fr', '/ziwi/gb/en', '/ziwi/fr/ar', '/ziwi/fr/fr', '/ziwi/fr/en']) {
       const { group, sizes } = await read(home + navy)
       assert.equal(sizes.length, 3)
       for (const size of sizes) assert.deepEqual([size.offers, size.url], [undefined, undefined], home)

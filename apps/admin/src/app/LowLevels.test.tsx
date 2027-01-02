@@ -85,14 +85,14 @@ beforeEach(() => {
   vi.stubGlobal('scrollTo', vi.fn())
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/admin/sizes') return Response.json(sizes)
-    if (pathname === '/api/admin/categories')
+    if (pathname === '/api/admin/ziwi/sizes') return Response.json(sizes)
+    if (pathname === '/api/admin/ziwi/categories')
       return Response.json({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
-    if (pathname === '/api/admin/collections')
+    if (pathname === '/api/admin/ziwi/collections')
       return Response.json({ collections: [], mainLanguage: 'en' } satisfies CollectionList)
-    if (pathname === '/api/admin/facts') return Response.json({ fibres: [], countries: [] })
-    if (pathname === '/api/admin/size-guides') return Response.json({ sizeGuides: [], mainLanguage: 'en' })
-    if (pathname === '/api/admin/low-stock') return Response.json(lowStock())
+    if (pathname === '/api/admin/ziwi/facts') return Response.json({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/ziwi/size-guides') return Response.json({ sizeGuides: [], mainLanguage: 'en' })
+    if (pathname === '/api/admin/ziwi/low-stock') return Response.json(lowStock())
     if (request.method === 'GET') return Response.json({ ...kaftan, stock })
     return save((await request.json()) as AdminStockSetLowLevelsData['body'])
   })
@@ -110,7 +110,7 @@ describe.each(Object.keys(languages) as Language[])('the low levels of a product
 
   async function open(address = '/products/id-kaftan') {
     rememberLanguage(reader)
-    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))} />)
     return within(await screen.findByRole('region', { name: t('LowStock.lowLevel') }))
   }
   type Part = Awaited<ReturnType<typeof open>>
@@ -222,7 +222,7 @@ describe.each(Object.keys(languages) as Language[])('the low levels of a product
       mainLanguage: 'en',
     })
     rememberLanguage(reader)
-    const history = createMemoryHistory({ initialEntries: ['/products/low-stock'] })
+    const history = createMemoryHistory({ initialEntries: ['/ziwi/products/low-stock'] })
     render(<RouterProvider router={createAppRouter(history)} />)
     fireEvent.click(await screen.findByRole('link', { name: 'Kaftan' }))
     const part = within(await screen.findByRole('region', { name: t('LowStock.lowLevel') }))

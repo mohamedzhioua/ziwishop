@@ -75,12 +75,14 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     if (request.method === 'PUT') return save(await request.json())
     const answers: Record<string, object> = {
-      '/api/admin/sizes': { sizes: ['S', 'M'].map((name) => ({ id: `id-${name.toLowerCase()}`, version: 1, name })) },
-      '/api/admin/categories': { categories: [], mainLanguage: 'en' },
-      '/api/admin/collections': { collections: [], mainLanguage: 'en' },
-      '/api/admin/facts': choices,
-      '/api/admin/size-guides': { sizeGuides: [], mainLanguage: 'en' },
-      '/api/admin/products/id-coat': stored,
+      '/api/admin/ziwi/sizes': {
+        sizes: ['S', 'M'].map((name) => ({ id: `id-${name.toLowerCase()}`, version: 1, name })),
+      },
+      '/api/admin/ziwi/categories': { categories: [], mainLanguage: 'en' },
+      '/api/admin/ziwi/collections': { collections: [], mainLanguage: 'en' },
+      '/api/admin/ziwi/facts': choices,
+      '/api/admin/ziwi/size-guides': { sizeGuides: [], mainLanguage: 'en' },
+      '/api/admin/ziwi/products/id-coat': stored,
     }
     return Response.json(answers[new URL(request.url).pathname])
   })
@@ -123,7 +125,7 @@ describe.each(Object.keys(languages) as Language[])('the facts of a product in %
   async function open(product: AdminProduct) {
     stored = product
     rememberLanguage(reader)
-    const history = createMemoryHistory({ initialEntries: ['/products/id-coat'] })
+    const history = createMemoryHistory({ initialEntries: ['/ziwi/products/id-coat'] })
     render(<RouterProvider router={createAppRouter(history)} />)
     await screen.findByRole('group', { name: t('Facts.title') })
   }

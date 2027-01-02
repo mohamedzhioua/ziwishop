@@ -10,9 +10,10 @@ import {
   type ProblemDetails,
 } from '@ziwishop/api-client'
 
-import { placeOf, type Locale } from '@/i18n/routing'
+import type { Here } from '@/i18n/here'
+import { placeOf } from '@/i18n/routing'
 
-import { changeInTurn, connection, inTurn, knownBag, look, lookAtBag, queryOf } from './bag'
+import { changeInTurn, connection, inTurn, knownBag, look, lookAtBag, questionFrom } from './bag'
 import { readTab, writeTab } from './tab-memory'
 import { FIELDS, type Field, type Typed } from './typed'
 
@@ -70,23 +71,23 @@ const patient = connection(20_000)
 const REST = 2
 
 /** Holds the pieces of the bag and says what they cost. It changes nothing in the bag, so it needs no turn among the tabs. */
-export const openCheckout = (locale: Locale): Promise<Opened> => inTurn(() => open(locale))
+export const openCheckout = (here: Here): Promise<Opened> => inTurn(() => open(here))
 
-async function open(locale: Locale): Promise<Opened> {
-  const { data, error, response } = await shopBagCheckout({ client, query: queryOf(locale) })
-  return data ? { is: 'open', checkout: data } : ((await shutBy(error, locale, response)) ?? { is: 'failed' })
+async function open(here: Here): Promise<Opened> {
+  const { data, error, response } = await shopBagCheckout({ client, ...questionFrom(here) })
+  return data ? { is: 'open', checkout: data } : ((await shutBy(error, here, response)) ?? { is: 'failed' })
 }
 
 /**
  * The keys of the purchases that this tab sent and got no answer to, also when their page was thrown away meanwhile. Each bag has
- * its own key.
+ * its own key, and each shop and country its own list.
  */
-const doubtOf = (locale: Locale) => `unanswered-${placeOf(locale).country}`
-const keysInDoubt = (locale: Locale) => readTab<string[]>(doubtOf(locale)) ?? []
-const keepInDoubt = (locale: Locale, keys: string[]) => writeTab(doubtOf(locale), keys.length > 0 ? keys : null)
-export const isInDoubt = (locale: Locale) => keysInDoubt(locale).length > 0
+const doubtOf = ({ shop, locale }: Here) => `unanswered-${shop}-${placeOf(locale).country}`
+const keysInDoubt = (here: Here) => readTab<string[]>(doubtOf(here)) ?? []
+const keepInDoubt = (here: Here, keys: string[]) => writeTab(doubtOf(here), keys.length > 0 ? keys : null)
+export const isInDoubt = (here: Here) => keysInDoubt(here).length > 0
 /** There is an answer, or the buyer has read the number of the order. */
-export const endDoubt = (locale: Locale) => keepInDoubt(locale, [])
+export const endDoubt = (here: Here) => keepInDoubt(here, [])
 
 /**
  * The API says this only of a bag that it has found, and a bag that was bought is gone: no press with its key made an order.
@@ -101,25 +102,25 @@ const isUnbought = (bought: Bought) =>
  * Buys what this checkout shows. The same key again makes no second order, so after no answer the same press is right. When the
  * bag, a price or a rule is another one by now, nothing is bought: the buyer has to see it first.
  */
-export const buy = (locale: Locale, checkout: Checkout, typed: Typed): Promise<Bought> =>
-  changeInTurn<Bought>({ is: 'failed' }, async () => {
-    const before = keysInDoubt(locale)
+export const buy = (here: Here, checkout: Checkout, typed: Typed): Promise<Bought> =>
+  changeInTurn<Bought>(here, { is: 'failed' }, async () => {
+    const before = keysInDoubt(here)
     const others = before.filter((key) => key !== checkout.key)
-    keepInDoubt(locale, [...others, checkout.key])
-    const bought = await send(locale, checkout, typed)
-    if (bought.is === 'ordered' || bought.is === 'alreadyOrdered') endDoubt(locale)
+    keepInDoubt(here, [...others, checkout.key])
+    const bought = await send(here, checkout, typed)
+    if (bought.is === 'ordered' || bought.is === 'alreadyOrdered') endDoubt(here)
     // Another refusal says nothing of an earlier press, and none says anything of another bag: that press stays in doubt.
-    else if (bought.is !== 'unsure') keepInDoubt(locale, isUnbought(bought) ? others : before)
+    else if (bought.is !== 'unsure') keepInDoubt(here, isUnbought(bought) ? others : before)
     return bought.is === 'lost' && before.includes(checkout.key) ? { is: 'lostInDoubt' } : bought
   })
 
-async function send(locale: Locale, { key, seen, addressNeeds }: Checkout, typed: Typed): Promise<Bought> {
+async function send(here: Here, { key, seen, addressNeeds }: Checkout, typed: Typed): Promise<Bought> {
   const { email = '', name = '', addressLine1 = '', addressLine2 = '', town = '' } = typed
   const phone = addressNeeds.includes('phone') ? (typed.phone ?? '') : null
   const postcode = addressNeeds.includes('postcode') ? (typed.postcode ?? '') : null
   const { data, error, response } = await shopOrdersBuy({
     client: patient,
-    query: queryOf(locale),
+    ...questionFrom(here),
     // The answer of the checkout names no way to pay, and there is only this one.
     body: { key, seen, wayToPay: 'cash', email, name, phone, addressLine1, addressLine2, postcode, town },
     // It goes on when the page is left meanwhile.
@@ -127,12 +128,12 @@ async function send(locale: Locale, { key, seen, addressNeeds }: Checkout, typed
   })
   if (data) {
     // The number in the header.
-    void lookAtBag(locale)
+    void lookAtBag(here)
     return { is: 'ordered', order: data }
   }
   const { type, number } = (error ?? {}) as Partial<ProblemDetails>
   if (type === '/problems/already-ordered' && number) {
-    void lookAtBag(locale)
+    void lookAtBag(here)
     return { is: 'alreadyOrdered', number }
   }
   const says = saysIn(error)
@@ -141,12 +142,12 @@ async function send(locale: Locale, { key, seen, addressNeeds }: Checkout, typed
   if (says('/seen')) return { is: 'changed' }
   if (says('/key')) return { is: 'lost' }
   if (says('/wayToPay')) return { is: 'noCheckout', why: ['no-way-to-pay'] }
-  return (await shutBy(error, locale, response)) ?? { is: 'unsure' }
+  return (await shutBy(error, here, response)) ?? { is: 'unsure' }
 }
 
 /** The number of the last order of this browser in this country, for one day. Null: none. Undefined: no answer. */
-export async function lastNumber(locale: Locale): Promise<string | null | undefined> {
-  const { data } = await shopLastOrderOne({ client, query: { country: placeOf(locale).country } })
+export async function lastNumber({ shop, locale }: Here): Promise<string | null | undefined> {
+  const { data } = await shopLastOrderOne({ client, path: { shop }, query: { country: placeOf(locale).country } })
   return data?.number
 }
 
@@ -168,7 +169,7 @@ export function wrongIn<Name extends string>(error: unknown, names: readonly Nam
 }
 
 /** What a refusal says of the whole checkout. Null: it was none, but an error. */
-async function shutBy(error: unknown, locale: Locale, answer?: Response): Promise<Shut | null> {
+async function shutBy(error: unknown, here: Here, answer?: Response): Promise<Shut | null> {
   const { type, fields = [], why = [], until } = (error ?? {}) as Partial<ProblemDetails>
   if (type === '/problems/being-saved') return { is: 'beingSaved' }
   if (type === '/problems/no-checkout') return { is: 'noCheckout', why }
@@ -180,7 +181,7 @@ async function shutBy(error: unknown, locale: Locale, answer?: Response): Promis
   if (saysIn(error)('/lines')) return { is: 'empty' }
   if (!fields.some(({ field }) => field.startsWith('/lines/'))) return null
   // The refusal counts the lines of the bag of now, which another tab may have changed. So that one says which they are.
-  if (!(await look(locale))) return { is: 'inTheWay', lines: [] }
+  if (!(await look(here))) return { is: 'inTheWay', lines: [] }
   const lines = knownBag()?.lines ?? []
   return { is: 'inTheWay', lines: lines.filter((line): line is LineInTheWay => line.problem !== null) }
 }

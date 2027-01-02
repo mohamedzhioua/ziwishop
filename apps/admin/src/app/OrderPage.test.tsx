@@ -1,4 +1,4 @@
-import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import { createBrowserHistory, createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act as inReact, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type { AdminOrder, OrdersActedOn, WhyNot } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
@@ -91,7 +91,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
     if (request.method === 'POST') return act(pathname.split('/').at(-1)!, await request.json())
-    if (!pathname.startsWith('/api/admin/orders/')) return answer({ status: 'ok', version: '1.2.3' })
+    if (!pathname.startsWith('/api/admin/ziwi/orders/')) return answer({ status: 'ok', version: '1.2.3' })
     // They have their own test, OrderNotes.test.tsx.
     if (pathname.endsWith('/notes')) return answer({ notes: [] })
     asked(pathname)
@@ -118,6 +118,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** A new load begins with this event, and so does a tab that is closed. When a page objects to it, the browser asks. */
+const browserAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+
 describe.each(Object.keys(languages) as Language[])('the page of an order in %s', (language) => {
   const t = createTranslator({ locale: language, messages: languages[language].texts })
   const format = createFormatter({ locale: language })
@@ -127,9 +130,9 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
   const moment = (at: string) =>
     plain(format.dateTime(new Date(at), { dateStyle: 'medium', timeStyle: 'short', numberingSystem: 'latn' }))
 
-  function open(id = fresh.id) {
+  function open(id = fresh.id, history = createMemoryHistory({ initialEntries: [`/ziwi/orders/${id}`] })) {
     rememberLanguage(language)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/orders/${id}`] }))
+    const router = createAppRouter(history)
     render(<RouterProvider router={router} />)
     return router
   }
@@ -168,10 +171,10 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     const title = await isThere()
     // Closed off with two unseen signs: in Arabic a number of digits alone would turn around.
     expect(title.textContent).toBe(t('Order.numbered', { number: `\u2066${fresh.number}\u2069` }))
-    expect(asked).toHaveBeenLastCalledWith('/api/admin/orders/id-one')
+    expect(asked).toHaveBeenLastCalledWith('/api/admin/ziwi/orders/id-one')
     expect(plain(screen.getByRole('main').textContent)).toContain(moment(fresh.orderedAt))
     const back = within(screen.getByRole('main')).getByRole('link', { name: t('Menu.orders') })
-    expect(back.getAttribute('href')).toBe('/orders')
+    expect(back.getAttribute('href')).toBe('/ziwi/orders')
 
     const customer = within(part(t('Orders.customer')))
     // Each of them is closed off, or it would turn around what stands beside it.
@@ -456,7 +459,7 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     expect(text(t('Orders.customer'))).toContain(t('Order.noPhone'))
     // The other link of this part leads to all orders of the customer.
     const links = within(part(t('Orders.customer'))).getAllByRole('link')
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/customers/id-one'])
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/ziwi/customers/id-one'])
 
     // Two numbers in one: a phone would call neither.
     cleanup()
@@ -616,6 +619,25 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     await screen.findByRole('alertdialog', { name: t('Order.leaving') })
     answers!(await done())
     expect(await screen.findByRole('heading', { level: 1, name: t('Menu.reports') })).toBeDefined()
+  })
+
+  test('lets the browser ask at a new load while something is being done', async () => {
+    window.history.replaceState(null, '', `/ziwi/orders/${fresh.id}`)
+    const router = open(fresh.id, createBrowserHistory())
+    try {
+      await isThere()
+      let answers: (answer: Response) => void
+      act.mockImplementation(() => new Promise((resolve) => (answers = resolve)))
+      expect(browserAsks()).toBe(false)
+      press(actName('confirm'))
+      await says_(t('Orders.working'))
+      expect(browserAsks()).toBe(true)
+      answers!(await done())
+      await says_(t('Orders.done.confirm', { count: 1 }))
+      expect(browserAsks()).toBe(false)
+    } finally {
+      router.history.destroy()
+    }
   })
 
   test('after an act, the list no longer shows the order as it was before', async () => {

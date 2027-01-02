@@ -3,7 +3,7 @@ import { connect } from 'node:tls'
 import type { LoggerService } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { TestClock } from 'pg-boss'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { jobsOf } from '../src/jobs.js'
 import { JOBS } from '../src/known-jobs.js'
@@ -63,7 +63,7 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
   }
   /** Does the job of this order, as the list of work does. */
   const send = (orderId: string, isLastTry = false, api = app) =>
-    jobsOf(api)['send-order-email']({ orderId }, isLastTry)
+    jobsOf(api)['send-order-email']({ orderId, shop: inject('ziwi') }, isLastTry)
 
   /** Somebody buys two coats, and types this. */
   async function bought(typed: Partial<typeof BUYER> = {}, language: Language = 'en') {
@@ -122,7 +122,11 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       const [english, arabic] = [await bought(), await bought({ email: 'sami@example.com' }, 'ar')]
       // The purchase only leaves a job behind, with an id and nothing else.
       expect(receiver.commands).toEqual([])
-      const waiting = [english, arabic].map(({ id }) => ({ state: 'created', data: { orderId: id }, output: null }))
+      const waiting = [english, arabic].map(({ id }) => ({
+        state: 'created',
+        data: { orderId: id, shop: inject('ziwi') },
+        output: null,
+      }))
       expect(await jobs()).toEqual(waiting)
 
       await startList()
@@ -139,10 +143,10 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       expect(one!.html).toContain('<html lang="en" dir="ltr">')
       expect(two!.header('subject')).toEqual([`طلبك رقم ${arabic.number}`])
       expect(two!.html).toContain('<html lang="ar" dir="rtl">')
-      // The page of an order, in the country and the language of the purchase. Nothing else stands in the link.
+      // The page of an order, in its shop, in the country and the language of the purchase. Nothing else stands in the link.
       for (const [email, page] of [
-        [one, 'http://localhost:3000/tn/en/order'],
-        [two, 'http://localhost:3000/tn/ar/order'],
+        [one, 'http://localhost:3000/ziwi/tn/en/order'],
+        [two, 'http://localhost:3000/ziwi/tn/ar/order'],
       ] as const) {
         expect(email!.html.match(/href="[^"]*"/g)).toEqual([`href="${page}"`])
         expect(email!.text.match(/http.*/g)).toEqual([page])

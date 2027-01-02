@@ -21,7 +21,7 @@ describe('the customers, for staff', { tags: ['database'] }, () => {
 
   /** An order that was made so many days ago. */
   const made = (ago: number, order: Made = {}) => madeOrder(pool, { at: new Date(Date.now() - ago * DAY), ...order })
-  const ask = (body: object) => app.inject({ method: 'POST', url: '/api/admin/customers/search', payload: body })
+  const ask = (body: object) => app.inject({ method: 'POST', url: '/api/admin/ziwi/customers/search', payload: body })
   const search = async (typed: string | null = null, more: object = {}) => {
     const answer = await ask({ search: typed, ...more })
     if (answer.statusCode !== 200) throw new Error(`staff got ${answer.statusCode}: ${answer.body}`)
@@ -30,7 +30,7 @@ describe('the customers, for staff', { tags: ['database'] }, () => {
   const names = async (typed: string | null = null, more: object = {}) =>
     (await search(typed, more)).customers.map(({ name }) => name)
   const one = async (id: string, query = '') =>
-    (await app.inject(`/api/admin/customers/${id}${query}`)).json<Customer>()
+    (await app.inject(`/api/admin/ziwi/customers/${id}${query}`)).json<Customer>()
 
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
@@ -103,11 +103,11 @@ describe('the customers, for staff', { tags: ['database'] }, () => {
     const other = await made(2)
     expect(await names()).toEqual([BUYER.name])
     expect((await search()).total).toBe(1)
-    expect((await app.inject(`/api/admin/customers/${erased}`)).statusCode).toBe(404)
+    expect((await app.inject(`/api/admin/ziwi/customers/${erased}`)).statusCode).toBe(404)
     await pool.query('DELETE FROM order_address')
     expect(await search()).toMatchObject({ total: 0, customers: [] })
     expect(await search('amal')).toMatchObject({ total: 0, customers: [] })
-    expect((await app.inject(`/api/admin/customers/${other}`)).statusCode).toBe(404)
+    expect((await app.inject(`/api/admin/ziwi/customers/${other}`)).statusCode).toBe(404)
   })
 
   it('stand in the order of their newest order, and are cut into pages', async () => {
@@ -151,7 +151,7 @@ describe('the customers, for staff', { tags: ['database'] }, () => {
     const old = await made(9, { email: 'Amal@example.com', name: 'A.', phone: null, isCancelled: true })
     const newest = await made(1, { country: 'fr', lines: [[2, 5900]] })
     await made(5, { email: 'sami@example.com' })
-    const answer = await app.inject(`/api/admin/customers/${old}`)
+    const answer = await app.inject(`/api/admin/ziwi/customers/${old}`)
     expect(answer.headers['cache-control']).toBe('no-store')
     const { orders: listed } = await staff(app).list()
     expect(answer.json()).toEqual({
@@ -199,10 +199,10 @@ describe('the customers, for staff', { tags: ['database'] }, () => {
       { field: '/search', code: 'too-long' },
     ])
     expect(await fields({ search: 'a\0' })).toEqual([{ field: '/search', code: 'not-valid' }])
-    expect((await app.inject(`/api/admin/customers/${BUYER.email}`)).json()).toMatchObject({
+    expect((await app.inject(`/api/admin/ziwi/customers/${BUYER.email}`)).json()).toMatchObject({
       fields: [{ field: 'id', code: 'not-valid' }],
     })
-    expect((await app.inject(`/api/admin/customers?search=${BUYER.name}`)).statusCode).toBe(404)
-    expect((await app.inject(`/api/admin/customers/${randomUUID()}`)).statusCode).toBe(404)
+    expect((await app.inject(`/api/admin/ziwi/customers?search=${BUYER.name}`)).statusCode).toBe(404)
+    expect((await app.inject(`/api/admin/ziwi/customers/${randomUUID()}`)).statusCode).toBe(404)
   })
 })

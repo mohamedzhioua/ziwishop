@@ -8,7 +8,7 @@ export const addCollection = (api, names) => make(api, 'collections', {}, names)
 
 async function make(api, route, body, names) {
   const texts = ['ar', 'fr', 'en'].map((language) => ({ language, name: names[language] ?? null }))
-  const response = await fetch(`${api.origin}/api/admin/${route}`, {
+  const response = await fetch(`${api.origin}/api/admin/ziwi/${route}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...body, texts }),

@@ -7,6 +7,7 @@ import {
   type StockLine,
 } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { piecesFrom } from '../lib/pieces'
 import { asking, oneByOne, productQuery } from './productQuery'
 
@@ -50,6 +51,7 @@ export const stockSave = (productId: string) =>
     mutationFn: async (change: StockChange) => {
       const { data } = await adminStockChange({
         client: api,
+        path: { shop: shopHere() },
         // Only a count is compared with what was seen.
         body: {
           reason: change.reason!,
@@ -78,6 +80,7 @@ export const lowLevelsSave = (productId: string) =>
     mutationFn: async ({ lines }: LowLevelsChange) => {
       const { data } = await adminStockSetLowLevels({
         client: api,
+        path: { shop: shopHere() },
         body: { lines: lines.map(({ variantId, typed, seen }) => ({ variantId, lowLevel: piecesFrom(typed), seen })) },
         signal: answerWithin(),
         throwOnError: true,
@@ -97,7 +100,7 @@ export const historyQuery = (variantId: string, page: number) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminStockHistory({
         client: api,
-        path: { variantId },
+        path: { shop: shopHere(), variantId },
         // So many lines stand on a phone at once.
         query: { page, size: 10 },
         signal: answerWithin(signal),

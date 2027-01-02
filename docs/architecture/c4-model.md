@@ -112,11 +112,11 @@ sequenceDiagram
   end
 ```
 
-1. A buyer opens the address of a product in one colour. It begins with the country and the language, such as `/tn/fr`.
+1. A buyer opens the address of a product in one colour. It begins with the shop, the country and the language: `/ziwi/tn/fr`.
 2. The shop front looks whether it has kept this page. A page is kept for 60 seconds, so that it opens fast
    ([decision 0027](../adr/0027-how-long-a-shop-page-is-kept.md)).
-3. If there is none, the shop front asks the API through the contract client. It names the country, the language and the
-   address of the product, and by that address the API finds it.
+3. If there is none, the shop front asks the API through the contract client. It names the shop, the country, the language and
+   the address of the product, and by that address the API finds it.
 4. Inside the API, the module `catalogue` reads the product, its colours and its sizes. It asks the module `pricing` for the
    price, and `stock` which sizes are sold out ([the path of a request](backend-design.md)).
 5. The API answers with facts, not with a page: names, sizes, and money as a whole number in the currency of the country.
@@ -165,9 +165,9 @@ flowchart LR
 
 - **nginx** receives every visit and passes it on. The shop has one address and the admin another. Which
   two, is question Q10. A **container** is a closed box with one program and all it needs.
-- **The API has no address of its own.** It answers under `/api/shop/` at the shop and under `/api/admin/` at the admin, so
-  the cookie of a sign-in never has to cross from one address to another
-  ([decision 0024](../adr/0024-rules-of-the-contract.md)).
+- **The API has no address of its own.** It answers under `/api/shop/` at the shop and under `/api/admin/` at the admin, and
+  the next word of each address says for which shop. So the cookie of a sign-in never has to cross from one address to
+  another ([decision 0024](../adr/0024-rules-of-the-contract.md)).
 - **Three programs are new on the server:** the shop front, the API and PostgreSQL. The admin is only files, and the work that
   nobody waits for runs inside the API.
 - **The folder with the pictures** belongs to the API ([decision 0028](../adr/0028-where-pictures-live.md)). Both fronts

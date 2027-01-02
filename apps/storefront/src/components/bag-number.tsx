@@ -1,8 +1,8 @@
 'use client'
 
-import { useLocale } from 'next-intl'
 import { useEffect } from 'react'
 
+import { useHere } from '@/i18n/here'
 import { lookAtBag, useBag } from '@/lib/bag'
 
 /**
@@ -10,11 +10,11 @@ import { lookAtBag, useBag } from '@/lib/bag'
  * for everybody. Its place is there before it, wide enough for "(30)", so nothing moves.
  */
 export function BagNumber() {
-  const locale = useLocale()
+  const here = useHere()
   const { bag } = useBag()
 
   useEffect(() => {
-    const look = () => void lookAtBag(locale)
+    const look = () => void lookAtBag(here)
     // Also when somebody comes back to this page: another tab, or a page before it, may have changed the bag. A tab that is
     // opened again says both at once, and a window that stood beside another one only the second.
     let seen = -Infinity
@@ -32,7 +32,7 @@ export function BagNumber() {
       window.removeEventListener('focus', onSeen)
       window.removeEventListener('online', look)
     }
-  }, [locale])
+  }, [here])
 
   return <span className="inline-block min-w-[3.2ch] text-end tabular-nums">{bag && `(${bag.pieces})`}</span>
 }

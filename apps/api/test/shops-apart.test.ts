@@ -5,12 +5,13 @@ import { param } from '@prisma/orm-postgres/runtime'
 import { Pool, type PoolClient } from 'pg'
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest'
 import { Database, type Transaction } from '../src/database/database.js'
-import { inShop, onceSafe, ShopPool } from '../src/database/shop-pool.js'
+import { inShop as workIn, onceSafe, ShopPool, type Shop } from '../src/database/shop-pool.js'
 import { fillIn } from '../src/fill-in.js'
-import { jobsOf } from '../src/jobs.js'
+import { BagService } from '../src/modules/bag/bag.service.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
-import { buy } from './support/purchase.js'
+import { buy, HERE } from './support/purchase.js'
+import { openShop } from './support/shops.js'
 
 const CODES = ['COAT-NAVY-M', 'COAT-NAVY-L']
 
@@ -42,22 +43,18 @@ const [BY_THE_RULE, NO_LINK] = ['42501', '23503']
 // names, the prices and the ids differ. Nothing around these tests says a shop, as it is when somebody asks the API.
 describe('two shops in one database', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase({ isInShop: false })
+  /** Their two ids, as they stand in the tables. */
   const ziwi = inject('ziwi')
   let app: NestFastifyApplication
   let database: Database
   let other: string
+  /** The two shops, by their ids. */
+  const shopOf: Record<string, Shop> = {}
   /** The ids of each shop. */
   const ids: Record<string, { variants: string[]; colour: string; product: string; size: string }> = {}
 
-  /** Does `work` as if the other shop were the one that the API works for. */
-  async function forTheOther<Result>(work: () => Promise<Result>): Promise<Result> {
-    const shopAt = vi.spyOn(database, 'shopAt').mockResolvedValue(other)
-    try {
-      return await work()
-    } finally {
-      shopAt.mockRestore()
-    }
-  }
+  /** Does `work` for the shop with this id. */
+  const inShop = <Result>(id: string, work: () => PromiseLike<Result> | Result) => workIn(shopOf[id]!, work)
   const query = (sql: Transaction['raw']['sql']) => {
     const seen = sql`SELECT pg_backend_pid() AS pid, coalesce(current_setting('app.shop', true), '') AS shop,
       coalesce((SELECT string_agg(id::text, ' ' ORDER BY id) FROM variant), '') AS variants`
@@ -82,18 +79,13 @@ describe('two shops in one database', { tags: ['database'] }, () => {
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
     database = app.get(Database)
-    other = (await pool.query<{ id: string }>("INSERT INTO shop (address) VALUES ('other') RETURNING id")).rows[0]!.id
-    // What the migration wrote for the first shop.
-    for (const table of ['bar', 'stock_place']) await pool.query(`INSERT INTO ${table} (shop_id) VALUES ($1)`, [other])
-    await pool.query(
-      `INSERT INTO country_rule (shop_id, country, currency, delivery, free_from, return_days, return_fee)
-       SELECT $1, country, currency, delivery, free_from, return_days, return_fee FROM country_rule`,
-      [other],
-    )
+    const opened = await openShop(pool, 'other')
+    other = opened.id
+    shopOf[ziwi] = { address: 'ziwi', id: ziwi }
+    shopOf[other] = opened
     const variants = CODES.map((code) => ({ size: code.at(-1)!, code, prices: inEachCurrency(5900) }))
     const coat = plainProduct('Coat', { colours: [{ texts: { en: { name: 'Navy' } }, variants }] })
-    await fillIn(app, coat, 9)
-    await forTheOther(() => fillIn(app, coat, 9))
+    for (const id of [ziwi, other]) await inShop(id, () => fillIn(app, coat, 9))
     await pool.query("UPDATE product_text SET name = 'Theirs' WHERE shop_id = $1", [other])
     await pool.query('UPDATE price SET amount = amount + 100 WHERE shop_id = $1', [other])
     for (const shop of [ziwi, other]) {
@@ -109,46 +101,46 @@ describe('two shops in one database', { tags: ['database'] }, () => {
   afterAll(() => app.close())
 
   it('a request sees its own shop alone, in a list, by an id, and in a file that is read after the request', async () => {
-    const listed = async () => {
-      const { products } = (await app.inject('/api/admin/products')).json<{ products: { id: string }[] }>()
+    const listed = async (shop: string) => {
+      const { products } = (await app.inject(`/api/admin/${shop}/products`)).json<{ products: { id: string }[] }>()
       return products.map(({ id }) => id)
     }
-    expect(await listed()).toEqual([ids[ziwi]!.product])
-    expect(await forTheOther(listed)).toEqual([ids[other]!.product])
+    expect(await listed('ziwi')).toEqual([ids[ziwi]!.product])
+    expect(await listed('other')).toEqual([ids[other]!.product])
 
-    expect((await app.inject(`/api/admin/products/${ids[ziwi]!.product}`)).statusCode).toBe(200)
-    expect((await app.inject(`/api/admin/products/${ids[other]!.product}`)).statusCode).toBe(404)
+    expect((await app.inject(`/api/admin/ziwi/products/${ids[ziwi]!.product}`)).statusCode).toBe(200)
+    expect((await app.inject(`/api/admin/ziwi/products/${ids[other]!.product}`)).statusCode).toBe(404)
 
     // One address, two products.
-    const page = async () => {
-      const answer = await app.inject('/api/shop/products/coat-navy?country=fr&language=en')
+    const page = async (shop: string) => {
+      const answer = await app.inject(`/api/shop/${shop}/products/coat-navy?country=fr&language=en`)
       const { name, colour } = answer.json<{ name: string; colour: { variants: { price: { amount: number } }[] } }>()
       return [name, ...colour.variants.map(({ price }) => price.amount)]
     }
-    expect(await page()).toEqual(['Coat', 5900, 5900])
-    expect(await forTheOther(page)).toEqual(['Theirs', 6000, 6000])
+    expect(await page('ziwi')).toEqual(['Coat', 5900, 5900])
+    expect(await page('other')).toEqual(['Theirs', 6000, 6000])
 
-    const file = (await app.inject('/api/admin/products/file?language=en')).body
+    const file = (await app.inject('/api/admin/ziwi/products/file?language=en')).body
     expect(CODES.map((code) => file.split(code).length - 1)).toEqual([1, 1])
   })
 
-  it('a purchase takes the pieces of its own shop, and a job does its work in its shop', async () => {
+  it('a purchase takes the pieces of its own shop, and a job goes through the rows of its own', async () => {
     const promised = async () => {
       const sums = 'SELECT shop_id AS shop, sum(promised)::int AS pieces FROM stock GROUP BY shop_id'
       const { rows } = await pool.query<{ shop: string; pieces: number }>(sums)
       return [ziwi, other].map((id) => rows.find(({ shop }) => shop === id)!.pieces)
     }
-    await forTheOther(() => buy(app, [[CODES[0]!, 2]]))
+    await buy(app, [[CODES[0]!, 2]], { ...HERE, shop: 'other' })
     expect(await promised()).toEqual([0, 2])
     await buy(app, [[CODES[0]!, 1]])
     expect(await promised()).toEqual([1, 2])
     // One buyer with one e-mail address: each shop knows its own order of them.
-    const known = async () => {
+    const known = async (shop: string) => {
       const payload = { page: 1, size: 24, search: null }
-      return (await app.inject({ method: 'POST', url: '/api/admin/customers/search', payload })).json<object>()
+      return (await app.inject({ method: 'POST', url: `/api/admin/${shop}/customers/search`, payload })).json<object>()
     }
-    expect(await known()).toMatchObject({ total: 1, customers: [{ orders: 1 }] })
-    expect(await forTheOther(known)).toMatchObject({ total: 1, customers: [{ orders: 1 }] })
+    expect(await known('ziwi')).toMatchObject({ total: 1, customers: [{ orders: 1 }] })
+    expect(await known('other')).toMatchObject({ total: 1, customers: [{ orders: 1 }] })
 
     const forgotten = async () => {
       const left = 'SELECT shop_id AS shop FROM bag ORDER BY shop_id = $1 DESC'
@@ -160,7 +152,7 @@ describe('two shops in one database', { tags: ['database'] }, () => {
     ])
     await pool.query("UPDATE bag SET changed_at = now() - interval '5 years'")
     expect(new Set(await forgotten())).toEqual(new Set([ziwi, other]))
-    await jobsOf(app)['delete-old-bags']({}, false)
+    await inShop(ziwi, () => app.get(BagService, { strict: false }).deleteOld(new Date()))
     expect(new Set(await forgotten())).toEqual(new Set([other]))
   })
 
@@ -181,7 +173,7 @@ describe('two shops in one database', { tags: ['database'] }, () => {
       tx.orm.public.Size.where((size) => size.place.gt(0)).updateAndCount({ place: 9 })
     expect(await database.save('', changed)).toBe(0)
     // What is no id at all opens nothing either.
-    await isRefused(inShop("' OR true --", look), '22P02')
+    await isRefused(workIn({ address: 'other', id: "' OR true --" }, look), '22P02')
   })
 
   it('a row of the other shop, asked for by its id, is not there, and nothing is written into that shop', async () => {

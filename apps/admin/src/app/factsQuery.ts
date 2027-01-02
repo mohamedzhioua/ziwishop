@@ -1,13 +1,19 @@
 import { queryOptions } from '@tanstack/react-query'
 import { adminFactsList, type Choice } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import type { Language } from './languages'
 
 /** The fibres and the countries that staff choose from. Their names come from the API: browsers call countries differently. */
 export const factsQuery = queryOptions({
   queryKey: ['facts'],
   queryFn: async ({ signal }) => {
-    const { data } = await adminFactsList({ client: api, signal: answerWithin(signal), throwOnError: true })
+    const { data } = await adminFactsList({
+      client: api,
+      path: { shop: shopHere() },
+      signal: answerWithin(signal),
+      throwOnError: true,
+    })
     return data
   },
   // They only change with a new version of the API.

@@ -1,15 +1,16 @@
-import { Controller, Get, Header, Inject, Query, Req } from '@nestjs/common'
+import { Get, Header, Inject, Query, Req } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { cookieIn } from '../../bag-cookie.js'
 import { country } from '../../check-values.js'
 import { CONFIG, type Config } from '../../config.js'
+import { ShopRoutes } from '../../shops/routes.js'
 import { LastOrder } from './answers.js'
 import { OrderService } from './order.service.js'
 
 const query = z.object({ country })
 
-@Controller('shop/orders/last')
+@ShopRoutes('orders/last')
 export class ShopLastOrderController {
   constructor(
     private readonly orders: OrderService,

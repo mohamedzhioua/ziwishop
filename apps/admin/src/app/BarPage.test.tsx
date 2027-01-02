@@ -39,7 +39,7 @@ function problem(status: 400 | 409, fields: WrongField[]) {
 beforeEach(() => {
   ask.mockImplementation(() => answer(stored))
   vi.stubGlobal('fetch', async (request: Request) => {
-    expect(new URL(request.url).pathname).toBe('/api/admin/bar')
+    expect(new URL(request.url).pathname).toBe('/api/admin/ziwi/bar')
     return request.method === 'GET' ? ask() : save(await request.json())
   })
   vi.stubGlobal('scrollTo', vi.fn())
@@ -70,7 +70,7 @@ describe.each(Object.keys(languages) as Language[])('the bar on top in %s', (rea
 
   async function open() {
     rememberLanguage(reader)
-    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/content'] }))} />)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/content'] }))} />)
     fireEvent.click(await screen.findByRole('link', { name: t('Bar.title') }))
     await screen.findByRole('group', { name: t('Country.tn') })
   }

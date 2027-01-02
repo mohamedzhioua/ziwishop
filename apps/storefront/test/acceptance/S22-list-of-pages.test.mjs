@@ -1,4 +1,4 @@
-// S22, first part: the list of pages for search engines. /sitemap.xml names one for each country and language.
+// S22, first part: the list of pages for search engines. /ziwi/sitemap.xml names one for each country and language.
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { after, before, describe, test } from 'node:test'
@@ -28,9 +28,12 @@ describe('the list of pages for search engines', { skip: api === null && 'no dat
   }
   /** Each address of the lists, with the same page in the other countries and languages as the list names them. */
   const list = async (headers = {}) => {
-    const files = [...(await read('/sitemap.xml', headers)).matchAll(/<sitemap><loc>([^<]*)<\/loc><\/sitemap>/g)]
+    const files = [...(await read('/ziwi/sitemap.xml', headers)).matchAll(/<sitemap><loc>([^<]*)<\/loc><\/sitemap>/g)]
     const homes = files.map(([, file]) => new URL(file).pathname.replace(/\/sitemap\.xml$/, ''))
-    assert.deepEqual(homes.toSorted(), ['tn', 'fr', 'gb'].flatMap((c) => LANGUAGES.map((l) => `/${c}/${l}`)).toSorted())
+    assert.deepEqual(
+      homes.toSorted(),
+      ['tn', 'fr', 'gb'].flatMap((c) => LANGUAGES.map((l) => `/ziwi/${c}/${l}`)).toSorted(),
+    )
     const entries = []
     for (const [at, home] of homes.entries()) {
       const file = files[at][1]
@@ -40,7 +43,7 @@ describe('the list of pages for search engines', { skip: api === null && 'no dat
         const { origin, pathname } = new URL(address)
         assert.equal(origin, new URL(file).origin)
         const isHere = `${pathname}/`.startsWith(`${home}/`)
-        assert.ok(isHere || pathname === '/', `${address} stands in ${file}`)
+        assert.ok(isHere || pathname === '/ziwi', `${address} stands in ${file}`)
         const others = [...entry.matchAll(/ hreflang="([^"]*)" href="([^"]*)"/g)].map(([, to, at]) => [to, at])
         entries.push([address, Object.fromEntries(others)])
       }
@@ -53,14 +56,14 @@ describe('the list of pages for search engines', { skip: api === null && 'no dat
     const places = countries.flatMap((country) =>
       LANGUAGES.map((language) => [
         `${language}-${country.toUpperCase()}`,
-        `${origin}/${country}/${language}${encodeURI(path)}`,
+        `${origin}/ziwi/${country}/${language}${encodeURI(path)}`,
       ]),
     )
     const named = { ...Object.fromEntries(places), ...extra }
     return Object.fromEntries(Object.values(named).map((address) => [address, named]))
   }
   // "/" asks for the country, so it is the one for everybody else.
-  const homes = (origin) => everywhere('', undefined, origin, { 'x-default': `${origin}/` })
+  const homes = (origin) => everywhere('', undefined, origin, { 'x-default': `${origin}/ziwi` })
 
   test('the list for search engines holds "/", and the home page, New, every product page and every page of a category and of a collection in each country and language that has it, also of what was added after the build; each names the others, and every address in it opens', async () => {
     assert.deepEqual(await list(), homes(shop.origin))
@@ -119,13 +122,13 @@ describe('the list of pages for search engines', { skip: api === null && 'no dat
   })
 
   test('there is none where no country is', async () => {
-    for (const path of ['/fr-FR/sitemap.xml', '/none/sitemap.xml']) {
+    for (const path of ['/ziwi/fr-FR/sitemap.xml', '/ziwi/none/sitemap.xml']) {
       assert.equal((await fetch(`${shop.origin}${path}`)).status, 404, path)
     }
   })
 
   test('without the API it is an error, not a list that says the shop is empty', async () => {
     await api.stop()
-    assert.equal((await fetch(`${shop.origin}/fr/fr/sitemap.xml`)).status, 500)
+    assert.equal((await fetch(`${shop.origin}/ziwi/fr/fr/sitemap.xml`)).status, 500)
   })
 })

@@ -8,8 +8,8 @@ Owns the ways to pay and what is to be paid for each order, and begins every pur
 
 - `./payment.module.ts`: the module, for `imports`.
 - `./payment.service.ts`: `sendEmail` does the job `send-order-email`, for the list of work (`src/jobs.ts`).
-- `POST /api/shop/orders`: buys the bag of this browser in one country. The same key again gives the same order.
-- `POST /api/admin/orders/money-received` and `…/money-taken-back`: for 1 to 100 orders, as the other acts of staff.
+- `POST /api/shop/{shop}/orders`: buys the bag of this browser in one country. The same key again gives the same order.
+- `POST /api/admin/{shop}/orders/money-received` and `…/money-taken-back`: for 1 to 100 orders, as the other acts of staff.
 
 ## Rules for this part
 

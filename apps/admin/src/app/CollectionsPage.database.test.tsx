@@ -10,6 +10,8 @@ import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
 import { createAppRouter } from './router'
 
+const shop = 'ziwi'
+
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
 
@@ -35,7 +37,8 @@ describe(
     })
     afterAll(() => running!.close())
 
-    const kept = async () => (await adminCollectionsList({ client: api, throwOnError: true })).data.collections
+    const kept = async () =>
+      (await adminCollectionsList({ client: api, path: { shop }, throwOnError: true })).data.collections
     const title = (name: string) => screen.findByRole('heading', { level: 1, name })
     const press = async (name: string) => fireEvent.click(await screen.findByRole('button', { name }))
     const follow = async (name: string) =>
@@ -43,7 +46,7 @@ describe(
 
     test('keeps what staff make and sort, and the collections that they tick for a product', async () => {
       rememberLanguage('en')
-      const router = createAppRouter(createMemoryHistory({ initialEntries: ['/content/collections'] }))
+      const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/content/collections'] }))
       render(<RouterProvider router={router} />)
       expect(await screen.findByText(t('Collections.empty'))).toBeDefined()
       for (const name of ['Summer linen', 'Gifts', 'Gifts']) {
@@ -64,7 +67,7 @@ describe(
 
       const names = (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: 'Kaftan', description: null }))
       const body = { texts: names }
-      const { data: kaftan } = await adminProductsAdd({ client: api, body, throwOnError: true })
+      const { data: kaftan } = await adminProductsAdd({ client: api, path: { shop }, body, throwOnError: true })
       void router.navigate({ to: '/products/$id', params: { id: kaftan.id } })
       await title('Kaftan')
       const part = await screen.findByRole('group', { name: t('Collections.title') })
@@ -72,7 +75,7 @@ describe(
       fireEvent.click(within(part).getAllByRole('checkbox', { name: 'Gifts' })[1]!)
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
-      const { data: saved } = await adminProductsOne({ client: api, path: { id: kaftan.id }, throwOnError: true })
+      const { data: saved } = await adminProductsOne({ client: api, path: { shop, id: kaftan.id }, throwOnError: true })
       expect(saved.collections.toSorted()).toEqual([all[1]!.id, all[2]!.id].toSorted())
     })
   },

@@ -1,6 +1,5 @@
 import {
   Body,
-  Controller,
   Delete,
   Get,
   HttpCode,
@@ -15,6 +14,7 @@ import {
 import { ApiBody, ApiConsumes, ApiCreatedResponse, ApiNoContentResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { PICTURE_TYPES } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { ApiPictureFile, oneFile, pictureId, sendFile, type Reply } from './picture-answer.js'
 import { AdminPicture } from './picture-answers.js'
 import { PicturesService } from './pictures.service.js'
@@ -22,7 +22,7 @@ import { PicturesService } from './pictures.service.js'
 const oneColour = z.object({ id: z.uuid() })
 const onePicture = z.object({ id: pictureId })
 
-@Controller('admin')
+@AdminRoutes()
 export class AdminPicturesController {
   constructor(private readonly pictures: PicturesService) {}
 

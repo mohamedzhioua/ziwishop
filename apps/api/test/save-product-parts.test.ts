@@ -54,16 +54,16 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
     const product = answer.json<Product>()
     return { ...product, stock: product.stock.toSorted((a, b) => (a.variantId < b.variantId ? -1 : 1)) }
   }
-  const read = async () => productIn(await app.inject(`/api/admin/products/${id}`))
+  const read = async () => productIn(await app.inject(`/api/admin/ziwi/products/${id}`))
   const save = (product: Product) =>
-    app.inject({ method: 'PUT', url: `/api/admin/products/${product.id}`, payload: product })
+    app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${product.id}`, payload: product })
   const kept = async (product: Product) => {
     const answer = await save(product)
     expect(answer.statusCode, answer.body).toBe(200)
     return productIn(answer)
   }
   const make = async (path: string, payload: object) => {
-    const answer = await app.inject({ method: 'POST', url: `/api/admin/${path}`, payload })
+    const answer = await app.inject({ method: 'POST', url: `/api/admin/ziwi/${path}`, payload })
     expect(answer.statusCode, answer.body).toBe(201)
     return answer.json<{ id: string }>().id
   }
@@ -82,9 +82,9 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
         colours: [colour('Navy'), colour('Sand')],
       }),
     )
-    const { products } = (await app.inject('/api/admin/products')).json<{ products: { id: string }[] }>()
+    const { products } = (await app.inject('/api/admin/ziwi/products')).json<{ products: { id: string }[] }>()
     id = products[0]!.id
-    const { sizes } = (await app.inject('/api/admin/sizes')).json<{ sizes: { id: string; name: string }[] }>()
+    const { sizes } = (await app.inject('/api/admin/ziwi/sizes')).json<{ sizes: { id: string; name: string }[] }>()
     const [small, medium] = ['S', 'M'].map((asked) => sizes.find(({ name }) => name === asked)!.id)
     const guide = (name: string) => make('size-guides', { texts: inEachLanguage(name), measures: [] })
     const category = (name: string) => make('categories', { parentId: null, texts: inEachLanguage(name) })
@@ -192,7 +192,7 @@ describe('a save of a product in which one part alone is new', { tags: ['databas
     const bringIn = async (path: string) => {
       const answer = await app.inject({
         method: 'POST',
-        url: `/api/admin/products/${path}`,
+        url: `/api/admin/ziwi/products/${path}`,
         headers: { 'content-type': 'text/csv' },
         payload: `code,price_EUR\r\n${before.colours[0]!.variants[0]!.code},61.00\r\n`,
       })

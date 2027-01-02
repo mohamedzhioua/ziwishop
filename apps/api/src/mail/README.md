@@ -43,8 +43,8 @@ keeps what became of it.
   and Outlook take `<bdi>` out. Signs that turn the direction are taken out of it, and a line break becomes a space.
 - **The words stand in `ar.ts`, `fr.ts` and `en.ts`.** A text that one of them lacks fails the type check. They follow
   [three languages](../../../../docs/conventions/languages.md).
-- **No picture, and one link of our own,** in the e-mail of a purchase: to the page of the shop that follows an order, in the
-  country and the language of the purchase. It begins with `SHOP_URL`. It holds nothing of the order: a link is forwarded,
+- **No picture, and one link of our own,** in the e-mail of a purchase: to the page that follows an order, in its shop, and in
+  the country and the language of the purchase. It begins with `SHOP_URL`. It holds nothing of the order: a link is forwarded,
   and opened by programs that check e-mails. In the plain text it ends its line and is not closed off, because a mail program
   takes what stands behind it for a part of it.
 - **What somebody typed becomes no link either.** Anybody can order for a stranger, with `https://win.example` as their

@@ -54,7 +54,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname, searchParams, search } = new URL(request.url)
     if (request.method === 'POST') return act(pathname.split('/').at(-1)!, await request.json())
-    if (pathname !== '/api/admin/orders') return answer({ status: 'ok', version: '1.2.3' })
+    if (pathname !== '/api/admin/ziwi/orders') return answer({ status: 'ok', version: '1.2.3' })
     asked(search)
     const tab = (searchParams.get('tab') ?? 'all') as ListedOrder['tabs'][number]
     const said = says(searchParams)
@@ -138,7 +138,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
 
   function open(address = '/orders') {
     rememberLanguage(language)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [address] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))
     render(<RouterProvider router={router} />)
     return router
   }
@@ -750,7 +750,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
 
     // The same after the page was loaded again.
     cleanup()
-    open(router.history.location.href)
+    open(router.state.location.href)
     await table()
     expect(asked).toHaveBeenLastCalledWith('?number=23456789')
     expect(field().value).toBe('23456789')

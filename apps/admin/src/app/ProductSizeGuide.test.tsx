@@ -46,11 +46,11 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     if (request.method === 'PUT') return save(await request.json())
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/admin/sizes') return answer({ sizes: [] } satisfies SizeList)
-    if (pathname === '/api/admin/categories') return answer({ categories: [], mainLanguage: 'en' })
-    if (pathname === '/api/admin/collections') return answer({ collections: [], mainLanguage: 'en' })
-    if (pathname === '/api/admin/facts') return answer({ fibres: [], countries: [] })
-    if (pathname !== '/api/admin/size-guides') return read()
+    if (pathname === '/api/admin/ziwi/sizes') return answer({ sizes: [] } satisfies SizeList)
+    if (pathname === '/api/admin/ziwi/categories') return answer({ categories: [], mainLanguage: 'en' })
+    if (pathname === '/api/admin/ziwi/collections') return answer({ collections: [], mainLanguage: 'en' })
+    if (pathname === '/api/admin/ziwi/facts') return answer({ fibres: [], countries: [] })
+    if (pathname !== '/api/admin/ziwi/size-guides') return read()
     return answer({ sizeGuides: [trousers, knitwear], mainLanguage: 'en' } satisfies SizeGuideList)
   })
   vi.stubGlobal('scrollTo', vi.fn())
@@ -76,7 +76,7 @@ describe.each(Object.keys(languages) as Language[])('the size guide of a product
 
   async function open() {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/id-kaftan'] }))
     render(<RouterProvider router={router} />)
     await screen.findByRole('combobox', { name: t('SizeGuides.guide') })
   }

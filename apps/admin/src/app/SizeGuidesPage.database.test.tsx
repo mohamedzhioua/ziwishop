@@ -10,6 +10,8 @@ import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
 import { createAppRouter } from './router'
 
+const shop = 'ziwi'
+
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
 
@@ -33,7 +35,7 @@ describe(
     beforeAll(async () => {
       api.setConfig({ baseUrl: running!.origin })
       const sizes = [{ name: 'S' }, { name: 'M' }]
-      await adminSizesSave({ client: api, body: { sizes }, throwOnError: true })
+      await adminSizesSave({ client: api, path: { shop }, body: { sizes }, throwOnError: true })
     })
     afterAll(() => running!.close())
 
@@ -46,7 +48,7 @@ describe(
 
     test('keeps what was typed, marks a number that is none, and notices what somebody else wrote', async () => {
       rememberLanguage('en')
-      const history = createMemoryHistory({ initialEntries: ['/content/size-guides/new'] })
+      const history = createMemoryHistory({ initialEntries: ['/ziwi/content/size-guides/new'] })
       render(<RouterProvider router={createAppRouter(history)} />)
       type(await nameIn(t('Product.name')), 'Knitwear')
       await press(t('Measures.add'))
@@ -63,7 +65,7 @@ describe(
       await screen.findByRole('heading', { level: 1, name: 'Knitwear' })
       expect((await cell('S Chest')).value).toBe('52.5')
       const read = async () => {
-        const { data } = await adminSizeGuidesList({ client: api, throwOnError: true })
+        const { data } = await adminSizeGuidesList({ client: api, path: { shop }, throwOnError: true })
         return data.sizeGuides[0]!
       }
       const { id, version, texts, measures } = await read()
@@ -73,7 +75,7 @@ describe(
       const theirs = texts.map((text) => ({ ...text, name: text.name && 'Jumpers' }))
       await adminSizeGuidesSave({
         client: api,
-        path: { id },
+        path: { shop, id },
         body: { version, texts: theirs, measures },
         throwOnError: true,
       })

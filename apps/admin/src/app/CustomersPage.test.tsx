@@ -58,8 +58,9 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     addresses.push(request.url)
     const { pathname, search: query } = new URL(request.url)
-    if (pathname === '/api/admin/customers/search') return search((await request.json()) as never) ?? answer(listed)
-    if (pathname.startsWith('/api/admin/customers/')) return one(pathname + query) ?? answer(customer)
+    if (pathname === '/api/admin/ziwi/customers/search')
+      return search((await request.json()) as never) ?? answer(listed)
+    if (pathname.startsWith('/api/admin/ziwi/customers/')) return one(pathname + query) ?? answer(customer)
     return answer({ status: 'ok', version: '1.2.3' })
   })
   vi.stubGlobal('scrollTo', vi.fn())
@@ -82,7 +83,7 @@ describe.each(Object.keys(languages) as Language[])('the customers in %s', (lang
 
   function open(address = '/customers') {
     rememberLanguage(language)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [address] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))
     render(<RouterProvider router={router} />)
     return router
   }
@@ -117,7 +118,7 @@ describe.each(Object.keys(languages) as Language[])('the customers in %s', (lang
       ],
     ])
     for (const typed of [amal.name, amal.email]) expect(screen.getByText(typed).tagName).toBe('BDI')
-    expect(screen.getByRole('link', { name: 'أمل مثال' }).getAttribute('href')).toBe('/customers/id-amal')
+    expect(screen.getByRole('link', { name: 'أمل مثال' }).getAttribute('href')).toBe('/ziwi/customers/id-amal')
   })
 
   test('looks for what was typed, on the first page, and keeps it out of every address and out of the storage', async () => {
@@ -161,7 +162,7 @@ describe.each(Object.keys(languages) as Language[])('the customers in %s', (lang
     listed = { page: 9, size: 24, total: 2, customers: [] }
     open('/customers?page=9')
     await says(t('Customers.empty'))
-    expect(screen.getByRole('link', { name: t('List.previous') }).getAttribute('href')).toBe('/customers?page=1')
+    expect(screen.getByRole('link', { name: t('List.previous') }).getAttribute('href')).toBe('/ziwi/customers?page=1')
   })
 
   test('says that the list could not be loaded, and what the API refuses', async () => {
@@ -204,7 +205,7 @@ describe.each(Object.keys(languages) as Language[])('the customers in %s', (lang
         plain(`${price([tnd(494_500), eur(5990)][at]!)} ${t('Orders.pieces', { count: 2 })}`),
       ]),
     ])
-    expect(screen.getByRole('link', { name: 'K7MP-3XQ9' }).getAttribute('href')).toBe('/orders/id-K7MP-3XQ9')
+    expect(screen.getByRole('link', { name: 'K7MP-3XQ9' }).getAttribute('href')).toBe('/ziwi/orders/id-K7MP-3XQ9')
   })
 
   test('says when somebody only has cancelled orders and gave no number', async () => {
@@ -220,7 +221,7 @@ describe.each(Object.keys(languages) as Language[])('the customers in %s', (lang
     one.mockImplementation((address) => (address.includes('page=2') ? problem(500) : undefined))
     open('/customers/id-amal')
     const next = await screen.findByRole('link', { name: t('List.next') })
-    expect(next.getAttribute('href')).toBe('/customers/id-amal?page=2')
+    expect(next.getAttribute('href')).toBe('/ziwi/customers/id-amal?page=2')
     fireEvent.click(next)
     await says(t('List.failed'))
     expect(screen.getByText('amal@example.com')).toBeDefined()

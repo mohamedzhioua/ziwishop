@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Put } from '@nestjs/common'
+import { Body, Get, Put } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { code, country, language, oneForEach, textOrNone, version } from '../../check-values.js'
 import { COUNTRIES, type Country } from '../../countries.js'
 import { LANGUAGES } from '../../languages.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { Bar, LONGEST_BAR } from './bar.js'
 import { BarService } from './bar.service.js'
 
@@ -18,7 +19,7 @@ const savedBar = z.object({
   countries: z.array(ofCountry).refine(oneForEach('country', countries), code('not-valid')),
 })
 
-@Controller('admin/bar')
+@AdminRoutes('bar')
 export class AdminBarController {
   constructor(private readonly bar: BarService) {}
 

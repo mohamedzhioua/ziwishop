@@ -28,8 +28,8 @@ const refused = (...fields: [field: string, code: string][]) => ({
 })
 /** A cookie as the API makes them. No two tests have the same one. */
 let made = 0
-const someCookie = () => `bag=${String((made += 1)).padStart(43, 'x')}`
-const fingerprint = (cookie: string) => createHash('sha256').update(cookie.slice('bag='.length)).digest('hex')
+const someCookie = () => `bag-ziwi=${String((made += 1)).padStart(43, 'x')}`
+const fingerprint = (cookie: string) => createHash('sha256').update(cookie.slice('bag-ziwi='.length)).digest('hex')
 
 describe('the bag', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
@@ -82,7 +82,7 @@ describe('the bag', { tags: ['database'] }, () => {
             size: 'M',
             address: 'coat-navy',
             picture: {
-              path: expect.stringMatching(/^\/api\/shop\/pictures\/[0-9a-f-]{36}$/) as string,
+              path: expect.stringMatching(/^\/api\/shop\/ziwi\/pictures\/[0-9a-f-]{36}$/) as string,
               width: 800,
               height: 1000,
               text: 'Coat – Navy',
@@ -137,7 +137,7 @@ describe('the bag', { tags: ['database'] }, () => {
     it('is found by a cookie that no script reads and no other site sends, for 30 days from the last change', async () => {
       const first = await buyer.add('COAT-M')
       expect(first.headers['set-cookie']).toMatch(
-        /^bag=[\w-]{43}; Max-Age=2592000; Path=\/api\/shop; HttpOnly; SameSite=Lax$/,
+        /^bag-ziwi=[\w-]{43}; Max-Age=2592000; Path=\/api\/shop; HttpOnly; SameSite=Lax$/,
       )
       // A change brings the same one again, with new days. A look does not.
       expect((await buyer.set('COAT-M', 2)).headers['set-cookie']).toBe(first.headers['set-cookie'])
@@ -169,17 +169,17 @@ describe('the bag', { tags: ['database'] }, () => {
         const answer = await secure.add('COAT-M')
         // A browser takes a name that begins with `__Host-` only with these three, and never from a sister address.
         expect(answer.headers['set-cookie']).toMatch(
-          /^__Host-bag=[\w-]{43}; Max-Age=2592000; Path=\/; HttpOnly; SameSite=Lax; Secure$/,
+          /^__Host-bag-ziwi=[\w-]{43}; Max-Age=2592000; Path=\/; HttpOnly; SameSite=Lax; Secure$/,
         )
         expect(inBag(await secure.read())).toEqual([['COAT-M', 1]])
 
-        // A sister address can set `bag`. Alone it is no cookie of ours, and beside ours it does not count.
+        // A sister address can set `bag-ziwi`. Alone it is no cookie of ours, and beside ours it does not count.
         await buyer.add('COAT-S')
         expect((await browser(shop, buyer.cookie).read()).lines).toEqual([])
         expect(inBag(await browser(shop, `${buyer.cookie}; ${secure.cookie}`).read())).toEqual([['COAT-M', 1]])
         const fresh = browser(shop, buyer.cookie)
         await fresh.add('COAT-L')
-        expect(fresh.cookie).toMatch(/^__Host-bag=/)
+        expect(fresh.cookie).toMatch(/^__Host-bag-ziwi=/)
         expect(inBag(await fresh.read())).toEqual([['COAT-L', 1]])
         // And with http only `bag` counts.
         expect((await browser(app, secure.cookie).read()).lines).toEqual([])
@@ -200,8 +200,8 @@ describe('the bag', { tags: ['database'] }, () => {
       const { rows } = await pool.query<{ fingerprint: string }>('SELECT fingerprint FROM bag')
       expect(rows.map((bag) => bag.fingerprint)).toContain(fingerprint(buyer.cookie))
       // Whoever reads the database has nothing to send in place of the cookie.
-      expect(await browser(app, `bag=${fingerprint(buyer.cookie)}`).read()).toEqual(EMPTY)
-      expect(JSON.stringify(rows)).not.toContain(buyer.cookie.slice('bag='.length))
+      expect(await browser(app, `bag-ziwi=${fingerprint(buyer.cookie)}`).read()).toEqual(EMPTY)
+      expect(JSON.stringify(rows)).not.toContain(buyer.cookie.slice('bag-ziwi='.length))
     })
 
     it('is found among other cookies, and a cookie that the API never made gets a new one', async () => {
@@ -209,9 +209,9 @@ describe('the bag', { tags: ['database'] }, () => {
       const amongOthers = browser(app, `country=tn-ar; xbag=1; ${buyer.cookie}; more=2`)
       expect(inBag(await amongOthers.read())).toEqual([['COAT-M', 1]])
 
-      const wrong = browser(app, 'bag=1')
+      const wrong = browser(app, 'bag-ziwi=1')
       expect((await wrong.add('COAT-M')).statusCode).toBe(200)
-      expect(wrong.cookie).toMatch(/^bag=[\w-]{43}$/)
+      expect(wrong.cookie).toMatch(/^bag-ziwi=[\w-]{43}$/)
     })
 
     it('is another one in each country, with one cookie, and nothing moves between them', async () => {
@@ -311,7 +311,7 @@ describe('the bag', { tags: ['database'] }, () => {
       for (const [type, payload] of Object.entries(forms)) {
         const answer = await app.inject({
           method: 'POST',
-          url: '/api/shop/bag/lines?country=fr&language=en',
+          url: '/api/shop/ziwi/bag/lines?country=fr&language=en',
           headers: { 'content-type': type },
           payload,
         })
@@ -491,7 +491,7 @@ describe('the bag', { tags: ['database'] }, () => {
       const send = (address: string) =>
         app.inject({
           method: 'POST',
-          url: `/api/admin/products/file${address}`,
+          url: `/api/admin/ziwi/products/file${address}`,
           headers: { 'content-type': 'text/csv' },
           payload: file,
         })
@@ -516,7 +516,7 @@ describe('the bag', { tags: ['database'] }, () => {
           }
           const others = await atOnce(
             Promise.all([
-              app.inject('/api/shop/products?country=fr&language=en'),
+              app.inject('/api/shop/ziwi/products?country=fr&language=en'),
               buyer.ask('GET', ''),
               buyer.add('SCARF-NAVY-M'),
             ]),
@@ -567,7 +567,7 @@ describe('the bag', { tags: ['database'] }, () => {
       await buyer.ask('GET', ''),
       await buyer.add('NO-SUCH-CODE'),
       await buyer.add('COAT-M', -1),
-      await app.inject({ url: '/api/shop/bag?country=xx&language=en', headers: { cookie: buyer.cookie } }),
+      await app.inject({ url: '/api/shop/ziwi/bag?country=xx&language=en', headers: { cookie: buyer.cookie } }),
     ]
     expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200, 200, 200, 409, 400, 400])
     expect(answers.map(({ headers }) => headers['cache-control'])).toEqual(answers.map(() => 'no-store'))
@@ -602,7 +602,7 @@ describe('the bag', { tags: ['database'] }, () => {
       ])
       const { log, body } = await logOf(app, 'pieces <> 7')
       expect(log).toContain('never_seven')
-      for (const secret of [rows[0]!.id, fingerprint(buyer.cookie), buyer.cookie.slice('bag='.length)]) {
+      for (const secret of [rows[0]!.id, fingerprint(buyer.cookie), buyer.cookie.slice('bag-ziwi='.length)]) {
         expect(log).not.toContain(secret)
         expect(body).not.toContain(secret)
         expect(added.body).not.toContain(secret)
@@ -619,7 +619,7 @@ describe('the bag', { tags: ['database'] }, () => {
         const { log } = await logOf(api, 'pieces <> 7')
         expect(log).toContain('new row for relation "bag_line" violates check constraint "never_seven"')
         expect(log).toContain('23514')
-        expect(log).toContain('PUT /api/shop/bag/lines')
+        expect(log).toContain('PUT /api/shop/ziwi/bag/lines')
         expect(log).not.toContain('country=fr')
         expect(log).toMatch(/at .*bag\.repository/)
       } finally {

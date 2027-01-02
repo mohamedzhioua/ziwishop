@@ -11,11 +11,12 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 - `./catalogue.service.ts`: `addProduct`, `show`, `addSizes` and `holdVariants` need the caller's transaction, `newProduct`,
   `saveProduct`, `showProduct`, `hideProduct` and `saveSizes` make one. `newTotal`, `newPages`, `variantWith`, `variantsFor`,
   `variantForStaff`, `adminList`, `adminProduct`, `sizeList`, `shopList`, `newList`, `shopProduct` and `shopAddresses` read.
-- `GET /api/admin/facts`: the fibres and the countries that staff choose from. They stand in the code, not in the database.
+- `GET /api/admin/{shop}/facts`: the fibres and the countries that staff choose from. They stand in the code.
 - `./shop-categories.service.ts`: `menu`, the first two levels of the tree. `./shop-category.ts` has the form of an entry.
 - `./low-stock.service.ts`: `list` gives one page of what is low. `./shop-picture.ts` has the form of a picture in the shop.
 - `./pictures.service.ts`: `add` puts a picture at the end of a colour, `takeAway` takes one away, `file` reads one.
-- All products as [a file for a spreadsheet](../../../../../docs/reference/products-file.md): `GET /api/admin/products/file`.
+- All products as [a file for a spreadsheet](../../../../../docs/reference/products-file.md):
+  `GET /api/admin/{shop}/products/file`.
   `POST` to `…/file/look` says what a changed one would do, and to `…/file` saves it.
 
 ## Rules for this part
@@ -77,13 +78,13 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
   that are stored, it is refused at `/sizes/2/texts` with `missing`: they were forgotten.
 - No two sizes look the same in one language, whether the name there is shared or their own: `wrongTexts` in `size-names.ts`.
   Capitals do not count there either. The own name, of two the later one, is refused at `/sizes/2/texts/1/name` with `taken`.
-- The list as a whole has no version, so its save asks for the strictest level of PostgreSQL. Two sizes never have the same
+- The list as a whole has no version, so its save first takes the lock of its shop for the sizes. Two sizes never have the same
   name, and capitals do not count: `xl` and `XL` are one.
 - **The categories are a tree** of three levels at most: person, type, smaller group. `isTree` in `category-tree.ts` is the
   one place that says so. A category under itself, or one that brings something to a fourth level, is refused at `/parentId`
   with `not-valid`, and a place that is not there with `unknown`.
-- **Every save of a category first locks their table,** and reads the tree after that. Two moves can each be right and make a
-  circle together, and no version shows it. Meanwhile everybody can read, and put a product into a category.
+- **Every save of a category first takes the lock of its shop for them,** and reads the tree after that: two moves, each right,
+  can make a circle together, and no version shows it. Meanwhile everybody can read, and put a product into a category.
 - A category has a version, which also goes up when a new order gives it another place. No route deletes one or a collection.
 - The order is saved for the whole tree at once: every category with its version. It counts within each level, and moves none
   to another one. When anything in the tree has changed meanwhile, it is refused at `/categories` with `changed`. One that is
@@ -95,7 +96,7 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
 - Only the categories into which staff put a product are written down. The shop finds it under those above them too:
   `shop-categories.service.ts` asks for the tree once, then for the products of that whole branch.
 - **A category without a product in a country** still answers there, with a total of 0. It is not among the smaller groups of
-  the one above it, nor in the menu or `/api/shop/addresses`. Nor is a collection without one, and it answers in the same way.
+  the one above it, nor in the menu or the list of all addresses. Nor is a collection without one: it answers so too.
 - **The collections stand beside each other,** in the order of staff. The rules of a category hold for them too: a version,
   one save at a time, an order that is saved for all at once, the ticks of a product. `places.ts` and `wrongGroups` do both.
 - A collection gets its address from its own name, cut after at most 60 letters. A category may have the same one.
@@ -104,10 +105,10 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
   800, 1200 and 1600 pixels wide, but none wider than the picture is. They stand the right way up, in the colours that every
   screen knows, without the notes of the camera (place, time, serial number).
 - **The shop gets the pictures of the colour that is asked for,** in the order of staff, each with the size it was sent in,
-  the start of its address (`/api/shop/pictures/<id>`, then `/400.webp` and so on) and a text: `shop-picture.ts`. Where staff
-  wrote no text in this language, it says the names of the product and the colour in it: "Merino crew-neck – Navy". A text in
-  another language never stands in for it, because those names are nearly always there. A list brings of the first colour
-  that the country sells one picture and the sizes, each with a price if it is not the card's. No card costs a question.
+  the start of its address (`/api/shop/<shop>/pictures/<id>`, then `/400.webp` and so on) and a text: `shop-picture.ts`.
+  Where staff wrote no text in this language, it says the names of the product and the colour in it: "Merino crew-neck –
+  Navy". A text in another language never stands in for it, because those names are nearly always there. A list brings of the
+  first colour that the country sells one picture and the sizes, each with a price if it is not the card's.
 - **Only `picture-store.ts` touches the folder of the pictures.** Each has a folder in it, named by its id, with its four
   files and the one that was sent, which no address gives away. No file is written twice: a changed picture is a new one.
 - First the files, then the row. Taking away goes the other way round. So no row is ever without its files. When the program
@@ -161,10 +162,9 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
   `products-file.ts` has its columns and puts a `'` in front of each text that a spreadsheet would run or change. [Its
   page](../../../../../docs/reference/products-file.md) says what each means and how it is read back: change both together.
   `products-import.ts` puts a file over what is stored, and each product goes through the save of the form.
-- `/api/shop/addresses` gives every colour, category and collection of the shop once, with the countries and pages that it
-  has ([decision 0030](../../../../../docs/adr/0030-lists-menu-and-bar.md)). One answer serves all who ask at once: nine
-  lists for search engines cost a buyer beside them 0.4 seconds, not 4. The page of a category asks seven questions, however
-  long its list is.
+- `/api/shop/{shop}/addresses` gives every colour, category and collection of the shop once, with the countries and pages
+  that it has ([decision 0030](../../../../../docs/adr/0030-lists-menu-and-bar.md)). One answer serves all who ask a shop at
+  once: nine lists for search engines cost a buyer beside them 0.4 seconds, not 4. The page of a category asks seven.
 - **New is what was first shown in the last 30 days,** the newest first (`NEW_FOR_DAYS`). A country without one gets a total
   of 0, and is not in the addresses. What is from before 2026-12-27 has that day, so it is new until 2027-01-26.
 - **A product in a list has one label or none:** `sold-out` when no size of any colour that this country sells can be bought,
@@ -188,7 +188,7 @@ the size guides. Shows them to the shop and to the admin, and lists what is low 
   product, what each colour lacks, and "No price" where one is missing.
 - **A product that was in the shop before 2026-12-28 is gone from it**: it has no picture. Nothing else of it is lost. Give one
   of its colours a picture, and it is back at its old address. Or fill in another one, with a word of its own:
-  `pnpm --filter @ziwishop/api run database:fill first blue7`.
+  `pnpm --filter @ziwishop/api run database:fill ziwi first blue7`.
 - **"needs a name in the main language"**: the text in that language is missing. Nothing is written.
 - **"no size ... in the list of sizes"**: the size has to be in the shared list first.
 - **"... is no code for a variant"**: a space or another sign that no code has is in it. Each has the word of

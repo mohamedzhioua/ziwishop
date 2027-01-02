@@ -6,7 +6,7 @@ import { orderEmail, type OrderInEmail } from '../src/mail/order-email.js'
 /** Nobody is called so, and none of these exists. */
 const ORDER: OrderInEmail = {
   number: 'K7MP-3XQ9',
-  page: 'https://shop.example/tn/fr/order',
+  page: 'https://shop.example/my-shop/tn/fr/order',
   country: 'tn',
   language: 'fr',
   currency: 'TND',
@@ -60,7 +60,7 @@ Commande K7MP-3XQ9
 
 Nous avons bien reçu votre commande. Nous vous appellerons pour la confirmer avant d’expédier votre colis.
 
-Suivre votre commande : https://shop.example/tn/fr/order
+Suivre votre commande : https://shop.example/my-shop/tn/fr/order
 Il vous faudra le numéro de la commande et cette adresse e-mail.
 
 Votre commande

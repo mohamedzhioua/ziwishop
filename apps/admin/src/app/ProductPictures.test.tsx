@@ -1,4 +1,4 @@
-import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import { createBrowserHistory, createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type {
   AdminProduct,
@@ -117,16 +117,16 @@ beforeEach(() => {
   })
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/admin/products') return readList()
-    if (pathname === '/api/admin/sizes') return Response.json({ sizes: [] } satisfies SizeList)
-    if (pathname === '/api/admin/categories') {
+    if (pathname === '/api/admin/ziwi/products') return readList()
+    if (pathname === '/api/admin/ziwi/sizes') return Response.json({ sizes: [] } satisfies SizeList)
+    if (pathname === '/api/admin/ziwi/categories') {
       return Response.json({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
     }
-    if (pathname === '/api/admin/collections') {
+    if (pathname === '/api/admin/ziwi/collections') {
       return Response.json({ collections: [], mainLanguage: 'en' } satisfies CollectionList)
     }
-    if (pathname === '/api/admin/facts') return Response.json({ fibres: [], countries: [] })
-    if (pathname === '/api/admin/size-guides') return Response.json({ sizeGuides: [], mainLanguage: 'en' })
+    if (pathname === '/api/admin/ziwi/facts') return Response.json({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/ziwi/size-guides') return Response.json({ sizeGuides: [], mainLanguage: 'en' })
     if (pathname.endsWith('/pictures')) {
       return sendPicture(pathname.split('/').at(-2)!, request.headers.get('content-type'), request.signal)
     }
@@ -156,12 +156,15 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** A new load begins with this event, and so does a tab that is closed. When a page objects to it, the browser asks. */
+const browserAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+
 describe.each(Object.keys(languages) as Language[])('the pictures of a product in %s', (reader) => {
   const t = createTranslator({ locale: reader, messages: languages[reader].texts })
 
-  async function openKaftan() {
+  async function openKaftan(history = createMemoryHistory({ initialEntries: ['/ziwi/products/id-kaftan'] })) {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))
+    const router = createAppRouter(history)
     render(<RouterProvider router={router} />)
     await screen.findByRole('group', { name: t('Colours.title') })
     return router
@@ -204,7 +207,7 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
     await openKaftan()
     expect([shown(1), shown(2), shown(3)]).toEqual([['one', 'two'], ['sand'], []])
     const [first, second] = part().getAllByRole<HTMLImageElement>('img')
-    expect(new URL(first!.src).pathname).toBe('/api/admin/pictures/one/400.webp')
+    expect(new URL(first!.src).pathname).toBe('/api/admin/ziwi/pictures/one/400.webp')
     expect([first!.getAttribute('loading'), first!.width, first!.height]).toEqual(['lazy', 900, 1200])
     expect([first!.alt, second!.alt]).toEqual([
       reader === 'en' ? 'From the front' : t('Pictures.picture', { place: 1 }),
@@ -608,6 +611,23 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
       await reportsOpen()
       second.answer(keep('b'))
       await expect(arrived(3)).rejects.toThrow()
+    })
+
+    test('is asked by the browser at a new load', async () => {
+      const arrived = answerLater()
+      window.history.replaceState(null, '', '/ziwi/products/id-kaftan')
+      const router = await openKaftan(createBrowserHistory())
+      try {
+        expect(browserAsks()).toBe(false)
+        choose(['a.jpg'])
+        const first = await arrived(1)
+        expect(browserAsks()).toBe(true)
+        first.answer(keep('a'))
+        await vi.waitFor(() => expect(shown()).toEqual(['one', 'two', 'a']))
+        expect(browserAsks()).toBe(false)
+      } finally {
+        router.history.destroy()
+      }
     })
 
     test('goes on by itself once the last one is there, and stays when it was refused', async () => {

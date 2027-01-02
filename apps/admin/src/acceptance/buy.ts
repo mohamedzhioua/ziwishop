@@ -1,6 +1,8 @@
 import { adminOrdersList } from '@ziwishop/api-client'
 import { api } from '../lib/api'
 
+const shop = 'ziwi'
+
 /**
  * Somebody that nobody is called, who buys pieces of a size in Tunisia through the routes of the shop, and reads it in Arabic.
  * `origin` is where the API of the test answers, and `api` has to ask there too: it says which id the order has.
@@ -8,7 +10,7 @@ import { api } from '../lib/api'
 export async function buy(origin: string, code: string, name: string) {
   let cookie = ''
   const ask = async (method: string, path: string, body?: object) => {
-    const answer = await fetch(`${origin}/api/shop${path}?country=tn&language=ar`, {
+    const answer = await fetch(`${origin}/api/shop/ziwi${path}?country=tn&language=ar`, {
       method,
       headers: { ...(body && { 'content-type': 'application/json' }), ...(cookie && { cookie }) },
       body: body && JSON.stringify(body),
@@ -23,6 +25,6 @@ export async function buy(origin: string, code: string, name: string) {
     ...{ key, seen, wayToPay: 'cash', name, email: 'amal@example.com', phone: '+216 00 000 000' },
     ...{ addressLine1: '12 rue Exemple', town: 'Exempleville', addressLine2: null, postcode: null },
   })
-  const { data } = await adminOrdersList({ client: api, query: { number }, throwOnError: true })
+  const { data } = await adminOrdersList({ client: api, path: { shop }, query: { number }, throwOnError: true })
   return { number, id: data.orders[0]!.id }
 }

@@ -17,7 +17,7 @@ describe('Home of the admin', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
 
-  const tasks = async () => (await app.inject('/api/admin/home/tasks')).json<HomeTasks>()
+  const tasks = async () => (await app.inject('/api/admin/ziwi/home/tasks')).json<HomeTasks>()
   /** As if somebody opened Home at this moment. */
   const numbersAt = (moment: string, country: Country = 'tn') =>
     app.get(HomeService, { strict: false }).numbers(country, new Date(moment))
@@ -45,11 +45,11 @@ describe('Home of the admin', { tags: ['database'] }, () => {
         `UPDATE stock SET low_level = 51 WHERE variant_id = (SELECT id FROM variant WHERE code = 'COAT-S')`,
       )
       try {
-        const answer = await app.inject('/api/admin/home/tasks')
+        const answer = await app.inject('/api/admin/ziwi/home/tasks')
         expect(answer.headers['cache-control']).toBe('no-store')
         const { toConfirm, lowStock } = answer.json<HomeTasks>()
         expect(toConfirm).toBe((await staff(app).list('?tab=to-confirm')).total)
-        expect(lowStock).toBe((await app.inject('/api/admin/low-stock')).json<{ total: number }>().total)
+        expect(lowStock).toBe((await app.inject('/api/admin/ziwi/low-stock')).json<{ total: number }>().total)
         expect(lowStock).toBe(1)
       } finally {
         await pool.query('UPDATE stock SET low_level = 2')
@@ -230,7 +230,7 @@ describe('Home of the admin', { tags: ['database'] }, () => {
         await madeOrder(pool, { lines: [[1, 2001]], delivery: 7000 }),
       ]
       await madeOrder(pool, { lines: [[9, 9999]], isCancelled: true })
-      const answer = await app.inject('/api/admin/home/numbers?country=tn')
+      const answer = await app.inject('/api/admin/ziwi/home/numbers?country=tn')
       expect(answer.headers['cache-control']).toBe('no-store')
       const { now, before } = answer.json<HomeNumbers>()
       expect(now).toMatchObject({ orders: 2, sales: tnd(25_801), average: tnd(12_901), pieces: 6 })
@@ -249,7 +249,7 @@ describe('Home of the admin', { tags: ['database'] }, () => {
         await madeOrder(pool, { country: countries[(at + 1) % countries.length]!, currency, lines: [[1, 7]] })
       }
       for (const [at, country] of countries.entries()) {
-        const { now } = (await app.inject(`/api/admin/home/numbers?country=${country}`)).json<HomeNumbers>()
+        const { now } = (await app.inject(`/api/admin/ziwi/home/numbers?country=${country}`)).json<HomeNumbers>()
         const money = { amount: 10 ** at, currency: COUNTRIES[country].currency }
         expect(now).toMatchObject({ orders: 1, sales: money, average: money })
       }
@@ -257,7 +257,7 @@ describe('Home of the admin', { tags: ['database'] }, () => {
 
     it('sums may be larger than any price', async () => {
       for (let at = 0; at < 2; at += 1) await madeOrder(pool, { lines: [[30, 2 ** 31 - 1]] })
-      const { now } = (await app.inject('/api/admin/home/numbers?country=tn')).json<HomeNumbers>()
+      const { now } = (await app.inject('/api/admin/ziwi/home/numbers?country=tn')).json<HomeNumbers>()
       expect(now.sales).toEqual(tnd(60 * (2 ** 31 - 1)))
     })
 
@@ -266,7 +266,7 @@ describe('Home of the admin', { tags: ['database'] }, () => {
         ['', 'missing'],
         ['?country=de', 'unknown'],
       ]) {
-        const answer = await app.inject(`/api/admin/home/numbers${query}`)
+        const answer = await app.inject(`/api/admin/ziwi/home/numbers${query}`)
         expect(answer.json()).toMatchObject({ status: 400, fields: [{ field: 'country', code }] })
       }
     })

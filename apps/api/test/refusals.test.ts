@@ -29,16 +29,16 @@ it('names a wrong value in a body by its JSON Pointer', async () => {
   })
 })
 
-// The list of sizes is the first thing that is saved, and what is shown with it holds for every save. One thing holds only
-// at the strictest level, which the list asks for: what was read must still be so at the end.
+// The list of sizes is the first thing that is saved, and what is shown with it holds for every save. What was read of it must
+// still be so at the end: the list takes a lock for that, and a save may ask for the strictest level.
 describe('a save', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
   /** S, M and L, with their ids. */
   let stored: Size[]
 
-  const save = (sizes: unknown) => app.inject({ method: 'PUT', url: '/api/admin/sizes', payload: { sizes } })
-  const kept = async () => (await app.inject('/api/admin/sizes')).json<{ sizes: Size[] }>().sizes
+  const save = (sizes: unknown) => app.inject({ method: 'PUT', url: '/api/admin/ziwi/sizes', payload: { sizes } })
+  const kept = async () => (await app.inject('/api/admin/ziwi/sizes')).json<{ sizes: Size[] }>().sizes
 
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })

@@ -113,7 +113,7 @@ pnpm install
 cp apps/api/.env.example apps/api/.env
 docker compose up --detach --wait
 pnpm --filter @ziwishop/api run database:migrate
-pnpm --filter @ziwishop/api run database:fill
+pnpm --filter @ziwishop/api run database:fill ziwi
 ```
 
 `database:migrate` also makes the user `ziwi_app`. The API works as this one: it owns no table, and sees one shop at a time.
@@ -127,10 +127,10 @@ pnpm --filter @ziwishop/admin run dev
 ```
 
 - The API: <http://127.0.0.1:3001/api/health/live>
-- The shop: <http://localhost:3000>
-- The admin: <http://localhost:5173>
+- The shop: <http://localhost:3000/ziwi>
+- The admin: <http://localhost:5173>, where you choose the shop
 
-Look at <http://localhost:3000/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin. The page shows a plain
+Look at <http://localhost:3000/ziwi/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin. The page shows a plain
 colour where the pictures above show a photograph: add your own in the admin.
 
 `pnpm verify` is the one check. Without the database it leaves out the database tests and says so; with it, some tests

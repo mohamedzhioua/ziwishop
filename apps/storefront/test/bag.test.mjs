@@ -18,8 +18,8 @@ const product = (colour) => `/products/merino-crew-neck-${word}-${colour}`
 const code = (variant) => `MERINO-${variant}-${word}`.toUpperCase()
 const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
 const { AddToBag, Bag, Header, Refused, Unavailable } = texts('en')
-const LINES = '**/api/shop/bag/lines?*'
-const LOOKS = '**/api/shop/bag?*'
+const LINES = '**/api/shop/ziwi/bag/lines?*'
+const LOOKS = '**/api/shop/ziwi/bag?*'
 
 const api = await startApi()
 
@@ -61,9 +61,27 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     await api.run(`UPDATE stock SET pieces = 10; UPDATE variant SET for_sale = true`)
   })
 
+  test('no address behind that of a shop leads to the routes of staff', async () => {
+    const { hostname, port } = new URL(shop.origin)
+    // `fetch` evens out the dots before it asks. This asks for exactly the path that is given.
+    const statusOf = (path) =>
+      new Promise((resolve, reject) => {
+        const asked = request({ hostname, port, path }, (answer) => {
+          answer.resume()
+          resolve(answer.statusCode)
+        })
+        asked.on('error', reject).end()
+      })
+    assert.equal(await statusOf('/api/shop/ziwi/addresses'), 200)
+    for (const back of ['../..', '%2e%2e/%2e%2e', '..%2f..', '..%5c..', '%2e%2e%2f%2e%2e']) {
+      const status = await statusOf(`/api/shop/ziwi/${back}/admin/ziwi/products`)
+      assert.ok([307, 308, 400, 404].includes(status), `${back}: ${status}`)
+    }
+  })
+
   const open = async (address, language = 'en') => {
     const page = await buyer.newPage()
-    await page.goto(`${shop.origin}/tn/${language}${address}`)
+    await page.goto(`${shop.origin}/ziwi/tn/${language}${address}`)
     return page
   }
   const bagHas = (page, count) => bagLink(page, Header.bag, count).waitFor()
@@ -93,7 +111,7 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     const sent = JSON.stringify({ code: await codeOf(variant), pieces: 1 })
     for (let status = 200; status !== 503;) {
       const headers = { 'content-type': 'application/json' }
-      const lines = `${api.origin}/api/shop/bag/lines?country=tn&language=en`
+      const lines = `${api.origin}/api/shop/ziwi/bag/lines?country=tn&language=en`
       status = (await fetch(lines, { method: 'POST', headers, body: sent })).status
     }
     return async () => {
@@ -155,9 +173,12 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
   /** So many pieces go into the bag of this buyer, without a page. */
   const fill = async (pieces, language = 'en') => {
     for (const [variant, count] of Object.entries(pieces)) {
-      const answer = await buyer.request.post(`${shop.origin}/api/shop/bag/lines?country=tn&language=${language}`, {
-        data: { code: await codeOf(variant), pieces: count },
-      })
+      const answer = await buyer.request.post(
+        `${shop.origin}/api/shop/ziwi/bag/lines?country=tn&language=${language}`,
+        {
+          data: { code: await codeOf(variant), pieces: count },
+        },
+      )
       assert.equal(answer.status(), 200, await answer.text())
     }
   }
@@ -165,7 +186,7 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
   const codeOf = async (variant) => {
     const [colour, size] = variant.toLowerCase().split('-')
     const address = `merino-crew-neck-${word}-${colour}`
-    const response = await fetch(`${api.origin}/api/shop/products/${address}?country=tn&language=en`)
+    const response = await fetch(`${api.origin}/api/shop/ziwi/products/${address}?country=tn&language=en`)
     return (await response.json()).colour.variants.find((one) => one.size.toLowerCase() === size).code
   }
 
@@ -531,7 +552,7 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     await fill({ 'NAVY-S': 1 })
     const stuck = await open(product('sand'))
     await stuck.locator('html').evaluate(({ ownerDocument }) => {
-      void ownerDocument.defaultView.navigator.locks.request('bag', () => new Promise(() => {}))
+      void ownerDocument.defaultView.navigator.locks.request('bag-ziwi', () => new Promise(() => {}))
     })
     const page = await open('/bag')
     const more = page.getByRole('button', { name: Bag.more })
@@ -547,7 +568,7 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     await shut.addInitScript(
       `navigator.locks.request = () => Promise.reject(new DOMException('not here', 'SecurityError'))`,
     )
-    await shut.goto(`${shop.origin}/tn/en/bag`)
+    await shut.goto(`${shop.origin}/ziwi/tn/en/bag`)
     await bagHas(shut, 2)
     await shut.getByRole('button', { name: Bag.more }).click()
     await shut.getByText(Refused.failed).waitFor()
@@ -568,7 +589,7 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
           return answer
         }
       },
-      `${shop.origin}/tn/en${product('sand')}`,
+      `${shop.origin}/ziwi/tn/en${product('sand')}`,
     )
     await addToBag(page, 'M', AddToBag)
     await page.waitForURL(/sand$/)
@@ -622,9 +643,9 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     const page = await buyer.newPage()
     let looks = 0
     page.on('request', (asked) => {
-      if (/\/api\/shop\/bag\?country=tn/.test(asked.url())) looks += 1
+      if (/\/api\/shop\/ziwi\/bag\?country=tn/.test(asked.url())) looks += 1
     })
-    await page.goto(`${shop.origin}/tn/en/bag`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/bag`)
     await linesOf(page)
     await sleep(700)
     assert.equal(looks, 1)
@@ -640,7 +661,7 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
       await held
       await route.continue()
     })
-    await page.goto(`${shop.origin}/tn/en${product('navy')}`)
+    await page.goto(`${shop.origin}/ziwi/tn/en${product('navy')}`)
     const header = page.getByRole('banner')
     const places = async () => [
       await header.boundingBox(),
@@ -681,7 +702,7 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     await fill({ 'NAVY-S': 1 })
     const page = await buyer.newPage()
     await page.route(LOOKS, (route) => route.abort())
-    await page.goto(`${shop.origin}/tn/en/bag`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/bag`)
     await page.getByRole('main').getByText(Bag.failed).waitFor()
     await page.unroute(LOOKS)
     await page.getByRole('button', { name: Unavailable.tryAgain }).press('Enter')
@@ -696,10 +717,10 @@ describe('the bag, when something is in the way', { skip: api === null && 'no da
     const page = await plain.newPage()
     for (const language of ['ar', 'fr', 'en']) {
       const { AddToBag, Bag } = texts(language)
-      await page.goto(`${shop.origin}/tn/${language}${product('navy')}`)
+      await page.goto(`${shop.origin}/ziwi/tn/${language}${product('navy')}`)
       assert.equal(await sentence(page), AddToBag.noScript)
       assert.equal(await page.getByRole('main').getByRole('button').count(), 0)
-      await page.goto(`${shop.origin}/tn/${language}/bag`)
+      await page.goto(`${shop.origin}/ziwi/tn/${language}/bag`)
       assert.equal(await sentence(page), Bag.noScript)
       assert.equal(await page.getByText(Bag.loading).isVisible(), false)
     }

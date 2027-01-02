@@ -1,13 +1,14 @@
-import { Controller, Get, Query } from '@nestjs/common'
+import { Get, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { page } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { LowStockList } from './low-stock-answers.js'
 import { LowStockService } from './low-stock.service.js'
 
 const listQuery = z.object(page)
 
-@Controller('admin/low-stock')
+@AdminRoutes('low-stock')
 export class AdminLowStockController {
   constructor(private readonly lowStock: LowStockService) {}
 

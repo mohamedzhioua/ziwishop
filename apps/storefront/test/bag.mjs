@@ -8,7 +8,7 @@ const CURRENCY = { tn: 'TND', fr: 'EUR', gb: 'GBP' }
  */
 export async function setCountry(api, country, { delivery, freeFrom, returnDays = 30, returnFee = 0, version = null }) {
   const cost = (amount) => ({ amount, currency: CURRENCY[country] })
-  const response = await fetch(`${api.origin}/api/admin/countries/${country}`, {
+  const response = await fetch(`${api.origin}/api/admin/ziwi/countries/${country}`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({

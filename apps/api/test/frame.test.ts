@@ -23,7 +23,7 @@ describe('the frame of a page', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
   let ofAnEmptyShop: Frame
 
-  const ask = (query: string) => app.inject(`/api/shop/frame${query}`)
+  const ask = (query: string) => app.inject(`/api/shop/ziwi/frame${query}`)
   const frame = async (country: string, language = 'en') => {
     const answer = await ask(`?country=${country}&language=${language}`)
     expect(answer.statusCode).toBe(200)
@@ -43,7 +43,7 @@ describe('the frame of a page', { tags: ['database'] }, () => {
     const make = async (names: { en: string; fr?: string }, above?: Category) => {
       const texts = LANGUAGES.map((language) => ({ language, name: { ar: null, ...names }[language] ?? null }))
       const payload = { parentId: above?.id ?? null, texts }
-      return (await app.inject({ method: 'POST', url: '/api/admin/categories', payload })).json<Category>()
+      return (await app.inject({ method: 'POST', url: '/api/admin/ziwi/categories', payload })).json<Category>()
     }
     const women = await make({ en: 'Women', fr: 'Femme' })
     const men = await make({ en: 'Men' })

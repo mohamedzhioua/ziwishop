@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
+import { shopHere } from './database/shop-pool.js'
 
 const DAYS = 30
 const DAY = 24 * 60 * 60_000
@@ -12,14 +13,18 @@ export const newCookie = () => randomBytes(32).toString('base64url')
 const isHttps = (shopUrl: string) => shopUrl.startsWith('https:')
 
 /**
- * The cookie of the bag, from the header with all cookies. Null: there is none, or nothing that `newCookie` could have made.
- * With https only the name counts that no sister address can set: such as `news.shop.example` for `shop.example`. It could
- * put its own bag under a buyer.
+ * All shops stand under one address, so a browser sends the cookies of all of them with each question. The name says whose each
+ * is, because a name with `__Host-` demands the path `/`.
  */
-export const cookieIn = (header = '', shopUrl: string): string | null => {
-  const ours = isHttps(shopUrl) ? /(?:^|; ?)__Host-bag=([\w-]{43})(?:;|$)/ : /(?:^|; ?)bag=([\w-]{43})(?:;|$)/
-  return ours.exec(header)?.[1] ?? null
-}
+const nameFor = (shopUrl: string) => `${isHttps(shopUrl) ? '__Host-' : ''}bag-${shopHere().address}`
+
+/**
+ * The cookie of the bag in this shop, from the header with all cookies. Null: there is none, or nothing that `newCookie` could
+ * have made. With https only the name counts that no sister address can set: such as `news.shop.example` for `shop.example`. It
+ * could put its own bag under a buyer.
+ */
+export const cookieIn = (header = '', shopUrl: string): string | null =>
+  new RegExp(`(?:^|; ?)${nameFor(shopUrl)}=([\\w-]{43})(?:;|$)`).exec(header)?.[1] ?? null
 
 /**
  * The header that gives a browser this cookie, for 30 days from now. No script reads it, and no page of another site sends it
@@ -27,8 +32,8 @@ export const cookieIn = (header = '', shopUrl: string): string | null => {
  * with `Secure`, with the path `/` and without a domain.
  */
 export const cookieHeader = (cookie: string, shopUrl: string): string => {
-  const [name, path] = isHttps(shopUrl) ? ['__Host-bag', '/'] : ['bag', '/api/shop']
-  const kept = `${name}=${cookie}; Max-Age=${DAYS * 24 * 60 * 60}; Path=${path}; HttpOnly; SameSite=Lax`
+  const path = isHttps(shopUrl) ? '/' : '/api/shop'
+  const kept = `${nameFor(shopUrl)}=${cookie}; Max-Age=${DAYS * 24 * 60 * 60}; Path=${path}; HttpOnly; SameSite=Lax`
   return isHttps(shopUrl) ? `${kept}; Secure` : kept
 }
 

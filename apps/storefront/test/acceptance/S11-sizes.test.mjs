@@ -13,21 +13,21 @@ const address = (colour) => `/products/merino-crew-neck-${word}-${colour}`
 const PIECES = 739_139
 const PLACES = [
   {
-    home: '/tn/ar',
+    home: '/ziwi/tn/ar',
     prices: ['177,000 د.ت.', '192,000 د.ت.'],
     soldOut: 'نفدت الكمية',
     all: 'نفد هذا اللون بكل مقاساته.',
     large: 'كبير',
   },
   {
-    home: '/fr/fr',
+    home: '/ziwi/fr/fr',
     prices: ['59,00 €', '64,00 €'],
     soldOut: 'Épuisé',
     all: 'Cette couleur est épuisée dans toutes les tailles.',
     large: 'Grand',
   },
   {
-    home: '/gb/en',
+    home: '/ziwi/gb/en',
     prices: ['£49.00', '£54.00'],
     soldOut: 'Sold out',
     all: 'This colour is sold out in every size.',
@@ -65,7 +65,7 @@ describe('the sizes of a product', { skip: api === null && 'no database answers'
   })
 
   async function ask(method, path, sent) {
-    const response = await fetch(`${api.origin}/api/admin${path}`, {
+    const response = await fetch(`${api.origin}/api/admin/ziwi${path}`, {
       method,
       headers: sent && { 'content-type': 'application/json' },
       body: sent && JSON.stringify(sent),

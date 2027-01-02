@@ -6,7 +6,7 @@ import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { useDatabase } from './support/database.js'
 
 const eur = (amount: number) => ({ amount, currency: 'EUR' })
-const aPath = expect.stringMatching(/^\/api\/shop\/pictures\/[0-9a-f-]{36}$/) as string
+const aPath = expect.stringMatching(/^\/api\/shop\/ziwi\/pictures\/[0-9a-f-]{36}$/) as string
 
 describe('the products of the shop', { tags: ['database'] }, () => {
   const database = useDatabase()
@@ -38,7 +38,7 @@ describe('the products of the shop', { tags: ['database'] }, () => {
   })
   afterAll(() => app.close())
 
-  const ask = (path: string) => app.inject(`/api/shop/products${path}`)
+  const ask = (path: string) => app.inject(`/api/shop/ziwi/products${path}`)
 
   it('gives one colour in full, its sizes from small to large, and the other colours by name', async () => {
     const answer = await ask('/merino-crew-neck-navy?country=fr&language=en')
@@ -252,7 +252,7 @@ describe('the shop of each country', { tags: ['database'] }, () => {
   })
   afterAll(() => app.close())
 
-  const ask = (path: string) => app.inject(`/api/shop/products${path}`)
+  const ask = (path: string) => app.inject(`/api/shop/ziwi/products${path}`)
 
   it.each([
     { country: 'tn', price: { amount: 199_000, currency: 'TND' } },
@@ -432,7 +432,7 @@ describe('a list with many products', { tags: ['database'] }, () => {
   it.each(ALL)(
     'fills each page of the shop of %s with 24, whatever is not in it, and names each product once',
     async (country) => {
-      const path = `/api/shop/products?country=${country}&language=en&`
+      const path = `/api/shop/ziwi/products?country=${country}&language=en&`
       const { totals, pages } = await pagesOf(path, ({ name }: { name: string }) => name)
 
       const sold = soldIn(country)
@@ -456,7 +456,7 @@ describe('a list with many products', { tags: ['database'] }, () => {
     )
     const inIt = (country: string) =>
       soldIn(country).filter((name) => Math.floor(Number(name.split(' ')[1]) / WAYS.length) % 2 === 0)
-    const path = '/api/shop/categories/women?country=fr&language=en&'
+    const path = '/api/shop/ziwi/categories/women?country=fr&language=en&'
     const { totals, pages } = await pagesOf(path, ({ name }: { name: string }) => name)
 
     expect(totals).toEqual([inIt('fr').length])
@@ -464,7 +464,7 @@ describe('a list with many products', { tags: ['database'] }, () => {
     expect(pages.flat()).toEqual(inIt('fr'))
     expect(pages.length).toBeGreaterThan(1)
     // The list for search engines names as many pages as there are, for a product that is in both once.
-    const { categories } = (await app.inject('/api/shop/addresses')).json<{ categories: object[] }>()
+    const { categories } = (await app.inject('/api/shop/ziwi/addresses')).json<{ categories: object[] }>()
     const lists = ALL.map((country) => ({ country, pages: Math.ceil(inIt(country).length / 24) }))
     expect(categories).toEqual(['women', 'women-shirts'].map((address) => ({ address, lists })))
   })
@@ -480,20 +480,20 @@ describe('a list with many products', { tags: ['database'] }, () => {
     )
     const inIt = (country: string) =>
       soldIn(country).filter((name) => Math.floor(Number(name.split(' ')[1]) / WAYS.length) % 3 === 0)
-    const path = '/api/shop/collections/gifts?country=fr&language=en&'
+    const path = '/api/shop/ziwi/collections/gifts?country=fr&language=en&'
     const { totals, pages } = await pagesOf(path, ({ name }: { name: string }) => name)
 
     expect(totals).toEqual([inIt('fr').length])
     expect(pages).toEqual(pages.map((_, at) => inIt('fr').slice(at * 24, (at + 1) * 24)))
     expect(pages.flat()).toEqual(inIt('fr'))
     expect(pages.length).toBeGreaterThan(1)
-    const { collections } = (await app.inject('/api/shop/addresses')).json<{ collections: object[] }>()
+    const { collections } = (await app.inject('/api/shop/ziwi/addresses')).json<{ collections: object[] }>()
     const lists = ALL.map((country) => ({ country, pages: Math.ceil(inIt(country).length / 24) }))
     expect(collections).toEqual([{ address: 'gifts', lists }])
   })
 
-  it('names every colour of the shop once at /api/shop/addresses, with the countries that sell it, and no other', async () => {
-    const answer = await app.inject('/api/shop/addresses')
+  it('names every colour of the shop once at /api/shop/ziwi/addresses, with the countries that sell it, and no other', async () => {
+    const answer = await app.inject('/api/shop/ziwi/addresses')
 
     expect(answer.statusCode).toBe(200)
     const { colours } = answer.json<{ colours: { address: string; countries: string[] }[] }>()
@@ -508,7 +508,7 @@ describe('a list with many products', { tags: ['database'] }, () => {
 
   it('goes through the shop once for all who ask for the addresses at the same time, and again for the next', async () => {
     const reads = vi.spyOn(app.get(CatalogueService), 'shopAddresses')
-    const ask = () => app.inject('/api/shop/addresses')
+    const ask = () => app.inject('/api/shop/ziwi/addresses')
     const answers = await Promise.all(Array.from({ length: 9 }, ask))
     expect(reads).toHaveBeenCalledTimes(1)
     expect(new Set(answers.map(({ statusCode, body }) => `${statusCode} ${body}`)).size).toBe(1)
@@ -525,7 +525,7 @@ describe('a list with many products', { tags: ['database'] }, () => {
     const colours = products.slice(0, WAYS.length).flatMap(({ colours }) => colours.filter(({ address }) => address))
     for (const { address, sold } of colours) {
       for (const country of ALL) {
-        const { statusCode } = await app.inject(`/api/shop/products/${address}?country=${country}&language=en`)
+        const { statusCode } = await app.inject(`/api/shop/ziwi/products/${address}?country=${country}&language=en`)
         expect([address, country, statusCode]).toEqual([address, country, sold.includes(country) ? 200 : 404])
       }
     }
@@ -533,14 +533,14 @@ describe('a list with many products', { tags: ['database'] }, () => {
 
   it('gives the admin every product, the newest first and each once', async () => {
     const nameOf = ({ texts }: { texts: { name: string | null }[] }) => texts.at(-1)!.name!
-    const { totals, pages } = await pagesOf('/api/admin/products?', nameOf)
+    const { totals, pages } = await pagesOf('/api/admin/ziwi/products?', nameOf)
 
     expect(pages.flat()).toEqual(products.map(({ name }) => name).toReversed())
     expect(pages.slice(0, -1).every(({ length }) => length === 24)).toBe(true)
     expect(totals).toEqual([products.length])
   })
 
-  it.each(['/api/shop/products?country=fr&language=en&', '/api/admin/products?'])(
+  it.each(['/api/shop/ziwi/products?country=fr&language=en&', '/api/admin/ziwi/products?'])(
     'has an empty page behind the last one, however far: %s',
     async (path) => {
       const answer = await app.inject(`${path}size=100&page=${Number.MAX_SAFE_INTEGER}`)

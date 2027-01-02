@@ -13,7 +13,7 @@ describe('the sizes on a card', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
 
   const ask = async (path: string, country = 'fr', language = 'en') => {
-    const answer = await app.inject(`/api/shop/${path}?country=${country}&language=${language}`)
+    const answer = await app.inject(`/api/shop/ziwi/${path}?country=${country}&language=${language}`)
     expect(answer.statusCode, answer.body).toBe(200)
     return answer.json<ShopProductList>()
   }

@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 
-import { countries, placeOf, type Country, type Locale } from '@/i18n/routing'
+import type { Here } from '@/i18n/here'
+import { placeOf } from '@/i18n/routing'
 
-import { readTab, writeTab } from './tab-memory'
+import { namesInTab, readTab, writeTab } from './tab-memory'
 
 /** What somebody types at the checkout, in the order of the page. Each has the name that the API gives it. */
 export const FIELDS = ['email', 'phone', 'name', 'addressLine1', 'addressLine2', 'postcode', 'town'] as const
@@ -19,7 +20,8 @@ const KEPT = 30 * 60_000
 /** Whether half an hour has gone by since then: so long the shop shows what somebody typed. */
 export const isOld = (at: number) => Date.now() - at >= KEPT
 
-const keyOf = (country: Country) => `checkout-${country}`
+const START = 'checkout-'
+const keyOf = ({ shop, locale }: Here) => `${START}${shop}-${placeOf(locale).country}`
 
 /** The last key in the fields of this page, also where the browser keeps nothing. */
 let lastKey = Infinity
@@ -29,27 +31,28 @@ let lastKey = Infinity
  * the bag was changed, the language or the page was loaded again, or a phone has thrown the page away meanwhile. It goes with
  * the order, and half an hour after the last key (`useTypedEnds`).
  */
-export function keepTyped(locale: Locale, typed: Typed) {
+export function keepTyped(here: Here, typed: Typed) {
   lastKey = Date.now()
-  writeTab(keyOf(placeOf(locale).country), { typed, at: lastKey } satisfies Kept)
+  writeTab(keyOf(here), { typed, at: lastKey } satisfies Kept)
 }
 
-export function forgetTyped(locale: Locale) {
+export function forgetTyped(here: Here) {
   lastKey = Infinity
-  writeTab(keyOf(placeOf(locale).country), null)
+  writeTab(keyOf(here), null)
 }
 
-export function readTyped(locale: Locale): Typed {
+export function readTyped(here: Here): Typed {
   forgetOld()
-  const kept = readTab<Kept>(keyOf(placeOf(locale).country))
+  const kept = readTab<Kept>(keyOf(here))
   if (kept) lastKey = kept.at
   return kept?.typed ?? {}
 }
 
+/** In every shop and country: somebody can have typed in one and gone on in another. */
 function forgetOld() {
-  for (const country of Object.keys(countries) as Country[]) {
-    const kept = readTab<Kept>(keyOf(country))
-    if (kept && isOld(kept.at)) writeTab(keyOf(country), null)
+  for (const key of namesInTab(START)) {
+    const kept = readTab<Kept>(key)
+    if (kept && isOld(kept.at)) writeTab(key, null)
   }
 }
 

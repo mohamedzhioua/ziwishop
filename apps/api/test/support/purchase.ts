@@ -67,10 +67,10 @@ export async function payingIn<Result>(country: Country, work: () => Promise<Res
 
 /** Presses "Order and pay" in the browser with this cookie. */
 export const press = (app: NestFastifyApplication, { cookie }: { cookie: string }, sent: object, asked: Asked = {}) => {
-  const { country, language = 'en' } = { ...HERE, ...asked }
+  const { country, language = 'en', shop = 'ziwi' } = { ...HERE, ...asked }
   return app.inject({
     method: 'POST',
-    url: `/api/shop/orders?country=${country}&language=${language}`,
+    url: `/api/shop/${shop}/orders?country=${country}&language=${language}`,
     headers: cookie ? { cookie } : {},
     payload: sent,
   })

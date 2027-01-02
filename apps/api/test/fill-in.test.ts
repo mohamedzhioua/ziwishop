@@ -57,14 +57,14 @@ describe('filling in a product', { tags: ['database'] }, () => {
     vi.spyOn(app.get(PicturesService, { strict: false }), 'add').mockRejectedValueOnce(new Error('the disk is full'))
     await expect(fillIn(app, plainProduct('Unseen'))).rejects.toThrow('the disk is full')
 
-    const admin = (await app.inject('/api/admin/products')).json<{ products: object[] }>()
+    const admin = (await app.inject('/api/admin/ziwi/products')).json<{ products: object[] }>()
     expect(admin.products[0]).toMatchObject({ state: 'not-shown', colours: [{ missing: ['picture'] }] })
   })
 
   it('keeps a code in capitals, with its price in each currency, and refuses one that is no code', async () => {
     const named = (code: string) => plainProduct('Cap', { colours: [{ texts, variants: [variant(code, 100)] }] })
     await fillIn(app, named('cap-1'))
-    const admin = (await app.inject('/api/admin/products')).json<{ products: object[] }>()
+    const admin = (await app.inject('/api/admin/ziwi/products')).json<{ products: object[] }>()
     expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'CAP-1', prices: priceList(100) }] }] })
 
     const before = await rows()
@@ -123,14 +123,14 @@ describe('filling in a product', { tags: ['database'] }, () => {
   it('knows two products: one with a price per size, one with one price and an address in Arabic letters', async () => {
     await fillIn(app, firstProduct)
     await fillIn(app, secondProduct)
-    const answer = await app.inject('/api/shop/products?country=fr&language=en&size=2')
+    const answer = await app.inject('/api/shop/ziwi/products?country=fr&language=en&size=2')
     const { products } = answer.json<{ products: { colours: { address: string; samePrice: boolean }[] }[] }>()
 
     // The same two again: only with a word of their own, because each code exists once.
     await expect(fillIn(app, secondProduct)).rejects.toThrow(/variant_shop_id_code_key/)
     await fillIn(app, withWord(secondProduct, 'k3x'))
     const again = await app.inject(
-      `/api/shop/products/${encodeURIComponent('kaftan-قفطان-k3x-white')}?country=fr&language=ar`,
+      `/api/shop/ziwi/products/${encodeURIComponent('kaftan-قفطان-k3x-white')}?country=fr&language=ar`,
     )
     expect(again.json()).toMatchObject({
       name: 'قفطان k3x',

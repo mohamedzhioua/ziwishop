@@ -1,8 +1,9 @@
-import { Controller, Get, Query } from '@nestjs/common'
+import { Get, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { country, language } from '../../check-values.js'
 import { MAIN_LANGUAGE } from '../../languages.js'
+import { ShopRoutes } from '../../shops/routes.js'
 import { CatalogueService } from '../catalogue/catalogue.service.js'
 import { ShopCategoriesService } from '../catalogue/shop-categories.service.js'
 import { BarService } from './bar.service.js'
@@ -10,7 +11,7 @@ import { ShopFrame } from './shop-frame.js'
 
 const query = z.object({ country, language })
 
-@Controller('shop/frame')
+@ShopRoutes('frame')
 export class ShopFrameController {
   constructor(
     private readonly catalogue: CatalogueService,

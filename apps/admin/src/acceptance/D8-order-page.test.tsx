@@ -18,6 +18,8 @@ import { api } from '../lib/api'
 import { priceText } from '../lib/price'
 import { buy } from './buy'
 
+const shop = 'ziwi'
+
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
 const format = createFormatter({ locale: 'en' })
@@ -46,7 +48,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const orderNow = async (id: string) => (await adminOrdersOne({ client: api, path: { id }, throwOnError: true })).data
+const orderNow = async (id: string) =>
+  (await adminOrdersOne({ client: api, path: { shop, id }, throwOnError: true })).data
 
 describe(
   'the page of an order, from the database',
@@ -59,7 +62,7 @@ describe(
       await running!.fill('first', 'abc')
       await adminCountriesSave({
         client: api,
-        path: { country: 'tn' },
+        path: { shop, country: 'tn' },
         body: {
           version: null,
           delivery: { amount: 7000, currency: 'TND' },
@@ -69,7 +72,7 @@ describe(
         },
         throwOnError: true,
       })
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       code = data.products[0]!.colours[0]!.variants[0]!.code
     })
     afterAll(() => running!.close())
@@ -112,7 +115,7 @@ describe(
         timeout: 60_000,
         interval: 500,
       })
-      open('/orders')
+      open('/ziwi/orders')
       fireEvent.click(await screen.findByRole('link', { name: number }))
       await screen.findByRole('heading', { level: 1, name: new RegExp(number) })
 
@@ -137,7 +140,7 @@ describe(
       await screen.findByText(t('Orders.done.confirm', { count: 1 }))
       expect(buttons()).toEqual([act('money-received'), act('cancel')])
 
-      await adminPaymentsReceived({ client: api, body: { orders: [id] }, throwOnError: true })
+      await adminPaymentsReceived({ client: api, path: { shop }, body: { orders: [id] }, throwOnError: true })
       await press(act('money-received'))
       await screen.findByText(t('Orders.why.is-paid'))
       expect(buttons()).toEqual([act('money-taken-back')])
@@ -162,7 +165,7 @@ describe(
       const { number, id } = await buy(running!.origin, code, 'Sami Exemple')
       await running!.run(`DELETE FROM order_address WHERE order_id = '${id}'`)
       await running!.run(`UPDATE "order" SET return_days = 0 WHERE id = '${id}'`)
-      open(`/orders/${id}`)
+      open(`/ziwi/orders/${id}`)
       await screen.findByRole('heading', { level: 1, name: new RegExp(number) })
       expect(part(t('Orders.customer')).textContent).toContain(t('Order.noAddress'))
       expect(part(t('Order.return')).textContent).toContain(t('Order.noRule'))
@@ -173,7 +176,7 @@ describe(
 
     test('an address that no order has says that there is no such page', async () => {
       for (const id of ['01234567-89ab-4def-8123-456789abcdef', 'none']) {
-        open(`/orders/${id}`)
+        open(`/ziwi/orders/${id}`)
         expect(await screen.findByRole('heading', { level: 1, name: t('Page.notFound') })).toBeDefined()
         cleanup()
       }

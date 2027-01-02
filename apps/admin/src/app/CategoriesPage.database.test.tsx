@@ -16,6 +16,8 @@ import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
 import { createAppRouter } from './router'
 
+const shop = 'ziwi'
+
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
 
@@ -46,12 +48,14 @@ describe(
     async function add(name: string, parentId: string | null) {
       const { data } = await adminCategoriesAdd({
         client: api,
+        path: { shop },
         body: { parentId, texts: names(name) },
         throwOnError: true,
       })
       return data
     }
-    const kept = async () => (await adminCategoriesList({ client: api, throwOnError: true })).data.categories
+    const kept = async () =>
+      (await adminCategoriesList({ client: api, path: { shop }, throwOnError: true })).data.categories
 
     const title = (name: string) => screen.findByRole('heading', { level: 1, name })
     const press = async (name: string) => fireEvent.click(await screen.findByRole('button', { name }))
@@ -70,7 +74,7 @@ describe(
 
     test('keeps the tree that staff make, sort and change, and the categories that they tick for a product', async () => {
       rememberLanguage('en')
-      const router = createAppRouter(createMemoryHistory({ initialEntries: ['/content/categories'] }))
+      const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/content/categories'] }))
       render(<RouterProvider router={router} />)
       expect(await screen.findByText(t('Categories.empty'))).toBeDefined()
       await follow(t('Categories.add'))
@@ -105,7 +109,7 @@ describe(
       await choose('Women › Dresses')
       const gowns = await add('Gowns', women!.id)
       const body = { version: dresses!.version, parentId: gowns.id, texts: dresses!.texts }
-      await adminCategoriesSave({ client: api, path: { id: dresses!.id }, body, throwOnError: true })
+      await adminCategoriesSave({ client: api, path: { shop, id: dresses!.id }, body, throwOnError: true })
       await press(t('Form.save'))
       const refused = await place(`${t('Categories.levels')} ${t('Categories.noPlace')}`)
       await within(refused).findByRole('option', { name: 'Women › Gowns › Dresses', selected: true })
@@ -117,6 +121,7 @@ describe(
 
       const { data: kaftan } = await adminProductsAdd({
         client: api,
+        path: { shop },
         body: { texts: names('Kaftan').map((text) => ({ ...text, description: null })) },
         throwOnError: true,
       })
@@ -128,7 +133,7 @@ describe(
       fireEvent.click(within(part).getByRole('checkbox', { name: 'Girls' }))
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
-      const { data: saved } = await adminProductsOne({ client: api, path: { id: kaftan.id }, throwOnError: true })
+      const { data: saved } = await adminProductsOne({ client: api, path: { shop, id: kaftan.id }, throwOnError: true })
       expect(saved.categories.toSorted()).toEqual([gowns.id, girls.id].toSorted())
       const chosen = within(part).getAllByRole('listitem')
       expect(chosen.map(({ textContent }) => textContent)).toEqual(['Girls', 'Women › Gowns'])

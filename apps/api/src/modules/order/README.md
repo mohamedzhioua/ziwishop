@@ -11,20 +11,20 @@ own one. Reads the customers and the sales from them.
 - `./order.module.ts`: the module, for `imports`.
 - `./order.service.ts`: `place` makes the order of a bag, or finds the one that was made of it, in the transaction of the
   caller. `Purchase` is what it needs for that. `UnknownKey` is the refusal of a key that this browser has not.
-- `GET /api/shop/orders/last`: the number of the last order of this browser in one country, for one day.
-- `POST /api/shop/orders/follow`: one order, for a buyer without an account who knows its number and the e-mail address of the
-  purchase. Below stands what it gives, and what a link to its page may hold.
+- `GET /api/shop/{shop}/orders/last`: the number of the last order of this browser in one country, for one day.
+- `POST /api/shop/{shop}/orders/follow`: one order, for a buyer without an account who knows its number and the e-mail
+  address of the purchase. Below stands what it gives, and what a link to its page may hold.
 - `./answers.ts`: `Order`, what a buyer reads of an order, as the contract shows it.
-- `GET /api/admin/orders`: a tab of the orders, with the counts of all tabs; also those that hold a variant, or the one with
-  a number. `GET /api/admin/orders/{id}`: one order, with what staff can do with it now.
-- `POST /api/admin/orders/confirm` and `…/cancel`: for 1 to 100 orders. `payment` has the two about money.
+- `GET /api/admin/{shop}/orders`: a tab of the orders, with the counts of all tabs; also those that hold a variant, or the
+  one with a number. `GET /api/admin/{shop}/orders/{id}`: one order, with what staff can do with it now.
+- `POST /api/admin/{shop}/orders/confirm` and `…/cancel`: for 1 to 100 orders. `payment` has the two about money.
 - `./staff-orders.service.ts`: `moneyReceived` and `moneyTakenBack` for `payment`, in its transaction.
 - `./order-email.service.ts`: `send` sends the e-mail of an order, once, and writes into the history what became of it.
   `payment` calls it for the list of work. `sendNote` does the same for the e-mail of a note.
-- `GET /api/admin/orders/{id}/notes`: its notes. `POST` there keeps one for staff alone. `…/notes/look` shows the e-mail of
-  one for the customer, and `…/notes/send` sends it.
-- `POST /api/admin/customers/search`: a page of the customers. `GET /api/admin/customers/{id}`: the one whose order this is,
-  with all their orders.
+- `GET /api/admin/{shop}/orders/{id}/notes`: its notes. `POST` there keeps one for staff alone. `…/notes/look` shows the
+  e-mail of one for the customer, and `…/notes/send` sends it.
+- `POST /api/admin/{shop}/customers/search`: a page of the customers. `GET /api/admin/{shop}/customers/{id}`: the one whose
+  order this is, with all their orders.
 - `./staff-orders.service.ts` also has `toDo`, and `./sales.service.ts` has `of`: the two that Home of the admin asks.
 - `./one-by-one.ts`: does one thing to each of several orders, each in a save of its own. `./orders-to-act-on.ts` checks the
   body of such an act, and `./staff-answers.ts` has its answer and the states of an order.
@@ -143,7 +143,7 @@ own one. Reads the customers and the sales from them.
   phones that are set to Arabic give. Staff find an order in the same way.
 - **`WrongTries` counts by the cleaned number,** at most five in 15 minutes. A try counts before the database is asked, and
   is taken back when it was right or when the fault was ours: so many at the same moment get no more than five. It keeps the
-  newest 10,000 numbers, about 4 MB. It keeps their fingerprints: a piece of a long text can hold the whole text in memory.
+  newest 10,000 numbers of each shop, about 4 MB, as their fingerprints: a piece of a long text can hold the whole text in memory.
   What it does not stop stands in part 3 of that page.
 - **Somebody who knows the number can keep the buyer out, but not in the browser that bought the order.** A try that is
   refused counts nothing, so it makes the wait no longer. But one can begin again each quarter of an hour. So that browser

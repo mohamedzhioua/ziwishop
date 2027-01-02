@@ -1,4 +1,4 @@
-import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import { createBrowserHistory, createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { cleanup, configure, fireEvent, render, screen } from '@testing-library/react'
 import type { ProductsImport, WrongField } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
@@ -52,14 +52,19 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** A new load begins with this event, and so does a tab that is closed. When a page objects to it, the browser asks. */
+const browserAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+
 describe.each(Object.keys(languages) as Language[])('products from a file in %s', (language) => {
   const t = createTranslator({ locale: language, messages: languages[language].texts })
   const press = (label: string) => fireEvent.click(screen.getByRole('button', { name: label }))
 
-  async function choose(file = chosenFile(name, 'application/vnd.ms-excel', 'code\r\nA\r\n')) {
+  async function choose(
+    file = chosenFile(name, 'application/vnd.ms-excel', 'code\r\nA\r\n'),
+    history = createMemoryHistory({ initialEntries: ['/ziwi/products/import'] }),
+  ) {
     if (!screen.queryByLabelText(t('ProductsImport.choose'))) {
       rememberLanguage(language)
-      const history = createMemoryHistory({ initialEntries: ['/products/import'] })
       render(<RouterProvider router={createAppRouter(history)} />)
     }
     fireEvent.change(await screen.findByLabelText(t('ProductsImport.choose')), { target: { files: [file] } })
@@ -73,12 +78,40 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     const numbers = screen.getAllByRole('definition').map(({ textContent }) => textContent)
     expect(numbers).toEqual([1, 3, 1200, 2500].map((number) => new Intl.NumberFormat(language).format(number)))
     // As CSV, whatever the browser takes the file for.
-    expect(sent).toEqual([{ path: '/api/admin/products/file/look', type: 'text/csv', body: 'code\r\nA\r\n' }])
+    expect(sent).toEqual([{ path: '/api/admin/ziwi/products/file/look', type: 'text/csv', body: 'code\r\nA\r\n' }])
 
     press(t('ProductsImport.save'))
     expect(await screen.findByText(t('ProductsImport.saved', { name: shown }))).toBeDefined()
-    expect(sent[1]).toMatchObject({ path: `/api/admin/products/file?seen=${seen}`, body: 'code\r\nA\r\n' })
+    expect(sent[1]).toMatchObject({ path: `/api/admin/ziwi/products/file?seen=${seen}`, body: 'code\r\nA\r\n' })
     expect(screen.queryByRole('button', { name: t('ProductsImport.save') })).toBeNull()
+  })
+
+  test('let the browser ask at a new load while they are looked at and saved, and hold nobody back', async () => {
+    let arrive: (answer: Response) => void = () => {}
+    answer.mockImplementation(() => new Promise((resolve) => (arrive = resolve)))
+    window.history.replaceState(null, '', '/ziwi/products/import')
+    const history = createBrowserHistory()
+    try {
+      await choose(undefined, history)
+      await screen.findByText(t('ProductsImport.checking', { name: shown }))
+      expect(browserAsks()).toBe(true)
+      arrive(Response.json(found))
+      await screen.findByText(t('ProductsImport.wouldChange', { name: shown }))
+      expect(browserAsks()).toBe(false)
+
+      press(t('ProductsImport.save'))
+      await screen.findByText(t('ProductsImport.saving', { name: shown }))
+      expect(browserAsks()).toBe(true)
+      // It is saved all the same, whatever page of the shop is open.
+      const arriveSave = arrive
+      fireEvent.click(screen.getByRole('link', { name: t('Menu.reports') }))
+      await screen.findByRole('heading', { level: 1, name: t('Menu.reports') })
+      expect(browserAsks()).toBe(true)
+      arriveSave(Response.json(found))
+      await vi.waitFor(() => expect(browserAsks()).toBe(false))
+    } finally {
+      history.destroy()
+    }
   })
 
   test('say how many prices change before anything is saved, and what is counted', async () => {
@@ -152,7 +185,7 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     expect(screen.queryByRole('button', { name: t('ProductsImport.save') })).toBeNull()
     press(t('ProductsImport.checkAgain'))
     expect(await screen.findByText(t('ProductsImport.nothing', { name: shown }))).toBeDefined()
-    expect(sent.at(-1)!.path).toBe('/api/admin/products/file/look')
+    expect(sent.at(-1)!.path).toBe('/api/admin/ziwi/products/file/look')
   })
 
   test('say how to go on when there are too many of them, or the minute is over', async () => {
@@ -223,7 +256,9 @@ test('a file with products has a minute, and of very many faults the page shows 
   const wrong = Array.from({ length: 250 }, (_, at): WrongField => ({ field: `/${at + 2}/size`, code: 'unknown' }))
   answer.mockResolvedValue(Response.json({ ...found, wrong }))
   const t = createTranslator({ locale: 'en', messages: languages.en.texts, namespace: 'ProductsImport' })
-  render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/import'] }))} />)
+  render(
+    <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/import'] }))} />,
+  )
   fireEvent.change(await screen.findByLabelText(t('choose')), { target: { files: [chosenFile(name)] } })
 
   expect(await screen.findByText(t('more', { count: 150 }))).toBeDefined()

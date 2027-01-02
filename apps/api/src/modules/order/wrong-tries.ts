@@ -1,26 +1,34 @@
 import { Injectable } from '@nestjs/common'
 import { fingerprintOf } from '../../bag-cookie.js'
+import { shopHere } from '../../database/shop-pool.js'
 
 /** So many wrong tries each number has, */
 const MOST = 5
 /** in so many milliseconds. */
 const WHILE = 15 * 60_000
-/** Of so many numbers the tries are kept, the newest. */
+/** Of so many numbers the tries are kept in each shop, the newest. */
 const NUMBERS = 10_000
 
 /**
- * The wrong tries to follow an order, for each number, whether an order has it or not. They are in the memory of this one program:
- * a new start forgets them (docs/architecture/auth-flows.md, part 3).
+ * The wrong tries to follow an order, for each number of each shop, whether an order has it or not. They are in the memory of this
+ * one program: a new start forgets them (docs/architecture/auth-flows.md, part 3).
  */
 @Injectable()
 export class WrongTries {
   /**
    * The moments of the tries that still count, the oldest first, under the fingerprint of each number. The one that was tried last
-   * stands at the end. Never under the number: Node can keep a piece of a long text as a window onto all of it.
+   * stands at the end. Never under the number: Node can keep a piece of a long text as a window onto all of it. Each shop has its
+   * own: whoever invents numbers in one of them makes no other one forget.
    */
-  private readonly tries = new Map<string, number[]>()
+  private readonly triesOf = new Map<string, Map<string, number[]>>()
+  private get tries() {
+    const { address } = shopHere()
+    const own = this.triesOf.get(address) ?? new Map<string, number[]>()
+    this.triesOf.set(address, own)
+    return own
+  }
 
-  /** Of how many numbers something is kept. */
+  /** Of how many numbers of this shop something is kept. */
   get size(): number {
     return this.tries.size
   }

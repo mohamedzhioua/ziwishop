@@ -24,13 +24,13 @@ It does not:
 - **It never sees a card number** (step 4). The payment company takes it.
 - **It is not split up.** It is one program with one database, for every shop.
 
-**Today** it has sixty-five **routes**, each one thing to ask for. Two are about the API: `/api/health/live` (it runs, its
-version) and `/api/health/ready` (the database answers). Seven are for the shop: the products, the new ones, one, one
-category, one collection, the frame, all addresses. Seven are for bag and order: a look, more pieces, a number, checkout,
-purchase, the last one, one by number. Six for orders: a list, one, four acts. Four for notes: all, one of each kind, a look.
-Nine for products: a list, one, a new one, a save, "show", "hide", a file with all, a look at a changed one, its save. Four
-for categories, four for collections: all, a new one, a save of one or of the order. Three for size guides, three for stock.
-Two each for customers, Home, sizes, the bar and country rules, four for pictures, one for low stock, one for fibres.
+**Today** it has sixty-seven **routes**, each one thing to ask for. Two are about the API: `/api/health/live` (it runs) and
+`/api/health/ready` (the database answers). One lists all shops. Eight are for the shop: is it there, the products, the new
+ones, one, one category, one collection, the frame, all addresses. Seven are for bag and order: a look, more pieces, a
+number, checkout, purchase, the last one, one by number. Six for orders: a list, one, four acts. Four for notes. Nine for
+products: a list, one, a new one, a save, "show", "hide", a file with all, a look at a changed one, its save. Four for
+categories, four for collections. Three for size guides, three for stock. Two each for customers, Home, sizes, the bar and
+country rules, four for pictures, one for low stock, one for fibres.
 
 ## 2. Modules: what each owns and may use
 
@@ -113,22 +113,21 @@ The contract is the file `apps/api/openapi.json`: every question the API answers
 writes it from its own code, and the client of both fronts is generated from it
 ([decision 0008](../adr/0008-contract-and-client.md)). Both fronts use it. These rules hold ([decision 0024](../adr/0024-rules-of-the-contract.md)):
 
-- **Two groups of routes:** `/api/shop/` for buyers, `/api/admin/` for staff. Step 7 closes everything outside the first
-  group, except the health routes, which only the server itself can ask.
-- **No address of its own** on the server. The API answers under `/api/shop/` at the shop and under `/api/admin/` at the admin.
+- **Two groups of routes:** `/api/shop/<shop>/` for buyers, `/api/admin/<shop>/` for staff (0037). Without such a shop: 404.
+  Step 7 closes everything outside the first group, except the health routes, which only the server itself can ask.
+- **No address of its own** on the server: it answers under that of the shop front and under that of the admin.
 - **Country and language are in the question** ([decision 0032](../adr/0032-countries-chosen-first.md)). The shop asks
-  `GET /api/shop/products/{address}?country=tn&language=fr`, and a missing or unknown one is a 400 that names it. The shop
-  gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one in the main
-  language and the admin marks it ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
+  `GET /api/shop/<shop>/products/{address}?country=tn&language=fr`, and a missing or unknown one is a 400 that names it. The
+  shop gets the texts of that language, the admin those of all three. When a text is missing, the shop gets the one in the
+  main language and the admin marks it ([decision 0023](../adr/0023-texts-and-addresses-in-three-languages.md)).
 - **A list** has a page, a size and a total. Sizes, size guides, categories, collections and all addresses come whole.
 - **zod** is the only checker of what comes in.
 - **The name of a route is part of the contract.** `live` in `HealthController` is `healthLive()` in both fronts.
 - **A request that buys or pays carries a key,** a mark made for this one purchase. The same key again changes nothing, so a
   double click cannot buy twice.
 - **No version number in the addresses** while only our own two fronts ask.
-- **A picture** comes in as the whole body of one request. It goes out at `/api/shop/pictures/` and
-  `/api/admin/pictures/`, in four widths that were made when it came in
-  ([decision 0028](../adr/0028-where-pictures-live.md)).
+- **A picture** comes in as the whole body of one request. It goes out under `pictures/` of its shop, to buyers and to staff,
+  in four widths that were made when it came in ([decision 0028](../adr/0028-where-pictures-live.md)).
 - **A save carries the whole thing.** A part that is missing is refused, never deleted. It also carries the version that was
   opened: a product, a category, a collection, a size guide, the bar, what a country asks and each size has one. An old one is
   refused as well ([decision 0029](../adr/0029-refusals-and-two-who-save.md)).
@@ -169,18 +168,19 @@ A **transaction** is a group of changes that the database makes together or not 
   ([decision 0022](../adr/0022-ids-and-rules-for-every-table.md)).
 - **Pieces are promised by one statement with a condition,** never by reading, computing and writing. So fifty buyers who
   want five pieces get five ([orders and stock](order-and-stock.md)).
-- **Two saves that meet:** one that the database refuses is done again by `save()` in `database.ts`, at most three times (0029).
-  One that waits 4 seconds, or takes 4.5 in all, is given up (503). Saves have ten connections, the shop ten, the jobs three.
+- **Two saves that meet:** one that the database refuses is done again by `save()` in `database.ts`, three times at most (0029).
+  One that waits 4 seconds, or takes 4.5, is given up (503). Saves have 20 connections, of which one shop gets ten at most.
 - **What has one version, such as a product, raises it first.** That takes the row: a second save waits, then finds an old
   number. What a rule reads is read after that. "Show" (it only compares the number) and "hide" leave it as it is.
-- **A rule about a whole list** is covered by no version. Every save of the sizes asks for PostgreSQL's strictest level,
-  `Serializable`, and every save of a category or a collection first locks their table. So what was read still holds.
+- **A rule about a whole list** is covered by no version. Every save of the sizes, a category or a collection first
+  takes the lock of its shop for that list. So no other shop waits, and none is refused because of another.
 
 **Work after the answer** is work that nobody waits for: a slow mail server must not slow a purchase. The tool is pg-boss,
 which keeps the list in PostgreSQL ([0011](../adr/0011-background-work.md), [0035](../adr/0035-the-list-of-work.md)). It runs
-inside the API, behind one small interface (`work-list.ts`). `known-jobs.ts` names its jobs. Today: free what somebody left
-in a checkout, forget old bags and browsers by night, send the e-mail of an order or a note. Later: ask about payments that
-hang, compare our list with that of the payment company once a day (step 4), send the e-mail about a parcel (step 5).
+inside the API, behind `work-list.ts`. A job names its shop, and one that comes by the clock goes through all of them.
+`known-jobs.ts` names its jobs. Today: free what somebody left in a checkout, forget old bags and browsers by night, send the
+e-mail of an order or a note. Later: ask about payments that hang, compare our list with that of the payment company once a
+day (step 4), send the e-mail about a parcel (step 5).
 
 ## 7. Not known yet, and what is built meanwhile
 

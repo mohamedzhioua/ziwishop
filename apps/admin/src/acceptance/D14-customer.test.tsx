@@ -12,6 +12,8 @@ import { api } from '../lib/api'
 import { priceText } from '../lib/price'
 import { buy } from './buy'
 
+const shop = 'ziwi'
+
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
 const format = createFormatter({ locale: 'en' })
@@ -43,14 +45,14 @@ describe(
       const nothing = { amount: 0, currency: 'TND' } as const
       await adminCountriesSave({
         client: api,
-        path: { country: 'tn' },
+        path: { shop, country: 'tn' },
         body: {
           ...{ version: null, delivery: { amount: 7000, currency: 'TND' }, freeFrom: null, returnDays: 15 },
           returnFee: nothing,
         },
         throwOnError: true,
       })
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       const code = data.products[0]!.colours[0]!.variants[0]!.code
       sami = await buy(running!.origin, code, 'Sami Exemple')
       await running!.run(`UPDATE order_address SET email = 'sami@example.com' WHERE order_id = '${sami.id}'`)
@@ -61,7 +63,12 @@ describe(
       await running!.run(`UPDATE "order" SET country = 'fr', currency = 'EUR' WHERE id = '${amal[1]!.id}'`)
       await running!.run(`UPDATE order_address SET email = 'AMAL@example.com' WHERE order_id = '${amal[0]!.id}'`)
       const orders = [amal[2]!.id]
-      await adminOrdersCancel({ client: api, body: { orders, reason: 'buyer-asked' }, throwOnError: true })
+      await adminOrdersCancel({
+        client: api,
+        path: { shop },
+        body: { orders, reason: 'buyer-asked' },
+        throwOnError: true,
+      })
     })
     afterAll(() => running!.close())
 
@@ -77,10 +84,10 @@ describe(
         .slice(1)
         .map(({ textContent }) => textContent)
     const costOf = async ({ id }: { id: string }) =>
-      (await adminOrdersOne({ client: api, path: { id }, throwOnError: true })).data.costs.total
+      (await adminOrdersOne({ client: api, path: { shop, id }, throwOnError: true })).data.costs.total
 
     test('finds one by a part of the e-mail address, and shows what they bought in each country, and every order', async () => {
-      const router = open('/customers')
+      const router = open('/ziwi/customers')
       await screen.findByRole('link', { name: 'Amal Exemple' })
       // Whoever ordered last comes first.
       expect(rows()).toEqual([expect.stringContaining('amal@example.com'), expect.stringContaining('sami@example.com')])
@@ -114,7 +121,7 @@ describe(
 
     test('leads from the page of any of their orders to the same page, and to no page for an order without an address', async () => {
       const [first, , , last] = amal
-      open(`/orders/${first!.id}`)
+      open(`/ziwi/orders/${first!.id}`)
       fireEvent.click(await screen.findByRole('link', { name: t('Order.allOrders') }))
       await screen.findByRole('heading', { level: 1, name: 'Amal Exemple' })
       fireEvent.click(await screen.findByRole('link', { name: last!.number }))
@@ -122,11 +129,11 @@ describe(
 
       cleanup()
       await running!.run(`DELETE FROM order_address WHERE order_id = '${sami.id}'`)
-      open(`/orders/${sami.id}`)
+      open(`/ziwi/orders/${sami.id}`)
       await screen.findByText(t('Order.noAddress'))
       expect(screen.queryByRole('link', { name: t('Order.allOrders') })).toBeNull()
       cleanup()
-      open(`/customers/${sami.id}`)
+      open(`/ziwi/customers/${sami.id}`)
       await screen.findByRole('heading', { level: 1, name: t('Page.notFound') })
     })
   },

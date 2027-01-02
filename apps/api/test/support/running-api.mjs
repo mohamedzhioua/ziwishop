@@ -89,11 +89,11 @@ export async function startApi(settings = {}) {
     throw error
   }
   const run = (statement) => onServer(statement, name)
-  const fill = async (product, word) => {
-    await promisify(execFile)(process.execPath, ['dist/fill.js', product, word], { cwd: app, env })
+  const fill = async (product, word, shop = 'ziwi') => {
+    await promisify(execFile)(process.execPath, ['dist/fill.js', shop, product, word], { cwd: app, env })
   }
   const addPicture = async (colourId, width, height) => {
-    const response = await fetch(`${origin}/api/admin/colours/${colourId}/pictures`, {
+    const response = await fetch(`${origin}/api/admin/ziwi/colours/${colourId}/pictures`, {
       method: 'POST',
       headers: { 'content-type': 'image/png' },
       body: await plainPicture(width, height),

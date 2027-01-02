@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { adminHomeNumbers, adminHomeTasks, type Country } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { asking } from './productQuery'
 
 /** The countries whose numbers Home shows, in the order of its links. The first one is open at the start. */
@@ -19,7 +20,12 @@ function having<Answer extends object>(field: keyof Answer, answer: Answer) {
 export const tasksQuery = queryOptions({
   queryKey: ['home', 'tasks'],
   queryFn: async ({ signal }) => {
-    const { data } = await adminHomeTasks({ client: api, signal: answerWithin(signal), throwOnError: true })
+    const { data } = await adminHomeTasks({
+      client: api,
+      path: { shop: shopHere() },
+      signal: answerWithin(signal),
+      throwOnError: true,
+    })
     return having('withoutRule', data)
   },
   ...fresh,
@@ -31,7 +37,13 @@ export const numbersQuery = (country: Country) =>
     queryKey: ['home', 'numbers', country],
     queryFn: async ({ signal }) => {
       const query = { country }
-      const { data } = await adminHomeNumbers({ client: api, query, signal: answerWithin(signal), throwOnError: true })
+      const { data } = await adminHomeNumbers({
+        client: api,
+        path: { shop: shopHere() },
+        query,
+        signal: answerWithin(signal),
+        throwOnError: true,
+      })
       return having('before', data)
     },
     ...fresh,

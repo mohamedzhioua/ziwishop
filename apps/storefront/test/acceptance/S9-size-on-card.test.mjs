@@ -54,7 +54,7 @@ describe('the size on a card', { skip: api === null && 'no database answers' }, 
     const page = await plain.newPage()
     for (const { country, language, name, large } of PLACES) {
       const { soldOut } = texts(language).Product
-      const home = `/${country}/${language}`
+      const home = `/ziwi/${country}/${language}`
       await shop.renew(`${home}/new`)
       for (const [path, route] of [
         [`/categories/women-${word}`, `categories/women-${word}`],
@@ -62,7 +62,7 @@ describe('the size on a card', { skip: api === null && 'no database answers' }, 
         ['/new', 'new'],
       ]) {
         await page.goto(shop.origin + home + path)
-        const asked = await fetch(`${api.origin}/api/shop/${route}?country=${country}&language=${language}`)
+        const asked = await fetch(`${api.origin}/api/shop/ziwi/${route}?country=${country}&language=${language}`)
         const { products } = await asked.json()
         assert.equal(products.length, 2)
         for (const { name: product, sizes } of products) {
@@ -91,7 +91,7 @@ describe('the size on a card', { skip: api === null && 'no database answers' }, 
       page.on('request', (asked) => {
         if (asked.method() !== 'GET') changes.push(asked.url())
       })
-      await page.goto(`${shop.origin}/${country}/${language}/categories/women-${word}`)
+      await page.goto(`${shop.origin}/ziwi/${country}/${language}/categories/women-${word}`)
       await bagLink(page, Header.bag, 0).waitFor()
       const card = cardOf(page, `${name} ${word}`)
       const size = (letter) => card.getByRole('button', { name: SizeOnCard.add.replace('{size}', letter) })

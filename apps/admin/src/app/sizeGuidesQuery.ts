@@ -6,6 +6,7 @@ import {
   type AdminSizeGuidesAddData,
 } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 
 type Body = AdminSizeGuidesAddData['body']
 type Measure = Body['measures'][number]
@@ -23,7 +24,12 @@ export type SentSizeGuide = Pick<Body, 'texts'> & { measures: SentMeasure[] } & 
 export const sizeGuidesQuery = queryOptions({
   queryKey: ['size-guides'],
   queryFn: async ({ signal }) => {
-    const { data } = await adminSizeGuidesList({ client: api, signal: answerWithin(signal), throwOnError: true })
+    const { data } = await adminSizeGuidesList({
+      client: api,
+      path: { shop: shopHere() },
+      signal: answerWithin(signal),
+      throwOnError: true,
+    })
     return data
   },
   // Say at once what is true now; the person can try again.
@@ -43,9 +49,13 @@ export const sizeGuideSave = mutationOptions({
       texts,
       measurements: measurements.map(({ sizeId, millimetres }) => ({ sizeId, millimetres })),
     }))
-    const options = { client: api, signal: answerWithin(), throwOnError: true } as const
+    const options = { client: api, path: { shop: shopHere() }, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
-      ? await adminSizeGuidesSave({ ...options, path: { id }, body: { version: guide.version, texts, measures } })
+      ? await adminSizeGuidesSave({
+          ...options,
+          path: { shop: shopHere(), id },
+          body: { version: guide.version, texts, measures },
+        })
       : await adminSizeGuidesAdd({ ...options, body: { texts, measures } })
     return data
   },

@@ -29,13 +29,13 @@ describe('delivery costs nothing from the amount on, and its price one coin belo
       { size: 'M', code: 'EXACTLY', prices: pricesOf(0) },
     ]
     await fillIn(app, plainProduct('Coat', { colours: [{ texts: { en: { name: 'Navy' } }, variants }] }), 50)
-    const { countries } = (await app.inject('/api/admin/countries')).json<{
+    const { countries } = (await app.inject('/api/admin/ziwi/countries')).json<{
       countries: { country: string; version: number | null }[]
     }>()
     for (const { country, currency, price, from } of TYPED) {
       const answer = await app.inject({
         method: 'PUT',
-        url: `/api/admin/countries/${country}`,
+        url: `/api/admin/ziwi/countries/${country}`,
         payload: {
           version: countries.find((one) => one.country === country)!.version,
           delivery: { amount: price, currency },

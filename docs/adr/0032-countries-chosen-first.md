@@ -1,6 +1,7 @@
 # 0032. Countries: chosen first, each with its own prices
 
-- **State:** Accepted ([owner decision 0008](../client-decisions/0008-three-countries.md))
+- **State:** Accepted ([owner decision 0008](../client-decisions/0008-three-countries.md)). Since 0037 an address no longer begins
+  with the country: the shop stands first, `/ziwi/tn/ar`, and `/ziwi` asks for the country
 - **Date:** 2026-12-27
 - **Rests on:** the owner's two answers to Q1; needs S21, S22, S23 and D1; decisions 0018, 0022, 0023, 0027 and 0030
 

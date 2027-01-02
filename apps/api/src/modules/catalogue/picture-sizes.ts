@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common'
 import sharp, { type Sharp } from 'sharp'
+import { shopHere } from '../../database/shop-pool.js'
 import { WrongValueException, type FieldCode } from '../../problem-details.js'
 
 /** The widths of the four files, in pixels (decision 0028). */
@@ -23,7 +24,8 @@ async function read<Result>(work: () => Promise<Result>): Promise<Result> {
   try {
     return await work()
   } catch (error) {
-    logger.warn(`A picture was refused: ${error instanceof Error ? error.message : String(error)}`)
+    const why = error instanceof Error ? error.message : String(error)
+    logger.warn(`A picture was refused in the shop ${shopHere().address}: ${why}`)
     throw refused('not-a-picture')
   }
 }

@@ -1,13 +1,14 @@
-import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common'
+import { Get, NotFoundException, Param, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { country, language, page } from '../../check-values.js'
+import { ShopRoutes } from '../../shops/routes.js'
 import { ShopCategoriesService } from './shop-categories.service.js'
 import { ShopCategory } from './shop-category.js'
 
 const query = z.object({ country, language, ...page })
 
-@Controller('shop/categories')
+@ShopRoutes('categories')
 export class ShopCategoriesController {
   constructor(private readonly categories: ShopCategoriesService) {}
 

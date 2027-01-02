@@ -35,22 +35,22 @@ describe('the facts of a product', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
   let sizes: { id: string; name: string }[]
 
-  const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+  const read = async (id: string) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
   const save = (sent: Product, change: object = {}) =>
-    app.inject({ method: 'PUT', url: `/api/admin/products/${sent.id}`, payload: { ...sent, ...change } })
+    app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${sent.id}`, payload: { ...sent, ...change } })
   /** A product in the shop, in navy and size M, as the admin opens it. Its address is `<name>-navy`. */
   async function shown(name: string) {
     await fillIn(app, plainProduct(name))
-    const { products } = (await app.inject('/api/admin/products?size=1')).json<{ products: { id: string }[] }>()
+    const { products } = (await app.inject('/api/admin/ziwi/products?size=1')).json<{ products: { id: string }[] }>()
     return await read(products[0]!.id)
   }
   const inShop = async (address: string, language: Language) =>
-    (await app.inject(`/api/shop/products/${address}?country=fr&language=${language}`)).json<object>()
+    (await app.inject(`/api/shop/ziwi/products/${address}?country=fr&language=${language}`)).json<object>()
 
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })
     await shown('First')
-    sizes = (await app.inject('/api/admin/sizes')).json<{ sizes: typeof sizes }>().sizes
+    sizes = (await app.inject('/api/admin/ziwi/sizes')).json<{ sizes: typeof sizes }>().sizes
   })
   afterAll(() => app.close())
 
@@ -171,7 +171,7 @@ describe('the facts of a product', { tags: ['database'] }, () => {
     ['no word about the lining', { lining: undefined }, '/lining', 'missing'],
     ['no word about the origin', { origin: undefined }, '/origin', 'missing'],
   ])('refuses %s', async (_, wrong, field, code) => {
-    const { products } = (await app.inject('/api/admin/products?size=1')).json<{ products: { id: string }[] }>()
+    const { products } = (await app.inject('/api/admin/ziwi/products?size=1')).json<{ products: { id: string }[] }>()
     const opened = await read(products[0]!.id)
     const answer = await save(opened, { facts: { ...none, ...wrong } })
 
@@ -187,7 +187,7 @@ describe('the facts of a product', { tags: ['database'] }, () => {
     ['without a size', { sizeId: null }, 400, 'sizeId', 'missing'],
     ['in a size that is not in the list', { sizeId: '01900000-0000-7000-8000-000000000000' }, 409, 'sizeId', 'unknown'],
   ])('refuses a model %s', async (_, wrong, status, field, code) => {
-    const { products } = (await app.inject('/api/admin/products?size=1')).json<{ products: { id: string }[] }>()
+    const { products } = (await app.inject('/api/admin/ziwi/products?size=1')).json<{ products: { id: string }[] }>()
     const opened = await read(products[0]!.id)
     const model = { height: 178, sizeId: sizes[0]!.id, ...wrong }
     const answer = await save(opened, { colours: [{ ...opened.colours[0], model }] })
@@ -198,7 +198,7 @@ describe('the facts of a product', { tags: ['database'] }, () => {
   })
 
   it('come from two closed lists, each entry with a name in every language', async () => {
-    const answer = await app.inject('/api/admin/facts')
+    const answer = await app.inject('/api/admin/ziwi/facts')
 
     expect(answer.statusCode).toBe(200)
     const { fibres, countries } = answer.json<{ fibres: Choice[]; countries: Choice[] }>()

@@ -15,7 +15,7 @@ describe('a category in the shop', { tags: ['database'] }, () => {
   const database = useDatabase()
   let app: NestFastifyApplication
 
-  const ask = (path: string) => app.inject(`/api/shop/categories/${path}`)
+  const ask = (path: string) => app.inject(`/api/shop/ziwi/categories/${path}`)
   const open = async (address: string, country = 'fr', language = 'en') => {
     const answer = await ask(`${address}?country=${country}&language=${language}`)
     expect(answer.statusCode).toBe(200)
@@ -27,7 +27,7 @@ describe('a category in the shop', { tags: ['database'] }, () => {
     const make = async (names: { en: string; fr?: string }, above?: Category) => {
       const texts = LANGUAGES.map((language) => ({ language, name: { ar: null, ...names }[language] ?? null }))
       const payload = { parentId: above?.id ?? null, texts }
-      return (await app.inject({ method: 'POST', url: '/api/admin/categories', payload })).json<Category>()
+      return (await app.inject({ method: 'POST', url: '/api/admin/ziwi/categories', payload })).json<Category>()
     }
     const women = await make({ en: 'Women', fr: 'Femme' })
     const dresses = await make({ en: 'Dresses', fr: 'Robes' }, women)
@@ -65,7 +65,7 @@ describe('a category in the shop', { tags: ['database'] }, () => {
 
     expect(answer.statusCode).toBe(200)
     const picture = (text: string) => ({
-      path: expect.stringMatching(/^\/api\/shop\/pictures\/[0-9a-f-]{36}$/) as string,
+      path: expect.stringMatching(/^\/api\/shop\/ziwi\/pictures\/[0-9a-f-]{36}$/) as string,
       width: 800,
       height: 1000,
       text,
@@ -156,14 +156,21 @@ describe('a category in the shop', { tags: ['database'] }, () => {
       [navy!.colour],
     )
     const first = async (country: string) =>
-      (await app.inject(`/api/shop/products?country=${country}&language=en&size=1`)).json<{ products: object[] }>()
+      (await app.inject(`/api/shop/ziwi/products?country=${country}&language=en&size=1`)).json<{ products: object[] }>()
         .products
 
     expect(await first('tn')).toMatchObject([
-      { picture: { path: `/api/shop/pictures/${navy!.id}`, text: 'Cape – Navy' } },
+      { picture: { path: `/api/shop/ziwi/pictures/${navy!.id}`, text: 'Cape – Navy' } },
     ])
     expect(await first('fr')).toMatchObject([
-      { picture: { path: `/api/shop/pictures/${later.rows[0]!.id}`, width: 900, height: 1200, text: 'From behind' } },
+      {
+        picture: {
+          path: `/api/shop/ziwi/pictures/${later.rows[0]!.id}`,
+          width: 900,
+          height: 1200,
+          text: 'From behind',
+        },
+      },
     ])
   })
 
@@ -205,9 +212,9 @@ describe('a category in the shop', { tags: ['database'] }, () => {
     })
   })
 
-  it('is at /api/shop/addresses with the countries where it has something, and with the pages that it has there', async () => {
+  it('is at /api/shop/ziwi/addresses with the countries where it has something, and with the pages that it has there', async () => {
     const lists = (...countries: string[]) => countries.map((country) => ({ country, pages: 1 }))
-    const { categories } = (await app.inject('/api/shop/addresses')).json<{ categories: object[] }>()
+    const { categories } = (await app.inject('/api/shop/ziwi/addresses')).json<{ categories: object[] }>()
 
     expect(categories).toEqual([
       { address: 'women', lists: lists('tn', 'fr', 'gb') },

@@ -29,7 +29,7 @@ const overSince = (end: Date) => ({
   status: 409,
   until: new Date(end.getTime() + 2 * MINUTE).toISOString(),
 })
-const fingerprint = (cookie: string) => createHash('sha256').update(cookie.slice('bag='.length)).digest('hex')
+const fingerprint = (cookie: string) => createHash('sha256').update(cookie.slice('bag-ziwi='.length)).digest('hex')
 
 describe('the checkout', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
@@ -181,7 +181,7 @@ describe('the checkout', { tags: ['database'] }, () => {
     it('for no empty bag, and makes none', async () => {
       const nothing = refused(['/lines', 'missing'])
       expect((await buyer.checkout()).json()).toMatchObject(nothing)
-      const newcomer = newBuyer(`bag=${'n'.repeat(43)}`)
+      const newcomer = newBuyer(`bag-ziwi=${'n'.repeat(43)}`)
       expect((await newcomer.checkout()).json()).toMatchObject(nothing)
       const { rowCount } = await pool.query('SELECT 1 FROM bag WHERE fingerprint = $1', [fingerprint(newcomer.cookie)])
       expect(rowCount).toBe(0)
@@ -211,7 +211,7 @@ describe('the checkout', { tags: ['database'] }, () => {
 
     it('for no page of another site: a form cannot send `PUT`, and nobody else is told that he may', async () => {
       await buyer.add(small)
-      const address = '/api/shop/bag/checkout?country=tn&language=en'
+      const address = '/api/shop/ziwi/bag/checkout?country=tn&language=en'
       // The forms themselves are refused for the whole API (`bag.test`). But a page can also send a `POST` of nothing, which has
       // no type, and need not ask first.
       const nothing = await app.inject({ method: 'POST', url: address, headers: { cookie: buyer.cookie } })
@@ -235,7 +235,7 @@ describe('the checkout', { tags: ['database'] }, () => {
       await other.add(small)
       const first = await buyer.opened()
 
-      const page = await app.inject(`/api/shop/products/coat-${coats}-navy?country=tn&language=en`)
+      const page = await app.inject(`/api/shop/ziwi/products/coat-${coats}-navy?country=tn&language=en`)
       const { variants } = page.json<{ colour: { variants: { soldOut: boolean }[] } }>().colour
       expect(variants.map(({ soldOut }) => soldOut)).toEqual([true, false, false])
       expect(await other.read()).toMatchObject({ lines: [{ code: small, problem: 'sold-out' }], pieces: 0 })

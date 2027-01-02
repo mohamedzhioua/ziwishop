@@ -8,6 +8,7 @@ import {
   type OrderNotes,
 } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { orderQuery } from './orderQuery'
 import { asking } from './productQuery'
 
@@ -21,7 +22,7 @@ export const notesQuery = (id: string) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminNotesAll({
         client: api,
-        path: { id },
+        path: { shop: shopHere(), id },
         signal: answerWithin(signal),
         throwOnError: true,
       })
@@ -38,7 +39,7 @@ export const noteLook = (id: string) =>
     mutationFn: async (text: string) => {
       const { data } = await adminNotesLook({
         client: api,
-        path: { id },
+        path: { shop: shopHere(), id },
         body: { text },
         signal: answerWithin(),
         throwOnError: true,
@@ -59,7 +60,12 @@ export interface NewNote {
 export const noteKeep = (id: string) =>
   mutationOptions({
     mutationFn: async ({ seen, ...note }: NewNote) => {
-      const options = { client: api, path: { id }, signal: answerWithin(), throwOnError: true } as const
+      const options = {
+        client: api,
+        path: { shop: shopHere(), id },
+        signal: answerWithin(),
+        throwOnError: true,
+      } as const
       const { data } =
         seen === undefined
           ? await adminNotesWrite({ ...options, body: note })

@@ -12,6 +12,8 @@ import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
 import { buy } from './buy'
 
+const shop = 'ziwi'
+
 const receiver = await mailReceiver()
 const running = await startApi({ MAIL_URL: receiver.url, MAIL_FROM: 'ZIWI <orders@shop.example>' })
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -43,18 +45,20 @@ describe(
       const nothing = { amount: 0, currency: 'TND' } as const
       await adminCountriesSave({
         client: api,
-        path: { country: 'tn' },
+        path: { shop, country: 'tn' },
         body: { version: null, delivery: nothing, freeFrom: nothing, returnDays: 15, returnFee: nothing },
         throwOnError: true,
       })
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       code = data.products[0]!.colours[0]!.variants[0]!.code
     })
     afterAll(() => running!.close())
 
     async function open(id: string) {
       rememberLanguage('en')
-      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/orders/${id}`] }))} />)
+      render(
+        <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi/orders/${id}`] }))} />,
+      )
       await screen.findByRole('region', { name: t('Notes.title') })
     }
     const notes = () => within(screen.getByRole('region', { name: t('Notes.title') }))
@@ -69,7 +73,7 @@ describe(
     }
     const emails = () => receiver.received.map(opened)
     const kept = async (id: string) =>
-      (await adminNotesAll({ client: api, path: { id }, throwOnError: true })).data.notes
+      (await adminNotesAll({ client: api, path: { shop, id }, throwOnError: true })).data.notes
 
     test('keeps one for staff alone, shows one for the customer as its e-mail, and sends exactly that', async () => {
       const { id, number } = await buy(running!.origin, code, 'Amal Exemple')
@@ -127,7 +131,12 @@ describe(
       type(t('Notes.message'), 'Your parcel leaves tomorrow.')
       await press(t('Notes.look'))
       await notes().findByTitle(t('Notes.frame'))
-      await adminOrdersCancel({ client: api, body: { orders: [id], reason: 'other' }, throwOnError: true })
+      await adminOrdersCancel({
+        client: api,
+        path: { shop },
+        body: { orders: [id], reason: 'other' },
+        throwOnError: true,
+      })
 
       await press(t('Notes.send'))
       await notes().findByText(t('Notes.said.changed'))

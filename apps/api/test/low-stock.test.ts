@@ -32,14 +32,18 @@ describe('low stock', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
   let coats = 0
 
-  const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+  const read = async (id: string) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
   const setLevels = (lines: unknown) =>
-    app.inject({ method: 'PUT', url: '/api/admin/stock/low-levels', payload: { lines } })
+    app.inject({ method: 'PUT', url: '/api/admin/ziwi/stock/low-levels', payload: { lines } })
   const change = async (reason: string, ...lines: { variantId: string; pieces: number }[]) => {
-    const answer = await app.inject({ method: 'POST', url: '/api/admin/stock/changes', payload: { reason, lines } })
+    const answer = await app.inject({
+      method: 'POST',
+      url: '/api/admin/ziwi/stock/changes',
+      payload: { reason, lines },
+    })
     expect(answer.statusCode).toBe(200)
   }
-  const list = async (query = '?size=100') => (await app.inject(`/api/admin/low-stock${query}`)).json<LowStock>()
+  const list = async (query = '?size=100') => (await app.inject(`/api/admin/ziwi/low-stock${query}`)).json<LowStock>()
   /** The lines of one product: its sizes with their pieces and their low level, in the order of the list. */
   const linesOf = async (productId: string) =>
     (await list()).variants
@@ -52,7 +56,7 @@ describe('low stock', { tags: ['database'] }, () => {
     const prices = inEachCurrency(5900)
     const variants = Object.keys(sizes).map((size) => ({ size, code: `COAT-${coats}-${size}`, prices }))
     await fillIn(app, plainProduct(`Coat ${coats}`, { colours: [{ texts: { en: { name: 'Navy' } }, variants }] }))
-    const { id } = (await app.inject('/api/admin/products')).json<{ products: Product[] }>().products[0]!
+    const { id } = (await app.inject('/api/admin/ziwi/products')).json<{ products: Product[] }>().products[0]!
     const ids = (await read(id)).stock.map(({ variantId }) => variantId)
     const typed = Object.values(sizes).map(([pieces, lowLevel], at) => ({ variantId: ids[at]!, pieces, lowLevel }))
     const came = typed.filter(({ pieces }) => pieces > 0)
@@ -128,7 +132,7 @@ describe('low stock', { tags: ['database'] }, () => {
     it('leaves out a size that is no longer sold, and a product that is not in the shop', async () => {
       const { id } = await coat({ S: [0], M: [1] })
       const put = async (path: string, payload?: object) => {
-        const answer = await app.inject({ method: 'PUT', url: `/api/admin/products/${id}${path}`, payload })
+        const answer = await app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${id}${path}`, payload })
         expect(answer.statusCode).toBe(200)
       }
       const markSmall = async (forSale: boolean) => {
@@ -166,7 +170,7 @@ describe('low stock', { tags: ['database'] }, () => {
       const beyond = await list(`?page=${Number.MAX_SAFE_INTEGER}&size=100`)
       expect(beyond).toMatchObject({ page: Number.MAX_SAFE_INTEGER, size: 100, total, variants: [] })
       expect(await list('')).toMatchObject({ page: 1, size: 24 })
-      expect((await app.inject('/api/admin/low-stock?page=0')).json()).toMatchObject({
+      expect((await app.inject('/api/admin/ziwi/low-stock?page=0')).json()).toMatchObject({
         type: '/problems/wrong-value',
         fields: [{ field: 'page', code: 'too-small' }],
       })
@@ -200,7 +204,7 @@ describe('low stock', { tags: ['database'] }, () => {
           { variantId: large, pieces: 3, promised: 0, lowLevel: 0 },
         ],
       })
-      const history = await app.inject(`/api/admin/stock/${small}/history`)
+      const history = await app.inject(`/api/admin/ziwi/stock/${small}/history`)
       expect(history.json()).toMatchObject({ total: 1, lines: [{ reason: 'received', change: 5 }] })
     })
 

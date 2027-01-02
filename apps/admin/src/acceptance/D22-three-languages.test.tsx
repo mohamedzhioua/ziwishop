@@ -18,7 +18,7 @@ afterEach(() => {
 
 function openAdmin(...browserLanguages: string[]) {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(browserLanguages)
-  render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/'] }))} />)
+  render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi'] }))} />)
 }
 const title = (name: string) => screen.findByRole('heading', { level: 1, name })
 const page = () => {
@@ -29,11 +29,11 @@ const page = () => {
 test('the top bar changes the language and the admin remembers it', async () => {
   openAdmin('en-US', 'en')
   await title('Home')
-  expect(page()).toEqual({ lang: 'en', dir: 'ltr', title: 'ZIWI admin' })
+  expect(page()).toEqual({ lang: 'en', dir: 'ltr', title: 'ziwi | ZIWI admin' })
 
   fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'ar' } })
   await title('الرئيسية')
-  expect(page()).toEqual({ lang: 'ar', dir: 'rtl', title: 'إدارة ZIWI' })
+  expect(page()).toEqual({ lang: 'ar', dir: 'rtl', title: 'ziwi | إدارة ZIWI' })
 
   cleanup()
   openAdmin('en-US', 'en')
@@ -42,7 +42,7 @@ test('the top bar changes the language and the admin remembers it', async () => 
 
   fireEvent.change(screen.getByRole('combobox', { name: 'اللغة' }), { target: { value: 'fr' } })
   await title('Accueil')
-  expect(page()).toEqual({ lang: 'fr', dir: 'ltr', title: 'Admin ZIWI' })
+  expect(page()).toEqual({ lang: 'fr', dir: 'ltr', title: 'ziwi | Admin ZIWI' })
 })
 
 test('a browser that refuses to remember still opens the admin and changes its language', async () => {

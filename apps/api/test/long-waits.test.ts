@@ -29,7 +29,7 @@ const BEING_SAVED = {
   status: 503,
   detail: 'The server could not answer this request.',
 }
-const SHOP = '/api/shop/products?country=fr&language=en'
+const SHOP = '/api/shop/ziwi/products?country=fr&language=en'
 const WAITING = `SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`
 
 const named = (name: string) => LANGUAGES.map((language) => ({ language, name: language === 'en' ? name : null }))
@@ -49,9 +49,9 @@ describe('nobody waits without a limit', { tags: ['database'] }, () => {
   let other: PoolClient
 
   const send = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', address: string, payload?: object) =>
-    app.inject({ method, url: `/api/admin/${address}`, payload })
+    app.inject({ method, url: `/api/admin/ziwi/${address}`, payload })
   const sendFile = (address: string, payload: string) =>
-    app.inject({ method: 'POST', url: `/api/admin/${address}`, headers: { 'content-type': 'text/csv' }, payload })
+    app.inject({ method: 'POST', url: `/api/admin/ziwi/${address}`, headers: { 'content-type': 'text/csv' }, payload })
   const read = async () => (await send('GET', `products/${product.id}`)).json<Product>()
   const hold = async (...statements: string[]) => {
     await other.query('BEGIN')
@@ -59,7 +59,7 @@ describe('nobody waits without a limit', { tags: ['database'] }, () => {
   }
   const holdProduct = () => hold(`SELECT 1 FROM product WHERE id = '${product.id}' FOR UPDATE`)
   const waiting = async () => (await pool.query(WAITING)).rowCount
-  const folder = () => app.get<Config>(CONFIG).PICTURES_DIR
+  const folder = () => path.join(app.get<Config>(CONFIG).PICTURES_DIR, 'ziwi')
   /** The next save gets shorter limits. Gives back those that it asked for. */
   const shorten = (shorter: { waits?: number; takes?: number }) => {
     const database = app.get(Database)
@@ -163,7 +163,7 @@ describe('nobody waits without a limit', { tags: ['database'] }, () => {
       sizeGuide: send('PUT', `size-guides/${guide.id}`, { ...guide, texts: named('Shirts') }),
       newPicture: app.inject({
         method: 'POST',
-        url: `/api/admin/colours/${colour!.id}/pictures`,
+        url: `/api/admin/ziwi/colours/${colour!.id}/pictures`,
         headers: { 'content-type': 'image/png' },
         payload: picture,
       }),

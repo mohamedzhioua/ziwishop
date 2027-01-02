@@ -41,11 +41,11 @@ describe('promised pieces', { tags: ['database'] }, () => {
   const numbers = async (ids: string[]) =>
     (await promises.stock.linesOf(ids)).map(({ pieces, promised }): Numbers => [pieces, promised])
   const change = (reason: string, ...lines: object[]) =>
-    app.inject({ method: 'POST', url: '/api/admin/stock/changes', payload: { reason, lines } })
+    app.inject({ method: 'POST', url: '/api/admin/ziwi/stock/changes', payload: { reason, lines } })
   const inFile = (path: string, code: string, pieces: number, now: number) =>
     app.inject({
       method: 'POST',
-      url: `/api/admin/products/${path}`,
+      url: `/api/admin/ziwi/products/${path}`,
       headers: { 'content-type': 'text/csv' },
       payload: `code,pieces,pieces_new\r\n${code},${pieces},${now}\r\n`,
     })
@@ -335,7 +335,7 @@ describe('promised pieces', { tags: ['database'] }, () => {
       const { ids } = await coat(9, 4, 2)
       const [small, medium, large] = ids
       const low = async () => {
-        const { variants } = (await app.inject('/api/admin/low-stock?size=100')).json<{
+        const { variants } = (await app.inject('/api/admin/ziwi/low-stock?size=100')).json<{
           variants: { variantId: string; pieces: number; promised: number }[]
         }>()
         const mine = variants.filter(({ variantId }) => ids.includes(variantId))

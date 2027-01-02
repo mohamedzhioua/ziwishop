@@ -53,7 +53,7 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
 
   function openList(address = '/products') {
     rememberLanguage(language)
-    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))} />)
   }
 
   test('begins with what comes before the first product, and says it no longer once there is one', async () => {
@@ -65,9 +65,9 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
     expect(await screen.findByText(t('Products.first').replace('\u00a0', ' '))).toBeDefined()
     const steps = screen.getAllByRole('listitem').flatMap((item) => [...item.querySelectorAll('a')])
     expect(steps.slice(-3).map(({ textContent, pathname }) => [textContent, pathname])).toEqual([
-      [t('Sizes.title'), '/products/sizes'],
-      [t('Categories.title'), '/content/categories'],
-      [t('SizeGuides.title'), '/content/size-guides'],
+      [t('Sizes.title'), '/ziwi/products/sizes'],
+      [t('Categories.title'), '/ziwi/content/categories'],
+      [t('SizeGuides.title'), '/ziwi/content/size-guides'],
     ])
 
     cleanup()
@@ -159,7 +159,7 @@ describe.each(Object.keys(languages) as Language[])('the list of products in %s'
     openList('/products?page=2')
     expect(await screen.findByText('CODE-2')).toBeDefined()
     expect(status()).toBe(t('List.page', { page: 2, pages: 3 }))
-    expect(link('previous')?.getAttribute('href')).toBe('/products?page=1')
+    expect(link('previous')?.getAttribute('href')).toBe('/ziwi/products?page=1')
 
     let arrive = () => {}
     fetchStub.mockImplementation((request) => new Promise((done) => (arrive = () => done(answer(request)))))

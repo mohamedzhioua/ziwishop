@@ -27,7 +27,7 @@ describe(
     afterAll(() => app.close())
 
     it('two colours in three sizes are six variants', async () => {
-      const answer = await app.inject('/api/admin/products')
+      const answer = await app.inject('/api/admin/ziwi/products')
       const { products } = answer.json<Listed>()
 
       expect(products).toHaveLength(1)
@@ -45,9 +45,9 @@ describe(
     })
 
     it('the shop shows the three variants of the colour that is asked for', async () => {
-      const { products } = (await app.inject('/api/admin/products')).json<Listed>()
+      const { products } = (await app.inject('/api/admin/ziwi/products')).json<Listed>()
       const { address, variants } = products[0]!.colours[1]!
-      const answer = await app.inject(`/api/shop/products/${address}?country=fr&language=en`)
+      const answer = await app.inject(`/api/shop/ziwi/products/${address}?country=fr&language=en`)
 
       expect(answer.statusCode).toBe(200)
       expect(answer.json<{ colour: unknown }>().colour).toMatchObject({

@@ -14,13 +14,14 @@ export const countries = {
   gb: ['en', 'ar', 'fr'],
 } as const satisfies Record<Country, readonly Language[]>
 
-/** Every country in each of its languages, in the order of the list on "/" and in the footer. */
+/** Every country in each of its languages, in the order of the list where a shop asks for it, and in the footer. */
 export const places = (Object.keys(countries) as Country[]).flatMap((country) =>
   countries[country].map((language) => ({
     country,
     language,
     locale: `${language}-${country.toUpperCase()}` as Locale,
-    home: `/${country}/${language}` as const,
+    /** What stands behind the shop in an address. A link comes from `getPathname`. */
+    prefix: `/${country}/${language}` as const,
   })),
 )
 export const placeOf = (locale: Locale) => places.find((place) => place.locale === locale)!
@@ -29,8 +30,8 @@ export const routing = defineRouting({
   locales: places.map(({ locale }) => locale),
   // next-intl wants one, and nothing leads to it: `proxy.ts` never lets it look for a country.
   defaultLocale: 'en-GB',
-  // Every address begins with the country and the language (docs/adr/0032).
-  localePrefix: { mode: 'always', prefixes: Object.fromEntries(places.map(({ locale, home }) => [locale, home])) },
+  // Behind the shop each address has the country and the language (docs/adr/0032, 0037).
+  localePrefix: { mode: 'always', prefixes: Object.fromEntries(places.map(({ locale, prefix }) => [locale, prefix])) },
   // Nothing is guessed from the browser, and no visit sets a cookie.
   localeDetection: false,
   localeCookie: false,

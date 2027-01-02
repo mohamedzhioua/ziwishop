@@ -10,6 +10,15 @@ export function readTab<Value>(key: string): Value | null {
   }
 }
 
+/** The names of all that this tab keeps under a name that begins so. */
+export function namesInTab(start: string): string[] {
+  try {
+    return Object.keys(sessionStorage).filter((name) => name.startsWith(start))
+  } catch {
+    return []
+  }
+}
+
 /** Null takes it away. */
 export function writeTab(key: string, value: unknown) {
   try {

@@ -94,21 +94,21 @@ describe('the card of a product, and the page New', { skip: api === null && 'no 
     }
     // The name first, then the label: so a screen reader says them too. One colour is not counted.
     const said = {
-      '/tn/ar': {
+      '/ziwi/tn/ar': {
         merino: `كنزة ميرينو بياقة مستديرة ${word} جديد ابتداءً من 177,000 د.ت. لونان`,
         kaftan: `قفطان ${word} 267,000 د.ت.`,
         cap: `Cap-${word} 1 نفدت الكمية 5,900 د.ت.`,
         scarf: `Scarf-${word} 1 نفدت الكمية 5,900 د.ت. 3 ألوان`,
         coat: `Coat-${word} 1 نفدت الكمية 5,900 د.ت. 11 لونًا`,
       },
-      '/fr/fr': {
+      '/ziwi/fr/fr': {
         merino: `Pull col rond en mérinos ${word} Nouveauté À partir de 59,00 € 2 couleurs`,
         kaftan: `Kaftan قفطان ${word} 89,00 €`,
         cap: `Cap-${word} 1 Épuisé 59,00 €`,
         scarf: `Scarf-${word} 1 Épuisé 59,00 € 3 couleurs`,
         coat: `Coat-${word} 1 Épuisé 59,00 € 11 couleurs`,
       },
-      '/fr/en': {
+      '/ziwi/fr/en': {
         merino: `Merino crew-neck ${word} New From €59.00 2 colours`,
         kaftan: `Kaftan قفطان ${word} €89.00`,
         cap: `Cap-${word} 1 Sold out €59.00`,
@@ -126,9 +126,9 @@ describe('the card of a product, and the page New', { skip: api === null && 'no 
 
   test('New shows what was first shown in the last 30 days, in pages of 24, each with an address and a title of its own', async () => {
     for (const { home, title, second } of [
-      { home: '/tn/ar', title: 'وصل حديثًا', second: 'وصل حديثًا – الصفحة 2' },
-      { home: '/fr/fr', title: 'Nouveautés', second: 'Nouveautés – page 2' },
-      { home: '/fr/en', title: 'New', second: 'New – page 2' },
+      { home: '/ziwi/tn/ar', title: 'وصل حديثًا', second: 'وصل حديثًا – الصفحة 2' },
+      { home: '/ziwi/fr/fr', title: 'Nouveautés', second: 'Nouveautés – page 2' },
+      { home: '/ziwi/fr/en', title: 'New', second: 'New – page 2' },
     ]) {
       const pages = [await openNew(`${home}/new`), await openNew(`${home}/new/2`)]
       assert.deepEqual(
@@ -154,21 +154,22 @@ describe('the card of a product, and the page New', { skip: api === null && 'no 
       assert.ok(pages[1].links.some(({ href }) => href === `${home}/new`))
       assert.doesNotMatch(pages[0].html, /<meta name="robots"/)
       // The list of countries leads to New in each of them, from its next page too.
-      for (const place of ['/tn/fr', '/gb/en']) assert.ok(pages[1].html.includes(` href="${place}/new"`), place)
+      for (const place of ['/ziwi/tn/fr', '/ziwi/gb/en'])
+        assert.ok(pages[1].html.includes(` href="${place}/new"`), place)
       assert.match(pages[0].response.headers.get('cache-control'), /\bs-maxage=60\b/)
     }
   })
 
   test('its first page has one address, and there is no page after the last one', async () => {
     for (const end of ['/1', '/0', '/02', '/3', '/two', '/2/2']) {
-      assert.equal((await open(`/fr/en/new${end}`)).response.status, 404, end)
+      assert.equal((await open(`/ziwi/fr/en/new${end}`)).response.status, 404, end)
     }
   })
 
   test('when nothing is new in a country, New says so, leads on, and is in no list for search engines', async () => {
     for (const language of ['ar', 'fr', 'en']) {
       const { New, NotFound } = texts(language)
-      const home = `/gb/${language}`
+      const home = `/ziwi/gb/${language}`
       const { response, html, main, links, cards } = await openNew(`${home}/new`)
 
       assert.equal(response.status, 200)
@@ -181,8 +182,8 @@ describe('the card of a product, and the page New', { skip: api === null && 'no 
       assert.ok(list.includes(`${home}/products/`), home)
       assert.ok(!list.includes('/new'), home)
     }
-    const inFrance = await (await fetch(`${shop.origin}/fr/en/sitemap.xml`)).text()
-    for (const page of ['/new', '/new/2']) assert.ok(inFrance.includes(`/fr/en${page}</loc>`), page)
+    const inFrance = await (await fetch(`${shop.origin}/ziwi/fr/en/sitemap.xml`)).text()
+    for (const page of ['/new', '/new/2']) assert.ok(inFrance.includes(`/ziwi/fr/en${page}</loc>`), page)
   })
 })
 

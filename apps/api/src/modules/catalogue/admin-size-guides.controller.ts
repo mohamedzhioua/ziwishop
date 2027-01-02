@@ -1,7 +1,8 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, Put } from '@nestjs/common'
+import { Body, Get, NotFoundException, Param, Post, Put } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { code, millimetres, MOST_SIZES, version } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { areInEachLanguage, nameText } from './names.js'
 import { SizeGuide, SizeGuideList } from './size-guide-answers.js'
 import { SizeGuidesService } from './size-guides.service.js'
@@ -19,7 +20,7 @@ const measure = z.object({
 const newGuide = z.object({ texts, measures: z.array(measure).max(MOST_MEASURES, code('too-long')) })
 const savedGuide = newGuide.extend({ version })
 
-@Controller('admin/size-guides')
+@AdminRoutes('size-guides')
 export class AdminSizeGuidesController {
   constructor(private readonly sizeGuides: SizeGuidesService) {}
 

@@ -1,9 +1,10 @@
 'use client'
 
 import type { Bag } from '@ziwishop/api-client'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState, type ReactNode } from 'react'
 
+import { useHere } from '@/i18n/here'
 import type { Locale } from '@/i18n/routing'
 import { lookAtBag, useBag } from '@/lib/bag'
 import { endDoubt, isInDoubt, lastNumber } from '@/lib/checkout'
@@ -24,7 +25,7 @@ interface Props {
 /** The bag of this browser: its lines, what they cost, and whether one can buy them. Every number comes from the API. */
 export function BagView({ empty, names }: Props) {
   const t = useTranslations('Bag')
-  const locale = useLocale()
+  const here = useHere()
   const { bag, failed } = useBag()
   /** For a screen reader: the last change. On the screen the line itself shows it. */
   const [said, say] = useState('')
@@ -33,8 +34,8 @@ export function BagView({ empty, names }: Props) {
   // On a page that has just been opened it knows nothing, and asks itself.
   const [knewBefore] = useState(bag !== null || failed)
   useEffect(() => {
-    if (knewBefore) void lookAtBag(locale)
-  }, [knewBefore, locale])
+    if (knewBefore) void lookAtBag(here)
+  }, [knewBefore, here])
 
   if (!bag) {
     if (failed) return <Failed />
@@ -61,7 +62,7 @@ export function BagView({ empty, names }: Props) {
         {failed && t('old')}
       </p>
       {/* A bag that is full again can hold what was ordered already, by a press that got no answer. */}
-      {(bag.lines.length === 0 || isInDoubt(locale)) && <LastOrder bag={bag} />}
+      {(bag.lines.length === 0 || isInDoubt(here)) && <LastOrder bag={bag} />}
       {bag.lines.length === 0 ? (
         empty
       ) : (
@@ -85,7 +86,7 @@ export function BagView({ empty, names }: Props) {
  */
 function LastOrder({ bag }: { bag: Bag }) {
   const t = useTranslations()
-  const locale = useLocale()
+  const here = useHere()
   /** Null: there is none, or nobody has asked yet. Undefined: no answer. */
   const [number, setNumber] = useState<string | null | undefined>(null)
   const [trying, setTrying] = useState(false)
@@ -94,22 +95,22 @@ function LastOrder({ bag }: { bag: Bag }) {
 
   useEffect(() => {
     let isOld = false
-    void lastNumber(locale).then((last) => isOld || setNumber(last))
+    void lastNumber(here).then((last) => isOld || setNumber(last))
     return () => {
       isOld = true
     }
-  }, [bag, locale])
+  }, [bag, here])
 
   // The buyer reads the number of what they had no answer to, and what they typed for it has served.
   useEffect(() => {
-    if (!number || !isEmpty || !isInDoubt(locale)) return
-    endDoubt(locale)
-    forgetTyped(locale)
-  }, [number, isEmpty, locale])
+    if (!number || !isEmpty || !isInDoubt(here)) return
+    endDoubt(here)
+    forgetTyped(here)
+  }, [number, isEmpty, here])
 
   async function tryAgain() {
     setTrying(true)
-    setNumber(await lastNumber(locale))
+    setNumber(await lastNumber(here))
     setTrying(false)
   }
 
@@ -140,13 +141,13 @@ function LastOrder({ bag }: { bag: Bag }) {
 
 function Failed() {
   const t = useTranslations()
-  const locale = useLocale()
+  const here = useHere()
   const [trying, setTrying] = useState(false)
   const button = useLeaveFocusTo('bag')
 
   async function tryAgain() {
     setTrying(true)
-    await lookAtBag(locale)
+    await lookAtBag(here)
     setTrying(false)
   }
 

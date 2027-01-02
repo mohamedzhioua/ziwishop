@@ -46,10 +46,11 @@ describe('a size guide', { tags: ['database'] }, () => {
   /** The ids of the shared sizes by their names. */
   let sizes: Record<string, string>
 
-  const list = async () => (await app.inject('/api/admin/size-guides')).json<{ sizeGuides: SizeGuide[] }>().sizeGuides
-  const add = (guide: object) => app.inject({ method: 'POST', url: '/api/admin/size-guides', payload: guide })
+  const list = async () =>
+    (await app.inject('/api/admin/ziwi/size-guides')).json<{ sizeGuides: SizeGuide[] }>().sizeGuides
+  const add = (guide: object) => app.inject({ method: 'POST', url: '/api/admin/ziwi/size-guides', payload: guide })
   const save = (guide: SizeGuide, change: object = {}) =>
-    app.inject({ method: 'PUT', url: `/api/admin/size-guides/${guide.id}`, payload: { ...guide, ...change } })
+    app.inject({ method: 'PUT', url: `/api/admin/ziwi/size-guides/${guide.id}`, payload: { ...guide, ...change } })
   /** A new measure with these cells, by the names of their sizes. */
   const measure = (name: string, cells: Record<string, number | null>) => ({
     texts: names({ en: name }),
@@ -62,7 +63,7 @@ describe('a size guide', { tags: ['database'] }, () => {
     app = await startApp({ DATABASE_URL: url })
     // The sizes of the shared list come with the first product.
     await fillIn(app, plainProduct('Scarf'))
-    const answer = (await app.inject('/api/admin/sizes')).json<{ sizes: { id: string; name: string }[] }>()
+    const answer = (await app.inject('/api/admin/ziwi/sizes')).json<{ sizes: { id: string; name: string }[] }>()
     sizes = Object.fromEntries(answer.sizes.map(({ id, name }) => [name, id]))
   })
   beforeEach(async () => {
@@ -85,7 +86,7 @@ describe('a size guide', { tags: ['database'] }, () => {
         { id: anId, ...measure('Length', { S: 680, M: null }) },
       ],
     })
-    const answer = await app.inject('/api/admin/size-guides')
+    const answer = await app.inject('/api/admin/ziwi/size-guides')
     expect(answer.json()).toMatchObject({ mainLanguage: 'en' })
     // The newest first.
     expect((await list())[0]).toEqual(knitwear)
@@ -249,14 +250,14 @@ describe('a size guide', { tags: ['database'] }, () => {
       const colour = (name: string, sizes: string[]) => ({ texts: { en: { name } }, variants: sizes.map(variant) })
       const colours = [colour('Navy', sizes.slice(0, -1)), colour('Sand', sizes.slice(-1))]
       await fillIn(app, plainProduct(name, { colours }))
-      const { products } = (await app.inject('/api/admin/products')).json<{ products: Product[] }>()
-      const product = (await app.inject(`/api/admin/products/${products[0]!.id}`)).json<Product>()
+      const { products } = (await app.inject('/api/admin/ziwi/products')).json<{ products: Product[] }>()
+      const product = (await app.inject(`/api/admin/ziwi/products/${products[0]!.id}`)).json<Product>()
       return { product, address: `jumper-${word}-navy` }
     }
     const saveProduct = (product: Product, change: object) =>
-      app.inject({ method: 'PUT', url: `/api/admin/products/${product.id}`, payload: { ...product, ...change } })
+      app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${product.id}`, payload: { ...product, ...change } })
     const inShop = async (address: string, language: Language = 'en') =>
-      (await app.inject(`/api/shop/products/${address}?country=fr&language=${language}`)).json<{
+      (await app.inject(`/api/shop/ziwi/products/${address}?country=fr&language=${language}`)).json<{
         sizeGuide: object | null
         inMainLanguage: string[]
       }>()
@@ -285,7 +286,7 @@ describe('a size guide', { tags: ['database'] }, () => {
         expect(answer.statusCode).toBe(409)
         expect(answer.json()).toMatchObject({ type: '/problems/refused', fields: [{ field: '/sizeGuideId', code }] })
       }
-      expect((await app.inject(`/api/admin/products/${product.id}`)).json()).toEqual(named)
+      expect((await app.inject(`/api/admin/ziwi/products/${product.id}`)).json()).toEqual(named)
     })
 
     it('stands in the shop with the sizes that the product has there, in any of its colours', async () => {
@@ -332,7 +333,7 @@ describe('a size guide', { tags: ['database'] }, () => {
       )
 
       const sizesIn = async (country: string) => {
-        const answer = await app.inject(`/api/shop/products/${address}?country=${country}&language=en`)
+        const answer = await app.inject(`/api/shop/ziwi/products/${address}?country=${country}&language=en`)
         const { sizeGuide } = answer.json<{ sizeGuide: { sizes: { size: string }[] } }>()
         return sizeGuide.sizes.map(({ size }) => size)
       }
@@ -365,7 +366,7 @@ describe('a size guide', { tags: ['database'] }, () => {
       expect((await inShop(other.address)).sizeGuide).toBeNull()
 
       const empty = (await add({ texts: names({ en: 'Empty' }), measures: [] })).json<SizeGuide>()
-      const { version } = (await app.inject(`/api/admin/products/${other.product.id}`)).json<Product>()
+      const { version } = (await app.inject(`/api/admin/ziwi/products/${other.product.id}`)).json<Product>()
       await saveProduct({ ...other.product, version }, { sizeGuideId: empty.id })
       expect((await inShop(other.address)).sizeGuide).toBeNull()
     })

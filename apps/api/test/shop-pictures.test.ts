@@ -18,7 +18,7 @@ describe('the pictures of a colour in the shop', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
 
   const ask = async (address: string, language: string) => {
-    const answer = await app.inject(`/api/shop/products/${address}?country=tn&language=${language}`)
+    const answer = await app.inject(`/api/shop/ziwi/products/${address}?country=tn&language=${language}`)
     expect(answer.statusCode).toBe(200)
     return answer.json<{ colour: { pictures: Picture[] }; inMainLanguage: string[] }>()
   }
@@ -50,13 +50,13 @@ describe('the pictures of a colour in the shop', { tags: ['database'] }, () => {
 
     const { pictures } = (await ask('coat-blue', 'en')).colour
     expect(pictures.map(({ path, width, height }) => [path, width, height])).toEqual([
-      [`/api/shop/pictures/${third}`, 1700, 1000],
+      [`/api/shop/ziwi/pictures/${third}`, 1700, 1000],
       [before[0]!.path, 800, 1000],
-      [`/api/shop/pictures/${second}`, 900, 600],
+      [`/api/shop/ziwi/pictures/${second}`, 900, 600],
     ])
     expect((await ask('coat-red', 'en')).colour.pictures.map(({ path }) => path)).toEqual([
       expect.any(String),
-      `/api/shop/pictures/${ofRed}`,
+      `/api/shop/ziwi/pictures/${ofRed}`,
     ])
     for (const width of [400, 800, 1200, 1600]) {
       const file = await app.inject(`${pictures[0]!.path}/${width}.webp`)

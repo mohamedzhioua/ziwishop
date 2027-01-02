@@ -34,7 +34,7 @@ describe('the delivery and the return rule', { skip: api === null && 'no databas
   })
 
   async function open(path) {
-    const response = await fetch(shop.origin + path)
+    const response = await fetch(shop.origin + '/ziwi' + path)
     assert.equal(response.status, 200, path)
     return (await response.text()).replaceAll(/<script[\s\S]*?<\/script>/g, '')
   }

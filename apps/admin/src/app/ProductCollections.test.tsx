@@ -54,11 +54,11 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     if (request.method === 'PUT') return save(await request.json())
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/admin/sizes') return answer({ sizes: [] } satisfies SizeList)
-    if (pathname === '/api/admin/categories') return answer({ categories: [], mainLanguage: 'en' })
-    if (pathname === '/api/admin/facts') return answer({ fibres: [], countries: [] })
-    if (pathname === '/api/admin/size-guides') return answer({ sizeGuides: [], mainLanguage: 'en' })
-    return pathname === '/api/admin/collections' ? list() : read()
+    if (pathname === '/api/admin/ziwi/sizes') return answer({ sizes: [] } satisfies SizeList)
+    if (pathname === '/api/admin/ziwi/categories') return answer({ categories: [], mainLanguage: 'en' })
+    if (pathname === '/api/admin/ziwi/facts') return answer({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/ziwi/size-guides') return answer({ sizeGuides: [], mainLanguage: 'en' })
+    return pathname === '/api/admin/ziwi/collections' ? list() : read()
   })
   vi.stubGlobal('scrollTo', vi.fn())
 })
@@ -84,7 +84,7 @@ describe.each(Object.keys(languages) as Language[])('the collections of a produc
 
   async function open() {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/id-kaftan'] }))
     render(<RouterProvider router={router} />)
     await screen.findByRole('group', { name: t('Collections.title') })
   }
@@ -128,7 +128,7 @@ describe.each(Object.keys(languages) as Language[])('the collections of a produc
     expect(within(group()).getByText(t('Collections.empty'))).toBeDefined()
     expect(boxes()).toEqual([])
     const link = within(group()).getByRole<HTMLAnchorElement>('link', { name: t('Collections.list') })
-    expect([link.pathname, link.target]).toEqual(['/content/collections', '_blank'])
+    expect([link.pathname, link.target]).toEqual(['/ziwi/content/collections', '_blank'])
 
     list.mockImplementation(() => answerList(party))
     // Whoever comes back to the page makes it ask again.

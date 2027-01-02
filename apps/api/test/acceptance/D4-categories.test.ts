@@ -24,13 +24,13 @@ describe(
     const make = async (name: string, above?: Category) => {
       const texts = LANGUAGES.map((language) => ({ language, name: language === 'en' ? name : null }))
       const payload = { parentId: above?.id ?? null, texts }
-      return (await app.inject({ method: 'POST', url: '/api/admin/categories', payload })).json<Category>()
+      return (await app.inject({ method: 'POST', url: '/api/admin/ziwi/categories', payload })).json<Category>()
     }
     /** Staff open a product, choose its categories and save it. */
     const put = async (name: string, categories: Category[]) => {
-      const { products } = (await app.inject('/api/admin/products')).json<Listed>()
+      const { products } = (await app.inject('/api/admin/ziwi/products')).json<Listed>()
       const { id } = products.find(({ texts }) => texts.some((text) => text.name === name))!
-      const url = `/api/admin/products/${id}`
+      const url = `/api/admin/ziwi/products/${id}`
       const opened = (await app.inject(url)).json<object>()
       return app.inject({
         method: 'PUT',
@@ -40,7 +40,7 @@ describe(
     }
     /** What the shop lists in a category, the newest first. */
     const listed = async ({ address }: Category) => {
-      const answer = await app.inject(`/api/shop/categories/${address}?country=fr&language=en`)
+      const answer = await app.inject(`/api/shop/ziwi/categories/${address}?country=fr&language=en`)
       return answer.json<{ products: { name: string }[] }>().products.map(({ name }) => name)
     }
 
@@ -74,10 +74,10 @@ describe(
       const makeCollection = async (name: string) => {
         const texts = LANGUAGES.map((language) => ({ language, name: language === 'en' ? name : null }))
         const payload = { texts }
-        return (await app.inject({ method: 'POST', url: '/api/admin/collections', payload })).json<Category>()
+        return (await app.inject({ method: 'POST', url: '/api/admin/ziwi/collections', payload })).json<Category>()
       }
       const names = async (list: string) => {
-        const answer = await app.inject(`/api/shop/${list}?country=fr&language=en`)
+        const answer = await app.inject(`/api/shop/ziwi/${list}?country=fr&language=en`)
         return answer.json<{ products: { name: string }[] }>().products.map(({ name }) => name)
       }
       const gifts = await make('Gifts')
@@ -85,9 +85,9 @@ describe(
       const presents = await makeCollection('Gifts')
       const party = await makeCollection('Party')
 
-      const { products } = (await app.inject('/api/admin/products')).json<Listed>()
+      const { products } = (await app.inject('/api/admin/ziwi/products')).json<Listed>()
       const { id } = products.find(({ texts }) => texts.some((text) => text.name === 'Kaftan'))!
-      const url = `/api/admin/products/${id}`
+      const url = `/api/admin/ziwi/products/${id}`
       const opened = (await app.inject(url)).json<object>()
       const payload = { ...opened, categories: [gifts.id], collections: [linen.id, presents.id] }
       expect((await app.inject({ method: 'PUT', url, payload })).statusCode).toBe(200)

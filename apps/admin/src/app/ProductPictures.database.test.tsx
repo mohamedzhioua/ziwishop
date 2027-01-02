@@ -11,6 +11,8 @@ import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
 import { createAppRouter } from './router'
 
+const shop = 'ziwi'
+
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
 
@@ -50,17 +52,22 @@ describe(
     test('arrive one after the other, are sorted and described in one save, and go for good', async () => {
       const names = (name: string) => (['ar', 'fr', 'en'] as const).map((language) => ({ language, name }))
       const texts = names('Kaftan').map((text) => ({ ...text, description: null }))
-      const { data: added } = await adminProductsAdd({ client: api, body: { texts }, throwOnError: true })
+      const { data: added } = await adminProductsAdd({
+        client: api,
+        path: { shop },
+        body: { texts },
+        throwOnError: true,
+      })
       const { id } = added
       const body = { version: 1, texts, colours: [{ texts: names('Navy'), variants: [] }] }
-      await adminProductsSave({ client: api, path: { id }, body, throwOnError: true })
+      await adminProductsSave({ client: api, path: { shop, id }, body, throwOnError: true })
       const kept = async () => {
-        const { data } = await adminProductsOne({ client: api, path: { id }, throwOnError: true })
+        const { data } = await adminProductsOne({ client: api, path: { shop, id }, throwOnError: true })
         return data.colours[0]!.pictures
       }
 
       rememberLanguage('en')
-      const history = createMemoryHistory({ initialEntries: [`/products/${id}`] })
+      const history = createMemoryHistory({ initialEntries: [`/ziwi/products/${id}`] })
       render(<RouterProvider router={createAppRouter(history)} />)
       const part = within(await screen.findByRole('group', { name: t('Pictures.title') }))
       const files = [
@@ -76,7 +83,7 @@ describe(
       }
       const [first, second] = await kept()
       const shown = () => part.queryAllByRole<HTMLImageElement>('img').map(({ src }) => src)
-      const fileOf = (picture?: { id: string }) => `${running!.origin}/api/admin/pictures/${picture!.id}/400.webp`
+      const fileOf = (picture?: { id: string }) => `${running!.origin}/api/admin/ziwi/pictures/${picture!.id}/400.webp`
       expect(shown()).toEqual([fileOf(first), fileOf(second)])
       expect((await fetch(shown()[0]!)).headers.get('content-type')).toBe('image/webp')
 

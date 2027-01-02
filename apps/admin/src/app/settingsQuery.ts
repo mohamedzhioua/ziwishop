@@ -2,6 +2,7 @@ import { mutationOptions, queryOptions } from '@tanstack/react-query'
 import { adminCountriesList, adminCountriesSave, type Country, type Money } from '@ziwishop/api-client'
 import type { AdminCountriesSaveData, CountrySettings } from '@ziwishop/api-client'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 
 type Body = AdminCountriesSaveData['body']
 type Currency = CountrySettings['currency']
@@ -42,7 +43,12 @@ export function typedRule({ version, currency, rule }: CountrySettings): TypedRu
 export const settingsQuery = queryOptions({
   queryKey: ['settings'],
   queryFn: async ({ signal }) => {
-    const { data } = await adminCountriesList({ client: api, signal: answerWithin(signal), throwOnError: true })
+    const { data } = await adminCountriesList({
+      client: api,
+      path: { shop: shopHere() },
+      signal: answerWithin(signal),
+      throwOnError: true,
+    })
     return data
   },
   // Say at once what is true now; the person can try again.
@@ -71,7 +77,7 @@ export const settingsSave = (country: Country) =>
       }
       const { data } = await adminCountriesSave({
         client: api,
-        path: { country },
+        path: { shop: shopHere(), country },
         body,
         signal: answerWithin(),
         throwOnError: true,

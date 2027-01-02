@@ -1,10 +1,11 @@
 'use client'
 
 import type { Bag } from '@ziwishop/api-client'
-import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useState } from 'react'
 
+import { useHere } from '@/i18n/here'
 import { Link } from '@/i18n/navigation'
 import { oneFewer, oneMore, piecesOf, takeOut, type Reason } from '@/lib/bag'
 import { priceText } from '@/lib/price'
@@ -33,7 +34,7 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
   const { code, name, colour, size, address, picture, pieces, price, problem } = bag.lines[at]!
   const t = useTranslations('Bag')
   const format = useFormatter()
-  const locale = useLocale()
+  const here = useHere()
   const said = textsOf(bag)
   const [reason, setReason] = useState<Reason | null>(null)
   const [isLeaving, setIsLeaving] = useState(false)
@@ -49,7 +50,7 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
   async function change(step: typeof oneMore) {
     setReason(null)
     setWaiting((count) => count + 1)
-    const reason = await step(locale, code)
+    const reason = await step(here, code)
     setWaiting((count) => count - 1)
     setReason(reason)
     const count = piecesOf(code)
@@ -62,7 +63,7 @@ export function BagLine({ bag, at, onSay, onTakenOut }: Props) {
     if (isSecondPress('takeOut', click) || isLeaving) return
     setIsLeaving(true)
     setReason(null)
-    const reason = await takeOut(locale, code)
+    const reason = await takeOut(here, code)
     answered('takeOut')
     setIsLeaving(false)
     setReason(reason)
