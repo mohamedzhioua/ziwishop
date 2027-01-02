@@ -654,7 +654,7 @@ describe('the list of work, when the database is not there', { tags: ['database'
 describe('the list of work, when the database takes a connection and then hangs', { tags: ['database'] }, () => {
   const { url } = useDatabase()
 
-  it('says so once, goes on when it answers again, and ends all the same', { timeout: 120_000 }, async () => {
+  it('says so once, goes on when it answers again, and ends all the same', { timeout: 180_000 }, async () => {
     const between = await standIn()
     const through = new URL(url)
     through.port = String(between.port)
@@ -686,7 +686,10 @@ describe('the list of work, when the database takes a connection and then hangs'
       between.hang()
       const from = performance.now()
       await stop(list)
-      expect(performance.now() - from).toBeLessThan(20_000)
+      // Each question has five seconds. pg-boss tries four times to write down that a job is done, so that nobody does it twice.
+      // With more than one job on the list when the line breaks that took 27 seconds (measured on 2027-01-02), else 5 to 15. It is
+      // far from `ENDS`, the two minutes after which pg-boss waits for no job any more.
+      expect(performance.now() - from).toBeLessThan(60_000)
     } finally {
       between.close()
       await stop(list)
