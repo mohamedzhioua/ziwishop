@@ -3,14 +3,27 @@ import { Client, Pool, type PoolClient } from 'pg'
 
 // This file alone says to PostgreSQL for which shop a question is (docs/adr/0037). A test looks for that.
 
-/** The id of a shop, or how to find it. It is found when the first question comes: work that asks nothing needs no database. */
-type Shop = string | (() => Promise<string>)
+/** A shop: each of its rows carries the id, and each of its addresses, cookies and folders the address. Neither ever changes. */
+export interface Shop {
+  address: string
+  /** The function throws why nobody knows it now: work that asks the database nothing goes on without. */
+  id: string | (() => Promise<never>)
+}
 
 /** The shop that the work of this moment is for. */
 const shopNow = new AsyncLocalStorage<Shop>()
 
-// Whoever looks for a shop has none yet.
-const idOf = async (shop: Shop) => (typeof shop === 'string' ? shop : await shopNow.exit(shop))
+const idOf = async ({ id }: Shop) => (typeof id === 'string' ? id : await id())
+
+/** The shop that the work of this moment is for. Whoever keeps or finds something outside the database by it needs one. */
+export function shopHere(): Shop {
+  const shop = shopNow.getStore()
+  if (!shop) throw new Error('This work is for no shop.')
+  return shop
+}
+/** The same by its address. None: then PostgreSQL itself refuses what somebody writes. */
+export const addressHere = () => shopNow.getStore()?.address
+export const idHere = async () => await idOf(shopHere())
 
 /**
  * Does `work` for this shop. All that it asks the database, also deep inside, is asked for this shop alone. Outside of it a
@@ -18,9 +31,8 @@ const idOf = async (shop: Shop) => (typeof shop === 'string' ? shop : await shop
  */
 export async function inShop<Result>(shop: Shop, work: () => PromiseLike<Result> | Result): Promise<Result> {
   const now = shopNow.getStore()
-  if (now !== undefined && now !== shop && (await idOf(now)) !== (await idOf(shop))) {
+  if (now && now.address !== shop.address)
     throw new Error('This work is for one shop, and now it asked for another one.')
-  }
   // Awaited in here: a question of Prisma is only asked when somebody waits for it.
   return await shopNow.run(shop, async () => await work())
 }
@@ -88,8 +100,10 @@ export class ShopPool extends Pool {
     connectionString: string,
     connectionTimeoutMillis: number,
     private readonly isSafe: (client: PoolClient) => Promise<void>,
+    /** So many connections at the most. */
+    max = 10,
   ) {
-    super({ connectionString, connectionTimeoutMillis, idleTimeoutMillis: 30_000, pipeline: true })
+    super({ connectionString, max, connectionTimeoutMillis, idleTimeoutMillis: 30_000, pipeline: true })
     // A connection was lost or cut. Whoever asks over it hears of that, and the pool throws it away. Without these two Node would
     // end the whole API: the first is for one that somebody has, the second for one that lies in the pool.
     this.on('connect', (client) => client.on('error', () => undefined))
@@ -105,8 +119,8 @@ export class ShopPool extends Pool {
   }
 
   private async handOut(): Promise<PoolClient> {
-    // Before it takes a connection: to find the shop needs one too, and the last one could be this one.
-    const shop = await idOf(shopNow.getStore() ?? '')
+    const now = shopNow.getStore()
+    const shop = now ? await idOf(now) : ''
     const client = await super.connect()
     const giveBack = client.release.bind(client)
     try {

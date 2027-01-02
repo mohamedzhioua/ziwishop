@@ -1,7 +1,8 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
+import { Body, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { page, version } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { AdminProduct, AdminProductList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
 import { newProduct, savedProduct } from './saved-product.js'
@@ -11,7 +12,7 @@ const oneProduct = z.object({ id: z.uuid() })
 
 const openedProduct = z.object({ version })
 
-@Controller('admin/products')
+@AdminRoutes('products')
 export class AdminProductsController {
   constructor(private readonly catalogue: CatalogueService) {}
 

@@ -24,7 +24,11 @@ describe(
 
     const ask = async (path, method = 'GET', body) => {
       const headers = body && { 'content-type': 'application/json' }
-      const answer = await fetch(`${api.origin}/api/admin/${path}`, { method, headers, body: JSON.stringify(body) })
+      const answer = await fetch(`${api.origin}/api/admin/ziwi/${path}`, {
+        method,
+        headers,
+        body: JSON.stringify(body),
+      })
       assert.equal(answer.status, 200, await answer.clone().text())
       return await answer.json()
     }

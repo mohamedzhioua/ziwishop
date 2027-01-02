@@ -10,6 +10,7 @@ import {
   type ProblemDetails,
 } from '@ziwishop/api-client'
 
+import { shop } from '@/first-shop'
 import { placeOf, type Locale } from '@/i18n/routing'
 
 import { changeInTurn, connection, inTurn, knownBag, look, lookAtBag, queryOf } from './bag'
@@ -73,7 +74,7 @@ const REST = 2
 export const openCheckout = (locale: Locale): Promise<Opened> => inTurn(() => open(locale))
 
 async function open(locale: Locale): Promise<Opened> {
-  const { data, error, response } = await shopBagCheckout({ client, query: queryOf(locale) })
+  const { data, error, response } = await shopBagCheckout({ client, path: { shop }, query: queryOf(locale) })
   return data ? { is: 'open', checkout: data } : ((await shutBy(error, locale, response)) ?? { is: 'failed' })
 }
 
@@ -119,6 +120,7 @@ async function send(locale: Locale, { key, seen, addressNeeds }: Checkout, typed
   const postcode = addressNeeds.includes('postcode') ? (typed.postcode ?? '') : null
   const { data, error, response } = await shopOrdersBuy({
     client: patient,
+    path: { shop },
     query: queryOf(locale),
     // The answer of the checkout names no way to pay, and there is only this one.
     body: { key, seen, wayToPay: 'cash', email, name, phone, addressLine1, addressLine2, postcode, town },
@@ -146,7 +148,7 @@ async function send(locale: Locale, { key, seen, addressNeeds }: Checkout, typed
 
 /** The number of the last order of this browser in this country, for one day. Null: none. Undefined: no answer. */
 export async function lastNumber(locale: Locale): Promise<string | null | undefined> {
-  const { data } = await shopLastOrderOne({ client, query: { country: placeOf(locale).country } })
+  const { data } = await shopLastOrderOne({ client, path: { shop }, query: { country: placeOf(locale).country } })
   return data?.number
 }
 

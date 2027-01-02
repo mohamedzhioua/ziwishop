@@ -165,9 +165,9 @@ flowchart LR
 
 - **nginx** receives every visit and passes it on. The shop has one address and the admin another. Which
   two, is question Q10. A **container** is a closed box with one program and all it needs.
-- **The API has no address of its own.** It answers under `/api/shop/` at the shop and under `/api/admin/` at the admin, so
-  the cookie of a sign-in never has to cross from one address to another
-  ([decision 0024](../adr/0024-rules-of-the-contract.md)).
+- **The API has no address of its own.** It answers under `/api/shop/` at the shop and under `/api/admin/` at the admin, and
+  the next word of each address says for which shop. So the cookie of a sign-in never has to cross from one address to
+  another ([decision 0024](../adr/0024-rules-of-the-contract.md)).
 - **Three programs are new on the server:** the shop front, the API and PostgreSQL. The admin is only files, and the work that
   nobody waits for runs inside the API.
 - **The folder with the pictures** belongs to the API ([decision 0028](../adr/0028-where-pictures-live.md)). Both fronts

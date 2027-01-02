@@ -46,7 +46,7 @@ function problem(status: 400 | 409, fields: WrongField[]) {
 beforeEach(() => {
   list.mockImplementation(() => answer(...tree))
   vi.stubGlobal('fetch', async (request: Request) => {
-    const route = new URL(request.url).pathname.replace('/api/admin/categories', '')
+    const route = new URL(request.url).pathname.replace('/api/admin/ziwi/categories', '')
     return request.method === 'GET' ? list() : save(`${request.method} ${route}`, await request.json())
   })
   vi.stubGlobal('scrollTo', vi.fn())

@@ -91,7 +91,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
     if (request.method === 'POST') return act(pathname.split('/').at(-1)!, await request.json())
-    if (!pathname.startsWith('/api/admin/orders/')) return answer({ status: 'ok', version: '1.2.3' })
+    if (!pathname.startsWith('/api/admin/ziwi/orders/')) return answer({ status: 'ok', version: '1.2.3' })
     // They have their own test, OrderNotes.test.tsx.
     if (pathname.endsWith('/notes')) return answer({ notes: [] })
     asked(pathname)
@@ -168,7 +168,7 @@ describe.each(Object.keys(languages) as Language[])('the page of an order in %s'
     const title = await isThere()
     // Closed off with two unseen signs: in Arabic a number of digits alone would turn around.
     expect(title.textContent).toBe(t('Order.numbered', { number: `\u2066${fresh.number}\u2069` }))
-    expect(asked).toHaveBeenLastCalledWith('/api/admin/orders/id-one')
+    expect(asked).toHaveBeenLastCalledWith('/api/admin/ziwi/orders/id-one')
     expect(plain(screen.getByRole('main').textContent)).toContain(moment(fresh.orderedAt))
     const back = within(screen.getByRole('main')).getByRole('link', { name: t('Menu.orders') })
     expect(back.getAttribute('href')).toBe('/orders')

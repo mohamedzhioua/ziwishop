@@ -16,7 +16,9 @@ const { version } = JSON.parse(readFileSync(new URL('../package.json', import.me
 let app: NestFastifyApplication
 
 beforeEach(async () => {
-  app = await createApp(loadConfig({ CORS_ORIGINS: shop }))
+  // Nobody answers there: what these tests ask needs no database.
+  const DATABASE_URL = 'postgresql://ziwi:ziwi@127.0.0.1:1/ziwi'
+  app = await createApp(loadConfig({ CORS_ORIGINS: shop, DATABASE_URL }))
   app.useLogger(false)
 })
 
@@ -72,7 +74,7 @@ describe('error answers', () => {
     await start()
     const answer = await app.inject({
       method: 'PUT',
-      url: '/api/admin/sizes',
+      url: '/api/admin/ziwi/sizes',
       headers: { 'content-type': type },
       payload,
     })
@@ -142,7 +144,7 @@ describe('CORS', () => {
     await start()
     const answer = await app.inject({
       method: 'OPTIONS',
-      url: '/api/admin/sizes',
+      url: '/api/admin/ziwi/sizes',
       headers: {
         origin: shop,
         'access-control-request-method': 'PUT',

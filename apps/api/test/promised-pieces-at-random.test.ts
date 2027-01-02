@@ -61,7 +61,7 @@ describe('whatever buyers, staff and the job do at once', { tags: ['database'] }
   /** What a route says to staff. */
   const send = async (act: string, path: string, type: string, payload: string) => {
     const headers = { 'content-type': type }
-    const answer = await app.inject({ method: 'POST', url: `/api/admin/${path}`, headers, payload })
+    const answer = await app.inject({ method: 'POST', url: `/api/admin/ziwi/${path}`, headers, payload })
     const { fields, seen } = answer.json<{ fields?: { field: string; code: string }[]; seen?: string }>()
     if (answer.statusCode === 200) say(`${act} done`)
     else if (answer.statusCode !== 409 || !fields) say(`${act} ${answer.statusCode}`)

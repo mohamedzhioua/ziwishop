@@ -3,7 +3,7 @@ import { connect } from 'node:tls'
 import type { LoggerService } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { TestClock } from 'pg-boss'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { jobsOf } from '../src/jobs.js'
 import { JOBS } from '../src/known-jobs.js'
@@ -63,7 +63,7 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
   }
   /** Does the job of this order, as the list of work does. */
   const send = (orderId: string, isLastTry = false, api = app) =>
-    jobsOf(api)['send-order-email']({ orderId }, isLastTry)
+    jobsOf(api)['send-order-email']({ orderId, shop: inject('ziwi') }, isLastTry)
 
   /** Somebody buys two coats, and types this. */
   async function bought(typed: Partial<typeof BUYER> = {}, language: Language = 'en') {
@@ -122,7 +122,11 @@ describe('the e-mail of an order', { tags: ['database'] }, () => {
       const [english, arabic] = [await bought(), await bought({ email: 'sami@example.com' }, 'ar')]
       // The purchase only leaves a job behind, with an id and nothing else.
       expect(receiver.commands).toEqual([])
-      const waiting = [english, arabic].map(({ id }) => ({ state: 'created', data: { orderId: id }, output: null }))
+      const waiting = [english, arabic].map(({ id }) => ({
+        state: 'created',
+        data: { orderId: id, shop: inject('ziwi') },
+        output: null,
+      }))
       expect(await jobs()).toEqual(waiting)
 
       await startList()

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { Database, type Transaction } from '../../database/database.js'
+import { Database, lockInShop, type Transaction } from '../../database/database.js'
 import type { Language } from '../../languages.js'
 import type { PricingService } from '../pricing/pricing.service.js'
 import type { SentSize } from './size-names.js'
@@ -134,6 +134,15 @@ export class CatalogueRepository {
   /** Null: from now on it names none. */
   async nameSizeGuide(id: string, sizeGuideId: string | null, tx: Transaction) {
     await tx.orm.public.Product.where({ id }).updateFirst({ sizeGuideId })
+  }
+
+  /**
+   * Until `tx` ends nobody else in this shop writes its sizes, and what is read of them from here on is what was kept last. The
+   * rows are taken as well, for a writer that does not ask for the lock. Saves of products go on.
+   */
+  async lockSizes(tx: Transaction) {
+    await lockInShop('sizes', tx)
+    await tx.execute(tx.raw.sql`SELECT 1 FROM size ORDER BY id FOR NO KEY UPDATE`.affectedCount().build())
   }
 
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction) {

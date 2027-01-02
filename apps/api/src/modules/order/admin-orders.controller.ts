@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Header, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common'
+import { Body, Get, Header, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { missingOr, page, text } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { ordersToActOn } from './orders-to-act-on.js'
 import { AdminOrder, AdminOrderList, CANCEL_REASONS, ORDER_TABS, OrdersActedOn } from './staff-answers.js'
 import { StaffOrdersService } from './staff-orders.service.js'
@@ -18,7 +19,7 @@ const oneOrder = z.object({ id: z.uuid() })
 const cancelled = ordersToActOn.extend({ reason: z.enum(CANCEL_REASONS, missingOr('unknown')) })
 
 /** For staff. Nobody signs in until plan 07, and these answers name people: so until then they stay on one machine. */
-@Controller('admin/orders')
+@AdminRoutes('orders')
 export class AdminOrdersController {
   constructor(private readonly orders: StaffOrdersService) {}
 

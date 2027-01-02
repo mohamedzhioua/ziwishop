@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Put } from '@nestjs/common'
+import { Body, Get, Param, Put } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { country, missingOr, version, wholeNumberFrom } from '../../check-values.js'
 import { CURRENCIES } from '../../currencies.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { AllCountrySettings, CountrySettings } from './country-rule.js'
 import { CountryRulesService } from './country-rules.service.js'
 
@@ -22,7 +23,7 @@ const savedRule = z.object({
   returnFee: cost,
 })
 
-@Controller('admin/countries')
+@AdminRoutes('countries')
 export class AdminCountriesController {
   constructor(private readonly rules: CountryRulesService) {}
 

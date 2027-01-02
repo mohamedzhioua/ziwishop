@@ -13,6 +13,7 @@ import {
 } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage, type Language } from './languages'
@@ -58,10 +59,10 @@ describe(
       await type('name', 'en', ' Kaftan ')
       await press(t('Form.save'))
       expect(await screen.findByRole('heading', { level: 1, name: 'Kaftan' })).toBeDefined()
-      const { data: all } = await adminProductsList({ client: api, throwOnError: true })
+      const { data: all } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       expect(all.products).toHaveLength(1)
       const { id } = all.products[0]!
-      const kept = async () => (await adminProductsOne({ client: api, path: { id }, throwOnError: true })).data
+      const kept = async () => (await adminProductsOne({ client: api, path: { shop, id }, throwOnError: true })).data
 
       await type('name', 'ar', 'قفطان')
       await type('description', 'fr', 'En coton.\nLong.')
@@ -83,7 +84,12 @@ describe(
       expect((await field('name', 'en', reasons)).ariaInvalid).toBe('true')
 
       const { version, texts, colours } = opened
-      await adminProductsSave({ client: api, path: { id }, body: { version, texts, colours }, throwOnError: true })
+      await adminProductsSave({
+        client: api,
+        path: { shop, id },
+        body: { version, texts, colours },
+        throwOnError: true,
+      })
       await type('name', 'en', 'Long kaftan')
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.changed'))).toBeDefined()
@@ -113,13 +119,23 @@ describe(
         [null, null, 'Navy'],
       ])
 
-      const list = await adminSizesSave({ client: api, body: { sizes: [{ name: 'S' }] }, throwOnError: true })
+      const list = await adminSizesSave({
+        client: api,
+        path: { shop },
+        body: { sizes: [{ name: 'S' }] },
+        throwOnError: true,
+      })
       const sizeId = list.data.sizes[0]!.id
-      const { data: coat } = await adminProductsAdd({ client: api, body: { texts: opened.texts }, throwOnError: true })
+      const { data: coat } = await adminProductsAdd({
+        client: api,
+        path: { shop },
+        body: { texts: opened.texts },
+        throwOnError: true,
+      })
       const prices = coat.currencies.map((currency) => ({ currency, amount: 19990 }))
       const taken = { texts: opened.texts, variants: [{ sizeId, code: 'KFT-S', prices }] }
       const body = { version: coat.version, texts: coat.texts, colours: [taken] }
-      await adminProductsSave({ client: api, path: { id: coat.id }, body, throwOnError: true })
+      await adminProductsSave({ client: api, path: { shop, id: coat.id }, body, throwOnError: true })
 
       // Whoever comes back to the page makes it ask again.
       window.dispatchEvent(new Event('visibilitychange'))
@@ -201,13 +217,13 @@ describe(
       expect(stock.getByRole('cell', { name: '5' })).toBeDefined()
 
       const damaged = { reason: 'damaged' as const, lines: [{ variantId, pieces: 2 }] }
-      await adminStockChange({ client: api, body: damaged, throwOnError: true })
+      await adminStockChange({ client: api, path: { shop }, body: damaged, throwOnError: true })
       say('counted', '4')
       await stock.findByText(t('Stock.changed', { pieces: '3' }))
       saveStock()
       await stock.findByText(t('Form.saved'))
       expect(await kept()).toMatchObject({ version: saved, stock: [{ variantId, pieces: 4 }] })
-      const { data: history } = await adminStockHistory({ client: api, path: { variantId }, throwOnError: true })
+      const { data: history } = await adminStockHistory({ client: api, path: { shop, variantId }, throwOnError: true })
       expect(history.lines).toMatchObject([
         { reason: 'counted', change: 1, piecesAfter: 4 },
         { reason: 'damaged', change: -2, piecesAfter: 3 },
@@ -217,7 +233,7 @@ describe(
 
     test('keeps the facts of a product, and says at the shares when they do not make 100', async () => {
       const texts = (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: 'Cape', description: null }))
-      const { id } = (await adminProductsAdd({ client: api, body: { texts }, throwOnError: true })).data
+      const { id } = (await adminProductsAdd({ client: api, path: { shop }, body: { texts }, throwOnError: true })).data
       rememberLanguage('en')
       const history = createMemoryHistory({ initialEntries: [`/products/${id}`] })
       render(<RouterProvider router={createAppRouter(history)} />)
@@ -234,7 +250,7 @@ describe(
       await press(t('Form.save'))
 
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
-      const { data: kept } = await adminProductsOne({ client: api, path: { id }, throwOnError: true })
+      const { data: kept } = await adminProductsOne({ client: api, path: { shop, id }, throwOnError: true })
       expect(kept.facts).toMatchObject({ fabric: [{ fibre: 'silk', percent: 100 }], lining: [], origin: 'TN' })
     })
   },

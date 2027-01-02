@@ -35,7 +35,7 @@ describe(
 
     const inTheShop = async (language: Language) =>
       (
-        await app.inject(`/api/shop/products/${listed.colours[0]!.address}?language=${language}&country=fr`)
+        await app.inject(`/api/shop/ziwi/products/${listed.colours[0]!.address}?language=${language}&country=fr`)
       ).json<unknown>()
 
     beforeAll(async () => {
@@ -47,7 +47,7 @@ describe(
           { texts: sand, variants: [{ size: 'M', code: 'CREW-SAND-M', prices: inEachCurrency(5900) }] },
         ],
       })
-      listed = (await app.inject('/api/admin/products')).json<Listed>().products[0]!
+      listed = (await app.inject('/api/admin/ziwi/products')).json<Listed>().products[0]!
     })
     afterAll(() => app.close())
 
@@ -61,7 +61,7 @@ describe(
     })
 
     it('the admin gets the texts of the product and of its colours in all three', async () => {
-      const answer = await app.inject(`/api/admin/products/${listed.id}`)
+      const answer = await app.inject(`/api/admin/ziwi/products/${listed.id}`)
 
       expect(answer.statusCode).toBe(200)
       expect(answer.json()).toMatchObject({ texts: inAllThree(product) })
@@ -69,7 +69,7 @@ describe(
     })
 
     it('a text that staff write in one language changes in that one alone', async () => {
-      const url = `/api/admin/products/${listed.id}`
+      const url = `/api/admin/ziwi/products/${listed.id}`
       const opened = (await app.inject(url)).json<Product>()
       const texts = opened.texts.map((text) => (text.language === 'fr' ? { ...text, name: 'Pull col rond' } : text))
       const saved = await app.inject({ method: 'PUT', url, payload: { ...opened, texts } })
@@ -81,7 +81,7 @@ describe(
     })
 
     it('a size has the name that staff wrote in the language asked for, and its shared name in every other', async () => {
-      const url = '/api/admin/sizes'
+      const url = '/api/admin/ziwi/sizes'
       const { sizes } = (await app.inject(url)).json<Sizes>()
       const names = { ar: 'مقاس واحد', fr: 'Taille unique', en: null }
       const texts = LANGUAGES.map((language) => ({ language, name: names[language] }))
@@ -102,12 +102,12 @@ describe(
         measurements: [{ sizeId: medium, millimetres: 700 }],
       }
       const guide = { texts: inAllThree(navy), measures: [measure] }
-      const made = await app.inject({ method: 'POST', url: '/api/admin/size-guides', payload: guide })
-      const opened = (await app.inject(`/api/admin/products/${listed.id}`)).json<{ colours: object[] }>()
+      const made = await app.inject({ method: 'POST', url: '/api/admin/ziwi/size-guides', payload: guide })
+      const opened = (await app.inject(`/api/admin/ziwi/products/${listed.id}`)).json<{ colours: object[] }>()
       const colours = opened.colours.with(0, { ...opened.colours[0], model: { height: 178, sizeId: medium } })
       const named = await app.inject({
         method: 'PUT',
-        url: `/api/admin/products/${listed.id}`,
+        url: `/api/admin/ziwi/products/${listed.id}`,
         payload: { ...opened, colours, sizeGuideId: made.json<{ id: string }>().id },
       })
       expect(named.statusCode).toBe(200)

@@ -54,7 +54,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname, searchParams, search } = new URL(request.url)
     if (request.method === 'POST') return act(pathname.split('/').at(-1)!, await request.json())
-    if (pathname !== '/api/admin/orders') return answer({ status: 'ok', version: '1.2.3' })
+    if (pathname !== '/api/admin/ziwi/orders') return answer({ status: 'ok', version: '1.2.3' })
     asked(search)
     const tab = (searchParams.get('tab') ?? 'all') as ListedOrder['tabs'][number]
     const said = says(searchParams)

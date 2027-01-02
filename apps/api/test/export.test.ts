@@ -80,7 +80,7 @@ describe('the file with the products', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
 
-  const ask = (language: string) => app.inject(`/api/admin/products/file?language=${language}`)
+  const ask = (language: string) => app.inject(`/api/admin/ziwi/products/file?language=${language}`)
   /** The rows of the file by the names of their columns. */
   async function read(language: Language = 'en') {
     const [head, ...rows] = rowsIn((await ask(language)).body, language === 'en' ? ',' : ';')
@@ -91,7 +91,7 @@ describe('the file with the products', { tags: ['database'] }, () => {
     })
   }
   const send = async (method: 'POST' | 'PUT', path: string, payload: object) => {
-    const answer = await app.inject({ method, url: `/api/admin/${path}`, payload })
+    const answer = await app.inject({ method, url: `/api/admin/ziwi/${path}`, payload })
     expect(answer.statusCode, answer.body).toBeLessThan(300)
     return answer.json<Product>()
   }
@@ -128,9 +128,9 @@ describe('the file with the products', { tags: ['database'] }, () => {
         { texts: { en: { name: 'Sand' } }, variants: [{ size: 'S', code: '10-12', prices: prices(5900) }] },
       ],
     })
-    const { products } = (await app.inject('/api/admin/products')).json<{ products: Product[] }>()
-    const opened = (await app.inject(`/api/admin/products/${products[0]!.id}`)).json<Product>()
-    const { sizes } = (await app.inject('/api/admin/sizes')).json<{ sizes: { id: string; name: string }[] }>()
+    const { products } = (await app.inject('/api/admin/ziwi/products')).json<{ products: Product[] }>()
+    const opened = (await app.inject(`/api/admin/ziwi/products/${products[0]!.id}`)).json<Product>()
+    const { sizes } = (await app.inject('/api/admin/ziwi/sizes')).json<{ sizes: { id: string; name: string }[] }>()
     const women = await send('POST', 'categories', { parentId: null, texts: texts({ en: { name: 'Women' } }) })
     const coats = await send('POST', 'categories', { parentId: women.id, texts: texts({ en: { name: 'Coats' } }) })
     const gifts = await send('POST', 'categories', { parentId: null, texts: texts({ en: { name: 'Gifts' } }) })
@@ -269,7 +269,7 @@ describe('the file with the products', { tags: ['database'] }, () => {
       ...{ fit: null, fabric: [], lining: [], origin: null },
       care: LANGUAGES.map((language) => ({ language, text: '+1' })),
     }
-    const opened = (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+    const opened = (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
     const colours = [{ texts: texts({ en: { name: '-1+1' } }), variants: [] }]
     await send('PUT', `products/${id}`, { ...opened, colours, facts })
 
@@ -308,7 +308,7 @@ describe('the file with the products', { tags: ['database'] }, () => {
     const page = files.page.bind(files)
     await app.listen(0, '127.0.0.1')
     const { port } = app.getHttpServer().address() as AddressInfo
-    const download = () => fetch(`http://127.0.0.1:${port}/api/admin/products/file?language=en`)
+    const download = () => fetch(`http://127.0.0.1:${port}/api/admin/ziwi/products/file?language=en`)
 
     expect(rowsIn(`\ufeff${await (await download()).text()}`, ',').length).toBeGreaterThan(120)
 

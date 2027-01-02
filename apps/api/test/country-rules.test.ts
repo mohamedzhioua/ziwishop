@@ -33,8 +33,8 @@ describe('what a country asks for a delivery and a return', { tags: ['database']
   let app: NestFastifyApplication
 
   const save = (sent: object, country = 'tn') =>
-    app.inject({ method: 'PUT', url: `/api/admin/countries/${country}`, payload: sent })
-  const all = async () => (await app.inject('/api/admin/countries')).json<{ countries: Settings[] }>().countries
+    app.inject({ method: 'PUT', url: `/api/admin/ziwi/countries/${country}`, payload: sent })
+  const all = async () => (await app.inject('/api/admin/ziwi/countries')).json<{ countries: Settings[] }>().countries
   const settingsOf = async (country: string) => (await all()).find((one) => one.country === country)!
 
   beforeAll(async () => {

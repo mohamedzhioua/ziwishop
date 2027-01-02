@@ -25,7 +25,7 @@ beforeEach(() => {
   const files = new Map<string, Blob>()
   vi.stubGlobal('fetch', (request: Request) => {
     const address = new URL(request.url)
-    if (address.pathname === '/api/admin/products/file') return askFile(address, request.signal)
+    if (address.pathname === '/api/admin/ziwi/products/file') return askFile(address, request.signal)
     return Promise.resolve(Response.json(list))
   })
   vi.stubGlobal('scrollTo', vi.fn())

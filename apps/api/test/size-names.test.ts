@@ -26,8 +26,8 @@ describe('the names of a size in each language', { tags: ['database'] }, () => {
   /** S, M and One size, the last one with an Arabic and a French name. */
   let stored: Size[]
 
-  const save = (sizes: unknown) => app.inject({ method: 'PUT', url: '/api/admin/sizes', payload: { sizes } })
-  const kept = async () => (await app.inject('/api/admin/sizes')).json<{ sizes: Size[] }>().sizes
+  const save = (sizes: unknown) => app.inject({ method: 'PUT', url: '/api/admin/ziwi/sizes', payload: { sizes } })
+  const kept = async () => (await app.inject('/api/admin/ziwi/sizes')).json<{ sizes: Size[] }>().sizes
   /** The list with other names in a language for the size at this place. */
   const named = (at: number, names: Names, sizes = stored) =>
     sizes.with(at, { ...sizes[at]!, texts: inEach({ ...(at === 2 && one), ...names }) })

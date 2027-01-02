@@ -1,12 +1,11 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import { once } from 'node:events'
-import { connect, createServer, type AddressInfo, type Socket } from 'node:net'
 import type { LoggerService } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import type { Pool } from 'pg'
 import { TestClock } from 'pg-boss'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest'
 import { Database } from '../src/database/database.js'
+import { inShop } from '../src/database/shop-pool.js'
 import { fillIn } from '../src/fill-in.js'
 import { jobsOf } from '../src/jobs.js'
 import { JOBS, type Kind } from '../src/known-jobs.js'
@@ -16,11 +15,12 @@ import { StockService } from '../src/modules/stock/stock.service.js'
 import { WorkList, type Work } from '../src/work-list.js'
 import { inEachCurrency, plainProduct, startApp } from './support/app.js'
 import { browser } from './support/browser.js'
-import { useDatabase } from './support/database.js'
+import { useDatabase, ziwi } from './support/database.js'
 import { savesDuring, whileItWaits } from './support/meeting.js'
 import { expectSums, inMinutes, letItRunOut, promisesIn } from './support/promises.js'
 import { atCheckout, buy, HERE } from './support/purchase.js'
 import { appAddressOf, onServer } from './support/server.js'
+import { standIn } from './support/stand-in.js'
 
 const SECOND = 1_000
 const MINUTE = 60 * SECOND
@@ -140,19 +140,21 @@ describe('the list of work', { tags: ['database'] }, () => {
         expect(await jobs(probe.name)).toEqual([])
       })
 
-      const done = [{ state: 'completed', data: { orderId: kept }, output: null }]
+      const ids = { orderId: kept, shop: inject('ziwi') }
+      const done = [{ state: 'completed', data: ids, output: null }]
       await expect.poll(() => jobs(probe.name), SOON).toEqual(done)
-      expect(probe.seen).toEqual([{ orderId: kept }])
+      expect(probe.seen).toEqual([ids])
     })
 
     it('also where nobody does a job: it waits for whoever starts the list', async () => {
       const probe = noted()
       const orderId = randomUUID()
       await add(newList([probe]), probe, { orderId })
-      expect(await jobs(probe.name)).toEqual([{ state: 'created', data: { orderId }, output: null }])
+      const ids = { orderId, shop: inject('ziwi') }
+      expect(await jobs(probe.name)).toEqual([{ state: 'created', data: ids, output: null }])
 
       await startList([probe])
-      await expect.poll(() => probe.seen, SOON).toEqual([{ orderId }])
+      await expect.poll(() => probe.seen, SOON).toEqual([ids])
     })
 
     it('with ids and nothing else', async () => {
@@ -589,10 +591,9 @@ describe('the list of work, when the database is not there', { tags: ['database'
     await expect
       .poll(
         async () => {
-          await app
-            .get(Database)
-            .save('', (tx) => list.add(probe.name, {}, tx))
-            .catch(() => undefined)
+          await inShop(ziwi(), () => app.get(Database).save('', (tx) => list.add(probe.name, {}, tx))).catch(
+            () => undefined,
+          )
           return probe.seen.length
         },
         { timeout: 30_000, interval: 500 },
@@ -649,33 +650,6 @@ describe('the list of work, when the database is not there', { tags: ['database'
     },
   )
 })
-
-/** Stands between a program and PostgreSQL. `hang()`: it still takes connections and all that comes, and nothing comes back. */
-async function standIn() {
-  let isHanging = false
-  const sockets = new Set<Socket>()
-  const server = createServer((from) => {
-    const to = connect(5435, '127.0.0.1')
-    const pass = (one: Socket, other: Socket) => {
-      sockets.add(one)
-      one.on('data', (part) => isHanging || other.write(part))
-      one.on('error', () => other.destroy())
-      one.on('close', () => other.destroy())
-    }
-    pass(from, to)
-    pass(to, from)
-  })
-  await once(server.listen(0, '127.0.0.1'), 'listening')
-  return {
-    port: (server.address() as AddressInfo).port,
-    hang: () => (isHanging = true),
-    goOn: () => (isHanging = false),
-    close: () => {
-      for (const socket of sockets) socket.destroy()
-      server.close()
-    },
-  }
-}
 
 describe('the list of work, when the database takes a connection and then hangs', { tags: ['database'] }, () => {
   const { url } = useDatabase()

@@ -91,14 +91,14 @@ beforeEach(() => {
   readProduct.mockImplementation(() => answer({ ...kaftan, stock }))
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname, search } = new URL(request.url)
-    if (pathname === '/api/admin/sizes') return answer(sizes)
-    if (pathname === '/api/admin/facts') return answer({ fibres: [], countries: [] })
-    if (pathname === '/api/admin/size-guides') return answer({ sizeGuides: [], mainLanguage: 'en' })
-    if (pathname === '/api/admin/categories')
+    if (pathname === '/api/admin/ziwi/sizes') return answer(sizes)
+    if (pathname === '/api/admin/ziwi/facts') return answer({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/ziwi/size-guides') return answer({ sizeGuides: [], mainLanguage: 'en' })
+    if (pathname === '/api/admin/ziwi/categories')
       return answer({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
-    if (pathname === '/api/admin/collections')
+    if (pathname === '/api/admin/ziwi/collections')
       return answer({ collections: [], mainLanguage: 'en' } satisfies CollectionList)
-    if (pathname === '/api/admin/stock/changes') return sendChange(await request.json())
+    if (pathname === '/api/admin/ziwi/stock/changes') return sendChange(await request.json())
     if (pathname.endsWith('/history')) return readHistory(pathname.split('/').at(-2)!, search)
     return request.method === 'GET' ? readProduct() : saveProduct(await request.json())
   })
@@ -146,7 +146,7 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
       let arrive = () => {}
       const waiting = new Promise<void>((done) => (arrive = done))
       vi.stubGlobal('fetch', async (request: Request) => {
-        if (request.url.endsWith(`/api/admin/${last}`)) await waiting
+        if (request.url.endsWith(`/api/admin/ziwi/${last}`)) await waiting
         return answerAtOnce(request)
       })
       openPage()

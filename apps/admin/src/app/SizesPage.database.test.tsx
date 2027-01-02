@@ -5,6 +5,7 @@ import { cleanup, configure, fireEvent, render, screen } from '@testing-library/
 import { adminSizesList, adminSizesSave } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
@@ -57,7 +58,7 @@ describe(
       await press(t('Sizes.up', { place: 2 }))
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
-      const { data: kept } = await adminSizesList({ client: api, throwOnError: true })
+      const { data: kept } = await adminSizesList({ client: api, path: { shop }, throwOnError: true })
       expect(kept.sizes.map(({ name }) => name)).toEqual(['S', 'L'])
 
       await type(2, 'S')
@@ -66,7 +67,12 @@ describe(
 
       // Somebody else renames one size.
       const others = [{ ...kept.sizes[0]!, name: 'Small' }, kept.sizes[1]!]
-      const { data: renamed } = await adminSizesSave({ client: api, body: { sizes: others }, throwOnError: true })
+      const { data: renamed } = await adminSizesSave({
+        client: api,
+        path: { shop },
+        body: { sizes: others },
+        throwOnError: true,
+      })
       await type(2, 'Large')
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.changed'))).toBeDefined()
@@ -77,7 +83,12 @@ describe(
       expect(names()).toEqual(['Small', 'L'])
 
       // Later they add one.
-      await adminSizesSave({ client: api, body: { sizes: [...renamed.sizes, { name: 'XL' }] }, throwOnError: true })
+      await adminSizesSave({
+        client: api,
+        path: { shop },
+        body: { sizes: [...renamed.sizes, { name: 'XL' }] },
+        throwOnError: true,
+      })
       await type(2, 'Large')
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.changed'))).toBeDefined()
@@ -93,11 +104,11 @@ describe(
 
     test('keeps the name of a size in one language, and names it at its field when another size is called so there', async () => {
       const sizes = [
-        ...(await adminSizesList({ client: api, throwOnError: true })).data.sizes,
+        ...(await adminSizesList({ client: api, path: { shop }, throwOnError: true })).data.sizes,
         { name: '40' },
         { name: '42' },
       ]
-      await adminSizesSave({ client: api, body: { sizes }, throwOnError: true })
+      await adminSizesSave({ client: api, path: { shop }, body: { sizes }, throwOnError: true })
       rememberLanguage('en')
       render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/sizes'] }))} />)
       const french = async (place: number) =>
@@ -108,7 +119,7 @@ describe(
       await typeFrench(sizes.length - 1, 'Quarante')
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
-      const { data: kept } = await adminSizesList({ client: api, throwOnError: true })
+      const { data: kept } = await adminSizesList({ client: api, path: { shop }, throwOnError: true })
       expect(kept.sizes.at(-2)).toMatchObject({
         name: '40',
         texts: [{ name: null }, { name: 'Quarante' }, { name: null }],

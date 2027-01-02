@@ -20,7 +20,7 @@ describe('how many prices a file changes', { tags: ['database'] }, () => {
 
   const post = async (path: string, payload: string) => {
     const headers = { 'content-type': 'text/csv' }
-    const answer = await app.inject({ method: 'POST', url: `/api/admin/products/${path}`, headers, payload })
+    const answer = await app.inject({ method: 'POST', url: `/api/admin/ziwi/products/${path}`, headers, payload })
     expect(answer.statusCode, answer.body).toBe(200)
     return answer.json<Found>()
   }
@@ -35,7 +35,7 @@ describe('how many prices a file changes', { tags: ['database'] }, () => {
     expect(await written()).toBe(before + looked.changedPrices + ofNewSizes)
     return looked
   }
-  const download = async () => (await app.inject('/api/admin/products/file?language=en')).body
+  const download = async () => (await app.inject('/api/admin/ziwi/products/file?language=en')).body
 
   beforeAll(async () => {
     app = await startApp({ DATABASE_URL: url })

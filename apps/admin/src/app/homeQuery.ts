@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { adminHomeNumbers, adminHomeTasks, type Country } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
 import { asking } from './productQuery'
 
@@ -19,7 +20,12 @@ function having<Answer extends object>(field: keyof Answer, answer: Answer) {
 export const tasksQuery = queryOptions({
   queryKey: ['home', 'tasks'],
   queryFn: async ({ signal }) => {
-    const { data } = await adminHomeTasks({ client: api, signal: answerWithin(signal), throwOnError: true })
+    const { data } = await adminHomeTasks({
+      client: api,
+      path: { shop },
+      signal: answerWithin(signal),
+      throwOnError: true,
+    })
     return having('withoutRule', data)
   },
   ...fresh,
@@ -31,7 +37,13 @@ export const numbersQuery = (country: Country) =>
     queryKey: ['home', 'numbers', country],
     queryFn: async ({ signal }) => {
       const query = { country }
-      const { data } = await adminHomeNumbers({ client: api, query, signal: answerWithin(signal), throwOnError: true })
+      const { data } = await adminHomeNumbers({
+        client: api,
+        path: { shop },
+        query,
+        signal: answerWithin(signal),
+        throwOnError: true,
+      })
       return having('before', data)
     },
     ...fresh,

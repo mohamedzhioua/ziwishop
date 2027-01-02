@@ -1,4 +1,4 @@
-import { Body, Controller, Header, HttpCode, Inject, Post, Query, Req } from '@nestjs/common'
+import { Body, Header, HttpCode, Inject, Post, Query, Req } from '@nestjs/common'
 import { ApiBody, ApiOkResponse, type ApiBodyOptions } from '@nestjs/swagger'
 import { z } from 'zod'
 import { cookieIn } from '../../bag-cookie.js'
@@ -16,6 +16,7 @@ import {
 } from '../../check-values.js'
 import { CONFIG, type Config } from '../../config.js'
 import { COUNTRIES, WAYS_TO_PAY, type AddressNeed } from '../../countries.js'
+import { ShopRoutes } from '../../shops/routes.js'
 import { Order } from '../order/answers.js'
 import { UnknownKey } from '../order/order.service.js'
 import { PaymentService } from './payment.service.js'
@@ -44,7 +45,7 @@ const purchaseWith = (needs: readonly AddressNeed[]) => {
 /** For the contract, which knows one body for all countries. */
 const BODY = { schema: z.toJSONSchema(purchaseWith([]), { target: 'openapi-3.0', io: 'input' }) } as ApiBodyOptions
 
-@Controller('shop/orders')
+@ShopRoutes('orders')
 export class ShopOrdersController {
   constructor(
     private readonly payments: PaymentService,

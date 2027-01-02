@@ -30,7 +30,7 @@ describe(
     })
 
     const ask = async (path, options) => {
-      const answer = await fetch(`${api.origin}/api/admin/${path}`, options)
+      const answer = await fetch(`${api.origin}/api/admin/ziwi/${path}`, options)
       assert.equal(answer.status, 200, await answer.clone().text())
       return await answer.json()
     }

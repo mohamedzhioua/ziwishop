@@ -62,7 +62,7 @@ describe('the size on a card', { skip: api === null && 'no database answers' }, 
         ['/new', 'new'],
       ]) {
         await page.goto(shop.origin + home + path)
-        const asked = await fetch(`${api.origin}/api/shop/${route}?country=${country}&language=${language}`)
+        const asked = await fetch(`${api.origin}/api/shop/ziwi/${route}?country=${country}&language=${language}`)
         const { products } = await asked.json()
         assert.equal(products.length, 2)
         for (const { name: product, sizes } of products) {

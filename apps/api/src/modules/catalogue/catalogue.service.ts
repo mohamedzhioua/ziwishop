@@ -623,37 +623,35 @@ export class CatalogueService {
   /**
    * Keeps the names and the order of the sizes as they were sent, if nobody has changed one since the list was opened. One
    * without an id is new. None is deleted: the list is always sent whole, so one that is missing in it was added by somebody
-   * else meanwhile. The versions belong to the sizes, not to the list, so what was read of it must still be so at the end.
+   * else meanwhile. The versions belong to the sizes, not to the list, so one save of it waits for the other before it reads.
    */
   async saveSizes(sent: SentSize[]): Promise<SizeList> {
-    return await this.database.save(
-      '/sizes',
-      async (tx) => {
-        const stored = await this.catalogue.sizes(tx)
-        const missing = stored.filter(({ id }) => !sent.some((size) => size.id === id))
+    return await this.database.save('/sizes', async (tx) => {
+      await this.catalogue.lockSizes(tx)
+      const stored = await this.catalogue.sizes(tx)
+      const missing = stored.filter(({ id }) => !sent.some((size) => size.id === id))
 
-        const wrong: WrongField[] = []
-        const taken = new Set(missing.map(({ name }) => withoutCapitals(name)))
-        for (const [at, { name }] of sent.entries()) {
-          if (taken.has(withoutCapitals(name))) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
-          taken.add(withoutCapitals(name))
-        }
-        wrong.push(...wrongTexts(sent, stored))
-        const isAsOpened = stored.every(({ id, version }) =>
-          sent.some((size) => size.id === id && size.version === version),
-        )
-        if (!namesEachOnce(sent, stored) || !isAsOpened) wrong.push({ field: '/sizes', code: 'changed' })
-        if (wrong.length > 0) throw new Refusal(wrong)
+      const wrong: WrongField[] = []
+      const taken = new Set(missing.map(({ name }) => withoutCapitals(name)))
+      for (const [at, { name }] of sent.entries()) {
+        if (taken.has(withoutCapitals(name))) wrong.push({ field: `/sizes/${at}/name`, code: 'taken' })
+        taken.add(withoutCapitals(name))
+      }
+      wrong.push(...wrongTexts(sent, stored))
+      const isAsOpened = stored.every(({ id, version }) =>
+        sent.some((size) => size.id === id && size.version === version),
+      )
+      if (!namesEachOnce(sent, stored) || !isAsOpened) wrong.push({ field: '/sizes', code: 'changed' })
+      if (wrong.length > 0) throw new Refusal(wrong)
 
-        await this.catalogue.writeSizes(sent, tx)
-        return await this.sizeList(tx)
-      },
-      'Serializable',
-    )
+      await this.catalogue.writeSizes(sent, tx)
+      return await this.sizeList(tx)
+    })
   }
 
   /** Puts the sizes into the shared list that are not there yet. `place` sorts them from small to large. */
   async addSizes(sizes: { name: string; place: number }[], tx: Transaction): Promise<void> {
+    await this.catalogue.lockSizes(tx)
     const known = new Set((await this.catalogue.sizes(tx)).map(({ name }) => withoutCapitals(name)))
     const added = sizes.filter(({ name }) => !known.has(withoutCapitals(name)))
     if (added.length > 0) await this.catalogue.addSizes(added, tx)

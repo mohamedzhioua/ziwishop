@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { Database, type Transaction } from '../../database/database.js'
+import { Database, lockInShop, type Transaction } from '../../database/database.js'
 import type { CollectionText } from './answers.js'
 
 /** The only code that reads or writes the collections themselves. Which products are in one, `CatalogueRepository` knows. */
@@ -7,9 +7,9 @@ import type { CollectionText } from './answers.js'
 export class CollectionsRepository {
   constructor(private readonly database: Database) {}
 
-  /** Until `tx` ends nobody else writes a collection. Reading goes on, and so does putting a product into one. */
+  /** Until `tx` ends nobody else in this shop writes a collection. Reading goes on, and so does putting a product into one. */
   async lock(tx: Transaction) {
-    await tx.execute(tx.raw.sql`LOCK TABLE collection IN SHARE ROW EXCLUSIVE MODE`.affectedCount().build())
+    await lockInShop('collections', tx)
   }
 
   /** All of them, in the order of staff. */

@@ -4,11 +4,11 @@ import type { AdminOrder, AdminOrderList, OrderAct, OrdersActedOn } from '../../
 
 /** Whoever works in the admin with the orders. Until plan 07 nobody signs in. */
 export function staff(app: NestFastifyApplication) {
-  const ask = (path: string) => app.inject(`/api/admin/orders${path}`)
+  const ask = (path: string) => app.inject(`/api/admin/ziwi/orders${path}`)
   const send = (act: OrderAct, orders: string[], more: object = {}) =>
     app.inject({
       method: 'POST',
-      url: `/api/admin/orders/${act}`,
+      url: `/api/admin/ziwi/orders/${act}`,
       payload: { ...(act === 'cancel' ? { reason: 'buyer-asked' } : {}), orders, ...more },
     })
   const right = async <Answer>(answer: ReturnType<typeof ask>) => {

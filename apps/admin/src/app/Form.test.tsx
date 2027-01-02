@@ -120,15 +120,15 @@ const settings: AllCountrySettings = {
 }
 
 const stored: Record<string, object> = {
-  '/api/admin/bar': bar(1, 'Free returns'),
-  '/api/admin/sizes': sizes(1, 'S'),
-  '/api/admin/categories': tree(category('id-women', 1, 'Women'), category('id-girls', 1, 'Girls')),
-  '/api/admin/collections': group(collection('id-summer', 1, 'Summer'), collection('id-gifts', 1, 'Gifts')),
-  '/api/admin/countries': settings,
-  '/api/admin/facts': { fibres: [], countries: [] },
-  '/api/admin/size-guides': guides,
-  '/api/admin/products': list,
-  '/api/admin/products/id-kaftan': product('id-kaftan', 1, 'Kaftan'),
+  '/api/admin/ziwi/bar': bar(1, 'Free returns'),
+  '/api/admin/ziwi/sizes': sizes(1, 'S'),
+  '/api/admin/ziwi/categories': tree(category('id-women', 1, 'Women'), category('id-girls', 1, 'Girls')),
+  '/api/admin/ziwi/collections': group(collection('id-summer', 1, 'Summer'), collection('id-gifts', 1, 'Gifts')),
+  '/api/admin/ziwi/countries': settings,
+  '/api/admin/ziwi/facts': { fibres: [], countries: [] },
+  '/api/admin/ziwi/size-guides': guides,
+  '/api/admin/ziwi/products': list,
+  '/api/admin/ziwi/products/id-kaftan': product('id-kaftan', 1, 'Kaftan'),
 }
 /** How somebody changes a form, what then stands there, and what the form asks before that is lost. */
 const typing = { change: () => type('Typed'), shown: () => field().value, asks: 'Form.question' } as const
@@ -426,7 +426,7 @@ describe.each(Object.keys(languages) as Language[])('before typed work is lost, 
   test('opens the page of a new product after its first save, and asks nothing', async () => {
     const { address, kept } = forms[2]
     save.mockImplementation(() => Promise.resolve(Response.json(kept)))
-    stored['/api/admin/products/id-new'] = kept
+    stored['/api/admin/ziwi/products/id-new'] = kept
     const router = await openForm(address)
     type('Typed')
     press(t('Form.save'))

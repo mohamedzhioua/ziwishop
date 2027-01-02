@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { LoggerService } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { TestClock } from 'pg-boss'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest'
 import { fillIn } from '../src/fill-in.js'
 import { jobsOf } from '../src/jobs.js'
 import { JOBS } from '../src/known-jobs.js'
@@ -54,7 +54,7 @@ describe('the notes of an order', { tags: ['database'] }, () => {
   /** What staff do with the notes of one order. */
   const notesOf = (orderId: string) => {
     const post = (path: string, payload: object) =>
-      app.inject({ method: 'POST', url: `/api/admin/orders/${orderId}/notes${path}`, payload })
+      app.inject({ method: 'POST', url: `/api/admin/ziwi/orders/${orderId}/notes${path}`, payload })
     const right = async <Answer>(answer: ReturnType<typeof post>) => {
       const { statusCode, body } = await answer
       if (statusCode !== 200) throw new Error(`staff got ${statusCode}: ${body}`)
@@ -62,8 +62,8 @@ describe('the notes of an order', { tags: ['database'] }, () => {
     }
     return {
       post,
-      ask: () => app.inject(`/api/admin/orders/${orderId}/notes`),
-      all: async () => (await app.inject(`/api/admin/orders/${orderId}/notes`)).json<OrderNotes>().notes,
+      ask: () => app.inject(`/api/admin/ziwi/orders/${orderId}/notes`),
+      all: async () => (await app.inject(`/api/admin/ziwi/orders/${orderId}/notes`)).json<OrderNotes>().notes,
       write: (text: string, key: string = randomUUID()) => right<OrderNote>(post('', { key, text })),
       look: (text: string) => right<NoteLook>(post('/look', { text })),
       send: (text: string, seen: string, key: string = randomUUID()) => post('/send', { key, text, seen }),
@@ -90,7 +90,7 @@ describe('the notes of an order', { tags: ['database'] }, () => {
   }
   /** Does the job of this note, as the list of work does. */
   const deliver = (noteId: string, isLastTry = false, api = app) =>
-    jobsOf(api)['send-note-email']({ noteId }, isLastTry)
+    jobsOf(api)['send-note-email']({ noteId, shop: inject('ziwi') }, isLastTry)
   /** What became of the e-mail of the newest note. */
   const became = async (orderId: string) => (await notesOf(orderId).all())[0]!.email?.state
   const fieldsOf = (answer: { json: <T>() => T }) => answer.json<{ fields: object[] }>().fields
@@ -152,13 +152,13 @@ describe('the notes of an order', { tags: ['database'] }, () => {
       const answers = [
         await app.inject({
           method: 'POST',
-          url: '/api/shop/orders/follow',
+          url: '/api/shop/ziwi/orders/follow',
           headers: cookie,
           payload: { number: order.number, email: BUYER.email },
         }),
-        await app.inject({ url: '/api/shop/orders/last?country=tn', headers: cookie }),
+        await app.inject({ url: '/api/shop/ziwi/orders/last?country=tn', headers: cookie }),
         await press(app, buyer, purchaseOf(checkout)),
-        await app.inject({ url: '/api/shop/bag?country=tn&language=en', headers: cookie }),
+        await app.inject({ url: '/api/shop/ziwi/bag?country=tn&language=en', headers: cookie }),
       ]
       expect(answers.map(({ statusCode }) => statusCode)).toEqual([200, 200, 200, 200])
       for (const read of [html, text, log(), ...answers.map(({ body }) => body)]) expect(read).not.toContain('sounded')
@@ -195,7 +195,9 @@ describe('the notes of an order', { tags: ['database'] }, () => {
       expect(written).toMatchObject({ text: WORDS, email: { state: 'waiting', moment: null } })
       // The press only leaves a job behind, with an id and nothing else.
       expect(receiver.commands).toEqual([])
-      expect(await jobs()).toEqual([{ state: 'created', data: { noteId: written.id }, output: null }])
+      expect(await jobs()).toEqual([
+        { state: 'created', data: { noteId: written.id, shop: inject('ziwi') }, output: null },
+      ])
       // As if a new version of the shop wrote its e-mails in other words.
       await pool.query(`UPDATE "order" SET language = 'en', number = 'AAAA-AAAA' WHERE id = $1`, [id])
 

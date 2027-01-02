@@ -59,8 +59,8 @@ Built with it, for every page of the shop: inside a frame a click leads from the
 **With slice 12** (follow an order): wrong tries are counted by the cleaned number, so that `k7mp3xq9` and `K7MP-3XQ9` share one
 count.
 
-**Before plan 07 opens the shop:** nginx limits `POST /api/shop/orders/follow` by itself, for each visitor and for all
-together. The count of the API stops nobody who knows an e-mail address and tries one number after the other: part 3 of [who
+**Before plan 07 opens the shop:** nginx limits `POST /api/shop/<shop>/orders/follow` by itself, for each visitor and for
+all together. The count of the API stops nobody who knows an e-mail address and tries one number after the other: part 3 of [who
 may do what](../../../docs/architecture/auth-flows.md) has the numbers. The shop does not open without this limit.
 
 **Also before that:** a brake on cash orders that nobody means. 100 of them hold 3,000 pieces, and a limit on requests lets

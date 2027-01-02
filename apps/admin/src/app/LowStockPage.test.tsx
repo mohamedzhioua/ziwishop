@@ -36,7 +36,7 @@ const answers = vi.fn<(page: string | null) => Partial<LowStockList> | ProblemDe
 beforeEach(() => {
   vi.stubGlobal('fetch', ({ url }: Request) => {
     const { pathname, searchParams } = new URL(url)
-    if (pathname !== '/api/admin/low-stock') return Promise.resolve(Response.json({ products: [], total: 0 }))
+    if (pathname !== '/api/admin/ziwi/low-stock') return Promise.resolve(Response.json({ products: [], total: 0 }))
     const answer = answers(searchParams.get('page'))
     const list = { page: 1, size: 24, total: 0, variants: [], mainLanguage: 'en' } satisfies LowStockList
     return Promise.resolve(

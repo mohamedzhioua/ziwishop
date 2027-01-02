@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { adminLowStockList } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
 import { asking } from './productQuery'
 
@@ -10,6 +11,7 @@ export const lowStockQuery = (page: number) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminLowStockList({
         client: api,
+        path: { shop },
         query: { page },
         signal: answerWithin(signal),
         throwOnError: true,

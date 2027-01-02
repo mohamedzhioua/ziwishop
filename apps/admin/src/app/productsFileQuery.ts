@@ -1,5 +1,6 @@
 import { mutationOptions } from '@tanstack/react-query'
 import { adminProductsFileDownload } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api, DOWNLOAD_WITHIN_MS } from '../lib/api'
 import type { Language } from './languages'
 
@@ -11,6 +12,7 @@ export const productsDownload = mutationOptions({
   mutationFn: async (language: Language) => {
     const { data: file } = await adminProductsFileDownload({
       client: api,
+      path: { shop },
       query: { language },
       parseAs: 'blob',
       signal: answerWithin(undefined, DOWNLOAD_WITHIN_MS),

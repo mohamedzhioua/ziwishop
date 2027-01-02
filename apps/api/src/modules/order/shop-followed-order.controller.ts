@@ -1,16 +1,17 @@
-import { Body, Controller, Header, HttpCode, Inject, NotFoundException, Post, Req } from '@nestjs/common'
+import { Body, Header, HttpCode, Inject, NotFoundException, Post, Req } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { cookieIn } from '../../bag-cookie.js'
 import { emailAddress, text } from '../../check-values.js'
 import { CONFIG, type Config } from '../../config.js'
+import { ShopRoutes } from '../../shops/routes.js'
 import { FollowOrderService } from './follow-order.service.js'
 import { FollowedOrder } from './followed-order.js'
 
 /** Longer than any number, however it is typed. */
 const both = z.object({ number: text(100), email: emailAddress })
 
-@Controller('shop/orders/follow')
+@ShopRoutes('orders/follow')
 export class ShopFollowedOrderController {
   constructor(
     private readonly orders: FollowOrderService,

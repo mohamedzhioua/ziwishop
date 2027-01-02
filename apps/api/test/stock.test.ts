@@ -39,11 +39,11 @@ describe('the stock', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
   let coats = 0
 
-  const read = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+  const read = async (id: string) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
   const change = (reason: string, lines: unknown) =>
-    app.inject({ method: 'POST', url: '/api/admin/stock/changes', payload: { reason, lines } })
+    app.inject({ method: 'POST', url: '/api/admin/ziwi/stock/changes', payload: { reason, lines } })
   const history = async (variantId: string, query = '') =>
-    (await app.inject(`/api/admin/stock/${variantId}/history${query}`)).json<History>()
+    (await app.inject(`/api/admin/ziwi/stock/${variantId}/history${query}`)).json<History>()
 
   /** A new coat in one colour, with so many pieces in each of these sizes. Gives back its id and those of its variants. */
   async function coat(pieces: Partial<Record<'S' | 'M' | 'L' | 'XL', number>>) {
@@ -52,7 +52,7 @@ describe('the stock', { tags: ['database'] }, () => {
     const variants = Object.keys(pieces).map((size) => ({ size, code: `COAT-${coats}-${size}`, prices }))
     const colours = [{ texts: { en: { name: 'Navy' } }, variants }]
     await fillIn(app, plainProduct(`Coat ${coats}`, { colours }))
-    const { id } = (await app.inject('/api/admin/products')).json<{ products: Product[] }>().products[0]!
+    const { id } = (await app.inject('/api/admin/ziwi/products')).json<{ products: Product[] }>().products[0]!
     const ids = (await read(id)).stock.map(({ variantId }) => variantId)
     const came = Object.values(pieces).flatMap((pieces, at) => (pieces > 0 ? [{ variantId: ids[at]!, pieces }] : []))
     if (came.length > 0) expect((await change('received', came)).statusCode).toBe(200)
@@ -115,7 +115,7 @@ describe('the stock', { tags: ['database'] }, () => {
     await change('damaged', [{ variantId: ids[0], pieces: 1 }])
 
     expect(await read(id)).toEqual({ ...opened, stock: [{ variantId: ids[0], pieces: 2, promised, lowLevel }] })
-    const answer = await app.inject({ method: 'PUT', url: `/api/admin/products/${id}`, payload: opened })
+    const answer = await app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${id}`, payload: opened })
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toMatchObject({ version: opened.version + 1, stock: [{ pieces: 2 }] })
   })
@@ -123,11 +123,11 @@ describe('the stock', { tags: ['database'] }, () => {
   it('has a line for a size from its first save on, with 0 pieces, and a later save leaves its pieces alone', async () => {
     const { id, ids } = await coat({ S: 3 })
     const opened = await read(id)
-    const { sizes } = (await app.inject('/api/admin/sizes')).json<{ sizes: { id: string; name: string }[] }>()
+    const { sizes } = (await app.inject('/api/admin/ziwi/sizes')).json<{ sizes: { id: string; name: string }[] }>()
     const large = { sizeId: sizes.find(({ name }) => name === 'L')!.id, code: `ADDED-${coats}` }
     const save = async ({ version, texts }: Product, colours: object[]) => {
       const payload = { version, texts, colours }
-      const answer = await app.inject({ method: 'PUT', url: `/api/admin/products/${id}`, payload })
+      const answer = await app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${id}`, payload })
       expect(answer.statusCode).toBe(200)
       return answer.json<Product>()
     }
@@ -151,7 +151,7 @@ describe('the stock', { tags: ['database'] }, () => {
     const opened = await read(id)
     const gone = opened.colours[0]!.variants.map((variant) => ({ ...variant, forSale: false }))
     const payload = { ...opened, colours: [{ ...opened.colours[0], variants: gone }] }
-    const answer = await app.inject({ method: 'PUT', url: `/api/admin/products/${id}`, payload })
+    const answer = await app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${id}`, payload })
 
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toMatchObject({ colours: [{ variants: gone }], stock: [{ variantId: ids[0], pieces: 3 }] })
@@ -311,7 +311,7 @@ describe('the stock', { tags: ['database'] }, () => {
     ],
     ['a count of so many', { reason: 'counted', lines: tooMany({ pieces: 1, seen: 1 }) }, '/lines', 'too-long'],
   ])('refuses %s', async (_, payload, field, code) => {
-    const answer = await app.inject({ method: 'POST', url: '/api/admin/stock/changes', payload })
+    const answer = await app.inject({ method: 'POST', url: '/api/admin/ziwi/stock/changes', payload })
 
     expect(answer.statusCode).toBe(400)
     expect(answer.json()).toMatchObject({ type: '/problems/wrong-value', fields: [{ field, code }] })
@@ -431,7 +431,7 @@ describe('the stock', { tags: ['database'] }, () => {
     })
 
     it('says that no variant has this id, and names what is wrong in the question', async () => {
-      const ask = (path: string) => app.inject(`/api/admin/stock/${path}`)
+      const ask = (path: string) => app.inject(`/api/admin/ziwi/stock/${path}`)
       const nobody = await ask(`${randomUUID()}/history`)
 
       expect(nobody.statusCode).toBe(404)

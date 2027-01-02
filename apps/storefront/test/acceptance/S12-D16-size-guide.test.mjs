@@ -32,7 +32,7 @@ describe(
     /** Asks a route of the admin. With a body it saves. */
     async function admin(path, body, method = 'PUT') {
       const options = body && { method, body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }
-      const response = await fetch(`${api.origin}/api/admin/${path}`, options)
+      const response = await fetch(`${api.origin}/api/admin/ziwi/${path}`, options)
       assert.ok(response.ok, `${path}: ${response.status} ${response.ok ? '' : await response.text()}`)
       return response.json()
     }

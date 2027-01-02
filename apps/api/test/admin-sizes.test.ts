@@ -18,9 +18,9 @@ describe('the list of sizes', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
 
-  const read = async () => (await app.inject('/api/admin/sizes')).json<List>()
+  const read = async () => (await app.inject('/api/admin/ziwi/sizes')).json<List>()
   const save = async (sizes: (Size | { name: string })[]) => {
-    const answer = await app.inject({ method: 'PUT', url: '/api/admin/sizes', payload: { sizes } })
+    const answer = await app.inject({ method: 'PUT', url: '/api/admin/ziwi/sizes', payload: { sizes } })
     expect(answer.statusCode).toBe(200)
     return answer.json<List>()
   }

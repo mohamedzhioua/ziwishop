@@ -7,8 +7,8 @@ Owns the bar on top, and answers for what stands around every page of the shop: 
 ## What others may use
 
 - `./content.module.ts`: the module, for `imports`. No other module uses anything of it.
-- `GET /api/shop/frame`: the frame of a page for one country, in one language.
-- `GET /api/admin/bar` and `PUT /api/admin/bar`: the bar with all its texts, and its save.
+- `GET /api/shop/{shop}/frame`: the frame of a page for one country, in one language.
+- `GET /api/admin/{shop}/bar` and `PUT /api/admin/{shop}/bar`: the bar with all its texts, and its save.
 
 ## Rules for this part
 

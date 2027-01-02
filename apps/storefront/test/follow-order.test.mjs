@@ -16,7 +16,7 @@ import { startShop } from './shop.mjs'
 const word = randomBytes(4).toString('hex')
 const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
 const { Checkout, FollowOrder, Ordered } = texts('en')
-const FOLLOW = '**/api/shop/orders/follow'
+const FOLLOW = '**/api/shop/ziwi/orders/follow'
 /** Well formed, and no order has it: a number has no 0. */
 const NO_NUMBER = '0000-0000'
 /** After an answer a click still counts as the second one of a double tap for half a second. */
@@ -71,8 +71,8 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
 
   /** Staff do this to the order with this number. */
   async function staff(act, number, more = {}) {
-    const found = await (await fetch(`${api.origin}/api/admin/orders?number=${number}`)).json()
-    const answer = await fetch(`${api.origin}/api/admin/orders/${act}`, {
+    const found = await (await fetch(`${api.origin}/api/admin/ziwi/orders?number=${number}`)).json()
+    const answer = await fetch(`${api.origin}/api/admin/ziwi/orders/${act}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ orders: [found.orders[0].id], ...more }),
@@ -289,7 +289,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
     const page = await somebody.newPage()
     const order = []
     let answerBag
-    await page.route('**/api/shop/bag?*', async (route) => {
+    await page.route('**/api/shop/ziwi/bag?*', async (route) => {
       await new Promise((go) => (answerBag = go))
       order.push('bag')
       await route.continue()
@@ -399,9 +399,11 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
 
   test('from the page after a purchase a link leads there, and it holds nothing but the address of the page', async () => {
     const { variants } = (
-      await (await fetch(`${api.origin}/api/shop/products/merino-crew-neck-${word}-navy?country=tn&language=en`)).json()
+      await (
+        await fetch(`${api.origin}/api/shop/ziwi/products/merino-crew-neck-${word}-navy?country=tn&language=en`)
+      ).json()
     ).colour
-    await somebody.request.post(`${shop.origin}/api/shop/bag/lines?country=tn&language=en`, {
+    await somebody.request.post(`${shop.origin}/api/shop/ziwi/bag/lines?country=tn&language=en`, {
       data: { code: variants.find(({ size }) => size === 'M').code, pieces: 1 },
     })
     const page = await somebody.newPage()

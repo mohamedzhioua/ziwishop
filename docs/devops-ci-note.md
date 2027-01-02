@@ -47,8 +47,9 @@ stops an urgent repair of our own:
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work
 in the background runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom. Each copy of the API
-takes up to 23 connections of PostgreSQL: ten for questions, ten for saves, two that do the jobs and one that writes them.
-PostgreSQL allows 100 unless it is told otherwise. Two copies may do the same job at once: nothing is done twice. Before a
+takes up to 33 connections of PostgreSQL: ten for questions, 20 for saves (ten at most for one shop), two that do the jobs and
+one that writes them. PostgreSQL allows 100 unless it is told otherwise, and keeps three of them for itself: so two copies
+fit, and a third does not. Two copies may do the same job at once: nothing is done twice. Before a
 new version starts, `database:migrate` brings the tables up to date, ours and those of the list of work: the API never does.
 When it is stopped (`SIGTERM`), it ends the job that has begun, for at most two minutes, because an e-mail in the middle
 would otherwise go out twice. Mostly that takes no second, and it answers its visitors meanwhile. PostgreSQL is started with
@@ -66,13 +67,14 @@ would otherwise go out twice. Mostly that takes no second, and it answers its vi
   builds the addresses in its list for search engines from them. Those in the page of a product begin with `SHOP_URL`, so both
   must name the same address.
 - nginx sends `/api/shop/` of the shop's address and `/api/admin/` of the admin's address to the API, and nothing else. Of
-  these, only the addresses are not passed on, `/api/shop/addresses`: the shop front alone asks for them, on the server. The
-  API has no address of its own, so no cookie has to cross from one address to another
-  ([decision 0024](adr/0024-rules-of-the-contract.md)).
+  these, only the addresses are not passed on, `/api/shop/<shop>/addresses`: the shop front alone asks for them, on the
+  server. The API has no address of its own, so no cookie has to cross from one address to another ([decision
+  0024](adr/0024-rules-of-the-contract.md)).
 - nginx lets 20 MB through under `/api/admin/` of the admin's address, because a picture comes in there. By itself it stops
   at 1 MB.
 - The pictures of products lie in a folder outside the folder of a version, so that a new version finds them all.
-  `PICTURES_DIR` names it ([decision 0028](adr/0028-where-pictures-live.md)).
+  `PICTURES_DIR` names it ([decision 0028](adr/0028-where-pictures-live.md)). Each shop has a folder in it, named by its
+  address.
 - The server never runs code from a pull request. It runs only a version with a `v` tag, from its first day on
   ([owner decision 0006](client-decisions/0006-one-structure.md)). The first tag there already holds the sign-in of staff
   ([decision 0026](adr/0026-releases-and-tags.md)). The way back is the tag before:
@@ -86,8 +88,8 @@ would otherwise go out twice. Mostly that takes no second, and it answers its vi
 - [ ] The container recipes build, and the containers start with nothing but their settings.
 - [ ] nginx sends each address to its part and the two groups of routes to the API, with HTTPS, and the certificates renew
       by themselves.
-- [ ] The cookie of the bag says `Secure` and is named `__Host-bag`. When it does not, `SHOP_URL` was forgotten at the API, and
-      only the link in an e-mail shows it too: it leads to `localhost`.
+- [ ] The cookie of the bag says `Secure` and is named `__Host-bag-ziwi`. When it does not, `SHOP_URL` was forgotten at the
+      API, and only the link in an e-mail shows it too: it leads to `localhost`.
 - [ ] `MAIL_URL` and `MAIL_FROM` are set, and the start of the API does not say that no e-mail is sent. Our domain proves
       that it may send (SPF, DKIM, DMARC), and one e-mail reaches a real address in each country ([decision
       0036](adr/0036-e-mails-over-smtp.md)).

@@ -16,9 +16,9 @@ import { startShop } from './shop.mjs'
 const word = randomBytes(4).toString('hex')
 const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
 const { Bag, Checkout, Header, Ordered, Unavailable } = texts('en')
-const ORDERS = '**/api/shop/orders?*'
-const OPENINGS = '**/api/shop/bag/checkout?*'
-const LAST = '**/api/shop/orders/last?*'
+const ORDERS = '**/api/shop/ziwi/orders?*'
+const OPENINGS = '**/api/shop/ziwi/bag/checkout?*'
+const LAST = '**/api/shop/ziwi/orders/last?*'
 /** After an answer a click still counts as the second one of a double tap for half a second. */
 const afterThat = () => sleep(700)
 
@@ -61,20 +61,22 @@ describe('the checkout, when something is in the way', { skip: api === null && '
   const idOf = (size) => `(SELECT id FROM variant WHERE upper(code) = '${`MERINO-NAVY-${size}-${word}`.toUpperCase()}')`
   const setStock = (size, pieces) => api.run(`UPDATE stock SET pieces = ${pieces} WHERE variant_id = ${idOf(size)}`)
   const codeOf = async (size) => {
-    const response = await fetch(`${api.origin}/api/shop/products/merino-crew-neck-${word}-navy?country=tn&language=en`)
+    const response = await fetch(
+      `${api.origin}/api/shop/ziwi/products/merino-crew-neck-${word}-navy?country=tn&language=en`,
+    )
     return (await response.json()).colour.variants.find((one) => one.size === size).code
   }
   /** So many pieces go into the bag of this buyer, without a page. */
   const fill = async (pieces) => {
     for (const [size, count] of Object.entries(pieces)) {
-      const answer = await buyer.request.post(`${shop.origin}/api/shop/bag/lines?country=tn&language=en`, {
+      const answer = await buyer.request.post(`${shop.origin}/api/shop/ziwi/bag/lines?country=tn&language=en`, {
         data: { code: await codeOf(size), pieces: count },
       })
       assert.equal(answer.status(), 200, await answer.text())
     }
   }
   const takeOut = async (size) =>
-    buyer.request.put(`${shop.origin}/api/shop/bag/lines?country=tn&language=en`, {
+    buyer.request.put(`${shop.origin}/api/shop/ziwi/bag/lines?country=tn&language=en`, {
       data: { code: await codeOf(size), pieces: 0 },
     })
   /** As if so many minutes had gone by since the checkout was opened, and the job had freed what ran out. */

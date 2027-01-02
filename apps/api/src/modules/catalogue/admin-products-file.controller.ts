@@ -1,17 +1,8 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Post,
-  Query,
-  Req,
-  StreamableFile,
-  UnsupportedMediaTypeException,
-} from '@nestjs/common'
+import { Body, Get, HttpCode, Post, Query, Req, StreamableFile, UnsupportedMediaTypeException } from '@nestjs/common'
 import { ApiBody, ApiConsumes, ApiOkResponse, ApiProduces } from '@nestjs/swagger'
 import { z } from 'zod'
 import { code, language, missingOr, PRODUCTS_FILE_TYPE } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { ProductsFileService } from './products-file.service.js'
 import { ProductsImport } from './products-import-answers.js'
 import { ProductsImportService } from './products-import.service.js'
@@ -26,7 +17,7 @@ interface Request {
 const ApiProductsFile = () =>
   ApiBody({ schema: { type: 'string', format: 'binary' }, description: 'The file itself, in UTF-8: at most 20 MB.' })
 
-@Controller('admin/products')
+@AdminRoutes('products')
 export class AdminProductsFileController {
   constructor(
     private readonly products: ProductsFileService,

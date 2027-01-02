@@ -1,9 +1,10 @@
-import { Controller, Get } from '@nestjs/common'
+import { Get } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
+import { AdminRoutes } from '../../shops/routes.js'
 import { FactChoices } from './facts-answers.js'
 import { factChoices } from './facts.js'
 
-@Controller('admin/facts')
+@AdminRoutes('facts')
 export class AdminFactsController {
   @Get()
   @ApiOkResponse({

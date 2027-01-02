@@ -15,8 +15,8 @@ what each country asks for a delivery and a return.
 - `./country-rules.service.ts`: `ruleOf` says what a country asks, or null while staff have not said so. `./country-rule.ts`
   has its form, `deliveryOf`: what the delivery of pieces for so much costs, `deliveryToShow`: what a page says of it before
   anything is in a bag, and `blocksOf`: why nobody can buy in a country.
-- `GET /api/admin/countries`: every country with its rule, beside its currency, its tax rate and its ways to pay, which stand
-  in `src/countries.ts`. `PUT /api/admin/countries/{country}` saves the rule of one.
+- `GET /api/admin/{shop}/countries`: every country with its rule, beside its currency, its tax rate and its ways to pay,
+  which stand in `src/countries.ts`. `PUT /api/admin/{shop}/countries/{country}` saves the rule of one.
 - `./money.ts`: `Money`, an amount with its currency, as the contract shows it.
 
 ## Rules for this part
@@ -39,7 +39,7 @@ what each country asks for a delivery and a return.
   fee of a return. Only the second may be empty. Staff type them, and no migration and no code brings any.
 - **No row, no checkout. `blocksOf` is the one place that says why nobody can buy in a country:** `no-delivery` without a
   row, `no-way-to-pay` while `src/countries.ts` has none. Empty: one can. The bag says it to the buyer, and
-  `GET /api/admin/countries` to staff (`noCheckout`), so no page works it out by itself.
+  `GET /api/admin/{shop}/countries` to staff (`noCheckout`), so no page works it out by itself.
 - **`deliveryOf` is the one place that says when the delivery costs nothing:** from the amount itself on. One coin below it
   costs. It is compared with what the pieces cost together, without those that cannot be bought. 0 means always free, and
   null never. Left out it is refused: somebody forgot it.

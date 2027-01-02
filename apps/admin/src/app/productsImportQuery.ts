@@ -5,6 +5,7 @@ import {
   type ProductsImport,
   type WrongField,
 } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api, FILE_WITHIN_MS, MOST_FILE_BYTES } from '../lib/api'
 import { isBeingSaved, wrongFields } from '../lib/wrongFields'
 
@@ -27,7 +28,7 @@ export class NotImported extends Error {
 async function send(file: File, seen?: string): Promise<ProductsImport> {
   if (file.size > MOST_FILE_BYTES) throw new NotImported('tooBig')
   const signal = answerWithin(undefined, FILE_WITHIN_MS)
-  const request = { client: api, body: file, signal }
+  const request = { client: api, path: { shop }, body: file, signal }
   const { data, error, response } = await (seen === undefined
     ? adminProductsFileLook(request)
     : adminProductsFileSave({ ...request, query: { seen } }))

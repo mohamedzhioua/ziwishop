@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { Database, type Transaction } from '../../database/database.js'
+import { Database, lockInShop, type Transaction } from '../../database/database.js'
 import type { CategoryText } from './answers.js'
 
 /** The only code that reads or writes the categories themselves. Which products are in one, `CatalogueRepository` knows. */
@@ -7,9 +7,9 @@ import type { CategoryText } from './answers.js'
 export class CategoriesRepository {
   constructor(private readonly database: Database) {}
 
-  /** Until `tx` ends nobody else writes a category. Reading goes on, and so does putting a product into one. */
+  /** Until `tx` ends nobody else in this shop writes a category. Reading goes on, and so does putting a product into one. */
   async lock(tx: Transaction) {
-    await tx.execute(tx.raw.sql`LOCK TABLE category IN SHARE ROW EXCLUSIVE MODE`.affectedCount().build())
+    await lockInShop('categories', tx)
   }
 
   /** All of them, and in each level the first one first. */

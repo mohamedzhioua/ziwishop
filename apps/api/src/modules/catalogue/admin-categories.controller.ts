@@ -1,7 +1,8 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, Put } from '@nestjs/common'
+import { Body, Get, NotFoundException, Param, Post, Put } from '@nestjs/common'
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { code, version } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { Category, CategoryList } from './answers.js'
 import { CategoriesService } from './categories.service.js'
 import { areInEachLanguage, nameText } from './names.js'
@@ -14,7 +15,7 @@ const newCategory = z.object({
 const savedCategory = newCategory.extend({ version })
 const order = z.object({ categories: z.array(oneCategory.extend({ version })) })
 
-@Controller('admin/categories')
+@AdminRoutes('categories')
 export class AdminCategoriesController {
   constructor(private readonly categories: CategoriesService) {}
 

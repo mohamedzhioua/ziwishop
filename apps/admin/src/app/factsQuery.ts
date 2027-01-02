@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { adminFactsList, type Choice } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
 import type { Language } from './languages'
 
@@ -7,7 +8,12 @@ import type { Language } from './languages'
 export const factsQuery = queryOptions({
   queryKey: ['facts'],
   queryFn: async ({ signal }) => {
-    const { data } = await adminFactsList({ client: api, signal: answerWithin(signal), throwOnError: true })
+    const { data } = await adminFactsList({
+      client: api,
+      path: { shop },
+      signal: answerWithin(signal),
+      throwOnError: true,
+    })
     return data
   },
   // They only change with a new version of the API.

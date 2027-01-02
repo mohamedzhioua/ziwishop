@@ -46,7 +46,7 @@ describe('an order to pay in cash waits on the list to confirm by phone', { tags
     expect(await on('to-send')).toEqual([[first, null]])
 
     // Its piece can be bought again.
-    const sold = await app.inject('/api/shop/products/coat-navy?country=tn&language=en')
+    const sold = await app.inject('/api/shop/ziwi/products/coat-navy?country=tn&language=en')
     expect(sold.json()).toMatchObject({ colour: { variants: [{ soldOut: true }] } })
     const cancelled = await staff(app).send('cancel', [never], { reason: 'not-confirmed' })
     expect(cancelled.json()).toEqual(done(never))

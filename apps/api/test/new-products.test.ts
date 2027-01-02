@@ -15,7 +15,7 @@ describe('what is new, and the label of a card', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
 
-  const ask = (path: string) => app.inject(`/api/shop/${path}`)
+  const ask = (path: string) => app.inject(`/api/shop/ziwi/${path}`)
   const list = async (path: string, country = 'fr') => {
     const answer = await ask(`${path}?country=${country}&language=en`)
     expect(answer.statusCode).toBe(200)
@@ -33,7 +33,7 @@ describe('what is new, and the label of a card', { tags: ['database'] }, () => {
   const firstShown = async (name: string, ago: string) =>
     pool.query('UPDATE product SET first_shown_at = now() - $2::interval WHERE id = $1', [await idOf(name), ago])
   const change = async (name: string, action: 'show' | 'hide') => {
-    const path = `/api/admin/products/${await idOf(name)}`
+    const path = `/api/admin/ziwi/products/${await idOf(name)}`
     const { version } = (await app.inject(path)).json<{ version: number }>()
     const answer = await app.inject({ method: 'PUT', url: `${path}/${action}`, payload: { version } })
     expect(answer.statusCode).toBe(200)
@@ -106,7 +106,7 @@ describe('what is new, and the label of a card', { tags: ['database'] }, () => {
     expect(await dress()).toEqual(['sold-out', 'sold-out'])
   })
 
-  it('says at /api/shop/addresses how many pages of New each country has, and an empty New answers with none', async () => {
+  it('says at /api/shop/ziwi/addresses how many pages of New each country has, and an empty New answers with none', async () => {
     const pages = async () => (await ask('addresses')).json<{ newPages: object[] }>().newPages
     // A second page in the two countries that have a price for these.
     await pool.query(

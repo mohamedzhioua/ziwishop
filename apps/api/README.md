@@ -37,7 +37,7 @@ notes, the customers, and what there is to do. There is no sign-in yet.
 | `src/currencies.ts`                     | The currencies of those countries. Every variant has a price in each of them                                         |
 | `src/fill-in.ts`, `src/fill.ts`         | The products to fill in, and the command that does it                                                                |
 | `src/database/`                         | The schema file, what Prisma writes from it, the one way to it, and how a save waits. `shop-pool.ts`: for which shop |
-| `src/first-shop.ts`                     | The one place that says ZIWI, until the address of a request names the shop                                          |
+| `src/shops/`                            | Which shop a request is for, the two ways to write a route about one, and the list of all shops                      |
 | `migrations/`, `prisma.config.ts`       | Each change of the tables, and the settings of Prisma's tool                                                         |
 | `scripts/prisma.mjs`                    | Starts Prisma's tool without its usage report                                                                        |
 | `scripts/migrate.mjs`                   | Brings a database up to date: our tables, those of the list of work, and the user of the API with its rights         |
@@ -46,10 +46,21 @@ notes, the customers, and what there is to do. There is no sign-in yet.
 
 A module such as returns gets a folder of its own when its plan starts: [add a part](../../docs/how-to/add-a-part.md).
 
-`pnpm --filter @ziwishop/api run database:fill` fills in the first product, `database:fill second` another one. Each can be
-filled in once, because its codes are then taken; `database:fill first blue7` makes another one, with that word in its
-names, codes and addresses. Each size comes with ten pieces, and each colour with a plain picture, because the shop shows
-none without one. When a picture fails, the product stays, not shown.
+`pnpm --filter @ziwishop/api run database:fill ziwi` fills the first product into the shop with this address, and
+`database:fill ziwi second` another one. Each can be filled in once for a shop, because its codes are then taken;
+`database:fill ziwi first blue7` makes another one, with that word in its names, codes and addresses. Each size comes with
+ten pieces, and each colour with a plain picture, because the shop shows none without one. When a picture fails, the product
+stays, not shown.
+
+Pictures from before 2027-01 lie one folder too high. Move each folder that is named by an id from `PICTURES_DIR` into
+`PICTURES_DIR/ziwi`: until then the shop answers 404 for them.
+
+A job from before 2027-01 names no shop: this version does not do it, ends it as failed and says so in the log. So before the
+change no more orders come in, the old version goes on until this finds no row, and only then does the new one start:
+`SELECT name, state, count(*) FROM pgboss.job WHERE name LIKE 'send-%' AND state < 'completed' GROUP BY 1, 2;`
+
+Every open bag from before 2027-01 is lost at that change, because the cookie of a bag has a new name. The pieces in an open
+checkout stay held until its 15 minutes are over, and then come back by themselves.
 
 ## What others may use
 

@@ -53,7 +53,7 @@ beforeEach(() => {
     const { pathname } = new URL(request.url)
     if (request.method === 'POST') return post(pathname.split('/').at(-1)!, (await request.json()) as never)
     if (pathname.endsWith('/notes')) return list() ?? answer({ notes: now.notes })
-    return answer(pathname.startsWith('/api/admin/orders/') ? now.order : { status: 'ok', version: '1.2.3' })
+    return answer(pathname.startsWith('/api/admin/ziwi/orders/') ? now.order : { status: 'ok', version: '1.2.3' })
   })
   vi.stubGlobal('scrollTo', vi.fn())
   // jsdom knows the element and neither of its functions.

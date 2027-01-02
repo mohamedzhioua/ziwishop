@@ -3,6 +3,7 @@ import path from 'node:path'
 import type { Readable } from 'node:stream'
 import { Inject, Injectable } from '@nestjs/common'
 import { CONFIG, type Config } from '../../config.js'
+import { shopHere } from '../../database/shop-pool.js'
 import type { Width } from './picture-sizes.js'
 
 /** The ids that the database makes: `uuidv7()`, in small letters. Nothing else ever becomes a part of a path. */
@@ -15,8 +16,9 @@ export interface PictureFile {
 }
 
 /**
- * The files of the pictures, and the only code that touches them. Each picture is a folder with its id as the name. In it
- * lie the file that was sent, which nobody gets to see, and the four that were made of it.
+ * The files of the pictures, and the only code that touches them. Each shop has a folder with its address as the name, and in
+ * it each picture is one with its id. There lie the file that was sent, which nobody gets to see, and the four that were made of
+ * it.
  */
 @Injectable()
 export class PictureStore {
@@ -49,8 +51,9 @@ export class PictureStore {
     await rm(this.folderOf(id), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
 
+  /** Only ever in the shop of the moment: a file is read and taken away without asking the database whose it is. */
   private folderOf(id: string): string {
     if (!PICTURE_ID.test(id)) throw new Error('This is no id of a picture.')
-    return path.join(this.config.PICTURES_DIR, id)
+    return path.join(this.config.PICTURES_DIR, shopHere().address, id)
   }
 }

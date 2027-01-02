@@ -107,14 +107,14 @@ beforeEach(() => {
   readSizes.mockImplementation(() => answerSizes(small, medium, large))
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/admin/sizes') return readSizes()
-    if (pathname === '/api/admin/categories') return Response.json(tree)
-    if (pathname === '/api/admin/collections') return Response.json({ collections: [summer], mainLanguage: 'en' })
-    if (pathname === '/api/admin/facts') return Response.json({ fibres: [], countries: [] })
-    if (pathname === '/api/admin/size-guides') {
+    if (pathname === '/api/admin/ziwi/sizes') return readSizes()
+    if (pathname === '/api/admin/ziwi/categories') return Response.json(tree)
+    if (pathname === '/api/admin/ziwi/collections') return Response.json({ collections: [summer], mainLanguage: 'en' })
+    if (pathname === '/api/admin/ziwi/facts') return Response.json({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/ziwi/size-guides') {
       return Response.json({ sizeGuides: [], mainLanguage: 'en' } satisfies SizeGuideList)
     }
-    const route = pathname.replace('/api/admin/products', '')
+    const route = pathname.replace('/api/admin/ziwi/products', '')
     if (request.method !== 'GET') {
       const sent = await request.text()
       return save(`${request.method} ${route}`, sent && JSON.parse(sent))

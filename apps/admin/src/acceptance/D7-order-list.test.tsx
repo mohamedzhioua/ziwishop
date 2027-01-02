@@ -11,6 +11,7 @@ import {
 } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
@@ -58,11 +59,11 @@ describe(
       const nothing = { amount: 0, currency: 'TND' } as const
       await adminCountriesSave({
         client: api,
-        path: { country: 'tn' },
+        path: { shop, country: 'tn' },
         body: { version: null, delivery: nothing, freeFrom: nothing, returnDays: 30, returnFee: nothing },
         throwOnError: true,
       })
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       const [variant] = data.products[0]!.colours[0]!.variants
       product = { id: data.products[0]!.id, variantId: variant!.id, code: variant!.code }
       for (const name of ['Amal Exemple', 'أمل مثال', 'Sami Exemple', 'Lina Exemple']) {
@@ -99,8 +100,18 @@ describe(
       expect(screen.getByText('أمل مثال')).toBeDefined()
 
       // Somebody else calls the second buyer meanwhile.
-      const { data } = await adminOrdersList({ client: api, query: { number: second }, throwOnError: true })
-      await adminOrdersConfirm({ client: api, body: { orders: [data.orders[0]!.id] }, throwOnError: true })
+      const { data } = await adminOrdersList({
+        client: api,
+        path: { shop },
+        query: { number: second },
+        throwOnError: true,
+      })
+      await adminOrdersConfirm({
+        client: api,
+        path: { shop },
+        body: { orders: [data.orders[0]!.id] },
+        throwOnError: true,
+      })
       for (const number of [first, second]) await choose(number)
       await press(t('Orders.act.confirm'))
       await screen.findByText(t('Orders.done.confirm', { count: 1 }))
@@ -147,11 +158,12 @@ describe(
       // Nobody holds it any more.
       const { data } = await adminOrdersList({
         client: api,
+        path: { shop },
         query: { variant: product.variantId },
         throwOnError: true,
       })
       const orders = data.orders.map(({ id }) => id)
-      await adminOrdersCancel({ client: api, body: { orders, reason: 'no-piece' }, throwOnError: true })
+      await adminOrdersCancel({ client: api, path: { shop }, body: { orders, reason: 'no-piece' }, throwOnError: true })
       cleanup()
       open(address)
       await screen.findByText(t('Orders.noneHolds'))

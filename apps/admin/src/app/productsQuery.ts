@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { adminProductsList } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
 
 /** One page of the products. While the next page is on its way, the one before stays on the screen. */
@@ -9,6 +10,7 @@ export const productsQuery = (page: number) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminProductsList({
         client: api,
+        path: { shop },
         query: { page },
         signal: answerWithin(signal),
         throwOnError: true,

@@ -37,18 +37,18 @@ describe('the collections', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
 
-  const all = () => app.inject('/api/admin/collections')
+  const all = () => app.inject('/api/admin/ziwi/collections')
   const read = async () => (await all()).json<{ collections: Collection[] }>().collections
   const add = (name: string) =>
-    app.inject({ method: 'POST', url: '/api/admin/collections', payload: { texts: names({ en: name }) } })
+    app.inject({ method: 'POST', url: '/api/admin/ziwi/collections', payload: { texts: names({ en: name }) } })
   const save = (collection: Collection, change: object = {}) =>
     app.inject({
       method: 'PUT',
-      url: `/api/admin/collections/${collection.id}`,
+      url: `/api/admin/ziwi/collections/${collection.id}`,
       payload: { ...collection, ...change },
     })
   const sort = (collections: object[]) =>
-    app.inject({ method: 'PUT', url: '/api/admin/collections', payload: { collections } })
+    app.inject({ method: 'PUT', url: '/api/admin/ziwi/collections', payload: { collections } })
 
   let linen: Collection
   let gifts: Collection
@@ -153,7 +153,7 @@ describe('the collections', { tags: ['database'] }, () => {
     ['leaves out a language', [french, english], '/texts', 'not-valid'],
   ])('refuse one that %s, a new one and a known one', async (_, texts, field, code) => {
     const before = await read()
-    const added = await app.inject({ method: 'POST', url: '/api/admin/collections', payload: { texts } })
+    const added = await app.inject({ method: 'POST', url: '/api/admin/ziwi/collections', payload: { texts } })
 
     for (const answer of [added, await save(gifts, { texts })]) {
       expect(answer.statusCode).toBe(400)
@@ -206,16 +206,16 @@ describe('the collections', { tags: ['database'] }, () => {
   })
 
   async function open(name: string) {
-    const { products } = (await app.inject('/api/admin/products')).json<{ products: Product[] }>()
+    const { products } = (await app.inject('/api/admin/ziwi/products')).json<{ products: Product[] }>()
     const { id } = products.find(({ texts }) => texts.some((text) => text.name === name))!
-    return (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+    return (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
   }
   /** Staff open a product, change it and save it. */
   async function put(name: string, change: object) {
     const opened = await open(name)
     return app.inject({
       method: 'PUT',
-      url: `/api/admin/products/${opened.id}`,
+      url: `/api/admin/ziwi/products/${opened.id}`,
       payload: { ...opened, ...change },
     })
   }
@@ -278,7 +278,7 @@ describe('the collections', { tags: ['database'] }, () => {
   })
 
   describe('in the shop', () => {
-    const ask = (path: string) => app.inject(`/api/shop/${path}`)
+    const ask = (path: string) => app.inject(`/api/shop/ziwi/${path}`)
     const listed = async (path: string) => {
       const answer = await ask(`${path}?country=fr&language=en`)
       expect(answer.statusCode, path).toBe(200)
@@ -288,7 +288,9 @@ describe('the collections', { tags: ['database'] }, () => {
     // The case of the collections for D4-categories.test.ts, which waits for a word of the owner.
     it('list a product under each one that it was put in, and under its category, and under no other', async () => {
       const payload = { parentId: null, texts: names({ en: 'Dresses' }) }
-      const dresses = (await app.inject({ method: 'POST', url: '/api/admin/categories', payload })).json<Collection>()
+      const dresses = (
+        await app.inject({ method: 'POST', url: '/api/admin/ziwi/categories', payload })
+      ).json<Collection>()
       const saved = await put('Kaftan', { categories: ids(dresses), collections: ids(linen, gifts) })
       expect(saved.statusCode).toBe(200)
       await put('Cap', { collections: ids(gifts) })
@@ -320,7 +322,9 @@ describe('the collections', { tags: ['database'] }, () => {
 
     it('may have the address of a category: the part before it tells them apart', async () => {
       const payload = { parentId: null, texts: names({ en: 'Gifts' }) }
-      const category = (await app.inject({ method: 'POST', url: '/api/admin/categories', payload })).json<Collection>()
+      const category = (
+        await app.inject({ method: 'POST', url: '/api/admin/ziwi/categories', payload })
+      ).json<Collection>()
       expect(category.address).toBe(gifts.address)
       await put('Cap', { categories: ids(category), collections: [] })
       await put('Shirt', { categories: [], collections: ids(gifts) })
@@ -330,7 +334,7 @@ describe('the collections', { tags: ['database'] }, () => {
       expect(await listed('collections/gifts')).toEqual(['Shirt'])
     })
 
-    it('are at /api/shop/addresses with their pages in each country that has something of them, in the order of staff', async () => {
+    it('are at /api/shop/ziwi/addresses with their pages in each country that has something of them, in the order of staff', async () => {
       const lists = (...countries: string[]) => countries.map((country) => ({ country, pages: 1 }))
       await put('Cap', { collections: ids(linen, party) })
       await put('Shirt', { collections: ids(party) })

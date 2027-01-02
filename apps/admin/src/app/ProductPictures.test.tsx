@@ -117,16 +117,16 @@ beforeEach(() => {
   })
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/admin/products') return readList()
-    if (pathname === '/api/admin/sizes') return Response.json({ sizes: [] } satisfies SizeList)
-    if (pathname === '/api/admin/categories') {
+    if (pathname === '/api/admin/ziwi/products') return readList()
+    if (pathname === '/api/admin/ziwi/sizes') return Response.json({ sizes: [] } satisfies SizeList)
+    if (pathname === '/api/admin/ziwi/categories') {
       return Response.json({ categories: [], mainLanguage: 'en' } satisfies CategoryList)
     }
-    if (pathname === '/api/admin/collections') {
+    if (pathname === '/api/admin/ziwi/collections') {
       return Response.json({ collections: [], mainLanguage: 'en' } satisfies CollectionList)
     }
-    if (pathname === '/api/admin/facts') return Response.json({ fibres: [], countries: [] })
-    if (pathname === '/api/admin/size-guides') return Response.json({ sizeGuides: [], mainLanguage: 'en' })
+    if (pathname === '/api/admin/ziwi/facts') return Response.json({ fibres: [], countries: [] })
+    if (pathname === '/api/admin/ziwi/size-guides') return Response.json({ sizeGuides: [], mainLanguage: 'en' })
     if (pathname.endsWith('/pictures')) {
       return sendPicture(pathname.split('/').at(-2)!, request.headers.get('content-type'), request.signal)
     }
@@ -204,7 +204,7 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
     await openKaftan()
     expect([shown(1), shown(2), shown(3)]).toEqual([['one', 'two'], ['sand'], []])
     const [first, second] = part().getAllByRole<HTMLImageElement>('img')
-    expect(new URL(first!.src).pathname).toBe('/api/admin/pictures/one/400.webp')
+    expect(new URL(first!.src).pathname).toBe('/api/admin/ziwi/pictures/one/400.webp')
     expect([first!.getAttribute('loading'), first!.width, first!.height]).toEqual(['lazy', 900, 1200])
     expect([first!.alt, second!.alt]).toEqual([
       reader === 'en' ? 'From the front' : t('Pictures.picture', { place: 1 }),

@@ -41,7 +41,7 @@ export const priceList = (euros: number) =>
 export async function addPicture(app: NestFastifyApplication, colourId: string, width?: number, height?: number) {
   const answer = await app.inject({
     method: 'POST',
-    url: `/api/admin/colours/${colourId}/pictures`,
+    url: `/api/admin/ziwi/colours/${colourId}/pictures`,
     headers: { 'content-type': 'image/png' },
     payload: await plainPicture(width, height),
   })

@@ -62,7 +62,7 @@ export const isTrue = (api, condition) =>
 export async function buyWithoutPage(browser, shop, { word, pieces, language = 'en', typed = {} }) {
   const buyer = await browser.newContext()
   const ask = async (method, address, data) => {
-    const url = `${shop.origin}/api/shop/${address}?country=tn&language=${language}`
+    const url = `${shop.origin}/api/shop/ziwi/${address}?country=tn&language=${language}`
     const answer = await buyer.request.fetch(url, { method, data })
     assert.equal(answer.status(), 200, `${address}: ${await answer.text()}`)
     return answer.json()

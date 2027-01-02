@@ -164,11 +164,11 @@ describe('the menu', { skip: api === null && 'no database answers' }, () => {
 
   test('the frame and the page ask the API one question each, and no question twice', async () => {
     await shop.renew('/fr/en')
-    assert.deepEqual(asked, ['/api/shop/frame'])
+    assert.deepEqual(asked, ['/api/shop/ziwi/frame'])
 
     asked = []
     await open(`/tn/fr${women}`)
-    assert.deepEqual(asked.toSorted(), [`/api/shop${women}`, '/api/shop/frame'])
+    assert.deepEqual(asked.toSorted(), [`/api/shop/ziwi${women}`, '/api/shop/ziwi/frame'])
     // Kept: the next visitor asks nothing.
     asked = []
     await open(`/tn/fr${women}`)

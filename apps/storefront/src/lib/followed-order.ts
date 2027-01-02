@@ -1,5 +1,6 @@
 import { shopFollowedOrderOne, type FollowedOrder, type ProblemDetails } from '@ziwishop/api-client'
 
+import { shop } from '@/first-shop'
 import { connection, inTurn } from './bag'
 import { MOST, wrongIn, type Wrong } from './checkout'
 
@@ -32,7 +33,7 @@ const MINUTE = 60_000
  */
 export const followOrder = (typed: Record<FollowField, string>): Promise<Followed> =>
   inTurn(async () => {
-    const { data, error, response } = await shopFollowedOrderOne({ client, body: typed })
+    const { data, error, response } = await shopFollowedOrderOne({ client, path: { shop }, body: typed })
     if (data) return { is: 'order', order: data }
     if (!response) return { is: 'noAnswer' }
     const { status, type, until } = (error ?? {}) as Partial<ProblemDetails>

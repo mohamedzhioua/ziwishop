@@ -8,6 +8,8 @@ export type Opened = Omit<Checkout, 'ends'> & { ends: string }
 export interface Asked {
   country?: Country
   language?: string
+  /** The address of the shop. Without it: ZIWI, as in every test that is about one shop. */
+  shop?: string
 }
 
 /**
@@ -17,10 +19,10 @@ export interface Asked {
 export function browser(app: NestFastifyApplication, cookie = '', usual: Country = 'fr') {
   const own = { cookie }
   const ask = async (method: 'GET' | 'POST' | 'PUT', path: string, asked: Asked = {}, payload?: object) => {
-    const { country = usual, language = 'en' } = asked
+    const { country = usual, language = 'en', shop = 'ziwi' } = asked
     const answer = await app.inject({
       method,
-      url: `/api/shop/bag${path}?country=${country}&language=${language}`,
+      url: `/api/shop/${shop}/bag${path}?country=${country}&language=${language}`,
       headers: own.cookie ? { cookie: own.cookie } : {},
       payload,
     })

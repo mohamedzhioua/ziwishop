@@ -40,8 +40,8 @@ beforeEach(() => {
     asked.push(pathname + search)
     const others = other(pathname)
     if (others) return others
-    if (pathname === '/api/admin/home/tasks') return answer(tasks)
-    if (pathname === '/api/admin/home/numbers') return answer({ ...numbers, country: searchParams.get('country') })
+    if (pathname === '/api/admin/ziwi/home/tasks') return answer(tasks)
+    if (pathname === '/api/admin/ziwi/home/numbers') return answer({ ...numbers, country: searchParams.get('country') })
     return answer({ status: 'ok', version: '1.2.3' })
   })
   vi.stubGlobal('scrollTo', vi.fn())
@@ -145,12 +145,12 @@ describe.each(Object.keys(languages) as Language[])('Home in %s', (language) => 
   test('shows another country at a press, and has it in the address', async () => {
     const router = open()
     await four()
-    expect(asked).toContain('/api/admin/home/numbers?country=tn')
+    expect(asked).toContain('/api/admin/ziwi/home/numbers?country=tn')
     const choice = () => within(screen.getByRole('navigation', { name: t('Home.country') }))
     expect(choice().getByRole('link', { current: 'page' }).textContent).toBe(t('Country.tn'))
 
     fireEvent.click(choice().getByRole('link', { name: t('Country.gb') }))
-    await vi.waitFor(() => expect(asked.at(-1)).toBe('/api/admin/home/numbers?country=gb'), SOON)
+    await vi.waitFor(() => expect(asked.at(-1)).toBe('/api/admin/ziwi/home/numbers?country=gb'), SOON)
     expect(router.state.location.href).toBe('/?country=gb')
     expect(choice().getByRole('link', { current: 'page' }).textContent).toBe(t('Country.gb'))
   })

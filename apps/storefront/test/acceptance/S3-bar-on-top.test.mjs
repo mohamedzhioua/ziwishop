@@ -20,12 +20,12 @@ describe('the bar on top', { skip: api === null && 'no database answers' }, () =
 
   /** Staff save the bar. `given` has the texts of a country by their language. What is not given is empty. */
   async function save(given) {
-    const { version } = await (await fetch(`${api.origin}/api/admin/bar`)).json()
+    const { version } = await (await fetch(`${api.origin}/api/admin/ziwi/bar`)).json()
     const countries = ['tn', 'fr', 'gb'].map((country) => ({
       country,
       texts: ['ar', 'fr', 'en'].map((language) => ({ language, text: given[country]?.[language] ?? null })),
     }))
-    const response = await fetch(`${api.origin}/api/admin/bar`, {
+    const response = await fetch(`${api.origin}/api/admin/ziwi/bar`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ version, countries }),

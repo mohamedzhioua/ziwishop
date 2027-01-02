@@ -1,9 +1,10 @@
-import { Controller, Get, Param, Res, type StreamableFile } from '@nestjs/common'
+import { Get, Param, Res, type StreamableFile } from '@nestjs/common'
 import type { z } from 'zod'
+import { ShopRoutes } from '../../shops/routes.js'
 import { ApiPictureFile, oneFile, sendFile, type Reply } from './picture-answer.js'
 import { PicturesService } from './pictures.service.js'
 
-@Controller('shop/pictures')
+@ShopRoutes('pictures')
 export class ShopPicturesController {
   constructor(private readonly pictures: PicturesService) {}
 

@@ -13,13 +13,13 @@ describe('a size without a piece', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
 
-  const ask = (path: string) => app.inject(`/api/shop/products${path}?country=fr&language=en`)
+  const ask = (path: string) => app.inject(`/api/shop/ziwi/products${path}?country=fr&language=en`)
   const page = async () => (await ask('/coat-navy')).json<Page>()
   const soldOut = async () => (await page()).colour.variants.map(({ size, soldOut }) => [size, soldOut])
   async function change(reason: string, code: string, pieces: number) {
     const { rows } = await pool.query<{ id: string }>('SELECT id FROM variant WHERE code = $1', [code])
     const payload = { reason, lines: [{ variantId: rows[0]!.id, pieces }] }
-    expect((await app.inject({ method: 'POST', url: '/api/admin/stock/changes', payload })).statusCode).toBe(200)
+    expect((await app.inject({ method: 'POST', url: '/api/admin/ziwi/stock/changes', payload })).statusCode).toBe(200)
   }
 
   beforeAll(async () => {

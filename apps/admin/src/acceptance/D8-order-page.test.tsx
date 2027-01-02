@@ -11,6 +11,7 @@ import {
 } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
@@ -46,7 +47,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const orderNow = async (id: string) => (await adminOrdersOne({ client: api, path: { id }, throwOnError: true })).data
+const orderNow = async (id: string) =>
+  (await adminOrdersOne({ client: api, path: { shop, id }, throwOnError: true })).data
 
 describe(
   'the page of an order, from the database',
@@ -59,7 +61,7 @@ describe(
       await running!.fill('first', 'abc')
       await adminCountriesSave({
         client: api,
-        path: { country: 'tn' },
+        path: { shop, country: 'tn' },
         body: {
           version: null,
           delivery: { amount: 7000, currency: 'TND' },
@@ -69,7 +71,7 @@ describe(
         },
         throwOnError: true,
       })
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       code = data.products[0]!.colours[0]!.variants[0]!.code
     })
     afterAll(() => running!.close())
@@ -137,7 +139,7 @@ describe(
       await screen.findByText(t('Orders.done.confirm', { count: 1 }))
       expect(buttons()).toEqual([act('money-received'), act('cancel')])
 
-      await adminPaymentsReceived({ client: api, body: { orders: [id] }, throwOnError: true })
+      await adminPaymentsReceived({ client: api, path: { shop }, body: { orders: [id] }, throwOnError: true })
       await press(act('money-received'))
       await screen.findByText(t('Orders.why.is-paid'))
       expect(buttons()).toEqual([act('money-taken-back')])

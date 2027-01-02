@@ -5,6 +5,7 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminCollectionsList, adminProductsAdd, adminProductsOne } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
@@ -35,7 +36,8 @@ describe(
     })
     afterAll(() => running!.close())
 
-    const kept = async () => (await adminCollectionsList({ client: api, throwOnError: true })).data.collections
+    const kept = async () =>
+      (await adminCollectionsList({ client: api, path: { shop }, throwOnError: true })).data.collections
     const title = (name: string) => screen.findByRole('heading', { level: 1, name })
     const press = async (name: string) => fireEvent.click(await screen.findByRole('button', { name }))
     const follow = async (name: string) =>
@@ -64,7 +66,7 @@ describe(
 
       const names = (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: 'Kaftan', description: null }))
       const body = { texts: names }
-      const { data: kaftan } = await adminProductsAdd({ client: api, body, throwOnError: true })
+      const { data: kaftan } = await adminProductsAdd({ client: api, path: { shop }, body, throwOnError: true })
       void router.navigate({ to: '/products/$id', params: { id: kaftan.id } })
       await title('Kaftan')
       const part = await screen.findByRole('group', { name: t('Collections.title') })
@@ -72,7 +74,7 @@ describe(
       fireEvent.click(within(part).getAllByRole('checkbox', { name: 'Gifts' })[1]!)
       await press(t('Form.save'))
       expect(await screen.findByText(t('Form.saved'))).toBeDefined()
-      const { data: saved } = await adminProductsOne({ client: api, path: { id: kaftan.id }, throwOnError: true })
+      const { data: saved } = await adminProductsOne({ client: api, path: { shop, id: kaftan.id }, throwOnError: true })
       expect(saved.collections.toSorted()).toEqual([all[1]!.id, all[2]!.id].toSorted())
     })
   },

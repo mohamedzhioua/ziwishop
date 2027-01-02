@@ -111,7 +111,7 @@ describe('the page of a category', { skip: api === null && 'no database answers'
   })
 
   test('each card shows the first picture of its colour, with a text that says what it shows', async () => {
-    const { products } = await (await fetch(`${api.origin}/api/shop${women}?country=fr&language=fr`)).json()
+    const { products } = await (await fetch(`${api.origin}/api/shop/ziwi${women}?country=fr&language=fr`)).json()
     const pictures = [...(await open(`/fr/fr${women}`)).main.matchAll(/<img\b[^>]*>/g)].map(([tag]) =>
       Object.fromEntries(
         [...tag.matchAll(/ ([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name.toLowerCase(), value]),

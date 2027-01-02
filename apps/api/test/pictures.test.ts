@@ -52,7 +52,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     app = await startApp({ DATABASE_URL: url })
     // For the two tests that need a real connection. All others ask with `inject`.
     await app.listen(0, '127.0.0.1')
-    folder = app.get<Config>(CONFIG).PICTURES_DIR
+    folder = path.join(app.get<Config>(CONFIG).PICTURES_DIR, 'ziwi')
   })
   beforeEach(async () => {
     const added = `WITH added AS (INSERT INTO product DEFAULT VALUES RETURNING id)
@@ -64,7 +64,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
   const send = (bytes: Buffer | string, type?: string, to = colour.id) =>
     app.inject({
       method: 'POST',
-      url: `/api/admin/colours/${to}/pictures`,
+      url: `/api/admin/ziwi/colours/${to}/pictures`,
       headers: type ? { 'content-type': type } : {},
       payload: bytes,
     })
@@ -73,7 +73,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     expect(answer.statusCode).toBe(201)
     return answer.json<Picture>()
   }
-  const takeAway = (id: string) => app.inject({ method: 'DELETE', url: `/api/admin/pictures/${id}` })
+  const takeAway = (id: string) => app.inject({ method: 'DELETE', url: `/api/admin/ziwi/pictures/${id}` })
   const fileOf = (id: string, name: string | number) => path.join(folder, id, `${name}`)
   const pictures = async () => (existsSync(folder) ? await readdir(folder) : [])
   const rows = async () => {
@@ -83,7 +83,9 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
 
   /** Each of the four files as the shop gets it. */
   const inTheShop = (id: string) =>
-    Promise.all(WIDTHS.map(async (width) => (await app.inject(`/api/shop/pictures/${id}/${width}.webp`)).rawPayload))
+    Promise.all(
+      WIDTHS.map(async (width) => (await app.inject(`/api/shop/ziwi/pictures/${id}/${width}.webp`)).rawPayload),
+    )
 
   it('becomes four files, and the shop and the admin get each of them, to keep for a year', async () => {
     const answer = await send(jpeg, 'image/jpeg')
@@ -101,7 +103,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     expect(await readFile(fileOf(id, 'sent'))).toEqual(jpeg)
     for (const place of PLACES) {
       for (const width of WIDTHS) {
-        const file = await app.inject(`/api/${place}/pictures/${id}/${width}.webp`)
+        const file = await app.inject(`/api/${place}/ziwi/pictures/${id}/${width}.webp`)
 
         expect(file.statusCode).toBe(200)
         expect(file.headers).toMatchObject({
@@ -288,14 +290,14 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     expect(atOnce).toBe(1)
   })
 
-  it('is refused when five wait already, and leaves nothing', async () => {
+  it('is refused when its shop has three in the line already, and leaves nothing', async () => {
     const first = sent(slow)
     await expect.poll(() => sharp.counters().process, { interval: 5 }).toBe(1)
     const others = await Promise.all(Array.from({ length: 7 }, () => send(jpeg, 'image/jpeg')))
 
     await first
-    expect(others.map(({ statusCode }) => statusCode).sort()).toEqual([201, 201, 201, 201, 201, 503, 503])
-    expect(await rows()).toHaveLength(6)
+    expect(others.map(({ statusCode }) => statusCode).sort()).toEqual([201, 201, 503, 503, 503, 503, 503])
+    expect(await rows()).toHaveLength(3)
     // The line is free again.
     await sent()
   })
@@ -304,7 +306,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     const { port } = app.getHttpServer().address() as AddressInfo
     const first = sent(slow)
     await expect.poll(() => sharp.counters().process, { interval: 5 }).toBe(1)
-    const path = `/api/admin/colours/${colour.id}/pictures`
+    const path = `/api/admin/ziwi/colours/${colour.id}/pictures`
     const headers = { 'content-type': 'image/jpeg', 'content-length': jpeg.length }
     const impatient = request({ host: '127.0.0.1', port, method: 'POST', path, headers })
     const gone = new Promise((resolve) => impatient.on('error', resolve))
@@ -330,7 +332,7 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     expect((await send(jpeg, 'image/jpeg')).statusCode).toBe(500)
     const [kept] = await rows()
     expect((await inTheShop(kept!.id)).every(({ length }) => length > 0)).toBe(true)
-    expect((await app.inject(`/api/shop/pictures/${kept!.id}/400.webp`)).statusCode).toBe(200)
+    expect((await app.inject(`/api/shop/ziwi/pictures/${kept!.id}/400.webp`)).statusCode).toBe(200)
   })
 
   it('loses its row first: when the files cannot go, a second try takes them away', async () => {
@@ -353,12 +355,12 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
     expect(existsSync(path.join(folder, id))).toBe(false)
     expect((await rows()).map(({ id }) => id)).toEqual([other])
     for (const place of PLACES) {
-      const gone = await app.inject(`/api/${place}/pictures/${id}/400.webp`)
+      const gone = await app.inject(`/api/${place}/ziwi/pictures/${id}/400.webp`)
       expect(gone.statusCode).toBe(404)
       expect(gone.headers['content-type']).toMatch(/^application\/problem\+json/)
       // A browser would keep "not found" for a year.
       expect(gone.headers).not.toHaveProperty('cache-control')
-      expect((await app.inject(`/api/${place}/pictures/${other}/400.webp`)).statusCode).toBe(200)
+      expect((await app.inject(`/api/${place}/ziwi/pictures/${other}/400.webp`)).statusCode).toBe(200)
     }
     expect((await takeAway(id)).statusCode).toBe(404)
   })
@@ -411,12 +413,12 @@ describe('a picture of a colour', { tags: ['database'] }, () => {
       names.push(`${long}.webp`)
     }
     for (const wrong of ids) {
-      for (const place of PLACES) await refuses('GET', `/api/${place}/pictures/${wrong}/400.webp`)
-      await refuses('DELETE', `/api/admin/pictures/${wrong}`)
+      for (const place of PLACES) await refuses('GET', `/api/${place}/ziwi/pictures/${wrong}/400.webp`)
+      await refuses('DELETE', `/api/admin/ziwi/pictures/${wrong}`)
     }
     for (const wrong of names) {
-      for (const place of PLACES) await refuses('GET', `/api/${place}/pictures/${id}/${wrong}`)
+      for (const place of PLACES) await refuses('GET', `/api/${place}/ziwi/pictures/${id}/${wrong}`)
     }
-    expect((await ask('GET', `/api/shop/pictures/${id}/400.webp`)).statusCode).toBe(200)
+    expect((await ask('GET', `/api/shop/ziwi/pictures/${id}/400.webp`)).statusCode).toBe(200)
   })
 })

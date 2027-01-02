@@ -57,9 +57,10 @@ there `colour` is empty too. Such a row names no variant, only its product and i
 
 ## How it comes back in
 
-- **Two presses.** The first one sends the file to `POST /api/admin/products/file/look`. It does all that a save does, in a
-  transaction that is then given up, and says how much is new, how much changes, and every fault with its row and column.
-  The second one sends the same file to `POST /api/admin/products/file?seen=…` and keeps **all of it or nothing**.
+- **Two presses.** The first one sends the file to `POST /api/admin/<shop>/products/file/look`. It does all that a save does,
+  in a transaction that is then given up, and says how much is new, how much changes, and every fault with its row and
+  column. The second one sends the same file to `POST /api/admin/<shop>/products/file?seen=…` and keeps **all of it or
+  nothing**.
 - **`seen` stands for what the first press looked at:** the bytes of the file, and the version of each product in it. When
   somebody saved one of them between the presses, nothing is saved (409, `seen`, `changed`), and the admin offers to look
   again.
@@ -94,8 +95,8 @@ there `colour` is empty too. Such a row names no variant, only its product and i
   answer any more (503). Nothing is kept, the next file can come, and the database stops working on this one.
 - **At most 10,000 letters in a cell,** twice as many as the longest text of a product. Only where the addresses of all
   categories together are longer, a cell may be as long as they are: so every file that the shop writes comes back.
-- **One file at a time.** A second one is told to wait (503). Who has gone before the end was told nothing, so nothing is
-  kept.
+- **One file at a time, for all shops together.** A second one is told to wait (503), also in another shop. Who has gone
+  before the end was told nothing, so nothing is kept.
 
 ## What was measured and tried
 
@@ -117,6 +118,9 @@ there `colour` is empty too. Such a row names no variant, only its product and i
   | 100 new products, 1,500 rows                               | 30, while others worked | 11                      |
   | Every product                                              |                         | 227                     |
 
+- Two such files at once, in two shops, with a price, the name and the pieces new in every row, on a laptop that did little
+  else: 48 seconds each to look and 58 to save, and the memory of the API grew to 907 MB. One alone took 27 to look, and 624
+  MB. So two at once come too close to the 60 of the admin, and a file of another shop waits too.
 - Others go on while such a file is saved: a list, a product or a question about its health took a third of a second at most.
   The memory of the API grew from 254 to 795 MB, and the two pictures beside it were taken.
 - Without a limit of rows, 20 MB of tiny ones (2.3 million) took 2.6 GB and stopped the API for 9.5 seconds. Now such a file

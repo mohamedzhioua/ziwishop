@@ -73,11 +73,11 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     const numbers = screen.getAllByRole('definition').map(({ textContent }) => textContent)
     expect(numbers).toEqual([1, 3, 1200, 2500].map((number) => new Intl.NumberFormat(language).format(number)))
     // As CSV, whatever the browser takes the file for.
-    expect(sent).toEqual([{ path: '/api/admin/products/file/look', type: 'text/csv', body: 'code\r\nA\r\n' }])
+    expect(sent).toEqual([{ path: '/api/admin/ziwi/products/file/look', type: 'text/csv', body: 'code\r\nA\r\n' }])
 
     press(t('ProductsImport.save'))
     expect(await screen.findByText(t('ProductsImport.saved', { name: shown }))).toBeDefined()
-    expect(sent[1]).toMatchObject({ path: `/api/admin/products/file?seen=${seen}`, body: 'code\r\nA\r\n' })
+    expect(sent[1]).toMatchObject({ path: `/api/admin/ziwi/products/file?seen=${seen}`, body: 'code\r\nA\r\n' })
     expect(screen.queryByRole('button', { name: t('ProductsImport.save') })).toBeNull()
   })
 
@@ -152,7 +152,7 @@ describe.each(Object.keys(languages) as Language[])('products from a file in %s'
     expect(screen.queryByRole('button', { name: t('ProductsImport.save') })).toBeNull()
     press(t('ProductsImport.checkAgain'))
     expect(await screen.findByText(t('ProductsImport.nothing', { name: shown }))).toBeDefined()
-    expect(sent.at(-1)!.path).toBe('/api/admin/products/file/look')
+    expect(sent.at(-1)!.path).toBe('/api/admin/ziwi/products/file/look')
   })
 
   test('say how to go on when there are too many of them, or the minute is over', async () => {

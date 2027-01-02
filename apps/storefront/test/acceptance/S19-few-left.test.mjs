@@ -68,7 +68,9 @@ describe('few left', { skip: api === null && 'no database answers' }, () => {
       const home = `/${country}/${language}`
       for (const colour of ['navy', 'sand']) {
         const address = `merino-crew-neck-${word}-${colour}`
-        const asked = await fetch(`${api.origin}/api/shop/products/${address}?country=${country}&language=${language}`)
+        const asked = await fetch(
+          `${api.origin}/api/shop/ziwi/products/${address}?country=${country}&language=${language}`,
+        )
         const { variants } = (await asked.json()).colour
         assert.deepEqual(
           variants.map((variant) => variant.fewLeft),

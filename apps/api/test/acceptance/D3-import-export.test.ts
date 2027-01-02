@@ -59,7 +59,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
   const post = (path: string, payload: string | Buffer) =>
     app.inject({
       method: 'POST',
-      url: `/api/admin/products/${path}`,
+      url: `/api/admin/ziwi/products/${path}`,
       headers: { 'content-type': 'text/csv' },
       payload,
     })
@@ -78,7 +78,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     return seen
   }
   const download = async (language: Language = 'en') =>
-    (await app.inject(`/api/admin/products/file?language=${language}`)).body
+    (await app.inject(`/api/admin/ziwi/products/file?language=${language}`)).body
 
   /** The rows of the file that the shop writes, by the names of their columns. */
   const rows = async (): Promise<Rows> => {
@@ -96,9 +96,9 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     (await rows()).map((row) => (row.code === code ? { ...row, ...values } : row))
 
   const products = async () => {
-    const { products } = (await app.inject('/api/admin/products?size=100')).json<{ products: { id: string }[] }>()
+    const { products } = (await app.inject('/api/admin/ziwi/products?size=100')).json<{ products: { id: string }[] }>()
     return await Promise.all(
-      products.map(async ({ id }) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()),
+      products.map(async ({ id }) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()),
     )
   }
   const productWith = async (code: string) =>
@@ -117,7 +117,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const lines = [{ variantId: (await variantWith(code)).id, pieces }]
     const answer = await app.inject({
       method: 'POST',
-      url: '/api/admin/stock/changes',
+      url: '/api/admin/ziwi/stock/changes',
       payload: { reason: 'received', lines },
     })
     expect(answer.statusCode).toBe(200)
@@ -206,7 +206,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const texts = (name: string | null, description: string | null = null) =>
       LANGUAGES.map((language) => ({ language, name: language === 'en' ? name : null, description }))
     const add = async (payload: object) => {
-      const answer = await app.inject({ method: 'POST', url: '/api/admin/products', payload })
+      const answer = await app.inject({ method: 'POST', url: '/api/admin/ziwi/products', payload })
       expect(answer.statusCode).toBe(201)
       return answer.json<Product>()
     }
@@ -215,7 +215,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const bare = await add({ texts: texts('No size yet') })
     const withColour = await app.inject({
       method: 'PUT',
-      url: `/api/admin/products/${bare.id}`,
+      url: `/api/admin/ziwi/products/${bare.id}`,
       payload: { ...bare, colours: [{ texts: texts('007'), variants: [] }] },
     })
     expect(withColour.statusCode, withColour.body).toBe(200)
@@ -234,7 +234,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const model = { height: 178, sizeId: navy!.variants[0]!.sizeId }
     const saved = await app.inject({
       method: 'PUT',
-      url: `/api/admin/products/${coat.id}`,
+      url: `/api/admin/ziwi/products/${coat.id}`,
       payload: { ...coat, facts, colours: [{ ...navy!, model }, sand] },
     })
     expect(saved.statusCode, saved.body).toBe(200)
@@ -308,7 +308,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
   it('makes a new product, a new colour and a new size, which nobody has shown yet', async () => {
     const women = await app.inject({
       method: 'POST',
-      url: '/api/admin/categories',
+      url: '/api/admin/ziwi/categories',
       payload: { parentId: null, texts: LANGUAGES.map((language) => ({ language, name: 'Women' })) },
     })
     const coat = await productWith('COAT-NAVY-S')
@@ -446,7 +446,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
       `SELECT 1 FROM product WHERE id = '${shirt.id}' FOR UPDATE`,
       () => post('file/look', file),
       async () => {
-        const saved = await app.inject({ method: 'PUT', url: `/api/admin/products/${coat.id}`, payload })
+        const saved = await app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${coat.id}`, payload })
         expect(saved.statusCode, saved.body).toBe(200)
       },
     )
@@ -461,7 +461,7 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const before = await everything()
     const server: Server = app.getHttpServer()
     const { port } = server.address() as AddressInfo
-    const path = `/api/admin/products/file?seen=${seen}`
+    const path = `/api/admin/ziwi/products/file?seen=${seen}`
     const headers = { 'content-type': 'text/csv', 'content-length': Buffer.byteLength(file) }
 
     let impatient!: ClientRequest
@@ -513,7 +513,11 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const file = fileOf(await changed('SHIRT-NAVY-M', { price_EUR: '61.00' }))
     const { seen } = await look(file)
     const coat = await productWith('COAT-NAVY-S')
-    const save = { method: 'PUT', url: `/api/admin/products/${coat.id}`, payload: { ...coat, categories: [] } } as const
+    const save = {
+      method: 'PUT',
+      url: `/api/admin/ziwi/products/${coat.id}`,
+      payload: { ...coat, categories: [] },
+    } as const
     expect((await app.inject(save)).statusCode).toBe(200)
     const before = await everything()
 
@@ -635,11 +639,11 @@ describe('products come in from a file', { tags: ['database'] }, () => {
     const tooBig = await post('file/look', `code,name:en\r\n${line.repeat(21_000)}`)
     expect(tooBig.statusCode).toBe(413)
 
-    const json = await app.inject({ method: 'POST', url: '/api/admin/products/file/look', payload: { code: 1 } })
+    const json = await app.inject({ method: 'POST', url: '/api/admin/ziwi/products/file/look', payload: { code: 1 } })
     expect(json.statusCode).toBe(415)
     // And a file is no body for a form.
     const headers = { 'content-type': 'text/csv' }
-    const form = await app.inject({ method: 'POST', url: '/api/admin/products', headers, payload: 'code\r\n' })
+    const form = await app.inject({ method: 'POST', url: '/api/admin/ziwi/products', headers, payload: 'code\r\n' })
     expect(form.statusCode).toBe(415)
   })
 

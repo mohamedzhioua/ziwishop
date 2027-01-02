@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { adminCustomersOne, adminCustomersSearch } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
 import { asking } from './productQuery'
 
@@ -12,6 +13,7 @@ export const customersQuery = (search: string | null, page?: number) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminCustomersSearch({
         client: api,
+        path: { shop },
         body: { search, page },
         signal: answerWithin(signal),
         throwOnError: true,
@@ -29,7 +31,7 @@ export const customerQuery = (id: string, page?: number) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminCustomersOne({
         client: api,
-        path: { id },
+        path: { shop, id },
         query: { page },
         signal: answerWithin(signal),
         throwOnError: true,

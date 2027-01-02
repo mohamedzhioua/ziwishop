@@ -1,9 +1,12 @@
 import { randomBytes } from 'node:crypto'
 import { Pool } from 'pg'
 import { afterAll, aroundAll, beforeAll, inject } from 'vitest'
-import { inShop } from '../../src/database/shop-pool.js'
+import { inShop, type Shop } from '../../src/database/shop-pool.js'
 import { giveRule } from './purchase.js'
 import { addressOf, appAddressOf, onServer, ownerWorksForZiwi } from './server.js'
+
+/** The shop that the migrations make. */
+export const ziwi = (): Shop => ({ address: 'ziwi', id: inject('ziwi') })
 
 /**
  * A database for one test file: a copy of the one that the migrations built (`built-database.ts`), gone after the file.
@@ -21,7 +24,7 @@ export function useDatabase({ isInShop = true } = {}) {
   const ownUrl = addressOf(name)
   const pool = new Pool({ connectionString: ownUrl })
 
-  if (isInShop) aroundAll((run) => inShop(inject('ziwi'), run))
+  if (isInShop) aroundAll((run) => inShop(ziwi(), run))
 
   beforeAll(async () => {
     await onServer(`CREATE DATABASE ${name} TEMPLATE ${inject('builtDatabase')}`)

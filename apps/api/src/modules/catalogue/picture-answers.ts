@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { LANGUAGES, type Language } from '../../languages.js'
 
-/** A picture as it was sent, the right way up. Its files are at `/api/admin/pictures/<id>/<width>.webp`. */
+/** A picture as it was sent, the right way up. Its files are at `/api/admin/<shop>/pictures/<id>/<width>.webp`. */
 export class AdminPicture {
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string

@@ -119,7 +119,7 @@ describe('following an order', { skip: api === null && 'no database answers' }, 
       const bodies = asked.filter((request) => request.postData()?.includes('example.com'))
       assert.deepEqual(
         [...new Set(bodies.map((request) => new URL(request.url()).pathname))],
-        ['/api/shop/orders/follow'],
+        ['/api/shop/ziwi/orders/follow'],
       )
       for (const typed of [number, number.replace('-', ''), BUYER.email, encodeURIComponent(BUYER.email)])
         for (const [where, text] of Object.entries({ left, addresses, shop: shop.log(), api: api.said() }))

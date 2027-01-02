@@ -11,6 +11,7 @@ import {
   type JobWithMetadata,
 } from 'pg-boss'
 import type { Transaction } from './database/database.js'
+import { idHere } from './database/shop-pool.js'
 import type { JobName, Kind } from './known-jobs.js'
 import { withoutWords } from './problem-details.js'
 
@@ -18,9 +19,17 @@ import { withoutWords } from './problem-details.js'
 type Ids = Record<string, string>
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
+/** What failed, and in which shops: each gets a line in the log. */
+export class FailedInShops extends Error {
+  constructor(readonly failures: { shop: string; error: unknown }[]) {
+    super(failures.map(({ error }) => withoutWords(error).code).join(', '))
+  }
+}
+
 /**
- * Does one job. It may run twice, also at the same moment in two APIs, so it looks first what is still to do. `isLastTry`: when
- * it fails now, it is not tried again. When the program is torn away in the last try, one more comes, which is the last too.
+ * Does one job. `ids` has that of its shop, as `shop`, unless it comes by the clock: then it is for all shops. It may run twice,
+ * also at the same moment in two APIs, so it looks first what is still to do. `isLastTry`: when it fails now, it is not tried
+ * again. When the program is torn away in the last try, one more comes, which is the last too.
  */
 export type Work = (ids: Ids, isLastTry: boolean) => Promise<void>
 
@@ -44,6 +53,14 @@ const ENDS = 2 * 60_000
  * an hour after the try began. In the last try nobody would say otherwise how the job ended.
  */
 const SPARE = 10
+
+/**
+ * For the jobs of one shop. Two lines take them, and while one has a job of a shop the other takes none of the same: so the many of
+ * one shop, or those that fail again and again, hold up no other one. Two such shops at once can, until theirs are done or failed.
+ * It is counted in this program alone (`local`): pg-boss would count the job of a program that was torn away for a quarter of an
+ * hour, and the whole shop would wait for it. Who finds a job asks for the next one at once, not two seconds later.
+ */
+const LINES = { localConcurrency: 2, localGroupConcurrency: 1, burstWhenBatchFull: true }
 
 /** The work that nobody waits for. pg-boss keeps it in PostgreSQL, and no other file here knows that (docs/adr/0011). */
 export class WorkList<Name extends string = JobName> implements BeforeApplicationShutdown, OnApplicationShutdown {
@@ -83,17 +100,18 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
 
   /**
    * Puts a job on the list, in the open transaction of the caller: when that one is undone, there is no job. A job that was
-   * put there is done soon after the transaction is kept.
+   * put there is done soon after the transaction is kept. It is for the shop of the work that adds it: outside of one this throws.
    */
   async add(name: Name, ids: Ids, tx: Transaction): Promise<void> {
     if (!Object.hasOwn(this.kinds, name)) throw new Error(`No job is named ${name}.`)
     if (!Object.values(ids).every((id) => ID.test(id))) throw new Error(`The job ${name} may hold ids only.`)
+    const shop = await idHere()
     const writer = await this.openWriter()
     if (!this.names.has(name)) {
       await writer.createQueue(name)
       this.names.add(name)
     }
-    await writer.send(name, ids, { ...triesOf(this.kinds[name]), db: within(tx) })
+    await writer.send(name, { ...ids, shop }, { ...triesOf(this.kinds[name]), group: { id: shop }, db: within(tx) })
   }
 
   /** Takes no new job, and waits until each that has begun is done. The database closes only after this. */
@@ -126,7 +144,7 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
       // Now, so that whoever adds a job in a transaction does not wait for a second connection with the first in hand.
       await this.openWriter()
       for (const [name, work] of jobs) {
-        const does = { perJobResults: true, includeMetadata: true } as const
+        const does = { perJobResults: true, includeMetadata: true, ...(this.kinds[name].every ? {} : LINES) } as const
         await worker.work(name, does, (due: JobWithMetadata<Ids | null>[]) =>
           Promise.all(due.map((job) => this.carryOut(name, work, job))),
         )
@@ -145,19 +163,28 @@ export class WorkList<Name extends string = JobName> implements BeforeApplicatio
   /** What pg-boss keeps of a job that failed is the code, and the log gets no more than that and the places. */
   private async carryOut(name: Name, work: Work, job: JobWithMetadata<Ids | null>): Promise<JobResult> {
     const { id, data, retryCount, retryLimit, createdOn } = job
-    const { tries } = this.kinds[name]
+    const { every, tries } = this.kinds[name]
     // A list that is busy or off tries less often, and what is tried for a day is still given up after a day.
     const isLate = tries && this.clock.now() - createdOn.getTime() >= (tries.times - 1) * tries.apart * 1_000
     const isLast = isLate || retryCount >= (tries ? tries.times - 1 : retryLimit)
     this.sayGoesOn()
+    // `add` writes none like that. Nobody guesses a shop for it, and another try would find none either.
+    if (!every && !data?.shop) {
+      this.logger.error(`The job ${name} failed: it names no shop`)
+      return { id, status: 'deadletter', output: { code: 'NO_SHOP' } }
+    }
     try {
       await work(data ?? {}, isLast)
       return { id, status: 'completed' }
     } catch (error) {
-      const { code, places } = withoutWords(error)
-      this.logger.error(`The job ${name} failed: ${code}`, places)
+      const failures = error instanceof FailedInShops ? error.failures : [{ error }]
+      const codes = failures.map(({ error, ...of }: { error: unknown; shop?: string }) => {
+        const { code, places } = withoutWords(error)
+        this.logger.error(`The job ${name} failed: ${code}${of.shop ? `, in the shop ${of.shop}` : ''}`, places)
+        return code
+      })
       // `deadletter` ends it for good, whatever tries are left.
-      return { id, status: isLast ? 'deadletter' : 'failed', output: { code } }
+      return { id, status: isLast ? 'deadletter' : 'failed', output: { code: codes[0] } }
     }
   }
 

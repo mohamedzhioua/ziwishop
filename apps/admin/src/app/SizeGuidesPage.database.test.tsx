@@ -5,6 +5,7 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminSizeGuidesList, adminSizeGuidesSave, adminSizesSave } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
@@ -33,7 +34,7 @@ describe(
     beforeAll(async () => {
       api.setConfig({ baseUrl: running!.origin })
       const sizes = [{ name: 'S' }, { name: 'M' }]
-      await adminSizesSave({ client: api, body: { sizes }, throwOnError: true })
+      await adminSizesSave({ client: api, path: { shop }, body: { sizes }, throwOnError: true })
     })
     afterAll(() => running!.close())
 
@@ -63,7 +64,7 @@ describe(
       await screen.findByRole('heading', { level: 1, name: 'Knitwear' })
       expect((await cell('S Chest')).value).toBe('52.5')
       const read = async () => {
-        const { data } = await adminSizeGuidesList({ client: api, throwOnError: true })
+        const { data } = await adminSizeGuidesList({ client: api, path: { shop }, throwOnError: true })
         return data.sizeGuides[0]!
       }
       const { id, version, texts, measures } = await read()
@@ -73,7 +74,7 @@ describe(
       const theirs = texts.map((text) => ({ ...text, name: text.name && 'Jumpers' }))
       await adminSizeGuidesSave({
         client: api,
-        path: { id },
+        path: { shop, id },
         body: { version, texts: theirs, measures },
         throwOnError: true,
       })

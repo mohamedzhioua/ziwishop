@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Header, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common'
+import { Body, Get, Header, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { page, searchText } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { Customer, CustomerList } from './customer-answers.js'
 import { CustomersService } from './customers.service.js'
 
@@ -13,7 +14,7 @@ const pageOfOrders = z.object(page)
  * For staff, as the orders. An address of a request stands in logs and in the history of a browser, so none of these holds
  * a name or an e-mail address: what somebody looks for comes in a body, and a customer is found by one of their orders.
  */
-@Controller('admin/customers')
+@AdminRoutes('customers')
 export class AdminCustomersController {
   constructor(private readonly customers: CustomersService) {}
 

@@ -29,7 +29,7 @@ describe('whoever follows an order', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
 
   const ask = (number: unknown, email: unknown, headers: Record<string, string> = {}) =>
-    app.inject({ method: 'POST', url: '/api/shop/orders/follow', headers, payload: { number, email } })
+    app.inject({ method: 'POST', url: '/api/shop/ziwi/orders/follow', headers, payload: { number, email } })
   const statusOf = async (...asked: Parameters<typeof ask>) => (await ask(...asked)).statusCode
   const newOrder = async () => await buy(app, [['COAT-S', 1]], { language: 'fr' })
   /** Five wrong tries for this number, so the next one waits. */
@@ -373,14 +373,14 @@ describe('whoever follows an order', { tags: ['database'] }, () => {
       const pair = `number=${number}&email=${email}`
       for (const type of ['application/x-www-form-urlencoded', 'text/plain', 'multipart/form-data; boundary=x']) {
         const headers = { 'content-type': type, origin: 'https://elsewhere.example' }
-        const answer = await app.inject({ method: 'POST', url: '/api/shop/orders/follow', headers, payload: pair })
+        const answer = await app.inject({ method: 'POST', url: '/api/shop/ziwi/orders/follow', headers, payload: pair })
         expect(answer.statusCode, type).toBe(415)
         expect(answer.body).not.toContain(email)
       }
       const answer = await ask(number, email, { origin: 'https://elsewhere.example' })
       expect(answer.headers).not.toHaveProperty('access-control-allow-origin')
       // Nor is there a question that carries both in its address.
-      expect((await app.inject(`/api/shop/orders/follow?${pair}`)).statusCode).toBe(404)
+      expect((await app.inject(`/api/shop/ziwi/orders/follow?${pair}`)).statusCode).toBe(404)
     })
   })
 
@@ -397,10 +397,10 @@ describe('whoever follows an order', { tags: ['database'] }, () => {
       expect(failed.statusCode).toBe(500)
       const headers = { 'content-type': 'application/json' }
       const payload = `{"email":"${email}","number":"${number}",`
-      const broken = await app.inject({ method: 'POST', url: '/api/shop/orders/follow', headers, payload })
+      const broken = await app.inject({ method: 'POST', url: '/api/shop/ziwi/orders/follow', headers, payload })
       expect(broken.statusCode).toBe(400)
       await ask(NO_NUMBER, NOBODY)
-      expect(written.join('')).toContain('POST /api/shop/orders/follow')
+      expect(written.join('')).toContain('POST /api/shop/ziwi/orders/follow')
       for (const text of [written.join(''), failed.body, broken.body]) {
         for (const typed of [number, number.replace('-', ''), 'amal', NO_NUMBER, NOBODY])
           expect(text).not.toContain(typed)

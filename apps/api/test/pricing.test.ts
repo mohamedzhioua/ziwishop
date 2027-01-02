@@ -145,17 +145,17 @@ describe('a price that has not begun', { tags: ['database'] }, () => {
     const later = `UPDATE price SET holds_from = now() + interval '1 day' FROM variant v WHERE variant_id = v.id AND v.code = ANY($1)`
     await database.pool.query(later, [['SHIRT-RED-M', 'SHIRT-BLUE-S', 'HIDDEN-NAVY-M']])
 
-    const red = await app.inject('/api/shop/products/shirt-red?country=fr&language=en')
+    const red = await app.inject('/api/shop/ziwi/products/shirt-red?country=fr&language=en')
     expect(red.json()).toMatchObject({ colour: { variants: [{ size: 'S' }] }, otherColours: [] })
     expect(red.json<{ colour: { variants: unknown[] } }>().colour.variants).toHaveLength(1)
-    expect((await app.inject('/api/shop/products/shirt-blue?country=fr&language=en')).statusCode).toBe(404)
+    expect((await app.inject('/api/shop/ziwi/products/shirt-blue?country=fr&language=en')).statusCode).toBe(404)
 
-    const list = (await app.inject('/api/shop/products?country=fr&language=en')).json<{
+    const list = (await app.inject('/api/shop/ziwi/products?country=fr&language=en')).json<{
       total: number
       products: unknown[]
     }>()
     expect(list).toMatchObject({ total: 1, products: [{ name: 'Shirt', colours: [{ address: 'shirt-red' }] }] })
-    const admin = (await app.inject('/api/admin/products')).json<{ products: { colours: unknown[] }[] }>()
+    const admin = (await app.inject('/api/admin/ziwi/products')).json<{ products: { colours: unknown[] }[] }>()
     const none = ['TND', 'EUR', 'GBP'].map((currency) => ({ currency, amount: null }))
     expect(admin.products[0]).toMatchObject({ colours: [{ variants: [{ code: 'HIDDEN-NAVY-M', prices: none }] }] })
   })

@@ -23,8 +23,8 @@ describe('a price is a whole number and a currency, for two and for three decima
 
     it(`with ${what}, in the shop and in the admin`, async () => {
       const price = { amount, currency }
-      const shop = await app.inject(`/api/shop/products/coat-navy?country=${country}&language=fr`)
-      const admin = await app.inject('/api/admin/products')
+      const shop = await app.inject(`/api/shop/ziwi/products/coat-navy?country=${country}&language=fr`)
+      const admin = await app.inject('/api/admin/ziwi/products')
 
       expect(shop.json()).toMatchObject({ colour: { lowestPrice: price, variants: [{ price }] } })
       const prices = expect.arrayContaining([price]) as object[]

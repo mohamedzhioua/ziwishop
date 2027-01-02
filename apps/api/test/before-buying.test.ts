@@ -18,7 +18,7 @@ describe('what a buyer wants to know first', { tags: ['database'] }, () => {
   let app: NestFastifyApplication
 
   const ask = async <Answer>(path: string, country: Country) => {
-    const answer = await app.inject(`/api/shop/products${path}?country=${country}&language=en`)
+    const answer = await app.inject(`/api/shop/ziwi/products${path}?country=${country}&language=en`)
     expect(answer.statusCode, answer.body).toBe(200)
     return answer.json<Answer>()
   }

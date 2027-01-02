@@ -113,7 +113,7 @@ pnpm install
 cp apps/api/.env.example apps/api/.env
 docker compose up --detach --wait
 pnpm --filter @ziwishop/api run database:migrate
-pnpm --filter @ziwishop/api run database:fill
+pnpm --filter @ziwishop/api run database:fill ziwi
 ```
 
 `database:migrate` also makes the user `ziwi_app`. The API works as this one: it owns no table, and sees one shop at a time.

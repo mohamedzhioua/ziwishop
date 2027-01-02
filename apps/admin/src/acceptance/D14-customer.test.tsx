@@ -5,6 +5,7 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminCountriesSave, adminOrdersCancel, adminOrdersOne, adminProductsList } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
@@ -43,14 +44,14 @@ describe(
       const nothing = { amount: 0, currency: 'TND' } as const
       await adminCountriesSave({
         client: api,
-        path: { country: 'tn' },
+        path: { shop, country: 'tn' },
         body: {
           ...{ version: null, delivery: { amount: 7000, currency: 'TND' }, freeFrom: null, returnDays: 15 },
           returnFee: nothing,
         },
         throwOnError: true,
       })
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       const code = data.products[0]!.colours[0]!.variants[0]!.code
       sami = await buy(running!.origin, code, 'Sami Exemple')
       await running!.run(`UPDATE order_address SET email = 'sami@example.com' WHERE order_id = '${sami.id}'`)
@@ -61,7 +62,12 @@ describe(
       await running!.run(`UPDATE "order" SET country = 'fr', currency = 'EUR' WHERE id = '${amal[1]!.id}'`)
       await running!.run(`UPDATE order_address SET email = 'AMAL@example.com' WHERE order_id = '${amal[0]!.id}'`)
       const orders = [amal[2]!.id]
-      await adminOrdersCancel({ client: api, body: { orders, reason: 'buyer-asked' }, throwOnError: true })
+      await adminOrdersCancel({
+        client: api,
+        path: { shop },
+        body: { orders, reason: 'buyer-asked' },
+        throwOnError: true,
+      })
     })
     afterAll(() => running!.close())
 
@@ -77,7 +83,7 @@ describe(
         .slice(1)
         .map(({ textContent }) => textContent)
     const costOf = async ({ id }: { id: string }) =>
-      (await adminOrdersOne({ client: api, path: { id }, throwOnError: true })).data.costs.total
+      (await adminOrdersOne({ client: api, path: { shop, id }, throwOnError: true })).data.costs.total
 
     test('finds one by a part of the e-mail address, and shows what they bought in each country, and every order', async () => {
       const router = open('/customers')

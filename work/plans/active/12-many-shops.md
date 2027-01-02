@@ -42,7 +42,7 @@ prices, countries, name, logo, colours and texts, and no shop ever sees anything
 
 - [ ] **The step's test:** two shops sell a product at the same address with other names and prices. Asked in turn, in all
       countries and languages, each page, list, bag, order and e-mail names only its own. (R9)
-- [ ] One test goes through every route of the contract: without a shop it is refused, and with the shop A no answer has a row
+- [x] One test goes through every route of the contract: without a shop it is refused, and with the shop A no answer has a row
       of shop B, also when somebody writes an id of B into it. A route that is added later is in that test by itself. (R9)
 - [x] One test goes through every table: it carries a shop, the rule of the database is on, also for the owner of the table, and
       each link between two tables stays inside one shop. A new table without them turns it red. (R9)
@@ -135,6 +135,33 @@ None is open any more: on 2026-12-31 the owner took what is suggested in all fou
   `R9-two-tabs`.
 - Changed: every test in a folder `acceptance/` that writes an address: the shop stands in front, and nothing else changes.
   What each of them proves stays.
+- These are they in slice 3, by name, because `work:check` asks for each. In the admin the call hands the shop over.
+- Changed: `apps/admin/src/acceptance/D14-customer.test.tsx`
+- Changed: `apps/admin/src/acceptance/D17-home.test.tsx`
+- Changed: `apps/admin/src/acceptance/D7-order-list.test.tsx`
+- Changed: `apps/admin/src/acceptance/D8-order-page.test.tsx`
+- Changed: `apps/admin/src/acceptance/D9-notes.test.tsx`
+- Changed: `apps/api/test/acceptance/B5-free-delivery.test.ts`
+- Changed: `apps/api/test/acceptance/B9-cash-on-delivery.test.ts`
+- Changed: `apps/api/test/acceptance/D1-variant-table.test.ts`
+- Changed: `apps/api/test/acceptance/D23-texts-per-language.test.ts`
+- Changed: `apps/api/test/acceptance/D3-import-export.test.ts`
+- Changed: `apps/api/test/acceptance/D4-categories.test.ts`
+- Changed: `apps/api/test/acceptance/D5-R2-promised-pieces.test.ts`
+- Changed: `apps/api/test/acceptance/D5-R2-stock-history.test.ts`
+- Changed: `apps/api/test/acceptance/R1-variant-is-sold.test.ts`
+- Changed: `apps/api/test/acceptance/R4-whole-coins.test.ts`
+- Changed: `apps/storefront/test/acceptance/A1-follow-order.test.mjs`
+- Changed: `apps/storefront/test/acceptance/B1-B8-bag.test.mjs`
+- Changed: `apps/storefront/test/acceptance/D2-pictures-per-colour.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S1-S7-menu-from-categories.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S11-sizes.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S12-D16-size-guide.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S13-S14-S15-product-facts.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S19-few-left.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S22-product-facts.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S3-bar-on-top.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S9-size-on-card.test.mjs`
 - Changed: `D22-three-languages`: the title of the admin names the shop that is open.
 - Settings of the API: `DATABASE_URL` names the user without rights over the tables, and `MIGRATE_DATABASE_URL` the owner of
   them. `compose.yaml` stays as it is. `apps/api/package.json`: the scripts `shop:open` and `database:migrate`.
@@ -142,6 +169,13 @@ None is open any more: on 2026-12-31 the owner took what is suggested in all fou
 
 ## Log
 
+- 2027-01-01, slice 3: each address, job, picture and cookie of the API names its shop, and a shop that is not there is 404. One test
+  goes through all 64 routes with two full shops: no answer, row or wait of one in the other. With the rule of PostgreSQL switched
+  off, 25 of the 30 that only read tell of the other shop, so the test does look. A product, the list of orders and "order and pay"
+  take as long as before (0.1 to 0.5 ms more, as much as two runs of one version differ). The strictest level of PostgreSQL
+  compares the saves of all shops, so the sizes have a lock of their shop now. Saves have 20 connections, at most ten for one shop,
+  and e-mails go shop by shop, so a busy one holds back no other. Two fresh readers said yes; what they found is repaired. The shop front and the admin hand over `ziwi` from
+  one file each until slices 4 and 5.
 - 2027-01-01, slice 2: every row has its shop, PostgreSQL keeps them apart, and the API is the user `ziwi_app`. Two fresh readers,
   one for the walls and one for the data, said yes. With 20 shops and 50,000 orders of ZIWI the middle grew by 2 ms (product), 1
   (one order), 5 (into the bag), 5 (checkout), 6 (order and pay) and 3 (Home's tasks), and the list of orders got 10 faster. At

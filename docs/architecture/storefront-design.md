@@ -90,18 +90,18 @@ through its address, which its page in the admin shows.
 front of its own pages: Google believes a list only about what lies below it
 ([Google](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), read on 2026-12-28). "/"
 stands in the first one all the same: each home page names it as well. Each asks the API one question,
-`/api/shop/addresses`, which gives the countries of each colour, and the pages that New, each category and each collection
-have in each country. A page names itself in every country and language that has it (`hreflang`), and only there. One file
-may have 50,000 addresses and 50 MB, and all pages in one came too near to that. With 2,000 products in two colours and 75
-categories they are 38,548 addresses and 44 MB together, and 4,283 and 4.9 MB in one of the nine (measured on 2026-12-28).
+`/api/shop/<shop>/addresses`: it gives the countries of each colour, and the pages that New, each category and each
+collection have in each country. A page names itself in every country and language that has it (`hreflang`), and only there.
+One file may have 50,000 addresses and 50 MB, and all pages in one came too near to that. With 2,000 products in two colours
+and 75 categories they are 38,548 addresses and 44 MB, and 4,283 and 4.9 MB in one of the nine (on 2026-12-28).
 
 ## 3. From the question to the page
 
 1. `src/proxy.ts` looks at the country and the language, and puts an address right that lacks one of them.
 2. Next.js looks whether it has kept the page.
 3. If not, the page asks the API through `src/lib/api.ts`, with the address, the country and the language. One question
-   serves the page and its title, and a second one, `/api/shop/frame`, the bar and the menu around it. The home page asks
-   only that one.
+   serves the page and its title, and a second one, `/api/shop/<shop>/frame`, the bar and the menu around it. The home page
+   asks only that one.
 4. The API answers with the prices of that country and facts in that language. Where a text is missing it sends the one in
    the main language and names it, and the page marks this text with its own language, so that a screen reader says it right.
 5. The page is sent and kept.
@@ -114,10 +114,10 @@ do `0.0.0.0` and no name at all.
 without a script and also in a page that was kept. It has the sizes that this country can buy, in centimetres, and says that
 they measure the garment. A table that is wider than a phone moves sideways by itself, and the page stays.
 
-**The pictures of a product** come from the API, at `/api/shop/pictures/` of the shop's own address, in four widths. The page
-names all four, and the browser takes the one that fits: a phone 390 pixels wide with a fine screen the one of 1200. Only the
-first picture is asked for at once, in a list the first four, the others when they are near. Next.js makes no sizes, and its
-route for that answers 404 ([decision 0028](../adr/0028-where-pictures-live.md)). The sample photograph lies in
+**The pictures of a product** come from the API, at `/api/shop/<shop>/pictures/` of the shop's own address, in four widths.
+The page names all four, and the browser takes the one that fits: a phone 390 pixels wide with a fine screen the one of 1200.
+Only the first picture is asked for at once, in a list the first four, the others when they are near. Next.js makes no sizes,
+and its route for that answers 404 ([decision 0028](../adr/0028-where-pictures-live.md)). The sample photograph lies in
 `public/sample/` in the same four widths.
 
 **The facts of a product for search engines** stand unseen in its page, as one `<script type="application/ld+json">`

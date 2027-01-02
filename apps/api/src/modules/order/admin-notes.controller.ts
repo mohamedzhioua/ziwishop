@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Header, HttpCode, Param, Post } from '@nestjs/common'
+import { Body, Get, Header, HttpCode, Param, Post } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { lines, missingOr, text } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { NoteLook, OrderNote, OrderNotes } from './note-answers.js'
 import { NotesService } from './notes.service.js'
 
@@ -14,7 +15,7 @@ const sent = written.extend({ seen: text(100) })
  * For staff, as the orders. A note for staff alone and one for the customer have an address each: no wrong word in a body
  * can send what was meant for staff.
  */
-@Controller('admin/orders/:id/notes')
+@AdminRoutes('orders/:id/notes')
 export class AdminNotesController {
   constructor(private readonly notes: NotesService) {}
 

@@ -68,14 +68,14 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
     if (request.method === 'GET') {
-      expect(pathname).toBe('/api/admin/countries')
+      expect(pathname).toBe('/api/admin/ziwi/countries')
       // What it holds when it is asked, however late the answer comes.
       const countries = now
       await answering()
       return Response.json({ countries })
     }
     expect(request.method).toBe('PUT')
-    return save(pathname.replace('/api/admin/countries/', ''), await request.json())
+    return save(pathname.replace('/api/admin/ziwi/countries/', ''), await request.json())
   })
   vi.stubGlobal('scrollTo', vi.fn())
   // jsdom knows the element and neither of its functions.

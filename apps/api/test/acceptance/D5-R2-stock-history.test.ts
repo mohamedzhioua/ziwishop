@@ -21,10 +21,11 @@ describe(
     let products = 0
 
     const change = async (reason: string, ...lines: { variantId: string; pieces: number; seen?: number }[]) =>
-      (await app.inject({ method: 'POST', url: '/api/admin/stock/changes', payload: { reason, lines } })).statusCode
+      (await app.inject({ method: 'POST', url: '/api/admin/ziwi/stock/changes', payload: { reason, lines } }))
+        .statusCode
     /** What staff see: the pieces of each variant, in the order of `ids`. */
     const shown = async () => {
-      const { stock } = (await app.inject(`/api/admin/products/${productId}`)).json<Product>()
+      const { stock } = (await app.inject(`/api/admin/ziwi/products/${productId}`)).json<Product>()
       return ids.map((id) => stock.find(({ variantId }) => variantId === id)?.pieces)
     }
     /** What the lines of the history make when they are added up, in the same order. */
@@ -46,8 +47,8 @@ describe(
     beforeEach(async () => {
       products += 1
       await fillIn(app, withWord(firstProduct, `N${products}`))
-      productId = (await app.inject('/api/admin/products')).json<{ products: Product[] }>().products[0]!.id
-      const { stock } = (await app.inject(`/api/admin/products/${productId}`)).json<Product>()
+      productId = (await app.inject('/api/admin/ziwi/products')).json<{ products: Product[] }>().products[0]!.id
+      const { stock } = (await app.inject(`/api/admin/ziwi/products/${productId}`)).json<Product>()
       ids = stock.map(({ variantId }) => variantId)
       expect(stock.map(({ pieces }) => pieces)).toEqual([0, 0, 0, 0, 0, 0])
     })

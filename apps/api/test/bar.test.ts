@@ -27,11 +27,11 @@ describe('the bar on top', { tags: ['database'] }, () => {
   let atTheStart: Bar
   let version: number
 
-  const bar = async () => (await app.inject('/api/admin/bar')).json<Bar>()
-  const save = (payload: object) => app.inject({ method: 'PUT', url: '/api/admin/bar', payload })
+  const bar = async () => (await app.inject('/api/admin/ziwi/bar')).json<Bar>()
+  const save = (payload: object) => app.inject({ method: 'PUT', url: '/api/admin/ziwi/bar', payload })
   /** What the frame of a page says of the bar, and whether its text came in the main language. */
   async function shown(country: Country, language: Language) {
-    const answer = await app.inject(`/api/shop/frame?country=${country}&language=${language}`)
+    const answer = await app.inject(`/api/shop/ziwi/frame?country=${country}&language=${language}`)
     const { bar, inMainLanguage } = answer.json<{ bar: string | null; inMainLanguage: string[] }>()
     return [bar, inMainLanguage]
   }

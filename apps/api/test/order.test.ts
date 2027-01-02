@@ -84,7 +84,7 @@ describe('an order', { tags: ['database'] }, () => {
 
       const order = await orderOf(opened.key)
       expect(order).toMatchObject({
-        fingerprint: createHash('sha256').update(buyer.cookie.slice('bag='.length)).digest('hex'),
+        fingerprint: createHash('sha256').update(buyer.cookie.slice('bag-ziwi='.length)).digest('hex'),
         number: numberIn(answer),
         country: 'tn',
         language: 'en',
@@ -173,7 +173,7 @@ describe('an order', { tags: ['database'] }, () => {
       const thief = await atCheckout(app, [[medium, 1]])
       const invented = await press(app, buyer, { ...purchaseOf(opened), key: randomUUID() })
       expect(invented.json()).toMatchObject(NO_SUCH_KEY)
-      for (const cookie of [thief.buyer.cookie, `bag=${'n'.repeat(43)}`, '']) {
+      for (const cookie of [thief.buyer.cookie, `bag-ziwi=${'n'.repeat(43)}`, '']) {
         const stolen = await press(app, { cookie }, purchaseOf(opened))
         expect(stolen.body).toBe(invented.body)
         expect(stolen.headers['cache-control']).toBe('no-store')
@@ -324,7 +324,7 @@ describe('an order', { tags: ['database'] }, () => {
       await buyer.add(small, 1, { country: 'fr' })
       // It has no checkout there, so nobody gets a key and a mark. Somebody who has both all the same is refused too.
       expect((await buyer.checkout({ country: 'fr' })).statusCode).toBe(409)
-      const own = [createHash('sha256').update(buyer.cookie.slice('bag='.length)).digest('hex')]
+      const own = [createHash('sha256').update(buyer.cookie.slice('bag-ziwi='.length)).digest('hex')]
       const { rows } = await pool.query<{ id: string }>('SELECT id FROM bag WHERE fingerprint = $1', own)
       const before = await written()
       const sent = purchaseOf({ key: rows[0]!.id, seen: 'f'.repeat(64) })

@@ -58,8 +58,9 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (request: Request) => {
     addresses.push(request.url)
     const { pathname, search: query } = new URL(request.url)
-    if (pathname === '/api/admin/customers/search') return search((await request.json()) as never) ?? answer(listed)
-    if (pathname.startsWith('/api/admin/customers/')) return one(pathname + query) ?? answer(customer)
+    if (pathname === '/api/admin/ziwi/customers/search')
+      return search((await request.json()) as never) ?? answer(listed)
+    if (pathname.startsWith('/api/admin/ziwi/customers/')) return one(pathname + query) ?? answer(customer)
     return answer({ status: 'ok', version: '1.2.3' })
   })
   vi.stubGlobal('scrollTo', vi.fn())

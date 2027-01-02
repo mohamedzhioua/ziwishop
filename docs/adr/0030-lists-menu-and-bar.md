@@ -20,8 +20,8 @@ address a category, a list or its next page has.
   it leads to a product.
 - **A category and a collection have one address in all languages,** made once, as a colour has (0023).
 - **Each next page of a list has an address of its own,** `/categories/women-dresses/2`. Page 1 has only the short one.
-- **The list for search engines asks one question,** `/api/shop/addresses`: every address and nothing else, in one
-  answer. It is the one list that 0024 does not cut into pages: read in pages, it missed or doubled an address.
+- **The list for search engines asks one question,** `/api/shop/addresses` (since 0037 the shop stands in it): every address,
+  and nothing else. It is the one list that 0024 does not cut into pages: then it missed or doubled an address.
 - **A browser may keep a page for the five minutes that Next.js gives it.** The setting that shortens them is
   experimental, and the bag asks the API itself.
 

@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Put } from '@nestjs/common'
+import { Body, Get, Put } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { code, MOST_SIZES, version } from '../../check-values.js'
+import { AdminRoutes } from '../../shops/routes.js'
 import { SizeList } from './answers.js'
 import { CatalogueService } from './catalogue.service.js'
 import { sharedName, sizeTexts } from './size-names.js'
@@ -18,7 +19,7 @@ const size = z
   .refine(({ id, version }) => !id || version, { ...code('missing'), path: ['version'] })
 const sizeList = z.object({ sizes: z.array(size).max(MOST_SIZES, code('too-long')) })
 
-@Controller('admin/sizes')
+@AdminRoutes('sizes')
 export class AdminSizesController {
   constructor(private readonly catalogue: CatalogueService) {}
 

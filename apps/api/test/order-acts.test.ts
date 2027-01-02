@@ -334,7 +334,7 @@ describe('what staff do with an order', { tags: ['database'] }, () => {
     it('they are 1 to 100 real ids', async () => {
       const ids = (number: number) => Array.from({ length: number }, () => randomUUID())
       const wrong = async (body: object) =>
-        (await app.inject({ method: 'POST', url: '/api/admin/orders/cancel', payload: body })).json<{
+        (await app.inject({ method: 'POST', url: '/api/admin/ziwi/orders/cancel', payload: body })).json<{
           fields: object[]
         }>().fields
       const reason = 'other'

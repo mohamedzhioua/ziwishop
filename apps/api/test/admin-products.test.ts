@@ -23,7 +23,7 @@ describe('the products of the admin', { tags: ['database'] }, () => {
   afterAll(() => app.close())
 
   it('come with their texts in all three languages, and an empty place where one is missing', async () => {
-    const answer = await app.inject('/api/admin/products')
+    const answer = await app.inject('/api/admin/ziwi/products')
 
     expect(answer.statusCode).toBe(200)
     expect(answer.json()).toEqual({
@@ -66,7 +66,7 @@ describe('the products of the admin', { tags: ['database'] }, () => {
   })
 
   it('names a wrong page', async () => {
-    const answer = await app.inject('/api/admin/products?page=none')
+    const answer = await app.inject('/api/admin/ziwi/products?page=none')
 
     expect(answer.statusCode).toBe(400)
     expect(answer.json()).toMatchObject({ fields: [{ field: 'page', code: 'not-a-whole-number' }] })

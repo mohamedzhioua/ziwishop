@@ -15,8 +15,8 @@ import { startShop } from './shop.mjs'
 // A kept page outlives a restart of the shop. A new word in each run gives addresses that nobody has asked for.
 const word = randomBytes(4).toString('hex')
 const texts = (language) => JSON.parse(readFileSync(new URL(`../messages/${language}.json`, import.meta.url), 'utf8'))
-const LINES = '**/api/shop/bag/lines?*'
-const LOOKS = '**/api/shop/bag?*'
+const LINES = '**/api/shop/ziwi/bag/lines?*'
+const LOOKS = '**/api/shop/ziwi/bag?*'
 const NAMES = {
   ar: `كنزة ميرينو بياقة مستديرة ${word}`,
   fr: `Pull col rond en mérinos ${word}`,

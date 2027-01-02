@@ -11,6 +11,7 @@ import {
   type ColourPicture,
   type ColourNeed,
 } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
 import { wrongFields } from '../lib/wrongFields'
 import { haveSamePictures } from './pictures'
@@ -63,7 +64,7 @@ export const productQuery = (id: string) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminProductsOne({
         client: api,
-        path: { id },
+        path: { shop, id },
         signal: answerWithin(signal),
         throwOnError: true,
       })
@@ -78,6 +79,7 @@ export const mainLanguageQuery = queryOptions({
   queryFn: async ({ signal }) => {
     const { data } = await adminProductsList({
       client: api,
+      path: { shop },
       query: { size: 1 },
       signal: answerWithin(signal),
       throwOnError: true,
@@ -121,11 +123,11 @@ export const productSave = mutationOptions({
       pictures: pictures?.map(({ id, texts }) => ({ id, texts })),
       model: model && { height: model.height, sizeId: model.sizeId },
     }))
-    const options = { client: api, signal: answerWithin(), throwOnError: true } as const
+    const options = { client: api, path: { shop }, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
       ? await adminProductsSave({
           ...options,
-          path: { id },
+          path: { shop, id },
           body: { version: product.version, texts, colours, categories, collections, facts, sizeGuideId },
         })
       : await adminProductsAdd({ ...options, body: { texts } })
@@ -153,7 +155,7 @@ const withoutTyped = (facts: SentFacts): Facts => {
  */
 export const productShowOrHide = mutationOptions({
   mutationFn: async ({ product: { id, version }, show }: { product: AdminProduct; show: boolean }) => {
-    const options = { client: api, path: { id }, signal: answerWithin(), throwOnError: true } as const
+    const options = { client: api, path: { shop, id }, signal: answerWithin(), throwOnError: true } as const
     const { data } = show
       ? await adminProductsShow({ ...options, body: { version } })
       : await adminProductsHide(options)

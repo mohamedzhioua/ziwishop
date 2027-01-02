@@ -33,18 +33,18 @@ describe('the categories', { tags: ['database'] }, () => {
   const { url, pool } = useDatabase()
   let app: NestFastifyApplication
 
-  const all = () => app.inject('/api/admin/categories')
+  const all = () => app.inject('/api/admin/ziwi/categories')
   const read = async () => (await all()).json<{ categories: Category[] }>().categories
   const add = (name: string, above?: Category) => {
     const payload = { parentId: above?.id ?? null, texts: names({ en: name }) }
-    return app.inject({ method: 'POST', url: '/api/admin/categories', payload })
+    return app.inject({ method: 'POST', url: '/api/admin/ziwi/categories', payload })
   }
   const save = (category: Category, change: object = {}) =>
-    app.inject({ method: 'PUT', url: `/api/admin/categories/${category.id}`, payload: { ...category, ...change } })
+    app.inject({ method: 'PUT', url: `/api/admin/ziwi/categories/${category.id}`, payload: { ...category, ...change } })
   /** To the top, when nothing is given to stand under. */
   const move = (category: Category, above?: Category) => save(category, { parentId: above?.id ?? null })
   const sort = (categories: object[]) =>
-    app.inject({ method: 'PUT', url: '/api/admin/categories', payload: { categories } })
+    app.inject({ method: 'PUT', url: '/api/admin/ziwi/categories', payload: { categories } })
 
   /** The tree as the admin shows it: each category with those above it, such as "Women/Dresses". */
   async function paths() {
@@ -209,7 +209,7 @@ describe('the categories', { tags: ['database'] }, () => {
     const payload = { parentId: null, texts: names({ en: 'Coats' }), ...change }
 
     for (const answer of [
-      await app.inject({ method: 'POST', url: '/api/admin/categories', payload }),
+      await app.inject({ method: 'POST', url: '/api/admin/ziwi/categories', payload }),
       await save(gifts, payload),
     ]) {
       expect(answer.statusCode).toBe(400)
@@ -321,7 +321,7 @@ describe('the categories', { tags: ['database'] }, () => {
     it('are in the way of nobody who reads them, or who saves a product in one', async () => {
       const texts = names({ en: 'Coat' }).map((text) => ({ ...text, description: null }))
       const coat = (
-        await app.inject({ method: 'POST', url: '/api/admin/products', payload: { texts } })
+        await app.inject({ method: 'POST', url: '/api/admin/ziwi/products', payload: { texts } })
       ).json<Product>()
       const other = await pool.connect()
       try {
@@ -329,7 +329,7 @@ describe('the categories', { tags: ['database'] }, () => {
         await other.query(hold)
         expect(await read()).toHaveLength(7)
         const payload = { ...coat, categories: ids(gifts) }
-        const saved = await app.inject({ method: 'PUT', url: `/api/admin/products/${coat.id}`, payload })
+        const saved = await app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${coat.id}`, payload })
         expect(saved.json()).toMatchObject({ categories: ids(gifts) })
       } finally {
         other.release(true)
@@ -340,14 +340,14 @@ describe('the categories', { tags: ['database'] }, () => {
   describe('of a product', () => {
     let coat: Product
 
-    const open = async (id: string) => (await app.inject(`/api/admin/products/${id}`)).json<Product>()
+    const open = async (id: string) => (await app.inject(`/api/admin/ziwi/products/${id}`)).json<Product>()
     const saveProduct = (product: Product, change: object) =>
-      app.inject({ method: 'PUT', url: `/api/admin/products/${product.id}`, payload: { ...product, ...change } })
+      app.inject({ method: 'PUT', url: `/api/admin/ziwi/products/${product.id}`, payload: { ...product, ...change } })
     const named = (name: string) => names({ en: name }).map((text) => ({ ...text, description: null }))
 
     beforeEach(async () => {
       const payload = { texts: named('Coat') }
-      coat = (await app.inject({ method: 'POST', url: '/api/admin/products', payload })).json<Product>()
+      coat = (await app.inject({ method: 'POST', url: '/api/admin/ziwi/products', payload })).json<Product>()
     })
 
     it('are kept by its one save, and it leaves each one that is not named any more', async () => {
@@ -432,7 +432,7 @@ describe('the categories', { tags: ['database'] }, () => {
     /** Null: no category has this address. */
     const listed = async (address: string, page = 1, size = 24) => {
       const asked = `${encodeURIComponent(address)}?country=fr&language=en&page=${page}&size=${size}`
-      const answer = await app.inject(`/api/shop/categories/${asked}`)
+      const answer = await app.inject(`/api/shop/ziwi/categories/${asked}`)
       return answer.statusCode === 404 ? null : answer.json<{ products: object[] }>()
     }
 

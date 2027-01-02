@@ -5,6 +5,7 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminCountriesSave, adminOrdersConfirm, adminProductsList, type Country } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
@@ -40,7 +41,7 @@ describe(
     beforeAll(async () => {
       api.setConfig({ baseUrl: running!.origin })
       await running!.fill('first', 'abc')
-      const { data } = await adminProductsList({ client: api, throwOnError: true })
+      const { data } = await adminProductsList({ client: api, path: { shop }, throwOnError: true })
       const [variant] = data.products[0]!.colours[0]!.variants
       code = variant!.code
       price = variant!.prices.find(({ currency }) => currency === 'TND')!.amount!
@@ -63,7 +64,7 @@ describe(
     const saveRule = async (country: Country, currency: 'TND' | 'EUR' | 'GBP') =>
       adminCountriesSave({
         client: api,
-        path: { country },
+        path: { shop, country },
         body: {
           ...{ version: null, delivery: { amount: 7000, currency }, freeFrom: null, returnDays: 15 },
           returnFee: { amount: 0, currency },
@@ -93,7 +94,7 @@ describe(
       const first = await buy(running!.origin, code, 'Amal Exemple')
       await buy(running!.origin, code, 'Sami Exemple')
       await buy(running!.origin, code, 'Lina Exemple')
-      await adminOrdersConfirm({ client: api, body: { orders: [first.id] }, throwOnError: true })
+      await adminOrdersConfirm({ client: api, path: { shop }, body: { orders: [first.id] }, throwOnError: true })
       await running!.run(
         `UPDATE stock SET low_level = 1000000 WHERE variant_id IN (SELECT id FROM variant ORDER BY id LIMIT 4)`,
       )

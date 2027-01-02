@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { adminOrdersOne } from '@ziwishop/api-client'
+import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
 import { asking } from './productQuery'
 
@@ -10,7 +11,7 @@ export const orderQuery = (id: string) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminOrdersOne({
         client: api,
-        path: { id },
+        path: { shop, id },
         signal: answerWithin(signal),
         throwOnError: true,
       })

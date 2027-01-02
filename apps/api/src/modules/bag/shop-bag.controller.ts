@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Header, HttpCode, Inject, Post, Put, Query, Req, Res } from '@nestjs/common'
+import { Body, Get, Header, HttpCode, Inject, Post, Put, Query, Req, Res } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import { z } from 'zod'
 import { cookieHeader, cookieIn, newCookie } from '../../bag-cookie.js'
 import { country, language, text, wholeNumberFrom } from '../../check-values.js'
 import { CONFIG, type Config } from '../../config.js'
+import { ShopRoutes } from '../../shops/routes.js'
 import { Bag, Checkout } from './answers.js'
 import { BagService, EmptyBag, type Asked } from './bag.service.js'
 
@@ -29,7 +30,7 @@ const KeptByNobody = () => Header('Cache-Control', 'no-store')
  * The bag of whoever asks. Only their cookie says which one that is, and no answer names it. The cookie is not in the
  * contract: a browser sends it by itself, and no page can read it.
  */
-@Controller('shop/bag')
+@ShopRoutes('bag')
 export class ShopBagController {
   constructor(
     private readonly bags: BagService,

@@ -165,9 +165,9 @@ describe('the bag', { skip: api === null && 'no database answers' }, () => {
 
   test('a page that is kept for everybody never holds somebody’s bag, and neither does the page of the bag', async () => {
     const { colour } = await (
-      await fetch(`${api.origin}/api/shop/products/merino-crew-neck-${word}-navy?country=gb&language=en`)
+      await fetch(`${api.origin}/api/shop/ziwi/products/merino-crew-neck-${word}-navy?country=gb&language=en`)
     ).json()
-    const added = await fetch(`${shop.origin}/api/shop/bag/lines?country=gb&language=en`, {
+    const added = await fetch(`${shop.origin}/api/shop/ziwi/bag/lines?country=gb&language=en`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ code: colour.variants[1].code, pieces: 7 }),

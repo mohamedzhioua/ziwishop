@@ -30,14 +30,14 @@ describe(
     let ofWhite
 
     const picturesOf = async (path) => {
-      const answer = await fetch(`${api.origin}/api/shop${encodeURI(path)}?country=gb&language=en`)
+      const answer = await fetch(`${api.origin}/api/shop/ziwi${encodeURI(path)}?country=gb&language=en`)
       const { colour } = await answer.json()
       return colour.pictures.map(({ path, width, height }) => [path.split('/').at(-1), width, height])
     }
     const idOf = async (name, place) => {
-      const { products } = await (await fetch(`${api.origin}/api/admin/products`)).json()
+      const { products } = await (await fetch(`${api.origin}/api/admin/ziwi/products`)).json()
       const { id } = products.find(({ texts }) => texts.some((text) => text.name === name))
-      return (await (await fetch(`${api.origin}/api/admin/products/${id}`)).json()).colours[place].id
+      return (await (await fetch(`${api.origin}/api/admin/ziwi/products/${id}`)).json()).colours[place].id
     }
     /** Each picture of a product on a page of the shop, as the server sends it. */
     const shownAt = async (path) => {
@@ -78,7 +78,7 @@ describe(
         const shown = await shownAt(`${home}${navy}`)
         assert.deepEqual(
           shown.map(({ src, width, height, alt }) => [src, Number(width), Number(height), alt]),
-          ofNavy.map(([id, width, height]) => [`/api/shop/pictures/${id}/1600.webp`, width, height, name]),
+          ofNavy.map(([id, width, height]) => [`/api/shop/ziwi/pictures/${id}/1600.webp`, width, height, name]),
         )
         // The first one is what a buyer waits for. The others come when they are near.
         assert.deepEqual(
@@ -101,7 +101,7 @@ describe(
 
     test('a picture comes from the address of the shop, and a browser may keep it for a year', async () => {
       for (const width of [400, 800, 1200, 1600]) {
-        const file = await fetch(`${shop.origin}/api/shop/pictures/${ofNavy[1][0]}/${width}.webp`)
+        const file = await fetch(`${shop.origin}/api/shop/ziwi/pictures/${ofNavy[1][0]}/${width}.webp`)
         assert.deepEqual([file.status, file.headers.get('content-type')], [200, 'image/webp'])
         assert.match(file.headers.get('cache-control'), /\bpublic\b.*\bmax-age=31536000\b.*\bimmutable\b/)
         assert.equal(file.headers.get('set-cookie'), null)
@@ -122,36 +122,36 @@ describe(
           asked.on('error', reject).end()
         })
 
-      const list = await ask('/api/shop/addresses')
+      const list = await ask('/api/shop/ziwi/addresses')
       assert.deepEqual(
         [list.status, Object.keys(JSON.parse(list.body))],
         [200, ['colours', 'newPages', 'categories', 'collections']],
       )
       // What the API says of a wrong question arrives as it is.
-      const wrong = await ask('/api/shop/products/x?country=de&language=en')
+      const wrong = await ask('/api/shop/ziwi/products/x?country=de&language=en')
       assert.deepEqual([wrong.status, JSON.parse(wrong.body).type], [400, '/problems/wrong-value'])
 
       const [id] = ofNavy[0]
       for (const path of [
-        '/api/admin/products',
-        `/api/admin/pictures/${id}/400.webp`,
+        '/api/admin/ziwi/products',
+        `/api/admin/ziwi/pictures/${id}/400.webp`,
         '/api/health/ready',
         '/api/shop',
         '/api/shopkeeper/products',
-        '/api/shop/../admin/products',
-        '/api/shop/%2e%2e/admin/products',
-        '/api/shop/..%2fadmin/products',
-        '/api/shop/..%5cadmin/products',
-        String.raw`/api/shop/..\admin/products`,
-        '/api/shop//../../admin/products',
-        `/tn/ar/api/shop/pictures/${id}/400.webp`,
+        '/api/shop/../admin/ziwi/products',
+        '/api/shop/%2e%2e/admin/ziwi/products',
+        '/api/shop/..%2fadmin/ziwi/products',
+        '/api/shop/..%5cadmin/ziwi/products',
+        String.raw`/api/shop/..\admin/ziwi/products`,
+        '/api/shop//../../admin/ziwi/products',
+        `/tn/ar/api/shop/ziwi/pictures/${id}/400.webp`,
       ]) {
         const answer = await ask(path)
         assert.ok([307, 308, 400, 404].includes(answer.status), `${path}: ${answer.status}`)
         assert.ok(!answer.body.includes('MERINO-NAVY'), path)
       }
       for (const path of [
-        `/_next/image?url=${encodeURIComponent(`/api/shop/pictures/${id}/1600.webp`)}&w=640&q=75`,
+        `/_next/image?url=${encodeURIComponent(`/api/shop/ziwi/pictures/${id}/1600.webp`)}&w=640&q=75`,
         `/_next/image?url=${encodeURIComponent('/sample/hero.jpg')}&w=640&q=75`,
       ]) {
         assert.equal((await ask(path)).status, 404, path)
@@ -168,7 +168,7 @@ describe(
       }
       const address = encodeURI(white)
       assert.ok((await list()).includes(address))
-      const { status } = await fetch(`${api.origin}/api/admin/pictures/${ofWhite[0][0]}`, { method: 'DELETE' })
+      const { status } = await fetch(`${api.origin}/api/admin/ziwi/pictures/${ofWhite[0][0]}`, { method: 'DELETE' })
       assert.equal(status, 204)
 
       // A page of the French country in English: nobody has opened it before.

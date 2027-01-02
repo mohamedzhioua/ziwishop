@@ -53,7 +53,7 @@ export class ShopModel {
 // ---- The admin: all three languages ----
 
 export class Share {
-  @ApiProperty({ type: String, example: 'wool', description: 'A code from `GET /api/admin/facts`.' })
+  @ApiProperty({ type: String, example: 'wool', description: 'A code from `GET /api/admin/<shop>/facts`.' })
   fibre!: string
 
   @ApiProperty(percent)
@@ -85,7 +85,7 @@ export class AdminFacts {
     type: String,
     nullable: true,
     example: 'PT',
-    description: 'The country where it was made: a code from `GET /api/admin/facts`.',
+    description: 'The country where it was made: a code from `GET /api/admin/<shop>/facts`.',
   })
   origin!: string | null
 }

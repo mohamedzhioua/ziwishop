@@ -58,8 +58,8 @@ beforeEach(() => {
   list.mockImplementation(() => answerList(trousers, knitwear))
   vi.stubGlobal('fetch', async (request: Request) => {
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/admin/sizes') return answer({ sizes: [small, medium, large] } satisfies SizeList)
-    const route = pathname.replace('/api/admin/size-guides', '')
+    if (pathname === '/api/admin/ziwi/sizes') return answer({ sizes: [small, medium, large] } satisfies SizeList)
+    const route = pathname.replace('/api/admin/ziwi/size-guides', '')
     return request.method === 'GET' ? list() : save(`${request.method} ${route}`, await request.json())
   })
   vi.stubGlobal('scrollTo', vi.fn())

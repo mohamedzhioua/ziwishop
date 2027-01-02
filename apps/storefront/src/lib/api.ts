@@ -10,6 +10,7 @@ import {
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
+import { shop } from '@/first-shop'
 import { placeOf, type Locale } from '@/i18n/routing'
 
 import { apiUrl } from './api-url'
@@ -40,7 +41,11 @@ function readable(address: string) {
 // The page and its title both ask. React's `cache` makes one question of it.
 const askProduct = cache(async (address: string, locale: Locale) => {
   const { country, language } = placeOf(locale)
-  const { data, error, response } = await shopProductsOne({ client, path: { address }, query: { country, language } })
+  const { data, error, response } = await shopProductsOne({
+    client,
+    path: { shop, address },
+    query: { country, language },
+  })
   // 414: longer than the address of any product.
   if (response?.status === 404 || response?.status === 414) notFound()
   if (!data) throw new Error('The API gave no product.', { cause: error })
@@ -53,7 +58,7 @@ export const readProduct = (address: string, locale: Locale) => askProduct(reada
 const askCategory = cache(async (address: string, page: number, locale: Locale) => {
   const { country, language } = placeOf(locale)
   const query = { country, language, page }
-  const { data, error, response } = await shopCategoriesOne({ client, path: { address }, query })
+  const { data, error, response } = await shopCategoriesOne({ client, path: { shop, address }, query })
   if (response?.status === 404 || response?.status === 414) notFound()
   if (!data) throw new Error('The API gave no category.', { cause: error })
   if (page > lastPage(data)) notFound()
@@ -67,7 +72,7 @@ export const readCategory = (address: string, page: number, locale: Locale) =>
 const askCollection = cache(async (address: string, page: number, locale: Locale) => {
   const { country, language } = placeOf(locale)
   const query = { country, language, page }
-  const { data, error, response } = await shopCollectionsOne({ client, path: { address }, query })
+  const { data, error, response } = await shopCollectionsOne({ client, path: { shop, address }, query })
   if (response?.status === 404 || response?.status === 414) notFound()
   if (!data) throw new Error('The API gave no collection.', { cause: error })
   if (page > lastPage(data)) notFound()
@@ -81,7 +86,7 @@ export const readCollection = (address: string, page: number, locale: Locale) =>
 /** One page of what is new in this country. "Not found" when there is no such page. */
 export const readNew = cache(async (page: number, locale: Locale) => {
   const { country, language } = placeOf(locale)
-  const { data, error } = await shopNewList({ client, query: { country, language, page } })
+  const { data, error } = await shopNewList({ client, path: { shop }, query: { country, language, page } })
   if (!data) throw new Error('The API gave no list of what is new.', { cause: error })
   if (page > lastPage(data)) notFound()
   return data
@@ -94,7 +99,7 @@ export const readNew = cache(async (page: number, locale: Locale) => {
 export const readFrame = cache(async (locale: Locale) => {
   if (process.env.NEXT_PHASE === 'phase-production-build') return null
   const { country, language } = placeOf(locale)
-  const { data, error } = await shopFrameOne({ client, query: { country, language } })
+  const { data, error } = await shopFrameOne({ client, path: { shop }, query: { country, language } })
   // An answer without a body comes as `{}`.
   if (!data?.menu) throw new Error('The API gave no frame.', { cause: error })
   return data
@@ -105,7 +110,7 @@ export const readFrame = cache(async (locale: Locale) => {
  * languages have the same.
  */
 export async function readAddresses() {
-  const { data, error } = await shopAddressesList({ client })
+  const { data, error } = await shopAddressesList({ client, path: { shop } })
   if (!data) throw new Error('The API gave no list of addresses.', { cause: error })
   return data
 }

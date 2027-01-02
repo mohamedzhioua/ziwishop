@@ -1,11 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger'
+import { shopHere } from '../../database/shop-pool.js'
 import type { Language } from '../../languages.js'
 
 /** A picture of the colour that a buyer looks at. */
 export class ShopPicture {
   @ApiProperty({
     type: String,
-    example: '/api/shop/pictures/019b5f0c-7d3e-7c11-9a55-2f6d1b0c8e42',
+    example: '/api/shop/my-shop/pictures/019b5f0c-7d3e-7c11-9a55-2f6d1b0c8e42',
     description:
       'Where its four files begin. Behind it comes the width: `/400.webp`, `/800.webp`, `/1200.webp`, `/1600.webp`.',
   })
@@ -36,7 +37,7 @@ export interface StoredPicture {
 /** The pictures of a colour in one language. `names` stands in for a text that is missing there. */
 export const picturesIn = (language: Language, pictures: StoredPicture[], names: string): ShopPicture[] =>
   pictures.map(({ id, width, height, texts }) => ({
-    path: `/api/shop/pictures/${id}`,
+    path: `/api/shop/${shopHere().address}/pictures/${id}`,
     width,
     height,
     text: texts.find((row) => row.language === language)?.text || names,

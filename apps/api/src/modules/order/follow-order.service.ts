@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { Injectable } from '@nestjs/common'
 import { fingerprintOf } from '../../bag-cookie.js'
 import type { Country } from '../../countries.js'
+import { idHere } from '../../database/shop-pool.js'
 import type { Language } from '../../languages.js'
 import { TooManyTries } from '../../problem-details.js'
 import { costsOf, returnRuleOf } from './costs.js'
@@ -37,6 +38,8 @@ export class FollowOrderService {
     moment: Date,
   ): Promise<FollowedOrder | null> {
     const from = performance.now()
+    // While the database is away nobody knows whether this shop is there, and nothing is counted for one that is not.
+    await idHere()
     const number = cleanNumber(typed.number)
     const waitsUntil = this.tries.count(number, moment)
     let isWrong = false

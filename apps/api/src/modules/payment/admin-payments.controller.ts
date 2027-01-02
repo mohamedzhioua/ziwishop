@@ -1,12 +1,13 @@
-import { Body, Controller, Header, HttpCode, Post } from '@nestjs/common'
+import { Body, Header, HttpCode, Post } from '@nestjs/common'
 import { ApiOkResponse } from '@nestjs/swagger'
 import type { z } from 'zod'
+import { AdminRoutes } from '../../shops/routes.js'
 import { ordersToActOn } from '../order/orders-to-act-on.js'
 import { OrdersActedOn } from '../order/staff-answers.js'
 import { PaymentService } from './payment.service.js'
 
 /** The two acts on an order that are about its money. They stand beside those of the module `order`. */
-@Controller('admin/orders')
+@AdminRoutes('orders')
 export class AdminPaymentsController {
   constructor(private readonly payments: PaymentService) {}
 

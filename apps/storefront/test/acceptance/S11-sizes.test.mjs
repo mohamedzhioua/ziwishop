@@ -65,7 +65,7 @@ describe('the sizes of a product', { skip: api === null && 'no database answers'
   })
 
   async function ask(method, path, sent) {
-    const response = await fetch(`${api.origin}/api/admin${path}`, {
+    const response = await fetch(`${api.origin}/api/admin/ziwi${path}`, {
       method,
       headers: sent && { 'content-type': 'application/json' },
       body: sent && JSON.stringify(sent),

@@ -1,6 +1,7 @@
 import { createClient, shopBagAdd, shopBagOne, shopBagSet, type Bag, type ProblemDetails } from '@ziwishop/api-client'
 import { useSyncExternalStore } from 'react'
 
+import { shop } from '@/first-shop'
 import { placeOf, type Locale } from '@/i18n/routing'
 
 /**
@@ -101,7 +102,8 @@ export const queryOf = (locale: Locale) => {
 }
 
 /** The bag of now. Null: no answer. */
-const ask = async (locale: Locale) => (await shopBagOne({ client, query: queryOf(locale) })).data ?? null
+const ask = async (locale: Locale) =>
+  (await shopBagOne({ client, path: { shop }, query: queryOf(locale) })).data ?? null
 
 /** For whoever has the turn already: any other one asks with `lookAtBag`. */
 export async function look(locale: Locale) {
@@ -143,7 +145,13 @@ async function add(locale: Locale, code: string, isAgain: boolean): Promise<Reas
   if (isAgain && doubt && piecesOf(code) > doubt.pieces) return null
 
   const before = piecesOf(code)
-  const { data, error } = await shopBagAdd({ client, keepalive, query: queryOf(locale), body: { code, pieces: 1 } })
+  const { data, error } = await shopBagAdd({
+    client,
+    path: { shop },
+    keepalive,
+    query: queryOf(locale),
+    body: { code, pieces: 1 },
+  })
   if (data) {
     learn(data)
     return null
@@ -184,7 +192,13 @@ async function set(
   const pieces = to(before)
   // A press before this one took it out, or there is nothing to change.
   if (before === 0 || pieces === before) return null
-  const { data, error } = await shopBagSet({ client, keepalive, query: queryOf(locale), body: { code, pieces } })
+  const { data, error } = await shopBagSet({
+    client,
+    path: { shop },
+    keepalive,
+    query: queryOf(locale),
+    body: { code, pieces },
+  })
   if (data) {
     learn(data)
     // The buyer has said how many it shall be.

@@ -21,7 +21,7 @@ critical holes in autumn 2026, both repaired.
   cannot read is refused.
 - **A browser gets it at the shop's own address,** `/api/shop/pictures/<id>/<width>.webp`, and staff under
   `/api/admin/pictures/`. Where no nginx stands in front, `src/proxy.ts` of the shop front passes `/api/shop/` on. Next.js
-  makes no sizes.
+  makes no sizes. Since [0037](0037-many-shops-in-one-database.md) the shop stands in both: `/api/shop/<shop>/pictures/`.
 
 ## Other options, and why not
 
