@@ -2,6 +2,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { Inject, Injectable } from '@nestjs/common'
 import { CONFIG, type Config } from '../../config.js'
 import type { Country, WayToPay } from '../../countries.js'
+import { shopHere } from '../../database/shop-pool.js'
 import type { Language } from '../../languages.js'
 import { Mailer, NotSent, type Email } from '../../mail/mailer.js'
 import { orderEmail } from '../../mail/order-email.js'
@@ -95,11 +96,11 @@ const inEmail = (
   order: OrderForEmail,
   address: Omit<NonNullable<OrderForEmail['address']>, 'email'>,
   way: WayToPay,
-  shop: string,
+  shopUrl: string,
 ) => ({
   ...order,
-  // As the shop front names it (`src/i18n/routing.ts` there), in the country and the language of the purchase.
-  page: `${shop}/${order.country}/${order.language}/order`,
+  // As the shop front names it (`src/i18n/` there): in the shop of this job, in the country and the language of the purchase.
+  page: `${shopUrl}/${shopHere().address}/${order.country}/${order.language}/order`,
   // Only a purchase writes these two, and it checks them.
   country: order.country as Country,
   language: order.language as Language,

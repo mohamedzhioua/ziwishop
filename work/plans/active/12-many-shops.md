@@ -47,9 +47,9 @@ prices, countries, name, logo, colours and texts, and no shop ever sees anything
 - [x] One test goes through every table: it carries a shop, the rule of the database is on, also for the owner of the table, and
       each link between two tables stays inside one shop. A new table without them turns it red. (R9)
 - [x] The API does not start with a user of the database that may pass over the rule, and says so in one sentence. (R9)
-- [ ] The bag of one shop is not seen in another, in the same browser. Nor are the chosen country, a purchase in doubt and
+- [x] The bag of one shop is not seen in another, in the same browser. Nor are the chosen country, a purchase in doubt and
       what somebody typed at the checkout. (S24, R9)
-- [ ] An address without a shop, or with one that is not there, shows "not found" with no shop's name on it, in three languages.
+- [x] An address without a shop, or with one that is not there, shows "not found" with no shop's name on it, in three languages.
       It never shows the first shop instead. "/" leads as point 1 under "Open points" says. (S24)
 - [ ] Staff set name, logo, icon, colours and the short text about the shop, in each language, and which countries it sells in.
       They see it before they save. Colours that cannot be read on each other are refused, with the reason. (D24, R8)
@@ -162,6 +162,14 @@ None is open any more: on 2026-12-31 the owner took what is suggested in all fou
 - Changed: `apps/storefront/test/acceptance/S22-product-facts.test.mjs`
 - Changed: `apps/storefront/test/acceptance/S3-bar-on-top.test.mjs`
 - Changed: `apps/storefront/test/acceptance/S9-size-on-card.test.mjs`
+- And these in slice 4. In `S23` the path of the cookie is the shop's too.
+- Changed: `apps/storefront/test/acceptance/B2-B4-buy-without-account.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S16-delivery-and-return-rule.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S21-three-languages.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S22-list-of-pages.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S22-price-and-stock.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S23-country-first.test.mjs`
+- Changed: `apps/storefront/test/acceptance/S8-product-card.test.mjs`
 - Changed: `D22-three-languages`: the title of the admin names the shop that is open.
 - Settings of the API: `DATABASE_URL` names the user without rights over the tables, and `MIGRATE_DATABASE_URL` the owner of
   them. `compose.yaml` stays as it is. `apps/api/package.json`: the scripts `shop:open` and `database:migrate`.
@@ -169,6 +177,12 @@ None is open any more: on 2026-12-31 the owner took what is suggested in all fou
 
 ## Log
 
+- 2027-01-02, slice 4: every page, link, cookie and memory of the shop front belongs to the shop in its address, and `/` leads to
+  the one that `FIRST_SHOP` names. No shop: a bare 404 in three languages. In a real browser two shops sell at the same product
+  address, in all countries and languages, in turn and at once, and no page, bag, order or typed word of one shows in the other. The
+  only new question to the API is "is this shop there", at most once a minute for each shop. The build knows no shop, so a
+  home page opens without the API only after its first visit: whoever releases opens the nine of each shop once, as before. A fresh
+  reader said yes. Four small things that they found go into slices 6 and 7.
 - 2027-01-01, slice 3: each address, job, picture and cookie of the API names its shop, and a shop that is not there is 404. One test
   goes through all 64 routes with two full shops: no answer, row or wait of one in the other. With the rule of PostgreSQL switched
   off, 25 of the 30 that only read tell of the other shop, so the test does look. A product, the list of orders and "order and pay"

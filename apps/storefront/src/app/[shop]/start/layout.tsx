@@ -9,6 +9,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: 'ZIWI', authors: author, description: descriptions.map(({ text }) => text).join(' ') }
 }
 
-export default function StartLayout({ children }: LayoutProps<'/'>) {
+export default function StartLayout({ children }: LayoutProps<'/[shop]/start'>) {
   return <StartFrame>{children}</StartFrame>
 }

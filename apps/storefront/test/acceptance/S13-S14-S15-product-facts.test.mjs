@@ -36,7 +36,7 @@ describe(
     }
     /** The lines of facts on a page, each with its title: what a reader sees, with one kind of space. */
     async function factsOn(address) {
-      const response = await fetch(`${shop.origin}/${address}`)
+      const response = await fetch(`${shop.origin}/ziwi/${address}`)
       assert.equal(response.status, 200)
       const html = (await response.text()).replaceAll(/<script[\s\S]*?<\/script>/g, '')
       const plain = (part) =>

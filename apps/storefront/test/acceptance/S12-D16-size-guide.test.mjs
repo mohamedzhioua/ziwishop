@@ -84,19 +84,19 @@ describe(
     test('as a table in centimetres, in each language, for the sizes that the product has', async () => {
       for (const { place, name, columns, rows } of [
         {
-          place: '/gb/en',
+          place: '/ziwi/gb/en',
           name: 'Knitwear',
           columns: ['Chest width', 'Length'],
           rows: ['S 52 cm 68 cm', 'M 54.5 cm 70 cm'],
         },
         {
-          place: '/fr/fr',
+          place: '/ziwi/fr/fr',
           name: 'Pulls',
           columns: ['Largeur de poitrine', 'Length'],
           rows: ['S 52 cm 68 cm', 'M 54,5 cm 70 cm'],
         },
         {
-          place: '/tn/ar',
+          place: '/ziwi/tn/ar',
           name: 'كنزات',
           columns: ['عرض الصدر', 'الطول'],
           rows: ['S 52 سم 68 سم', 'M 54,5 سم 70 سم'],
@@ -118,16 +118,19 @@ describe(
         assert.deepEqual(headsOf('row'), ['S', 'M', 'L'])
         const [, ...lines] = [...html.matchAll(/<tr[\s\S]*?<\/tr>/g)].map(([row]) => wordsOf(row))
         // The dash is for the eye. A screen reader reads the words.
-        const unit = place === '/tn/ar' ? 'سم' : 'cm'
+        const unit = place === '/ziwi/tn/ar' ? 'سم' : 'cm'
         assert.deepEqual(lines, [...rows, `L 104 ${unit} – ${Product.notMeasured}`])
       }
       // The name that is there in English only says so.
-      assert.match(await guideAt('/fr/fr', `merino-crew-neck-${word}-navy`), /<span lang="en" dir="ltr">Length<\/span>/)
+      assert.match(
+        await guideAt('/ziwi/fr/fr', `merino-crew-neck-${word}-navy`),
+        /<span lang="en" dir="ltr">Length<\/span>/,
+      )
     })
 
     test('on the page of each of its colours, and on no page of a product that names none', async () => {
-      assert.ok(await guideAt('/gb/en', `merino-crew-neck-${word}-sand`))
-      assert.equal(await guideAt('/gb/en', encodeURIComponent(`kaftan-قفطان-${word}-white`)), undefined)
+      assert.ok(await guideAt('/ziwi/gb/en', `merino-crew-neck-${word}-sand`))
+      assert.equal(await guideAt('/ziwi/gb/en', encodeURIComponent(`kaftan-قفطان-${word}-white`)), undefined)
     })
   },
 )

@@ -6,7 +6,7 @@ import { nameOf, places, type Locale } from '@/i18n/routing'
 
 import { CountrySwitch } from './country-switch'
 
-export function SiteFooter() {
+export function SiteFooter({ shop }: { shop: string }) {
   const t = useTranslations('Footer')
   const locale = useLocale()
   const names = Object.fromEntries(places.map((place) => [place.locale, nameOf(place)])) as Record<Locale, string>
@@ -16,7 +16,7 @@ export function SiteFooter() {
       <p>
         {/* No `Link`: that one does nothing on the page itself, and this one empties it for the next order. */}
         <a
-          href={getPathname({ href: '/order', locale })}
+          href={getPathname({ shop, locale, href: '/order' })}
           className="inline-flex min-h-11 items-center underline underline-offset-4"
         >
           {t('followOrder')}

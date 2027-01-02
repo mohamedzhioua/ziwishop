@@ -86,7 +86,7 @@ describe('the menu', { skip: api === null && 'no database answers' }, () => {
   test('the menu shows person, then type, and New; a list page links to its smaller groups', async () => {
     for (const { home, name, entries, groups } of [
       {
-        home: '/fr/fr',
+        home: '/ziwi/fr/fr',
         name: 'Menu principal',
         entries: [
           ['Nouveautés', '/new'],
@@ -103,7 +103,7 @@ describe('the menu', { skip: api === null && 'no database answers' }, () => {
       },
       {
         // Nothing here is new, and nobody sells the shirt.
-        home: '/tn/ar',
+        home: '/ziwi/tn/ar',
         name: 'القائمة الرئيسية',
         entries: [
           [`نساء ${word}`],
@@ -114,7 +114,7 @@ describe('the menu', { skip: api === null && 'no database answers' }, () => {
         groups: [['فساتين', `${women}-dresses`]],
       },
       {
-        home: '/gb/en',
+        home: '/ziwi/gb/en',
         name: 'Main menu',
         entries: [
           [`Women ${word}`],
@@ -140,70 +140,71 @@ describe('the menu', { skip: api === null && 'no database answers' }, () => {
       assert.ok(smaller.main.includes(` href="${home}${women}-dresses-summer"`), home)
     }
     // A name that came in the main language says so.
-    assert.match((await openNew('/fr/ar')).menu, /<span lang="en" dir="ltr">Shirts<\/span>/)
+    assert.match((await openNew('/ziwi/fr/ar')).menu, /<span lang="en" dir="ltr">Shirts<\/span>/)
   })
 
   test('it stands on every page of a country and marks the one that is open, and "/" has none', async () => {
     const marked = ({ menu }) => (menu.match(/<a\b[^>]*>/g) ?? []).filter((tag) => tag.includes(' aria-current="page"'))
     for (const path of [`${women}-dresses`, men, `${women}-shirts`]) {
-      const tags = marked(await open(`/fr/en${path}`))
+      const tags = marked(await open(`/ziwi/fr/en${path}`))
       assert.equal(tags.length, 1, path)
-      assert.ok(tags[0].includes(` href="/fr/en${path}"`), path)
+      assert.ok(tags[0].includes(` href="/ziwi/fr/en${path}"`), path)
     }
-    const [toNew, ...others] = marked(await openNew('/fr/en/new'))
-    assert.ok(toNew.includes(' href="/fr/en/new"'))
+    const [toNew, ...others] = marked(await openNew('/ziwi/fr/en/new'))
+    assert.ok(toNew.includes(' href="/ziwi/fr/en/new"'))
     assert.deepEqual(others, [])
 
     for (const path of [`/products/dress-${word}-1`, `${women}-dresses-summer`, '/none']) {
-      const page = await open(`/fr/en${path}`)
+      const page = await open(`/ziwi/fr/en${path}`)
       assert.ok(page.menu, path)
       assert.deepEqual(marked(page), [], path)
     }
-    for (const path of ['/', '/none']) assert.doesNotMatch((await open(path)).html, /<details|\/categories\//, path)
+    for (const path of ['/ziwi', '/ziwi/none'])
+      assert.doesNotMatch((await open(path)).html, /<details|\/categories\//, path)
   })
 
   test('the frame and the page ask the API one question each, and no question twice', async () => {
-    await shop.renew('/fr/en')
+    await shop.renew('/ziwi/fr/en')
     assert.deepEqual(asked, ['/api/shop/ziwi/frame'])
 
     asked = []
-    await open(`/tn/fr${women}`)
+    await open(`/ziwi/tn/fr${women}`)
     assert.deepEqual(asked.toSorted(), [`/api/shop/ziwi${women}`, '/api/shop/ziwi/frame'])
     // Kept: the next visitor asks nothing.
     asked = []
-    await open(`/tn/fr${women}`)
+    await open(`/ziwi/tn/fr${women}`)
     assert.deepEqual(asked, [])
   })
 
   test('without the API the home page and "not found" open; a home page that has its menu keeps it', async () => {
     saysNothing = true
-    const nothing = await open('/gb/fr/none')
+    const nothing = await open('/ziwi/gb/fr/none')
     saysNothing = false
     assert.deepEqual([nothing.status, nothing.menu], [404, undefined])
     // The log says why.
     assert.match(shop.log(), /made without its menu and its bar.*The API gave no frame\./s)
 
     await api.stop()
-    const missing = await open('/gb/fr/none')
+    const missing = await open('/ziwi/gb/fr/none')
     assert.deepEqual([missing.status, missing.menu], [404, undefined])
-    assert.equal((await open('/gb/fr')).status, 200)
-    assert.equal((await open('/')).status, 200)
+    assert.equal((await open('/ziwi/gb/fr')).status, 200)
+    assert.equal((await open('/ziwi')).status, 200)
 
     await api.start()
-    assert.ok((await openNew('/gb/fr')).menu.includes(`Femme ${word}`))
+    assert.ok((await openNew('/ziwi/gb/fr')).menu.includes(`Femme ${word}`))
 
     await api.stop()
     // The minute of the home page is over. It cannot be made anew, so the one with its menu stays.
-    await assert.rejects(shop.renew('/gb/fr'))
-    const kept = await open('/gb/fr')
+    await assert.rejects(shop.renew('/ziwi/gb/fr'))
+    const kept = await open('/ziwi/gb/fr')
     assert.equal(kept.status, 200)
     assert.ok(kept.menu?.includes(`Femme ${word}`), 'the home page has lost its menu')
     // A page that was never made says that it does not open now.
-    assert.equal((await open(`/gb/fr${men}`)).status, 500)
+    assert.equal((await open(`/ziwi/gb/fr${men}`)).status, 500)
 
     await api.start()
     await api.run(`UPDATE category_text SET name = 'Dames ${word}' WHERE name = 'Femme ${word}'`)
-    assert.ok((await openNew('/gb/fr')).menu.includes(`Dames ${word}`))
+    assert.ok((await openNew('/ziwi/gb/fr')).menu.includes(`Dames ${word}`))
   })
 })
 

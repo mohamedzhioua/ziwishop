@@ -15,7 +15,7 @@ export function generateStaticParams() {
   return []
 }
 
-type Props = PageProps<'/[locale]/categories/[address]/[[...page]]'>
+type Props = PageProps<'/[shop]/[locale]/categories/[address]/[[...page]]'>
 
 async function read(params: Props['params']) {
   const { address, page } = await params

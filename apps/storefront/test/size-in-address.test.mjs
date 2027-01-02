@@ -12,10 +12,12 @@ import { startShop } from './shop.mjs'
 // A kept page outlives a restart of the shop. A new word in each run gives addresses that nobody has asked for.
 const word = randomBytes(4).toString('hex')
 const sweater = `/products/merino-crew-neck-${word}-navy`
-const navy = `/gb/en${sweater}`
+const navy = `/ziwi/gb/en${sweater}`
 // Its name is written in two scripts, and it is not sold in every country.
-const kaftan = `/fr/ar/products/${encodeURIComponent(`kaftan-قفطان-${word}-white`)}`
-const homes = ['tn', 'fr', 'gb'].flatMap((country) => ['ar', 'fr', 'en'].map((language) => `/${country}/${language}`))
+const kaftan = `/ziwi/fr/ar/products/${encodeURIComponent(`kaftan-قفطان-${word}-white`)}`
+const homes = ['tn', 'fr', 'gb'].flatMap((country) =>
+  ['ar', 'fr', 'en'].map((language) => `/ziwi/${country}/${language}`),
+)
 const codeOf = (size) => `MERINO-NAVY-${size}-${word}`.toUpperCase()
 
 const api = await startApi()
@@ -123,11 +125,11 @@ describe('a size in the address', { skip: api === null && 'no database answers' 
       assert.deepEqual(await chosen(page), [codeOf('L')], when)
 
       await page.getByRole('link', { name: /^Bag/ }).click()
-      await page.waitForURL('**/gb/en/bag')
+      await page.waitForURL('**/ziwi/gb/en/bag')
       await page.goBack()
       await nothingIsChosen(`${when}, back`)
       await page.goForward()
-      await page.waitForURL('**/gb/en/bag')
+      await page.waitForURL('**/ziwi/gb/en/bag')
       await page.getByRole('heading', { level: 1, name: 'Your bag' }).waitFor()
       await page.goBack()
       await nothingIsChosen(`${when}, back again`)

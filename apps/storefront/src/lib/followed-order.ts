@@ -1,6 +1,7 @@
 import { shopFollowedOrderOne, type FollowedOrder, type ProblemDetails } from '@ziwishop/api-client'
 
-import { shop } from '@/first-shop'
+import type { Here } from '@/i18n/here'
+
 import { connection, inTurn } from './bag'
 import { MOST, wrongIn, type Wrong } from './checkout'
 
@@ -31,7 +32,7 @@ const MINUTE = 60_000
  * Asks for one order, from the browser: its cookie is what lets the one that bought it in, also while a number has to wait. Both
  * values go in the body, and nothing keeps them or the answer.
  */
-export const followOrder = (typed: Record<FollowField, string>): Promise<Followed> =>
+export const followOrder = ({ shop }: Here, typed: Record<FollowField, string>): Promise<Followed> =>
   inTurn(async () => {
     const { data, error, response } = await shopFollowedOrderOne({ client, path: { shop }, body: typed })
     if (data) return { is: 'order', order: data }

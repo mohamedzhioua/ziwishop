@@ -49,7 +49,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
   const buy = (more) => buyWithoutPage(browser, shop, { word, pieces: { M: 1 }, ...more })
   const open = async (place = 'tn/en', context = somebody) => {
     const page = await context.newPage()
-    await page.goto(`${shop.origin}/${place}/order`)
+    await page.goto(`${shop.origin}/ziwi/${place}/order`)
     return page
   }
   const button = (page, words = FollowOrder) => page.getByRole('main').getByRole('button', { name: words.show })
@@ -298,7 +298,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
       order.push('follow')
       await route.continue()
     })
-    await page.goto(`${shop.origin}/tn/en/order`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/order`)
     await type(page, number)
     await button(page).evaluate((button) => [1, 2].forEach(() => button.click()))
     await says(page, FollowOrder.asking)
@@ -372,7 +372,7 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
     const { number } = await buy()
     const page = await somebody.newPage()
     await page.clock.install()
-    await page.goto(`${shop.origin}/tn/en/order`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/order`)
     await type(page, number, 'nobody')
     await page.clock.runFor('20:00')
     await fieldOf(page, Checkout, 'email').fill(BUYER.email)
@@ -407,16 +407,16 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
       data: { code: variants.find(({ size }) => size === 'M').code, pieces: 1 },
     })
     const page = await somebody.newPage()
-    await page.goto(`${shop.origin}/tn/en/checkout`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/checkout`)
     await typeIn(page, Checkout)
     await page.getByRole('main').getByRole('button', { name: Checkout.order }).click()
     const number = await numberOn(page, Ordered)
     const [name] = /(?<=<link>).*(?=<\/link>)/.exec(Ordered.follow)
     const link = page.getByRole('main').getByRole('link', { name, exact: true })
-    assert.equal(await link.getAttribute('href'), '/tn/en/order')
+    assert.equal(await link.getAttribute('href'), '/ziwi/tn/en/order')
     await link.click()
     await button(page).waitFor()
-    assert.equal(page.url(), `${shop.origin}/tn/en/order`)
+    assert.equal(page.url(), `${shop.origin}/ziwi/tn/en/order`)
     await type(page, number)
     await button(page).click()
     await isShown(page, number)
@@ -440,16 +440,16 @@ describe('the page where a buyer follows an order', { skip: api === null && 'no 
   })
 
   test('nobody keeps the page, no search engine lists it, and without a script it says what does not work', async () => {
-    const response = await fetch(`${shop.origin}/tn/en/order`)
+    const response = await fetch(`${shop.origin}/ziwi/tn/en/order`)
     assert.match(response.headers.get('cache-control'), /\bno-store\b/)
     assert.match(await response.text(), /<meta name="robots" content="noindex"\/>/)
-    assert.ok(!(await (await fetch(`${shop.origin}/tn/en/sitemap.xml`)).text()).includes('/order'))
+    assert.ok(!(await (await fetch(`${shop.origin}/ziwi/tn/en/sitemap.xml`)).text()).includes('/order'))
 
     const plain = await browser.newContext({ javaScriptEnabled: false })
     const page = await plain.newPage()
     for (const language of ['ar', 'fr', 'en']) {
       const { FollowOrder } = texts(language)
-      await page.goto(`${shop.origin}/tn/${language}/order`)
+      await page.goto(`${shop.origin}/ziwi/tn/${language}/order`)
       assert.equal(await page.locator('main noscript p').innerText(), FollowOrder.noScript)
       assert.equal(await page.getByText(FollowOrder.loading).isVisible(), false)
       assert.equal(await page.getByRole('main').locator('input, button').count(), 0)

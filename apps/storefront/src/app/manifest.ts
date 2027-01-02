@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   const sizes = [192, 512]
   const icon = (name: string, purpose: 'any' | 'maskable') =>
     sizes.map((size) => ({
-      src: `/icons/${name}-${size}.png`,
+      src: `/icons/phone/${name}-${size}.png`,
       sizes: `${size}x${size}`,
       type: 'image/png',
       purpose,

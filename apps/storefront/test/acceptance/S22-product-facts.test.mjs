@@ -83,7 +83,7 @@ describe(
     test('in the language of the page, with the sizes that its country sells, all pictures of its colour, and the other colours by their address', async () => {
       for (const { home, name, text, material, colour, sizes } of [
         {
-          home: '/tn/ar',
+          home: '/ziwi/tn/ar',
           name: 'كنزة ميرينو بياقة مستديرة',
           text: 'حياكة ناعمة',
           material: 'صوف/بولياميد',
@@ -91,7 +91,7 @@ describe(
           sizes: ['S', 'M'],
         },
         {
-          home: '/fr/fr',
+          home: '/ziwi/fr/fr',
           name: 'Pull col rond en mérinos',
           text: 'Une maille fine',
           material: 'laine/polyamide',
@@ -99,7 +99,7 @@ describe(
           sizes: ['S', 'M', 'L'],
         },
         {
-          home: '/gb/en',
+          home: '/ziwi/gb/en',
           name: 'Merino crew-neck',
           text: 'A fine knit',
           material: 'wool/polyamide',
@@ -145,17 +145,17 @@ describe(
 
     test('the pages of all colours, countries and languages name one product', async () => {
       const ids = []
-      for (const path of [`/tn/ar${navy}`, `/gb/en${navy}`, `/gb/en${sand}`]) {
+      for (const path of [`/ziwi/tn/ar${navy}`, `/ziwi/gb/en${navy}`, `/ziwi/gb/en${sand}`]) {
         ids.push((await factsAt(path)).group.productGroupID)
       }
       assert.ok(ids[0])
       assert.equal(new Set(ids).size, 1)
-      assert.notEqual((await factsAt(`/gb/en${white}`)).group.productGroupID, ids[0])
+      assert.notEqual((await factsAt(`/ziwi/gb/en${white}`)).group.productGroupID, ids[0])
     })
 
     test('every address in them opens and begins with the address of the shop, not with the one that the first visitor asked for', async () => {
       // Nobody has opened this page before, so it is made and kept for this visitor.
-      const { group } = await factsAt(`/gb/fr${navy}`, { 'x-forwarded-host': 'elsewhere.example' })
+      const { group } = await factsAt(`/ziwi/gb/fr${navy}`, { 'x-forwarded-host': 'elsewhere.example' })
       const addresses = [...new Set(addressesIn(group))]
 
       assert.equal(addresses.length, 3, 'two pictures and the other colour')
@@ -174,7 +174,7 @@ describe(
       const texts = kaftan.texts.map((text) => (text.language === 'en' ? { ...text, name } : text))
       await ask(`products/${kaftan.id}`, 'PUT', { ...kaftan, texts })
 
-      const { html, group, inFull } = await factsAt(`/tn/en${white}`)
+      const { html, group, inFull } = await factsAt(`/ziwi/tn/en${white}`)
       assert.equal(group.name, name)
       assert.ok(inFull[0].name.startsWith(name))
       assert.ok(!html.includes('<script>alert('))
@@ -184,7 +184,7 @@ describe(
       /** The list of pages, with each further list that it names. */
       const list = async () => {
         const read = async (address) => await (await fetch(address)).text()
-        const first = await read(`${shop.origin}/sitemap.xml`)
+        const first = await read(`${shop.origin}/ziwi/sitemap.xml`)
         const more = [...first.matchAll(/<loc>([^<]*\.xml)<\/loc>/g)].map(([, address]) => read(address))
         return [first, ...(await Promise.all(more))].join('')
       }
@@ -192,7 +192,7 @@ describe(
       await ask(`products/${kaftan.id}/hide`, 'PUT')
 
       // Nobody has opened this page before. One that is kept shows the product for a minute more (docs/adr/0027).
-      assert.equal((await fetch(`${shop.origin}/fr/en${white}`)).status, 404)
+      assert.equal((await fetch(`${shop.origin}/ziwi/fr/en${white}`)).status, 404)
       const after = await list()
       assert.ok(!after.includes(white))
       assert.ok(after.includes(navy))

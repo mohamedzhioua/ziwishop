@@ -72,7 +72,7 @@ describe('the bag', { skip: api === null && 'no database answers' }, () => {
       },
     ]) {
       const { AddToBag, Bag, Header, List } = texts(language)
-      const home = `/tn/${language}`
+      const home = `/ziwi/tn/${language}`
       const buyer = await newBuyer()
       const page = await buyer.newPage()
       const main = page.getByRole('main')
@@ -132,19 +132,19 @@ describe('the bag', { skip: api === null && 'no database answers' }, () => {
     const main = page.getByRole('main')
     const footer = page.getByRole('contentinfo')
     const pieces = (count) => bagLink(page, Header.bag, count)
-    await page.goto(`${shop.origin}/tn/fr${product}`)
+    await page.goto(`${shop.origin}/ziwi/tn/fr${product}`)
     await addToBag(page, 'M', AddToBag)
     await pieces(1).click()
     await main.getByRole('link', { name: Bag.toCheckout }).waitFor()
     assert.equal(await main.getByText(Bag.otherBags).count(), 0)
 
     await footer.getByRole('link', { name: 'France · Français' }).click()
-    await page.waitForURL(/\/fr\/fr\/bag$/)
+    await page.waitForURL(/\/ziwi\/fr\/fr\/bag$/)
     await main.getByText(Bag.empty).waitFor()
     await main.getByText(Bag.otherBags).waitFor()
     await pieces(0).waitFor()
 
-    await page.goto(`${shop.origin}/fr/fr${product}`)
+    await page.goto(`${shop.origin}/ziwi/fr/fr${product}`)
     await addToBag(page, 'L', AddToBag)
     await pieces(1).click()
     const [line, ...others] = await linesOf(page)
@@ -157,7 +157,7 @@ describe('the bag', { skip: api === null && 'no database answers' }, () => {
 
     // The way back leads to the bag that was left, and nothing of it is lost.
     await main.getByRole('link', { name: 'Tunisie · Français' }).click()
-    await page.waitForURL(/\/tn\/fr\/bag$/)
+    await page.waitForURL(/\/ziwi\/tn\/fr\/bag$/)
     await pieces(1).waitFor()
     assert.ok((await linesOf(page))[0].includes('177,000 DT'))
     await buyer.close()
@@ -176,7 +176,7 @@ describe('the bag', { skip: api === null && 'no database answers' }, () => {
     const cookie = added.headers.get('set-cookie').split(';')[0]
 
     const open = async (path) => {
-      const response = await fetch(`${shop.origin}/gb/en${path}`, { headers: { cookie } })
+      const response = await fetch(`${shop.origin}/ziwi/gb/en${path}`, { headers: { cookie } })
       return { headers: response.headers, html: await response.text() }
     }
     await open(product)
@@ -187,7 +187,7 @@ describe('the bag', { skip: api === null && 'no database answers' }, () => {
     assert.match(bag.html, /<meta name="robots" content="noindex"\/>/)
     assert.ok(!bag.html.includes('Merino'), 'the page of the bag comes with what is in it')
     for (const { html } of [kept, bag]) {
-      const link = html.match(/<a[^>]* href="\/gb\/en\/bag"[^>]*>(.*?)<\/a>/s)?.[1] ?? assert.fail('no link')
+      const link = html.match(/<a[^>]* href="\/ziwi\/gb\/en\/bag"[^>]*>(.*?)<\/a>/s)?.[1] ?? assert.fail('no link')
       assert.equal(asRead(link.replaceAll(/<[^>]*>/g, ' ')), 'Bag')
     }
   })

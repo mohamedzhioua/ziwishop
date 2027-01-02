@@ -39,11 +39,11 @@ stops an urgent repair of our own:
 
 ## What will run
 
-| Part       | Start                                                               | Port | Needs                                                                                                                             |
-| ---------- | ------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------- |
-| API        | `pnpm --filter @ziwishop/api run start`                             | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18, the folder of the pictures and `SHOP_URL` |
-| Shop front | `pnpm --filter @ziwishop/storefront run start --hostname localhost` | 3000 | The build, `API_URL`, the address of the API, and `SHOP_URL`, the address of the shop as a buyer types it                         |
-| Admin      | Plain files from `apps/admin/dist`                                  | none | `VITE_API_URL`, set when it is built                                                                                              |
+| Part       | Start                                                               | Port | Needs                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API        | `pnpm --filter @ziwishop/api run start`                             | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18, the folder of the pictures and `SHOP_URL`                   |
+| Shop front | `pnpm --filter @ziwishop/storefront run start --hostname localhost` | 3000 | The build, `API_URL`, the address of the API, `SHOP_URL`, the address of the shop as a buyer types it, and `FIRST_SHOP`, the shop that `/` leads to |
+| Admin      | Plain files from `apps/admin/dist`                                  | none | `VITE_API_URL`, set when it is built                                                                                                                |
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work
 in the background runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom. Each copy of the API
@@ -110,7 +110,7 @@ would otherwise go out twice. Mostly that takes no second, and it answers its vi
 - [ ] A backup of the database and of the folder with the pictures is made every night, leaves the server, and **was really
       restored** on another machine.
 - [ ] Somebody brings the updates of the server itself, at set times, and the shop comes back by itself after a restart.
-- [ ] After each new version somebody opens the nine home pages once, a minute after its start, so that the next visitor
+- [ ] After each new version somebody opens the nine home pages of each shop once, a minute after its start, so that the next visitor
       finds the menu and the bar ([decision 0030](adr/0030-lists-menu-and-bar.md)).
 - [ ] Someone is told when the shop is down.
 - [ ] A security review of the workflow and of the server's set-up. The repository is public.

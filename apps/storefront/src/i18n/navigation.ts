@@ -1,6 +1,3 @@
-import { createNavigation } from 'next-intl/navigation'
-
-import { routing } from './routing'
-
-/** Next's own link and address, which keep country and language. Never take these from `next/link` or `next/navigation`. */
-export const { Link, usePathname, useRouter, getPathname } = createNavigation(routing)
+/** Next's own link and address, which keep shop, country and language. Never take these from `next/link` or `next/navigation`. */
+export { Link, usePathname, useRouter } from './links'
+export { getPathname, startOf, type Page } from './pathname'

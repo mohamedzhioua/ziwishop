@@ -6,8 +6,8 @@ import { BagView } from '@/components/bag-view'
 import { EmptyGroup } from '@/components/empty-group'
 import { nameOf, places, type Locale } from '@/i18n/routing'
 
-// Made at each visit. No part of its address changes, so the build would make it, and without a menu and a bar
-// (docs/adr/0030). What is in the bag is not in here all the same: the browser asks for it.
+// Made at each visit, so that somebody who comes to buy has the menu and the bar of now. What is in the bag is not in here all
+// the same: the browser asks for it.
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {

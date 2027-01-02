@@ -3,9 +3,9 @@ export interface RunningApi {
   origin: string
   /**
    * Runs the command that fills in a product, `node dist/fill.js`. The word goes into its names, codes and addresses, so
-   * that no run before has asked for them.
+   * that no run before has asked for them. Without a shop it goes into ZIWI.
    */
-  fill(product: 'first' | 'second', word: string): Promise<void>
+  fill(product: 'first' | 'second', word: string, shop?: string): Promise<void>
   /** Gives a colour one more picture, of one plain colour, and gives back its id. Without a size it is 800 by 1000 pixels. */
   addPicture(colourId: string, width?: number, height?: number): Promise<string>
   /** Runs one statement in its database, and gives back its rows: for a state that no command and no page of the admin makes. */

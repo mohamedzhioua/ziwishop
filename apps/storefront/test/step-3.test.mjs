@@ -67,7 +67,7 @@ describe('step 3 in a real browser', { skip: api === null && 'no database answer
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
     phone.setDefaultTimeout(60_000) // the whole check may keep the computer busy
     const page = await phone.newPage()
-    await page.goto(`${shop.origin}/tn/ar/categories/women-${word}`)
+    await page.goto(`${shop.origin}/ziwi/tn/ar/categories/women-${word}`)
     await bagLink(page, Header.bag, 0).waitFor()
     return { page, main: page.getByRole('main') }
   }
@@ -124,7 +124,7 @@ describe('step 3 in a real browser', { skip: api === null && 'no database answer
     await letter.setContent(html)
     assert.deepEqual(await letter.locator('html').evaluate(({ lang, dir }) => [lang, dir]), ['ar', 'rtl'])
     await letter.getByRole('link').tap()
-    await letter.waitForURL(`${shop.origin}/tn/ar/order`)
+    await letter.waitForURL(`${shop.origin}/ziwi/tn/ar/order`)
 
     /** The buyer types number and e-mail address, and reads how the order stands. */
     const follow = async (state) => {
@@ -172,7 +172,7 @@ describe('step 3 in a real browser', { skip: api === null && 'no database answer
     // Somebody else has had the list open since before that. They hear it at the tap, and whoever opens the list now reads it.
     await sizeOnCard(other.page, 'L').tap()
     await cardOf(other.page, name).getByText(Refused.soldOut).waitFor()
-    await shop.renew(`/tn/ar/categories/women-${word}`)
+    await shop.renew(`/ziwi/tn/ar/categories/women-${word}`)
     await other.page.reload()
     await sizeOnCard(other.page, 'M').waitFor()
     assert.deepEqual((await sizesOf(cardOf(other.page, name))).at(-1), `L 192,000 د.ت. ${Product.soldOut}`)

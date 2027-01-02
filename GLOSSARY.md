@@ -54,7 +54,7 @@ One word for one thing, in the code, the admin and the docs.
 | Announcement bar   | The bar on top of the shop: delivery, returns, end dates. Each country has its own, with a text in each language.       |
 | Buyer              | Whoever uses the shop front, with or without an order.                                                                  |
 | Customer           | A buyer with an order, as staff see them in the admin.                                                                  |
-| Country            | Where we sell: Tunisia, France, the United Kingdom. The first word of each link: `/tn`.                                 |
+| Country            | Where we sell: Tunisia, France, the United Kingdom. In each link it stands behind the shop: `/ziwi/tn`.                 |
 | Main language      | The one whose text must always be there: English, in every country.                                                     |
 | Version            | Goes up when a product, a category, a collection or a size guide is saved, or a size changes. An old one is refused.    |
 | Staff              | A person who signs in to the admin. Never the same account as a buyer.                                                  |

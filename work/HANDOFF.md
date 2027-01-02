@@ -10,8 +10,8 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 1. What there is now: a buyer in Tunisia orders, pays in cash, gets an e-mail and follows the order. Staff see it,
    act on it, write notes, look at customers, and find on Home what there is to do.
 2. Plan 12 comes before plan 04: many shops in one program, all under one address at first. The owner approved it on
-   2026-12-31. Slices 1 to 3 are done: each row and each address of the API has its shop. Next are 4, the shop front,
-   and 5, the admin.
+   2026-12-31. Slices 1 to 4 are done: each row, each address of the API and each page of the shop front has its
+   shop. Next is 5, the admin.
 3. Before the API starts on an older database: `pnpm --filter @ziwishop/api database:migrate`, and `DATABASE_URL` names
    `ziwi_app`. Afterwards `v0.4.0` cannot work with that database.
 
@@ -54,7 +54,7 @@ Written again at the end of every session, not added to, and at most 60 lines lo
   for longer. A time limit alone did not help: the same dead connection was used again (tried). For the server of plan 07.
 - `/api/health/ready` also says no when the tables are missing. For the server of plan 07.
 - "Try again" on Home of the admin keeps the place of the keyboard, as the list does.
-- Each page of the admin has a title of its own, and a `robots.txt` leads to `/sitemap.xml`.
+- Each page of the admin has a title of its own, and a `robots.txt` leads to the list of pages of each shop.
 - A test that `compose.yaml` and the workflow name the same image. Ask also before `pnpm dedupe`, `pnpm audit --fix` and `npm ci`.
 - The lint also refuses a bare sentence in `aria-label`, `alt` and `placeholder`. A note when an entry leaves `judges`.
 - A run of the tests drops the test databases that a stopped run left behind.

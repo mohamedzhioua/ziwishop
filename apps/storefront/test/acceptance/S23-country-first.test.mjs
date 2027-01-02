@@ -9,15 +9,15 @@ import { startShop } from '../shop.mjs'
 
 // In the order of the page: a country begins with its own language.
 const PLACES = [
-  { locale: 'ar-TN', home: '/tn/ar', name: 'تونس · العربية', price: '177,000 د.ت.' },
-  { locale: 'fr-TN', home: '/tn/fr', name: 'Tunisie · Français', price: '177,000 DT' },
-  { locale: 'en-TN', home: '/tn/en', name: 'Tunisia · English', price: 'TND 177.000' },
-  { locale: 'fr-FR', home: '/fr/fr', name: 'France · Français', price: '59,00 €' },
-  { locale: 'ar-FR', home: '/fr/ar', name: 'فرنسا · العربية', price: '59.00 €' },
-  { locale: 'en-FR', home: '/fr/en', name: 'France · English', price: '€59.00' },
-  { locale: 'en-GB', home: '/gb/en', name: 'United Kingdom · English', price: '£49.00' },
-  { locale: 'ar-GB', home: '/gb/ar', name: 'المملكة المتحدة · العربية', price: '49.00 UK£' },
-  { locale: 'fr-GB', home: '/gb/fr', name: 'Royaume-Uni · Français', price: '49,00 £' },
+  { locale: 'ar-TN', home: '/ziwi/tn/ar', name: 'تونس · العربية', price: '177,000 د.ت.' },
+  { locale: 'fr-TN', home: '/ziwi/tn/fr', name: 'Tunisie · Français', price: '177,000 DT' },
+  { locale: 'en-TN', home: '/ziwi/tn/en', name: 'Tunisia · English', price: 'TND 177.000' },
+  { locale: 'fr-FR', home: '/ziwi/fr/fr', name: 'France · Français', price: '59,00 €' },
+  { locale: 'ar-FR', home: '/ziwi/fr/ar', name: 'فرنسا · العربية', price: '59.00 €' },
+  { locale: 'en-FR', home: '/ziwi/fr/en', name: 'France · English', price: '€59.00' },
+  { locale: 'en-GB', home: '/ziwi/gb/en', name: 'United Kingdom · English', price: '£49.00' },
+  { locale: 'ar-GB', home: '/ziwi/gb/ar', name: 'المملكة المتحدة · العربية', price: '49.00 UK£' },
+  { locale: 'fr-GB', home: '/ziwi/gb/fr', name: 'Royaume-Uni · Français', price: '49,00 £' },
 ]
 const nineLinks = PLACES.map(({ locale, home, name }) => {
   const lang = locale.slice(0, 2)
@@ -56,7 +56,7 @@ describe('the buyer chooses the country first, each country shows prices in its 
     test('"/" asks for country and language in three languages, and guesses nothing from the browser', async () => {
       const pages = []
       for (const asked of ['ar-TN,ar;q=0.9', 'fr-FR,fr;q=0.9', 'en-GB,en;q=0.9', '']) {
-        const response = await open('/', { 'accept-language': asked })
+        const response = await open('/ziwi', { 'accept-language': asked })
         assert.equal(response.status, 200, `a browser that asks for "${asked}"`)
         assert.equal(response.headers.get('set-cookie'), null)
         pages.push(await response.text())
@@ -70,7 +70,7 @@ describe('the buyer chooses the country first, each country shows prices in its 
     })
 
     const send = (choice, headers) =>
-      fetch(`${shop.origin}/?country=${choice}`, {
+      fetch(`${shop.origin}/ziwi?country=${choice}`, {
         method: 'POST',
         headers: { 'sec-fetch-site': 'same-origin', ...headers },
       })
@@ -78,9 +78,9 @@ describe('the buyer chooses the country first, each country shows prices in its 
     test('a click on a country is kept for a year, and from then on "/" leads there', async () => {
       for (const { locale, home } of PLACES) {
         const cookie = (await send(locale)).headers.get('set-cookie').replace(/ Expires=[^;]*;/, '')
-        assert.equal(cookie, `country=${locale}; Path=/; Max-Age=31536000; HttpOnly; SameSite=lax`)
+        assert.equal(cookie, `country=${locale}; Path=/ziwi; Max-Age=31536000; HttpOnly; SameSite=lax`)
 
-        const response = await open('/', { cookie: cookie.split(';')[0] })
+        const response = await open('/ziwi', { cookie: cookie.split(';')[0] })
         assert.deepEqual([response.status, response.headers.get('location')], [307, home], locale)
       }
       const behindNginx = await send('ar-TN', { 'x-forwarded-proto': 'https' })
@@ -89,7 +89,7 @@ describe('the buyer chooses the country first, each country shows prices in its 
 
     test('nothing but such a click sets the cookie: no visit, no other site, and no country that we do not have', async () => {
       const others = {
-        visit: await open('/?country=ar-TN'),
+        visit: await open('/ziwi?country=ar-TN'),
         'other site': await send('ar-TN', { 'sec-fetch-site': 'cross-site' }),
         'no country': await send('ar-DE'),
         nothing: await send(''),
@@ -102,10 +102,10 @@ describe('the buyer chooses the country first, each country shows prices in its 
     })
 
     test('a cookie that no click of ours wrote shows the page that asks', async () => {
-      const page = await (await open('/')).text()
+      const page = await (await open('/ziwi')).text()
       const strange = ['', 'ar', 'TN', 'AR-tn', 'ar-DE', 'de-GB', 'tn/ar', 'ar-TN%00', '%E0%A4%A', '%2F%2Fevil.example']
       for (const value of [...strange, '__proto__']) {
-        const response = await open('/', { cookie: `country=${value}` })
+        const response = await open('/ziwi', { cookie: `country=${value}` })
         assert.equal(response.status, 200, `country=${value}`)
         assert.equal(await response.text(), page)
       }
@@ -113,15 +113,15 @@ describe('the buyer chooses the country first, each country shows prices in its 
 
     test('an address with a country and none of its languages leads to the country’s own one', async () => {
       for (const [asked, expected] of [
-        ['/tn', '/tn/ar'],
-        ['/fr', '/fr/fr'],
-        ['/gb', '/gb/en'],
-        ['/tn/products/x', '/tn/ar/products/x'],
-        ['/fr/products/x?from=mail', '/fr/fr/products/x?from=mail'],
-        ['/gb/de', '/gb/en/de'],
+        ['/ziwi/tn', '/ziwi/tn/ar'],
+        ['/ziwi/fr', '/ziwi/fr/fr'],
+        ['/ziwi/gb', '/ziwi/gb/en'],
+        ['/ziwi/tn/products/x', '/ziwi/tn/ar/products/x'],
+        ['/ziwi/fr/products/x?from=mail', '/ziwi/fr/fr/products/x?from=mail'],
+        ['/ziwi/gb/de', '/ziwi/gb/en/de'],
         // Capitals and a slash at the end are put right too.
-        ['/FR/fr', '/fr/fr'],
-        ['/fr/fr/', '/fr/fr'],
+        ['/ziwi/FR/fr', '/ziwi/fr/fr'],
+        ['/ziwi/fr/fr/', '/ziwi/fr/fr'],
       ]) {
         const response = await open(asked)
         assert.ok([307, 308].includes(response.status), `${asked}: ${response.status}`)
@@ -144,7 +144,7 @@ describe('the buyer chooses the country first, each country shows prices in its 
         'fr-TN',
         `fr-TN/${navy}`,
       ]) {
-        const response = await fetch(`${shop.origin}/${address}`)
+        const response = await fetch(`${shop.origin}/ziwi/${address}`)
         const html = await response.text()
 
         assert.equal(response.status, 404, address)
@@ -189,7 +189,7 @@ describe('the buyer chooses the country first, each country shows prices in its 
 
     test('a link opens as it was sent for someone who chose another country, and their choice stays', async () => {
       const chosen = { cookie: 'country=ar-TN' }
-      const link = `/gb/en${navy}`
+      const link = `/ziwi/gb/en${navy}`
       await open(link)
       const kept = await open(link)
       const forThem = await open(link, chosen)
@@ -197,7 +197,7 @@ describe('the buyer chooses the country first, each country shows prices in its 
       assert.equal(forThem.headers.get('x-nextjs-cache'), 'HIT')
       assert.equal(await forThem.text(), await kept.text())
       assert.equal(forThem.headers.get('set-cookie'), null)
-      assert.equal((await open('/', chosen)).headers.get('location'), '/tn/ar')
+      assert.equal((await open('/ziwi', chosen)).headers.get('location'), '/ziwi/tn/ar')
     })
 
     test('a product without a price in pounds is not in the shop of the United Kingdom, and the others still show it', async () => {
@@ -210,7 +210,7 @@ describe('the buyer chooses the country first, each country shows prices in its 
       for (const { home } of PLACES) statuses.push(`${home} ${(await open(`${home}${white}`)).status}`)
       assert.deepEqual(
         statuses,
-        PLACES.map(({ home }) => `${home} ${home.startsWith('/gb/') ? 404 : 200}`),
+        PLACES.map(({ home }) => `${home} ${home.startsWith('/ziwi/gb/') ? 404 : 200}`),
       )
     })
   })

@@ -13,7 +13,7 @@ const LANGUAGES = [
 const PLACES = ['tn', 'fr', 'gb'].flatMap((country) =>
   LANGUAGES.map((each) => ({
     ...each,
-    home: `/${country}/${each.language}`,
+    home: `/ziwi/${country}/${each.language}`,
     lang: `${each.language}-${country.toUpperCase()}`,
   })),
 )
@@ -67,7 +67,7 @@ for (const place of PLACES) {
 }
 
 test('a page in another language than the reader’s own one leaves no cookie, and its head names no other address', async () => {
-  const { headers } = await open('/fr/fr', { 'accept-language': 'ar' })
+  const { headers } = await open('/ziwi/fr/fr', { 'accept-language': 'ar' })
   assert.equal(headers.get('set-cookie'), null)
   // The other countries and languages of a page stand in the list for search engines alone (S22).
   assert.doesNotMatch(headers.get('link') ?? '', /hreflang/)

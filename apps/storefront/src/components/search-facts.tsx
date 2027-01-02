@@ -1,6 +1,7 @@
 import type { ShopProduct } from '@ziwishop/api-client'
 import { getLocale } from 'next-intl/server'
 
+import { getShop } from '@/i18n/shop'
 import pictureAddress from '@/lib/picture-address'
 import { priceForSearch } from '@/lib/price'
 import { productAddress } from '@/lib/product-address'
@@ -11,7 +12,7 @@ import { wholeAddress } from '@/lib/shop-address'
  * page for each colour (docs/architecture/storefront-design.md). Only what the page shows may stand here.
  */
 export async function SearchFacts({ id, name, description, facts, colour, otherColours, noCheckout }: ShopProduct) {
-  const locale = await getLocale()
+  const here = { shop: await getShop(), locale: await getLocale() }
   const canBuyHere = noCheckout.length === 0
   const image = colour.pictures.map(({ path }) => wholeAddress(pictureAddress({ src: path, width: 1600 })))
 
@@ -37,7 +38,7 @@ export async function SearchFacts({ id, name, description, facts, colour, otherC
         offers: canBuyHere
           ? {
               '@type': 'Offer',
-              url: productAddress(locale, colour.address, code),
+              url: productAddress(here, colour.address, code),
               price: priceForSearch(price),
               priceCurrency: price.currency,
               availability: `https://schema.org/${soldOut ? 'OutOfStock' : 'InStock'}`,
@@ -45,7 +46,7 @@ export async function SearchFacts({ id, name, description, facts, colour, otherC
           : undefined,
       })),
       // The page of another colour says the rest about it.
-      ...otherColours.map(({ address }) => ({ url: productAddress(locale, address) })),
+      ...otherColours.map(({ address }) => ({ url: productAddress(here, address) })),
     ],
   }
 

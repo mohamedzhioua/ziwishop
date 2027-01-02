@@ -92,7 +92,7 @@ describe('the page of a category', { skip: api === null && 'no database answers'
         price: 'From €59.00 2 colours',
       },
     ]) {
-      const home = `/fr/${language}`
+      const home = `/ziwi/fr/${language}`
       const { response, main, links, title } = await open(`${home}${dresses}`)
 
       assert.equal(response.status, 200)
@@ -106,13 +106,13 @@ describe('the page of a category', { skip: api === null && 'no database answers'
         { href: `${home}/products/merino-crew-neck-${word}-navy`, words: `${product} ${price}` },
       ])
     }
-    const { main } = await open(`/fr/ar${dresses}`)
+    const { main } = await open(`/ziwi/fr/ar${dresses}`)
     assert.match(main, /<span lang="en" dir="ltr">Summer<\/span>/)
   })
 
   test('each card shows the first picture of its colour, with a text that says what it shows', async () => {
     const { products } = await (await fetch(`${api.origin}/api/shop/ziwi${women}?country=fr&language=fr`)).json()
-    const pictures = [...(await open(`/fr/fr${women}`)).main.matchAll(/<img\b[^>]*>/g)].map(([tag]) =>
+    const pictures = [...(await open(`/ziwi/fr/fr${women}`)).main.matchAll(/<img\b[^>]*>/g)].map(([tag]) =>
       Object.fromEntries(
         [...tag.matchAll(/ ([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name.toLowerCase(), value]),
       ),
@@ -137,7 +137,7 @@ describe('the page of a category', { skip: api === null && 'no database answers'
   test('has 24 products on each page and real links to the others. Each next page has a title and an address of its own', async () => {
     const pages = []
     for (const path of [women, `${women}/2`, `${women}/3`]) {
-      const page = await open(`/gb/en${path}`)
+      const page = await open(`/ziwi/gb/en${path}`)
       assert.equal(page.response.status, 200, path)
       pages.push(page)
     }
@@ -153,7 +153,7 @@ describe('the page of a category', { skip: api === null && 'no database answers'
     )
 
     const to = ({ links }) => links.filter(({ words }) => /^(Previous|Next|Page \d+)$/.test(words))
-    const [first, second, third] = [women, `${women}/2`, `${women}/3`].map((path) => `/gb/en${path}`)
+    const [first, second, third] = [women, `${women}/2`, `${women}/3`].map((path) => `/ziwi/gb/en${path}`)
     assert.deepEqual(to(pages[0]), [
       { href: second, words: 'Page 2' },
       { href: third, words: 'Page 3' },
@@ -165,12 +165,22 @@ describe('the page of a category', { skip: api === null && 'no database answers'
       { href: third, words: 'Page 3' },
       { href: third, words: 'Next' },
     ])
-    assert.deepEqual(to(await open(`/gb/en${dresses}`)), [])
+    assert.deepEqual(to(await open(`/ziwi/gb/en${dresses}`)), [])
   })
 
   test('leads to the first page of the same category in the other countries and languages', async () => {
-    const { html } = await open(`/gb/en${women}/2`)
-    for (const place of ['/tn/ar', '/tn/fr', '/tn/en', '/fr/fr', '/fr/ar', '/fr/en', '/gb/en', '/gb/ar', '/gb/fr']) {
+    const { html } = await open(`/ziwi/gb/en${women}/2`)
+    for (const place of [
+      '/ziwi/tn/ar',
+      '/ziwi/tn/fr',
+      '/ziwi/tn/en',
+      '/ziwi/fr/fr',
+      '/ziwi/fr/ar',
+      '/ziwi/fr/en',
+      '/ziwi/gb/en',
+      '/ziwi/gb/ar',
+      '/ziwi/gb/fr',
+    ]) {
       assert.ok(html.includes(` href="${place}${women}"`), `no link to it in ${place}`)
     }
   })
@@ -182,7 +192,7 @@ describe('the page of a category', { skip: api === null && 'no database answers'
     )
     const addresses = [`none-${word}`, '%00', `women-${word}%00`, `%D9%82%D9`, 'x'.repeat(101)]
     for (const path of [...paths, `${dresses}/2`, ...addresses.map((address) => `/categories/${address}`)]) {
-      const { response, title } = await open(`/gb/en${path}`)
+      const { response, title } = await open(`/ziwi/gb/en${path}`)
       assert.equal(response.status, 404, path)
       assert.equal(title, `${NotFound.title} | ZIWI`, path)
     }
@@ -191,9 +201,9 @@ describe('the page of a category', { skip: api === null && 'no database answers'
   test('says so when it has nothing to show in a country, leads on, and asks search engines not to keep it', async () => {
     const noindex = /<meta name="robots" content="noindex"\/>/
     for (const [place, language] of [
-      ['/tn/ar', 'ar'],
-      ['/tn/fr', 'fr'],
-      ['/gb/en', 'en'],
+      ['/ziwi/tn/ar', 'ar'],
+      ['/ziwi/tn/fr', 'fr'],
+      ['/ziwi/gb/en', 'en'],
     ]) {
       const { List } = texts(language)
       const { response, html, words, links } = await open(`${place}${shirts}`)
@@ -206,20 +216,20 @@ describe('the page of a category', { skip: api === null && 'no database answers'
       assert.ok(!(await open(`${place}${women}`)).main.includes(`href="${place}${shirts}"`), place)
     }
 
-    const inFrance = await open(`/fr/en${shirts}`)
+    const inFrance = await open(`/ziwi/fr/en${shirts}`)
     assert.doesNotMatch(inFrance.html, noindex)
     assert.equal(cards(inFrance).length, 1)
-    assert.ok((await open(`/fr/en${women}`)).main.includes(`href="/fr/en${shirts}"`))
+    assert.ok((await open(`/ziwi/fr/en${women}`)).main.includes(`href="/ziwi/fr/en${shirts}"`))
   })
 
   test('is made the same way for a collection: its name, its cards, its next pages, and what it says when it is empty', async () => {
-    const first = await open(`/fr/fr${collection}`)
+    const first = await open(`/ziwi/fr/fr${collection}`)
     assert.equal(first.response.status, 200)
     assert.match(first.main, new RegExp(`<h1[^>]*>Au féminin ${word}</h1>`))
     assert.equal(first.title, `Au féminin ${word} | ZIWI`)
     assert.equal(cards(first).length, 24)
     // A collection stands under nothing, and has no smaller groups: its links are the cards and the other page.
-    const second = `/fr/fr${collection}/2`
+    const second = `/ziwi/fr/fr${collection}/2`
     assert.deepEqual(
       first.links.filter((link) => !cards(first).includes(link)),
       [
@@ -227,50 +237,50 @@ describe('the page of a category', { skip: api === null && 'no database answers'
         { href: second, words: 'Suivant' },
       ],
     )
-    assert.ok(first.html.includes(` href="/gb/en${collection}"`), 'no link to it in another country')
+    assert.ok(first.html.includes(` href="/ziwi/gb/en${collection}"`), 'no link to it in another country')
     const next = await open(second)
     assert.equal(next.title, `Au féminin ${word} – page 2 | ZIWI`)
     assert.equal(cards(next).length, 1)
     // Its name is missing in Arabic, and then says in which language it is.
-    const inArabic = await open(`/fr/ar${collection}`)
+    const inArabic = await open(`/ziwi/fr/ar${collection}`)
     assert.match(inArabic.main, new RegExp(`<h1[^>]*><span lang="en" dir="ltr">Women ${word}</span></h1>`))
 
     const gone = ['/1', '/3', '/02', '/two'].map((end) => `${collection}${end}`)
     for (const path of [...gone, `/collections/none-${word}`, '/collections/%00', `${collection}-dresses`]) {
-      assert.equal((await open(`/fr/fr${path}`)).response.status, 404, path)
+      assert.equal((await open(`/ziwi/fr/fr${path}`)).response.status, 404, path)
     }
-    assert.equal((await open(`/gb/en${collection}/2`)).response.status, 404)
+    assert.equal((await open(`/ziwi/gb/en${collection}/2`)).response.status, 404)
 
     const { List } = texts('en')
-    const empty = await open(`/gb/en/collections/party-${word}`)
+    const empty = await open(`/ziwi/gb/en/collections/party-${word}`)
     assert.equal(empty.response.status, 200)
     assert.match(empty.html, /<meta name="robots" content="noindex"\/>/)
     assert.ok(empty.words.includes(List.empty))
-    assert.deepEqual(empty.links, [{ href: '/gb/en/new', words: List.toNew }])
+    assert.deepEqual(empty.links, [{ href: '/ziwi/gb/en/new', words: List.toNew }])
   })
 
   test('is kept for a minute, and opens from what was kept while the API is down. Any other page then fails', async () => {
-    await open(`/fr/fr${women}/2`)
-    const { response } = await open(`/fr/fr${women}/2`)
+    await open(`/ziwi/fr/fr${women}/2`)
+    const { response } = await open(`/ziwi/fr/fr${women}/2`)
     assert.equal(response.headers.get('x-nextjs-cache'), 'HIT')
     assert.match(response.headers.get('cache-control'), /\bs-maxage=60\b/)
 
     await api.stop()
-    assert.equal((await open(`/fr/fr${women}/2`)).response.status, 200)
-    assert.equal((await open(`/fr/fr${women}/3`)).response.status, 500)
+    assert.equal((await open(`/ziwi/fr/fr${women}/2`)).response.status, 200)
+    assert.equal((await open(`/ziwi/fr/fr${women}/3`)).response.status, 500)
     await api.start()
     // The first answer of an API that has just started can take longer than the 3 seconds that the shop waits, on a busy computer.
     // So it is asked once more, as a buyer would. A failure that was kept would answer again.
-    const { response: back } = await open(`/fr/fr${women}/3`)
-    assert.equal(back.ok ? back.status : (await open(`/fr/fr${women}/3`)).response.status, 200)
+    const { response: back } = await open(`/ziwi/fr/fr${women}/3`)
+    assert.equal(back.ok ? back.status : (await open(`/ziwi/fr/fr${women}/3`)).response.status, 200)
   })
 
   // Stands last: from here on nothing is new any more.
   test('leads home when it has nothing to show and New has nothing either, and so does a collection', async () => {
     await api.run(`UPDATE product SET first_shown_at = now() - interval '31 days'`)
     for (const [place, path] of [
-      ['/fr/fr', `${dresses}-party`],
-      ['/tn/fr', `/collections/party-${word}`],
+      ['/ziwi/fr/fr', `${dresses}-party`],
+      ['/ziwi/tn/fr', `/collections/party-${word}`],
     ]) {
       const { List, NotFound } = texts('fr')
       const { response, words, links } = await open(`${place}${path}`)

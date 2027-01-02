@@ -64,7 +64,7 @@ describe('the size on a card, when something is in the way', { skip: api === nul
       (SELECT size_id FROM variant WHERE upper(code) = 'MERINO-NAVY-L-${word.toUpperCase()}')`)
   async function open(language = 'en') {
     const page = await buyer.newPage()
-    await page.goto(`${shop.origin}/tn/${language}/categories/women-${word}`)
+    await page.goto(`${shop.origin}/ziwi/tn/${language}/categories/women-${word}`)
     const { AddToBag, Header, SizeOnCard } = texts(language)
     const card = cardOf(page, NAMES[language])
     const bagHas = (count) => bagLink(page, Header.bag, count).waitFor()
@@ -203,11 +203,11 @@ describe('the size on a card, when something is in the way', { skip: api === nul
     await sleep(700)
     await size('S').tap()
     await card.getByRole('link', { name: AddToBag.toBag }).tap()
-    await page.waitForURL(/\/tn\/en\/bag$/)
+    await page.waitForURL(/\/ziwi\/tn\/en\/bag$/)
   })
 
   test('a long name of a size stays in its card on a narrow phone, and its price in one piece', async () => {
-    const path = `/tn/ar/categories/women-${word}`
+    const path = `/ziwi/tn/ar/categories/women-${word}`
     const narrow = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true })
     narrow.setDefaultTimeout(60_000)
     const page = await narrow.newPage()
@@ -274,10 +274,10 @@ describe('the size on a card, when something is in the way', { skip: api === nul
 
   test('without a script the sizes can be read, and nothing looks as if it could be pressed', async () => {
     await setStock(`MERINO-NAVY-S-${word}`, 0)
-    await shop.renew(`/tn/en/categories/women-${word}`)
+    await shop.renew(`/ziwi/tn/en/categories/women-${word}`)
     const plain = await browser.newContext({ javaScriptEnabled: false })
     const page = await plain.newPage()
-    await page.goto(`${shop.origin}/tn/en/categories/women-${word}`)
+    await page.goto(`${shop.origin}/ziwi/tn/en/categories/women-${word}`)
     const { Product } = texts('en')
     assert.deepEqual(await sizesOf(cardOf(page, NAMES.en)), [`S ${Product.soldOut}`, 'M', 'L TND 192.000'])
     assert.equal(await page.getByRole('main').getByRole('button').count(), 0)

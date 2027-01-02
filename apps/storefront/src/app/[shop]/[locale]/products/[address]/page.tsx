@@ -10,6 +10,7 @@ import { ChosenPrice, SizeChoice } from '@/components/size-choice'
 import { SizeGuide } from '@/components/size-guide'
 import { textsOf } from '@/components/texts-of'
 import { Link } from '@/i18n/navigation'
+import { getShop } from '@/i18n/shop'
 import { readProduct } from '@/lib/api'
 import { priceText } from '@/lib/price'
 import { productAddress } from '@/lib/product-address'
@@ -20,7 +21,7 @@ export function generateStaticParams() {
   return []
 }
 
-type Props = PageProps<'/[locale]/products/[address]'>
+type Props = PageProps<'/[shop]/[locale]/products/[address]'>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = await getLocale()
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${name} – ${colour.name}`,
     // The addresses of its sizes open this page too, so it says which one is its own (docs/architecture/storefront-design.md).
-    alternates: { canonical: productAddress(locale, colour.address) },
+    alternates: { canonical: productAddress({ shop: await getShop(), locale }, colour.address) },
   }
 }
 

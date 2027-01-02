@@ -4,9 +4,7 @@ import Image from 'next/image'
 import { heroPhoto } from '@/content/sample'
 import { readFrame } from '@/lib/api'
 
-// This page has no changing part: another country or language is a page that does not exist.
-export const dynamicParams = false
-// The build makes it without a menu and a bar, and a visit after a minute brings that (docs/adr/0030).
+// Kept for a minute, and made when it is first asked for, like every other one (docs/adr/0027).
 export const revalidate = 60
 
 export default async function HomePage() {

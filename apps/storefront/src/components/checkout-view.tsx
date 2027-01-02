@@ -1,9 +1,10 @@
 'use client'
 
 import type { Checkout, Order } from '@ziwishop/api-client'
-import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { useHere } from '@/i18n/here'
 import { useRouter } from '@/i18n/navigation'
 import { buy, openCheckout, type Bought, type Opened, type Wrong } from '@/lib/checkout'
 import { priceText } from '@/lib/price'
@@ -18,7 +19,7 @@ import { useLeaveFocusTo } from './leave-focus'
 /** The checkout of this browser's bag: from the held pieces to the number of the order. The API decides all of it. */
 export function CheckoutView() {
   const t = useTranslations('Checkout')
-  const locale = useLocale()
+  const here = useHere()
   const router = useRouter()
   const [opened, setOpened] = useState<Opened | null>(null)
   const [done, setDone] = useState<{ number: string; order?: Order } | null>(null)
@@ -26,19 +27,19 @@ export function CheckoutView() {
 
   useEffect(() => {
     let isLeft = false
-    void openCheckout(locale).then((opened) => isLeft || setOpened(opened))
+    void openCheckout(here).then((opened) => isLeft || setOpened(opened))
     return () => {
       isLeft = true
     }
-  }, [locale])
+  }, [here])
 
   // The page of the bag says so, and names the last order: somebody may have loaded this page again after a purchase. It takes
   // the place of this one, so "back" does not lead here again. What was typed for that purchase has served.
   useEffect(() => {
     if (!isEmpty) return
-    forgetTyped(locale)
+    forgetTyped(here)
     router.replace('/bag')
-  }, [isEmpty, locale, router])
+  }, [isEmpty, here, router])
 
   if (done) return <Ordered {...done} />
   return (
@@ -57,7 +58,7 @@ export function CheckoutView() {
           onDone={(number, order) => setDone({ number, order })}
         />
       ) : (
-        <NotOpen says={opened} onAgain={async () => setOpened(await openCheckout(locale))} />
+        <NotOpen says={opened} onAgain={async () => setOpened(await openCheckout(here))} />
       )}
     </>
   )
@@ -110,8 +111,8 @@ function CheckoutForm({ checkout, onChanged, onDone }: FormProps) {
   const inBag = useTranslations('Bag')
   const format = useFormatter()
   const clock = useClock()
-  const locale = useLocale()
-  const [before] = useState(() => readTyped(locale))
+  const here = useHere()
+  const [before] = useState(() => readTyped(here))
   const form = useRef<HTMLFormElement>(null)
   const message = useRef<HTMLDivElement>(null)
   /** A second press can come before the page is drawn anew. */
@@ -143,8 +144,8 @@ function CheckoutForm({ checkout, onChanged, onDone }: FormProps) {
     setWaiting(true)
     setWrong({})
     setSays(null)
-    keepTyped(locale, typed())
-    const bought = await buy(locale, checkout, typed())
+    keepTyped(here, typed())
+    const bought = await buy(here, checkout, typed())
     await learn(bought)
     setBought(bought)
     answered('order')
@@ -156,14 +157,14 @@ function CheckoutForm({ checkout, onChanged, onDone }: FormProps) {
     switch (bought.is) {
       case 'ordered':
       case 'alreadyOrdered':
-        forgetTyped(locale)
+        forgetTyped(here)
         if (bought.is === 'ordered') onDone(bought.order.number, bought.order)
         else onDone(bought.number)
         return
       case 'wrong':
         return setWrong(bought.fields)
       case 'changed': {
-        const now = await openCheckout(locale)
+        const now = await openCheckout(here)
         if (now.is !== 'open') return setSays(now)
         onChanged(now.checkout)
         return setSays({ is: 'changed', what: whatChanged(checkout, now.checkout) })
@@ -182,7 +183,7 @@ function CheckoutForm({ checkout, onChanged, onDone }: FormProps) {
       noValidate
       onSubmit={(event) => event.preventDefault()}
       onChange={({ target }) => {
-        keepTyped(locale, typed())
+        keepTyped(here, typed())
         setWrong((all) => ({ ...all, [(target as unknown as HTMLInputElement).name]: undefined }))
       }}
       className="grid gap-8"

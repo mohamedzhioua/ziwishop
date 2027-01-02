@@ -71,9 +71,9 @@ describe(
     test('each colour shows its own pictures, in their order, with their true size and a text in the language of the page', async () => {
       assert.equal(ofNavy.length, 3)
       for (const [home, name] of [
-        ['/tn/ar', `كنزة ميرينو بياقة مستديرة ${word} – كحلي`],
-        ['/fr/fr', `Pull col rond en mérinos ${word} – Bleu marine`],
-        ['/gb/en', `Merino crew-neck ${word} – Navy`],
+        ['/ziwi/tn/ar', `كنزة ميرينو بياقة مستديرة ${word} – كحلي`],
+        ['/ziwi/fr/fr', `Pull col rond en mérinos ${word} – Bleu marine`],
+        ['/ziwi/gb/en', `Merino crew-neck ${word} – Navy`],
       ]) {
         const shown = await shownAt(`${home}${navy}`)
         assert.deepEqual(
@@ -91,11 +91,11 @@ describe(
         )
       }
 
-      const [other, ...more] = await shownAt(`/gb/en${sand}`)
+      const [other, ...more] = await shownAt(`/ziwi/gb/en${sand}`)
       assert.deepEqual([other.alt, more], [`Merino crew-neck ${word} – Sand`, []])
       assert.ok(ofNavy.every(([id]) => !other.src.includes(id)))
       // Neither name of the kaftan is there in French.
-      const [french] = await shownAt(`/fr/fr${white}`)
+      const [french] = await shownAt(`/ziwi/fr/fr${white}`)
       assert.deepEqual([french.alt, french.lang, french.dir], [`Kaftan قفطان ${word} – White`, 'en', 'ltr'])
     })
 
@@ -144,7 +144,7 @@ describe(
         '/api/shop/..%5cadmin/ziwi/products',
         String.raw`/api/shop/..\admin/ziwi/products`,
         '/api/shop//../../admin/ziwi/products',
-        `/tn/ar/api/shop/ziwi/pictures/${id}/400.webp`,
+        `/ziwi/tn/ar/api/shop/ziwi/pictures/${id}/400.webp`,
       ]) {
         const answer = await ask(path)
         assert.ok([307, 308, 400, 404].includes(answer.status), `${path}: ${answer.status}`)
@@ -162,7 +162,7 @@ describe(
       /** The list of pages, with each further list that it names. */
       const list = async () => {
         const read = async (address) => await (await fetch(address)).text()
-        const first = await read(`${shop.origin}/sitemap.xml`)
+        const first = await read(`${shop.origin}/ziwi/sitemap.xml`)
         const more = [...first.matchAll(/<loc>([^<]*\.xml)<\/loc>/g)].map(([, address]) => read(address))
         return [first, ...(await Promise.all(more))].join('')
       }
@@ -172,7 +172,7 @@ describe(
       assert.equal(status, 204)
 
       // A page of the French country in English: nobody has opened it before.
-      assert.equal((await fetch(`${shop.origin}/fr/en${address}`)).status, 404)
+      assert.equal((await fetch(`${shop.origin}/ziwi/fr/en${address}`)).status, 404)
       const after = await list()
       assert.ok(!after.includes(address))
       assert.ok(after.includes(navy)) // so it is a list, and no page that says "error"
@@ -207,7 +207,7 @@ describe(
         [{ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, 432, 1200],
         [{ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 2 }, 768, 1600],
       ]) {
-        const { taken, close } = await lookAt(`/gb/en${navy}`, screen)
+        const { taken, close } = await lookAt(`/ziwi/gb/en${navy}`, screen)
         await close()
         for (const one of taken) {
           assert.ok(Math.abs(one.width - width) <= 1, `${one.width} pixels wide, not ${width}`)
@@ -215,15 +215,15 @@ describe(
         }
       }
       // The only picture of a colour stands over both columns.
-      const { taken, close } = await lookAt(`/gb/en${sand}`, { viewport: { width: 1440, height: 900 } })
+      const { taken, close } = await lookAt(`/ziwi/gb/en${sand}`, { viewport: { width: 1440, height: 900 } })
       await close()
       assert.deepEqual(taken, [{ width: 864, file: 1200 }])
     })
 
     test('on a phone one picture stands beside the other and a swipe goes to the next, in Arabic to the other side; the page itself never moves sideways', async () => {
       for (const [home, side] of [
-        ['/gb/en', 1],
-        ['/tn/ar', -1],
+        ['/ziwi/gb/en', 1],
+        ['/ziwi/tn/ar', -1],
       ]) {
         const { pictures, close } = await lookAt(`${home}${navy}`, {
           viewport: { width: 390, height: 844 },
@@ -246,8 +246,8 @@ describe(
 
     test('the keyboard stands on the row of pictures, and an arrow leads to the next one', async () => {
       for (const [home, name, key] of [
-        ['/gb/en', 'Product pictures', 'ArrowRight'],
-        ['/tn/ar', 'صور المنتج', 'ArrowLeft'],
+        ['/ziwi/gb/en', 'Product pictures', 'ArrowRight'],
+        ['/ziwi/tn/ar', 'صور المنتج', 'ArrowLeft'],
       ]) {
         const { pictures, close } = await lookAt(`${home}${navy}`, { viewport: { width: 390, height: 844 } })
         const page = pictures.page()
@@ -261,7 +261,7 @@ describe(
         await close()
       }
       // One picture alone does not move, so the keyboard does not stop there.
-      const { pictures, close } = await lookAt(`/gb/en${sand}`, { viewport: { width: 390, height: 844 } })
+      const { pictures, close } = await lookAt(`/ziwi/gb/en${sand}`, { viewport: { width: 390, height: 844 } })
       assert.equal(await pictures.page().getByRole('group', { name: 'Product pictures' }).count(), 0)
       await close()
     })

@@ -57,9 +57,9 @@ describe('following an order', { skip: api === null && 'no database answers' }, 
       const main = page.getByRole('main')
       const asked = []
       page.on('request', (request) => asked.push(request))
-      await page.goto(`${shop.origin}/tn/${language}`)
+      await page.goto(`${shop.origin}/ziwi/tn/${language}`)
       await page.getByRole('contentinfo').getByRole('link', { name: Footer.followOrder }).click()
-      await page.waitForURL(new RegExp(`/tn/${language}/order$`))
+      await page.waitForURL(new RegExp(`/ziwi/tn/${language}/order$`))
       const numberField = fieldOf(page, FollowOrder, 'number')
       const emailField = fieldOf(page, Checkout, 'email')
       const show = main.getByRole('button', { name: FollowOrder.show })
@@ -142,7 +142,7 @@ describe('following an order', { skip: api === null && 'no database answers' }, 
     const { html, text } = opened(receiver.received[0])
     const links = [...html.matchAll(/href="([^"]*)"/g)].map(([, link]) => link)
     // The API of this test does not know the port of this shop, so it names the usual one.
-    assert.deepEqual(links, ['http://localhost:3000/tn/fr/order'])
+    assert.deepEqual(links, ['http://localhost:3000/ziwi/tn/fr/order'])
     assert.ok(text.includes(`: ${links[0]}\r\n`) || text.includes(`: ${links[0]}\n`), text)
 
     const { Checkout, FollowOrder } = texts('fr')

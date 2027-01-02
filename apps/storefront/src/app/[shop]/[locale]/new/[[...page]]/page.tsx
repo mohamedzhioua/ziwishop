@@ -7,14 +7,13 @@ import { ProductList } from '@/components/product-list'
 import { readNew } from '@/lib/api'
 import { lastPage, pageIn } from '@/lib/list-pages'
 
-// Kept for a minute, and made when it is first asked for: the build asks the API for nothing (docs/adr/0027). Without the
-// optional part for the page number no part of this address would change, and Next.js would make the page at the build.
+// Kept for a minute, and made when it is first asked for: the build asks the API for nothing (docs/adr/0027).
 export const revalidate = 60
 export function generateStaticParams() {
   return []
 }
 
-type Props = PageProps<'/[locale]/new/[[...page]]'>
+type Props = PageProps<'/[shop]/[locale]/new/[[...page]]'>
 
 const read = async (params: Props['params']) => readNew(pageIn((await params).page), await getLocale())
 

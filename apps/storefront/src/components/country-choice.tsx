@@ -1,4 +1,6 @@
+import { getPathname } from '@/i18n/navigation'
 import { languages, nameOf, places } from '@/i18n/routing'
+import { getShop } from '@/i18n/shop'
 import { inEachLanguage } from '@/lib/texts'
 
 import { CountryList } from './country-list'
@@ -9,9 +11,10 @@ type Title = typeof choose | 'NotFound.heading'
 
 /** The question for the country in the three languages, and under it the way into each. Another title can stand above it. */
 export async function CountryChoice({ title = choose }: { title?: Title }) {
+  const shop = await getShop()
   const links = places.map((place) => ({
     locale: place.locale,
-    href: place.home,
+    href: getPathname({ shop, locale: place.locale, href: '/' }),
     name: nameOf(place),
     className: `font-text ${typefaces[place.language]}`,
   }))
@@ -37,7 +40,7 @@ export async function CountryChoice({ title = choose }: { title?: Title }) {
         </p>
       )}
       <nav aria-labelledby={title === choose ? 'title' : 'choose'} className={title === choose ? 'mt-8' : 'mt-4'}>
-        <CountryList links={links} />
+        <CountryList shop={shop} links={links} />
       </nav>
     </>
   )
