@@ -1,6 +1,7 @@
 import { adminOrdersList } from '@ziwishop/api-client'
-import { shop } from '../first-shop'
 import { api } from '../lib/api'
+
+const shop = 'ziwi'
 
 /**
  * Somebody that nobody is called, who buys pieces of a size in Tunisia through the routes of the shop, and reads it in Arabic.

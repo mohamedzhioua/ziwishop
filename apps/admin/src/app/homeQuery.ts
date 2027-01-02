@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { adminHomeNumbers, adminHomeTasks, type Country } from '@ziwishop/api-client'
-import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { asking } from './productQuery'
 
 /** The countries whose numbers Home shows, in the order of its links. The first one is open at the start. */
@@ -22,7 +22,7 @@ export const tasksQuery = queryOptions({
   queryFn: async ({ signal }) => {
     const { data } = await adminHomeTasks({
       client: api,
-      path: { shop },
+      path: { shop: shopHere() },
       signal: answerWithin(signal),
       throwOnError: true,
     })
@@ -39,7 +39,7 @@ export const numbersQuery = (country: Country) =>
       const query = { country }
       const { data } = await adminHomeNumbers({
         client: api,
-        path: { shop },
+        path: { shop: shopHere() },
         query,
         signal: answerWithin(signal),
         throwOnError: true,

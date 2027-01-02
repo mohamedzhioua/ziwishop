@@ -125,7 +125,7 @@ describe.each(Object.keys(languages) as Language[])('the facts of a product in %
   async function open(product: AdminProduct) {
     stored = product
     rememberLanguage(reader)
-    const history = createMemoryHistory({ initialEntries: ['/products/id-coat'] })
+    const history = createMemoryHistory({ initialEntries: ['/ziwi/products/id-coat'] })
     render(<RouterProvider router={createAppRouter(history)} />)
     await screen.findByRole('group', { name: t('Facts.title') })
   }

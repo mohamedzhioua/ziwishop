@@ -10,8 +10,8 @@ import {
   type ListedOrder,
   type OrderAct,
 } from '@ziwishop/api-client'
-import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { asking } from './productQuery'
 
 /**
@@ -30,7 +30,7 @@ export const ordersQuery = (asked: AskedOrders) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminOrdersList({
         client: api,
-        path: { shop },
+        path: { shop: shopHere() },
         query: asked,
         signal: answerWithin(signal),
         throwOnError: true,
@@ -60,7 +60,7 @@ const routes = {
 export const ordersAct = mutationOptions({
   mutationFn: async (sent: OrdersToAct) => {
     const orders = sent.orders.map(({ id }) => id)
-    const options = { client: api, path: { shop }, signal: answerWithin(), throwOnError: true } as const
+    const options = { client: api, path: { shop: shopHere() }, signal: answerWithin(), throwOnError: true } as const
     const { data } =
       sent.act === 'cancel'
         ? await adminOrdersCancel({ ...options, body: { orders, reason: sent.reason } })

@@ -277,7 +277,7 @@ const type = (value: string, into: HTMLElement = field()) => fireEvent.change(in
 const chooseReason = () => fireEvent.click(screen.getAllByRole('radio')[0]!)
 
 /** Opens a form and waits until it is there. */
-async function openForm(address: string, history = createMemoryHistory({ initialEntries: [address] })) {
+async function openForm(address: string, history = createMemoryHistory({ initialEntries: [`/ziwi${address}`] })) {
   const router = createAppRouter(history)
   render(<RouterProvider router={router} />)
   await vi.waitFor(() => expect(document.querySelector('form')).not.toBeNull())
@@ -521,7 +521,7 @@ test('the browser asks at a new load and when the tab is closed, only while some
   const arrive = answerLater(sizes(2, 'Typed'))
   rememberLanguage('en')
   // The history of the browser itself: the other one has no window that could be closed.
-  window.history.replaceState(null, '', '/products/sizes')
+  window.history.replaceState(null, '', '/ziwi/products/sizes')
   const router = await openForm('/products/sizes', createBrowserHistory())
   try {
     expect(browserAsks()).toBe(false)

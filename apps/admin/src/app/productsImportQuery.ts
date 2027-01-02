@@ -5,9 +5,10 @@ import {
   type ProductsImport,
   type WrongField,
 } from '@ziwishop/api-client'
-import { shop } from '../first-shop'
 import { answerWithin, api, FILE_WITHIN_MS, MOST_FILE_BYTES } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { isBeingSaved, wrongFields } from '../lib/wrongFields'
+import { productsFile } from './productsFileQuery'
 
 /**
  * Why a file was not brought in. `faulty`: something in it is wrong. `changed`: the shop is not what it was when the file was
@@ -28,7 +29,7 @@ export class NotImported extends Error {
 async function send(file: File, seen?: string): Promise<ProductsImport> {
   if (file.size > MOST_FILE_BYTES) throw new NotImported('tooBig')
   const signal = answerWithin(undefined, FILE_WITHIN_MS)
-  const request = { client: api, path: { shop }, body: file, signal }
+  const request = { client: api, path: { shop: shopHere() }, body: file, signal }
   const { data, error, response } = await (seen === undefined
     ? adminProductsFileLook(request)
     : adminProductsFileSave({ ...request, query: { seen } }))
@@ -47,12 +48,14 @@ async function send(file: File, seen?: string): Promise<ProductsImport> {
 
 /** Asks what a file would change. Nothing is saved. */
 export const productsLook = mutationOptions({
+  mutationKey: productsFile,
   mutationFn: (file: File) => send(file),
   networkMode: 'always',
 })
 
 /** Saves a file that was checked. `seen` says what somebody was shown: when that is not so any more, nothing is saved. */
 export const productsSave = mutationOptions({
+  mutationKey: productsFile,
   mutationFn: ({ file, seen }: { file: File; seen: string }) => send(file, seen),
   // Also when no answer came: it may be saved all the same. A file touches nearly every list.
   onSettled: (_found, _error, _sent, _result, { client }) => client.invalidateQueries(),

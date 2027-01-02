@@ -130,7 +130,7 @@ describe.each(Object.keys(languages) as Language[])('the settings of each countr
 
   async function open() {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/orders'] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/orders'] }))
     render(<RouterProvider router={router} />)
     fireEvent.click(await screen.findByRole('link', { name: t('Menu.settings') }))
     await screen.findByRole('region', { name: t('Country.gb') })

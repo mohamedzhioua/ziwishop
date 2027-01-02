@@ -43,7 +43,7 @@ stops an urgent repair of our own:
 | ---------- | ------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | API        | `pnpm --filter @ziwishop/api run start`                             | 3001 | The build. Its settings: [env.md](reference/env.md), with the address of PostgreSQL 18, the folder of the pictures and `SHOP_URL`                   |
 | Shop front | `pnpm --filter @ziwishop/storefront run start --hostname localhost` | 3000 | The build, `API_URL`, the address of the API, `SHOP_URL`, the address of the shop as a buyer types it, and `FIRST_SHOP`, the shop that `/` leads to |
-| Admin      | Plain files from `apps/admin/dist`                                  | none | `VITE_API_URL`, set when it is built                                                                                                                |
+| Admin      | Plain files from `apps/admin/dist`                                  | none | `VITE_API_URL`, set when it is built. [How they are served](../apps/admin/README.md)                                                                |
 
 On the server these are three programs more: the API, the shop front and PostgreSQL. The admin is only files, and the work
 in the background runs inside the API. [The picture](architecture/c4-model.md) shows who talks to whom. Each copy of the API

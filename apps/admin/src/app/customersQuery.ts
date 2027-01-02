@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { adminCustomersOne, adminCustomersSearch } from '@ziwishop/api-client'
-import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 import { asking } from './productQuery'
 
 // The keys of the first two begin as those of the orders: a customer is read from them, so an act on an order makes both forget.
@@ -13,7 +13,7 @@ export const customersQuery = (search: string | null, page?: number) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminCustomersSearch({
         client: api,
-        path: { shop },
+        path: { shop: shopHere() },
         body: { search, page },
         signal: answerWithin(signal),
         throwOnError: true,
@@ -31,7 +31,7 @@ export const customerQuery = (id: string, page?: number) =>
     queryFn: async ({ signal }) => {
       const { data } = await adminCustomersOne({
         client: api,
-        path: { shop, id },
+        path: { shop: shopHere(), id },
         query: { page },
         signal: answerWithin(signal),
         throwOnError: true,

@@ -76,7 +76,7 @@ describe.each(Object.keys(languages) as Language[])('the size guide of a product
 
   async function open() {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/id-kaftan'] }))
     render(<RouterProvider router={router} />)
     await screen.findByRole('combobox', { name: t('SizeGuides.guide') })
   }

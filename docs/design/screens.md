@@ -27,7 +27,9 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 | Shop front: what is new, here with some sold out                                         | `/ziwi/gb/en/new`, `/2` behind it, and eight like it                       | 2026-12-31 | [shop-new.jpg](screens/shop-new.jpg)                                   |
 | Shop front: a page while the API is down                                                 | any page of a product that was not kept                                    | 2026-12-31 | [shop-unavailable.jpg](screens/shop-unavailable.jpg)                   |
 | The e-mail of an order, wide and on a phone, here before the owner gave the shop's facts | sent to the buyer                                                          | 2026-12-31 | [email-order.jpg](screens/email-order.jpg)                             |
-| Admin: the frame and Home, with work to do                                               | `/`                                                                        | 2026-12-31 | [admin-home.jpg](screens/admin-home.jpg)                               |
+| Admin: the list of all shops                                                             | `/`                                                                        | 2027-01-02 | [admin-shops.jpg](screens/admin-shops.jpg)                             |
+| Admin: the frame, which names the shop on top of the menu                                | `/ziwi`                                                                    | 2027-01-02 | [admin-frame.jpg](screens/admin-frame.jpg)                             |
+| Admin: the frame and Home, with work to do                                               | `/ziwi`                                                                    | 2026-12-31 | [admin-home.jpg](screens/admin-home.jpg)                               |
 | Admin: the list of products, here with all downloaded as a file                          | `/products`                                                                | 2026-12-30 | [admin-products.jpg](screens/admin-products.jpg)                       |
 | Admin: a product with a size no longer sold and a price missing                          | `/products/<id of a product>`                                              | 2026-12-28 | [admin-product.jpg](screens/admin-product.jpg)                         |
 | Admin: the same page further up, with the categories of the product                      | `/products/<id of a product>`                                              | 2026-12-28 | [admin-product-categories.jpg](screens/admin-product-categories.jpg)   |
@@ -66,6 +68,9 @@ all three languages, on a phone (390 px) and at 1440 px. A screen that changes g
 The button under the sizes and the page of the bag follow **Les Deux**, seen on 2026-12-30, and the checkout the one of the same
 shop, seen on 2026-12-31: [the look](README.md) says what
 is taken from there and what is not.
+
+Since 2027-01-02 every address of a page of the admin begins with the shop, such as `/ziwi/orders`, and the frame names the
+shop. The pictures from before show the page without that.
 
 The list of orders follows two admins, seen on 2026-12-31. From **Shopify**, in the example of an order list that its
 design system publishes: the columns, a box in front of each order, acts that come when one is chosen, and on a phone an

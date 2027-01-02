@@ -79,7 +79,7 @@ describe.each(Object.keys(languages) as Language[])('the categories in %s', (rea
 
   async function open(address = '/content/categories') {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [address] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))
     render(<RouterProvider router={router} />)
     await screen.findByRole('heading', { level: 1 })
     return router
@@ -175,7 +175,7 @@ describe.each(Object.keys(languages) as Language[])('the categories in %s', (rea
     expect(await screen.findByText(t('Categories.empty'))).toBeDefined()
     expect(main().queryByRole('list')).toBeNull()
     const add = main().getByRole<HTMLAnchorElement>('link', { name: t('Categories.add') })
-    expect(add.pathname).toBe('/content/categories/new')
+    expect(add.pathname).toBe('/ziwi/content/categories/new')
   })
 
   describe('on the page of one', () => {

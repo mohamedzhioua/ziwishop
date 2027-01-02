@@ -5,11 +5,12 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminCollectionsList, adminProductsAdd, adminProductsOne } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
 import { createAppRouter } from './router'
+
+const shop = 'ziwi'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -45,7 +46,7 @@ describe(
 
     test('keeps what staff make and sort, and the collections that they tick for a product', async () => {
       rememberLanguage('en')
-      const router = createAppRouter(createMemoryHistory({ initialEntries: ['/content/collections'] }))
+      const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/content/collections'] }))
       render(<RouterProvider router={router} />)
       expect(await screen.findByText(t('Collections.empty'))).toBeDefined()
       for (const name of ['Summer linen', 'Gifts', 'Gifts']) {

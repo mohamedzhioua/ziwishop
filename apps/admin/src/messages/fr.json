@@ -5,7 +5,9 @@
     "openMenu": "Menu",
     "menu": "Principal",
     "language": "Langue",
-    "warning": "Pas encore d’écran de connexion. Ne mettez pas cette interface d’administration sur Internet."
+    "warning": "Pas encore d’écran de connexion. Ne mettez pas cette interface d’administration sur Internet.",
+    "shop": "Boutique",
+    "allShops": "Toutes les boutiques"
   },
   "Menu": {
     "home": "Accueil",
@@ -16,6 +18,11 @@
     "content": "Contenu",
     "reports": "Rapports",
     "settings": "Réglages"
+  },
+  "Shops": {
+    "title": "Boutiques",
+    "none": "Il n’y a pas encore de boutique.",
+    "unknown": "Il n’y a pas de boutique à cette adresse."
   },
   "Page": {
     "planned": "Cette page sera construite à l’étape {step}.",
@@ -275,7 +282,7 @@
     "new": "Nouvelle collection",
     "collection": "Collection",
     "address": "Adresse dans la boutique",
-    "aboutAddress": "Elle est précédée de l’adresse du site, du pays et de la langue, comme pour toutes les pages de la boutique. Elle ne change pas quand vous modifiez le nom. Aucun lien de la boutique n’y mène encore : c’est à vous de la partager.",
+    "aboutAddress": "Elle est précédée de l’adresse du site, de la boutique, du pays et de la langue, comme pour toutes les pages de la boutique. Elle ne change pas quand vous modifiez le nom. Aucun lien de la boutique n’y mène encore : c’est à vous de la partager.",
     "notDeleted": "Une collection ne peut pas être supprimée. Tant qu’elle ne contient aucun produit, sa page indique qu’il n’y a encore rien.",
     "choose": "Cochez toutes les collections dont le produit fait partie.",
     "gone": "Cette collection n’existe plus. Décochez-la.",

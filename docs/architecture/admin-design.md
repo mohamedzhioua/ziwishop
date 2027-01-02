@@ -1,6 +1,6 @@
 # How the admin is built
 
-The admin is the set of pages where staff run the shop ZIWI. [ZIWI in four views](c4-model.md) shows where it stands, and
+The admin is the set of pages where staff run the shops. [ZIWI in four views](c4-model.md) shows where it stands, and
 [how the API is built](backend-design.md) where its facts come from. This page shows its inside: how a page gets what it shows,
 and the one form that every list and every page of a single thing has.
 
@@ -9,6 +9,8 @@ and the one form that every list and every page of a single thing has.
 ## 1. What it does and does not
 
 - **It is a set of plain files.** A browser runs them. No program of its own runs on a server.
+- **A page works for one shop,** the first word of its address, such as `/ziwi/orders`. The frame and the title of the tab name
+  it. Another shop is loaded anew, so two tabs never save into each other ([how](../../apps/admin/README.md)).
 - **It decides nothing.** The API holds every rule and judges every value that comes in. The admin shows and asks.
 - **It has no sign-in before step 7,** so until then it runs on one machine and is never online. Even then a check in the browser
   protects nothing: only the API does.
@@ -17,10 +19,11 @@ and the one form that every list and every page of a single thing has.
 
 ## 2. The pages
 
-`src/app/menu.ts` lists the eight entries of the menu, and `src/routes/` has one file for each page.
+`src/app/menu.ts` lists the eight entries of the menu, and `src/routes/` has one file for each page of a shop.
 
 | Page                                       | What it shows                                                                                                                        | Step     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| The list of shops                          | At `/`, before any shop is chosen: every shop with its address, also when there is only one                                          | today    |
 | Home                                       | [What there is to do](admin-orders.md), four numbers of a country beside the 30 days before, and whether the API runs                | today    |
 | Products                                   | Every product with its colours, sizes, codes, prices, and whether it is in the shop. A button downloads all of them as a file        | today    |
 | One product, and a new one                 | Reached from Products: [everything about one product](admin-product-page.md)                                                         | today    |
@@ -43,8 +46,9 @@ of it. A page that is reached from another one, such as one product, has no entr
 
 ## 3. From the question to the page
 
-1. The address says everything about what is shown, also the number of the page of a list. So it can be sent to a colleague,
-   and "back" works. One thing never stands there: [what was looked for among the customers](admin-orders.md).
+1. The address says everything about what is shown: the shop, the page, and the number of the page of a list. So it can be
+   sent to a colleague, and "back" works. One thing never stands there:
+   [what was looked for among the customers](admin-orders.md).
 2. The route hands the page number on and judges nothing. **Only the API does.**
 3. The route begins to ask before the page is drawn. A small file beside the page says what is asked and what is saved:
    `productsQuery.ts`, `productsFileQuery.ts`, `productsImportQuery.ts`, `productQuery.ts`, `picturesQuery.ts`,
@@ -89,8 +93,9 @@ of it. A page that is reached from another one, such as one product, has no entr
 | A later refresh in the background fails | Nothing new; the orders say it under the list       | What was loaded before stays         |
 
 **The file with all products** has a button above the list, `src/app/ProductsFile.tsx`. The line under it says that the
-file is being made, then its name with the day, such as `products-2026-12-28.csv`, or that nothing was downloaded. The
-browser gets a whole file or none ([its columns](../reference/products-file.md)).
+file is being made, then its name with the shop and the day, such as `ziwi-products-2026-12-28.csv`, or that nothing was
+downloaded. The browser gets a whole file or none ([its columns](../reference/products-file.md)). While it is made, or one
+is brought in, a new load asks first. Other pages of the shop stay free.
 
 **The list of orders** has tabs, boxes and acts, and asks the API again each minute: [orders in the admin](admin-orders.md).
 
@@ -124,9 +129,9 @@ What follows comes from the admin systems we studied: [the research, part 13](..
   begins again at the title.
 - **Before typed work is lost, the form asks:** `src/app/LeaveQuestion.tsx`. A link, the menu, "back" and "forward" wait for
   the answer. "Stay on this page" has the keyboard, Escape means the same, and then everything is as it was. At a new load,
-  and when the tab is closed, the browser asks in its own words. Nobody is asked who loses nothing: after a save, after
-  "Discard changes", when a text was taken away again, when the same price, measure or low level was typed again, at a link that opens a
-  new tab.
+  on the way to another shop, and when the tab is closed, the browser asks in its own words. Nobody is asked who loses
+  nothing: after a save, after "Discard changes", when a text was taken away again, when the same price, measure or low level
+  was typed again, at a link that opens a new tab.
 - **Whoever leaves while a save is on its way** waits for its answer. Once it is kept they go on, also from a new product:
   its own page does not open then. When it is refused, or no answer comes, the form asks. Two forms of one page ask one
   after the other, each in its own words.

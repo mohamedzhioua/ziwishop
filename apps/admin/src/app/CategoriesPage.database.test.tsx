@@ -11,11 +11,12 @@ import {
 } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
 import { createAppRouter } from './router'
+
+const shop = 'ziwi'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -73,7 +74,7 @@ describe(
 
     test('keeps the tree that staff make, sort and change, and the categories that they tick for a product', async () => {
       rememberLanguage('en')
-      const router = createAppRouter(createMemoryHistory({ initialEntries: ['/content/categories'] }))
+      const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/content/categories'] }))
       render(<RouterProvider router={router} />)
       expect(await screen.findByText(t('Categories.empty'))).toBeDefined()
       await follow(t('Categories.add'))

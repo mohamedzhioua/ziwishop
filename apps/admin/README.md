@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets staff run the shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
+Lets staff run each shop: products, stock, orders, returns, discounts, content. Built with Vite, React, TanStack Router and
 TanStack Query.
 
 Today it has twenty-five pages, in Arabic, French and English. Products lists every product with its variants, and downloads
@@ -27,11 +27,13 @@ say which step builds them, and Content which one builds the rest of it.
 
 | Path                                                          | Job                                                                                                              |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `src/main.tsx`                                                | Starts the app                                                                                                   |
+| `src/main.tsx`, `src/app/Start.tsx`                           | Starts the app, and opens the shop in the address when it is there                                               |
+| `src/app/StartPage.tsx`, `src/app/shopsQuery.ts`              | The list of all shops, and "not found" for a word that is no shop                                                |
 | `src/messages/`                                               | The texts, one file per language                                                                                 |
 | `src/app/languages.ts`, `src/app/LanguageProvider.tsx`        | The three languages, which one opens, and the page's direction                                                   |
 | `src/app/router.tsx`                                          | The router, the languages and the cache of the API's answers                                                     |
-| `src/app/Shell.tsx`, `src/app/menu.ts`                        | The top bar, the side menu, and its entries                                                                      |
+| `src/app/Shell.tsx`, `src/app/menu.ts`                        | The frame of every page of a shop: the side menu, and its entries                                                |
+| `src/app/TopBar.tsx`, `…/ShopName.tsx`, `…/AllShops.tsx`      | The top bar; which shop this is; the way to the list of all                                                      |
 | `src/app/HomePage.tsx`, `src/app/homeQuery.ts`                | Home, and what it asks                                                                                           |
 | `src/app/HomeTasks.tsx`, `src/app/HomeNumbers.tsx`            | What there is to do; four numbers of a country                                                                   |
 | `src/app/HomePart.tsx`                                        | What these two have: a title, "could not be loaded", "Try again"                                                 |
@@ -117,6 +119,12 @@ say which step builds them, and Content which one builds the rest of it.
 | `src/routes/`                                                 | One file per page                                                                                                |
 | `src/routeTree.gen.ts`                                        | Written by the router's plugin. Never edited by hand                                                             |
 
+**An address begins with the shop:** `/ziwi/orders`. At `/` stands the list of all shops. `Start.tsx` asks for it first: a
+word that is no shop, also one in capitals, gets "Page not found". Then the shop is the `basepath` of the router, so routes
+and links do not name it. `src/lib/shop.ts` alone holds it: each question takes it from `shopHere()`, and one without it
+fails the type check. No cookie and no `localStorage` has it. A plain link leads to another shop and loads the page anew, so
+nothing of the first is left. For typed work and a file on its way, the browser asks before.
+
 **A newly ticked size begins with the prices of the nearest size** of the whole product, as they stand in the list of sizes:
 in each currency with the price of the nearest one that has it. Of two that are as near, the one of the same colour comes
 first, then the smaller one. So a product that costs the same everywhere needs its prices typed once: for its first size,
@@ -136,7 +144,10 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 ## What others may use
 
-- `./dist/`: the built files. The browser test of the shop front opens them.
+- `./dist/`: the built files. The browser tests of the shop front open them.
+
+**A server for them** has them at its root, where every page asks for `/assets/…`. An address that is no file, such as
+`/ziwi/orders/…`, gets `index.html`. A missing file in `/assets/` gets 404, so no shop may be called `assets`.
 
 ## Rules for this part
 
@@ -150,15 +161,16 @@ it does not try again by itself. The panel then says "Running" with the version,
 
 `pnpm --filter @ziwishop/admin run test`
 
-The seven files `src/app/*.database.test.tsx`, and `D7-order-list`, `D8-order-page`, `D9-notes`, `D14-customer` and
-`D17-home` in `src/acceptance/`, start the built API, each on a database of its own in the PostgreSQL of `compose.yaml`.
+The seven files `src/app/*.database.test.tsx`, and `D7-order-list`, `D8-order-page`, `D9-notes`, `D14-customer`, `D17-home`
+and `R9-two-tabs` in `src/acceptance/`, start the built API, each on a database of its own in the PostgreSQL of
+`compose.yaml`.
 Build the API first, and start the database (`docker compose up --detach --wait`). Without a database they do not run and
 say so.
 
 ## What can fail
 
 - **Home says "Not reachable"**: the API does not run, runs on another address (`VITE_API_URL`), or does not allow this one
-  (`CORS_ORIGINS` of the API).
+  (`CORS_ORIGINS` of the API). When it is so from the start, no shop opens.
 - **A page says that it, or its list, "could not be loaded"**: the same three, or the API has no database.
 - **The file with all products opens in one column**: Excel goes by the region of the computer, the file by the language
   of the admin. Choose another language there and download it again: English writes `,` between the cells, the other two

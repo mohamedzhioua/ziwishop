@@ -24,6 +24,7 @@ In Claude Code they load by themselves. In Codex, start in this folder, or open 
 - Here: the app runs in the browser only. No server rendering, no TanStack Start. Pass over `router-core/ssr`.
 - Here: there is no sign-in before plan 07. Pass over `router-core/auth-and-guards` until then. A guard in the browser never protects data: the API does.
 - Here: the router is made by `createAppRouter()` in `src/app/router.tsx`, and the tests use the same function.
+- Here: a page works for one shop, the first word of its address. Routes and links do not name it. A question takes it from `shopHere()` in `src/lib/shop.ts`.
 - Here: data comes through `@ziwishop/api-client` with `client: api` from `src/lib/api.ts`. No `fetch('/api/...')`.
 - Here: a loader only begins to ask (`void prefetchQuery`), and the page itself says that it waits or that it failed: `src/routes/products.tsx`. Query alone decides how fresh data is.
 - Here: the API judges what stands in the address, no checker in `validateSearch`. The router keeps a value that is left out there.

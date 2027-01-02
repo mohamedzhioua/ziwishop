@@ -5,13 +5,14 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminCountriesSave, adminNotesAll, adminOrdersCancel, adminProductsList } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { mailReceiver, opened } from '../../../api/test/support/taken-mail.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
 import { buy } from './buy'
+
+const shop = 'ziwi'
 
 const receiver = await mailReceiver()
 const running = await startApi({ MAIL_URL: receiver.url, MAIL_FROM: 'ZIWI <orders@shop.example>' })
@@ -55,7 +56,9 @@ describe(
 
     async function open(id: string) {
       rememberLanguage('en')
-      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/orders/${id}`] }))} />)
+      render(
+        <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi/orders/${id}`] }))} />,
+      )
       await screen.findByRole('region', { name: t('Notes.title') })
     }
     const notes = () => within(screen.getByRole('region', { name: t('Notes.title') }))

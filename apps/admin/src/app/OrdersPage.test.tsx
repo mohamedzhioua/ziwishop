@@ -138,7 +138,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
 
   function open(address = '/orders') {
     rememberLanguage(language)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [address] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))
     render(<RouterProvider router={router} />)
     return router
   }
@@ -750,7 +750,7 @@ describe.each(Object.keys(languages) as Language[])('the list of orders in %s', 
 
     // The same after the page was loaded again.
     cleanup()
-    open(router.history.location.href)
+    open(router.state.location.href)
     await table()
     expect(asked).toHaveBeenLastCalledWith('?number=23456789')
     expect(field().value).toBe('23456789')

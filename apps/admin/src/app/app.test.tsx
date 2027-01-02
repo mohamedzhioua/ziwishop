@@ -43,7 +43,7 @@ describe.each(Object.keys(languages) as Language[])('in %s', (language) => {
 
   function openAdmin(path = '/') {
     rememberLanguage(language)
-    const history = createMemoryHistory({ initialEntries: [path] })
+    const history = createMemoryHistory({ initialEntries: [`/ziwi${path}`] })
     render(<RouterProvider router={createAppRouter(history)} />)
   }
 

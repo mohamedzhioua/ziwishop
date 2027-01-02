@@ -1,7 +1,7 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query'
 import { adminBarOne, adminBarSave, type AdminBarSaveData } from '@ziwishop/api-client'
-import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 
 /** The bar as its form sends it: every text, and the version that was opened. */
 export type SentBar = AdminBarSaveData['body']
@@ -11,7 +11,7 @@ export const barQuery = queryOptions({
   queryFn: async ({ signal }) => {
     const { data } = await adminBarOne({
       client: api,
-      path: { shop },
+      path: { shop: shopHere() },
       signal: answerWithin(signal),
       throwOnError: true,
     })
@@ -28,7 +28,7 @@ export const barSave = mutationOptions({
     const body = { version, countries }
     const { data } = await adminBarSave({
       client: api,
-      path: { shop },
+      path: { shop: shopHere() },
       body,
       signal: answerWithin(),
       throwOnError: true,

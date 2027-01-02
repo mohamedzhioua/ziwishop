@@ -1,4 +1,4 @@
-import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import { createBrowserHistory, createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { act, cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import type {
   AdminProduct,
@@ -156,12 +156,15 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** A new load begins with this event, and so does a tab that is closed. When a page objects to it, the browser asks. */
+const browserAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+
 describe.each(Object.keys(languages) as Language[])('the pictures of a product in %s', (reader) => {
   const t = createTranslator({ locale: reader, messages: languages[reader].texts })
 
-  async function openKaftan() {
+  async function openKaftan(history = createMemoryHistory({ initialEntries: ['/ziwi/products/id-kaftan'] })) {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))
+    const router = createAppRouter(history)
     render(<RouterProvider router={router} />)
     await screen.findByRole('group', { name: t('Colours.title') })
     return router
@@ -608,6 +611,23 @@ describe.each(Object.keys(languages) as Language[])('the pictures of a product i
       await reportsOpen()
       second.answer(keep('b'))
       await expect(arrived(3)).rejects.toThrow()
+    })
+
+    test('is asked by the browser at a new load', async () => {
+      const arrived = answerLater()
+      window.history.replaceState(null, '', '/ziwi/products/id-kaftan')
+      const router = await openKaftan(createBrowserHistory())
+      try {
+        expect(browserAsks()).toBe(false)
+        choose(['a.jpg'])
+        const first = await arrived(1)
+        expect(browserAsks()).toBe(true)
+        first.answer(keep('a'))
+        await vi.waitFor(() => expect(shown()).toEqual(['one', 'two', 'a']))
+        expect(browserAsks()).toBe(false)
+      } finally {
+        router.history.destroy()
+      }
     })
 
     test('goes on by itself once the last one is there, and stays when it was refused', async () => {

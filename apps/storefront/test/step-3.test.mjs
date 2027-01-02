@@ -86,7 +86,7 @@ describe('step 3 in a real browser', { skip: api === null && 'no database answer
       },
     )
     const page = await staff.newPage()
-    await page.goto(admin.origin)
+    await page.goto(`${admin.origin}/ziwi`)
     return page
   }
 

@@ -63,7 +63,7 @@ describe.each(Object.keys(languages) as Language[])('Home in %s', (language) => 
 
   function open(address = '/') {
     rememberLanguage(language)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [address] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))
     render(<RouterProvider router={router} />)
     return router
   }
@@ -81,10 +81,10 @@ describe.each(Object.keys(languages) as Language[])('Home in %s', (language) => 
     open()
     const links = await (await toDo()).findAllByRole('link')
     expect(links.map((link) => [plain(link.textContent), link.getAttribute('href')])).toEqual([
-      [plain(t('Home.toConfirm', { count: 3 })), '/orders?tab=to-confirm'],
-      [plain(t('Home.mailGivenUp', { count: 2 })), '/orders?mail=given-up'],
-      [plain(t('Home.lowStock', { count: 1 })), '/products/low-stock'],
-      [plain(t('Home.withoutRule', { count: 2 })), '/settings'],
+      [plain(t('Home.toConfirm', { count: 3 })), '/ziwi/orders?tab=to-confirm'],
+      [plain(t('Home.mailGivenUp', { count: 2 })), '/ziwi/orders?mail=given-up'],
+      [plain(t('Home.lowStock', { count: 1 })), '/ziwi/products/low-stock'],
+      [plain(t('Home.withoutRule', { count: 2 })), '/ziwi/settings'],
     ])
     expect((await toDo()).getByText(`${t('Country.fr')} – ${t('Country.gb')}`)).toBeDefined()
     expect((await toDo()).queryByText(t('Home.nothing'))).toBeNull()

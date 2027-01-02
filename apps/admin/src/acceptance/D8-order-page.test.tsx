@@ -11,13 +11,14 @@ import {
 } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
 import { priceText } from '../lib/price'
 import { buy } from './buy'
+
+const shop = 'ziwi'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -114,7 +115,7 @@ describe(
         timeout: 60_000,
         interval: 500,
       })
-      open('/orders')
+      open('/ziwi/orders')
       fireEvent.click(await screen.findByRole('link', { name: number }))
       await screen.findByRole('heading', { level: 1, name: new RegExp(number) })
 
@@ -164,7 +165,7 @@ describe(
       const { number, id } = await buy(running!.origin, code, 'Sami Exemple')
       await running!.run(`DELETE FROM order_address WHERE order_id = '${id}'`)
       await running!.run(`UPDATE "order" SET return_days = 0 WHERE id = '${id}'`)
-      open(`/orders/${id}`)
+      open(`/ziwi/orders/${id}`)
       await screen.findByRole('heading', { level: 1, name: new RegExp(number) })
       expect(part(t('Orders.customer')).textContent).toContain(t('Order.noAddress'))
       expect(part(t('Order.return')).textContent).toContain(t('Order.noRule'))
@@ -175,7 +176,7 @@ describe(
 
     test('an address that no order has says that there is no such page', async () => {
       for (const id of ['01234567-89ab-4def-8123-456789abcdef', 'none']) {
-        open(`/orders/${id}`)
+        open(`/ziwi/orders/${id}`)
         expect(await screen.findByRole('heading', { level: 1, name: t('Page.notFound') })).toBeDefined()
         cleanup()
       }

@@ -99,7 +99,7 @@ describe.each(Object.keys(languages) as Language[])('promised pieces in %s', (la
 
   function open(address: string) {
     rememberLanguage(language)
-    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))} />)
   }
   const openStock = async () => {
     open('/products/id-kaftan')

@@ -77,7 +77,7 @@ describe.each(Object.keys(languages) as Language[])('the list of sizes in %s', (
 
   async function open(address = '/products/sizes') {
     rememberLanguage(language)
-    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))} />)
     await screen.findByRole('heading', { level: 1 })
   }
   async function openSizes() {

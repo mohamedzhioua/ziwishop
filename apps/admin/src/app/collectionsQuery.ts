@@ -7,8 +7,8 @@ import {
   type AdminCollectionsAddData,
   type Collection,
 } from '@ziwishop/api-client'
-import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 
 /** A collection as its form holds it, with the version that was opened. One without an id is new. */
 export type SentCollection = AdminCollectionsAddData['body'] & ({ id: string; version: number } | { id?: undefined })
@@ -19,7 +19,7 @@ export const collectionsQuery = queryOptions({
   queryFn: async ({ signal }) => {
     const { data } = await adminCollectionsList({
       client: api,
-      path: { shop },
+      path: { shop: shopHere() },
       signal: answerWithin(signal),
       throwOnError: true,
     })
@@ -36,9 +36,13 @@ const { queryKey } = collectionsQuery
 export const collectionSave = mutationOptions({
   mutationFn: async (collection: SentCollection) => {
     const { id, texts } = collection
-    const options = { client: api, path: { shop }, signal: answerWithin(), throwOnError: true } as const
+    const options = { client: api, path: { shop: shopHere() }, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
-      ? await adminCollectionsSave({ ...options, path: { shop, id }, body: { version: collection.version, texts } })
+      ? await adminCollectionsSave({
+          ...options,
+          path: { shop: shopHere(), id },
+          body: { version: collection.version, texts },
+        })
       : await adminCollectionsAdd({ ...options, body: { texts } })
     return data
   },
@@ -59,7 +63,7 @@ export const collectionOrderSave = mutationOptions({
   mutationFn: async (sorted: Collection[]) => {
     const { data } = await adminCollectionsSaveOrder({
       client: api,
-      path: { shop },
+      path: { shop: shopHere() },
       body: { collections: sorted.map(({ id, version }) => ({ id, version })) },
       signal: answerWithin(),
       throwOnError: true,

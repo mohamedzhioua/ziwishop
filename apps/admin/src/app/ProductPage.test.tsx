@@ -164,7 +164,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
 
   function open(address: string) {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [address] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))
     render(<RouterProvider router={router} />)
     return router
   }
@@ -1076,7 +1076,7 @@ describe.each(Object.keys(languages) as Language[])('the page of a product in %s
         await openKaftan()
         typeName(1, 'fr', 'Bleu marine')
         const link = within(colour(1)).getByRole<HTMLAnchorElement>('link', { name: t('Variants.list') })
-        expect([link.pathname, link.target]).toEqual(['/products/sizes', '_blank'])
+        expect([link.pathname, link.target]).toEqual(['/ziwi/products/sizes', '_blank'])
         expect(within(colour(1)).getByText(t('Variants.empty'))).toBeDefined()
         expect(within(colour(1)).queryByRole('checkbox')).toBeNull()
 

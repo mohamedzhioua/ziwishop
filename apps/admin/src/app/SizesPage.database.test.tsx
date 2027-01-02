@@ -5,11 +5,12 @@ import { cleanup, configure, fireEvent, render, screen } from '@testing-library/
 import { adminSizesList, adminSizesSave } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
 import { createAppRouter } from './router'
+
+const shop = 'ziwi'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -50,7 +51,9 @@ describe(
 
     test('keeps what was typed, names a taken size at its field, and notices what somebody else wrote', async () => {
       rememberLanguage('en')
-      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/sizes'] }))} />)
+      render(
+        <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/sizes'] }))} />,
+      )
       await press(t('Sizes.add'))
       await type(1, 'L')
       await press(t('Sizes.add'))
@@ -110,7 +113,9 @@ describe(
       ]
       await adminSizesSave({ client: api, path: { shop }, body: { sizes }, throwOnError: true })
       rememberLanguage('en')
-      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/sizes'] }))} />)
+      render(
+        <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/sizes'] }))} />,
+      )
       const french = async (place: number) =>
         (await field(place)).parentElement!.querySelector<HTMLInputElement>('details input[lang="fr"]')!
       const typeFrench = async (place: number, name: string) =>

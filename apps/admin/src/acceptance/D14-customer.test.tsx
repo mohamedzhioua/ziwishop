@@ -5,13 +5,14 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminCountriesSave, adminOrdersCancel, adminOrdersOne, adminProductsList } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
 import { priceText } from '../lib/price'
 import { buy } from './buy'
+
+const shop = 'ziwi'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -86,7 +87,7 @@ describe(
       (await adminOrdersOne({ client: api, path: { shop, id }, throwOnError: true })).data.costs.total
 
     test('finds one by a part of the e-mail address, and shows what they bought in each country, and every order', async () => {
-      const router = open('/customers')
+      const router = open('/ziwi/customers')
       await screen.findByRole('link', { name: 'Amal Exemple' })
       // Whoever ordered last comes first.
       expect(rows()).toEqual([expect.stringContaining('amal@example.com'), expect.stringContaining('sami@example.com')])
@@ -120,7 +121,7 @@ describe(
 
     test('leads from the page of any of their orders to the same page, and to no page for an order without an address', async () => {
       const [first, , , last] = amal
-      open(`/orders/${first!.id}`)
+      open(`/ziwi/orders/${first!.id}`)
       fireEvent.click(await screen.findByRole('link', { name: t('Order.allOrders') }))
       await screen.findByRole('heading', { level: 1, name: 'Amal Exemple' })
       fireEvent.click(await screen.findByRole('link', { name: last!.number }))
@@ -128,11 +129,11 @@ describe(
 
       cleanup()
       await running!.run(`DELETE FROM order_address WHERE order_id = '${sami.id}'`)
-      open(`/orders/${sami.id}`)
+      open(`/ziwi/orders/${sami.id}`)
       await screen.findByText(t('Order.noAddress'))
       expect(screen.queryByRole('link', { name: t('Order.allOrders') })).toBeNull()
       cleanup()
-      open(`/customers/${sami.id}`)
+      open(`/ziwi/customers/${sami.id}`)
       await screen.findByRole('heading', { level: 1, name: t('Page.notFound') })
     })
   },

@@ -128,7 +128,9 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
   function openPage() {
     rememberLanguage(reader)
     render(
-      <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))} />,
+      <RouterProvider
+        router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/id-kaftan'] }))}
+      />,
     )
   }
   const findStock = () => screen.findByRole('region', { name: t('Stock.title') })
@@ -470,7 +472,9 @@ describe.each(Object.keys(languages) as Language[])('the stock of a product in %
     readProduct.mockImplementation(() => answer({ ...kaftan, colours: [colour('White')], stock: [] }))
     rememberLanguage(reader)
     render(
-      <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))} />,
+      <RouterProvider
+        router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/id-kaftan'] }))}
+      />,
     )
     await screen.findByRole('group', { name: t('Colours.title') })
     expect(screen.queryByRole('region', { name: t('Stock.title') })).toBeNull()

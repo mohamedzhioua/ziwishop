@@ -110,7 +110,7 @@ describe.each(Object.keys(languages) as Language[])('the low levels of a product
 
   async function open(address = '/products/id-kaftan') {
     rememberLanguage(reader)
-    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [address] }))} />)
+    render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))} />)
     return within(await screen.findByRole('region', { name: t('LowStock.lowLevel') }))
   }
   type Part = Awaited<ReturnType<typeof open>>
@@ -222,7 +222,7 @@ describe.each(Object.keys(languages) as Language[])('the low levels of a product
       mainLanguage: 'en',
     })
     rememberLanguage(reader)
-    const history = createMemoryHistory({ initialEntries: ['/products/low-stock'] })
+    const history = createMemoryHistory({ initialEntries: ['/ziwi/products/low-stock'] })
     render(<RouterProvider router={createAppRouter(history)} />)
     fireEvent.click(await screen.findByRole('link', { name: 'Kaftan' }))
     const part = within(await screen.findByRole('region', { name: t('LowStock.lowLevel') }))

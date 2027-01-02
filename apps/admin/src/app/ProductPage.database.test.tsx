@@ -13,11 +13,12 @@ import {
 } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage, type Language } from './languages'
 import { createAppRouter } from './router'
+
+const shop = 'ziwi'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -55,7 +56,9 @@ describe(
 
     test('keeps a new product with its name alone, then each text in its language, and notices another save', async () => {
       rememberLanguage('en')
-      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/products/new'] }))} />)
+      render(
+        <RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/new'] }))} />,
+      )
       await type('name', 'en', ' Kaftan ')
       await press(t('Form.save'))
       expect(await screen.findByRole('heading', { level: 1, name: 'Kaftan' })).toBeDefined()
@@ -235,7 +238,7 @@ describe(
       const texts = (['ar', 'fr', 'en'] as const).map((language) => ({ language, name: 'Cape', description: null }))
       const { id } = (await adminProductsAdd({ client: api, path: { shop }, body: { texts }, throwOnError: true })).data
       rememberLanguage('en')
-      const history = createMemoryHistory({ initialEntries: [`/products/${id}`] })
+      const history = createMemoryHistory({ initialEntries: [`/ziwi/products/${id}`] })
       render(<RouterProvider router={createAppRouter(history)} />)
       await press(t('Facts.add-fabric'))
       fireEvent.change(screen.getByRole('combobox', { name: t('Facts.fibre', { place: 1 }) }), {

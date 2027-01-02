@@ -5,13 +5,14 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminCountriesSave, adminOrdersConfirm, adminProductsList, type Country } from '@ziwishop/api-client'
 import { createFormatter, createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
 import { priceText } from '../lib/price'
 import { buy } from './buy'
+
+const shop = 'ziwi'
 
 // No mail server is set, so the e-mail of each purchase is given up.
 const running = await startApi()
@@ -53,7 +54,7 @@ describe(
     async function open() {
       cleanup()
       rememberLanguage('en')
-      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/'] }))} />)
+      render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi'] }))} />)
       await screen.findByRole('region', { name: t('Home.numbers') })
       await numbers().findByText(t('Home.orders'))
     }

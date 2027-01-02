@@ -57,7 +57,7 @@ prices, countries, name, logo, colours and texts, and no shop ever sees anything
       and its facts for search engines. (S24, D24)
 - [ ] The owner opens a shop with one command: its address and its name. It is closed for buyers until the owner opens it, and
       the admin says what is still missing. A word that the program needs itself, such as `api`, is refused. (D25)
-- [ ] The admin says on every page which shop it shows. Two tabs with two shops never save into each other. (R9)
+- [x] The admin says on every page which shop it shows. Two tabs with two shops never save into each other. (R9)
 - [x] All that is in the database today belongs to ZIWI after the migration, with nothing lost and nothing changed. (R9)
 - [x] The middle of the answers for a page, a list and a purchase is at most 10 ms slower than before, with 20 shops and
       50,000 orders. The numbers stand in the log. (R9)
@@ -170,13 +170,19 @@ None is open any more: on 2026-12-31 the owner took what is suggested in all fou
 - Changed: `apps/storefront/test/acceptance/S22-price-and-stock.test.mjs`
 - Changed: `apps/storefront/test/acceptance/S23-country-first.test.mjs`
 - Changed: `apps/storefront/test/acceptance/S8-product-card.test.mjs`
-- Changed: `D22-three-languages`: the title of the admin names the shop that is open.
+- And this one in slice 5: the title of the admin names the shop that is open.
+- Changed: `apps/admin/src/acceptance/D22-three-languages.test.tsx`
 - Settings of the API: `DATABASE_URL` names the user without rights over the tables, and `MIGRATE_DATABASE_URL` the owner of
   them. `compose.yaml` stays as it is. `apps/api/package.json`: the scripts `shop:open` and `database:migrate`.
 - Packages: none.
 
 ## Log
 
+- 2027-01-02, slice 5: every address of the admin begins with the shop, `/` is the list of all shops, and every page and the title
+  of its tab say which one is open. The shop comes from the address alone, and a question to the API without it fails the type
+  check. Two tabs with two shops, in a real browser too, never save into each other, also when they save at once and when the
+  browser brings a page back whole. The browser asks before the way to another shop cuts off a download or an import, and the
+  file with products has the shop in its name. A fresh reader said yes, and the five small things that they found are done.
 - 2027-01-02, slice 4: every page, link, cookie and memory of the shop front belongs to the shop in its address, and `/` leads to
   the one that `FIRST_SHOP` names. No shop: a bare 404 in three languages. In a real browser two shops sell at the same product
   address, in all countries and languages, in turn and at once, and no page, bag, order or typed word of one shows in the other. The

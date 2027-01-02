@@ -7,8 +7,8 @@ import {
   type AdminCategoriesAddData,
   type Category,
 } from '@ziwishop/api-client'
-import { shop } from '../first-shop'
 import { answerWithin, api } from '../lib/api'
+import { shopHere } from '../lib/shop'
 
 /** A category as its form holds it, with the version that was opened. One without an id is new. */
 export type SentCategory = AdminCategoriesAddData['body'] & ({ id: string; version: number } | { id?: undefined })
@@ -19,7 +19,7 @@ export const categoriesQuery = queryOptions({
   queryFn: async ({ signal }) => {
     const { data } = await adminCategoriesList({
       client: api,
-      path: { shop },
+      path: { shop: shopHere() },
       signal: answerWithin(signal),
       throwOnError: true,
     })
@@ -36,11 +36,11 @@ const { queryKey } = categoriesQuery
 export const categorySave = mutationOptions({
   mutationFn: async (category: SentCategory) => {
     const { id, parentId, texts } = category
-    const options = { client: api, path: { shop }, signal: answerWithin(), throwOnError: true } as const
+    const options = { client: api, path: { shop: shopHere() }, signal: answerWithin(), throwOnError: true } as const
     const { data } = id
       ? await adminCategoriesSave({
           ...options,
-          path: { shop, id },
+          path: { shop: shopHere(), id },
           body: { version: category.version, parentId, texts },
         })
       : await adminCategoriesAdd({ ...options, body: { parentId, texts } })
@@ -63,7 +63,7 @@ export const orderSave = mutationOptions({
   mutationFn: async (sorted: Category[]) => {
     const { data } = await adminCategoriesSaveOrder({
       client: api,
-      path: { shop },
+      path: { shop: shopHere() },
       body: { categories: sorted.map(({ id, version }) => ({ id, version })) },
       signal: answerWithin(),
       throwOnError: true,

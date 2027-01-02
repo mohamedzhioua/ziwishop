@@ -69,7 +69,7 @@ describe.each(Object.keys(languages) as Language[])('the collections in %s', (re
 
   async function open(address = '/content/collections') {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [address] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))
     render(<RouterProvider router={router} />)
     await screen.findByRole('heading', { level: 1 })
     return router
@@ -133,7 +133,7 @@ describe.each(Object.keys(languages) as Language[])('the collections in %s', (re
     expect(await screen.findByText(t('Collections.empty'))).toBeDefined()
     expect(main().queryByRole('list')).toBeNull()
     const add = main().getByRole<HTMLAnchorElement>('link', { name: t('Collections.add') })
-    expect(add.pathname).toBe('/content/collections/new')
+    expect(add.pathname).toBe('/ziwi/content/collections/new')
   })
 
   describe('on the page of one', () => {

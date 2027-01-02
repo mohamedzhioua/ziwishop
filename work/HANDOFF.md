@@ -10,8 +10,8 @@ Written again at the end of every session, not added to, and at most 60 lines lo
 1. What there is now: a buyer in Tunisia orders, pays in cash, gets an e-mail and follows the order. Staff see it,
    act on it, write notes, look at customers, and find on Home what there is to do.
 2. Plan 12 comes before plan 04: many shops in one program, all under one address at first. The owner approved it on
-   2026-12-31. Slices 1 to 4 are done: each row, each address of the API and each page of the shop front has its
-   shop. Next is 5, the admin.
+   2026-12-31. Slices 1 to 5 are done: each row and each address has its shop, in the API, the shop front and the
+   admin. Next is 6, the name and the look of a shop.
 3. Before the API starts on an older database: `pnpm --filter @ziwishop/api database:migrate`, and `DATABASE_URL` names
    `ziwi_app`. Afterwards `v0.4.0` cannot work with that database.
 

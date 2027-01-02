@@ -5,7 +5,9 @@
     "openMenu": "Menu",
     "menu": "Main",
     "language": "Language",
-    "warning": "No sign-in yet. Do not put this admin on the internet."
+    "warning": "No sign-in yet. Do not put this admin on the internet.",
+    "shop": "Shop",
+    "allShops": "All shops"
   },
   "Menu": {
     "home": "Home",
@@ -16,6 +18,11 @@
     "content": "Content",
     "reports": "Reports",
     "settings": "Settings"
+  },
+  "Shops": {
+    "title": "Shops",
+    "none": "There are no shops yet.",
+    "unknown": "There is no shop at this address."
   },
   "Page": {
     "planned": "This page is built in step {step}.",
@@ -275,7 +282,7 @@
     "new": "New collection",
     "collection": "Collection",
     "address": "Address in the shop",
-    "aboutAddress": "Before it come the address of the shop, the country and the language, as on every page of the shop. It stays when the name changes. No page of the shop leads there yet, so send it to people yourself.",
+    "aboutAddress": "Before it come the address of the website, the shop, the country and the language, as on every page of the shop. It stays when the name changes. No page of the shop leads there yet, so send it to people yourself.",
     "notDeleted": "A collection cannot be deleted. As long as it has no product, its page says that there is nothing here yet.",
     "choose": "Tick each one that the product belongs to.",
     "gone": "This collection is not there any more. Untick it.",

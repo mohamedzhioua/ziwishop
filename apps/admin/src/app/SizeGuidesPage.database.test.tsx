@@ -5,11 +5,12 @@ import { cleanup, configure, fireEvent, render, screen, within } from '@testing-
 import { adminSizeGuidesList, adminSizeGuidesSave, adminSizesSave } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { api } from '../lib/api'
 import { languages, rememberLanguage } from './languages'
 import { createAppRouter } from './router'
+
+const shop = 'ziwi'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -47,7 +48,7 @@ describe(
 
     test('keeps what was typed, marks a number that is none, and notices what somebody else wrote', async () => {
       rememberLanguage('en')
-      const history = createMemoryHistory({ initialEntries: ['/content/size-guides/new'] })
+      const history = createMemoryHistory({ initialEntries: ['/ziwi/content/size-guides/new'] })
       render(<RouterProvider router={createAppRouter(history)} />)
       type(await nameIn(t('Product.name')), 'Knitwear')
       await press(t('Measures.add'))

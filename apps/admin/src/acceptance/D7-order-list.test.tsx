@@ -11,12 +11,13 @@ import {
 } from '@ziwishop/api-client'
 import { createTranslator } from 'use-intl/core'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { shop } from '../first-shop'
 import { startApi } from '../../../api/test/support/running-api.mjs'
 import { languages, rememberLanguage } from '../app/languages'
 import { createAppRouter } from '../app/router'
 import { api } from '../lib/api'
 import { buy } from './buy'
+
+const shop = 'ziwi'
 
 const running = await startApi()
 const t = createTranslator({ locale: 'en', messages: languages.en.texts })
@@ -92,7 +93,7 @@ describe(
 
     test('has tabs with counts, confirms and cancels many at once, and names the one that somebody else was faster with', async () => {
       const [first, second, third, last] = numbers as [string, string, string, string]
-      open('/orders?tab=to-confirm')
+      open('/ziwi/orders?tab=to-confirm')
       await screen.findByRole('rowheader', { name: new RegExp(first) })
       // The one that waits longest comes first.
       expect(listed()).toEqual(numbers)
@@ -133,7 +134,7 @@ describe(
 
     test('a count that is refused because pieces are promised leads to the orders that hold this size', async () => {
       const [first, second] = numbers as [string, string]
-      open(`/products/${product.id}`)
+      open(`/ziwi/products/${product.id}`)
       const stock = within(await screen.findByRole('region', { name: t('Stock.title') }))
       fireEvent.click(stock.getByRole('radio', { name: t('Stock.counted') }))
       const field = stock.getAllByRole('textbox').find((one) => one.id === `stock-typed-${product.variantId}`)!
@@ -145,7 +146,7 @@ describe(
       // What was typed stays: the list opens beside it.
       expect(link.target).toBe('_blank')
       const address = link.getAttribute('href')!
-      expect(address).toBe(`/orders?variant=${product.variantId}`)
+      expect(address).toBe(`/ziwi/orders?variant=${product.variantId}`)
 
       cleanup()
       open(address)

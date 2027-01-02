@@ -104,7 +104,7 @@ describe.each(Object.keys(languages) as Language[])('the size guides in %s', (re
 
   function open(address: string) {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: [address] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: [`/ziwi${address}`] }))
     render(<RouterProvider router={router} />)
     return router
   }

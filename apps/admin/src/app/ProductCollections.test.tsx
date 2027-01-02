@@ -84,7 +84,7 @@ describe.each(Object.keys(languages) as Language[])('the collections of a produc
 
   async function open() {
     rememberLanguage(reader)
-    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/products/id-kaftan'] }))
+    const router = createAppRouter(createMemoryHistory({ initialEntries: ['/ziwi/products/id-kaftan'] }))
     render(<RouterProvider router={router} />)
     await screen.findByRole('group', { name: t('Collections.title') })
   }
@@ -128,7 +128,7 @@ describe.each(Object.keys(languages) as Language[])('the collections of a produc
     expect(within(group()).getByText(t('Collections.empty'))).toBeDefined()
     expect(boxes()).toEqual([])
     const link = within(group()).getByRole<HTMLAnchorElement>('link', { name: t('Collections.list') })
-    expect([link.pathname, link.target]).toEqual(['/content/collections', '_blank'])
+    expect([link.pathname, link.target]).toEqual(['/ziwi/content/collections', '_blank'])
 
     list.mockImplementation(() => answerList(party))
     // Whoever comes back to the page makes it ask again.

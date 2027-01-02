@@ -128,7 +128,7 @@ pnpm --filter @ziwishop/admin run dev
 
 - The API: <http://127.0.0.1:3001/api/health/live>
 - The shop: <http://localhost:3000/ziwi>
-- The admin: <http://localhost:5173>
+- The admin: <http://localhost:5173>, where you choose the shop
 
 Look at <http://localhost:3000/ziwi/gb/en/products/merino-crew-neck-navy> and at "Products" in the admin. The page shows a plain
 colour where the pictures above show a photograph: add your own in the admin.
